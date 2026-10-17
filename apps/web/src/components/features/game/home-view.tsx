@@ -96,8 +96,10 @@ export function HomeView({
   const join = (e: React.FormEvent) => {
     e.preventDefault();
     const code = joinCode.trim().toUpperCase().replace(/^XQ-?/, "");
-    if (!/^[A-Z0-9]{4,8}$/.test(code))
-      return setError("房间号是 4 位字母数字，例如 7K3P");
+    if (!roomCodeSchema.safeParse(code).success)
+      return setError(
+        "房间号不对哦：4～8 位字母数字（没有 0、1、I、O），例如 7K3P"
+      );
     navigate({ to: "/r/$code", params: { code } });
   };
 
