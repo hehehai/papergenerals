@@ -4,7 +4,10 @@
  */
 import {
   type Board,
+  type CaptureAnim,
   cloneBoard,
+  DEFAULT_PIECE_ANIM,
+  type IdleAnim,
   PIECE_NAMES,
   type PieceSetDesigns,
   type PieceType,
@@ -14,7 +17,10 @@ import {
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as Art from "./art";
-import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
+import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
+import { buildPieceFigure } from "./decor3d";
+import { idlePose } from "./piece-anim";
+import { disposeFigure, inkOutlineMaterial } from "./figure3d";
 
 export type Designs = Record<Side, PieceSetDesigns | null>;
 
@@ -95,6 +101,9 @@ export class BoardScene {
   private board: Board | null = null;
   private lost: Record<Side, number[]> = { r: [], b: [] };
   private designs: Designs = { r: null, b: null };
+  private designKeys: Record<Side, string> = { r: "", b: "" };
+  /** Bumped on every snap (setPosition) so running capture effects stop. */
+  private epoch = 0;
   private tweens: Tween[] = [];
   private flip = 0;
   private raf = 0;
@@ -119,6 +128,7 @@ export class BoardScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.localClippingEnabled = true;
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.touchAction = "none";
     container.appendChild(this.renderer.domElement);
@@ -220,13 +230,21 @@ export class BoardScene {
 
   setDesigns(designs: Designs) {
     this.designs = designs;
-    for (const v of this.pieces.values()) this.refreshFigure(v);
+    for (const side of ["r", "b"] as const) {
+      // Room state updates re-send identical sets; only rebuild on change.
+      const key = JSON.stringify(designs[side]?.pieces ?? null);
+      if (key === this.designKeys[side]) continue;
+      this.designKeys[side] = key;
+      for (const v of this.pieces.values())
+        if (v.side === side) this.refreshFigure(v);
+    }
   }
 
   /** Snap to a position. `lost` lists captured piece ids per owner side, in capture order. */
   setPosition(board: Board, lost: Record<Side, number[]>) {
     this.board = cloneBoard(board);
     this.lost = { r: [...lost.r], b: [...lost.b] };
+    this.epoch++;
     const seen = new Set<number>();
     for (let y = 0; y < 10; y++)
       for (let x = 0; x < 9; x++) {
@@ -236,6 +254,9 @@ export class BoardScene {
         const v = this.ensurePiece(p.id, p.side, p.type);
         v.root.position.copy(toWorld(x, y));
         v.root.rotation.set(0, 0, 0);
+        v.lift.scale.set(1, 1, 1);
+        v.lift.rotation.set(0, 0, 0);
+        v.lift.visible = true;
         v.sleeping = false;
         v.liftTarget = 0;
       }
@@ -245,6 +266,10 @@ export class BoardScene {
         if (!v) return;
         seen.add(id);
         v.root.position.copy(this.trayPos(side, i));
+        v.root.rotation.set(0, 0, 0);
+        v.lift.scale.set(1, 1, 1);
+        v.lift.rotation.set(0, 0, 0);
+        v.lift.visible = true;
         v.sleeping = true;
       });
     for (const [id, v] of this.pieces)
@@ -313,11 +338,18 @@ export class BoardScene {
     const a = toWorld(from[0], from[1]);
     const b = toWorld(to[0], to[1]);
     const dist = a.distanceTo(b);
-    const dur = 360 + dist * 55;
+    // The capturing side's set decides how the captured piece leaves.
+    const capture = captured ? this.captureAnim(piece.side) : null;
+    const hold = capture ? CAPTURE_HOLD_MS[capture] : 0;
+    const dur = Math.max(360 + dist * 55, hold ? hold + 60 : 0);
     this.fadeTrails();
     Art.setSeed(Math.floor(Math.random() * 1e6));
     const drawUpTo = this.drawTrail(from, to, piece.side, 0);
     let flown = false;
+    if (captured && hold) {
+      flown = true;
+      this.captureOut(captured.id, captured.side, piece.side, to, capture!);
+    }
     await this.tween(dur, (t) => {
       const e = ease(t);
       v.root.position.lerpVectors(a, b, e);
@@ -326,7 +358,7 @@ export class BoardScene {
       drawUpTo(e);
       if (captured && !flown && t > 0.7) {
         flown = true;
-        this.flyToTray(captured.id, captured.side, piece.side, to);
+        this.captureOut(captured.id, captured.side, piece.side, to, capture!);
       }
     });
     await this.tween(220, (t) => {
@@ -552,9 +584,12 @@ export class BoardScene {
       disposeFigure(v.figure);
       v.figure = null;
     }
-    const design = this.designs[v.side]?.[v.type];
+    const design = this.designs[v.side]?.pieces[v.type];
     if (!design) return;
-    v.figure = buildFigure(design, v.side, { height: 1.2, thickness: 0.026 });
+    v.figure = buildPieceFigure(design, v.side, {
+      height: 1.2,
+      thickness: 0.026,
+    });
     v.figure.rotation.x = -0.22;
     v.figure.traverse((o) => {
       o.userData.pid = v.id;
@@ -570,20 +605,36 @@ export class BoardScene {
       : new THREE.Vector3(5.5 + col * 0.95, 0, -4.0 + row * 0.95);
   }
 
-  private flyToTray(id: number, owner: Side, inkSide: Side, at: Square) {
+  private captureAnim(side: Side): CaptureAnim {
+    return this.designs[side]?.anim.capture ?? DEFAULT_PIECE_ANIM.capture;
+  }
+
+  private idleAnim(side: Side): IdleAnim {
+    return this.designs[side]?.anim.idle ?? DEFAULT_PIECE_ANIM.idle;
+  }
+
+  /** Send a captured piece to its owner's tray with the capturer's effect. */
+  private captureOut(
+    id: number,
+    owner: Side,
+    inkSide: Side,
+    at: Square,
+    kind: CaptureAnim
+  ) {
     const v = this.pieces.get(id);
     if (!v) return;
-    this.scribbleOut(at, inkSide);
-    const a = v.root.position.clone();
-    const b = this.trayPos(owner, this.lost[owner].length - 1);
-    void this.tween(700, (t) => {
-      const e = ease(t);
-      v.root.position.lerpVectors(a, b, e);
-      v.root.position.y = Math.sin(Math.PI * e) * 1.6;
-      v.root.rotation.y = e * Math.PI * 2;
-    }).then(() => {
-      v.root.rotation.set(0, 0, 0);
-      v.sleeping = true;
+    const epoch = this.epoch;
+    void playCaptureFx(kind, {
+      host: { tween: (d, fn) => this.tween(d, fn), layer: this.world },
+      piece: v,
+      dest: this.trayPos(owner, this.lost[owner].length - 1),
+      faceMap: this.faceTexture(v.side, v.type),
+      alive: () => !this.disposed && this.epoch === epoch,
+      land: () => {
+        v.sleeping = true;
+      },
+      onScribble: () => this.scribbleOut(at, inkSide),
+      onDust: () => this.eraserCrumbs(at),
     });
   }
 
@@ -667,6 +718,34 @@ export class BoardScene {
       alpha: 0.55,
       amp: 2,
     });
+    this.composeOverlay();
+  }
+
+  /** Pencil-dust crumbs left on the paper after the eraser. */
+  private eraserCrumbs([x, y]: Square) {
+    const [cx, cy] = this.ovPoint(x, y);
+    const ctx = this.trailCtx;
+    for (let i = 0; i < 9; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 26 + Math.random() * 30;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r * 0.8;
+      Art.pencil(
+        ctx,
+        [
+          [px - 5, py],
+          [px, py - 3 + Math.random() * 6],
+          [px + 5, py + Math.random() * 3],
+        ],
+        {
+          color: i % 3 ? "#d98a9a" : "#6b625a",
+          width: 3,
+          alpha: 0.7,
+          passes: 1,
+          amp: 1,
+        }
+      );
+    }
     this.composeOverlay();
   }
 
@@ -759,19 +838,20 @@ export class BoardScene {
     for (const v of this.pieces.values()) {
       v.lift.position.y += (v.liftTarget - v.lift.position.y) * 0.2;
       v.base.rotation.y = Math.PI / 2 + this.flip + v.tilt;
-      v.holder.rotation.y = az - this.flip + Math.sin(t * 0.7 + v.phase) * 0.25;
       if (v.sleeping) {
+        v.holder.rotation.y = az - this.flip;
         v.holder.rotation.z = (Math.PI / 2) * 0.92;
         v.holder.position.set(0.2, 0.1, 0);
+        v.holder.scale.set(1, 1, 1);
       } else {
-        v.holder.rotation.z = Math.sin(t * 1.6 + v.phase) * 0.05;
-        v.holder.position.set(
-          0,
-          0.16 +
-            Math.max(0, Math.sin(t * 3.2 + v.phase)) *
-              (v.liftTarget ? 0.08 : 0.015),
-          0
-        );
+        const idle = idlePose(this.idleAnim(v.side), t, v.phase);
+        const hop = v.liftTarget
+          ? Math.max(0, Math.sin(t * 3.2 + v.phase)) * 0.08
+          : 0;
+        v.holder.rotation.y = az - this.flip + idle.yaw;
+        v.holder.rotation.z = idle.roll;
+        v.holder.position.set(0, 0.16 + idle.hop + hop, 0);
+        v.holder.scale.set(idle.sx, idle.sy, idle.sx);
       }
       if (boilTick && v.figure)
         v.figure.scale.setScalar(1 + (Math.random() - 0.5) * 0.02);
