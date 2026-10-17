@@ -56,7 +56,7 @@ function toPasswordSignInError(error: unknown): PasswordSignInError | null {
   return {
     code: authError.body?.code ?? "AUTH_ERROR",
     message:
-      authError.body?.message ?? authError.message ?? "Authentication failed",
+      authError.body?.message ?? authError.message ?? "登录失败，请稍后再试",
     status,
   };
 }
@@ -89,7 +89,7 @@ export const signInPassword = createServerFn({ method: "POST" })
               ? {
                   ...authError,
                   code: "INVALID_EMAIL_OR_PASSWORD",
-                  message: "Invalid email or password",
+                  message: "邮箱或密码不正确",
                 }
               : authError,
         };

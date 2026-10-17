@@ -10,7 +10,7 @@ export function useCopy() {
 
   const copy: CopyFn = useCallback(async (text) => {
     if (!navigator?.clipboard) {
-      const clipboardError = new Error("Clipboard not supported");
+      const clipboardError = new Error("当前浏览器不支持剪贴板");
       setError(clipboardError);
       return false;
     }
@@ -21,7 +21,7 @@ export function useCopy() {
       setError(null);
       return true;
     } catch (err) {
-      const nextError = err instanceof Error ? err : new Error("Copy failed");
+      const nextError = err instanceof Error ? err : new Error("复制失败");
       setCopiedText(null);
       setError(nextError);
       return false;

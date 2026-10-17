@@ -1,7 +1,7 @@
 import { site } from "@papergenerals/common";
-const SITE_NAME = site.siteName;
+const SITE_NAME = site.nameZh;
 const DEFAULT_TITLE = `${site.nameZh} · ${site.siteName}`;
-const DEFAULT_DESCRIPTION = `${site.descriptionZh} ${site.description}`;
+const DEFAULT_DESCRIPTION = site.descriptionZh;
 const DEFAULT_OG_IMAGE = site.ogImage ?? "/images/og.jpg";
 const SITE_URL = site.url;
 const DEFAULT_KEYWORDS = site.keywords ?? [];
@@ -14,7 +14,7 @@ interface PageMetaOptions {
   url?: string;
   type?: "website" | "article";
   noIndex?: boolean;
-  /** If true, format as "SiteName - Title" instead of "Title - SiteName" */
+  /** If true, format as "SiteName · Title" instead of "Title · SiteName" */
   siteNameFirst?: boolean;
 }
 
@@ -51,9 +51,9 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
   if (!title) {
     fullTitle = DEFAULT_TITLE;
   } else if (siteNameFirst) {
-    fullTitle = `${SITE_NAME} - ${title}`;
+    fullTitle = `${SITE_NAME} · ${title}`;
   } else {
-    fullTitle = `${title} - ${SITE_NAME}`;
+    fullTitle = `${title} · ${SITE_NAME}`;
   }
 
   const fullImageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;

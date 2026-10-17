@@ -17,8 +17,8 @@ export type SubscriptionSnapshot = {
 };
 
 export const BILLING_CYCLE_OPTIONS = [
-  { id: SubscriptionCycle.MONTHLY, label: "Monthly" },
-  { id: SubscriptionCycle.YEARLY, label: "Yearly" },
+  { id: SubscriptionCycle.MONTHLY, label: "按月" },
+  { id: SubscriptionCycle.YEARLY, label: "按年" },
 ] as const;
 
 export type BillingCycleId = (typeof BILLING_CYCLE_OPTIONS)[number]["id"];
@@ -33,27 +33,27 @@ export const PLAN_CARD_DEFINITIONS: Record<
 > = {
   [SubscriptionPlan.FREE]: {
     id: "free",
-    description: "Play friends for free and draw a few piece sets.",
-    features: ["Unlimited games with friends", "Rated games and leaderboard"],
+    description: "免费和朋友对弈，还能画几套自己的棋子。",
+    features: ["与好友无限对局", "积分赛与排行榜"],
   },
   [SubscriptionPlan.PRO]: {
     id: "pro",
-    description: "For doodlers who want a bigger piece collection.",
-    features: ["Everything in Free", "Supporter badge"],
+    description: "给想攒一大套棋子的涂鸦爱好者。",
+    features: ["包含免费版全部功能", "支持者徽章"],
   },
   [SubscriptionPlan.PRO_PLUS]: {
     id: "pro_plus",
-    description: "For clubs and super fans.",
-    features: ["Everything in Pro", "Early access to new boards"],
+    description: "给棋社和铁杆棋迷。",
+    features: ["包含 Pro 全部功能", "抢先体验新棋盘"],
   },
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  FREE: "Free",
-  ACTIVE: "Active",
-  TRIALING: "Trialing",
-  PAST_DUE: "Past Due",
-  CANCELED: "Canceled",
+  FREE: "免费",
+  ACTIVE: "生效中",
+  TRIALING: "试用中",
+  PAST_DUE: "待续费",
+  CANCELED: "已取消",
 };
 
 export function getPlanLabel(plan?: string | null): string {
@@ -77,8 +77,8 @@ export function getSubscriptionStatusVariant(
 }
 
 export function getBillingCycleLabel(cycle?: string | null): string {
-  if (cycle === SubscriptionCycle.MONTHLY) return "Monthly";
-  if (cycle === SubscriptionCycle.YEARLY) return "Yearly";
+  if (cycle === SubscriptionCycle.MONTHLY) return "按月";
+  if (cycle === SubscriptionCycle.YEARLY) return "按年";
   return "—";
 }
 
