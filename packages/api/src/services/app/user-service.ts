@@ -119,7 +119,7 @@ export async function getPublicProfileService(
   });
 
   if (!profile) {
-    throw new ORPCError("NOT_FOUND", { message: "User not found" });
+    throw new ORPCError("NOT_FOUND", { message: "找不到该用户" });
   }
 
   return { user: profile };
@@ -189,7 +189,7 @@ async function getBillingUserOrThrow(db: ApiDb, userId: string) {
 
   if (!currentUser?.email) {
     throw new ORPCError("BAD_REQUEST", {
-      message: "User email is required for billing",
+      message: "订阅需要先绑定邮箱",
     });
   }
 
@@ -373,7 +373,7 @@ export async function revokeSessionService(
 
   if (input.sessionId === currentSessionId) {
     throw new ORPCError("BAD_REQUEST", {
-      message: "Cannot revoke current session",
+      message: "不能退出当前正在使用的设备",
     });
   }
 
@@ -390,7 +390,7 @@ export async function revokeSessionService(
 
   if (result.length === 0) {
     throw new ORPCError("NOT_FOUND", {
-      message: "Session not found",
+      message: "该登录设备不存在或已退出",
     });
   }
 
@@ -428,7 +428,7 @@ export async function setPasswordService(
 
   if (existingCredential) {
     throw new ORPCError("BAD_REQUEST", {
-      message: "Password already set. Use change password instead.",
+      message: "你已经设置过密码了，请使用「修改密码」",
     });
   }
 

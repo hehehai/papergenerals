@@ -62,12 +62,12 @@ export const feedbackRouter = {
       });
 
       if (!existing) {
-        throw new ORPCError("NOT_FOUND", { message: "Feedback not found" });
+        throw new ORPCError("NOT_FOUND", { message: "反馈不存在或已被删除" });
       }
 
       if (existing.status !== "PENDING") {
         throw new ORPCError("FORBIDDEN", {
-          message: "Only pending feedback can be updated",
+          message: "只有待处理的反馈可以修改",
         });
       }
 
@@ -114,7 +114,7 @@ export const feedbackRouter = {
       });
 
       if (!existing) {
-        throw new ORPCError("NOT_FOUND", { message: "Feedback not found" });
+        throw new ORPCError("NOT_FOUND", { message: "反馈不存在或已被删除" });
       }
 
       const [deleted] = await db

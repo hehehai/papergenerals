@@ -41,11 +41,11 @@ export const signUpSchema = z
     lastName: nameSchema,
     email: emailSchema,
     password: passwordSchema,
-    passwordConfirmation: z.string().min(1, "Please confirm your password"),
+    passwordConfirmation: z.string().min(1, "请再次输入密码"),
     image: z.string().nullable(),
   })
   .refine((data) => data.password === data.passwordConfirmation, {
-    message: "Passwords do not match",
+    message: "两次输入的密码不一致",
     path: ["passwordConfirmation"],
   });
 
@@ -66,10 +66,10 @@ export type ResetPasswordEmailFormData = ForgotPasswordFormData;
 export const resetPasswordSchema = z
   .object({
     password: passwordSchema,
-    passwordConfirmation: z.string().min(1, "Please confirm your password"),
+    passwordConfirmation: z.string().min(1, "请再次输入密码"),
   })
   .refine((data) => data.password === data.passwordConfirmation, {
-    message: "Passwords do not match",
+    message: "两次输入的密码不一致",
     path: ["passwordConfirmation"],
   });
 

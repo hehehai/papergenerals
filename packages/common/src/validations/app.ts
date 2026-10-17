@@ -11,20 +11,20 @@ export const socialPlatformSchema = z.enum([
 
 export const socialLinkSchema = z.object({
   platform: socialPlatformSchema,
-  url: z.url("Invalid social link URL"),
+  url: z.url("社交链接格式不正确"),
 });
 
 export const updateProfileSchema = z.object({
-  name: z.string().min(1, "Name is required").optional(),
-  image: z.url("Invalid image URL").nullable().optional(),
-  bio: z.string().max(500, "Bio must be at most 500 characters").optional(),
+  name: z.string().min(1, "请填写名称").optional(),
+  image: z.url("图片链接格式不正确").nullable().optional(),
+  bio: z.string().max(500, "个人简介不能超过 500 个字符").optional(),
   socialLinks: z
     .array(socialLinkSchema)
-    .max(4, "At most 4 social links are allowed")
+    .max(4, "最多添加 4 个社交链接")
     .refine(
       (links) =>
         new Set(links.map((link) => link.platform)).size === links.length,
-      "Social platforms must be unique"
+      "每个平台只能添加一个链接"
     )
     .optional(),
 });

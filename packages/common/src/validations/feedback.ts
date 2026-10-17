@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 const snapshotsArraySchema = z
-  .array(z.string().url("Invalid snapshot URL"))
-  .max(3, "You can provide up to 3 snapshots");
+  .array(z.string().url("截图链接格式不正确"))
+  .max(3, "最多添加 3 张截图");
 
 const snapshotsTransform = snapshotsArraySchema
   .optional()
@@ -12,11 +12,11 @@ export const feedbackStatusFilterSchema = z.enum(["ALL", "PENDING", "REPLIED"]);
 export type FeedbackStatusFilter = z.infer<typeof feedbackStatusFilterSchema>;
 
 export const feedbackCreateSchema = z.object({
-  title: z.string().min(1, "Title is required").max(200, "Title too long"),
+  title: z.string().min(1, "请填写标题").max(200, "标题不能超过 200 个字符"),
   content: z
     .string()
-    .min(1, "Content is required")
-    .max(2000, "Content must be less than 2000 characters"),
+    .min(1, "请填写内容")
+    .max(2000, "内容不能超过 2000 个字符"),
   snapshots: snapshotsTransform,
 });
 
@@ -37,8 +37,8 @@ export const feedbackReplySchema = z.object({
   id: z.string(),
   replyContent: z
     .string()
-    .min(1, "Reply is required")
-    .max(2000, "Reply must be less than 2000 characters"),
+    .min(1, "请填写回复内容")
+    .max(2000, "回复不能超过 2000 个字符"),
 });
 
 const adminPaginationSchema = z.object({

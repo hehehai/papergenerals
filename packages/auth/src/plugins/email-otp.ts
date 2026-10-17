@@ -28,7 +28,7 @@ export function createEmailOtpPlugin() {
           });
 
           if (!(validFormat && validMx)) {
-            throw new Error("Invalid email address");
+            throw new Error("邮箱地址无效");
           }
         }
 
@@ -55,7 +55,7 @@ export function createEmailOtpPlugin() {
 
           await sendEmail({
             to: email,
-            subject: `${site.name} | Reset your password`,
+            subject: `${site.nameZh}｜重置密码`,
             renderData: ResetPasswordEmail({
               name: userName,
               verifyUrl,
@@ -65,12 +65,12 @@ export function createEmailOtpPlugin() {
           });
         } else {
           // Verification email (sign-in, sign-up, email-verification)
-          const sendTitle = existingUser ? "Sign in" : "Sign up";
+          const sendTitle = existingUser ? "登录" : "注册";
           const verifyUrl = `${getAppBaseUrl()}/verify-email?email=${encodeURIComponent(email)}&token=${otp}`;
 
           await sendEmail({
             to: email,
-            subject: `${site.name} ${sendTitle} | Verify your email`,
+            subject: `${site.nameZh}${sendTitle}｜验证你的邮箱`,
             renderData: VerificationEmail({
               name: userName,
               verifyUrl,
@@ -81,7 +81,7 @@ export function createEmailOtpPlugin() {
         }
       } catch (err) {
         console.error("[Email] Error sending OTP:", err);
-        throw new Error("Error sending verification email");
+        throw new Error("验证邮件发送失败，请稍后再试");
       }
     },
     otpLength: 6,

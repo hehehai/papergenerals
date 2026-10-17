@@ -34,7 +34,7 @@ export function createMagicLinkPlugin() {
 
         await sendEmail({
           to: email,
-          subject: `${site.name} | Sign In`,
+          subject: `${site.nameZh}｜登录链接`,
           renderData: MagicLinkEmail({
             name: existingUser?.name || name,
             verifyUrl: url,
@@ -43,7 +43,7 @@ export function createMagicLinkPlugin() {
         });
       } catch (err) {
         console.error("[Email] Error sending magic link:", err);
-        throw new Error("Error sending magic link email");
+        throw new Error("登录邮件发送失败，请稍后再试");
       }
     },
     expiresIn: 600, // 10 minutes

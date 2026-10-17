@@ -36,7 +36,7 @@ export const SUBSCRIPTION_PLAN_FEATURES: Record<
   }
 > = {
   [SubscriptionPlan.FREE]: {
-    label: "Free",
+    label: "免费版",
     maxPieceSets: 3,
   },
   [SubscriptionPlan.PRO]: {

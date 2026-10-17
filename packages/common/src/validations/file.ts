@@ -10,8 +10,8 @@ import {
 export const publicUploadSchema = z.object({
   file: z
     .file()
-    .max(MAX_SIZE_PUBLIC, "File size exceeds 2MB limit")
-    .mime(IMAGE_MIME_TYPES, "Only image files are allowed"),
+    .max(MAX_SIZE_PUBLIC, "文件不能超过 2MB")
+    .mime(IMAGE_MIME_TYPES, "只能上传图片"),
 });
 
 export type PublicUploadSchema = z.infer<typeof publicUploadSchema>;
@@ -19,15 +19,15 @@ export type PublicUploadSchema = z.infer<typeof publicUploadSchema>;
 export const userUploadSchema = z.object({
   file: z
     .file()
-    .max(MAX_SIZE_USER, "File size exceeds 5MB limit")
-    .mime(IMAGE_MIME_TYPES, "Only image files are allowed"),
+    .max(MAX_SIZE_USER, "文件不能超过 5MB")
+    .mime(IMAGE_MIME_TYPES, "只能上传图片"),
 });
 
 export const adminUploadSchema = z.object({
   file: z
     .file()
-    .max(MAX_SIZE_ADMIN, "File size exceeds 20MB limit")
-    .mime(ALL_MIME_TYPES, "Only image and video files are allowed"),
+    .max(MAX_SIZE_ADMIN, "文件不能超过 20MB")
+    .mime(ALL_MIME_TYPES, "只能上传图片或视频"),
 });
 
 export type AdminUploadSchema = z.infer<typeof adminUploadSchema>;

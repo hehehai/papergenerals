@@ -30,7 +30,7 @@ export async function sendEmail({
     const { render } = await import("@react-email/render");
     const resend = await getResendClient();
     const emailHtml = await render(renderData, renderOptions);
-    const from = `${site.name} <${getRequiredEnv("EMAIL_USER")}>`;
+    const from = `${site.nameZh} <${getRequiredEnv("EMAIL_USER")}>`;
 
     const status = await resend.emails.send({
       from,
@@ -66,7 +66,7 @@ export async function batchSendEmail({
     const { render } = await import("@react-email/render");
     const resend = await getResendClient();
     const emailHtml = renderData.map((item) => render(item, renderOptions));
-    const from = `${site.name} <${getRequiredEnv("EMAIL_USER")}>`;
+    const from = `${site.nameZh} <${getRequiredEnv("EMAIL_USER")}>`;
 
     const mailTask = to.map(async (email, idx) => ({
       from,

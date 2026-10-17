@@ -67,7 +67,7 @@ export function createAuth() {
 
         await sendEmail({
           to: user.email,
-          subject: `${site.name} | Verify your email`,
+          subject: `${site.nameZh}｜验证你的邮箱`,
           renderData: VerificationEmail({
             name: userName,
             verifyUrl: url,

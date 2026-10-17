@@ -13,11 +13,11 @@ export const userListSchema = paginationSchema.extend({
 
 // User create
 export const userCreateSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  email: z.email("Invalid email"),
+  name: z.string().min(1, "请填写名称"),
+  email: z.email("邮箱格式不正确"),
   role: z.enum(["ADMIN", "USER"]).default("USER"),
   image: z.url().nullable().optional(),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z.string().min(8, "密码至少需要 8 位"),
 });
 
 // User update
@@ -33,8 +33,8 @@ export const userUpdateSchema = z.object({
 // User form schema (for client-side validation)
 export const userFormSchema = z
   .object({
-    name: z.string().min(1, "Name is required"),
-    email: z.email("Invalid email"),
+    name: z.string().min(1, "请填写名称"),
+    email: z.email("邮箱格式不正确"),
     role: z.enum(["ADMIN", "USER"]),
     image: z.url().nullable(),
     password: z.string(),
@@ -52,7 +52,7 @@ export const userFormSchema = z
       );
     },
     {
-      message: "Password must be at least 8 characters",
+      message: "密码至少需要 8 位",
       path: ["password"],
     }
   );
@@ -62,7 +62,7 @@ export type UserFormData = z.infer<typeof userFormSchema>;
 // User ban
 export const userBanSchema = z.object({
   id: z.string(),
-  reason: z.string().min(1, "Ban reason is required"),
+  reason: z.string().min(1, "请填写封禁原因"),
   expiresAt: z.coerce.date().optional(),
 });
 
@@ -73,7 +73,7 @@ export const userIdSchema = z.object({
 
 // Batch delete users
 export const userBatchDeleteSchema = z.object({
-  ids: z.array(z.string()).min(1, "At least one user ID is required"),
+  ids: z.array(z.string()).min(1, "请至少选择一个用户"),
 });
 
 // User list for filter dropdown (lightweight)

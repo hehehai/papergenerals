@@ -17,38 +17,32 @@ export const ResetPasswordEmail = ({
 }: ResetPasswordEmailProps) => (
   <BaseLayout
     baseUrl={baseUrl}
-    footerText="If you did not request a password reset but received this email, please ignore this email. If you are concerned about the security of your account, please visit our"
-    previewText={`Reset your password for ${site.siteName}`}
+    footerText="如果你没有申请重置密码却收到了这封邮件，请直接忽略。如担心账号安全，请访问我们的"
+    previewText={`重置你的${site.nameZh}密码`}
   >
     <Heading className="mx-0 my-7.5 p-0 text-center font-medium text-[24px]">
-      Reset your password for {site.siteName}
+      重置你的{site.nameZh}密码
     </Heading>
     <Text className="mt-12 leading-5">
-      Hello <strong>{name}</strong>,
+      <strong>{name}</strong>，你好：
     </Text>
-    <Text className="leading-5">
-      We have received your password reset request. The reset code:
-    </Text>
+    <Text className="leading-5">我们收到了你的重置密码请求，验证码为：</Text>
     <Section className="my-6 rounded-lg bg-[#F9F9F9] p-3.5 text-center">
       <Text className="m-0 text-3xl tracking-widest">{verifyCode}</Text>
     </Section>
     <Text className="leading-6">
-      You can copy this code and return to the page to complete password reset.
+      复制验证码回到页面即可完成密码重置，验证码 10 分钟内有效。
     </Text>
-    <Text className="leading-6">
-      You can also click the button below to reset your password directly.
-    </Text>
+    <Text className="leading-6">也可以直接点击下方按钮重置密码。</Text>
     <Section className="mt-8 mb-8 text-center">
       <Button
         className="rounded-lg bg-[#D9432B] px-10 py-3.5 text-center font-medium text-[15px] text-white tracking-widest no-underline"
         href={verifyUrl}
       >
-        RESET PASSWORD
+        重置密码
       </Button>
     </Section>
-    <Text className="leading-6">
-      Or copy and paste this URL into a new tab of your browser:
-    </Text>
+    <Text className="leading-6">或者将下面的链接复制到浏览器中打开：</Text>
     <Link className="text-blue-600 no-underline" href={verifyUrl}>
       {verifyUrl}
     </Link>
@@ -56,7 +50,7 @@ export const ResetPasswordEmail = ({
 );
 
 ResetPasswordEmail.PreviewProps = {
-  name: "Player One",
+  name: "棋友",
   verifyCode: "123456",
   verifyUrl:
     "http://localhost:3020/reset-password?email=test@example.com&token=123456",

@@ -13,6 +13,7 @@ export function createAuthPlugins() {
     admin({
       defaultRole: UserRole.USER,
       adminRoles: [UserRole.ADMIN],
+      bannedUserMessage: "你的账号已被封禁，如有疑问请联系我们。",
     }),
     // Must be last plugin
     tanstackStartCookies(),
