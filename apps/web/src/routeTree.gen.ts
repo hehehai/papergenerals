@@ -16,7 +16,6 @@ import { Route as adminPanelRouteRouteImport } from './routes/(admin)/panel/rout
 import { Route as appIndexRouteImport } from './routes/(app)/index'
 import { Route as app404RouteImport } from './routes/(app)/404'
 import { Route as appAboutRouteImport } from './routes/(app)/about'
-import { Route as appLeaderboardRouteImport } from './routes/(app)/leaderboard'
 import { Route as appPricesRouteImport } from './routes/(app)/prices'
 import { Route as appWorkshopRouteImport } from './routes/(app)/workshop'
 import { Route as authForgetPasswordRouteImport } from './routes/(auth)/forget-password'
@@ -70,11 +69,6 @@ const app404Route = app404RouteImport.update({
 const appAboutRoute = appAboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appLeaderboardRoute = appLeaderboardRouteImport.update({
-  id: '/leaderboard',
-  path: '/leaderboard',
   getParentRoute: () => appRouteRoute,
 } as any)
 const appPricesRoute = appPricesRouteImport.update({
@@ -189,7 +183,6 @@ export interface FileRoutesByFullPath {
   '/panel': typeof adminPanelRouteRouteWithChildren
   '/404': typeof app404Route
   '/about': typeof appAboutRoute
-  '/leaderboard': typeof appLeaderboardRoute
   '/prices': typeof appPricesRoute
   '/workshop': typeof appWorkshopRoute
   '/forget-password': typeof authForgetPasswordRoute
@@ -217,7 +210,6 @@ export interface FileRoutesByTo {
   '/ai': typeof AiRoute
   '/404': typeof app404Route
   '/about': typeof appAboutRoute
-  '/leaderboard': typeof appLeaderboardRoute
   '/prices': typeof appPricesRoute
   '/workshop': typeof appWorkshopRoute
   '/forget-password': typeof authForgetPasswordRoute
@@ -248,7 +240,6 @@ export interface FileRoutesById {
   '/(admin)/panel': typeof adminPanelRouteRouteWithChildren
   '/(app)/404': typeof app404Route
   '/(app)/about': typeof appAboutRoute
-  '/(app)/leaderboard': typeof appLeaderboardRoute
   '/(app)/prices': typeof appPricesRoute
   '/(app)/workshop': typeof appWorkshopRoute
   '/(auth)/forget-password': typeof authForgetPasswordRoute
@@ -279,7 +270,6 @@ export interface FileRouteTypes {
     | '/panel'
     | '/404'
     | '/about'
-    | '/leaderboard'
     | '/prices'
     | '/workshop'
     | '/forget-password'
@@ -307,7 +297,6 @@ export interface FileRouteTypes {
     | '/ai'
     | '/404'
     | '/about'
-    | '/leaderboard'
     | '/prices'
     | '/workshop'
     | '/forget-password'
@@ -337,7 +326,6 @@ export interface FileRouteTypes {
     | '/(admin)/panel'
     | '/(app)/404'
     | '/(app)/about'
-    | '/(app)/leaderboard'
     | '/(app)/prices'
     | '/(app)/workshop'
     | '/(auth)/forget-password'
@@ -421,13 +409,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof appAboutRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/leaderboard': {
-      id: '/(app)/leaderboard'
-      path: '/leaderboard'
-      fullPath: '/leaderboard'
-      preLoaderRoute: typeof appLeaderboardRouteImport
       parentRoute: typeof appRouteRoute
     }
     '/(app)/prices': {
@@ -600,7 +581,6 @@ const appuserAccountRouteRouteWithChildren =
 interface appRouteRouteChildren {
   app404Route: typeof app404Route
   appAboutRoute: typeof appAboutRoute
-  appLeaderboardRoute: typeof appLeaderboardRoute
   appPricesRoute: typeof appPricesRoute
   appWorkshopRoute: typeof appWorkshopRoute
   appIndexRoute: typeof appIndexRoute
@@ -612,7 +592,6 @@ interface appRouteRouteChildren {
 const appRouteRouteChildren: appRouteRouteChildren = {
   app404Route: app404Route,
   appAboutRoute: appAboutRoute,
-  appLeaderboardRoute: appLeaderboardRoute,
   appPricesRoute: appPricesRoute,
   appWorkshopRoute: appWorkshopRoute,
   appIndexRoute: appIndexRoute,

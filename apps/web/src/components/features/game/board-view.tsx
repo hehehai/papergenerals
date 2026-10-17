@@ -24,6 +24,9 @@ export function BoardView({
   clickRef.current = onSquareClick;
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
+  // The scene loads asynchronously: use the orientation current at that time.
+  const orientationRef = useRef(orientation);
+  orientationRef.current = orientation;
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
@@ -35,7 +38,7 @@ export function BoardView({
         const { BoardScene } = await import("@/game/board-scene");
         if (cancelled || !containerRef.current) return;
         const scene = new BoardScene(containerRef.current, {
-          orientation,
+          orientation: orientationRef.current,
           onSquareClick: (sq) => clickRef.current(sq),
         });
         sceneRef.current = scene;
