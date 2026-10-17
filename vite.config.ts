@@ -16,6 +16,7 @@ export default defineConfig({
       "**/.wrangler",
       "**/wrangler.toml",
       "**/.source",
+      "docs/design/mockups",
     ],
     printWidth: 80,
     sortPackageJson: false,
