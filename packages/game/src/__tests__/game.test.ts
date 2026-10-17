@@ -168,7 +168,7 @@ describe("protocol & designs", () => {
   });
 
   it("accepts the built-in sample designs", () => {
-    for (const d of Object.values(SAMPLE_SET))
+    for (const d of Object.values(SAMPLE_SET.pieces))
       expect(pieceDesignSchema.safeParse(d).success).toBe(true);
   });
 });

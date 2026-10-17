@@ -1,6 +1,6 @@
 import {
+  normalizePieceSet,
   type PieceSetDesigns,
-  pieceSetDesignsSchema,
   SAMPLE_SET,
 } from "@papergenerals/game";
 
@@ -42,8 +42,8 @@ export function loadLocalDesigns(): PieceSetDesigns {
   try {
     const raw = localStorage.getItem(DESIGNS_KEY);
     if (!raw) return SAMPLE_SET;
-    const parsed = pieceSetDesignsSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : SAMPLE_SET;
+    // Also migrates sets saved before decorations existed.
+    return normalizePieceSet(JSON.parse(raw)) ?? SAMPLE_SET;
   } catch {
     return SAMPLE_SET;
   }

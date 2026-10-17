@@ -2,6 +2,7 @@ import {
   type ChatLine,
   type ClientMessage,
   type MoveRecord,
+  normalizePieceSet,
   type PieceSetDesigns,
   type RoomState,
   type ServerMessage,
@@ -89,7 +90,14 @@ export function useRoom(code: string, { myDesigns }: Options) {
       switch (msg.t) {
         case "state": {
           setClockOffset(msg.state.serverTime - Date.now());
-          setState(msg.state);
+          // Rooms persisted before decorations may hold legacy-shaped sets.
+          setState({
+            ...msg.state,
+            designs: {
+              r: normalizePieceSet(msg.state.designs.r),
+              b: normalizePieceSet(msg.state.designs.b),
+            },
+          });
           emit({ type: "resync" });
           // Publish my custom pieces once per seat/round.
           const side = msg.state.you.side;
@@ -145,7 +153,13 @@ export function useRoom(code: string, { myDesigns }: Options) {
         case "designs":
           setState(
             (s) =>
-              s && { ...s, designs: { ...s.designs, [msg.side]: msg.designs } }
+              s && {
+                ...s,
+                designs: {
+                  ...s.designs,
+                  [msg.side]: normalizePieceSet(msg.designs),
+                },
+              }
           );
           break;
         case "presence":
