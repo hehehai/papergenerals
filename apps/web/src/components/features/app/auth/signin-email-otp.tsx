@@ -3,22 +3,20 @@ import { useForm } from "@tanstack/react-form";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { DoodleButton, DoodleInput } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
+import { FieldGroup } from "@/components/ui/field";
 import {
   InputOTP,
   InputOTPGroup,
-  InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+
+/** Separate paper slips per digit, ink outline, blue pencil when active. */
+const OTP_SLOT_CLASS =
+  "h-12 grow rounded-md border-2 border-ink/40 bg-paper-white font-cute text-2xl text-ink first:rounded-md last:rounded-md data-[active=true]:border-crayon-blue data-[active=true]:ring-0 aria-invalid:border-destructive";
 
 interface SigninEmailOtpProps {
   onSubmit: (data: SignInOtpFormData) => void;
@@ -76,7 +74,7 @@ export const SigninEmailOtp = ({
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit(onSubmit);
@@ -89,20 +87,24 @@ export const SigninEmailOtp = ({
               field.state.meta.isTouched && !field.state.meta.isValid;
 
             return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel className="sr-only">邮箱</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="signin-email"
+                invalid={isInvalid}
+                label="邮箱"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="off"
+                  id="signin-email"
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="邮箱"
+                  placeholder="name@example.com"
                   type="email"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>
@@ -114,73 +116,39 @@ export const SigninEmailOtp = ({
                 const isInvalid =
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel className="sr-only">验证码</FieldLabel>
+                  <PaperField
+                    errors={field.state.meta.errors}
+                    htmlFor="signin-otp"
+                    invalid={isInvalid}
+                    label="验证码"
+                  >
+                    {/* Children mode: InputOTPSlot reads the slot state from
+                        input-otp's context, which `render` mode doesn't provide. */}
                     <InputOTP
                       aria-invalid={isInvalid}
-                      disabled={field.state.value === ""}
+                      containerClassName="gap-4"
+                      id="signin-otp"
                       maxLength={6}
                       name={field.name}
                       onBlur={field.handleBlur}
                       onChange={field.handleChange}
                       pattern={REGEXP_ONLY_DIGITS}
-                      render={({ slots }) => (
-                        <>
-                          <InputOTPGroup className="grow">
-                            {slots[0] && (
-                              <InputOTPSlot
-                                className="grow"
-                                index={0}
-                                {...slots[0]}
-                              />
-                            )}
-                            {slots[1] && (
-                              <InputOTPSlot
-                                className="grow"
-                                index={1}
-                                {...slots[1]}
-                              />
-                            )}
-                            {slots[2] && (
-                              <InputOTPSlot
-                                className="grow"
-                                index={2}
-                                {...slots[2]}
-                              />
-                            )}
-                          </InputOTPGroup>
-                          <InputOTPSeparator />
-                          <InputOTPGroup className="grow">
-                            {slots[3] && (
-                              <InputOTPSlot
-                                className="grow"
-                                index={3}
-                                {...slots[3]}
-                              />
-                            )}
-                            {slots[4] && (
-                              <InputOTPSlot
-                                className="grow"
-                                index={4}
-                                {...slots[4]}
-                              />
-                            )}
-                            {slots[5] && (
-                              <InputOTPSlot
-                                className="grow"
-                                index={5}
-                                {...slots[5]}
-                              />
-                            )}
-                          </InputOTPGroup>
-                        </>
-                      )}
                       value={field.state.value}
-                    />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
-                  </Field>
+                    >
+                      {[0, 3].map((start) => (
+                        <InputOTPGroup className="grow gap-2" key={start}>
+                          {[start, start + 1, start + 2].map((index) => (
+                            <InputOTPSlot
+                              aria-invalid={isInvalid}
+                              className={OTP_SLOT_CLASS}
+                              index={index}
+                              key={index}
+                            />
+                          ))}
+                        </InputOTPGroup>
+                      ))}
+                    </InputOTP>
+                  </PaperField>
                 );
               }}
             </form.Field>
@@ -189,15 +157,15 @@ export const SigninEmailOtp = ({
         ) : (
           <form.Subscribe<string> selector={(state) => state.values.email}>
             {(email) => (
-              <Button
-                className="w-full"
-                disabled={!email || sending}
+              <DoodleButton
+                block
+                disabled={!email}
+                loading={sending}
                 onClick={handleSendOtp}
-                type="button"
-                variant="outline"
+                tone="yellow"
               >
                 {sending ? "发送中…" : "发送验证码"}
-              </Button>
+              </DoodleButton>
             )}
           </form.Subscribe>
         )}

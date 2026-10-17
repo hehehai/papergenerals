@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { confirmDialog } from "@/components/shared/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { DoodleButton, DoodleCard } from "@/components/doodle";
+import { PanelHeading } from "@/components/features/app/account/settings-panel";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { client, orpc } from "@/lib/orpc";
@@ -52,17 +53,13 @@ export function DataManagementTab() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Delete Feedback */}
-      <section className="space-y-3">
-        <div>
-          <h3 className="font-medium">我的反馈</h3>
-          <p className="text-muted-foreground text-sm">
-            删除你提交过的所有反馈。
-          </p>
-        </div>
-        <Button
-          disabled={deleteFeedbackMutation.isPending}
+    <div className="space-y-8">
+      <section>
+        <PanelHeading description="删除你提交过的所有反馈。">
+          我的反馈
+        </PanelHeading>
+        <DoodleButton
+          loading={deleteFeedbackMutation.isPending}
           onClick={() =>
             confirmDialog.openWithPayload({
               title: "删除全部反馈",
@@ -74,31 +71,27 @@ export function DataManagementTab() {
               },
             })
           }
-          variant="outline"
+          size="sm"
         >
           {deleteFeedbackMutation.isPending ? "删除中…" : "删除全部反馈"}
-        </Button>
+        </DoodleButton>
       </section>
 
-      <hr />
-
-      {/* Delete Account */}
-      <section className="space-y-3">
-        <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-4">
-          <h3 className="font-medium text-destructive">删除账号</h3>
-          <p className="mt-1 text-muted-foreground text-sm">
-            永久删除你的账号及所有相关数据，此操作无法撤销。
-          </p>
-          <Button
-            className="mt-4"
-            disabled={deleteAccountMutation.isPending}
-            onClick={handleDeleteAccount}
-            variant="destructive"
-          >
-            {deleteAccountMutation.isPending ? "删除中…" : "删除账号"}
-          </Button>
-        </div>
-      </section>
+      <DoodleCard className="p-5" hatched={false} shadow={false} tone="red">
+        <h3 className="font-cute text-crayon-red-line text-xl">删除账号</h3>
+        <p className="mt-1 font-read text-ink-soft text-sm">
+          永久删除你的账号及所有相关数据，此操作无法撤销。
+        </p>
+        <DoodleButton
+          className="mt-4"
+          loading={deleteAccountMutation.isPending}
+          onClick={handleDeleteAccount}
+          size="sm"
+          tone="red"
+        >
+          {deleteAccountMutation.isPending ? "删除中…" : "删除账号"}
+        </DoodleButton>
+      </DoodleCard>
     </div>
   );
 }

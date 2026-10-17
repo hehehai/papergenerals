@@ -1,9 +1,9 @@
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { DoodleButton } from "@/components/doodle";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { AuthCard, AuthLink, GuestLink, MailNote } from "./auth-card";
 
 interface VerifyEmailInvalidProps {
   email?: string;
@@ -37,60 +37,47 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
 
   if (isResent) {
     return (
-      <div className="w-full max-w-sm">
-        <header>
-          <img
-            alt="纸上谈兵"
-            className="mb-3 size-10"
-            height={60}
-            src="/images/logo.svg"
-            width={60}
-          />
-          <h1 className="mb-1 text-2xl">查收邮件</h1>
-          <p className="mb-8 text-secondary-foreground">
-            新的验证邮件已发送至 {email}，请查收。
+      <AuthCard
+        description={
+          <>
+            新的验证邮件已发送至{" "}
+            <strong className="font-medium text-ink">{email}</strong>
+            ，请查收。
+          </>
+        }
+        footer={
+          <p>
+            已经验证过了？<AuthLink to="/signin">去登录</AuthLink>
           </p>
-        </header>
-        <footer className="mt-10">
-          <p className="text-secondary-foreground text-sm">
-            已经验证过了？
-            <Link className="text-foreground hover:underline" to="/signin">
-              去登录
-            </Link>
-          </p>
-        </footer>
-      </div>
+        }
+        title="查收邮件"
+      >
+        <MailNote />
+      </AuthCard>
     );
   }
 
   return (
-    <div className="w-full max-w-sm">
-      <header>
-        <img
-          alt="纸上谈兵"
-          className="mb-3 size-10"
-          height={60}
-          src="/images/logo.svg"
-          width={60}
-        />
-        <h1 className="mb-1 text-2xl">链接无效或已过期</h1>
-        <p className="mb-8 text-secondary-foreground">
-          这个验证链接已失效，请重新获取。
+    <AuthCard
+      description="这个验证链接已失效，请重新获取。"
+      footer={
+        <p>
+          已经验证过了？<AuthLink to="/signin">去登录</AuthLink>
         </p>
-      </header>
+      }
+      title="链接无效或已过期"
+    >
       {email && (
-        <Button className="w-full" disabled={isPending} onClick={handleResend}>
+        <DoodleButton
+          block
+          loading={isPending}
+          onClick={handleResend}
+          tone="red"
+        >
           {isPending ? "发送中…" : "重新发送验证邮件"}
-        </Button>
+        </DoodleButton>
       )}
-      <footer className="mt-10">
-        <p className="text-secondary-foreground text-sm">
-          已经验证过了？
-          <Link className="text-foreground hover:underline" to="/signin">
-            去登录
-          </Link>
-        </p>
-      </footer>
-    </div>
+      <GuestLink className={email ? "mt-6" : undefined} />
+    </AuthCard>
   );
 };

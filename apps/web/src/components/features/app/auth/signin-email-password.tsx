@@ -3,8 +3,8 @@ import {
   signInPasswordSchema,
 } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { DoodleInput } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
 
 interface SigninEmailPasswordProps {
   onSubmit: (data: SignInPasswordFormData) => void;
@@ -30,7 +30,7 @@ export const SigninEmailPassword = ({
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -41,20 +41,24 @@ export const SigninEmailPassword = ({
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">邮箱</FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="signin-email"
+              invalid={isInvalid}
+              label="邮箱"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 autoComplete="off"
+                id="signin-email"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="邮箱"
+                placeholder="name@example.com"
                 type="email"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>
@@ -63,21 +67,24 @@ export const SigninEmailPassword = ({
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">密码</FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="signin-password"
+              invalid={isInvalid}
+              label="密码"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 autoComplete="off"
-                id={field.name}
+                id="signin-password"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="密码"
+                placeholder="输入密码"
                 type="password"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>

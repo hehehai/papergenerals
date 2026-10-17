@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SettingsPanel } from "@/components/features/app/account/settings-panel";
+import { AccountPageHeader } from "@/components/features/app/account/settings-panel";
 import { SubscriptionTab } from "@/components/features/app/profile/subscription-tab";
 import { createPageMeta } from "@/lib/seo";
 
@@ -12,8 +12,13 @@ export const Route = createFileRoute("/(app)/(user)/account/subscription")({
 
 function AccountSubscriptionPage() {
   return (
-    <SettingsPanel title="订阅">
+    <div className="space-y-8">
+      <AccountPageHeader
+        description="查看当前方案、AI 润色额度和账单记录。"
+        eyebrow="账号"
+        title="订阅"
+      />
       <SubscriptionTab />
-    </SettingsPanel>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { confirmDialog } from "@/components/shared/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { DoodleButton } from "@/components/doodle";
 import type { FeedbackRow } from "./types";
 import { useFeedbackActions } from "./use-submit-actions";
 
@@ -33,17 +33,24 @@ export function FeedbackRowActions({
   const canEdit = feedback.status === "PENDING";
 
   return (
-    <div className="flex items-center justify-end gap-1.5">
+    <div className="flex shrink-0 items-center justify-end gap-2">
       {canEdit && (
-        <Button onClick={() => onEdit(feedback)} size="sm" variant="outline">
-          <span className="i-hugeicons-pencil-edit-02 size-3.5" />
+        <DoodleButton
+          icon={<span className="i-hugeicons-pencil-edit-02 size-full" />}
+          onClick={() => onEdit(feedback)}
+          size="xs"
+        >
           编辑
-        </Button>
+        </DoodleButton>
       )}
-      <Button onClick={handleDelete} size="sm" variant="outline">
-        <span className="i-hugeicons-delete-03 size-3.5" />
+      <DoodleButton
+        icon={<span className="i-hugeicons-delete-03 size-full" />}
+        onClick={handleDelete}
+        size="xs"
+        tone="ghost"
+      >
         删除
-      </Button>
+      </DoodleButton>
     </div>
   );
 }

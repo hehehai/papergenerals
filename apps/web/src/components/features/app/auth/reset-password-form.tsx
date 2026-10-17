@@ -1,10 +1,11 @@
 import type { ResetPasswordSetFormData } from "@papergenerals/common";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { DoodleButton } from "@/components/doodle";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { AuthCard, AuthLink, DoneNote } from "./auth-card";
 import { ForgotPasswordSet } from "./forgot-password-set";
 
 interface ResetPasswordFormProps {
@@ -50,91 +51,68 @@ export const ResetPasswordForm = ({ email, token }: ResetPasswordFormProps) => {
   // Invalid/expired token state
   if (isInvalid) {
     return (
-      <div className="w-full max-w-sm">
-        <header>
-          <img
-            alt="纸上谈兵"
-            className="mb-3 size-10"
-            height={60}
-            src="/images/logo.svg"
-            width={60}
-          />
-          <h1 className="mb-1 text-2xl">链接无效或已过期</h1>
-          <p className="mb-8 text-secondary-foreground">
-            这个重置密码的链接已失效，请重新申请一个。
+      <AuthCard
+        description="这个重置密码的链接已失效，请重新申请一个。"
+        footer={
+          <p>
+            想起密码了？<AuthLink to="/signin">去登录</AuthLink>
           </p>
-        </header>
-        <Button
-          className="w-full"
+        }
+        title="链接无效或已过期"
+      >
+        <DoodleButton
+          block
           onClick={() => navigate({ to: "/forget-password" })}
+          tone="red"
         >
           重新申请
-        </Button>
-        <footer className="mt-10">
-          <p className="text-secondary-foreground text-sm">
-            想起密码了？
-            <Link className="text-foreground hover:underline" to="/signin">
-              去登录
-            </Link>
-          </p>
-        </footer>
-      </div>
+        </DoodleButton>
+      </AuthCard>
     );
   }
 
   // Success state
   if (isSuccess) {
     return (
-      <div className="w-full max-w-sm">
-        <header>
-          <img
-            alt="纸上谈兵"
-            className="mb-3 size-10"
-            height={60}
-            src="/images/logo.svg"
-            width={60}
-          />
-          <h1 className="mb-1 text-2xl">密码已重置</h1>
-          <p className="mb-8 text-secondary-foreground">
-            密码重置成功，现在可以用新密码登录了。
-          </p>
-        </header>
-        <Button className="w-full" onClick={() => navigate({ to: "/signin" })}>
+      <AuthCard
+        description="密码重置成功，现在可以用新密码登录了。"
+        title="密码已重置"
+      >
+        <DoneNote>改好啦 ✓</DoneNote>
+        <DoodleButton
+          block
+          onClick={() =>
+            navigate({ to: "/signin", search: { mode: "password" } })
+          }
+          tone="green"
+        >
           去登录
-        </Button>
-      </div>
+        </DoodleButton>
+      </AuthCard>
     );
   }
 
   // Reset password form
   return (
-    <div className="w-full max-w-sm">
-      <header>
-        <img
-          alt="纸上谈兵"
-          className="mb-3 size-10"
-          height={60}
-          src="/images/logo.svg"
-          width={60}
-        />
-        <h1 className="mb-1 text-2xl">设置新密码</h1>
-        <p className="mb-8 text-secondary-foreground">
-          为 {email} 设置一个新密码
+    <AuthCard
+      description={
+        <>
+          为 <strong className="font-medium text-ink">{email}</strong>{" "}
+          设置一个新密码。
+        </>
+      }
+      footer={
+        <p>
+          想起密码了？<AuthLink to="/signin">去登录</AuthLink>
         </p>
-      </header>
+      }
+      title="设置新密码"
+    >
       <ForgotPasswordSet onSubmit={handleSubmit}>
-        <Button className="w-full" disabled={isPending} type="submit">
+        <DoodleButton block loading={isPending} tone="red" type="submit">
           {isPending ? "重置中…" : "重置密码"}
-        </Button>
+        </DoodleButton>
       </ForgotPasswordSet>
-      <footer className="mt-10">
-        <p className="text-secondary-foreground text-sm">
-          想起密码了？
-          <Link className="text-foreground hover:underline" to="/signin">
-            去登录
-          </Link>
-        </p>
-      </footer>
-    </div>
+    </AuthCard>
   );
 };

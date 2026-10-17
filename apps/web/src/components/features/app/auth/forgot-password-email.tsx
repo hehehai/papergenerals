@@ -3,8 +3,8 @@ import {
   resetPasswordEmailSchema,
 } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { DoodleInput } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
 
 interface ForgotPasswordEmailProps {
   onSubmit: (data: ResetPasswordEmailFormData) => void;
@@ -29,7 +29,7 @@ export const ForgotPasswordEmail = ({
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -40,23 +40,24 @@ export const ForgotPasswordEmail = ({
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only" htmlFor={field.name}>
-                邮箱
-              </FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="forgot-email"
+              invalid={isInvalid}
+              label="邮箱"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 autoComplete="off"
-                id={field.name}
+                id="forgot-email"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="邮箱"
+                placeholder="name@example.com"
                 type="email"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>

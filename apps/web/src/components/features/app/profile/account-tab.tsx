@@ -1,14 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useHydrated } from "@tanstack/react-router";
+import { DoodleBadge, DoodleButton } from "@/components/doodle";
 import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemTitle,
-} from "@/components/ui/item";
+  PanelHeading,
+  PanelRow,
+} from "@/components/features/app/account/settings-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { orpc } from "@/lib/orpc";
 import {
@@ -20,6 +16,7 @@ import {
 import { ProfileForm } from "./profile-form";
 
 export function AccountTab() {
+  const hydrated = useHydrated();
   const { data: profile, isLoading } = useQuery(
     orpc.app.user.getProfile.queryOptions()
   );
@@ -41,14 +38,16 @@ export function AccountTab() {
     }
   };
 
-  if (isLoading || !profile) {
+  // Skeleton until hydrated: the server has no profile data, the client may
+  // already have it cached — rendering it straight away would mismatch.
+  if (!hydrated || isLoading || !profile) {
     return <AccountTabSkeleton />;
   }
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-4">
-        <h3 className="font-medium">个人资料</h3>
+    <div className="space-y-8">
+      <section>
+        <PanelHeading>个人资料</PanelHeading>
         <ProfileForm
           profile={{
             name: profile.name,
@@ -59,58 +58,45 @@ export function AccountTab() {
         />
       </section>
 
-      <section className="space-y-3">
-        <h3 className="font-medium">账号</h3>
-        <ItemGroup>
-          <Item size="sm" variant="muted">
-            <ItemContent>
-              <ItemTitle>
+      <section>
+        <PanelHeading>登录账号</PanelHeading>
+        <div>
+          <PanelRow
+            actions={
+              <DoodleButton onClick={handleEmailAction} size="sm">
+                {profile.emailVerified ? "修改" : "去验证"}
+              </DoodleButton>
+            }
+            description={profile.email}
+            title={
+              <>
                 邮箱
                 {profile.emailVerified ? (
-                  <Badge className="py-px" shape="dot" variant="default">
-                    已验证
-                  </Badge>
+                  <DoodleBadge rotate={-2} tone="green">
+                    已验证 ✓
+                  </DoodleBadge>
                 ) : (
-                  <Badge className="py-px" shape="dot" variant="secondary">
+                  <DoodleBadge rotate={-2} tone="yellow">
                     未验证
-                  </Badge>
+                  </DoodleBadge>
                 )}
-              </ItemTitle>
-              <ItemDescription>{profile.email}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Button
-                className="min-w-18"
-                onClick={handleEmailAction}
-                size="sm"
-                variant="outline"
-              >
-                {profile.emailVerified ? "修改" : "去验证"}
-              </Button>
-            </ItemActions>
-          </Item>
-
-          <Item size="sm" variant="muted">
-            <ItemContent>
-              <ItemTitle>密码</ItemTitle>
-              <ItemDescription>
-                {profile.hasCredential
-                  ? "已设置密码"
-                  : "尚未设置密码（当前使用第三方登录）"}
-              </ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Button
-                className="min-w-18"
-                onClick={handlePasswordAction}
-                size="sm"
-                variant="outline"
-              >
+              </>
+            }
+          />
+          <PanelRow
+            actions={
+              <DoodleButton onClick={handlePasswordAction} size="sm">
                 {profile.hasCredential ? "修改" : "设置密码"}
-              </Button>
-            </ItemActions>
-          </Item>
-        </ItemGroup>
+              </DoodleButton>
+            }
+            description={
+              profile.hasCredential
+                ? "已设置密码"
+                : "尚未设置密码（当前使用第三方登录）"
+            }
+            title="密码"
+          />
+        </div>
       </section>
     </div>
   );

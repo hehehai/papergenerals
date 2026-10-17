@@ -1,10 +1,11 @@
 import type { ResetPasswordEmailFormData } from "@papergenerals/common";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { DoodleButton } from "@/components/doodle";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { AuthCard, AuthLink, GuestLink, MailNote } from "./auth-card";
 import { ForgotPasswordEmail } from "./forgot-password-email";
 
 export const ForgotPassword = () => {
@@ -38,78 +39,57 @@ export const ForgotPassword = () => {
   // Show email sent confirmation
   if (emailSent) {
     return (
-      <div className="w-full max-w-sm">
-        <header>
-          <img
-            alt="纸上谈兵"
-            className="mb-3 size-10"
-            height={60}
-            src="/images/logo.svg"
-            width={60}
-          />
-          <h1 className="mb-1 text-2xl">查收邮件</h1>
-          <p className="mb-8 text-secondary-foreground">
-            重置密码的验证码已发送至 {email}，请查收邮件并按提示重置密码。
+      <AuthCard
+        description={
+          <>
+            重置密码的验证码已发送至{" "}
+            <strong className="font-medium text-ink">{email}</strong>
+            ，请查收邮件并按提示重置密码。
+          </>
+        }
+        footer={
+          <p>
+            想起密码了？<AuthLink to="/signin">去登录</AuthLink>
           </p>
-        </header>
+        }
+        title="查收邮件"
+      >
+        <MailNote />
         <div className="space-y-3">
-          <Button
-            className="w-full"
+          <DoodleButton
+            block
             onClick={() =>
               navigate({ to: "/signin", search: { mode: "email-otp" } })
             }
+            tone="red"
           >
             去登录
-          </Button>
-          <Button
-            className="w-full"
-            onClick={() => setEmailSent(false)}
-            variant="secondary"
-          >
+          </DoodleButton>
+          <DoodleButton block onClick={() => setEmailSent(false)} tone="ghost">
             重新发送
-          </Button>
+          </DoodleButton>
         </div>
-        <footer className="mt-10">
-          <p className="text-secondary-foreground text-sm">
-            想起密码了？
-            <Link className="text-foreground hover:underline" to="/signin">
-              去登录
-            </Link>
-          </p>
-        </footer>
-      </div>
+      </AuthCard>
     );
   }
 
   // Show email input form
   return (
-    <div className="w-full max-w-sm">
-      <header>
-        <img
-          alt="纸上谈兵"
-          className="mb-3 size-10"
-          height={60}
-          src="/images/logo.svg"
-          width={60}
-        />
-        <h1 className="mb-1 text-2xl">忘记密码</h1>
-        <p className="mb-8 text-secondary-foreground">
-          输入注册邮箱，我们会发一个验证码帮你重置密码。
+    <AuthCard
+      description="输入注册邮箱，我们会发一个验证码帮你重置密码。"
+      footer={
+        <p>
+          想起密码了？<AuthLink to="/signin">去登录</AuthLink>
         </p>
-      </header>
+      }
+      title="忘记密码"
+    >
       <ForgotPasswordEmail onSubmit={handleEmailSubmit}>
-        <Button className="w-full" disabled={isPending} type="submit">
+        <DoodleButton block loading={isPending} tone="red" type="submit">
           {isPending ? "发送中…" : "发送验证码"}
-        </Button>
+        </DoodleButton>
       </ForgotPasswordEmail>
-      <footer className="mt-10">
-        <p className="text-secondary-foreground text-sm">
-          想起密码了？
-          <Link className="text-foreground hover:underline" to="/signin">
-            去登录
-          </Link>
-        </p>
-      </footer>
-    </div>
+      <GuestLink className="mt-6" />
+    </AuthCard>
   );
 };

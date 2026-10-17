@@ -34,7 +34,7 @@ export const PLAN_CARD_DEFINITIONS: Record<
   [SubscriptionPlan.FREE]: {
     id: "free",
     description: "免费和朋友对弈，还能画几套自己的棋子。",
-    features: ["与好友无限对局", "积分赛与排行榜"],
+    features: ["与好友无限对局", "胜 / 负 / 和战绩记录"],
   },
   [SubscriptionPlan.PRO]: {
     id: "pro",

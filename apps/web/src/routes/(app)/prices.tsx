@@ -8,15 +8,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { SubscriptionStatusBadge } from "@/components/features/common/subscription/subscription-status-badge";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  DoodleButton,
+  DoodleCard,
+  DoodleSegmented,
+  type DoodleTone,
+  Scribble,
+  Sun,
+  Underline,
+} from "@/components/doodle";
+import { SubscriptionStatusDoodleBadge } from "@/components/features/common/subscription/subscription-status-doodle-badge";
 import { authClient } from "@/lib/auth-client";
 import { getThrownErrorMessage } from "@/lib/auth-errors";
 import { client, orpc } from "@/lib/orpc";
@@ -28,7 +29,6 @@ import {
   getCheckoutSlug,
   getEffectivePlan,
   getPlanLabel,
-  getAiQuotaLabel,
   PLAN_CARD_DEFINITIONS,
 } from "@/lib/subscription";
 import {
@@ -148,35 +148,33 @@ function PricingPage() {
   };
 
   return (
-    <div className="container mx-auto flex flex-col gap-8 px-4 py-12">
+    <div className="container relative mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-12 pb-20">
+      <Sun
+        animate="spin"
+        className="pointer-events-none absolute top-6 right-4 hidden w-24 md:block"
+      />
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-balance font-semibold text-3xl">会员与价格</h1>
-        <p className="mt-3 text-pretty text-muted-foreground text-sm">
+        <h1 className="text-balance font-brush text-[2.75rem] text-ink leading-tight md:text-6xl">
+          会员与<Underline>价格</Underline>
+        </h1>
+        <p className="mt-4 text-pretty font-read text-[0.95rem] text-pencil-muted">
           挑一个适合你的方案，随时可以升级或管理订阅。
         </p>
       </div>
 
-      <div className="mx-auto inline-flex rounded-lg border bg-muted/40 p-1">
-        {BILLING_CYCLE_OPTIONS.map((option) => {
-          const isActive = billingCycle === option.id;
-          return (
-            <button
-              className={
-                isActive
-                  ? "rounded-md bg-background px-4 py-2 font-medium text-sm shadow-sm"
-                  : "rounded-md px-4 py-2 text-muted-foreground text-sm"
-              }
-              key={option.id}
-              onClick={() => setBillingCycle(option.id)}
-              type="button"
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      <DoodleSegmented<BillingCycleId>
+        aria-label="计费周期"
+        className="justify-center"
+        onValueChange={setBillingCycle}
+        options={BILLING_CYCLE_OPTIONS.map((option) => ({
+          value: option.id,
+          label: option.label,
+        }))}
+        tone="yellow"
+        value={billingCycle}
+      />
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-10 pt-4 md:grid-cols-3 md:gap-6 lg:gap-8">
         {[
           SubscriptionPlan.FREE,
           SubscriptionPlan.PRO,
@@ -184,102 +182,145 @@ function PricingPage() {
         ].map((plan) => {
           const definition = PLAN_CARD_DEFINITIONS[plan];
           const features = SUBSCRIPTION_PLAN_FEATURES[plan];
-          const isCurrent = currentPlan === plan;
+          const isCurrent = isAuthed && currentPlan === plan;
+          const look = PLAN_LOOK[plan];
 
           return (
-            <Card key={plan}>
-              <CardHeader className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-balance text-base">
-                    {features.label}
-                  </CardTitle>
-                  {isCurrent && (
-                    <SubscriptionStatusBadge status={currentStatus} />
+            <DoodleCard
+              className="flex flex-col px-6 pt-8 pb-6"
+              key={plan}
+              rotate={look.rotate}
+              tape
+              tone="white"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-hand text-[2.25rem] text-ink leading-tight">
+                  {isCurrent ? (
+                    <Scribble color="#e0572e">{features.label}</Scribble>
+                  ) : (
+                    features.label
                   )}
-                </div>
-                <p className="text-pretty text-muted-foreground text-sm">
-                  {definition.description}
-                </p>
-                <p className="font-semibold text-2xl tabular-nums">
-                  {plan === SubscriptionPlan.FREE
-                    ? "免费"
-                    : billingCycle === "yearly"
-                      ? "按年付费"
-                      : "按月付费"}
-                </p>
-              </CardHeader>
-
-              <CardContent className="space-y-2 text-sm">
-                {definition.features.map((feature) => (
-                  <div className="flex items-center gap-2" key={feature}>
-                    <span className="i-hugeicons-checkmark-circle-02 size-4 text-primary" />
-                    <span>{feature}</span>
-                  </div>
-                ))}
-                <div className="flex items-center gap-2">
-                  <span className="i-hugeicons-checkmark-circle-02 size-4 text-primary" />
-                  <span>
-                    自定义棋子：最多{" "}
-                    {features.maxPieceSets.toLocaleString("zh-CN")} 套
+                </h2>
+                {isCurrent && (
+                  <span className="flex flex-col items-end gap-1">
+                    <span className="rotate-3 font-hand text-crayon-red text-xl">
+                      当前方案
+                    </span>
+                    <SubscriptionStatusDoodleBadge status={currentStatus} />
                   </span>
-                </div>
-                <div className="flex items-center gap-2" data-ai-quota={plan}>
-                  <span className="i-hugeicons-checkmark-circle-02 size-4 text-primary" />
-                  <span>{getAiQuotaLabel(plan)}</span>
-                </div>
-              </CardContent>
+                )}
+              </div>
+              <p className="mt-2 min-h-[2.75rem] text-pretty font-read text-pencil-muted text-sm leading-relaxed">
+                {definition.description}
+              </p>
+              <p className="mt-4 font-cute text-[1.75rem] text-ink">
+                {plan === SubscriptionPlan.FREE
+                  ? "免费"
+                  : billingCycle === "yearly"
+                    ? "按年付费"
+                    : "按月付费"}
+              </p>
 
-              <CardFooter className="flex flex-col gap-2">
+              <ul className="mt-4 mb-6 space-y-2 font-cute text-[1.0625rem] text-ink-soft">
+                {definition.features.map((feature) => (
+                  <PlanFeature key={feature}>{feature}</PlanFeature>
+                ))}
+                <PlanFeature>
+                  自定义棋子：最多{" "}
+                  {features.maxPieceSets.toLocaleString("zh-CN")} 套
+                </PlanFeature>
+              </ul>
+
+              <div className="mt-auto">
                 {isAuthed ? (
                   plan === SubscriptionPlan.FREE ? (
-                    <Button
+                    <DoodleButton
+                      block
                       disabled={isCurrent || portalMutation.isPending}
                       onClick={handleOpenPortal}
-                      variant="outline"
+                      tone="plain"
                     >
                       {isCurrent ? "当前方案" : "前往管理"}
-                    </Button>
+                    </DoodleButton>
                   ) : isCurrent ? (
-                    <Button
-                      disabled={portalMutation.isPending}
+                    <DoodleButton
+                      block
+                      loading={portalMutation.isPending}
                       onClick={handleOpenPortal}
-                      variant="outline"
+                      tone="plain"
                     >
                       {portalMutation.isPending ? "正在打开…" : "管理订阅"}
-                    </Button>
+                    </DoodleButton>
                   ) : (
-                    <Button
+                    <DoodleButton
+                      block
                       disabled={checkoutMutation.isPending}
                       onClick={() => handleCheckout(plan)}
+                      tone={look.cta}
                     >
                       {checkoutMutation.isPending ? "正在跳转…" : "升级"}
-                    </Button>
+                    </DoodleButton>
                   )
                 ) : (
-                  <Button nativeButton={false} render={<Link to="/signin" />}>
+                  <DoodleButton
+                    block
+                    render={<Link to="/signin" />}
+                    tone={look.cta}
+                  >
                     登录后订阅
-                  </Button>
+                  </DoodleButton>
                 )}
-              </CardFooter>
-            </Card>
+              </div>
+            </DoodleCard>
           );
         })}
       </div>
 
+      {/* AI polish is the same for every plan, so it is one shared note. */}
+      <p className="-mt-2 text-center font-hand text-2xl text-ink-soft">
+        所有方案都包含：AI 润色 每天{" "}
+        {SUBSCRIPTION_PLAN_FEATURES[SubscriptionPlan.FREE].aiPolishPerDay} 次 ✎
+      </p>
+
       {isAuthed && (
-        <div className="rounded-xl border bg-card p-4 text-sm">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <DoodleCard
+          className="mx-auto w-full max-w-3xl px-5 py-3.5"
+          shadow={false}
+          tone="ghost"
+        >
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-cute text-[1.0625rem] text-ink-soft">
             <span>
-              当前方案：<strong>{getPlanLabel(currentPlan)}</strong>
+              当前方案：
+              <span className="text-ink">{getPlanLabel(currentPlan)}</span>
             </span>
-            <span>
+            <span className="flex items-center gap-1.5">
               状态：
-              <SubscriptionStatusBadge status={currentStatus} />
+              <SubscriptionStatusDoodleBadge status={currentStatus} />
             </span>
             <span>计费周期：{getBillingCycleLabel(currentCycle)}</span>
           </div>
-        </div>
+        </DoodleCard>
       )}
     </div>
+  );
+}
+
+const PLAN_LOOK: Record<
+  SubscriptionPlanType,
+  { cta: DoodleTone; rotate: number }
+> = {
+  [SubscriptionPlan.FREE]: { cta: "green", rotate: -1 },
+  [SubscriptionPlan.PRO]: { cta: "red", rotate: 0.6 },
+  [SubscriptionPlan.PRO_PLUS]: { cta: "blue", rotate: 1.2 },
+};
+
+function PlanFeature({ children, ...props }: React.ComponentProps<"li">) {
+  return (
+    <li className="flex items-start gap-2" {...props}>
+      <span aria-hidden="true" className="mt-px text-crayon-green-text">
+        ✓
+      </span>
+      <span>{children}</span>
+    </li>
   );
 }
