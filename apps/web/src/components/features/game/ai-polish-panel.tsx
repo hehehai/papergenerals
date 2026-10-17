@@ -6,7 +6,14 @@ import {
 } from "@papergenerals/game";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  DoodleButton,
+  DoodleCard,
+  DoodleInput,
+  DoodleSegmented,
+  StickyNote,
+} from "@/components/doodle";
 import { drawStrokes } from "@/game/draw-strokes";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
 
@@ -73,6 +80,8 @@ export interface AiPolishPanelProps {
   onUse: (type: PieceType, art: { id: string; url: string }) => void;
   /** Forget the current piece's picture. */
   onRemoveArt: () => void;
+  /** Close the sheet (shows a ✕ in the title). */
+  onClose?: () => void;
 }
 
 export function AiPolishPanel({
@@ -82,6 +91,7 @@ export function AiPolishPanel({
   design,
   onUse,
   onRemoveArt,
+  onClose,
 }: AiPolishPanelProps) {
   const queryClient = useQueryClient();
   const quotaOptions = orpc.app.ai.quota.queryOptions();
@@ -102,21 +112,21 @@ export function AiPolishPanel({
 
   if (!signedIn)
     return (
-      <section className="pg-card mt-4 p-4" data-testid="ai-panel">
+      <PanelFrame onClose={onClose}>
         <PanelTitle />
-        <p className="pg-hand mt-2 text-lg">
+        <p className="mt-2 font-read text-base leading-relaxed">
           AI
           画师会照着你的线稿，重新画成一张彩铅插画，剪下来立在棋子上，像纸片手办一样。
         </p>
-        <Link
-          to="/login"
-          className="pg-btn mt-3"
-          data-tone="primary"
+        <DoodleButton
+          render={<Link to="/login" />}
+          tone="purple"
+          className="mt-4"
           data-testid="ai-login"
         >
           登录后可用 AI 润色 →
-        </Link>
-      </section>
+        </DoodleButton>
+      </PanelFrame>
     );
 
   const strokes = design?.strokes ?? [];
@@ -181,13 +191,10 @@ export function AiPolishPanel({
   };
 
   return (
-    <section className="pg-card mt-4 p-4" data-testid="ai-panel">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <PanelFrame onClose={onClose}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pr-8">
         <PanelTitle />
-        <span
-          className="pg-hand text-lg text-[var(--pg-muted)]"
-          data-testid="ai-quota"
-        >
+        <span className="font-hand text-lg text-pencil" data-testid="ai-quota">
           {remaining === undefined
             ? "查看今天的次数…"
             : remaining > 0
@@ -212,111 +219,107 @@ export function AiPolishPanel({
         />
       ) : (
         <>
-          <p className="pg-hand mt-1 text-lg text-[var(--pg-muted)]">
+          <p className="mt-1 text-base text-pencil">
             照着你的线稿重新画成插画，剪下来立在「{PIECE_TYPE_LABELS[type]}
             」的底座上。
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="pg-hand w-14 shrink-0 text-lg">画风</span>
-            {STYLES.map(([s, label, title]) => (
-              <button
-                key={s}
-                type="button"
-                title={title}
-                className="pg-btn"
-                data-size="sm"
-                data-tone={style === s ? "primary" : undefined}
-                aria-pressed={style === s}
-                onClick={() => setStyle(s)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <label className="mt-2 flex items-center gap-2">
-            <span className="pg-hand w-14 shrink-0 text-lg">画的是</span>
-            <input
-              className="pg-input min-w-0 flex-1"
+          <Row label="画风">
+            <DoodleSegmented
+              aria-label="画风"
+              size="sm"
+              tone="purple"
+              value={style}
+              onValueChange={setStyle}
+              options={STYLES.map(([s, label, title]) => ({
+                value: s,
+                label: <span title={title}>{label}</span>,
+              }))}
+            />
+          </Row>
+          <Row label="画的是">
+            <DoodleInput
+              size="sm"
+              frameClassName="min-w-0 flex-1"
               value={hint}
               maxLength={40}
               placeholder={PIECE_SUBJECTS[type]}
               onChange={(e) => setHint(e.target.value)}
               data-testid="ai-hint"
             />
-          </label>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="pg-hand w-14 shrink-0 text-lg">画质</span>
-            <button
-              type="button"
-              className="pg-btn"
-              data-size="sm"
-              data-tone={quality === "fast" ? "primary" : undefined}
-              aria-pressed={quality === "fast"}
-              onClick={() => setQuality("fast")}
-            >
-              普通
-            </button>
-            <button
-              type="button"
-              className="pg-btn"
-              data-size="sm"
-              data-tone={quality === "fine" ? "primary" : undefined}
-              aria-pressed={quality === "fine"}
-              disabled={!fineOk}
-              title={
-                fineOk
-                  ? `更细致，消耗 ${costs.fine} 次`
-                  : "会员可用：更细致的大模型"
-              }
-              onClick={() => setQuality("fine")}
-            >
-              精绘（会员）
-            </button>
+          </Row>
+          <Row label="画质">
+            <DoodleSegmented
+              aria-label="画质"
+              size="sm"
+              tone="purple"
+              value={quality}
+              onValueChange={setQuality}
+              options={[
+                { value: "fast", label: "普通" },
+                {
+                  value: "fine",
+                  disabled: !fineOk,
+                  label: (
+                    <span
+                      title={
+                        fineOk
+                          ? `更细致，消耗 ${costs.fine} 次`
+                          : "会员可用：更细致的大模型"
+                      }
+                    >
+                      精绘（会员）
+                    </span>
+                  ),
+                },
+              ]}
+            />
             {!fineOk && quota.data && (
-              <Link to="/prices" className="pg-hand text-base underline">
+              <Link
+                to="/prices"
+                className="font-hand text-lg text-crayon-purple underline"
+              >
                 升级会员解锁
               </Link>
             )}
             {quality === "fine" && (
-              <span className="pg-hand text-base text-[var(--pg-muted)]">
+              <span className="text-[15px] text-faint">
                 每张消耗 {costs.fine} 次
               </span>
             )}
-          </div>
+          </Row>
 
           {phase.kind === "error" && (
-            <div
-              className="pg-sticky mt-3 text-lg"
-              data-tone="pink"
+            <StickyNote
+              tone="pink"
+              tape={false}
+              rotate={-0.6}
+              className="mt-3 text-lg"
               data-testid="ai-error"
-              style={{ transform: "rotate(-0.6deg)" }}
             >
               {phase.message}
               {phase.upgrade && (
-                <Link
-                  to="/prices"
-                  className="pg-btn ml-2"
-                  data-size="sm"
-                  data-tone="red"
+                <DoodleButton
+                  render={<Link to="/prices" />}
+                  size="xs"
+                  tone="red"
+                  className="ml-2"
                 >
                   升级会员
-                </Link>
+                </DoodleButton>
               )}
-            </div>
+            </StickyNote>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              className="pg-btn"
-              data-tone="red"
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <DoodleButton
+              tone="purple"
               data-testid="ai-polish"
               disabled={!strokes.length || noQuota || generating}
               onClick={generate}
             >
-              ✨ AI 润色
-            </button>
-            <span className="pg-hand text-base text-[var(--pg-muted)]">
+              ✦ 开始润色
+            </DoodleButton>
+            <span className="font-hand text-lg text-pencil">
               {!strokes.length
                 ? "先在画布上画几笔，AI 才知道要画什么"
                 : noQuota
@@ -324,43 +327,75 @@ export function AiPolishPanel({
                   : `大约要 3–10 秒 · 消耗 ${cost} 次`}
             </span>
             {noQuota && strokes.length > 0 && phase.kind !== "error" && (
-              <Link
-                to="/prices"
-                className="pg-btn"
-                data-size="sm"
-                data-tone="red"
-              >
+              <DoodleButton render={<Link to="/prices" />} size="xs" tone="red">
                 升级会员
-              </Link>
+              </DoodleButton>
             )}
           </div>
           {hasArt && (
-            <div className="pg-hand mt-3 flex flex-wrap items-center gap-2 text-base text-[var(--pg-muted)]">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-pencil">
               <span>
-                这只棋子已经有一张 AI 纸片图了，可以在上面的棋子格里切换角色 /
-                自绘 / AI。
+                这只棋子已经有一张 AI
+                纸片图了，可以在「风格」或套装的棋子格里切换角色 / 自绘 / AI。
               </span>
-              <button
-                type="button"
-                className="pg-btn"
-                data-size="sm"
-                onClick={onRemoveArt}
-              >
+              <DoodleButton size="xs" tone="ghost" onClick={onRemoveArt}>
                 删掉 AI 图
-              </button>
+              </DoodleButton>
             </div>
           )}
         </>
       )}
-    </section>
+    </PanelFrame>
+  );
+}
+
+/** The sheet: a white doodle card with an optional ✕. */
+function PanelFrame({
+  onClose,
+  children,
+}: {
+  onClose?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <DoodleCard
+      tone="white"
+      tape
+      render={<section />}
+      className="h-full overflow-y-auto p-5"
+      data-testid="ai-panel"
+    >
+      {onClose && (
+        <button
+          type="button"
+          aria-label="收起 AI 润色"
+          onClick={onClose}
+          className="dd-focus absolute top-3 right-3 z-10 grid size-8 place-items-center rounded-full font-hand text-2xl text-pencil hover:rotate-12 hover:text-ink"
+        >
+          ✕
+        </button>
+      )}
+      {children}
+    </DoodleCard>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="w-[4.5rem] shrink-0 font-hand text-[22px] whitespace-nowrap text-ink-soft">
+        {label}
+      </span>
+      {children}
+    </div>
   );
 }
 
 function PanelTitle() {
   return (
-    <h3 className="pg-hand text-2xl">
-      ✨ AI 润色
-      <span className="ml-2 text-base text-[var(--pg-muted)]">
+    <h3 className="font-hand text-[32px] leading-tight">
+      ✦ AI 润色
+      <span className="ml-2 font-cute text-[15px] text-faint">
         线稿 → 纸片立牌
       </span>
     </h3>
@@ -440,8 +475,8 @@ function Sketching({ startedAt }: { startedAt: number }) {
           </svg>
         </div>
       </div>
-      <p className="pg-hand text-2xl">{line}</p>
-      <p className="pg-hand text-base text-[var(--pg-muted)]">
+      <p className="font-hand text-2xl">{line}</p>
+      <p className="text-[15px] text-faint">
         已经画了 {secs} 秒，一般 3–10 秒就好
       </p>
     </div>
@@ -465,10 +500,11 @@ function ResultCard({
 }) {
   return (
     <div className="pg-pop-in mt-4" data-testid="ai-result">
-      <div
-        className="pg-card pg-tape mx-auto w-full max-w-[280px] p-3"
+      <DoodleCard
+        tape
+        rotate={-1.5}
+        className="mx-auto w-full max-w-[260px] p-3"
         style={{
-          transform: "rotate(-1.5deg)",
           background:
             "radial-gradient(circle at 50% 40%, #fffdf6, #f1e9d6 90%)",
         }}
@@ -479,39 +515,38 @@ function ResultCard({
           className="mx-auto aspect-square w-full object-contain drop-shadow-[2px_4px_3px_rgba(43,36,32,0.25)]"
           draggable={false}
         />
-      </div>
-      <p className="pg-hand mt-3 text-center text-lg text-[var(--pg-muted)]">
+      </DoodleCard>
+      <p className="mt-3 text-center font-hand text-xl text-pencil">
         「{PIECE_TYPE_LABELS[result.type]}
         」剪好啦！用上它，棋子就会变成这张纸片立牌。
       </p>
-      <div className="mt-2 flex flex-wrap justify-center gap-2">
-        <button
-          type="button"
-          className="pg-btn"
-          data-tone="primary"
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
+        <DoodleButton
+          size="sm"
+          tone="green"
           data-testid="ai-use"
           onClick={onUse}
         >
           用这张
-        </button>
-        <button
-          type="button"
-          className="pg-btn"
+        </DoodleButton>
+        <DoodleButton
+          size="sm"
+          tone="purple"
           data-testid="ai-retry"
           disabled={!canRetry}
           title={`换个随机种子再画一张，消耗 ${cost} 次`}
           onClick={onRetry}
         >
           再来一张
-        </button>
-        <button
-          type="button"
-          className="pg-btn"
+        </DoodleButton>
+        <DoodleButton
+          size="sm"
+          tone="ghost"
           data-testid="ai-dismiss"
           onClick={onDismiss}
         >
           不用了
-        </button>
+        </DoodleButton>
       </div>
     </div>
   );

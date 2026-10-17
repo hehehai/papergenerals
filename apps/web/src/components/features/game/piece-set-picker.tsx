@@ -15,6 +15,7 @@ import {
   type Side,
 } from "@papergenerals/game";
 import { useEffect, useRef } from "react";
+import { RoughBox } from "@/components/doodle";
 import { FONTS, INK, sideColor } from "@/game/art";
 import { drawStrokes } from "@/game/draw-strokes";
 import { PieceCharacter } from "./piece-character";
@@ -57,8 +58,8 @@ function SetThumb({ id, side }: { id: BuiltinSetId; side: Side }) {
       ctx.restore();
     }
   }, [id, side]);
-  if (id === "forest") return <PieceCharacter type="N" side={side} size={44} />;
-  return <canvas ref={ref} width={88} height={88} className="size-11" />;
+  if (id === "forest") return <PieceCharacter type="N" side={side} size={36} />;
+  return <canvas ref={ref} width={72} height={72} className="size-9" />;
 }
 
 /** 起步套装: replace the whole set (keeps the animations) with a built-in one. */
@@ -74,12 +75,10 @@ export function StarterSetPicker({
   const current = builtinSetIdOf(designs);
   return (
     <div
-      className="mt-4 flex flex-wrap items-center gap-2"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2"
       data-testid="starter-sets"
     >
-      <span className="pg-hand text-lg text-[var(--pg-muted)]">
-        从内置套装开始：
-      </span>
+      <span className="font-hand text-xl text-ink-soft">从内置套装开始</span>
       {BUILTIN_SETS.map((s) => {
         const on = current === s.id;
         return (
@@ -89,10 +88,7 @@ export function StarterSetPicker({
             data-set={s.id}
             aria-pressed={on}
             title={s.hint}
-            className="pg-card flex items-center gap-1.5 py-0.5 pr-3 pl-1 transition-transform hover:-rotate-1"
-            style={{
-              outline: on ? `3px solid ${sideColor(side)}` : undefined,
-            }}
+            className="dd-focus relative isolate flex items-center gap-1.5 py-1 pr-3 pl-1.5 text-base transition-transform hover:-rotate-1"
             onClick={() => {
               if (on) return;
               const custom = current === null;
@@ -106,8 +102,25 @@ export function StarterSetPicker({
               onPick(structuredClone(s.set.pieces));
             }}
           >
+            {on ? (
+              <RoughBox
+                bg="#fde6d4"
+                fill="#f39a6a"
+                hachureGap={8}
+                radius={10}
+                stroke="#8f3a20"
+                strokeWidth={2}
+              />
+            ) : (
+              <RoughBox
+                bg="#fffdf6"
+                radius={10}
+                stroke="#9a93a0"
+                strokeWidth={1.4}
+              />
+            )}
             <SetThumb id={s.id} side={side} />
-            <span className="pg-hand text-lg leading-tight">
+            <span className="leading-tight whitespace-nowrap">
               {s.name}
               {on ? " ✓" : ""}
             </span>
@@ -149,7 +162,7 @@ export function PieceSourceToggle({
   if (hasAi || aiArtOf(design)) options.push(["paper", "AI", "AI 纸片版"]);
   return (
     <fieldset
-      className="pg-hand mt-1 flex overflow-hidden rounded-md border-[1.5px] border-[var(--pg-ink)] text-xs leading-5 whitespace-nowrap"
+      className="mt-1.5 flex items-center gap-0.5 rounded-[10px_4px_9px_5px/5px_9px_4px_10px] border-[1.5px] border-ink-soft/70 bg-paper-white p-0.5 text-sm leading-5 whitespace-nowrap"
       aria-label="显示方式"
       data-testid="display-toggle"
     >
@@ -161,12 +174,18 @@ export function PieceSourceToggle({
             type="button"
             aria-pressed={on}
             data-display={v}
-            className="px-1 lg:px-1.5"
+            className="dd-focus rounded-md px-1.5 transition-colors"
             title={label}
-            style={{
-              background: on ? "var(--pg-ink)" : undefined,
-              color: on ? "var(--pg-paper-light)" : undefined,
-            }}
+            style={
+              on
+                ? {
+                    background:
+                      "repeating-linear-gradient(-41deg, #f6b48e 0 2px, #fde6d4 2px 5px)",
+                    color: "#8f3a20",
+                    boxShadow: "inset 0 0 0 1.5px #8f3a20",
+                  }
+                : { color: "#6a6470" }
+            }
             onClick={() => onPick(v)}
           >
             {short}
