@@ -13,6 +13,7 @@ import {
 
 type NavHref =
   | "/"
+  | "/ai"
   | "/workshop"
   | "/leaderboard"
   | "/about"
@@ -24,6 +25,7 @@ type NavHref =
 
 const mainLinks: Array<{ href: NavHref; label: string; icon: string }> = [
   { href: "/", label: "对局", icon: "i-hugeicons-chess-01" },
+  { href: "/ai", label: "人机对战", icon: "i-hugeicons-robot-01" },
   { href: "/workshop", label: "棋子工坊", icon: "i-hugeicons-paint-brush-01" },
   { href: "/leaderboard", label: "排行榜", icon: "i-hugeicons-ranking" },
   { href: "/about", label: "关于", icon: "i-hugeicons-information-circle" },

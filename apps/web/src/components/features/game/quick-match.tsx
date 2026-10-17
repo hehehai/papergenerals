@@ -255,12 +255,12 @@ function SearchingOverlay({
               取消
             </button>
             {elapsed >= OFFER_AI_AFTER_MS && (
-              <a
-                href="/ai"
+              <Link
+                to="/ai"
                 className="pg-pop-in text-lg text-[var(--pg-blue)] underline decoration-wavy underline-offset-4"
               >
                 人有点少？先和电脑练练 →
-              </a>
+              </Link>
             )}
           </div>
         )}

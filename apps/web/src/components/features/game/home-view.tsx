@@ -242,7 +242,10 @@ export function HomeView({
             <p className="pg-hand mt-2 text-lg text-[var(--pg-red)]">{error}</p>
           )}
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            <Link to="/ai" className="pg-btn" data-tone="blue">
+              ⚙ 人机对战
+            </Link>
             <Link to="/workshop" className="pg-btn" data-tone="green">
               ✎ 棋子工坊
             </Link>
