@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { SubscriptionStatusBadge } from "@/components/features/common/subscription/subscription-status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,9 +6,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatDateTime } from "@/lib/formatters";
 import type { client } from "@/lib/orpc";
 import { getBillingCycleLabel, getPlanLabel } from "@/lib/subscription";
+import {
+  formatPanelDateTime,
+  formatPanelRelative,
+  getProviderLabel,
+} from "../format";
 
 type UserDetailResponse = Awaited<ReturnType<typeof client.panel.user.getById>>;
 type UserDetail = NonNullable<UserDetailResponse>;
@@ -39,34 +42,34 @@ export function UserDetailTabs({ user }: UserDetailTabsProps) {
     <section>
       <Tabs onValueChange={setDetailTab} value={detailTab}>
         <TabsList className="mb-3">
-          <TabsTrigger value="subscription">Subscription</TabsTrigger>
-          <TabsTrigger value="security">Security</TabsTrigger>
+          <TabsTrigger value="subscription">订阅</TabsTrigger>
+          <TabsTrigger value="security">账号安全</TabsTrigger>
         </TabsList>
 
         <TabsContent className="space-y-2" value="subscription">
-          <InfoRow label="Plan" value={getPlanLabel(subscription.plan)} />
+          <InfoRow label="套餐" value={getPlanLabel(subscription.plan)} />
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Status</span>
+            <span className="text-muted-foreground">状态</span>
             <SubscriptionStatusBadge status={subscription.status} />
           </div>
           <InfoRow
-            label="Cycle"
+            label="计费周期"
             value={getBillingCycleLabel(subscription.cycle)}
           />
           <InfoRow
-            label="Period End"
-            value={formatDateTime(subscription.periodEnd, "-")}
+            label="到期时间"
+            value={formatPanelDateTime(subscription.periodEnd)}
           />
           <InfoRow
-            label="Updated"
-            value={formatDateTime(subscription.updatedAt, "-")}
+            label="更新时间"
+            value={formatPanelDateTime(subscription.updatedAt)}
           />
         </TabsContent>
 
         <TabsContent className="space-y-6" value="security">
           <div>
             <h3 className="mb-3 font-medium text-sm">
-              Accounts ({user.accounts?.length ?? 0})
+              登录方式（{user.accounts?.length ?? 0}）
             </h3>
             {user.accounts && user.accounts.length > 0 ? (
               <div className="space-y-2">
@@ -77,28 +80,26 @@ export function UserDetailTabs({ user }: UserDetailTabsProps) {
                   >
                     <div className="flex items-center gap-2">
                       <ProviderIcon providerId={account.providerId} />
-                      <span className="font-medium text-sm capitalize">
-                        {account.providerId}
+                      <span className="font-medium text-sm">
+                        {getProviderLabel(account.providerId)}
                       </span>
                     </div>
                     <span className="text-muted-foreground text-xs">
                       {account.createdAt
-                        ? formatDistanceToNow(new Date(account.createdAt), {
-                            addSuffix: true,
-                          })
+                        ? `${formatPanelRelative(account.createdAt)}绑定`
                         : "-"}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm">No accounts</p>
+              <p className="text-muted-foreground text-sm">暂无登录方式</p>
             )}
           </div>
 
           <div>
             <h3 className="mb-3 font-medium text-sm">
-              Sessions ({sortedSessions.length})
+              会话（{sortedSessions.length}）
             </h3>
             {sortedSessions.length > 0 ? (
               <div className="space-y-2">
@@ -107,22 +108,19 @@ export function UserDetailTabs({ user }: UserDetailTabsProps) {
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground text-xs">
                         {session.updatedAt
-                          ? formatDistanceToNow(new Date(session.updatedAt), {
-                              addSuffix: true,
-                            })
+                          ? `${formatPanelRelative(session.updatedAt)}活跃`
                           : "-"}
                       </span>
                       <span className="text-muted-foreground text-xs">
-                        Expires{" "}
                         {session.expiresAt
-                          ? formatDistanceToNow(new Date(session.expiresAt), {
-                              addSuffix: true,
-                            })
+                          ? `${formatPanelRelative(session.expiresAt)}过期`
                           : "-"}
                       </span>
                     </div>
                     {session.ipAddress && (
-                      <p className="mt-1 text-xs">IP: {session.ipAddress}</p>
+                      <p className="mt-1 text-xs">
+                        IP 地址：{session.ipAddress}
+                      </p>
                     )}
                     {session.userAgent && (
                       <Tooltip>
@@ -140,9 +138,7 @@ export function UserDetailTabs({ user }: UserDetailTabsProps) {
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm">
-                No active sessions
-              </p>
+              <p className="text-muted-foreground text-sm">暂无活跃会话</p>
             )}
           </div>
         </TabsContent>

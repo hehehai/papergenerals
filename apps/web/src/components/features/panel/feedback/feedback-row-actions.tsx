@@ -27,7 +27,7 @@ export function FeedbackRowActions({ feedback }: FeedbackRowActionsProps) {
   const handleCopyId = async () => {
     const success = await copy(feedback.id);
     if (success) {
-      toast.success("Feedback ID copied to clipboard");
+      toast.success("反馈 ID 已复制");
     }
   };
 
@@ -41,14 +41,13 @@ export function FeedbackRowActions({ feedback }: FeedbackRowActionsProps) {
 
   const handleDelete = () => {
     confirmDialog.openWithPayload({
-      title: "Delete Feedback",
+      title: "删除反馈",
       description: (
         <>
-          Are you sure you want to delete <strong>{feedback.title}</strong>?
-          This action cannot be undone.
+          确定要删除反馈“<strong>{feedback.title}</strong>”吗？此操作无法撤销。
         </>
       ),
-      confirmText: "Delete",
+      confirmText: "删除",
       variant: "destructive",
       onConfirm: async () => {
         await actions.remove.mutateAsync({ id: feedback.id });
@@ -67,11 +66,11 @@ export function FeedbackRowActions({ feedback }: FeedbackRowActionsProps) {
           variant="outline"
         >
           <span className="i-hugeicons-information-circle size-3.5" />
-          Detail
+          详情
         </Button>
         <Button onClick={() => setReplyOpen(true)} size="sm" variant="outline">
           <span className="i-hugeicons-comment-01 size-3.5" />
-          Reply
+          回复
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -84,12 +83,12 @@ export function FeedbackRowActions({ feedback }: FeedbackRowActionsProps) {
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={handleCopyId}>
               <span className="i-hugeicons-copy-01 size-4" />
-              Copy ID
+              复制 ID
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleDelete} variant="destructive">
               <span className="i-hugeicons-delete-03 size-4" />
-              Delete
+              删除
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

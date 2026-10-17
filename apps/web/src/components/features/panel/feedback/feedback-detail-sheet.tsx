@@ -12,10 +12,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { formatDateTime } from "@/lib/formatters";
 import { orpc } from "@/lib/orpc";
 import type { ClientOutputs } from "@/lib/orpc-types";
 import { feedbackDetailSheet } from "@/stores/handlers";
+import { formatPanelDateTime, getFeedbackStatusLabel } from "../format";
 import { ReplyDialog } from "./reply-dialog";
 import { useFeedbackActions } from "./use-feedback-actions";
 
@@ -51,14 +51,13 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
 
   const handleDelete = (detail: FeedbackDetail) => {
     confirmDialog.openWithPayload({
-      title: "Delete Feedback",
+      title: "删除反馈",
       description: (
         <>
-          Are you sure you want to delete <strong>{detail.title}</strong>? This
-          action cannot be undone.
+          确定要删除反馈“<strong>{detail.title}</strong>”吗？此操作无法撤销。
         </>
       ),
-      confirmText: "Delete",
+      confirmText: "删除",
       variant: "destructive",
       onConfirm: async () => {
         await actions.remove.mutateAsync({ id: detail.id });
@@ -67,8 +66,8 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
     });
   };
 
-  const createdAt = formatDateTime(feedback?.createdAt);
-  const updatedAt = formatDateTime(feedback?.updatedAt);
+  const createdAt = formatPanelDateTime(feedback?.createdAt);
+  const updatedAt = formatPanelDateTime(feedback?.updatedAt);
 
   return (
     <>
@@ -80,7 +79,7 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
         <div className="flex h-full w-full flex-col gap-4 rounded-xl bg-background shadow-lg">
           {isLoading || !feedback ? (
             <div className="flex flex-1 items-center justify-center text-muted-foreground">
-              Loading...
+              加载中…
             </div>
           ) : (
             <>
@@ -98,7 +97,7 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
                             : "secondary"
                         }
                       >
-                        {feedback.status}
+                        {getFeedbackStatusLabel(feedback.status)}
                       </Badge>
                     </div>
                     {feedback.userName && (
@@ -115,7 +114,7 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
                       variant="outline"
                     >
                       <span className="i-hugeicons-comment-01 size-3.5" />
-                      Reply
+                      回复
                     </Button>
                     <Button
                       onClick={() => handleDelete(feedback)}
@@ -123,7 +122,7 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
                       variant="destructive"
                     >
                       <span className="i-hugeicons-delete-03 size-3.5" />
-                      Delete
+                      删除
                     </Button>
                     <SheetClose
                       className={buttonVariants({
@@ -140,21 +139,21 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
               <div className="flex-1 space-y-5 overflow-y-auto px-4 pb-4">
                 <section className="space-y-2">
                   <h4 className="font-medium text-muted-foreground text-xs uppercase">
-                    Content
+                    反馈内容
                   </h4>
                   {feedback.content ? (
                     <p className="whitespace-pre-line text-pretty text-sm">
                       {feedback.content}
                     </p>
                   ) : (
-                    <p className="text-muted-foreground text-sm">No content</p>
+                    <p className="text-muted-foreground text-sm">暂无内容</p>
                   )}
                 </section>
 
                 <section className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <h4 className="font-medium text-muted-foreground text-xs uppercase">
-                      Created
+                      创建时间
                     </h4>
                     <p className="text-muted-foreground text-sm tabular-nums">
                       {createdAt}
@@ -162,7 +161,7 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
                   </div>
                   <div>
                     <h4 className="font-medium text-muted-foreground text-xs uppercase">
-                      Updated
+                      更新时间
                     </h4>
                     <p className="text-muted-foreground text-sm tabular-nums">
                       {updatedAt}
@@ -172,28 +171,28 @@ function FeedbackDetailContent({ feedbackId }: { feedbackId: string }) {
 
                 <section className="space-y-2">
                   <h4 className="font-medium text-muted-foreground text-xs uppercase">
-                    Reply
+                    回复内容
                   </h4>
                   {feedback.replyContent ? (
                     <p className="whitespace-pre-line text-pretty text-sm">
                       {feedback.replyContent}
                     </p>
                   ) : (
-                    <p className="text-muted-foreground text-sm">No reply</p>
+                    <p className="text-muted-foreground text-sm">暂未回复</p>
                   )}
                 </section>
 
                 <section className="space-y-2">
                   <h4 className="font-medium text-muted-foreground text-xs uppercase">
-                    Snapshots
+                    截图
                   </h4>
                   <MediaGrid
-                    emptyText="No snapshots"
+                    emptyText="暂无截图"
                     media={feedback.snapshots}
-                    previewAlt="Feedback snapshot"
+                    previewAlt="反馈截图"
                     previewFilename={`feedback-${feedback.id}.jpg`}
                     previewMode="hover"
-                    previewTitle="Feedback Snapshot"
+                    previewTitle="反馈截图"
                   />
                 </section>
               </div>

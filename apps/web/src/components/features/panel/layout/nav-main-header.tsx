@@ -11,7 +11,7 @@ interface NavMainHeaderProps extends Omit<
   right?: React.ReactNode;
   tabLeft?: React.ReactNode;
   tabRight?: React.ReactNode;
-  tabItems?: string[];
+  tabItems?: { value: string; label: string }[];
   activeTab?: string;
   onTabChange?: (value: string) => void;
 }
@@ -59,10 +59,10 @@ export const NavMainHeader = ({
                 {tabItems?.map((item) => (
                   <TabsTrigger
                     className="px-2.5 text-sm"
-                    key={item}
-                    value={item.toUpperCase()}
+                    key={item.value}
+                    value={item.value}
                   >
-                    {item}
+                    {item.label}
                   </TabsTrigger>
                 ))}
               </TabsList>

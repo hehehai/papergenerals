@@ -28,7 +28,7 @@ export function NavProjects({
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Projects</SidebarGroupLabel>
+      <SidebarGroupLabel>项目</SidebarGroupLabel>
       <SidebarMenu>
         {projects.map((item) => (
           <SidebarMenuItem key={item.name}>
@@ -46,7 +46,7 @@ export function NavProjects({
                 render={
                   <SidebarMenuAction showOnHover>
                     <span className="i-hugeicons-more-horizontal" />
-                    <span className="sr-only">More</span>
+                    <span className="sr-only">更多</span>
                   </SidebarMenuAction>
                 }
               />
@@ -58,16 +58,16 @@ export function NavProjects({
               >
                 <DropdownMenuItem>
                   <span className="i-hugeicons-folder-03 text-muted-foreground" />
-                  <span>View Project</span>
+                  <span>查看项目</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <span className="i-hugeicons-share-04 text-muted-foreground" />
-                  <span>Share Project</span>
+                  <span>分享项目</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <span className="i-hugeicons-delete-04 text-muted-foreground" />
-                  <span>Delete Project</span>
+                  <span>删除项目</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -76,7 +76,7 @@ export function NavProjects({
         <SidebarMenuItem>
           <SidebarMenuButton>
             <span className="i-hugeicons-more-horizontal" />
-            <span>More</span>
+            <span>更多</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

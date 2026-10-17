@@ -2,6 +2,7 @@ import type { ColumnDef } from "@/lib/react-table";
 import { CreatorCell } from "@/components/shared/data-table/common-cells";
 import { Badge } from "@/components/ui/badge";
 import type { client } from "@/lib/orpc";
+import { formatPanelDate, getFeedbackStatusLabel } from "../format";
 import { FeedbackRowActions } from "./feedback-row-actions";
 
 type FeedbackListResponse = Awaited<
@@ -13,8 +14,8 @@ export function createFeedbackColumns(): ColumnDef<FeedbackRow>[] {
   return [
     {
       accessorKey: "feedback",
-      header: "Feedback",
-      size: 280,
+      header: "反馈",
+      size: 250,
       cell: ({ row }) => {
         const { title } = row.original;
         return (
@@ -24,7 +25,7 @@ export function createFeedbackColumns(): ColumnDef<FeedbackRow>[] {
     },
     {
       accessorKey: "user",
-      header: "User",
+      header: "用户",
       size: 140,
       cell: ({ row }) => {
         const { userId, userName, userImage } = row.original;
@@ -42,21 +43,21 @@ export function createFeedbackColumns(): ColumnDef<FeedbackRow>[] {
     },
     {
       accessorKey: "status",
-      header: "Status",
+      header: "状态",
       size: 90,
       cell: ({ row }) => {
         const status = row.original.status;
         return (
           <Badge variant={status === "REPLIED" ? "default" : "secondary"}>
-            {status}
+            {getFeedbackStatusLabel(status)}
           </Badge>
         );
       },
     },
     {
       accessorKey: "reply",
-      header: "Reply",
-      size: 180,
+      header: "回复",
+      size: 160,
       cell: ({ row }) => {
         const replyContent = row.original.replyContent;
         if (!replyContent) {
@@ -67,28 +68,28 @@ export function createFeedbackColumns(): ColumnDef<FeedbackRow>[] {
     },
     {
       accessorKey: "createdAt",
-      header: "Created",
-      size: 100,
+      header: "创建时间",
+      size: 125,
       cell: ({ row }) => (
         <span className="text-muted-foreground text-sm">
-          {new Date(row.original.createdAt).toLocaleDateString()}
+          {formatPanelDate(row.original.createdAt)}
         </span>
       ),
     },
     {
       accessorKey: "updatedAt",
-      header: "Updated",
-      size: 100,
+      header: "更新时间",
+      size: 125,
       cell: ({ row }) => (
         <span className="text-muted-foreground text-sm">
-          {new Date(row.original.updatedAt).toLocaleDateString()}
+          {formatPanelDate(row.original.updatedAt)}
         </span>
       ),
     },
     {
       id: "actions",
-      header: () => <div className="text-right">Actions</div>,
-      size: 120,
+      header: () => <div className="text-right">操作</div>,
+      size: 180,
       enableSorting: false,
       cell: ({ row }) => <FeedbackRowActions feedback={row.original} />,
     },

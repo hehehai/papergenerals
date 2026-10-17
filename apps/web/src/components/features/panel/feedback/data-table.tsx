@@ -86,7 +86,7 @@ export function FeedbackDataTable({
                 className="h-24 text-center text-muted-foreground"
                 colSpan={columns.length}
               >
-                Loading...
+                加载中…
               </FrameTableCell>
             </FrameTableRow>
           ) : data.length ? (
@@ -105,7 +105,7 @@ export function FeedbackDataTable({
                 className="h-24 text-center text-muted-foreground"
                 colSpan={columns.length}
               >
-                No feedback found.
+                暂无反馈
               </FrameTableCell>
             </FrameTableRow>
           )}

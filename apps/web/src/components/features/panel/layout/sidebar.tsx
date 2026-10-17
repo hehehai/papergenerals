@@ -16,18 +16,18 @@ import { NavUser, type NavUserProps } from "./nav-user";
 const data = {
   navMain: [
     {
-      title: "Overview",
+      title: "概览",
       url: "/panel",
       icon: "i-hugeicons-analytics-01",
       isActive: true,
     },
     {
-      title: "Users",
+      title: "用户",
       url: "/panel/users",
       icon: "i-hugeicons-user-settings-01",
     },
     {
-      title: "Feedback",
+      title: "反馈",
       url: "/panel/feedback",
       icon: "i-hugeicons-chat-feedback-01",
     },
@@ -51,8 +51,8 @@ export function AppSidebar({
                 <Link to="/">
                   <Logo />
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">Paper Generals</span>
-                    <span className="truncate text-xs">Admin</span>
+                    <span className="truncate font-medium">纸上谈兵</span>
+                    <span className="truncate text-xs">管理后台</span>
                   </div>
                 </Link>
               }

@@ -16,9 +16,9 @@ import { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 
 const STATUS_OPTIONS = [
-  { value: "all", label: "All Status" },
-  { value: "normal", label: "Normal" },
-  { value: "ban", label: "Banned" },
+  { value: "all", label: "全部状态" },
+  { value: "normal", label: "正常" },
+  { value: "ban", label: "已封禁" },
 ] as const;
 
 const PAGE_SIZE = 10;
@@ -36,8 +36,8 @@ const searchSchema = z.object({
 type SearchParams = z.infer<typeof searchSchema>;
 
 const usersMeta = createPageMeta({
-  title: "Manage Users",
-  description: "Manage Paper Generals players.",
+  title: "用户管理",
+  description: "管理纸上谈兵的玩家账号。",
   url: "/panel/users",
   noIndex: true,
 });
@@ -136,10 +136,10 @@ function RouteComponent() {
         className="justify-between"
         left={
           <div className="flex flex-1 items-center gap-3">
-            <h2 className="font-semibold">Users</h2>
+            <h2 className="shrink-0 font-semibold">用户</h2>
             <DataTableToolbar
               onSearchChange={handleSearchChange}
-              searchPlaceholder="Search by email or name..."
+              searchPlaceholder="搜索邮箱或昵称…"
               searchValue={search.search}
             >
               <StatusFilterSelect
@@ -158,10 +158,14 @@ function RouteComponent() {
         right={
           <Button onClick={() => setCreateOpen(true)}>
             <span className="i-hugeicons-plus-sign size-3.5" />
-            Create User
+            新建用户
           </Button>
         }
-        tabItems={["All", "User", "Admin"]}
+        tabItems={[
+          { value: "ALL", label: "全部" },
+          { value: "USER", label: "普通用户" },
+          { value: "ADMIN", label: "管理员" },
+        ]}
       />
 
       {/* Data Table */}

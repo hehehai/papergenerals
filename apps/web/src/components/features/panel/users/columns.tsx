@@ -1,5 +1,4 @@
 import type { ColumnDef } from "@/lib/react-table";
-import { formatDistanceToNow } from "date-fns";
 import { SubscriptionStatusBadge } from "@/components/features/common/subscription/subscription-status-badge";
 import { SortableColumnHeader } from "@/components/shared/data-table";
 import { createSelectionColumn } from "@/components/shared/data-table/column-helpers";
@@ -10,8 +9,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatDateTime } from "@/lib/formatters";
 import type { client } from "@/lib/orpc";
+import {
+  formatPanelDateTime,
+  formatPanelRelative,
+  getUserRoleLabel,
+} from "../format";
 import { UserRowActions } from "./user-row-actions";
 
 // Type from oRPC API response
@@ -30,7 +33,7 @@ export function createUserColumns(
     createSelectionColumn<UserRow>(),
     {
       accessorKey: "user",
-      header: "User",
+      header: "用户",
       size: 200,
       cell: ({ row }) => {
         const { name, email, image, banned, banReason } = row.original;
@@ -46,7 +49,7 @@ export function createUserColumns(
                 {banned && (
                   <>
                     <Badge className="px-1 py-0 text-xs" variant="destructive">
-                      Banned
+                      已封禁
                     </Badge>
                     {banReason && (
                       <Tooltip>
@@ -67,20 +70,20 @@ export function createUserColumns(
     },
     {
       accessorKey: "role",
-      header: "Role",
+      header: "角色",
       size: 100,
       cell: ({ row }) => {
         const role = row.original.role;
         return (
           <Badge variant={role === "ADMIN" ? "default" : "secondary"}>
-            {role}
+            {getUserRoleLabel(role)}
           </Badge>
         );
       },
     },
     {
       accessorKey: "subscription",
-      header: "Subscription",
+      header: "订阅",
       size: 120,
       cell: ({ row }) => {
         const subscription = row.original.subscription;
@@ -91,16 +94,18 @@ export function createUserColumns(
     },
     {
       accessorKey: "lastSignedIn",
-      header: "Last signed in",
+      header: "最近登录",
       size: 120,
       cell: ({ row }) => {
         const lastSignedIn = row.original.lastSignedIn;
         if (!lastSignedIn) {
-          return <span className="text-muted-foreground text-sm">Never</span>;
+          return (
+            <span className="text-muted-foreground text-sm">从未登录</span>
+          );
         }
         return (
           <span className="text-muted-foreground text-sm">
-            {formatDistanceToNow(new Date(lastSignedIn), { addSuffix: true })}
+            {formatPanelRelative(lastSignedIn)}
           </span>
         );
       },
@@ -114,22 +119,22 @@ export function createUserColumns(
             options?.onSortChange?.(next);
           }}
           sortDirection={options?.sortOrder ?? null}
-          title="Created At"
+          title="创建时间"
         />
       ),
-      size: 120,
+      size: 160,
       cell: ({ row }) => {
         const createdAt = row.original.createdAt;
         return (
           <span className="text-muted-foreground text-sm">
-            {formatDateTime(createdAt, "-")}
+            {formatPanelDateTime(createdAt)}
           </span>
         );
       },
     },
     {
       id: "actions",
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-right">操作</div>,
       size: 100,
       enableSorting: false,
       cell: ({ row }) => <UserRowActions user={row.original} />,

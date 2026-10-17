@@ -69,7 +69,7 @@ export function NavMain({ items }: NavMainProps) {
                         render={
                           <SidebarMenuAction className="data-[state=open]:rotate-90">
                             <span className="i-hugeicons-arrow-right-01" />
-                            <span className="sr-only">Toggle</span>
+                            <span className="sr-only">展开/收起</span>
                           </SidebarMenuAction>
                         }
                       />

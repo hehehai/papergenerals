@@ -49,12 +49,12 @@ export function NavUser({ initialUser }: NavUserProps) {
       await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
-            navigate({ to: "/signin" }); // redirect to login page
+            navigate({ to: "/signin" }); // 跳转到登录页
           },
         },
       });
     } catch (_err) {
-      toast.error("Something went wrong.");
+      toast.error("退出登录失败，请稍后重试");
     } finally {
       setLoading(false);
     }
@@ -119,7 +119,7 @@ export function NavUser({ initialUser }: NavUserProps) {
               ) : (
                 <span className="i-hugeicons-logout-square-02" />
               )}
-              Log out
+              退出登录
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

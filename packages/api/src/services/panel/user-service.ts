@@ -221,7 +221,7 @@ export async function getUserByIdService(
   });
 
   if (!userData) {
-    throw new ORPCError("NOT_FOUND", { message: "User not found" });
+    throw new ORPCError("NOT_FOUND", { message: "用户不存在" });
   }
 
   return {
@@ -247,7 +247,7 @@ export async function createUserService(
     where: eq(user.email, input.email),
   });
   if (existing) {
-    throw new ORPCError("CONFLICT", { message: "Email already exists" });
+    throw new ORPCError("CONFLICT", { message: "该邮箱已被使用" });
   }
 
   const userId = generateId();
@@ -290,7 +290,7 @@ export async function updateUserService(
     where: eq(user.id, id),
   });
   if (!existing) {
-    throw new ORPCError("NOT_FOUND", { message: "User not found" });
+    throw new ORPCError("NOT_FOUND", { message: "用户不存在" });
   }
 
   if (updateData.email && updateData.email !== existing.email) {
@@ -298,7 +298,7 @@ export async function updateUserService(
       where: eq(user.email, updateData.email),
     });
     if (emailExists) {
-      throw new ORPCError("CONFLICT", { message: "Email already exists" });
+      throw new ORPCError("CONFLICT", { message: "该邮箱已被使用" });
     }
   }
 
@@ -334,12 +334,12 @@ export async function deleteUserService(
     where: eq(user.id, input.id),
   });
   if (!existing) {
-    throw new ORPCError("NOT_FOUND", { message: "User not found" });
+    throw new ORPCError("NOT_FOUND", { message: "用户不存在" });
   }
 
   if (existing.role === UserRole.ADMIN) {
     throw new ORPCError("FORBIDDEN", {
-      message: "Admin users cannot be deleted. Use ban instead.",
+      message: "管理员账号不能删除，可改为封禁。",
     });
   }
 
@@ -367,7 +367,7 @@ export async function batchDeleteUsersService(
 
   if (nonAdminIds.length === 0) {
     throw new ORPCError("FORBIDDEN", {
-      message: "No users can be deleted. Admin users cannot be deleted.",
+      message: "所选用户均为管理员，无法删除。",
     });
   }
 
@@ -389,7 +389,7 @@ export async function banUserService(
     where: eq(user.id, input.id),
   });
   if (!existing) {
-    throw new ORPCError("NOT_FOUND", { message: "User not found" });
+    throw new ORPCError("NOT_FOUND", { message: "用户不存在" });
   }
 
   const [updated] = await db
@@ -416,7 +416,7 @@ export async function unbanUserService(
     where: eq(user.id, input.id),
   });
   if (!existing) {
-    throw new ORPCError("NOT_FOUND", { message: "User not found" });
+    throw new ORPCError("NOT_FOUND", { message: "用户不存在" });
   }
 
   const [updated] = await db
