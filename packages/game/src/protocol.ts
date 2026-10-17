@@ -144,3 +144,55 @@ export type ServerMessage =
   | { t: "designs"; side: Side; designs: PieceSetDesigns | null }
   | { t: "error"; code: string; message: string }
   | { t: "pong"; at: number; serverTime: number };
+
+// ---------------------------------------------------------------- quick matchmaking
+// WebSocket `/api/match/ws?mode=…&tc=…` (guests also pass `guest` + `name`).
+
+/** Time controls offered by quick matchmaking (keys of `TIME_CONTROLS`). */
+export const MATCH_TIME_CONTROL_KEYS = ["5+3", "10+5", "15+10"] as const;
+export type MatchTimeControlKey = (typeof MATCH_TIME_CONTROL_KEYS)[number];
+
+export const matchRequestSchema = z.object({
+  mode: z.enum(["friendly", "ranked"]),
+  tc: z.enum(MATCH_TIME_CONTROL_KEYS),
+});
+export type MatchRequest = z.infer<typeof matchRequestSchema>;
+
+/**
+ * Keep-alive frames. The matchmaker answers `MATCH_PING` with `MATCH_PONG`
+ * without waking up (WebSocket auto-response), so they must match exactly.
+ */
+export const MATCH_PING = '{"t":"ping"}';
+export const MATCH_PONG = '{"t":"pong"}';
+
+/**
+ * Close codes used by the matchmaker. 1000 follows a `matched` message; the
+ * 4xxx codes follow an `error` message and mean "do not reconnect".
+ */
+export const MATCH_CLOSE = {
+  matched: 1000,
+  replaced: 4001,
+  rejected: 4003,
+} as const;
+
+export type MatchErrorCode =
+  | "bad_request"
+  | "login_required"
+  | "missing_identity"
+  | "replaced";
+
+export type MatchServerMessage =
+  | {
+      t: "queue";
+      /** Players currently searching (all modes and time controls). */
+      waiting: number;
+      /** Players searching with the same mode + time control, including you. */
+      sameQueue: number;
+      /** How long the server has had you in the queue. */
+      elapsedMs: number;
+      /** Ranked: current ± rating range you can be paired within. */
+      ratingWindow: number | null;
+    }
+  | { t: "matched"; code: string }
+  | { t: "error"; code: MatchErrorCode; message: string }
+  | { t: "pong" };
