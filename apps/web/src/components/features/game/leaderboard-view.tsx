@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { DoodleCard } from "@/components/doodle";
 import { orpc } from "@/lib/orpc";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -15,7 +16,7 @@ export function LeaderboardView() {
         <p className="pg-hand mt-1 text-xl text-[var(--pg-muted)]">
           只统计积分赛。白纸 → 铅笔 → 墨客 → 书生 → 丹青 → 谈兵宗师
         </p>
-        <div className="pg-card mt-6 p-4">
+        <DoodleCard className="mt-6 p-4" tone="white">
           {isLoading && <p className="pg-hand text-2xl">翻本子中…</p>}
           {data && data.length === 0 && (
             <p className="pg-hand text-2xl">
@@ -47,7 +48,7 @@ export function LeaderboardView() {
               </li>
             ))}
           </ol>
-        </div>
+        </DoodleCard>
       </div>
     </div>
   );
