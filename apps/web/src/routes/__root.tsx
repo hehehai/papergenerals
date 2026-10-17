@@ -4,7 +4,9 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
+import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import {
@@ -14,6 +16,7 @@ import {
 } from "@/lib/json-ld";
 import type { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 import appCss from "../index.css?url";
 
 export interface RouterAppContext {
@@ -59,16 +62,23 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 });
 
 function RootDocument() {
+  // Everything except the admin panel is drawn on notebook paper (always light).
+  const paper = useRouterState({
+    select: (s) => !s.location.pathname.startsWith("/panel"),
+  });
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen">
+      <body
+        className={cn("min-h-screen", paper && "pg-paper-theme paper-grid")}
+      >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Outlet />
-          <Toaster richColors />
+          <Toaster richColors {...(paper && { theme: "light" as const })} />
         </ThemeProvider>
+        {paper && <PaperOverlay />}
 
         <Scripts />
       </body>

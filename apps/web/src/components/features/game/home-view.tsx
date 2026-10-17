@@ -8,6 +8,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DoodleButton, StickyNote } from "@/components/doodle";
 import type { BoardScene } from "@/game/board-scene";
 import { getGuestIdentity, setGuestName } from "@/game/guest";
 import { client, orpc } from "@/lib/orpc";
@@ -215,16 +216,16 @@ export function HomeView({
                 </Choice>
               </Row>
             </div>
-            <button
-              type="button"
-              className="pg-btn mt-5 w-full"
-              data-tone="primary"
-              data-size="lg"
-              disabled={create.isPending}
+            <DoodleButton
+              block
+              className="mt-5"
+              loading={create.isPending}
               onClick={() => create.mutate()}
+              size="lg"
+              tone="yellow"
             >
               {create.isPending ? "正在铺纸…" : "创建房间并邀请朋友"}
-            </button>
+            </DoodleButton>
           </div>
 
           <form onSubmit={join} className="mt-6 flex items-center gap-2">
@@ -234,30 +235,35 @@ export function HomeView({
               value={joinCode}
               onChange={(e) => setJoinCode(e.target.value)}
             />
-            <button type="submit" className="pg-btn" data-tone="blue">
+            <DoodleButton size="sm" tone="blue" type="submit">
               加入
-            </button>
+            </DoodleButton>
           </form>
           {error && (
             <p className="pg-hand mt-2 text-lg text-[var(--pg-red)]">{error}</p>
           )}
 
           <div className="mt-6 grid grid-cols-3 gap-3">
-            <Link to="/ai" className="pg-btn" data-tone="blue">
+            <DoodleButton render={<Link to="/ai" />} size="sm" tone="blue">
               ⚙ 人机对战
-            </Link>
-            <Link to="/workshop" className="pg-btn" data-tone="green">
+            </DoodleButton>
+            <DoodleButton
+              render={<Link to="/workshop" />}
+              size="sm"
+              tone="green"
+            >
               ✎ 棋子工坊
-            </Link>
-            <Link to="/leaderboard" className="pg-btn">
+            </DoodleButton>
+            <DoodleButton render={<Link to="/leaderboard" />} size="sm">
               ★ 排行榜
-            </Link>
+            </DoodleButton>
           </div>
 
-          <div
-            className="pg-sticky mt-8"
-            data-tone={signedIn ? undefined : "blue"}
-            style={{ transform: "rotate(1.5deg)" }}
+          <StickyNote
+            className="mt-8"
+            rotate={1.5}
+            tape={false}
+            tone={signedIn ? "yellow" : "blue"}
           >
             {signedIn ? (
               <div className="text-xl">
@@ -295,7 +301,7 @@ export function HomeView({
                 </p>
               </div>
             )}
-          </div>
+          </StickyNote>
         </section>
 
         <section className="relative min-h-[420px] lg:min-h-[640px]">
@@ -309,13 +315,14 @@ export function HomeView({
               onSquareClick={() => undefined}
             />
           </div>
-          <div
-            className="pg-sticky pg-hand absolute -top-3 right-6 z-10 text-xl"
-            data-tone="pink"
-            style={{ transform: "rotate(4deg)" }}
+          <StickyNote
+            className="absolute -top-3 right-6 z-10 text-xl"
+            rotate={4}
+            tape={false}
+            tone="pink"
           >
             棋子都是可以自己画的哦 →
-          </div>
+          </StickyNote>
         </section>
       </div>
     </div>

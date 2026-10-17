@@ -31,6 +31,7 @@ import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/f
 import { Route as adminPanelUsersRouteImport } from './routes/(admin)/panel/users'
 import { Route as appuserAccountRouteRouteImport } from './routes/(app)/(user)/account/route'
 import { Route as appuserFeedbackRouteImport } from './routes/(app)/(user)/feedback'
+import { Route as appDevDoodleRouteImport } from './routes/(app)/dev.doodle'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc/$'
 import { Route as appuserAccountIndexRouteImport } from './routes/(app)/(user)/account/index'
@@ -146,6 +147,11 @@ const appuserFeedbackRoute = appuserFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => appRouteRoute,
 } as any)
+const appDevDoodleRoute = appDevDoodleRouteImport.update({
+  id: '/dev/doodle',
+  path: '/dev/doodle',
+  getParentRoute: () => appRouteRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/feedback': typeof appuserFeedbackRoute
+  '/dev/doodle': typeof appDevDoodleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/panel/': typeof adminPanelIndexRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByTo {
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/feedback': typeof appuserFeedbackRoute
+  '/dev/doodle': typeof appDevDoodleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/panel': typeof adminPanelIndexRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
   '/(admin)/panel/users': typeof adminPanelUsersRoute
   '/(app)/(user)/feedback': typeof appuserFeedbackRoute
+  '/(app)/dev/doodle': typeof appDevDoodleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/(admin)/panel/': typeof adminPanelIndexRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/panel/feedback'
     | '/panel/users'
     | '/feedback'
+    | '/dev/doodle'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/panel/'
@@ -311,6 +321,7 @@ export interface FileRouteTypes {
     | '/panel/feedback'
     | '/panel/users'
     | '/feedback'
+    | '/dev/doodle'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/panel'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/(admin)/panel/feedback'
     | '/(admin)/panel/users'
     | '/(app)/(user)/feedback'
+    | '/(app)/dev/doodle'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/(admin)/panel/'
@@ -516,6 +528,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appuserFeedbackRouteImport
       parentRoute: typeof appRouteRoute
     }
+    '/(app)/dev/doodle': {
+      id: '/(app)/dev/doodle'
+      path: '/dev/doodle'
+      fullPath: '/dev/doodle'
+      preLoaderRoute: typeof appDevDoodleRouteImport
+      parentRoute: typeof appRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -587,6 +606,7 @@ interface appRouteRouteChildren {
   appIndexRoute: typeof appIndexRoute
   appuserAccountRouteRoute: typeof appuserAccountRouteRouteWithChildren
   appuserFeedbackRoute: typeof appuserFeedbackRoute
+  appDevDoodleRoute: typeof appDevDoodleRoute
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
@@ -598,6 +618,7 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appIndexRoute: appIndexRoute,
   appuserAccountRouteRoute: appuserAccountRouteRouteWithChildren,
   appuserFeedbackRoute: appuserFeedbackRoute,
+  appDevDoodleRoute: appDevDoodleRoute,
 }
 
 const appRouteRouteWithChildren = appRouteRoute._addFileChildren(

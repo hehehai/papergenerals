@@ -6,9 +6,11 @@
 @import "@fontsource/ma-shan-zheng";
 @import "@fontsource/zcool-kuaile";
 @import "./game/game.css";
+@import "./components/doodle/doodle.css";
 @plugin "@egoist/tailwindcss-icons";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* User pages (body.pg-paper-theme) always use the light notebook look. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.pg-paper-theme, .pg-paper-theme *)));
 
 :root {
   --font-sans-stack: "Google Sans Flex", system-ui, sans-serif;
