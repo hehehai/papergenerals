@@ -11,7 +11,7 @@ const searchSchema = z.object({
 
 const resetPasswordMeta = createPageMeta({
   title: "Reset Password",
-  description: "Set a new password for your Actnow account.",
+  description: "Set a new password for your Paper Generals account.",
   url: "/reset-password",
   noIndex: true,
 });

@@ -28,7 +28,9 @@ export function UserGrowthChart({ data }: UserGrowthChartProps) {
           <span className="i-hugeicons-chart-column size-5" />
           User Growth Trend
         </CardTitle>
-        <h4 className="font-medium text-muted-foreground text-sm">Last 3 Months</h4>
+        <h4 className="font-medium text-muted-foreground text-sm">
+          Last 3 Months
+        </h4>
       </CardHeader>
       <CardContent>
         <ChartContainer className="h-70 w-full" config={chartConfig}>

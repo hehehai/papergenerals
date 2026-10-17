@@ -12,7 +12,7 @@ const searchSchema = z.object({
 
 const verifyEmailMeta = createPageMeta({
   title: "Verify Email",
-  description: "Verify your email address for your Actnow account.",
+  description: "Verify your email address for your Paper Generals account.",
   url: "/verify-email",
   noIndex: true,
 });

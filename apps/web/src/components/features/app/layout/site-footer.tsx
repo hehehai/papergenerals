@@ -1,5 +1,6 @@
 import { site } from "@papergenerals/common";
 import { Link } from "@tanstack/react-router";
+import Logo from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 const linkClassName =
@@ -11,30 +12,40 @@ export function SiteFooter() {
     <footer className="border-t border-footer-border bg-footer">
       <div className="container mx-auto max-w-7xl px-4 pt-12 pb-[max(3rem,env(safe-area-inset-bottom))] md:py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="sm:col-span-2 lg:col-span-2">
+          <div className="sm:col-span-2 lg:col-span-3">
             <Link className="inline-flex items-center gap-2.5" to="/">
-              <img alt="" className="size-8" src="/images/logo.svg" />
-              <span className="font-medium text-base">{site.siteName}</span>
+              <Logo className="size-8" />
+              <span className="font-medium text-base">
+                {site.nameZh}
+                <span className="ml-2 text-muted-foreground text-sm">
+                  {site.name}
+                </span>
+              </span>
             </Link>
             <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">
-              A simple home for useful writing and ideas, published by the
-              Actnow team.
+              {site.descriptionZh}
             </p>
           </div>
-          <FooterColumn title="Explore">
+          <FooterColumn title="开始">
             <Link className={linkClassName} to="/">
-              Latest posts
+              对局
             </Link>
-            <Link className={linkClassName} to="/prices">
-              Pricing
+            <Link className={linkClassName} to="/workshop">
+              棋子工坊
+            </Link>
+            <Link className={linkClassName} to="/leaderboard">
+              排行榜
             </Link>
           </FooterColumn>
-          <FooterColumn title="Community">
+          <FooterColumn title="关于">
             <Link className={linkClassName} to="/about">
-              About Actnow
+              关于{site.nameZh}
+            </Link>
+            <Link className={linkClassName} to="/prices">
+              会员与价格
             </Link>
             <Link className={linkClassName} to="/feedback">
-              Feedback
+              意见反馈
             </Link>
             <a
               className={linkClassName}
@@ -50,17 +61,10 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-4">
             <ThemeToggle />
             <p>
-              © {currentYear} {site.siteName}. All rights reserved.
+              © {currentYear} {site.nameZh} · {site.name}
             </p>
           </div>
-          <a
-            className="hover:text-foreground"
-            href={site.authorUrl}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Built by {site.author}
-          </a>
+          <p>落子无悔，纸上谈兵。</p>
         </div>
       </div>
     </footer>

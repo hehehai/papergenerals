@@ -1,158 +1,123 @@
-# Actnow
+# Paper Generals · 纸上谈兵
 
-Inspiration is fleeting, Don't hesitate ~ Actnow. A platform for sharing and discovering creative inspiration.
+Chinese chess, doodled on notebook paper — draw your own pieces and play friends with a link.
 
-[![GitHub stars](https://img.shields.io/github/stars/hehehai/actnow)](https://github.com/hehehai/actnow/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/hehehai/actnow)](https://github.com/hehehai/actnow/network/members)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Factnow.dev)](https://actnow.dev)
+画在笔记本上的中国象棋：亲手画棋子，发个链接就能和朋友对弈。
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Features
 
-- **Share Inspiration** - Post your creative ideas, code snippets, and design concepts
-- **Discover Content** - Browse posts with multiple feed options (Latest, Trending, Popular)
-- **Social Engagement** - Like and save your favorite posts
-- **Tag System** - Organize and discover content by tags
-- **Subscription Billing** - Better Auth + Polar plans (`Free` / `Pro` / `Pro+`) with monthly and yearly billing
-- **Profile System** - User bio, social links, and account/session management in profile settings
-- **Feedback Workflow** - In-app feedback create/update/delete under authenticated user routes
-- **Admin Dashboard** - Analytics, user management, and content moderation
-
-## Subscription Rules
-
-| Plan       | Max Posts | Private Posts             |
-| ---------- | --------- | ------------------------- |
-| `FREE`     | 20        | Not allowed (public only) |
-| `PRO`      | 3000      | Allowed                   |
-| `PRO_PLUS` | 10000     | Allowed                   |
-
-- Post limits and visibility constraints are enforced server-side in API services.
-- Subscription snapshot is synced from Polar webhook events into local user fields for fast UI queries (menu/profile/panel).
+- **3D xiangqi on notebook paper**: the board and pieces look drawn in pencil and ballpoint pen _(in progress)_
+- **Share-a-link rooms**: open a room, send the link, and play in real time _(in progress)_
+- **Piece workshop (棋子工坊)**: draw your own custom pieces _(in progress)_
+- **Accounts & ratings**: Better Auth (email/password, email OTP, magic link, GitHub, Google), with a rating leaderboard _(in progress)_
+- **Profile & settings**: bio, social links, sessions, linked accounts, appearance
+- **Subscription billing**: Better Auth + Polar plans (`Free` / `Pro` / `Pro+`), monthly and yearly
+- **Feedback workflow**: users send feedback with screenshots, and admins reply from the panel
+- **Admin panel**: user stats and growth chart, user management (ban, roles), feedback inbox
 
 ## Tech Stack
 
-| Category            | Technology                                                  |
-| ------------------- | ----------------------------------------------------------- |
-| **Frontend**        | React 19, TanStack Start (SSR), TanStack Router             |
-| **Styling**         | Tailwind CSS v4, shadcn/ui (base-nova)                      |
-| **API Layer**       | oRPC (end-to-end type-safe RPC)                             |
-| **Database**        | Cloudflare D1 + Drizzle ORM                                 |
-| **Authentication**  | Better Auth (Email/Password, GitHub, Google OAuth)          |
-| **File Storage**    | Cloudflare R2 Workers binding + Image/Video Transformations |
-| **Email**           | React Email + Resend                                        |
-| **Deployment**      | Cloudflare Workers + Wrangler                               |
-| **Code Quality**    | Vite+ (Oxlint + Oxfmt)                                      |
-| **Package Manager** | pnpm (monorepo workspaces)                                  |
+| Category            | Technology                                        |
+| ------------------- | ------------------------------------------------- |
+| **Frontend**        | React 19, TanStack Start (SSR), TanStack Router   |
+| **Styling**         | Tailwind CSS v4, shadcn/ui (base-nova)            |
+| **API Layer**       | oRPC (end-to-end type-safe RPC)                   |
+| **Database**        | Cloudflare D1 + Drizzle ORM                       |
+| **Authentication**  | Better Auth                                       |
+| **File Storage**    | Cloudflare R2 Workers binding                     |
+| **Email**           | React Email + Resend                              |
+| **Deployment**      | Cloudflare Workers + Wrangler                     |
+| **Code Quality**    | Vite+ (Oxlint + Oxfmt), tsgo                      |
+| **Package Manager** | pnpm 10 (monorepo workspaces, `@papergenerals/*`) |
 
 ## Project Structure
 
 ```
-actnow/
+papergenerals/
 ├── apps/
-│   └── web/                      # Full-stack application (port 3002)
+│   └── web/                      # Full-stack app (TanStack Start on Workers, port 3020)
 │       └── src/
-│           ├── routes/           # File-based routing
-│           │   ├── (auth)/       # Auth pages (login/signup/reset)
-│           │   ├── (app)/        # Protected app routes
-│           │   ├── (admin)/      # Admin dashboard routes
-│           │   └── api/          # API route handlers
+│           ├── routes/
+│           │   ├── (auth)/       # signin / signup / reset / verify
+│           │   ├── (app)/        # Play (/), workshop, leaderboard, about, prices, account
+│           │   ├── (admin)/      # Admin panel (/panel)
+│           │   └── api/          # auth + oRPC handlers
 │           ├── components/
 │           │   ├── ui/           # shadcn/ui components
-│           │   ├── shared/       # Shared components
+│           │   ├── shared/       # Shared components (logo, dialogs, data-table…)
 │           │   └── features/     # Feature-specific components
-│           ├── lib/              # Utilities (auth-client, utils)
-│           ├── hooks/            # Custom React hooks
-│           └── stores/           # State management
+│           ├── lib/              # auth-client, orpc, seo, utils
+│           ├── hooks/
+│           └── stores/
 │
 ├── packages/
-│   ├── api/                      # oRPC entrypoints + routers/services
-│   │   └── src/
-│   │       ├── routers/          # Thin route handlers (app / panel / common / auth)
-│   │       ├── services/         # Domain business logic (app/*, panel/*)
-│   │       └── lib/              # Shared server utilities
-│   ├── auth/                     # Better Auth configuration
-│   ├── db/                       # Drizzle database schema
+│   ├── api/                      # oRPC routers (app / panel / common / auth) + services
+│   ├── auth/                     # Better Auth configuration + Polar
+│   ├── db/                       # Drizzle schema, migrations, seeds
 │   ├── email/                    # React Email templates
-│   └── common/                   # Shared types and validations
+│   └── common/                   # Site constants, shared types and validations
 ```
 
-## Installation
+## Getting Started
 
 ### Prerequisites
 
-- Node.js 24+
-- pnpm 10+
-- Cloudflare account (for remote D1 / Workers deploy)
+- **Node.js 24+**
+- **pnpm 10** (`packageManager` is pinned to `pnpm@10.29.3`; `corepack enable` picks it up)
+- A Cloudflare account (only for remote D1 and deploys; local dev runs fully on Wrangler's emulators)
 
 ### Setup
 
-1. Clone the repository and install dependencies:
+1. Install dependencies:
 
-```bash
-git clone https://github.com/hehehai/actnow.git
-cd actnow
-pnpm install
-```
+   ```bash
+   pnpm install
+   ```
 
 2. Configure local Worker secrets:
 
-```bash
-cp apps/web/.dev.vars.example apps/web/.dev.vars
-```
+   ```bash
+   cp apps/web/.dev.vars.example apps/web/.dev.vars
+   ```
 
-Edit `apps/web/.dev.vars` with your values (see [Environment Variables](#environment-variables) below).
-For local TanStack Start + Cloudflare development, this is the preferred config source.
-`apps/web/.env` is now only a legacy fallback for plain Node-based tooling.
+   Set at least `BETTER_AUTH_SECRET` (generate with `pnpm dlx @better-auth/cli@latest secret`). See [Environment Variables](#environment-variables) below.
+   `apps/web/.env` is only a legacy fallback for plain Node-based tooling.
 
-3. Configure D1 in [`apps/web/wrangler.toml`](apps/web/wrangler.toml):
+3. Initialize the local D1 database:
 
-- Local development uses the checked-in `env.development` D1 binding together with `.wrangler/state`.
-- Before running against a real Cloudflare database, replace `database_id` with your actual D1 database ID.
-- Keep the binding name as `DB`, because the app and auth layer resolve D1 from that binding.
+   ```bash
+   pnpm run db:migrate   # applies packages/db/src/migrations to apps/web/.wrangler/state
+   pnpm run db:seed      # optional: demo users + feedback (resets those tables)
+   ```
 
-4. Initialize the local D1 schema:
-
-```bash
-pnpm run db:generate
-pnpm run db:migrate
-```
-
-Optional seed data:
-
-```bash
-pnpm run db:seed
-```
-
-`db:seed` will reset the local D1 sample tables before inserting fresh demo data.
+   Seeded users all use the password `password123`; the admin is `admin@papergenerals.com`.
 
 ## Development
 
-Start the development server:
-
 ```bash
-pnpm run dev
+pnpm run dev:web
 ```
 
-Visit [http://localhost:3002](http://localhost:3002)
+This applies local D1 migrations and then starts Vite on [http://localhost:3020](http://localhost:3020).
 
 ### Commands
 
 ```bash
 # Development
-pnpm run dev          # Run the development scripts defined by workspace packages
-pnpm run dev:web      # Start the web app (applies local D1 migrations first)
+pnpm run dev:web      # Start the web app on :3020 (applies local D1 migrations first)
+pnpm run dev          # Run every workspace package's dev script
 
-# Type Checking
-pnpm run check-types  # Check TypeScript types across all packages
-
-# Code Quality
-pnpm run check        # Run Vite+ lint and format checks
-pnpm run lint         # Lint with Oxlint
-pnpm run format       # Format with Oxfmt
+# Type checking & code quality
+pnpm run check-types  # tsgo --noEmit
+pnpm run lint         # Oxlint (via Vite+)
+pnpm run format       # Oxfmt (via Vite+)
+pnpm run check        # lint + format check
 
 # Database
-pnpm run db:generate            # Generate migration files
-pnpm run db:migrate             # Alias of local D1 migration
+pnpm run db:generate            # Generate a migration from the Drizzle schema (packages/db/src/schema)
+pnpm run db:migrate             # Alias of db:migrate:local
 pnpm run db:migrate:local       # Apply migrations to local D1 (development env)
 pnpm run db:migrate:remote      # Apply migrations to remote D1 (development env)
 pnpm run db:migrate:production  # Apply migrations to production D1
@@ -164,115 +129,93 @@ pnpm run cf-typegen             # Generate Wrangler/Cloudflare runtime types fro
 
 ### Files and loading
 
-- Use `apps/web/.dev.vars` for local Worker development with `vite dev` / Wrangler bindings.
-- Keep non-secret runtime defaults in [`apps/web/wrangler.toml`](apps/web/wrangler.toml).
-- `apps/web/.env` is only a fallback for plain Node-based tooling.
-- In the Cloudflare runtime, server-side code reads Worker bindings/env first.
+- `apps/web/.dev.vars` holds local Worker secrets (git-ignored; template in `apps/web/.dev.vars.example`).
+- Non-secret runtime defaults live in [`apps/web/wrangler.toml`](apps/web/wrangler.toml). In development, `CORS_ORIGIN` and `BETTER_AUTH_URL` are `http://localhost:3020`; in production they are `https://papergenerals.com`.
+- Server-side code reads Worker bindings/env first.
 - Only variables prefixed with `VITE_` are exposed to the browser. **Never** put secrets in `VITE_` variables.
 
-### Variable Reference
+### Core
 
-#### Core Configuration
+| Variable          | Required | Description                                           |
+| ----------------- | -------- | ----------------------------------------------------- |
+| `CORS_ORIGIN`     | Yes      | Allowed origin for auth and API requests              |
+| `BETTER_AUTH_URL` | Yes      | Base URL used by Better Auth for redirects and emails |
 
-| Variable          | Required | Description                                           | Notes                                                               |
-| ----------------- | -------- | ----------------------------------------------------- | ------------------------------------------------------------------- |
-| `CORS_ORIGIN`     | Yes      | Allowed origin for auth and API requests              | Set to your app URL in production (e.g. `https://your-domain.com`). |
-| `BETTER_AUTH_URL` | Yes      | Base URL used by Better Auth for redirects and emails | Should match the public URL of the app.                             |
+### Database (D1)
 
-#### Database (D1)
+- D1 is configured through the `DB` binding in `wrangler.toml` (production database `papergenerals`, development database `papergenerals-dev`).
+- Local D1 state is persisted in `apps/web/.wrangler/state`.
+- The production `database_id` is a placeholder. Run `pnpm --filter web exec wrangler d1 create papergenerals` and paste the returned id before running remote migrations or deploying.
 
-- D1 is configured through the `DB` binding in [`apps/web/wrangler.toml`](apps/web/wrangler.toml), not through `DATABASE_URL`.
-- Local D1 state is persisted in `apps/web/.wrangler/state` after running migrations.
-- Local development uses the `development` environment in Wrangler config.
-- Replace the placeholder `database_id` values in Wrangler config before applying remote migrations or deploying.
+### Authentication
 
-#### Authentication
+| Variable               | Required | Description                |
+| ---------------------- | -------- | -------------------------- |
+| `BETTER_AUTH_SECRET`   | Yes      | Token signing secret       |
+| `GITHUB_CLIENT_ID`     | Optional | GitHub OAuth client ID     |
+| `GITHUB_CLIENT_SECRET` | Optional | GitHub OAuth client secret |
+| `GOOGLE_CLIENT_ID`     | Optional | Google OAuth client ID     |
+| `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret |
 
-| Variable               | Required | Description                | Notes                                                                        |
-| ---------------------- | -------- | -------------------------- | ---------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`   | Yes      | Token signing secret       | Generate with `pnpm dlx @better-auth/cli@latest secret` and keep it private. |
-| `GITHUB_CLIENT_ID`     | Optional | GitHub OAuth client ID     | Needed for GitHub login.                                                     |
-| `GITHUB_CLIENT_SECRET` | Optional | GitHub OAuth client secret | Needed for GitHub login; keep secret.                                        |
-| `GOOGLE_CLIENT_ID`     | Optional | Google OAuth client ID     | Needed for Google login.                                                     |
-| `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret | Needed for Google login; keep secret.                                        |
+### Email (Resend)
 
-#### Polar Billing
+| Variable         | Required | Description                                     |
+| ---------------- | -------- | ----------------------------------------------- |
+| `EMAIL_USER`     | Yes      | From address for transactional emails           |
+| `RESEND_API_KEY` | Yes      | Resend API key (verification, OTP, magic links) |
 
-| Variable                            | Required | Description                                   | Notes                                                         |
-| ----------------------------------- | -------- | --------------------------------------------- | ------------------------------------------------------------- |
-| `POLAR_ACCESS_TOKEN`                | Yes      | Polar organization access token               | Create in Polar organization settings.                        |
-| `POLAR_WEBHOOK_SECRET`              | Yes      | Secret used to verify Polar webhook payloads  | Configure webhook endpoint at `/api/auth/polar/webhooks`.     |
-| `POLAR_ENVIRONMENT`                 | Yes      | Polar environment (`sandbox` or `production`) | Keep token/product IDs aligned with the selected environment. |
-| `POLAR_PRODUCT_PRO_MONTHLY_ID`      | Yes      | Polar product ID for Pro monthly              | Used by pricing checkout slug `pro-monthly`.                  |
-| `POLAR_PRODUCT_PRO_YEARLY_ID`       | Yes      | Polar product ID for Pro yearly               | Used by pricing checkout slug `pro-yearly`.                   |
-| `POLAR_PRODUCT_PRO_PLUS_MONTHLY_ID` | Yes      | Polar product ID for Pro+ monthly             | Used by pricing checkout slug `pro-plus-monthly`.             |
-| `POLAR_PRODUCT_PRO_PLUS_YEARLY_ID`  | Yes      | Polar product ID for Pro+ yearly              | Used by pricing checkout slug `pro-plus-yearly`.              |
+### Polar billing
 
-### API Namespaces
+| Variable                            | Required | Description                                     |
+| ----------------------------------- | -------- | ----------------------------------------------- |
+| `POLAR_ACCESS_TOKEN`                | Yes      | Polar organization access token                 |
+| `POLAR_WEBHOOK_SECRET`              | Yes      | Verifies webhooks at `/api/auth/polar/webhooks` |
+| `POLAR_ENVIRONMENT`                 | Yes      | `sandbox` or `production`                       |
+| `POLAR_PRODUCT_PRO_MONTHLY_ID`      | Yes      | Product for checkout slug `pro-monthly`         |
+| `POLAR_PRODUCT_PRO_YEARLY_ID`       | Yes      | Product for checkout slug `pro-yearly`          |
+| `POLAR_PRODUCT_PRO_PLUS_MONTHLY_ID` | Yes      | Product for checkout slug `pro-plus-monthly`    |
+| `POLAR_PRODUCT_PRO_PLUS_YEARLY_ID`  | Yes      | Product for checkout slug `pro-plus-yearly`     |
 
-- `app.*`: authenticated user-facing business APIs (`post`, `like`, `user`, `feedback`)
-- `panel.*`: admin/panel APIs
+### Cloudflare R2
+
+The Worker uses native `R2` bindings: bucket `papergenerals` for production and `papergenerals-dev` for development (local dev uses Wrangler's R2 emulator). Create both buckets before deploying. For public media delivery, connect a custom domain to the production bucket and set `VITE_CLOUD_FLARE_R2_URL`.
+
+| Variable                  | Required | Description                       |
+| ------------------------- | -------- | --------------------------------- |
+| `VITE_CLOUD_FLARE_R2_URL` | Optional | Public base URL for reading media |
+
+### API namespaces
+
+- `app.*`: user-facing APIs (`user`, `feedback`)
+- `panel.*`: admin APIs (`user`, `stat`, `feedback`)
 - `common.*` / `auth.*`: shared and auth-related endpoints
-
-#### Email (Resend)
-
-| Variable         | Required | Description                                     | Notes                                            |
-| ---------------- | -------- | ----------------------------------------------- | ------------------------------------------------ |
-| `EMAIL_USER`     | Yes      | From email address used in transactional emails | Must be a sender verified in Resend.             |
-| `RESEND_API_KEY` | Yes      | Resend API key                                  | Required for verification and magic-link emails. |
-
-#### Cloudflare R2 Storage
-
-The Worker uses native `R2` bindings configured in [`apps/web/wrangler.toml`](apps/web/wrangler.toml): `refto` for production and `refto-dev` for the development environment. Create both buckets in Cloudflare before deploying; local development uses Wrangler's local R2 emulator. No S3 credentials are needed. For production media delivery, connect a custom domain to the production bucket and set `VITE_CLOUD_FLARE_R2_URL` to that public base URL. Cloudflare's `r2.dev` URL is intended for development, not production.
-
-| Variable                  | Required | Description                       | Notes                                                            |
-| ------------------------- | -------- | --------------------------------- | ---------------------------------------------------------------- |
-| `VITE_CLOUD_FLARE_R2_URL` | Optional | Public base URL for reading media | Can be an R2 public URL or custom domain; exposed to the client. |
-
-## Build
-
-```bash
-pnpm run build
-```
-
-Build output is located at `apps/web/dist/` (`client/` for static assets, `server/` for the server bundle).
 
 ## Deployment
 
-This project is configured for Cloudflare Workers + D1 through the checked-in [`apps/web/wrangler.toml`](apps/web/wrangler.toml).
+The Worker is named `papergenerals-web` and is configured in [`apps/web/wrangler.toml`](apps/web/wrangler.toml).
 
-### Production Build
+1. Create the D1 database and R2 buckets, then put the real `database_id` into `wrangler.toml`.
+2. Apply the schema to the production database:
 
-```bash
-pnpm run build
-```
+   ```bash
+   pnpm run db:migrate:production
+   ```
 
-### Cloudflare Deploy Checklist
+3. Set production secrets:
 
-1. Create real D1 databases in Cloudflare and replace the placeholder `database_id` values in [`apps/web/wrangler.toml`](apps/web/wrangler.toml).
-2. Apply the schema to the remote D1 database:
+   ```bash
+   cd apps/web
+   wrangler secret put BETTER_AUTH_SECRET
+   wrangler secret put RESEND_API_KEY
+   wrangler secret put POLAR_ACCESS_TOKEN
+   wrangler secret put POLAR_WEBHOOK_SECRET
+   ```
 
-```bash
-pnpm run db:migrate:production
-```
+4. Build and deploy:
 
-3. Set production secrets with Wrangler, for example:
-
-```bash
-cd apps/web
-wrangler secret put BETTER_AUTH_SECRET
-wrangler secret put RESEND_API_KEY
-wrangler secret put POLAR_ACCESS_TOKEN
-wrangler secret put POLAR_WEBHOOK_SECRET
-```
-
-4. Deploy the app:
-
-```bash
-pnpm run deploy
-```
-
-Wrangler will deploy the Worker plus the built client assets from `apps/web/dist/`.
+   ```bash
+   pnpm run deploy
+   ```
 
 ## License
 

@@ -13,7 +13,7 @@ export function getAppBaseUrl() {
   }
 
   if (isDevelopment()) {
-    return "http://localhost:3002";
+    return "http://localhost:3020";
   }
 
   return site.url;

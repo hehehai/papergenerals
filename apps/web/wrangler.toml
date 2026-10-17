@@ -1,4 +1,4 @@
-name = "actnow-web"
+name = "papergenerals-web"
 compatibility_date = "2026-04-10"
 compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 main = "src/server.ts"
@@ -7,34 +7,36 @@ main = "src/server.ts"
 enabled = true
 
 [vars]
-CORS_ORIGIN = "https://start.actnow.dev"
-BETTER_AUTH_URL = "https://start.actnow.dev"
+CORS_ORIGIN = "https://papergenerals.com"
+BETTER_AUTH_URL = "https://papergenerals.com"
 POLAR_ENVIRONMENT = "sandbox"
 
+# Production D1: create with `pnpm --filter web exec wrangler d1 create papergenerals`
+# and paste the returned id below.
 [[d1_databases]]
 binding = "DB"
-database_name = "actnow"
-database_id = "21dedbf5-42f6-4274-952b-a2362b3bd7cf"
+database_name = "papergenerals"
+database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "../../packages/db/src/migrations"
 
 [[r2_buckets]]
 binding = "R2"
-bucket_name = "refto"
+bucket_name = "papergenerals"
 
 [env.development]
-name = "actnow-web"
+name = "papergenerals-web"
 
 [env.development.vars]
-CORS_ORIGIN = "http://localhost:3002"
-BETTER_AUTH_URL = "http://localhost:3002"
+CORS_ORIGIN = "http://localhost:3020"
+BETTER_AUTH_URL = "http://localhost:3020"
 POLAR_ENVIRONMENT = "sandbox"
 
 [[env.development.d1_databases]]
 binding = "DB"
-database_name = "actnow-dev"
+database_name = "papergenerals-dev"
 database_id = "11111111-1111-1111-1111-111111111111"
 migrations_dir = "../../packages/db/src/migrations"
 
 [[env.development.r2_buckets]]
 binding = "R2"
-bucket_name = "refto-dev"
+bucket_name = "papergenerals-dev"

@@ -10,7 +10,7 @@ import { createPageMeta } from "@/lib/seo";
 
 const dashboardMeta = createPageMeta({
   title: "Admin Dashboard",
-  description: "Actnow studio overview.",
+  description: "Paper Generals admin overview.",
   url: "/panel",
   noIndex: true,
 });

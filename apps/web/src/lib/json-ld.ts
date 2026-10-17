@@ -13,6 +13,7 @@ export function createOrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: site.siteName,
+    alternateName: site.nameZh,
     url: site.url,
     logo: {
       "@type": "ImageObject",
@@ -30,8 +31,10 @@ export function createWebSiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: site.siteName,
+    alternateName: site.nameZh,
     url: site.url,
     description: site.description,
+    inLanguage: "zh-CN",
   };
 }
 

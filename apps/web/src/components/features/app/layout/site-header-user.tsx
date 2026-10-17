@@ -98,33 +98,33 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
           {isAdmin && (
             <DropdownMenuItem onClick={() => navigate({ to: "/panel" })}>
               <span className="i-hugeicons-dashboard-browsing" />
-              Content management
+              管理后台
             </DropdownMenuItem>
           )}
 
           <DropdownMenuItem render={<Link to="/account" />}>
             <span className="i-hugeicons-home-01" />
-            Your space
+            我的账户
           </DropdownMenuItem>
 
           <DropdownMenuItem render={<Link to="/account/profile" />}>
             <span className="i-hugeicons-user-account" />
-            Profile
+            个人资料
           </DropdownMenuItem>
 
           <DropdownMenuItem render={<Link to="/account/subscription" />}>
             <span className="i-hugeicons-credit-card" />
-            Subscription
+            订阅
           </DropdownMenuItem>
 
           <DropdownMenuItem render={<Link to="/account/settings" />}>
             <span className="i-hugeicons-account-setting-03" />
-            Settings
+            设置
           </DropdownMenuItem>
 
           <DropdownMenuItem render={<Link to="/feedback" />}>
             <span className="i-hugeicons-chat-feedback-01" />
-            Feedback
+            意见反馈
           </DropdownMenuItem>
         </DropdownMenuGroup>
 
@@ -144,7 +144,7 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
             variant="destructive"
           >
             <span className="i-hugeicons-logout-01" />
-            Sign Out
+            退出登录
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

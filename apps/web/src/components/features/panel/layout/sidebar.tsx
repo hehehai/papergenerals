@@ -51,8 +51,8 @@ export function AppSidebar({
                 <Link to="/">
                   <Logo />
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">Actnow</span>
-                    <span className="truncate text-xs">Studio</span>
+                    <span className="truncate font-medium">Paper Generals</span>
+                    <span className="truncate text-xs">Admin</span>
                   </div>
                 </Link>
               }

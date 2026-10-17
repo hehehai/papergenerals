@@ -5,7 +5,7 @@
   "scripts": {
     "dev:prepare": "pnpm run db:migrate:local",
     "build": "vite build",
-    "dev": "CLOUDFLARE_ENV=development pnpm run dev:prepare && CLOUDFLARE_ENV=development vite dev --port=3002",
+    "dev": "CLOUDFLARE_ENV=development pnpm run dev:prepare && CLOUDFLARE_ENV=development vite dev --port=3020",
     "dev:clean": "rm -rf node_modules/.vite && pnpm run dev",
     "preview": "vite preview",
     "check-types": "tsgo --noEmit",

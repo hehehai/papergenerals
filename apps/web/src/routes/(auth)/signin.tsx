@@ -12,7 +12,7 @@ const routeSearchSchema = z.object({
 const signinMeta = createPageMeta({
   title: "Sign In",
   description:
-    "Sign in to your Actnow account to save and share creative ideas.",
+    "Sign in to Paper Generals to play xiangqi with friends and draw your own pieces.",
   url: "/signin",
   noIndex: true,
 });

@@ -33,18 +33,18 @@ export const PLAN_CARD_DEFINITIONS: Record<
 > = {
   [SubscriptionPlan.FREE]: {
     id: "free",
-    description: "Start for free with public posting.",
-    features: ["Up to 20 posts", "Public posts only"],
+    description: "Play friends for free and draw a few piece sets.",
+    features: ["Unlimited games with friends", "Rated games and leaderboard"],
   },
   [SubscriptionPlan.PRO]: {
     id: "pro",
-    description: "For active creators with private drafting needs.",
-    features: ["Up to 3000 posts", "Private posts enabled"],
+    description: "For doodlers who want a bigger piece collection.",
+    features: ["Everything in Free", "Supporter badge"],
   },
   [SubscriptionPlan.PRO_PLUS]: {
     id: "pro_plus",
-    description: "For power users managing large content libraries.",
-    features: ["Up to 10000 posts", "Private posts enabled"],
+    description: "For clubs and super fans.",
+    features: ["Everything in Pro", "Early access to new boards"],
   },
 };
 

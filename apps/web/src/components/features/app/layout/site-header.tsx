@@ -25,8 +25,13 @@ export function SiteHeader({ user }: SiteHeaderProps) {
           to="/"
         >
           <Logo className="size-8 shrink-0" />
-          <span className="truncate font-medium text-base sm:text-lg lg:max-xl:hidden">
-            {site.siteName}
+          <span className="flex min-w-0 items-baseline gap-2 lg:max-xl:hidden">
+            <span className="truncate font-medium text-base sm:text-lg">
+              {site.nameZh}
+            </span>
+            <span className="hidden truncate text-muted-foreground text-xs sm:inline">
+              {site.name}
+            </span>
           </span>
         </Link>
 

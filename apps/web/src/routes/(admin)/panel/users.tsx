@@ -37,7 +37,7 @@ type SearchParams = z.infer<typeof searchSchema>;
 
 const usersMeta = createPageMeta({
   title: "Manage Users",
-  description: "Manage the Actnow community.",
+  description: "Manage Paper Generals players.",
   url: "/panel/users",
   noIndex: true,
 });

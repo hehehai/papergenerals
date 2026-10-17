@@ -41,7 +41,7 @@ export const VerificationEmail = ({
     </Text>
     <Section className="mt-8 mb-8 text-center">
       <Button
-        className="rounded-lg bg-[#000000] px-10 py-3.5 text-center font-medium text-[15px] text-white tracking-widest no-underline"
+        className="rounded-lg bg-[#D9432B] px-10 py-3.5 text-center font-medium text-[15px] text-white tracking-widest no-underline"
         href={verifyUrl}
       >
         VERIFY
@@ -57,10 +57,10 @@ export const VerificationEmail = ({
 );
 
 VerificationEmail.PreviewProps = {
-  name: "actnow",
+  name: "Player One",
   verifyCode: "123456",
-  verifyUrl: "http://localhost:3002/api/auth/123utf091",
-  baseUrl: "http://localhost:3002",
+  verifyUrl: "http://localhost:3020/api/auth/123utf091",
+  baseUrl: "http://localhost:3020",
 } as VerificationEmailProps;
 
 export default VerificationEmail;

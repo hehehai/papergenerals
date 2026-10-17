@@ -1,21 +1,59 @@
 import type { SVGProps } from "react";
 
+/**
+ * Placeholder mark: a hand-drawn red 兵 piece on notebook paper.
+ * Keep in sync with public/favicon.svg and public/images/logo.{svg,png}.
+ */
 export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
+      fill="none"
       height="1em"
       viewBox="0 0 120 120"
       width="1em"
       xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
-      <title>Actnow</title>
-      <rect fill="#141414" height="120" rx="36" width="120" />
+      <title>Paper Generals · 纸上谈兵</title>
       <path
-        d="M78.46 83.16V47.92q0-3.51 1.53-6.18a11.4 11.4 0 0 1 4.33-4.21A13 13 0 0 1 90.76 36q2.8 0 4.78.96a13 13 0 0 1 3.7 2.74l-4.53 4.52a6 6 0 0 0-1.66-1.21q-.9-.45-2.3-.45-2.54 0-3.94 1.4-1.35 1.35-1.34 3.9v35.3zm-7.33-24.85v-6.38h23.58v6.38zm-15.9 24.85q-4.59 0-8.28-2.04a16 16 0 0 1-5.8-5.74 16 16 0 0 1-2.1-8.15q0-4.53 2.1-8.1a15.6 15.6 0 0 1 5.67-5.73q3.63-2.1 8.03-2.1 4.26 0 7.52 1.97a14 14 0 0 1 5.16 5.42 16 16 0 0 1 1.78 9.43q-.06.76-.25 1.72H43.95V64.1h21.48l-2.62 2.3a12 12 0 0 0-1.08-4.72A7 7 0 0 0 59 58.75a8 8 0 0 0-4.27-1.02 9 9 0 0 0-4.65 1.15A8 8 0 0 0 47 62.13q-1.08 2.04-1.08 4.9 0 2.88 1.14 5.04a8.3 8.3 0 0 0 3.25 3.38 10 10 0 0 0 4.85 1.15q2.35 0 4.33-.83a9 9 0 0 0 3.44-2.42l4.46 4.52A14 14 0 0 1 62 81.82q-3.2 1.34-6.76 1.34Zm-39.23 0V51.93h7.01v31.23zm7.01-17.65-2.42-1.21q0-5.81 2.55-9.37 2.6-3.63 7.84-3.63 2.29 0 4.14.82a10 10 0 0 1 3.44 2.68l-4.59 4.72a5 5 0 0 0-1.85-1.28 7 7 0 0 0-2.35-.38q-2.94 0-4.85 1.85-1.9 1.84-1.91 5.8"
-        fill="#fff"
+        d="M60 7C89 6 114 30 113 59C112 89 90 113 60 113C30 114 7 90 8 60C8 31 31 8 60 7Z"
+        fill="#FBF3DF"
       />
-      <circle cx="100.21" cy="79.09" fill="#fff" r="3.92" />
+      <path
+        d="M60 7C89 6 114 30 113 59C112 89 90 113 60 113C30 114 7 90 8 60C8 31 31 8 60 7Z"
+        stroke="#2B3F8F"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="5"
+      />
+      <path
+        d="M57 10C86 8 111 33 110 61C109 88 87 111 58 110"
+        opacity=".45"
+        stroke="#2B3F8F"
+        strokeLinecap="round"
+        strokeWidth="2"
+      />
+      <path
+        d="M61 19C84 18 102 37 102 60C103 83 84 102 60 101C37 102 18 84 19 60C18 37 37 20 61 19Z"
+        stroke="#D9432B"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.5"
+      />
+      <g
+        stroke="#D9432B"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="6.5"
+      >
+        <path d="M71 30Q59 35 46 37" />
+        <path d="M47 37L47.5 70" />
+        <path d="M47.5 50.5L73 49.5" />
+        <path d="M61.5 50.5L61 70" />
+        <path d="M35 70.5Q60 68 85 70" />
+        <path d="M52 78Q47.5 85.5 40 90" />
+        <path d="M68 78Q74 84.5 80.5 89.5" />
+      </g>
     </svg>
   );
 }

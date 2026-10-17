@@ -30,7 +30,7 @@ export const MagicLinkEmail = ({
     </Text>
     <Section className="mt-8 mb-8 text-center">
       <Button
-        className="rounded-lg bg-[#000000] px-10 py-3.5 text-center font-medium text-[15px] text-white tracking-widest no-underline"
+        className="rounded-lg bg-[#D9432B] px-10 py-3.5 text-center font-medium text-[15px] text-white tracking-widest no-underline"
         href={verifyUrl}
       >
         SIGN IN
@@ -46,9 +46,9 @@ export const MagicLinkEmail = ({
 );
 
 MagicLinkEmail.PreviewProps = {
-  name: "actnow",
-  verifyUrl: "http://localhost:3002/api/auth/magic-link/verify?token=xxx",
-  baseUrl: "http://localhost:3002",
+  name: "Player One",
+  verifyUrl: "http://localhost:3020/api/auth/magic-link/verify?token=xxx",
+  baseUrl: "http://localhost:3020",
 } as MagicLinkEmailProps;
 
 export default MagicLinkEmail;

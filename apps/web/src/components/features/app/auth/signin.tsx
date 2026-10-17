@@ -147,6 +147,7 @@ export const SignIn = () => {
         <Button
           className="grow"
           key={modeItem.key}
+          nativeButton={false}
           render={
             <Link search={{ mode: modeItem.key }} to="/signin">
               {modeItem.label}
@@ -168,7 +169,7 @@ export const SignIn = () => {
     <div className="w-full max-w-sm">
       <header>
         <img
-          alt="Actnow"
+          alt="Paper Generals"
           className="mb-3 size-10"
           height={60}
           src="/images/logo.svg"
@@ -176,7 +177,7 @@ export const SignIn = () => {
         />
         <h1 className="mb-1 text-2xl font-medium tracking-tight">Sign in</h1>
         <p className="mb-8 text-secondary-foreground">
-          Save your ideas and discover what others are making.
+          Welcome back — your pieces are waiting on the board.
         </p>
       </header>
 

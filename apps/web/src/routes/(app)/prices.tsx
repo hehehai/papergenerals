@@ -218,7 +218,9 @@ function PricingPage() {
                 ))}
                 <div className="flex items-center gap-2">
                   <span className="i-hugeicons-checkmark-circle-02 size-4 text-primary" />
-                  <span>Max posts: {features.maxPosts.toLocaleString()}</span>
+                  <span>
+                    Custom piece sets: {features.maxPieceSets.toLocaleString()}
+                  </span>
                 </div>
               </CardContent>
 

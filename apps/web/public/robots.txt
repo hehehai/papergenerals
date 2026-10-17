@@ -11,7 +11,6 @@ Disallow: /login
 Disallow: /forget-password
 Disallow: /reset-password
 Disallow: /verify-email
-Disallow: /likes
 Disallow: /feedback
 
 # Disallow admin panel
@@ -21,4 +20,4 @@ Disallow: /panel
 Disallow: /api/
 
 # Sitemap
-Sitemap: https://refto.one/sitemap.xml
+Sitemap: https://papergenerals.com/sitemap.xml

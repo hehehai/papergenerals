@@ -40,7 +40,7 @@ export const SignUp = () => {
     <div className="w-full max-w-sm">
       <header>
         <img
-          alt="Actnow"
+          alt="Paper Generals"
           className="mb-3 size-10"
           height={60}
           src="/images/logo.svg"
@@ -50,7 +50,7 @@ export const SignUp = () => {
           Create account
         </h1>
         <p className="mb-8 text-secondary-foreground">
-          Join the community and start sharing your ideas.
+          Join to play friends with a link and keep your rating.
         </p>
       </header>
       <SignupForm onSubmit={handleSubmit}>

@@ -1,7 +1,7 @@
 import { site } from "@papergenerals/common";
 const SITE_NAME = site.siteName;
-const DEFAULT_TITLE_SUFFIX = site.description;
-const DEFAULT_DESCRIPTION = site.description;
+const DEFAULT_TITLE = `${site.nameZh} · ${site.siteName}`;
+const DEFAULT_DESCRIPTION = `${site.descriptionZh} ${site.description}`;
 const DEFAULT_OG_IMAGE = site.ogImage ?? "/images/og.jpg";
 const SITE_URL = site.url;
 const DEFAULT_KEYWORDS = site.keywords ?? [];
@@ -49,7 +49,7 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
 
   let fullTitle: string;
   if (!title) {
-    fullTitle = `${SITE_NAME} - ${DEFAULT_TITLE_SUFFIX}`;
+    fullTitle = DEFAULT_TITLE;
   } else if (siteNameFirst) {
     fullTitle = `${SITE_NAME} - ${title}`;
   } else {
@@ -70,6 +70,7 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
     { property: "og:image", content: fullImageUrl },
     { property: "og:type", content: type },
     { property: "og:site_name", content: SITE_NAME },
+    { property: "og:locale", content: "zh_CN" },
 
     // Twitter Card
     { name: "twitter:card", content: "summary_large_image" },

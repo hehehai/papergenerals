@@ -26,28 +26,26 @@ export const SubscriptionStatus = {
 export type SubscriptionStatusType =
   (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
 
+// Placeholder limits — tune once the piece workshop ships.
 export const SUBSCRIPTION_PLAN_FEATURES: Record<
   SubscriptionPlanType,
   {
     label: string;
-    maxPosts: number;
-    canPrivate: boolean;
+    /** Max custom piece sets a user can keep in the workshop. */
+    maxPieceSets: number;
   }
 > = {
   [SubscriptionPlan.FREE]: {
     label: "Free",
-    maxPosts: 20,
-    canPrivate: false,
+    maxPieceSets: 3,
   },
   [SubscriptionPlan.PRO]: {
     label: "Pro",
-    maxPosts: 3000,
-    canPrivate: true,
+    maxPieceSets: 50,
   },
   [SubscriptionPlan.PRO_PLUS]: {
     label: "Pro+",
-    maxPosts: 10_000,
-    canPrivate: true,
+    maxPieceSets: 500,
   },
 };
 

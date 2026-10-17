@@ -5,7 +5,7 @@ import { createPageMeta } from "@/lib/seo";
 const signupMeta = createPageMeta({
   title: "Sign Up",
   description:
-    "Create an Actnow account to save ideas and share creative work.",
+    "Create a Paper Generals account to play xiangqi with friends and draw your own pieces.",
   url: "/signup",
   noIndex: true,
 });

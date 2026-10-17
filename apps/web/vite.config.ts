@@ -16,7 +16,7 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart({
       sitemap: {
-        host: "https://actnow.dev",
+        host: "https://papergenerals.com",
       },
     }),
     viteReact(),

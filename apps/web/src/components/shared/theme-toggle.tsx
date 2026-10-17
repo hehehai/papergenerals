@@ -2,9 +2,13 @@ import { useTheme } from "@/components/shared/theme-provider";
 import { cn } from "@/lib/utils";
 
 const themes = [
-  { value: "light", icon: "i-hugeicons-sun-01", label: "Light" },
-  { value: "dark", icon: "i-hugeicons-moon-01", label: "Dark" },
-  { value: "system", icon: "i-hugeicons-computer-phone-sync", label: "System" },
+  { value: "light", icon: "i-hugeicons-sun-01", label: "浅色" },
+  { value: "dark", icon: "i-hugeicons-moon-01", label: "深色" },
+  {
+    value: "system",
+    icon: "i-hugeicons-computer-phone-sync",
+    label: "跟随系统",
+  },
 ] as const;
 
 export function ThemeToggle() {

@@ -4,7 +4,7 @@ import { createPageMeta } from "@/lib/seo";
 
 const forgetPasswordMeta = createPageMeta({
   title: "Forgot Password",
-  description: "Reset your Actnow account password.",
+  description: "Reset your Paper Generals account password.",
   url: "/forget-password",
   noIndex: true,
 });
