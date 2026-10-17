@@ -1,4 +1,7 @@
-import { SubscriptionPlan } from "@papergenerals/common";
+import {
+  normalizeSubscriptionPlan,
+  SubscriptionPlan,
+} from "@papergenerals/common";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -18,6 +21,7 @@ import { getThrownErrorMessage } from "@/lib/auth-errors";
 import { formatDateTime } from "@/lib/formatters";
 import { orpc } from "@/lib/orpc";
 import {
+  getAiQuotaLabel,
   getBillingCycleLabel,
   getPlanLabel,
   getSubscriptionStatusLabel,
@@ -40,6 +44,11 @@ export function SubscriptionTab() {
 
   const { data: profile } = useQuery({
     ...orpc.app.user.getProfile.queryOptions(),
+    enabled: !!session,
+  });
+
+  const { data: aiQuota } = useQuery({
+    ...orpc.app.ai.quota.queryOptions(),
     enabled: !!session,
   });
 
@@ -153,6 +162,17 @@ export function SubscriptionTab() {
             <InfoRow label="状态" value={getSubscriptionStatusLabel(status)} />
             <InfoRow label="计费周期" value={getBillingCycleLabel(cycle)} />
             <InfoRow label="本期结束" value={formatDateTime(periodEnd, "—")} />
+            <InfoRow
+              label="AI 润色"
+              value={
+                aiQuota
+                  ? `${aiQuota.limit} 次/天${aiQuota.fineQuality ? " · 精绘" : ""}，今天还剩 ${aiQuota.remaining} 次`
+                  : getAiQuotaLabel(normalizeSubscriptionPlan(plan)).replace(
+                      "AI 润色 ",
+                      ""
+                    )
+              }
+            />
           </CardContent>
           <CardFooter>
             <Button

@@ -48,6 +48,12 @@ export const PLAN_CARD_DEFINITIONS: Record<
   },
 };
 
+/** e.g. "AI 润色 5 次/天", "AI 润色 60 次/天 · 精绘". */
+export function getAiQuotaLabel(plan: SubscriptionPlanType): string {
+  const f = SUBSCRIPTION_PLAN_FEATURES[plan];
+  return `AI 润色 ${f.aiPolishPerDay.toLocaleString("zh-CN")} 次/天${f.aiFineQuality ? " · 精绘" : ""}`;
+}
+
 const STATUS_LABELS: Record<string, string> = {
   FREE: "免费",
   ACTIVE: "生效中",

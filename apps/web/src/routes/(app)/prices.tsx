@@ -28,6 +28,7 @@ import {
   getCheckoutSlug,
   getEffectivePlan,
   getPlanLabel,
+  getAiQuotaLabel,
   PLAN_CARD_DEFINITIONS,
 } from "@/lib/subscription";
 import {
@@ -221,6 +222,10 @@ function PricingPage() {
                     自定义棋子：最多{" "}
                     {features.maxPieceSets.toLocaleString("zh-CN")} 套
                   </span>
+                </div>
+                <div className="flex items-center gap-2" data-ai-quota={plan}>
+                  <span className="i-hugeicons-checkmark-circle-02 size-4 text-primary" />
+                  <span>{getAiQuotaLabel(plan)}</span>
                 </div>
               </CardContent>
 
