@@ -1,4 +1,5 @@
-import { createDb, inArray } from "@papergenerals/db";
+import { createDb, eq, inArray } from "@papergenerals/db";
+import { openRooms } from "@papergenerals/db/schema/rooms";
 import { games, userRatings } from "@papergenerals/db/schema/game";
 import {
   type ChatLine,
@@ -86,6 +87,8 @@ interface Persisted {
   expiresAt?: number;
   /** Matched rooms: the two players allowed to sit (absent for normal rooms). */
   reserved?: string[] | null;
+  /** Whether this room currently has a row in the public room list (D1). */
+  inDirectory?: boolean;
 }
 
 const RECONNECT_GRACE_MS = 90_000;
@@ -213,8 +216,12 @@ export class GameRoom extends DurableObject<Env> {
     if (!this.data) {
       if (action === "send")
         return Response.json({ error: "房间不存在" }, { status: 404 });
-      // Opening an unknown code creates a friendly room hosted by the visitor.
-      this.data = this.fresh(code, roomSettingsSchema.parse({}), identity.id);
+      // Opening an unknown code creates a private friendly room hosted by the visitor.
+      this.data = this.fresh(
+        code,
+        roomSettingsSchema.parse({ listed: false }),
+        identity.id
+      );
       await this.save();
       await this.scheduleAlarm();
     }
@@ -506,6 +513,7 @@ export class GameRoom extends DurableObject<Env> {
     else if (Date.now() >= (d.expiresAt ?? 0)) {
       // Idle room: forget it if nobody is connected.
       if (this.ctx.getWebSockets().length === 0 && this.pollers.size === 0) {
+        await this.syncDirectory(true);
         await this.ctx.storage.deleteAll();
         this.alarmAt = null;
         this.data = null;
@@ -956,7 +964,60 @@ export class GameRoom extends DurableObject<Env> {
 
   private async save() {
     this.saves++;
-    if (this.data) await this.ctx.storage.put("room", this.data);
+    if (!this.data) return;
+    await this.syncDirectory();
+    await this.ctx.storage.put("room", this.data);
+  }
+
+  /**
+   * Keep the public room list (D1 `open_rooms`) in sync: a room is listed only
+   * while it is waiting with exactly one seated player and `settings.listed`.
+   * Writes only when the listed state changes (cheap: ~2 D1 writes per room).
+   */
+  private async syncDirectory(forceRemove = false) {
+    const d = this.data;
+    if (!d) return;
+    const host = d.seats.r ?? d.seats.b;
+    const openSide: Side | null = d.seats.r
+      ? d.seats.b
+        ? null
+        : "b"
+      : d.seats.b
+        ? "r"
+        : null;
+    const want =
+      !forceRemove &&
+      d.status === "waiting" &&
+      d.settings.listed !== false &&
+      !d.reserved?.length &&
+      !!host &&
+      !!openSide;
+    if (want === !!d.inDirectory) return;
+    try {
+      const db = createDb(this.env.DB);
+      if (want && host && openSide) {
+        const tc = d.settings.timeControl;
+        const values = {
+          hostName: host.name,
+          hostImage: host.image,
+          openSide,
+          timeControl: tc
+            ? `${tc.initialMs / 60_000}+${tc.incrementMs / 1000}`
+            : null,
+          allowCustomPieces: d.settings.allowCustomPieces,
+          updatedAt: new Date(),
+        };
+        await db
+          .insert(openRooms)
+          .values({ code: d.code, ...values })
+          .onConflictDoUpdate({ target: openRooms.code, set: values });
+      } else {
+        await db.delete(openRooms).where(eq(openRooms.code, d.code));
+      }
+      d.inDirectory = want;
+    } catch (error) {
+      console.error("room directory sync failed", error);
+    }
   }
 }
 

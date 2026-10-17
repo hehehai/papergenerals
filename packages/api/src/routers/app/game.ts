@@ -2,6 +2,7 @@ import { getBinding } from "@papergenerals/common/runtime-env";
 import { and, desc, eq, gt, or } from "@papergenerals/db";
 import { user } from "@papergenerals/db/schema/auth";
 import { games, pieceSets, userRatings } from "@papergenerals/db/schema/game";
+import { openRooms } from "@papergenerals/db/schema/rooms";
 import {
   DEFAULT_RATING,
   emptyPieceSet,
@@ -105,6 +106,26 @@ export const gameRouter = {
       }
       throw new ORPCError("CONFLICT", { message: "房间号用完啦，请重试" });
     }),
+
+  /** Public room list: rooms waiting for an opponent (newest first). */
+  openRooms: publicProcedure.handler(async ({ context }) => {
+    const since = new Date(Date.now() - 60 * 60_000);
+    const rows = await context.db
+      .select()
+      .from(openRooms)
+      .where(gt(openRooms.updatedAt, since))
+      .orderBy(desc(openRooms.createdAt))
+      .limit(30);
+    return rows.map((r) => ({
+      code: r.code,
+      hostName: r.hostName,
+      hostImage: r.hostImage,
+      openSide: r.openSide,
+      timeControl: r.timeControl,
+      allowCustomPieces: r.allowCustomPieces,
+      createdAt: r.createdAt,
+    }));
+  }),
 
   roomSummary: publicProcedure
     .input(z.object({ code: roomCodeSchema }))

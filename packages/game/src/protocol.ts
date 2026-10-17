@@ -25,6 +25,8 @@ export const roomSettingsSchema = z.object({
   timeControl: timeControlSchema.nullable().default(TIME_CONTROLS["10+5"]),
   allowCustomPieces: z.boolean().default(true),
   hostSide: z.enum(["r", "b", "random"]).default("r"),
+  /** Show the room in the public 房间列表 while it waits for an opponent. */
+  listed: z.boolean().default(true),
 });
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;
 

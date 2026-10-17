@@ -6,3 +6,5 @@ export * from "./feedback";
 export * from "./game";
 // Re-export AI generation log (quota + history)
 export * from "./ai";
+// Re-export the public room directory
+export * from "./rooms";
