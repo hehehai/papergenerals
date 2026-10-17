@@ -14,12 +14,13 @@
     "@types/slug": "^5.0.9"
   },
   "dependencies": {
-    "@papergenerals/auth": "workspace:*",
-    "@papergenerals/db": "workspace:*",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
+    "@papergenerals/auth": "workspace:*",
+    "@papergenerals/db": "workspace:*",
+    "@papergenerals/game": "workspace:*",
     "@types/pg": "catalog:",
     "date-fns": "catalog:",
     "dotenv": "catalog:",

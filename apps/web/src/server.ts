@@ -1,10 +1,17 @@
 import { runWithRuntimeEnv } from "@papergenerals/common/runtime-env";
 import handler from "@tanstack/react-start/server-entry";
+import { handleRoomRequest } from "./game-server/router";
 
-type WorkerBindings = Record<string, unknown>;
+export { GameRoom } from "./game-server/game-room";
 
 export default {
-  fetch(request: Request, env: WorkerBindings) {
-    return runWithRuntimeEnv(env, () => handler.fetch(request));
+  async fetch(request: Request, env: Env) {
+    return runWithRuntimeEnv(
+      env as unknown as Record<string, unknown>,
+      async () => {
+        const room = await handleRoomRequest(request, env);
+        return room ?? handler.fetch(request);
+      }
+    );
   },
 };

@@ -8,10 +8,10 @@ Chinese chess, doodled on notebook paper — draw your own pieces and play frien
 
 ## Features
 
-- **3D xiangqi on notebook paper**: the board and pieces look drawn in pencil and ballpoint pen _(in progress)_
-- **Share-a-link rooms**: open a room, send the link, and play in real time _(in progress)_
-- **Piece workshop (棋子工坊)**: draw your own custom pieces _(in progress)_
-- **Accounts & ratings**: Better Auth (email/password, email OTP, magic link, GitHub, Google), with a rating leaderboard _(in progress)_
+- **3D xiangqi on notebook paper**: Three.js board drawn in pencil / colored pencil, line "boil", hop-and-squash moves, dotted ink trails, captured pieces napping beside the board
+- **Share-a-link rooms**: one Cloudflare Durable Object per room (WebSocket hibernation), server-authoritative rules, clocks (5+3 / 10+5 / 15+10), draw offers, resign, rematch with side swap, chat, spectators, 90 s reconnect grace
+- **Piece workshop (棋子工坊)**: draw any piece as vector strokes; every stroke becomes a 3D colored-pencil "wire" sculpture standing on the classic disc (the Chinese character always stays readable). Sets sync to the account and to your opponent in the room
+- **Accounts & ratings**: Better Auth (email/password, email OTP, magic link, GitHub, Google); guests can play friendly games; ranked games use Glicko-2 with ranks 白纸 → 铅笔 → 墨客 → 书生 → 丹青 → 谈兵宗师 and a leaderboard
 - **Profile & settings**: bio, social links, sessions, linked accounts, appearance
 - **Subscription billing**: Better Auth + Polar plans (`Free` / `Pro` / `Pro+`), monthly and yearly
 - **Feedback workflow**: users send feedback with screenshots, and admins reply from the panel
@@ -57,8 +57,26 @@ papergenerals/
 │   ├── auth/                     # Better Auth configuration + Polar
 │   ├── db/                       # Drizzle schema, migrations, seeds
 │   ├── email/                    # React Email templates
-│   └── common/                   # Site constants, shared types and validations
+│   ├── common/                   # Site constants, shared types and validations
+│   └── game/                     # Xiangqi rules, notation, game state, Glicko-2, room protocol, piece designs (+ tests)
 ```
+
+### Game architecture
+
+```
+browser ── /r/:code ── WebSocket /api/rooms/:code/ws ──► Worker (src/server.ts)
+                                                         │  auth: Better Auth session, or ?guest=<id>&name=
+                                                         ▼
+                                              GameRoom Durable Object (src/game-server/game-room.ts)
+                                              · seats, moves, clocks (alarms), chat, designs
+                                              · validates every move with @papergenerals/game
+                                              · on game end → D1: games, user_ratings (Glicko-2)
+browser ── oRPC app.game.* ── createRoom / me / leaderboard / pieceSet.get|save
+```
+
+- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (WebSocket client)
+- `apps/web/src/components/features/game/` — home/lobby, room HUD, workshop, leaderboard
+- `docs/design/` — product analysis (方案分析.md) and scene mockups
 
 ## Getting Started
 
@@ -110,6 +128,7 @@ pnpm run dev:web      # Start the web app on :3020 (applies local D1 migrations 
 pnpm run dev          # Run every workspace package's dev script
 
 # Type checking & code quality
+pnpm --filter @papergenerals/game test  # rules (perft), repetition, Glicko-2, protocol
 pnpm run check-types  # tsgo --noEmit
 pnpm run lint         # Oxlint (via Vite+)
 pnpm run format       # Oxfmt (via Vite+)

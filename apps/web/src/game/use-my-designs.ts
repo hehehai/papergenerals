@@ -1,0 +1,36 @@
+import type { PieceSetDesigns } from "@papergenerals/game";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { authClient } from "@/lib/auth-client";
+import { orpc } from "@/lib/orpc";
+import { loadLocalDesigns } from "./guest";
+
+/**
+ * The player's active custom piece set: the account's saved set for signed-in
+ * players (falls back to this device's set), localStorage for guests.
+ * Returns null while loading.
+ */
+export function useMyDesigns(): PieceSetDesigns | null {
+  const [local, setLocal] = useState<PieceSetDesigns | null>(null);
+  const { data: session, isPending } = authClient.useSession();
+  const signedIn = !!session?.user;
+  const remote = useQuery({
+    ...orpc.app.game.pieceSet.get.queryOptions(),
+    enabled: signedIn,
+  });
+
+  useEffect(() => {
+    const load = () => setLocal(loadLocalDesigns());
+    load();
+    window.addEventListener("pg-designs-changed", load);
+    window.addEventListener("storage", load);
+    return () => {
+      window.removeEventListener("pg-designs-changed", load);
+      window.removeEventListener("storage", load);
+    };
+  }, []);
+
+  if (isPending || (signedIn && remote.isPending)) return null;
+  if (signedIn && remote.data) return remote.data.designs;
+  return local;
+}

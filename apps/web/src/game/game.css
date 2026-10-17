@@ -1,0 +1,202 @@
+/* Hand-drawn UI primitives for the game screens. */
+:root {
+  --pg-paper: #f3eee2;
+  --pg-paper-light: #fffdf6;
+  --pg-ink: #2b2420;
+  --pg-red: #d9480f;
+  --pg-blue: #3b4cc0;
+  --pg-sticky: #fff3a8;
+  --pg-sticky-blue: #d0ebff;
+  --pg-muted: #8a7a6a;
+  --pg-font-hand: "Long Cang", "Ma Shan Zheng", "Noto Serif SC", serif;
+  --pg-font-brush: "Ma Shan Zheng", "Long Cang", "Noto Serif SC", serif;
+  --pg-font-cute: "ZCOOL KuaiLe", "Long Cang", sans-serif;
+}
+
+.pg-hand {
+  font-family: var(--pg-font-hand);
+}
+.pg-brush {
+  font-family: var(--pg-font-brush);
+}
+.pg-cute {
+  font-family: var(--pg-font-cute);
+}
+
+.pg-surface {
+  background-color: var(--pg-paper);
+  background-image:
+    repeating-linear-gradient(
+      transparent 0 31px,
+      rgb(100 140 200 / 0.16) 31px 32px
+    ),
+    radial-gradient(circle at 20% 10%, rgb(255 255 255 / 0.5), transparent 40%);
+  color: var(--pg-ink);
+}
+
+.pg-btn {
+  font-family: var(--pg-font-hand);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--pg-ink);
+  background: var(--pg-paper-light);
+  border: 2.5px solid var(--pg-ink);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  padding: 0.35rem 1rem;
+  box-shadow: 2px 3px 0 rgb(43 36 32 / 0.25);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.pg-btn:hover:not(:disabled) {
+  transform: rotate(-1.5deg) scale(1.04);
+}
+.pg-btn:active:not(:disabled) {
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 rgb(43 36 32 / 0.25);
+}
+.pg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pg-btn[data-tone="primary"] {
+  background: #ffe8a3;
+}
+.pg-btn[data-tone="red"] {
+  background: #ffd8c8;
+  border-color: #a63a12;
+}
+.pg-btn[data-tone="blue"] {
+  background: #dbe4ff;
+  border-color: #2c3a99;
+}
+.pg-btn[data-tone="green"] {
+  background: #d3f9d8;
+  border-color: #2b6b35;
+}
+.pg-btn[data-size="lg"] {
+  font-size: 1.6rem;
+  padding: 0.6rem 1.5rem;
+}
+.pg-btn[data-size="sm"] {
+  font-size: 1.05rem;
+  padding: 0.15rem 0.7rem;
+  border-width: 2px;
+}
+
+.pg-card {
+  background: var(--pg-paper-light);
+  border: 2px solid rgb(43 36 32 / 0.75);
+  border-radius: 6px 14px 8px 18px / 14px 6px 18px 8px;
+  box-shadow: 3px 5px 0 rgb(43 36 32 / 0.12);
+}
+
+.pg-sticky {
+  background: var(--pg-sticky);
+  box-shadow: 3px 6px 12px rgb(0 0 0 / 0.12);
+  padding: 0.9rem 1.1rem 1.1rem;
+  font-family: var(--pg-font-hand);
+}
+.pg-sticky[data-tone="blue"] {
+  background: var(--pg-sticky-blue);
+}
+.pg-sticky[data-tone="green"] {
+  background: #d3f9d8;
+}
+.pg-sticky[data-tone="pink"] {
+  background: #ffd6e0;
+}
+
+.pg-tape {
+  position: relative;
+}
+.pg-tape::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 90px;
+  height: 24px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(240 225 170 / 0.75);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.pg-strip {
+  background: var(--pg-paper-light)
+    repeating-linear-gradient(
+      transparent 0 29px,
+      rgb(100 140 200 / 0.25) 29px 30px
+    );
+  border-left: 3px solid rgb(232 131 138 / 0.6);
+  box-shadow: 2px 4px 10px rgb(0 0 0 / 0.1);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 98%,
+    92% 100%,
+    80% 98.2%,
+    66% 100%,
+    52% 98%,
+    38% 99.6%,
+    22% 98%,
+    10% 100%,
+    0 98.4%
+  );
+}
+
+.pg-input {
+  font-family: var(--pg-font-hand);
+  font-size: 1.15rem;
+  background: var(--pg-paper-light);
+  border: 2px dashed rgb(43 36 32 / 0.5);
+  border-radius: 8px 3px 10px 4px;
+  padding: 0.3rem 0.6rem;
+  outline: none;
+}
+.pg-input:focus {
+  border-style: solid;
+  border-color: var(--pg-ink);
+}
+
+.pg-underline {
+  background-image: linear-gradient(
+    transparent 62%,
+    rgb(255 210 120 / 0.7) 62% 90%,
+    transparent 90%
+  );
+}
+
+@keyframes pg-pop {
+  0% {
+    transform: translate(-50%, -50%) rotate(-6deg) scale(0);
+  }
+  70% {
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1.08);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
+  }
+}
+.pg-pop {
+  animation: pg-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes pg-wiggle {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+.pg-wiggle {
+  animation: pg-wiggle 1.6s ease-in-out infinite;
+}

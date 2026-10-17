@@ -1,19 +1,47 @@
+import type { PieceSetDesigns } from "@papergenerals/game";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { WorkshopView } from "@/components/features/game/workshop-view";
+import { client, orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 
 const workshopMeta = createPageMeta({ title: "棋子工坊", url: "/workshop" });
 
-// Placeholder — replaced by the piece workshop.
 export const Route = createFileRoute("/(app)/workshop")({
   component: WorkshopComponent,
   head: () => ({ meta: workshopMeta.meta, links: workshopMeta.links }),
+  ssr: false,
 });
 
 function WorkshopComponent() {
+  const { session } = Route.useRouteContext();
+  const signedIn = !!session;
+  const remote = useQuery({
+    ...orpc.app.game.pieceSet.get.queryOptions(),
+    enabled: signedIn,
+  });
+  const remoteDesigns: PieceSetDesigns | null = remote.data?.designs ?? null;
+  if (signedIn && remote.isLoading)
+    return (
+      <div className="pg-surface pg-hand grid min-h-[60vh] place-items-center text-3xl">
+        翻出你的套装…
+      </div>
+    );
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-24 text-center">
-      <h1 className="font-medium text-3xl tracking-tight">棋子工坊</h1>
-      <p className="mt-3 text-muted-foreground">敬请期待 · Coming soon</p>
-    </div>
+    <WorkshopView
+      signedIn={signedIn}
+      remoteDesigns={remoteDesigns}
+      onSaveRemote={
+        signedIn
+          ? async (designs) => {
+              await client.app.game.pieceSet.save({
+                name: "我的套装",
+                designs,
+              });
+              await remote.refetch();
+            }
+          : undefined
+      }
+    />
   );
 }

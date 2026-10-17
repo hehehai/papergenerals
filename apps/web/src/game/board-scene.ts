@@ -1,0 +1,768 @@
+/**
+ * The 3D notebook-paper board. Pure rendering: the React layer owns the game
+ * state and tells the scene what to show (position, selection, moves).
+ */
+import {
+  type Board,
+  cloneBoard,
+  PIECE_NAMES,
+  type PieceSetDesigns,
+  type PieceType,
+  type Side,
+  type Square,
+} from "@papergenerals/game";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import * as Art from "./art";
+import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
+
+export type Designs = Record<Side, PieceSetDesigns | null>;
+
+export interface BoardSceneOptions {
+  orientation?: Side;
+  onSquareClick?: (square: Square) => void;
+  /** Pause rendering when false (e.g. tab hidden). */
+  interactive?: boolean;
+}
+
+interface PieceView {
+  id: number;
+  side: Side;
+  type: PieceType;
+  root: THREE.Group;
+  lift: THREE.Group;
+  base: THREE.Mesh;
+  holder: THREE.Group;
+  figure: THREE.Group | null;
+  tilt: number;
+  phase: number;
+  liftTarget: number;
+  sleeping: boolean;
+}
+
+interface Tween {
+  t0: number;
+  dur: number;
+  fn: (t: number) => void;
+  done: () => void;
+}
+
+const PAPER_W = 26;
+const PAPER_H = 19;
+const PAPER_PX = 96;
+const OV_W = 11;
+const OV_H = 12;
+const OV_PX = 96;
+
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+/**
+ * Clear a 2D canvas with a real draw op. A lone clearRect() can be dropped by
+ * Chrome's deferred canvas when nothing else is drawn afterwards, leaving stale
+ * pixels in later readbacks / texture uploads.
+ */
+function wipe(ctx: CanvasRenderingContext2D) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
+}
+const toWorld = (x: number, y: number) => new THREE.Vector3(x - 4, 0, 4.5 - y);
+
+const BOIL_NOISE = `uniform float boilSeed;
+float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+boilSeed)*43758.5453);}
+float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),f.x),f.y);}
+`;
+
+export class BoardScene {
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera: THREE.PerspectiveCamera;
+  private controls: OrbitControls;
+  private world = new THREE.Group();
+  private paper!: THREE.Mesh;
+  private boil = { value: 0 };
+  private trailCanvas: HTMLCanvasElement;
+  private trailCtx: CanvasRenderingContext2D;
+  private hintCanvas: HTMLCanvasElement;
+  private hintCtx: CanvasRenderingContext2D;
+  private ovCanvas: HTMLCanvasElement;
+  private ovCtx: CanvasRenderingContext2D;
+  private ovTex: THREE.CanvasTexture;
+  private pieces = new Map<number, PieceView>();
+  private board: Board | null = null;
+  private lost: Record<Side, number[]> = { r: [], b: [] };
+  private designs: Designs = { r: null, b: null };
+  private tweens: Tween[] = [];
+  private flip = 0;
+  private raf = 0;
+  private lastBoil = 0;
+  private timer = new THREE.Timer();
+  private faceTextures = new Map<string, THREE.CanvasTexture>();
+  private sideTextures = new Map<Side, THREE.CanvasTexture>();
+  private baseGeo = new THREE.CylinderGeometry(0.43, 0.45, 0.16, 48);
+  private outlineGeo = new THREE.CylinderGeometry(0.455, 0.475, 0.17, 48);
+  private ray = new THREE.Raycaster();
+  private downAt: [number, number] | null = null;
+  private resizeObserver: ResizeObserver;
+  private disposed = false;
+  onSquareClick?: (square: Square) => void;
+
+  constructor(
+    private container: HTMLElement,
+    options: BoardSceneOptions = {}
+  ) {
+    this.onSquareClick = options.onSquareClick;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.domElement.style.display = "block";
+    this.renderer.domElement.style.touchAction = "none";
+    container.appendChild(this.renderer.domElement);
+
+    this.scene.background = new THREE.Color(Art.INK.paper);
+    this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enablePan = false;
+    this.controls.enableDamping = true;
+    this.controls.minPolarAngle = 0.15;
+    this.controls.maxPolarAngle = 1.2;
+    this.controls.minDistance = 8;
+    this.controls.maxDistance = 26;
+
+    this.scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb8a98f, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+    sun.position.set(-5, 12, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, {
+      left: -9,
+      right: 9,
+      top: 9,
+      bottom: -9,
+      near: 1,
+      far: 40,
+    });
+    sun.shadow.radius = 6;
+    this.scene.add(sun);
+    this.scene.add(this.world);
+
+    this.buildPaper();
+    const mk = () => {
+      const c = document.createElement("canvas");
+      c.width = OV_W * OV_PX;
+      c.height = OV_H * OV_PX;
+      return c;
+    };
+    this.ovCanvas = mk();
+    this.trailCanvas = mk();
+    this.hintCanvas = mk();
+    this.ovCtx = this.ovCanvas.getContext("2d")!;
+    this.trailCtx = this.trailCanvas.getContext("2d")!;
+    this.hintCtx = this.hintCanvas.getContext("2d")!;
+    this.ovTex = new THREE.CanvasTexture(this.ovCanvas);
+    this.ovTex.colorSpace = THREE.SRGBColorSpace;
+    const overlay = new THREE.Mesh(
+      new THREE.PlaneGeometry(OV_W, OV_H),
+      this.boilMaterial(this.ovTex, { transparent: true, depthWrite: false })
+    );
+    overlay.rotation.x = -Math.PI / 2;
+    overlay.position.y = 0.008;
+    this.world.add(overlay);
+
+    this.setOrientation(options.orientation ?? "r");
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+    this.resize();
+
+    const el = this.renderer.domElement;
+    el.addEventListener("pointerdown", this.onPointerDown);
+    el.addEventListener("pointerup", this.onPointerUp);
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  // ------------------------------------------------------------ public API
+
+  setOrientation(side: Side) {
+    this.flip = side === "b" ? Math.PI : 0;
+    this.world.rotation.y = this.flip;
+    this.resetView();
+  }
+
+  resetView() {
+    const aspect =
+      this.container.clientWidth / Math.max(1, this.container.clientHeight);
+    // Portrait screens need a higher, farther camera to fit the board.
+    if (aspect < 0.8) this.camera.position.set(0, 21, 9.5);
+    else if (aspect < 1.2) this.camera.position.set(0, 15, 11.5);
+    else this.camera.position.set(0, 10.2, 12.6);
+    this.controls.target.set(0, 0, aspect < 0.8 ? 0.2 : 0.7);
+    this.controls.minAzimuthAngle = -0.9;
+    this.controls.maxAzimuthAngle = 0.9;
+    this.controls.update();
+  }
+
+  setDesigns(designs: Designs) {
+    this.designs = designs;
+    for (const v of this.pieces.values()) this.refreshFigure(v);
+  }
+
+  /** Snap to a position. `lost` lists captured piece ids per owner side, in capture order. */
+  setPosition(board: Board, lost: Record<Side, number[]>) {
+    this.board = cloneBoard(board);
+    this.lost = { r: [...lost.r], b: [...lost.b] };
+    const seen = new Set<number>();
+    for (let y = 0; y < 10; y++)
+      for (let x = 0; x < 9; x++) {
+        const p = board[y]![x];
+        if (!p) continue;
+        seen.add(p.id);
+        const v = this.ensurePiece(p.id, p.side, p.type);
+        v.root.position.copy(toWorld(x, y));
+        v.root.rotation.set(0, 0, 0);
+        v.sleeping = false;
+        v.liftTarget = 0;
+      }
+    for (const side of ["r", "b"] as const)
+      this.lost[side].forEach((id, i) => {
+        const v = this.pieces.get(id);
+        if (!v) return;
+        seen.add(id);
+        v.root.position.copy(this.trayPos(side, i));
+        v.sleeping = true;
+      });
+    for (const [id, v] of this.pieces)
+      if (!seen.has(id)) {
+        this.world.remove(v.root);
+        if (v.figure) disposeFigure(v.figure);
+        this.pieces.delete(id);
+      }
+  }
+
+  /** Clear move trails (e.g. on a new game). */
+  clearTrails() {
+    wipe(this.trailCtx);
+    this.composeOverlay();
+  }
+
+  setSelection(
+    square: Square | null,
+    targets: Square[] = [],
+    side: Side = "r"
+  ) {
+    for (const v of this.pieces.values()) v.liftTarget = 0;
+    wipe(this.hintCtx);
+    if (square && this.board) {
+      const p = this.board[square[1]]![square[0]];
+      if (p) this.pieces.get(p.id)!.liftTarget = 0.35;
+      Art.setSeed(square[0] * 10 + square[1] + 7);
+      for (const [x, y] of targets) {
+        const [cx, cy] = this.ovPoint(x, y);
+        if (this.board[y]![x])
+          Art.pencilCircle(this.hintCtx, cx, cy, 52, {
+            color: "#e03131",
+            width: 5,
+            alpha: 0.9,
+          });
+        else
+          Art.pencilCircle(this.hintCtx, cx, cy, 16, {
+            color: Art.sideColor(side),
+            width: 4,
+            alpha: 0.7,
+          });
+      }
+    }
+    this.composeOverlay();
+  }
+
+  /** Mark the last move without animation (after a resync). */
+  markLastMove(from: Square, to: Square, side: Side) {
+    this.drawTrail(from, to, side, 1);
+    this.composeOverlay();
+  }
+
+  /** Animate a move on the scene's own board copy. */
+  async playMove(from: Square, to: Square): Promise<void> {
+    if (!this.board) return;
+    const piece = this.board[from[1]]![from[0]];
+    if (!piece) return;
+    const captured = this.board[to[1]]![to[0]];
+    this.board[to[1]]![to[0]] = piece;
+    this.board[from[1]]![from[0]] = null;
+    if (captured) this.lost[captured.side].push(captured.id);
+    const v = this.pieces.get(piece.id)!;
+    v.liftTarget = 0;
+    wipe(this.hintCtx);
+
+    const a = toWorld(from[0], from[1]);
+    const b = toWorld(to[0], to[1]);
+    const dist = a.distanceTo(b);
+    const dur = 360 + dist * 55;
+    this.fadeTrails();
+    Art.setSeed(Math.floor(Math.random() * 1e6));
+    const drawUpTo = this.drawTrail(from, to, piece.side, 0);
+    let flown = false;
+    await this.tween(dur, (t) => {
+      const e = ease(t);
+      v.root.position.lerpVectors(a, b, e);
+      v.root.position.y = Math.sin(Math.PI * e) * (0.5 + dist * 0.07);
+      v.lift.scale.set(1, 1 + Math.sin(Math.PI * e) * 0.15, 1);
+      drawUpTo(e);
+      if (captured && !flown && t > 0.7) {
+        flown = true;
+        this.flyToTray(captured.id, captured.side, piece.side, to);
+      }
+    });
+    await this.tween(220, (t) => {
+      const s = Math.sin(t * Math.PI) * (1 - t);
+      v.lift.scale.set(1 + s * 0.25, 1 - s * 0.35, 1 + s * 0.25);
+    });
+    v.lift.scale.set(1, 1, 1);
+  }
+
+  /** Little head-shake for "can't do that". */
+  shake(square: Square) {
+    const p = this.board?.[square[1]]?.[square[0]];
+    const v = p && this.pieces.get(p.id);
+    if (!v) return;
+    void this.tween(380, (t) => {
+      v.lift.rotation.z = Math.sin(t * Math.PI * 4) * 0.12 * (1 - t);
+    }).then(() => {
+      v.lift.rotation.z = 0;
+    });
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    this.resizeObserver.disconnect();
+    this.controls.dispose();
+    const el = this.renderer.domElement;
+    el.removeEventListener("pointerdown", this.onPointerDown);
+    el.removeEventListener("pointerup", this.onPointerUp);
+    for (const v of this.pieces.values()) if (v.figure) disposeFigure(v.figure);
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.geometry.dispose();
+    });
+    for (const t of this.faceTextures.values()) t.dispose();
+    for (const t of this.sideTextures.values()) t.dispose();
+    this.ovTex.dispose();
+    this.renderer.dispose();
+    el.remove();
+  }
+
+  // ------------------------------------------------------------ internals
+
+  private boilMaterial(
+    map: THREE.Texture,
+    opts: THREE.MeshBasicMaterialParameters = {}
+  ) {
+    const m = new THREE.MeshBasicMaterial({ map, ...opts });
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.boilSeed = this.boil;
+      shader.fragmentShader =
+        BOIL_NOISE +
+        shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `vec2 buv = vMapUv + (vec2(bn(vMapUv*70.0), bn(vMapUv*70.0+17.0)) - 0.5) * 0.0011;
+           vec4 sampledDiffuseColor = texture2D(map, buv); diffuseColor *= sampledDiffuseColor;`
+        );
+    };
+    return m;
+  }
+
+  private buildPaper() {
+    const c = document.createElement("canvas");
+    c.width = PAPER_W * PAPER_PX;
+    c.height = PAPER_H * PAPER_PX;
+    const ctx = c.getContext("2d")!;
+    Art.setSeed(11);
+    Art.paperGrain(ctx, c.width, c.height);
+    const s = PAPER_PX / 128;
+    for (let y = 60 * s; y < c.height; y += 64 * s)
+      Art.pencil(
+        ctx,
+        [
+          [0, y],
+          [c.width, y],
+        ],
+        { color: "#8fb3d9", width: 2, alpha: 0.35, passes: 1, amp: 0.6 }
+      );
+    Art.pencil(
+      ctx,
+      [
+        [260 * s, 0],
+        [260 * s, c.height],
+      ],
+      { color: "#e8838a", width: 3, alpha: 0.45, passes: 1, amp: 0.6 }
+    );
+    const W = (x: number) => c.width / 2 + x * PAPER_PX;
+    const H = (z: number) => c.height / 2 + z * PAPER_PX;
+    ctx.fillStyle = "rgba(255,253,246,0.75)";
+    ctx.fillRect(W(-4.6), H(-5.1), PAPER_PX * 9.2, PAPER_PX * 10.2);
+    Art.drawBoard(ctx, W(-4), H(-4.5), PAPER_PX);
+    Art.doodleSun(ctx, W(-8.3), H(-6.2), 95 * s);
+    Art.doodleCloud(ctx, W(-9.2), H(-3.2), 70 * s);
+    Art.doodleCloud(ctx, W(8.2), H(-6.6), 60 * s, "#6b84c9");
+    Art.doodleRainbow(ctx, W(-8.2), H(4.4), 230 * s);
+    Art.doodleMountains(ctx, W(8.4), H(4.0), 95 * s);
+    for (const [x, z] of [
+      [-6.2, 6.8],
+      [-5.6, 1.2],
+      [6.0, 6.5],
+      [9.6, 1.6],
+      [5.7, -2.2],
+      [-10.4, 0.5],
+    ] as const)
+      Art.doodleGrass(ctx, W(x), H(z), 60 * s);
+    for (let i = 0; i < 9; i++)
+      Art.doodleStar(
+        ctx,
+        W(-3.6 + i * 0.9),
+        H(-6.9 + Math.sin(i) * 0.15),
+        26 * s
+      );
+    Art.pencil(
+      ctx,
+      Array.from({ length: 30 }, (_, i): [number, number] => [
+        W(-4.2 + i * 0.29),
+        H(-7.4 + Math.sin((i / 29) * Math.PI) * 0.35),
+      ]),
+      { color: "#8a7a6a", width: 2.2 }
+    );
+    Art.scrawl(ctx, "纸上谈兵", W(-8.5), H(-0.6), {
+      size: 72 * s,
+      font: Art.FONTS.brush,
+      color: "#2b2420",
+      rot: -0.08,
+    });
+    Art.scrawl(ctx, "马走日，象走田", W(-8.4), H(0.4), {
+      size: 44 * s,
+      color: "#9a8a7a",
+      rot: -0.05,
+    });
+    Art.scrawl(ctx, "红方先行 →", W(-7.6), H(7.4), {
+      size: 56 * s,
+      color: Art.INK.r,
+      rot: 0.05,
+    });
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    this.paper = new THREE.Mesh(
+      new THREE.PlaneGeometry(PAPER_W, PAPER_H),
+      this.boilMaterial(tex)
+    );
+    this.paper.rotation.x = -Math.PI / 2;
+    this.world.add(this.paper);
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(PAPER_W, PAPER_H),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.004;
+    shadow.receiveShadow = true;
+    this.world.add(shadow);
+  }
+
+  private faceTexture(side: Side, type: PieceType) {
+    const key = side + type;
+    let t = this.faceTextures.get(key);
+    if (!t) {
+      Art.setSeed(key.charCodeAt(0) * 31 + key.charCodeAt(1));
+      t = new THREE.CanvasTexture(Art.pieceFace(PIECE_NAMES[side][type], side));
+      t.colorSpace = THREE.SRGBColorSpace;
+      this.faceTextures.set(key, t);
+    }
+    return t;
+  }
+
+  private sideTexture(side: Side) {
+    let t = this.sideTextures.get(side);
+    if (!t) {
+      t = new THREE.CanvasTexture(Art.pieceSide(side));
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.RepeatWrapping;
+      this.sideTextures.set(side, t);
+    }
+    return t;
+  }
+
+  private ensurePiece(id: number, side: Side, type: PieceType): PieceView {
+    const existing = this.pieces.get(id);
+    if (existing) return existing;
+    const root = new THREE.Group();
+    const lift = new THREE.Group();
+    root.add(lift);
+    const base = new THREE.Mesh(this.baseGeo, [
+      new THREE.MeshLambertMaterial({ map: this.sideTexture(side) }),
+      new THREE.MeshBasicMaterial({ map: this.faceTexture(side, type) }),
+      new THREE.MeshLambertMaterial({ color: 0xe8dcc4 }),
+    ]);
+    base.position.y = 0.08;
+    base.castShadow = true;
+    base.userData.pid = id;
+    const outline = new THREE.Mesh(this.outlineGeo, inkOutlineMaterial);
+    outline.position.y = 0.08;
+    lift.add(outline, base);
+    const holder = new THREE.Group();
+    holder.position.y = 0.16;
+    lift.add(holder);
+    this.world.add(root);
+    const v: PieceView = {
+      id,
+      side,
+      type,
+      root,
+      lift,
+      base,
+      holder,
+      figure: null,
+      tilt: (Math.random() - 0.5) * 0.3,
+      phase: Math.random() * 6.28,
+      liftTarget: 0,
+      sleeping: false,
+    };
+    this.pieces.set(id, v);
+    this.refreshFigure(v);
+    return v;
+  }
+
+  private refreshFigure(v: PieceView) {
+    if (v.figure) {
+      v.holder.remove(v.figure);
+      disposeFigure(v.figure);
+      v.figure = null;
+    }
+    const design = this.designs[v.side]?.[v.type];
+    if (!design) return;
+    v.figure = buildFigure(design, v.side, { height: 1.2, thickness: 0.026 });
+    v.figure.rotation.x = -0.22;
+    v.figure.traverse((o) => {
+      o.userData.pid = v.id;
+    });
+    v.holder.add(v.figure);
+  }
+
+  private trayPos(side: Side, i: number) {
+    const col = Math.floor(i / 8);
+    const row = i % 8;
+    return side === "r"
+      ? new THREE.Vector3(-5.5 - col * 0.95, 0, 4.0 - row * 0.95)
+      : new THREE.Vector3(5.5 + col * 0.95, 0, -4.0 + row * 0.95);
+  }
+
+  private flyToTray(id: number, owner: Side, inkSide: Side, at: Square) {
+    const v = this.pieces.get(id);
+    if (!v) return;
+    this.scribbleOut(at, inkSide);
+    const a = v.root.position.clone();
+    const b = this.trayPos(owner, this.lost[owner].length - 1);
+    void this.tween(700, (t) => {
+      const e = ease(t);
+      v.root.position.lerpVectors(a, b, e);
+      v.root.position.y = Math.sin(Math.PI * e) * 1.6;
+      v.root.rotation.y = e * Math.PI * 2;
+    }).then(() => {
+      v.root.rotation.set(0, 0, 0);
+      v.sleeping = true;
+    });
+  }
+
+  private ovPoint(x: number, y: number): [number, number] {
+    return [(x - 4 + OV_W / 2) * OV_PX, (4.5 - y + OV_H / 2) * OV_PX];
+  }
+
+  private composeOverlay() {
+    wipe(this.ovCtx);
+    this.ovCtx.drawImage(this.trailCanvas, 0, 0);
+    this.ovCtx.drawImage(this.hintCanvas, 0, 0);
+    this.ovTex.needsUpdate = true;
+  }
+
+  private fadeTrails() {
+    const ctx = this.trailCtx;
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.fillRect(0, 0, this.trailCanvas.width, this.trailCanvas.height);
+    ctx.restore();
+  }
+
+  /** Draws the dotted ink trail; returns a function that reveals it up to t∈[0,1]. */
+  private drawTrail(from: Square, to: Square, side: Side, initial: number) {
+    const color = Art.sideColor(side);
+    const [ax, ay] = this.ovPoint(from[0], from[1]);
+    const [bx, by] = this.ovPoint(to[0], to[1]);
+    const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const nx = -(by - ay);
+    const ny = bx - ax;
+    const nl = Math.hypot(nx, ny) || 1;
+    const bend = (Math.random() > 0.5 ? 1 : -1) * Math.min(28, dist * 9);
+    const qx = (ax + bx) / 2 + (nx / nl) * bend;
+    const qy = (ay + by) / 2 + (ny / nl) * bend;
+    const curve = (t: number) => [
+      (1 - t) ** 2 * ax + 2 * (1 - t) * t * qx + t * t * bx,
+      (1 - t) ** 2 * ay + 2 * (1 - t) * t * qy + t * t * by,
+    ];
+    Art.pencilCircle(this.trailCtx, ax, ay, 30, {
+      color,
+      width: 3,
+      alpha: 0.7,
+    });
+    const dots = Math.max(3, Math.round(dist * 4.2));
+    let drawn = 0;
+    const reveal = (t: number) => {
+      const want = Math.floor(t * dots);
+      for (; drawn < want; drawn++) {
+        const [px, py] = curve((drawn + 0.5) / dots);
+        this.trailCtx.fillStyle = color;
+        this.trailCtx.globalAlpha = 0.85;
+        this.trailCtx.beginPath();
+        this.trailCtx.arc(
+          px! + (Math.random() - 0.5) * 3,
+          py! + (Math.random() - 0.5) * 3,
+          5 + Math.random() * 2.5,
+          0,
+          6.3
+        );
+        this.trailCtx.fill();
+        this.trailCtx.globalAlpha = 1;
+      }
+      this.composeOverlay();
+    };
+    if (initial) reveal(initial);
+    return reveal;
+  }
+
+  private scribbleOut([x, y]: Square, side: Side) {
+    const [cx, cy] = this.ovPoint(x, y);
+    const pts: [number, number][] = [];
+    for (let i = 0; i < 14; i++)
+      pts.push([
+        cx - 34 + (i % 2) * 68 + (Math.random() - 0.5) * 10,
+        cy - 30 + i * 4.6,
+      ]);
+    Art.pencil(this.trailCtx, pts, {
+      color: Art.sideColor(side),
+      width: 4,
+      alpha: 0.55,
+      amp: 2,
+    });
+    this.composeOverlay();
+  }
+
+  private tween(dur: number, fn: (t: number) => void) {
+    return new Promise<void>((done) =>
+      this.tweens.push({ t0: performance.now(), dur, fn, done })
+    );
+  }
+
+  private resize() {
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.renderer.domElement.style.width = `${w}px`;
+    this.renderer.domElement.style.height = `${h}px`;
+    const wasPortrait = this.camera.aspect < 0.8;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    if (wasPortrait !== this.camera.aspect < 0.8) this.resetView();
+  }
+
+  private onPointerDown = (e: PointerEvent) => {
+    this.downAt = [e.clientX, e.clientY];
+  };
+
+  private onPointerUp = (e: PointerEvent) => {
+    if (
+      !this.downAt ||
+      Math.hypot(e.clientX - this.downAt[0], e.clientY - this.downAt[1]) > 6
+    )
+      return;
+    const sq = this.pick(e.clientX, e.clientY);
+    if (sq) this.onSquareClick?.(sq);
+  };
+
+  private pick(clientX: number, clientY: number): Square | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    this.ray.setFromCamera(ndc, this.camera);
+    const targets: THREE.Object3D[] = [];
+    for (const v of this.pieces.values()) {
+      if (v.sleeping) continue;
+      targets.push(v.base);
+      if (v.figure) targets.push(v.figure);
+    }
+    const hit = this.ray
+      .intersectObjects(targets, true)
+      .find((h) => h.object.userData.pid !== undefined);
+    if (hit && this.board) {
+      const id = hit.object.userData.pid as number;
+      for (let y = 0; y < 10; y++)
+        for (let x = 0; x < 9; x++)
+          if (this.board[y]![x]?.id === id) return [x, y];
+    }
+    const hp = this.ray.intersectObject(this.paper)[0];
+    if (!hp) return null;
+    const lp = this.world.worldToLocal(hp.point.clone());
+    const x = Math.round(lp.x + 4);
+    const y = Math.round(4.5 - lp.z);
+    if (x < 0 || x > 8 || y < 0 || y > 9) return null;
+    if (Math.hypot(lp.x + 4 - x, 4.5 - lp.z - y) > 0.48) return null;
+    return [x, y];
+  }
+
+  private frame = (now: number) => {
+    if (this.disposed) return;
+    this.raf = requestAnimationFrame(this.frame);
+    this.timer.update(now);
+    const t = this.timer.getElapsed();
+    for (let i = this.tweens.length - 1; i >= 0; i--) {
+      const tw = this.tweens[i]!;
+      const k = Math.min(1, (now - tw.t0) / tw.dur);
+      tw.fn(k);
+      if (k >= 1) {
+        this.tweens.splice(i, 1);
+        tw.done();
+      }
+    }
+    const boilTick = now - this.lastBoil > 125;
+    if (boilTick) {
+      this.lastBoil = now;
+      this.boil.value = Math.floor(Math.random() * 100);
+    }
+    const az = this.controls.getAzimuthalAngle();
+    for (const v of this.pieces.values()) {
+      v.lift.position.y += (v.liftTarget - v.lift.position.y) * 0.2;
+      v.base.rotation.y = Math.PI / 2 + this.flip + v.tilt;
+      v.holder.rotation.y = az - this.flip + Math.sin(t * 0.7 + v.phase) * 0.25;
+      if (v.sleeping) {
+        v.holder.rotation.z = (Math.PI / 2) * 0.92;
+        v.holder.position.set(0.2, 0.1, 0);
+      } else {
+        v.holder.rotation.z = Math.sin(t * 1.6 + v.phase) * 0.05;
+        v.holder.position.set(
+          0,
+          0.16 +
+            Math.max(0, Math.sin(t * 3.2 + v.phase)) *
+              (v.liftTarget ? 0.08 : 0.015),
+          0
+        );
+      }
+      if (boilTick && v.figure)
+        v.figure.scale.setScalar(1 + (Math.random() - 0.5) * 0.02);
+    }
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  };
+}

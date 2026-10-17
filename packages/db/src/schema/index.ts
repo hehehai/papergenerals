@@ -2,3 +2,5 @@
 export * from "./auth";
 // Re-export feedback tables and relations
 export * from "./feedback";
+// Re-export game tables (ratings, finished games, piece sets)
+export * from "./game";

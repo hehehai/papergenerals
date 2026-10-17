@@ -23,6 +23,14 @@ migrations_dir = "../../packages/db/src/migrations"
 binding = "R2"
 bucket_name = "papergenerals"
 
+[[durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
+
 [env.development]
 name = "papergenerals-web"
 
@@ -40,3 +48,7 @@ migrations_dir = "../../packages/db/src/migrations"
 [[env.development.r2_buckets]]
 binding = "R2"
 bucket_name = "papergenerals-dev"
+
+[[env.development.durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"

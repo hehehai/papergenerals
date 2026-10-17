@@ -24,6 +24,7 @@ import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-pas
 import { Route as authSigninRouteImport } from './routes/(auth)/signin'
 import { Route as authSignupRouteImport } from './routes/(auth)/signup'
 import { Route as authVerifyEmailRouteImport } from './routes/(auth)/verify-email'
+import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as adminPanelIndexRouteImport } from './routes/(admin)/panel/index'
 import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/feedback'
 import { Route as adminPanelUsersRouteImport } from './routes/(admin)/panel/users'
@@ -109,6 +110,11 @@ const authVerifyEmailRoute = authVerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => authRouteRoute,
 } as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const adminPanelIndexRoute = adminPanelIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/signin': typeof authSigninRoute
   '/signup': typeof authSignupRoute
   '/verify-email': typeof authVerifyEmailRoute
+  '/r/$code': typeof RCodeRoute
   '/': typeof appIndexRoute
   '/account': typeof appuserAccountRouteRouteWithChildren
   '/panel/feedback': typeof adminPanelFeedbackRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/signin': typeof authSigninRoute
   '/signup': typeof authSignupRoute
   '/verify-email': typeof authVerifyEmailRoute
+  '/r/$code': typeof RCodeRoute
   '/': typeof appIndexRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/users': typeof adminPanelUsersRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/(auth)/signin': typeof authSigninRoute
   '/(auth)/signup': typeof authSignupRoute
   '/(auth)/verify-email': typeof authVerifyEmailRoute
+  '/r/$code': typeof RCodeRoute
   '/(app)/': typeof appIndexRoute
   '/(app)/(user)/account': typeof appuserAccountRouteRouteWithChildren
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/verify-email'
+    | '/r/$code'
     | '/'
     | '/account'
     | '/panel/feedback'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/verify-email'
+    | '/r/$code'
     | '/'
     | '/panel/feedback'
     | '/panel/users'
@@ -312,6 +323,7 @@ export interface FileRouteTypes {
     | '/(auth)/signin'
     | '/(auth)/signup'
     | '/(auth)/verify-email'
+    | '/r/$code'
     | '/(app)/'
     | '/(app)/(user)/account'
     | '/(admin)/panel/feedback'
@@ -330,6 +342,7 @@ export interface RootRouteChildren {
   appRouteRoute: typeof appRouteRouteWithChildren
   authRouteRoute: typeof authRouteRouteWithChildren
   adminPanelRouteRoute: typeof adminPanelRouteRouteWithChildren
+  RCodeRoute: typeof RCodeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
 }
@@ -440,6 +453,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/verify-email'
       preLoaderRoute: typeof authVerifyEmailRouteImport
       parentRoute: typeof authRouteRoute
+    }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/(admin)/panel/': {
       id: '/(admin)/panel/'
@@ -606,6 +626,7 @@ const rootRouteChildren: RootRouteChildren = {
   appRouteRoute: appRouteRouteWithChildren,
   authRouteRoute: authRouteRouteWithChildren,
   adminPanelRouteRoute: adminPanelRouteRouteWithChildren,
+  RCodeRoute: RCodeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,
 }

@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@papergenerals/common": "workspace:*",
+    "@papergenerals/game": "workspace:*",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",

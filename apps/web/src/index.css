@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource/google-sans-flex";
+@import "@fontsource/long-cang";
+@import "@fontsource/ma-shan-zheng";
+@import "@fontsource/zcool-kuaile";
+@import "./game/game.css";
 @plugin "@egoist/tailwindcss-icons";
 
 @custom-variant dark (&:where(.dark, .dark *));
