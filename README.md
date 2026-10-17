@@ -76,6 +76,7 @@ browser ── oRPC app.game.* ── createRoom / me / leaderboard / pieceSet.g
 
 - `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (WebSocket client)
 - `apps/web/src/components/features/game/` — home/lobby, room HUD, workshop, leaderboard
+- `packages/game/src/engine/` — built-in xiangqi engine (own code, MIT): mailbox board + Zobrist, PVS alpha-beta with TT / quiescence, levels 新手 → 大师; runs in a Web Worker (`apps/web/src/game/engine.worker.ts`) for 人机对战 at `/ai`. Strength check: `pnpm --filter @papergenerals/game selfplay`
 - `docs/design/` — product analysis (方案分析.md) and scene mockups
 
 ## Getting Started
