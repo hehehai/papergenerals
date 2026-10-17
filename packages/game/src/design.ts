@@ -69,8 +69,33 @@ export const pieceDecorSchema = z.object({
 });
 export type PieceDecor = z.infer<typeof pieceDecorSchema>;
 
+// ---------------------------------------------------------------- AI art
 /**
- * One piece type of a set. Either a drawing (strokes), decorations, or both:
+ * Only images served by our own media route may be referenced (never an
+ * arbitrary URL: designs are sent to opponents and rendered on their screen).
+ */
+export const AI_MEDIA_URL_RE =
+  /^\/media\/ai\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(png|jpeg|jpg|webp)$/;
+
+/** A picture of the piece (AI polish result) shown as a paper standee. */
+export const pieceArtSchema = z.object({
+  kind: z.literal("paper"),
+  url: z.string().max(200).regex(AI_MEDIA_URL_RE),
+  /** The generation the image came from (ai_generations.id). */
+  aiId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,64}$/)
+    .optional(),
+});
+export type PieceArt = z.infer<typeof pieceArtSchema>;
+
+/** How a piece's figure is shown: 3D wire strokes or the paper standee. */
+export const PIECE_DISPLAYS = ["wire", "paper"] as const;
+export type PieceDisplay = (typeof PIECE_DISPLAYS)[number];
+
+/**
+ * One piece type of a set: a drawing (strokes), an AI picture (art),
+ * decorations — any combination of them, but not nothing.
  * `strokes: []` + stickers = the classic disc piece wearing stickers.
  * Old saved designs (`{ v, style, strokes }` with ≥1 stroke) parse unchanged.
  */
@@ -80,13 +105,21 @@ export const pieceDesignSchema = z
     style: z.enum(pieceStyles).default("wire"),
     strokes: z.array(strokeSchema).max(MAX_STROKES).default([]),
     decor: pieceDecorSchema.optional(),
+    art: pieceArtSchema.optional(),
+    /** Omitted = "wire". "paper" needs `art`. */
+    display: z.enum(PIECE_DISPLAYS).optional(),
   })
   .refine(
     (d) => d.strokes.reduce((n, s) => n + s.pts.length, 0) <= MAX_POINTS_TOTAL,
     { message: "Too many points" }
   )
-  .refine((d) => d.strokes.length > 0 || (d.decor?.stickers.length ?? 0) > 0, {
-    message: "Empty design",
+  .refine(
+    (d) =>
+      d.strokes.length > 0 || (d.decor?.stickers.length ?? 0) > 0 || !!d.art,
+    { message: "Empty design" }
+  )
+  .refine((d) => d.display !== "paper" || !!d.art, {
+    message: "Paper display needs art",
   });
 
 export type Stroke = z.infer<typeof strokeSchema>;
@@ -163,6 +196,10 @@ export const hasDrawing = (d: PieceDesign | null | undefined) =>
   !!d && d.strokes.length > 0;
 export const stickersOf = (d: PieceDesign | null | undefined): Sticker[] =>
   d?.decor?.stickers ?? [];
+/** The paper standee art to show, when the piece is set to display it. */
+export const paperArtOf = (
+  d: PieceDesign | null | undefined
+): PieceArt | null => (d?.display === "paper" && d.art ? d.art : null);
 
 /** Round coordinates to keep payloads small. */
 export function compactDesign(design: PieceDesign): PieceDesign {

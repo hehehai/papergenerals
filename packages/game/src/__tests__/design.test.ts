@@ -4,6 +4,7 @@ import {
   DEFAULT_PIECE_ANIM,
   MAX_STICKERS,
   normalizePieceSet,
+  paperArtOf,
   pieceDesignSchema,
   pieceSetDesignsSchema,
   SAMPLE_SET,
@@ -93,6 +94,80 @@ describe("piece designs", () => {
     const c = compactDesign(d);
     expect(c.decor?.stickers[0]?.x).toBe(0.123);
     expect(c.decor?.stickers[0]?.rot).toBe(1);
+  });
+});
+
+describe("AI paper art", () => {
+  const art = { kind: "paper", url: "/media/ai/user_1/abc-DEF_9.png" };
+  const ok = (d: unknown) => pieceDesignSchema.safeParse(d).success;
+
+  it("accepts art next to strokes, and art alone", () => {
+    const r = pieceDesignSchema.safeParse({
+      ...legacyDesign,
+      art: { ...art, aiId: "abc-DEF_9" },
+      display: "paper",
+    });
+    expect(r.success).toBe(true);
+    expect(r.data?.art?.url).toBe(art.url);
+    expect(paperArtOf(r.data)).toEqual({ ...art, aiId: "abc-DEF_9" });
+    expect(ok({ v: 1, art, display: "paper" })).toBe(true);
+    // art without strokes but shown as wire = classic disc
+    expect(ok({ v: 1, art })).toBe(true);
+  });
+
+  it("defaults to the wire display", () => {
+    const d = pieceDesignSchema.parse({ ...legacyDesign, art });
+    expect(d.display).toBeUndefined();
+    expect(paperArtOf(d)).toBe(null);
+    expect(paperArtOf(pieceDesignSchema.parse(legacyDesign))).toBe(null);
+    expect(paperArtOf(null)).toBe(null);
+  });
+
+  it("needs art for the paper display", () => {
+    expect(ok({ ...legacyDesign, display: "paper" })).toBe(false);
+    expect(ok({ ...legacyDesign, display: "clay" })).toBe(false);
+  });
+
+  it("only allows images from our own media route", () => {
+    const withUrl = (url: string) =>
+      ok({ ...legacyDesign, art: { kind: "paper", url } });
+    expect(withUrl("/media/ai/u/x.jpeg")).toBe(true);
+    expect(withUrl("/media/ai/u/x.jpg")).toBe(true);
+    expect(withUrl("/media/ai/u/x.webp")).toBe(true);
+    expect(withUrl("https://evil.example/x.png")).toBe(false);
+    expect(withUrl("//evil.example/media/ai/u/x.png")).toBe(false);
+    expect(withUrl("/media/ai/../secret/x.png")).toBe(false);
+    expect(withUrl("/media/ai/u/x.svg")).toBe(false);
+    expect(withUrl("/media/ai/u/x.png?x=1")).toBe(false);
+    expect(withUrl("/media/ai/u/sub/x.png")).toBe(false);
+    expect(withUrl("javascript:alert(1)")).toBe(false);
+    expect(withUrl("/media/ai/u/x.png\n")).toBe(false);
+    expect(ok({ ...legacyDesign, art: { kind: "clay", url: art.url } })).toBe(
+      false
+    );
+    expect(ok({ ...legacyDesign, art: { ...art, aiId: "../x" } })).toBe(false);
+  });
+
+  it("keeps art through compaction, sets and the room protocol", () => {
+    const d = pieceDesignSchema.parse({
+      ...legacyDesign,
+      art,
+      display: "paper",
+    });
+    expect(compactDesign(d).art).toEqual(art);
+    expect(compactDesign(d).display).toBe("paper");
+    const set = { pieces: { N: d, R: { v: 1, art, display: "paper" } } };
+    expect(normalizePieceSet(set)?.pieces.R?.art).toEqual(art);
+    // legacy flat record with art still migrates
+    expect(normalizePieceSet({ N: d })?.pieces.N?.display).toBe("paper");
+    const r = clientMessageSchema.safeParse({ t: "designs", designs: set });
+    expect(r.success).toBe(true);
+    // one bad URL invalidates the whole set
+    expect(
+      normalizePieceSet({
+        pieces: { N: { ...d, art: { kind: "paper", url: "http://x/y.png" } } },
+      })
+    ).toBe(null);
   });
 });
 
