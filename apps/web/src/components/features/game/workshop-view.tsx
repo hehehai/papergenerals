@@ -2,20 +2,14 @@ import {
   aiArtOf,
   type AiPieceArt,
   builtinArtOf,
-  CAPTURE_ANIMS,
-  type CaptureAnim,
   compactDesign,
   emptyPieceSet,
-  hasDrawing,
-  IDLE_ANIMS,
-  type IdleAnim,
   MAX_POINTS_TOTAL,
   MAX_STICKERS,
   MAX_STROKES,
-  paperArtOf,
   PIECE_NAMES,
-  PIECE_TYPE_LABELS,
   PIECE_TYPES,
+  paperArtOf,
   type PieceArt,
   type PieceDesign,
   type PieceDisplay,
@@ -24,7 +18,6 @@ import {
   SAMPLE_SET,
   type Side,
   type Sticker,
-  STICKER_IDS,
   STICKER_SCALE_MAX,
   STICKER_SCALE_MIN,
   type StickerId,
@@ -32,25 +25,43 @@ import {
   type Stroke,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FONTS, INK, loadGameFonts, paperGrain, sideColor } from "@/game/art";
+import {
+  DoodleButton,
+  DoodleCard,
+  DoodleSegmented,
+  DoodleTab,
+  DoodleTabs,
+  DoodleTabsList,
+  DoodleTabsPanel,
+  DoodleToggle,
+  Flower,
+  Grass,
+  StarGarland,
+  StickyNote,
+} from "@/components/doodle";
+import { FONTS, INK, loadGameFonts, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
 import { FOREST_NAMES } from "@/game/forest-set";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/guest";
-import type { PaperCutout } from "@/game/paper3d";
 import type { PiecePreview } from "@/game/piece-preview";
-import {
-  drawStickers,
-  STICKER_COLORS,
-  STICKER_INFO,
-  STICKER_SIZE,
-  stickerThumbs,
-} from "@/game/stickers";
+import { drawStickers, STICKER_SIZE, stickerThumbs } from "@/game/stickers";
 import { AiPolishPanel } from "./ai-polish-panel";
+import { type PieceSource, pieceSourceOf } from "./piece-set-picker";
+import { DecorControls } from "./workshop-decor-panel";
 import {
-  type PieceSource,
-  PieceSourceToggle,
-  StarterSetPicker,
-} from "./piece-set-picker";
+  drawCutout,
+  pieceShortName,
+  SetCard,
+  usePaperCutout,
+} from "./workshop-set-card";
+import {
+  DoodleRange,
+  ERASER_CURSOR,
+  pencilCursor,
+  SketchArrow,
+  Swatch,
+  ToolButton,
+} from "./workshop-ui";
 
 const COLORS: [Stroke["color"], string][] = [
   ["auto", "阵营色"],
@@ -63,25 +74,25 @@ const COLORS: [Stroke["color"], string][] = [
   ["#8d5a2b", "棕"],
   ["#2b2420", "墨"],
 ];
-const WIDTHS: [number, string][] = [
-  [0.7, "细"],
-  [1, "中"],
-  [1.6, "粗"],
-];
-const IDLE_LABELS: Record<IdleAnim, [string, string]> = {
-  breathe: ["呼吸", "鼓起来又瘪下去"],
-  sway: ["摇摆", "左右晃悠"],
-  bounce: ["跳跳", "原地蹦蹦跳"],
-  still: ["不动", "站得笔直"],
-};
-const CAPTURE_LABELS: Record<CaptureAnim, [string, string]> = {
-  scribble: ["墨迹涂掉", "一团墨线划掉，转着圈飞走"],
-  crumple: ["纸团飞走", "揉成纸团，扔到一边"],
-  eraser: ["橡皮擦除", "橡皮从上往下擦掉"],
-};
+/** Pen tools = stroke width presets. */
+const PENS = [
+  { id: "pencil", label: "铅笔", width: 0.7, hint: "细细的铅笔线" },
+  { id: "marker", label: "马克笔", width: 1.6, hint: "粗粗的马克笔" },
+  { id: "crayon", label: "彩铅", width: 1, hint: "中等粗细的彩铅" },
+] as const;
+type Tool = (typeof PENS)[number]["id"] | "eraser";
+const WIDTH_MIN = 0.4;
+const WIDTH_MAX = 2.4;
 const CANVAS_PX = 840;
+const CANVAS_BG = "#fffdf7";
 
 type Mode = "draw" | "decorate";
+
+const SOURCE_STYLE: Record<PieceSource, string> = {
+  wire: "彩色铁丝风格",
+  builtin: "森林角色纸片",
+  paper: "AI 纸片立牌",
+};
 
 export interface WorkshopViewProps {
   /** Persist to the account (signed-in users). Local storage is always updated. */
@@ -102,56 +113,26 @@ function hitSticker(s: Sticker, [x, y]: [number, number]) {
   return Math.abs(lx) < half && Math.abs(ly) < half;
 }
 
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
-/**
- * The 2D cut-out of a piece's picture: a built-in character (drawn on the
- * client) or an AI picture (loaded lazily with three.js).
- */
-function usePaperCutout(art: PieceArt | null, type: PieceType, side: Side) {
-  const key = !art
-    ? null
-    : art.kind === "builtin"
-      ? `builtin|${art.id}|${type}|${side}`
-      : art.url;
-  const [cut, setCut] = useState<{ key: string; cutout: PaperCutout } | null>(
-    null
-  );
-  useEffect(() => {
-    if (!art || !key) return;
-    let live = true;
-    const load =
-      art.kind === "builtin"
-        ? import("@/game/forest-set").then((m) => m.forestCutout(type, side))
-        : import("@/game/paper3d")
-            .then(({ loadPaperArt }) => loadPaperArt(art.url))
-            .then((a) => a.cutout);
-    void load
-      .then((cutout) => live && setCut({ key, cutout }))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-    // `key` covers art, type and side
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return key && cut?.key === key ? cut.cutout : null;
+/** Point (canvas units) within `tol` of a stroke's polyline? */
+function hitStroke(s: Stroke, [x, y]: [number, number], tol: number) {
+  for (let i = 0; i < s.pts.length; i++) {
+    const [ax, ay] = s.pts[i]!;
+    const [bx, by] = s.pts[i + 1] ?? s.pts[i]!;
+    const vx = bx - ax;
+    const vy = by - ay;
+    const len = vx * vx + vy * vy;
+    const t = len ? clamp01(((x - ax) * vx + (y - ay) * vy) / len) : 0;
+    if (Math.hypot(x - ax - t * vx, y - ay - t * vy) < tol) return true;
+  }
+  return false;
 }
 
-/** Draw a cut-out where it sits on the drawing canvas (canvas coords). */
-function drawCutout(
-  ctx: CanvasRenderingContext2D,
-  cutout: PaperCutout,
-  size: number
-) {
-  const { x0, x1, y0, y1 } = cutout.region;
-  ctx.drawImage(
-    cutout.front,
-    x0 * size,
-    (1 - y1) * size,
-    (x1 - x0) * size,
-    (y1 - y0) * size
-  );
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+interface History {
+  type: PieceType;
+  past: Stroke[][];
+  future: Stroke[][];
 }
 
 export function WorkshopView({
@@ -165,6 +146,7 @@ export function WorkshopView({
   const [side, setSide] = useState<Side>("r");
   const [color, setColor] = useState<Stroke["color"]>("auto");
   const [width, setWidth] = useState(1);
+  const [tool, setTool] = useState<Tool>("crayon");
   const [ghost, setGhost] = useState(true);
   const [armed, setArmed] = useState<StickerId | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -173,10 +155,25 @@ export function WorkshopView({
     "idle"
   );
   const [warning, setWarning] = useState<string | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const previewBox = useRef<HTMLDivElement>(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [history, setHistory] = useState<History>({
+    type,
+    past: [],
+    future: [],
+  });
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // Each tab has its own canvas; the old tab's may unmount after the new one
+  // mounted, so only forget the element that is going away.
+  const setCanvas = useCallback((el: HTMLCanvasElement | null) => {
+    canvasRef.current = el;
+    return () => {
+      if (canvasRef.current === el) canvasRef.current = null;
+    };
+  }, []);
+  const aiBox = useRef<HTMLDivElement>(null);
   const preview = useRef<PiecePreview | null>(null);
   const drawing = useRef<Stroke | null>(null);
+  const erasing = useRef<{ base: Stroke[]; gone: Set<Stroke> } | null>(null);
   const dragging = useRef<{ index: number; dx: number; dy: number } | null>(
     null
   );
@@ -196,6 +193,9 @@ export function WorkshopView({
   const paper = paperArtOf(current);
   const paperCut = usePaperCutout(paper, type, side);
   const sel = selected !== null ? (stickers[selected] ?? null) : null;
+  const source = pieceSourceOf(current);
+  const hist: History =
+    history.type === type ? history : { type, past: [], future: [] };
 
   useEffect(() => {
     setSelected(null);
@@ -209,29 +209,42 @@ export function WorkshopView({
       if (!cv) return;
       const ctx = cv.getContext("2d")!;
       const W = cv.width;
-      paperGrain(ctx, W, W, 5);
-      ctx.strokeStyle = "rgba(120,150,200,0.18)";
-      ctx.lineWidth = 1;
-      for (let i = 1; i < 12; i++) {
-        ctx.beginPath();
-        ctx.moveTo(0, (i * W) / 12);
-        ctx.lineTo(W, (i * W) / 12);
-        ctx.moveTo((i * W) / 12, 0);
-        ctx.lineTo((i * W) / 12, W);
-        ctx.stroke();
-      }
+      ctx.fillStyle = CANVAS_BG;
+      ctx.fillRect(0, 0, W, W);
       const drawn = strokes.length > 0 || !!extra;
       // Stickers on a paper piece are placed on its picture.
       const onPaper = mode === "decorate" && !!paper;
       const classic = mode === "decorate" && !drawn && !onPaper;
       if (ghost && !classic && !onPaper) {
+        // 模板描摹: the faint character and, where there is one, the sample
+        // doodle as a dashed outline to trace.
         ctx.save();
-        ctx.globalAlpha = 0.08;
-        ctx.fillStyle = sideColor(side);
+        ctx.fillStyle = "rgba(120,110,140,0.08)";
         ctx.font = `${W * 0.75}px ${FONTS.brush}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(PIECE_NAMES[side][type], W / 2, W / 2 + W * 0.04);
+        const sample = mode === "draw" ? SAMPLE_SET.pieces[type] : undefined;
+        if (sample) {
+          ctx.strokeStyle = "rgba(120,130,170,0.45)";
+          ctx.lineWidth = W * 0.004;
+          ctx.lineCap = "round";
+          ctx.setLineDash([W * 0.005, W * 0.012]);
+          const at = ([x, y]: [number, number]) =>
+            [x * W, (1 - y) * W] as const;
+          for (const { pts } of sample.strokes) {
+            // midpoint quadratic smoothing, like drawStrokes
+            ctx.beginPath();
+            ctx.moveTo(...at(pts[0]!));
+            for (let i = 1; i < pts.length - 1; i++) {
+              const [ax, ay] = at(pts[i]!);
+              const [bx, by] = at(pts[i + 1]!);
+              ctx.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+            }
+            ctx.lineTo(...at(pts[pts.length - 1]!));
+            ctx.stroke();
+          }
+        }
         ctx.restore();
       }
       if (classic) drawClassicDisc(ctx, PIECE_NAMES[side][type], side, W);
@@ -283,15 +296,30 @@ export function WorkshopView({
     redraw();
   }, [redraw, fontsReady]);
 
-  // 3D preview (lazy three.js). It shows whatever is current once loaded —
-  // the account's set may have arrived meanwhile.
+  // 3D preview (lazy three.js). One instance lives in a detached element that
+  // each tab's layout mounts into its own slot, so switching tabs keeps the
+  // same WebGL context. It shows whatever is current once loaded — the
+  // account's set may have arrived meanwhile.
+  const [previewHost] = useState(() => {
+    if (typeof document === "undefined") return null;
+    const el = document.createElement("div");
+    el.style.width = "100%";
+    el.style.height = "100%";
+    return el;
+  });
+  const previewSlot = useCallback(
+    (slot: HTMLDivElement | null) => {
+      if (slot && previewHost) slot.appendChild(previewHost);
+    },
+    [previewHost]
+  );
   const latest = useRef({ type, side, current, idle: designs.anim.idle });
   latest.current = { type, side, current, idle: designs.anim.idle };
   useEffect(() => {
     let disposed = false;
     void import("@/game/piece-preview").then(({ PiecePreview }) => {
-      if (disposed || !previewBox.current) return;
-      preview.current = new PiecePreview(previewBox.current);
+      if (disposed || !previewHost) return;
+      preview.current = new PiecePreview(previewHost);
       if (import.meta.env.DEV)
         (window as unknown as { __pgPreview?: PiecePreview }).__pgPreview =
           preview.current;
@@ -352,23 +380,59 @@ export function WorkshopView({
     });
     touched();
   };
+
+  // ------------------------------------------------------------ stroke history
+  /** Replace the current piece's strokes, remembering the old ones for 撤销. */
+  const editStrokes = (next: Stroke[], extra?: { display?: PieceDisplay }) => {
+    setHistory({
+      type,
+      past: [...hist.past.slice(-49), strokes],
+      future: [],
+    });
+    updatePiece({ strokes: next, ...extra });
+  };
+  // Without history (e.g. after a reload) 撤销 removes the last stroke.
+  const canUndo = hist.past.length > 0 || strokes.length > 0;
+  const undo = () => {
+    if (!canUndo) return;
+    const prev = hist.past.at(-1) ?? strokes.slice(0, -1);
+    setHistory({
+      type,
+      past: hist.past.slice(0, -1),
+      future: [...hist.future, strokes],
+    });
+    updatePiece({ strokes: prev });
+  };
+  const redo = () => {
+    const next = hist.future.at(-1);
+    if (!next) return;
+    setHistory({
+      type,
+      past: [...hist.past, strokes],
+      future: hist.future.slice(0, -1),
+    });
+    updatePiece({ strokes: next });
+  };
+
   /** AI pictures set aside this session while a piece shows its character. */
   const aiStash = useRef<Partial<Record<PieceType, AiPieceArt>>>({});
-  const pickSource = (t: PieceType, source: PieceSource) => {
+  const pickSource = (t: PieceType, src: PieceSource) => {
     setType(t);
     const d = designs.pieces[t] ?? null;
     const ai = aiArtOf(d);
-    if (source === "builtin") {
+    if (src === "builtin") {
       if (ai) aiStash.current[t] = ai;
       updatePiece(
         { art: { kind: "builtin", id: "forest" }, display: "paper" },
         t
       );
-    } else if (source === "paper") {
+    } else if (src === "paper") {
       const art = ai ?? aiStash.current[t];
       if (art) updatePiece({ art, display: "paper" }, t);
     } else updatePiece({ display: "wire" }, t);
   };
+  const hasAi = (t: PieceType) =>
+    !!aiStash.current[t] || !!aiArtOf(designs.pieces[t] ?? null);
   const setStickers = (next: Sticker[]) => updatePiece({ stickers: next });
   const patchSelected = (patch: Partial<Sticker>) => {
     if (selected === null || !sel) return;
@@ -398,7 +462,30 @@ export function WorkshopView({
   };
 
   // ------------------------------------------------------------ draw mode
+  const eraseAt = (p: [number, number]) => {
+    const er = erasing.current;
+    if (!er) return;
+    for (let i = er.base.length - 1; i >= 0; i--) {
+      const s = er.base[i]!;
+      if (er.gone.has(s) || !hitStroke(s, p, 0.025)) continue;
+      if (!er.gone.size)
+        setHistory({
+          type,
+          past: [...hist.past.slice(-49), er.base],
+          future: [],
+        });
+      er.gone.add(s);
+      updatePiece({ strokes: er.base.filter((x) => !er.gone.has(x)) });
+      return;
+    }
+  };
   const onDrawDown = (e: React.PointerEvent) => {
+    if (tool === "eraser") {
+      canvasRef.current?.setPointerCapture(e.pointerId);
+      erasing.current = { base: strokes, gone: new Set() };
+      eraseAt(toNorm(e));
+      return;
+    }
     if (strokes.length >= MAX_STROKES)
       return setWarning(`最多 ${MAX_STROKES} 笔`);
     if (pointsUsed >= MAX_POINTS_TOTAL)
@@ -407,6 +494,7 @@ export function WorkshopView({
     drawing.current = { pts: [toNorm(e)], color, width };
   };
   const onDrawMove = (e: React.PointerEvent) => {
+    if (erasing.current) return eraseAt(toNorm(e));
     const s = drawing.current;
     if (!s) return;
     const p = toNorm(e);
@@ -424,16 +512,17 @@ export function WorkshopView({
     }
   };
   const onDrawUp = () => {
+    erasing.current = null;
     const s = drawing.current;
     drawing.current = null;
     if (!s) return;
     if (s.pts.length < 2) s.pts.push([s.pts[0]![0] + 0.005, s.pts[0]![1]]);
     setWarning(null);
     // Drawing on a piece that shows its character switches it to the drawing.
-    updatePiece({
-      strokes: [...strokes, s],
-      ...(builtinArtOf(current) ? { display: "wire" as const } : {}),
-    });
+    editStrokes(
+      [...strokes, s],
+      builtinArtOf(current) ? { display: "wire" } : undefined
+    );
   };
 
   // ------------------------------------------------------------ decorate mode
@@ -487,7 +576,8 @@ export function WorkshopView({
     dragging.current = null;
   };
 
-  // wheel = resize the selected sticker (native listener: must not be passive)
+  // wheel = resize the selected sticker (native listener: must not be passive).
+  // Each tab has its own canvas element, so re-attach on tab change.
   const wheelState = useRef({ mode, sel, patchSelected });
   wheelState.current = { mode, sel, patchSelected };
   useEffect(() => {
@@ -505,7 +595,7 @@ export function WorkshopView({
     };
     cv.addEventListener("wheel", onWheel, { passive: false });
     return () => cv.removeEventListener("wheel", onWheel);
-  }, []);
+  }, [mode]);
 
   // Delete / Backspace removes the selected sticker
   const removeRef = useRef(removeSelected);
@@ -537,578 +627,500 @@ export function WorkshopView({
     }
   };
 
+  const openAi = () => {
+    setAiOpen((o) => !o);
+    // Small screens: the panel sits under the preview, bring it into view.
+    if (!aiOpen && window.matchMedia("(max-width: 1023px)").matches)
+      requestAnimationFrame(() =>
+        aiBox.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+      );
+  };
+
   const thumbs = typeof document !== "undefined" ? stickerThumbs() : null;
+  const label = pieceShortName(type);
+  const saveStatus =
+    saving === "saving"
+      ? "保存中…"
+      : saving === "saved"
+        ? signedIn
+          ? "已保存到账号 ✓"
+          : "已保存到本机 ✓"
+        : saving === "error"
+          ? "保存失败，请重试"
+          : dirty
+            ? "有未保存的修改"
+            : "";
+  const sideColorCss = sideColor(side);
+  const canvasCursor =
+    mode === "draw"
+      ? tool === "eraser"
+        ? ERASER_CURSOR
+        : pencilCursor(color === "auto" ? sideColorCss : color)
+      : armed
+        ? "copy"
+        : dragging.current
+          ? "grabbing"
+          : "default";
+
+  const canvas = (
+    <canvas
+      ref={setCanvas}
+      width={CANVAS_PX}
+      height={CANVAS_PX}
+      className="block aspect-square w-full touch-none rounded-sm"
+      style={{ cursor: canvasCursor, background: CANVAS_BG }}
+      onPointerDown={mode === "draw" ? onDrawDown : onDecorDown}
+      onPointerMove={mode === "draw" ? onDrawMove : onDecorMove}
+      onPointerUp={mode === "draw" ? onDrawUp : onDecorUp}
+      onPointerCancel={mode === "draw" ? onDrawUp : onDecorUp}
+      aria-label={mode === "draw" ? `画布：画一只${label}` : `给${label}贴贴纸`}
+    />
+  );
+
+  const canvasNote =
+    source === "builtin"
+      ? `现在是森林套装的「${FOREST_NAMES[type]}」，画一笔就换成你画的`
+      : source === "paper"
+        ? "现在显示 AI 纸片版 · 改了线稿可以再润色一张"
+        : `画布 · 一笔一笔画出你的${PIECE_NAMES[side][type]}`;
+
+  const warningLine = warning && (
+    <p className="font-hand text-lg text-crayon-red" aria-live="polite">
+      {warning}
+    </p>
+  );
 
   return (
-    <div className="pg-surface min-h-[calc(100dvh-4rem)] px-4 py-6 md:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-4">
-              <h1 className="pg-brush text-5xl">棋子工坊</h1>
-              <div className="flex gap-2" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "draw"}
-                  className="pg-btn"
-                  data-tone={mode === "draw" ? "red" : undefined}
-                  onClick={() => setMode("draw")}
-                >
-                  ✎ 绘制
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "decorate"}
-                  className="pg-btn"
-                  data-tone={mode === "decorate" ? "red" : undefined}
-                  onClick={() => setMode("decorate")}
-                >
-                  ✿ 装饰
-                </button>
-              </div>
-            </div>
-            <p className="pg-hand mt-1 text-xl text-[var(--pg-muted)]">
-              {mode === "draw"
-                ? builtinArtOf(current)
-                  ? `现在用的是森林套装的「${FOREST_NAMES[type]}」。画一笔就换成你画的，棋子格里随时能切回「角色」。`
-                  : `画一只你的「${PIECE_TYPE_LABELS[type]}」，每一笔都会变成会转的 3D 彩铅线。没画的棋子用经典样式。`
-                : `给「${PIECE_TYPE_LABELS[type]}」贴上小贴纸，再挑整套棋子的待机和吃子动画。经典棋子也能贴哦。`}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="pg-hand text-lg text-[var(--pg-muted)]">
-              {saving === "saving"
-                ? "保存中…"
-                : saving === "saved"
-                  ? signedIn
-                    ? "已保存到账号 ✓"
-                    : "已保存到本机 ✓"
-                  : saving === "error"
-                    ? "保存失败，请重试"
-                    : dirty
-                      ? "有未保存的修改"
-                      : ""}
-            </span>
-            <button
-              type="button"
-              className="pg-btn"
-              data-tone="primary"
-              data-size="lg"
-              onClick={save}
-            >
-              保存我的套装
-            </button>
-          </div>
-        </div>
-
-        <StarterSetPicker
-          designs={designs}
-          side={side}
-          onPick={(pieces) => {
-            setDesigns((d) => ({ ...d, pieces }));
-            touched();
-          }}
-        />
-
-        {/* set overview */}
-        <div className="mt-5 grid grid-cols-4 gap-3 sm:grid-cols-7">
-          {PIECE_TYPES.map((t) => {
-            const d = designs.pieces[t] ?? null;
-            const n = stickersOf(d).length;
-            const onPaper = paperArtOf(d)?.kind === "paper";
-            const onBuiltin = !!builtinArtOf(d);
-            return (
-              <div
-                key={t}
-                className="pg-card relative flex flex-col items-center p-2 transition-transform hover:-rotate-1"
-                style={{
-                  outline:
-                    t === type ? `3px solid ${sideColor(side)}` : undefined,
-                }}
-                data-piece-tile={t}
-              >
-                <button
-                  type="button"
-                  onClick={() => setType(t)}
-                  className="flex w-full flex-col items-center"
-                  aria-pressed={t === type}
-                >
-                  <Thumb design={d} side={side} type={t} ready={fontsReady} />
-                  <span className="pg-hand text-lg">
-                    {PIECE_TYPE_LABELS[t]}
-                  </span>
-                  <span className="pg-hand text-sm text-[var(--pg-muted)]">
-                    {onBuiltin
-                      ? FOREST_NAMES[t]
-                      : onPaper
-                        ? "AI 纸片"
-                        : hasDrawing(d)
-                          ? "自绘"
-                          : "经典"}
-                    {n ? ` · ${n} 贴纸` : ""}
-                  </span>
-                </button>
-                {onPaper && (
-                  <span
-                    className="pg-ai-badge absolute top-1 right-1 px-1.5 text-xs"
-                    data-testid="ai-badge"
-                  >
-                    AI
-                  </span>
-                )}
-                <PieceSourceToggle
-                  design={d}
-                  hasAi={!!aiStash.current[t]}
-                  onPick={(v) => pickSource(t, v)}
-                />
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
-          <div>
-            <canvas
-              ref={canvasRef}
-              width={CANVAS_PX}
-              height={CANVAS_PX}
-              className="aspect-square w-full touch-none rounded-md border-[2.5px] border-[var(--pg-ink)] bg-white"
-              style={{
-                cursor:
-                  mode === "draw" || armed
-                    ? "crosshair"
-                    : dragging.current
-                      ? "grabbing"
-                      : "default",
-              }}
-              onPointerDown={mode === "draw" ? onDrawDown : onDecorDown}
-              onPointerMove={mode === "draw" ? onDrawMove : onDecorMove}
-              onPointerUp={mode === "draw" ? onDrawUp : onDecorUp}
-              onPointerCancel={mode === "draw" ? onDrawUp : onDecorUp}
-            />
-            {mode === "draw" ? (
-              <>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {COLORS.map(([c, label]) => (
-                    <button
-                      key={c}
-                      type="button"
-                      title={label}
-                      onClick={() => setColor(c)}
-                      className="pg-hand h-8 rounded-full border-2 border-black/40 text-xs text-white"
-                      style={{
-                        width: c === "auto" ? 52 : 32,
-                        background:
-                          c === "auto"
-                            ? `linear-gradient(90deg, ${INK.r} 50%, ${INK.b} 50%)`
-                            : c,
-                        outline:
-                          color === c ? "3px solid var(--pg-ink)" : undefined,
-                        outlineOffset: 2,
-                      }}
-                    >
-                      {c === "auto" ? "阵营色" : ""}
-                    </button>
-                  ))}
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {WIDTHS.map(([w, label]) => (
-                    <button
-                      key={w}
-                      type="button"
-                      className="pg-btn"
-                      data-size="sm"
-                      data-tone={width === w ? "primary" : undefined}
-                      onClick={() => setWidth(w)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="pg-btn"
-                    data-size="sm"
-                    disabled={!strokes.length}
-                    onClick={() =>
-                      updatePiece({ strokes: strokes.slice(0, -1) })
-                    }
-                  >
-                    撤销
-                  </button>
-                  <button
-                    type="button"
-                    className="pg-btn"
-                    data-size="sm"
-                    disabled={!strokes.length}
-                    onClick={() => updatePiece({ strokes: [] })}
-                  >
-                    清空（用经典）
-                  </button>
-                  <button
-                    type="button"
-                    className="pg-btn"
-                    data-size="sm"
-                    data-tone={ghost ? "green" : undefined}
-                    onClick={() => setGhost((g) => !g)}
-                  >
-                    描摹底字
-                  </button>
-                  {SAMPLE_SET.pieces[type] && (
-                    <button
-                      type="button"
-                      className="pg-btn"
-                      data-size="sm"
-                      onClick={() =>
-                        updatePiece({
-                          strokes: SAMPLE_SET.pieces[type]!.strokes,
-                        })
-                      }
-                    >
-                      示例线稿
-                    </button>
-                  )}
-                </div>
-              </>
-            ) : (
-              <div className="mt-3">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="pg-hand text-2xl">贴纸</h3>
-                  <span className="pg-hand text-base text-[var(--pg-muted)]">
-                    已贴 {stickers.length}/{MAX_STICKERS} ·
-                    先点贴纸，再点画布放上去；拖动摆放，滚轮缩放
-                  </span>
-                </div>
-                <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-10">
-                  {STICKER_IDS.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      title={STICKER_INFO[id].label}
-                      aria-label={STICKER_INFO[id].label}
-                      aria-pressed={armed === id}
-                      data-sticker={id}
-                      onClick={() => setArmed((a) => (a === id ? null : id))}
-                      className="pg-card flex aspect-square items-center justify-center p-1 transition-transform hover:-rotate-3"
-                      style={{
-                        outline:
-                          armed === id ? `3px solid ${INK.r}` : undefined,
-                        background: armed === id ? "#ffe8d6" : undefined,
-                      }}
-                    >
-                      {thumbs && (
-                        <img
-                          src={thumbs[id]}
-                          alt=""
-                          className="size-full object-contain"
-                          draggable={false}
-                        />
-                      )}
-                    </button>
-                  ))}
-                </div>
-                {sel ? (
-                  <div className="pg-card mt-3 space-y-2 p-3">
-                    <div className="flex items-center justify-between">
-                      <span className="pg-hand text-xl">
-                        选中：{STICKER_INFO[sel.id].label}
-                      </span>
-                      <button
-                        type="button"
-                        className="pg-btn"
-                        data-size="sm"
-                        data-tone="red"
-                        onClick={removeSelected}
-                      >
-                        删除
-                      </button>
-                    </div>
-                    <label className="pg-hand flex items-center gap-3 text-lg">
-                      <span className="w-10 shrink-0">大小</span>
-                      <input
-                        type="range"
-                        className="pg-range flex-1"
-                        min={STICKER_SCALE_MIN}
-                        max={STICKER_SCALE_MAX}
-                        step={0.05}
-                        value={sel.scale}
-                        onChange={(e) =>
-                          patchSelected({ scale: Number(e.target.value) })
-                        }
-                      />
-                    </label>
-                    <label className="pg-hand flex items-center gap-3 text-lg">
-                      <span className="w-10 shrink-0">旋转</span>
-                      <input
-                        type="range"
-                        className="pg-range flex-1"
-                        min={-180}
-                        max={180}
-                        step={5}
-                        value={Math.round((sel.rot * 180) / Math.PI)}
-                        onChange={(e) =>
-                          patchSelected({
-                            rot: (Number(e.target.value) * Math.PI) / 180,
-                          })
-                        }
-                      />
-                    </label>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="pg-hand w-10 shrink-0 text-lg">
-                        颜色
-                      </span>
-                      {STICKER_COLORS.map(([c, label]) => (
-                        <button
-                          key={c ?? "own"}
-                          type="button"
-                          title={label}
-                          aria-label={label}
-                          onClick={() => patchSelected({ color: c })}
-                          className="pg-hand h-7 rounded-full border-2 border-black/40 text-xs"
-                          style={{
-                            width: c && c !== "auto" ? 28 : 48,
-                            color: c === "auto" ? "#fff" : "var(--pg-ink)",
-                            background:
-                              c === undefined
-                                ? "#fffdf6"
-                                : c === "auto"
-                                  ? `linear-gradient(90deg, ${INK.r} 50%, ${INK.b} 50%)`
-                                  : c,
-                            outline:
-                              sel.color === c
-                                ? "3px solid var(--pg-ink)"
-                                : undefined,
-                            outlineOffset: 2,
-                          }}
-                        >
-                          {c === undefined
-                            ? "原色"
-                            : c === "auto"
-                              ? "阵营"
-                              : ""}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="pg-hand mt-3 text-lg text-[var(--pg-muted)]">
-                    点画布上的贴纸可以选中它：调大小、旋转、换颜色或删除（Delete
-                    键）。
-                  </p>
-                )}
-                {stickers.length > 0 && (
-                  <button
-                    type="button"
-                    className="pg-btn mt-3"
-                    data-size="sm"
-                    onClick={() => {
-                      setStickers([]);
-                      setSelected(null);
-                    }}
-                  >
-                    撕掉这只棋子的全部贴纸
-                  </button>
-                )}
-              </div>
-            )}
-            {warning && (
-              <p className="pg-hand mt-2 text-lg text-[var(--pg-red)]">
-                {warning}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between">
-              <h2 className="pg-hand text-3xl">3D 预览</h2>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  className="pg-btn"
-                  data-size="sm"
-                  data-tone={side === "r" ? "red" : undefined}
-                  onClick={() => setSide("r")}
-                >
-                  红方看看
-                </button>
-                <button
-                  type="button"
-                  className="pg-btn"
-                  data-size="sm"
-                  data-tone={side === "b" ? "blue" : undefined}
-                  onClick={() => setSide("b")}
-                >
-                  黑方看看
-                </button>
-              </div>
-            </div>
-            <div
-              ref={previewBox}
-              className="mt-2 h-[360px] rounded-xl border-2 border-dashed border-black/30 lg:h-[470px]"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 70%, #fffdf6, #efe7d4)",
-              }}
-            />
-            <p className="pg-hand mt-2 text-lg text-[var(--pg-muted)]">
-              ↔ 拖动旋转 ·「阵营色」的线会自动变成红方朱红 /
-              黑方圆珠笔蓝，一套画两边都能用。
-            </p>
-            {mode === "decorate" ? (
-              <div className="pg-card mt-3 p-4" data-testid="anim-panel">
-                <h3 className="pg-hand text-2xl">
-                  待机动画
-                  <span className="ml-2 text-base text-[var(--pg-muted)]">
-                    整套棋子一起
-                  </span>
-                </h3>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {IDLE_ANIMS.map((a) => (
-                    <button
-                      key={a}
-                      type="button"
-                      title={IDLE_LABELS[a][1]}
-                      className="pg-btn"
-                      data-size="sm"
-                      data-tone={
-                        designs.anim.idle === a ? "primary" : undefined
-                      }
-                      aria-pressed={designs.anim.idle === a}
-                      onClick={() => setAnim({ idle: a })}
-                    >
-                      {IDLE_LABELS[a][0]}
-                      {designs.anim.idle === a ? " ✓" : ""}
-                    </button>
-                  ))}
-                </div>
-                <h3 className="pg-hand mt-4 text-2xl">
-                  吃子动画
-                  <span className="ml-2 text-base text-[var(--pg-muted)]">
-                    你的棋子吃掉对手时的演出
-                  </span>
-                </h3>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {CAPTURE_ANIMS.map((a) => (
-                    <button
-                      key={a}
-                      type="button"
-                      data-capture={a}
-                      aria-pressed={designs.anim.capture === a}
-                      className="pg-card px-2 py-2 text-center transition-transform hover:-rotate-1"
-                      style={{
-                        outline:
-                          designs.anim.capture === a
-                            ? `3px solid ${INK.r}`
-                            : undefined,
-                        background:
-                          designs.anim.capture === a ? "#ffe8d6" : undefined,
-                      }}
-                      onClick={() => {
-                        setAnim({ capture: a });
-                        void preview.current?.playCapture(a);
-                      }}
-                    >
-                      <span className="pg-hand block text-xl">
-                        {CAPTURE_LABELS[a][0]}
-                        {designs.anim.capture === a ? " ✓" : ""}
-                      </span>
-                      <span className="pg-hand block text-sm text-[var(--pg-muted)]">
-                        {CAPTURE_LABELS[a][1]}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="pg-btn mt-3"
-                  data-tone="green"
-                  onClick={() =>
-                    void preview.current?.playCapture(designs.anim.capture)
-                  }
-                >
-                  ▶ 预览吃子动画
-                </button>
-              </div>
-            ) : (
-              <>
-                <AiPolishPanel
-                  signedIn={signedIn}
-                  type={type}
-                  side={side}
-                  design={current}
-                  onUse={(t, r) =>
-                    updatePiece(
-                      {
-                        art: { kind: "paper", url: r.url, aiId: r.id },
-                        display: "paper",
-                      },
-                      t
-                    )
-                  }
-                  onRemoveArt={() => updatePiece({ art: null })}
-                />
-                <div
-                  className="pg-sticky mt-4 text-lg"
-                  style={{ transform: "rotate(-1deg)" }}
-                >
-                  小贴士：棋子的底座永远保留汉字，对手一眼就能认出是什么棋。
-                  {!signedIn && " 登录后套装会存到账号里，换设备也能用。"}
-                </div>
-              </>
-            )}
-          </div>
+    <DoodleTabs
+      value={mode}
+      onValueChange={(v) => setMode(v as Mode)}
+      className="relative mx-auto max-w-[1400px] px-4 pt-4 pb-10 md:px-8"
+    >
+      {/* ------------------------------------------------ header */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <h1 className="font-brush text-5xl leading-none">棋子工坊</h1>
+        <DoodleTabsList aria-label="工坊模式">
+          <DoodleTab value="draw">✎ 绘制</DoodleTab>
+          <DoodleTab value="decorate">✿ 装饰 & 套装</DoodleTab>
+        </DoodleTabsList>
+        {mode === "decorate" && (
+          <StarGarland className="pointer-events-none hidden w-[380px] xl:block" />
+        )}
+        <div className="ml-auto flex items-center gap-3">
+          <span
+            className="font-hand text-xl text-pencil"
+            aria-live="polite"
+            data-testid="save-status"
+          >
+            {saveStatus}
+          </span>
+          <DoodleButton
+            size="sm"
+            tone="green"
+            loading={saving === "saving"}
+            onClick={save}
+          >
+            保存我的套装
+          </DoodleButton>
         </div>
       </div>
-    </div>
-  );
-}
 
-function Thumb({
-  design,
-  side,
-  type,
-  ready,
-}: {
-  design: PieceDesign | null;
-  side: Side;
-  type: PieceType;
-  ready: boolean;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const paper = paperArtOf(design);
-  const cutout = usePaperCutout(paper, type, side);
-  useEffect(() => {
-    const cv = ref.current;
-    if (!cv) return;
-    const ctx = cv.getContext("2d")!;
-    const S = cv.width;
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillRect(0, 0, S, S);
-    ctx.restore();
-    const stickers = stickersOf(design);
-    if (paper && cutout) drawCutout(ctx, cutout, S);
-    else if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
-    else if (stickers.length)
-      drawClassicDisc(ctx, PIECE_NAMES[side][type], side, S);
-    else {
-      ctx.save();
-      ctx.strokeStyle = sideColor(side);
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(S / 2, S / 2, S * 0.38, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = side === "r" ? INK.rDeep : INK.bDeep;
-      ctx.font = `${S * 0.45}px ${FONTS.brush}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(PIECE_NAMES[side][type], S / 2, S / 2 + S * 0.03);
-      ctx.restore();
-    }
-    drawStickers(ctx, stickers, side, S);
-  }, [design, side, type, ready, paper, cutout]);
-  return (
-    <canvas ref={ref} width={120} height={120} className="size-16 md:size-20" />
+      {/* breadcrumb + shared piece / side choice */}
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <p className="font-hand text-[22px] text-pencil" data-testid="crumb">
+          我的套装 ›{" "}
+          <b className="font-normal" style={{ color: sideColorCss }}>
+            {label}
+          </b>
+          <span className="hidden sm:inline">
+            （红方 / 黑方共用造型，自动换色）
+          </span>
+        </p>
+        <DoodleSegmented
+          aria-label="选择棋子"
+          variant="circle"
+          tone={side === "r" ? "red" : "blue"}
+          outlined={false}
+          size="sm"
+          value={type}
+          onValueChange={setType}
+          className="gap-0.5"
+          options={PIECE_TYPES.map((t) => ({
+            value: t,
+            label: (
+              <span
+                className="font-brush text-2xl leading-none"
+                title={pieceShortName(t)}
+                data-piece-chip={t}
+              >
+                {PIECE_NAMES[side][t]}
+              </span>
+            ),
+          }))}
+        />
+        <DoodleSegmented
+          aria-label="预览阵营"
+          size="sm"
+          tone={side === "r" ? "red" : "blue"}
+          value={side}
+          onValueChange={setSide}
+          className="ml-auto"
+          options={[
+            { value: "r", label: "红方看看" },
+            { value: "b", label: "黑方看看" },
+          ]}
+        />
+      </div>
+
+      {/* ------------------------------------------------ 绘制 */}
+      <DoodleTabsPanel value="draw" className="mt-4">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-4 lg:grid-cols-[auto_minmax(0,600px)_minmax(0,1fr)]">
+          {/* tool rail */}
+          <DoodleCard
+            className="flex items-center justify-between overflow-x-auto px-1.5 py-2 lg:col-start-1 lg:row-start-1 lg:flex-col lg:gap-2 lg:overflow-visible lg:px-2 lg:py-3"
+            role="toolbar"
+            aria-label="画笔工具"
+          >
+            {PENS.map((p) => (
+              <ToolButton
+                key={p.id}
+                kind={p.id}
+                label={p.label}
+                title={p.hint}
+                active={tool === p.id}
+                onClick={() => {
+                  setTool(p.id);
+                  setWidth(p.width);
+                }}
+              />
+            ))}
+            <ToolButton
+              kind="eraser"
+              label="橡皮"
+              title="点一下线条就擦掉它"
+              active={tool === "eraser"}
+              onClick={() => setTool("eraser")}
+            />
+            <span
+              aria-hidden="true"
+              className="h-12 shrink-0 border-l-[1.5px] border-dashed border-[#b8b2bc] lg:mx-0 lg:my-1 lg:h-0 lg:w-14 lg:border-t-[1.5px] lg:border-l-0"
+            />
+            <ToolButton
+              kind="undo"
+              label="撤销"
+              disabled={!canUndo}
+              onClick={undo}
+            />
+            <ToolButton
+              kind="redo"
+              label="重做"
+              disabled={!hist.future.length}
+              onClick={redo}
+            />
+            <ToolButton
+              kind="clear"
+              label="清空"
+              title="清空线条（没画就用经典棋子）"
+              disabled={!strokes.length}
+              onClick={() => editStrokes([])}
+            />
+          </DoodleCard>
+
+          {/* canvas */}
+          <div className="relative lg:col-start-2 lg:row-start-1">
+            <DoodleCard tone="white" className="p-2">
+              <div className="relative">
+                {canvas}
+                <p className="pointer-events-none absolute top-2 left-3 right-3 font-hand text-lg text-faint sm:text-xl">
+                  {canvasNote}
+                </p>
+                <p
+                  className="pointer-events-none absolute right-3 bottom-2 text-sm text-faint"
+                  data-testid="stroke-count"
+                >
+                  笔画 {strokes.length}/{MAX_STROKES}
+                  {dirty ? " · 还没保存" : ""}
+                </p>
+              </div>
+            </DoodleCard>
+            <StickyNote
+              tone="green"
+              rotate={4}
+              className="pointer-events-none absolute -right-5 bottom-12 hidden w-44 text-lg leading-snug sm:block"
+            >
+              提示：线条闭合越完整，3D 线稿越好看～
+            </StickyNote>
+          </div>
+
+          {/* colour / width / tracing */}
+          <div className="space-y-2.5 lg:col-start-2 lg:row-start-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="mr-1 font-hand text-[22px] text-ink-soft">
+                  颜色
+                </span>
+                {COLORS.map(([c, name]) => (
+                  <Swatch
+                    key={c}
+                    label={name}
+                    selected={color === c}
+                    color={
+                      c === "auto"
+                        ? `linear-gradient(90deg, ${INK.r} 50%, ${INK.b} 50%)`
+                        : c
+                    }
+                    onClick={() => {
+                      setColor(c);
+                      if (tool === "eraser") setTool("crayon");
+                    }}
+                  >
+                    {c === "auto" ? "阵" : null}
+                  </Swatch>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-hand text-[22px] text-ink-soft">
+                  线宽
+                </span>
+                <DoodleRange
+                  aria-label="线宽"
+                  className="w-28"
+                  min={WIDTH_MIN}
+                  max={WIDTH_MAX}
+                  step={0.1}
+                  value={width}
+                  onChange={setWidth}
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <DoodleToggle
+                checked={ghost}
+                onCheckedChange={setGhost}
+                size="sm"
+                label={
+                  <span className="font-hand text-[22px] whitespace-nowrap">
+                    模板描摹
+                  </span>
+                }
+                hint={
+                  <span className="hidden sm:inline">
+                    （显示淡淡的参考轮廓，照着描就行）
+                  </span>
+                }
+              />
+              {SAMPLE_SET.pieces[type] && (
+                <DoodleButton
+                  size="xs"
+                  tone="ghost"
+                  className="ml-auto"
+                  onClick={() =>
+                    editStrokes(
+                      SAMPLE_SET.pieces[type]!.strokes,
+                      builtinArtOf(current) ? { display: "wire" } : undefined
+                    )
+                  }
+                >
+                  用示例线稿
+                </DoodleButton>
+              )}
+            </div>
+            {warningLine}
+            <div className="pointer-events-none hidden items-end gap-1 lg:flex">
+              <Grass className="w-11" />
+              <Flower className="w-8" color="pink" />
+            </div>
+          </div>
+
+          {/* 3D preview + AI polish sheet */}
+          <div className="relative lg:col-start-3 lg:row-start-1">
+            <DoodleCard
+              tone="white"
+              className="flex h-[420px] flex-col p-4 sm:h-[520px] lg:h-full lg:min-h-[480px]"
+            >
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <h2 className="font-hand text-[34px] leading-tight">
+                  实时 3D 预览
+                </h2>
+                <span className="text-[15px] text-faint">
+                  {SOURCE_STYLE[source]} · 拖动旋转
+                </span>
+              </div>
+              <div className="relative min-h-0 flex-1">
+                <div ref={previewSlot} className="absolute inset-0" />
+                <SketchArrow
+                  className="absolute top-[18%] left-0 h-32 w-8 opacity-70"
+                  viewBox="0 0 60 160"
+                  points={[
+                    [40, 150],
+                    [10, 80],
+                    [40, 10],
+                  ]}
+                />
+                <SketchArrow
+                  className="absolute bottom-1 left-1/2 h-10 w-44 -translate-x-1/2 opacity-70"
+                  viewBox="0 0 200 60"
+                  points={[
+                    [10, 14],
+                    [100, 48],
+                    [190, 14],
+                  ]}
+                />
+              </div>
+              <p className="text-center font-hand text-xl text-pencil">
+                ↻ 360° 旋转
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-hand text-[22px] text-ink-soft">
+                  风格
+                </span>
+                <DoodleSegmented
+                  aria-label="显示风格"
+                  size="sm"
+                  tone="red"
+                  value={source}
+                  onValueChange={(v) => pickSource(type, v)}
+                  options={[
+                    { value: "wire", label: "彩色铁丝" },
+                    { value: "builtin", label: "森林角色" },
+                    {
+                      value: "paper",
+                      label: "AI 纸片",
+                      disabled: !hasAi(type),
+                    },
+                  ]}
+                />
+              </div>
+            </DoodleCard>
+          </div>
+
+          {/* actions */}
+          <div className="flex flex-wrap gap-3 lg:col-start-3 lg:row-start-2 lg:items-start">
+            <DoodleButton
+              tone="purple"
+              className="flex-1"
+              onClick={openAi}
+              aria-expanded={aiOpen}
+              data-testid="ai-open"
+            >
+              {aiOpen ? "收起 AI 润色" : "✦ AI 润色"}
+            </DoodleButton>
+            <DoodleButton tone="green" className="flex-1" onClick={save}>
+              保存到我的棋子
+            </DoodleButton>
+          </div>
+
+          {/* AI polish sheet: under the buttons on small screens, over the
+              preview card on large ones (same grid cell, no height of its own) */}
+          <div
+            ref={aiBox}
+            hidden={!aiOpen}
+            className="scroll-mt-20 lg:relative lg:z-20 lg:col-start-3 lg:row-start-1"
+          >
+            <div className="lg:absolute lg:inset-0">
+              <AiPolishPanel
+                signedIn={signedIn}
+                type={type}
+                side={side}
+                design={current}
+                onClose={() => setAiOpen(false)}
+                onUse={(t, r) => {
+                  updatePiece(
+                    {
+                      art: { kind: "paper", url: r.url, aiId: r.id },
+                      display: "paper",
+                    },
+                    t
+                  );
+                  setAiOpen(false);
+                }}
+                onRemoveArt={() => updatePiece({ art: null })}
+              />
+            </div>
+          </div>
+        </div>
+      </DoodleTabsPanel>
+
+      {/* ------------------------------------------------ 装饰 & 套装 */}
+      <DoodleTabsPanel value="decorate" className="mt-4">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <SetCard
+            designs={designs}
+            type={type}
+            side={side}
+            ready={fontsReady}
+            signedIn={signedIn}
+            hasAiStash={(t) => !!aiStash.current[t]}
+            onSelect={setType}
+            onDraw={(t) => {
+              setType(t);
+              setMode("draw");
+            }}
+            onPickSource={pickSource}
+            onPickSet={(pieces) => {
+              setDesigns((d) => ({ ...d, pieces }));
+              setHistory({ type, past: [], future: [] });
+              touched();
+            }}
+          />
+          <DoodleCard className="p-4 sm:p-6" data-testid="decor-panel">
+            <div className="flex flex-wrap items-baseline gap-x-3">
+              <h2 className="font-hand text-4xl">
+                装饰：
+                <span className="font-brush" style={{ color: sideColorCss }}>
+                  {PIECE_NAMES[side][type]}
+                </span>
+              </h2>
+              <span className="text-[15px] text-faint">
+                {source === "builtin"
+                  ? FOREST_NAMES[type]
+                  : source === "paper"
+                    ? "AI 纸片"
+                    : strokes.length
+                      ? "自绘"
+                      : "经典棋子"}{" "}
+                · 红方 / 黑方同款，自动换色
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <DoodleCard tone="white" shadow={false} className="p-1.5">
+                {canvas}
+              </DoodleCard>
+              <div className="relative isolate">
+                <div ref={previewSlot} className="absolute inset-0" />
+                <span className="pointer-events-none absolute bottom-0 left-0 hidden w-full text-center font-hand text-lg text-faint sm:block">
+                  ↻ 拖动旋转 · 看看动画
+                </span>
+              </div>
+            </div>
+            {warningLine}
+            <DecorControls
+              stickers={stickers}
+              armed={armed}
+              onArm={setArmed}
+              thumbs={thumbs}
+              selected={sel}
+              onPatch={patchSelected}
+              onRemove={removeSelected}
+              onClear={() => {
+                setStickers([]);
+                setSelected(null);
+              }}
+              idle={designs.anim.idle}
+              capture={designs.anim.capture}
+              onIdle={(a) => setAnim({ idle: a })}
+              onCapture={(a) => {
+                setAnim({ capture: a });
+                void preview.current?.playCapture(a);
+              }}
+              onPreviewCapture={() =>
+                void preview.current?.playCapture(designs.anim.capture)
+              }
+              onSave={save}
+            />
+          </DoodleCard>
+        </div>
+      </DoodleTabsPanel>
+    </DoodleTabs>
   );
 }

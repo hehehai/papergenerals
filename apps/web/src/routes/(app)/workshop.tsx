@@ -23,7 +23,7 @@ function WorkshopComponent() {
   const remoteDesigns: PieceSetDesigns | null = remote.data?.designs ?? null;
   if (signedIn && remote.isLoading)
     return (
-      <div className="pg-surface pg-hand grid min-h-[60vh] place-items-center text-3xl">
+      <div className="grid min-h-[60vh] place-items-center font-hand text-3xl text-pencil">
         翻出你的套装…
       </div>
     );

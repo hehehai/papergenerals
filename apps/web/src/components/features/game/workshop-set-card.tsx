@@ -1,0 +1,377 @@
+/**
+ * 我的套装 card of the workshop's 装饰 & 套装 tab (mockup 05): progress line,
+ * the 7 piece tiles with their status and 角色 / 自绘 / AI switch, the
+ * built-in set picker and the black-side preview row. Also the 2D piece
+ * thumbnail shared with the rest of the workshop.
+ */
+import {
+  builtinArtOf,
+  hasDrawing,
+  PIECE_NAMES,
+  PIECE_TYPES,
+  paperArtOf,
+  type PieceArt,
+  type PieceDesign,
+  type PieceSetDesigns,
+  type PieceType,
+  type Side,
+  stickersOf,
+} from "@papergenerals/game";
+import { useEffect, useRef, useState } from "react";
+import {
+  DoodleBadge,
+  DoodleCard,
+  DoodleProgress,
+  StickyNote,
+} from "@/components/doodle";
+import { FONTS, INK, sideColor } from "@/game/art";
+import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
+import { FOREST_NAMES } from "@/game/forest-set";
+import type { PaperCutout } from "@/game/paper3d";
+import { drawStickers } from "@/game/stickers";
+import { cn } from "@/lib/utils";
+import {
+  type PieceSource,
+  PieceSourceToggle,
+  StarterSetPicker,
+} from "./piece-set-picker";
+
+/** Short names of the piece types (马, 帅/将…), for labels. */
+export const pieceShortName = (t: PieceType) =>
+  PIECE_NAMES.r[t] === PIECE_NAMES.b[t]
+    ? PIECE_NAMES.r[t]
+    : `${PIECE_NAMES.r[t]}/${PIECE_NAMES.b[t]}`;
+
+/** What a tile shows as its status. */
+export type PieceStatus = "drawn" | "ai" | "builtin" | "classic";
+
+export function pieceStatusOf(d: PieceDesign | null): PieceStatus {
+  if (builtinArtOf(d)) return "builtin";
+  if (paperArtOf(d)?.kind === "paper") return "ai";
+  return hasDrawing(d) ? "drawn" : "classic";
+}
+
+/**
+ * The 2D cut-out of a piece's picture: a built-in character (drawn on the
+ * client) or an AI picture (loaded lazily with three.js).
+ */
+export function usePaperCutout(
+  art: PieceArt | null,
+  type: PieceType,
+  side: Side
+) {
+  const key = !art
+    ? null
+    : art.kind === "builtin"
+      ? `builtin|${art.id}|${type}|${side}`
+      : art.url;
+  const [cut, setCut] = useState<{ key: string; cutout: PaperCutout } | null>(
+    null
+  );
+  useEffect(() => {
+    if (!art || !key) return;
+    let live = true;
+    const load =
+      art.kind === "builtin"
+        ? import("@/game/forest-set").then((m) => m.forestCutout(type, side))
+        : import("@/game/paper3d")
+            .then(({ loadPaperArt }) => loadPaperArt(art.url))
+            .then((a) => a.cutout);
+    void load
+      .then((cutout) => live && setCut({ key, cutout }))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+    // `key` covers art, type and side
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return key && cut?.key === key ? cut.cutout : null;
+}
+
+/** Draw a cut-out where it sits on the drawing canvas (canvas coords). */
+export function drawCutout(
+  ctx: CanvasRenderingContext2D,
+  cutout: PaperCutout,
+  size: number
+) {
+  const { x0, x1, y0, y1 } = cutout.region;
+  ctx.drawImage(
+    cutout.front,
+    x0 * size,
+    (1 - y1) * size,
+    (x1 - x0) * size,
+    (y1 - y0) * size
+  );
+}
+
+/** A piece as it looks now (drawing, picture or classic disc) + stickers. */
+export function Thumb({
+  design,
+  side,
+  type,
+  ready,
+  className,
+  faint,
+}: {
+  design: PieceDesign | null;
+  side: Side;
+  type: PieceType;
+  ready: boolean;
+  className?: string;
+  /** Classic pieces as a faint dashed outline (未绘制). */
+  faint?: boolean;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const paper = paperArtOf(design);
+  const cutout = usePaperCutout(paper, type, side);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d")!;
+    const S = cv.width;
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillRect(0, 0, S, S);
+    ctx.restore();
+    const stickers = stickersOf(design);
+    if (paper && cutout) drawCutout(ctx, cutout, S);
+    else if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
+    else if (stickers.length)
+      drawClassicDisc(ctx, PIECE_NAMES[side][type], side, S);
+    else {
+      ctx.save();
+      ctx.strokeStyle = faint ? "#b8b2bc" : sideColor(side);
+      ctx.lineWidth = S * 0.028;
+      if (faint) ctx.setLineDash([S * 0.04, S * 0.05]);
+      ctx.beginPath();
+      ctx.arc(S / 2, S / 2, S * 0.38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = faint ? "#c9c4cc" : side === "r" ? INK.rDeep : INK.bDeep;
+      ctx.font = `${S * 0.45}px ${FONTS.brush}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(PIECE_NAMES[side][type], S / 2, S / 2 + S * 0.03);
+      ctx.restore();
+    }
+    drawStickers(ctx, stickers, side, S);
+  }, [design, side, type, ready, paper, cutout, faint]);
+  return (
+    <canvas
+      ref={ref}
+      width={200}
+      height={200}
+      className={cn("size-20", className)}
+    />
+  );
+}
+
+const STATUS_BADGE: Record<
+  PieceStatus,
+  [string, "green" | "purple" | "yellow" | "ghost"]
+> = {
+  drawn: ["已完成 ✓", "green"],
+  ai: ["AI 纸片", "purple"],
+  builtin: ["森林角色", "yellow"],
+  classic: ["未绘制", "ghost"],
+};
+
+export interface SetCardProps {
+  designs: PieceSetDesigns;
+  type: PieceType;
+  side: Side;
+  ready: boolean;
+  signedIn: boolean;
+  /** AI pictures set aside this session, per piece. */
+  hasAiStash: (t: PieceType) => boolean;
+  onSelect: (t: PieceType) => void;
+  /** 「+ 去绘制」 on an empty tile. */
+  onDraw: (t: PieceType) => void;
+  onPickSource: (t: PieceType, source: PieceSource) => void;
+  onPickSet: (pieces: PieceSetDesigns["pieces"]) => void;
+}
+
+export function SetCard({
+  designs,
+  type,
+  side,
+  ready,
+  signedIn,
+  hasAiStash,
+  onSelect,
+  onDraw,
+  onPickSource,
+  onPickSet,
+}: SetCardProps) {
+  const status = PIECE_TYPES.map((t) =>
+    pieceStatusOf(designs.pieces[t] ?? null)
+  );
+  const count = (s: PieceStatus) => status.filter((x) => x === s).length;
+  const own = count("drawn") + count("ai");
+  const builtin = count("builtin");
+  const classic = count("classic");
+
+  return (
+    <DoodleCard className="p-4 sm:p-6" data-testid="set-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="font-hand text-4xl">我的套装</h2>
+        <p className="text-lg" data-testid="set-progress">
+          已完成 <b className="font-normal text-crayon-green-text">{own}</b>
+          {builtin > 0 && ` · 森林角色 ${builtin}`} · 未绘制 {classic}
+        </p>
+      </div>
+      <DoodleProgress
+        className="mt-2"
+        value={own}
+        max={7}
+        bonus={builtin}
+        bonusColor="#f0c040"
+        color="#7fae5a"
+        height={20}
+        label={`7 种棋子里画好了 ${own} 种`}
+      />
+
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {PIECE_TYPES.map((t, i) => {
+          const d = designs.pieces[t] ?? null;
+          const st = status[i]!;
+          const selected = t === type;
+          const n = stickersOf(d).length;
+          const [badge, tone] = STATUS_BADGE[st];
+          const sub =
+            st === "builtin"
+              ? FOREST_NAMES[t]
+              : st === "ai"
+                ? "AI 纸片"
+                : st === "drawn"
+                  ? "自绘"
+                  : "经典棋子";
+          return (
+            <DoodleCard
+              key={t}
+              tone={selected ? "red" : st === "classic" ? "ghost" : "white"}
+              strokeWidth={selected ? 3 : 1.6}
+              shadow={false}
+              className="flex flex-col items-center px-1.5 pt-2 pb-2"
+              data-piece-tile={t}
+              data-selected={selected ? "" : undefined}
+            >
+              <button
+                type="button"
+                onClick={() => onSelect(t)}
+                aria-pressed={selected}
+                aria-label={`${pieceShortName(t)} · ${sub}`}
+                className="dd-focus relative flex w-full flex-col items-center rounded-lg"
+              >
+                <Thumb
+                  design={d}
+                  side={side}
+                  type={t}
+                  ready={ready}
+                  faint={st === "classic" && !n}
+                  className="mt-3 size-24 sm:size-[104px]"
+                />
+                <span className="mt-0.5 text-base whitespace-nowrap">
+                  <span
+                    className="font-brush text-xl"
+                    style={{
+                      color: st === "classic" ? "#9a93a0" : sideColor(side),
+                    }}
+                  >
+                    {PIECE_NAMES[side][t]}
+                  </span>
+                  {" · "}
+                  <span className={st === "classic" ? "text-faint" : ""}>
+                    {sub}
+                  </span>
+                </span>
+                {n > 0 && (
+                  <span className="font-hand text-base leading-4 text-faint">
+                    {n} 张贴纸
+                  </span>
+                )}
+              </button>
+              <span className="pointer-events-none absolute top-1.5 right-1.5">
+                <DoodleBadge
+                  tone={tone}
+                  rotate={-2}
+                  className="!text-[13px] !leading-4"
+                >
+                  <span data-testid={st === "ai" ? "ai-badge" : undefined}>
+                    {badge}
+                  </span>
+                </DoodleBadge>
+              </span>
+              {st === "classic" && !n && (
+                <button
+                  type="button"
+                  onClick={() => onDraw(t)}
+                  className="dd-focus absolute top-[38%] left-1/2 -translate-x-1/2 rounded-lg bg-paper-white/90 px-2 font-hand text-2xl whitespace-nowrap text-crayon-blue hover:-rotate-2"
+                  data-testid="go-draw"
+                >
+                  + 去绘制
+                </button>
+              )}
+              <PieceSourceToggle
+                design={d}
+                hasAi={hasAiStash(t)}
+                onPick={(v) => onPickSource(t, v)}
+              />
+            </DoodleCard>
+          );
+        })}
+        <StickyNote
+          rotate={-3}
+          className="col-span-2 self-center text-base leading-snug sm:col-span-1"
+        >
+          小贴士：底座永远保留汉字，对手一眼就认得出是什么棋～
+          {!signedIn && " 登录后套装存到账号，换设备也能用。"}
+        </StickyNote>
+      </div>
+
+      <div className="mt-5">
+        <StarterSetPicker designs={designs} side={side} onPick={onPickSet} />
+      </div>
+
+      <div
+        className="mt-4 flex items-center gap-3 overflow-x-auto pb-1"
+        data-testid="black-row"
+      >
+        <span className="shrink-0 font-hand text-xl text-ink-soft">
+          黑方预览
+        </span>
+        {PIECE_TYPES.map((t) => {
+          const d = designs.pieces[t] ?? null;
+          return (
+            <button
+              key={t}
+              type="button"
+              title={PIECE_NAMES.b[t]}
+              aria-label={`黑方 ${PIECE_NAMES.b[t]}`}
+              onClick={() => onSelect(t)}
+              className={cn(
+                "dd-focus shrink-0 rounded-lg transition-transform hover:-rotate-3",
+                t === type && "bg-crayon-blue-light"
+              )}
+            >
+              <Thumb
+                design={d}
+                side="b"
+                type={t}
+                ready={ready}
+                faint={pieceStatusOf(d) === "classic" && !stickersOf(d).length}
+                className="size-12 sm:size-14"
+              />
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-[15px] text-pencil">
+        每种棋子只画一次，「阵营色」的线在红 / 黑方自动换成{" "}
+        <span className="text-crayon-red-line">朱红彩铅</span> /{" "}
+        <span className="text-crayon-blue-line">靛蓝圆珠笔</span>
+        配色 · 没画的棋子用经典棋子补
+      </p>
+    </DoodleCard>
+  );
+}
