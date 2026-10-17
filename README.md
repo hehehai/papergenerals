@@ -72,9 +72,14 @@ browser ── /r/:code ── WebSocket /api/rooms/:code/ws ──► Worker (s
                                               · validates every move with @papergenerals/game
                                               · on game end → D1: games, user_ratings (Glicko-2)
 browser ── oRPC app.game.* ── createRoom / me / leaderboard / pieceSet.get|save
+browser ── 快速匹配 ── WebSocket /api/match/ws?mode=&tc= ──► Matchmaker Durable Object (src/game-server/matchmaker.ts)
+                                              · one global queue; entries live in socket attachments (hibernation-safe)
+                                              · pairs same mode + time control (ranked: rating window ±100 → ±500)
+                                              · on a pair: GameRoom.init(code, …, { reserved: [a, b] }) → {t:"matched", code}
 ```
 
-- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (WebSocket client)
+- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (WebSocket client), `use-matchmaking.ts` (quick-match client)
+- `apps/web/src/game-server/` — `router.ts` (WebSocket upgrades), `identity.ts` (session/guest identity + rating lookup), `game-room.ts`, `matchmaker.ts`; pairing rules are pure functions in `packages/game/src/matchmaking.ts`
 - `apps/web/src/components/features/game/` — home/lobby, room HUD, workshop, leaderboard
 - `docs/design/` — product analysis (方案分析.md) and scene mockups
 
