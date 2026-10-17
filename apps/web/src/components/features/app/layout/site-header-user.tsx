@@ -1,8 +1,7 @@
 import { UserRole } from "@papergenerals/common";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { DoodleAvatar } from "@/components/doodle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import { getInitials } from "@/lib/formatters";
 import { orpc } from "@/lib/orpc";
 
 interface SiteHeaderUserProps {
@@ -48,41 +46,48 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            className="flex max-w-44 items-center rounded-full pl-2.5 sm:pl-3"
-            variant="secondary"
+          <button
+            aria-label={`${displayUser.name} 的账户菜单`}
+            className="dd-focus group/user flex max-w-48 items-center gap-2 py-1 font-cute text-[1.0625rem] text-ink"
+            type="button"
           >
-            <Avatar className="size-5" size="sm">
-              <AvatarImage
-                alt={displayUser.name}
-                size="sm"
-                src={displayUser.image ?? undefined}
-              />
-              <AvatarFallback className="text-xs">
-                {getInitials(displayUser.name, { fallback: "?" })}
-              </AvatarFallback>
-            </Avatar>
+            <DoodleAvatar
+              name={displayUser.name}
+              size={36}
+              src={displayUser.image}
+              tone="red"
+            />
             <span className="hidden truncate sm:inline">
               {displayUser.name}
             </span>
-          </Button>
+            <svg
+              aria-hidden="true"
+              className="hidden size-3.5 shrink-0 text-pencil transition-transform group-aria-expanded/user:rotate-180 sm:block"
+              fill="none"
+              viewBox="0 0 14 14"
+            >
+              <path
+                d="M2.5 5c1.6 1.4 3 2.8 4.6 4.2C8.6 7.7 10 6.3 11.6 4.8"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.8"
+              />
+            </svg>
+          </button>
         }
       />
 
-      <DropdownMenuContent align="end" className="w-52 rounded-2xl">
+      <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex items-center gap-2 font-normal">
-            <Avatar className="size-8">
-              <AvatarImage
-                alt={displayUser.name}
-                src={displayUser.image ?? undefined}
-              />
-              <AvatarFallback className="text-xs">
-                {getInitials(displayUser.name, { fallback: "?" })}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col gap-0.5">
-              <p className="font-medium text-xs leading-none">
+          <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
+            <DoodleAvatar
+              name={displayUser.name}
+              size={40}
+              src={displayUser.image}
+              tone="red"
+            />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="truncate text-ink text-base leading-tight">
                 {displayUser.name}
               </p>
               <p className="truncate text-muted-foreground text-xs">

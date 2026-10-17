@@ -28,7 +28,7 @@ function RouteComponent() {
   return (
     <div className="grid min-h-svh grid-rows-[auto_1fr_auto]">
       <SiteHeader user={session ?? null} />
-      <main className="min-w-0 bg-app">
+      <main className="min-w-0">
         <Outlet />
       </main>
       <SiteFooter />
