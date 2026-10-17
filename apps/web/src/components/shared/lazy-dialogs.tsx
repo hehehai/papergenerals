@@ -33,12 +33,6 @@ export const LazyFeedbackDialog = lazy(() =>
   }))
 );
 
-export const LazyPanelPostFormDialog = lazy(() =>
-  import("@/components/features/panel/posts/post-form-dialog").then((m) => ({
-    default: m.PostFormDialog,
-  }))
-);
-
 export const LazyConfirmDialog = lazy(() =>
   import("@/components/shared/confirm-dialog").then((m) => ({
     default: m.ConfirmDialog,
@@ -57,12 +51,6 @@ export const LazyImagePreviewDialog = lazy(() =>
 export const LazyUserDetailSheet = lazy(() =>
   import("@/components/features/panel/users/user-detail-sheet").then((m) => ({
     default: m.UserDetailSheet,
-  }))
-);
-
-export const LazyPostDetailSheet = lazy(() =>
-  import("@/components/features/panel/posts/post-detail-sheet").then((m) => ({
-    default: m.PostDetailSheet,
   }))
 );
 

@@ -82,33 +82,6 @@ export const userListForFilterSchema = z.object({
   limit: z.number().min(1).max(50).default(20),
 });
 
-// ============ Post Schemas ============
-
-export const postListSchema = paginationSchema.extend({
-  search: z.string().optional(),
-  status: z.enum(["all", "draft", "published"]).default("all"),
-  sortBy: z.enum(["createdAt", "publishedAt"]).default("createdAt"),
-  sortOrder: z.enum(["asc", "desc"]).default("desc"),
-  createdById: z.string().optional(),
-});
-
-export const postIdSchema = z.object({
-  id: z.string(),
-});
-
-export const postBatchDeleteSchema = z.object({
-  ids: z.array(z.string()).min(1, "At least one post ID is required"),
-});
-
-export const postAdminUpsertSchema = z.object({
-  id: z.string().optional(),
-  title: z.string().trim().min(1, "Title is required").max(160),
-  description: z.string().max(500).default(""),
-  cover: z.url("Invalid cover URL").nullable().optional(),
-  content: z.string().trim().min(1, "Content is required"),
-  status: z.enum(["draft", "published"]).default("draft"),
-});
-
 // Type exports
 export type UserList = z.infer<typeof userListSchema>;
 export type UserCreate = z.infer<typeof userCreateSchema>;
@@ -116,7 +89,3 @@ export type UserUpdate = z.infer<typeof userUpdateSchema>;
 export type UserBan = z.infer<typeof userBanSchema>;
 export type UserBatchDelete = z.infer<typeof userBatchDeleteSchema>;
 export type UserListForFilter = z.infer<typeof userListForFilterSchema>;
-export type PostList = z.infer<typeof postListSchema>;
-export type PostAdminUpsert = z.infer<typeof postAdminUpsertSchema>;
-export type PostId = z.infer<typeof postIdSchema>;
-export type PostBatchDelete = z.infer<typeof postBatchDeleteSchema>;

@@ -7,37 +7,17 @@ import {
   getSnapshotFromSubscriptions,
 } from "@papergenerals/auth/subscription-snapshot";
 import type { SocialLink } from "@papergenerals/common";
-import { and, desc, eq, isNull, ne } from "@papergenerals/db";
+import { and, eq, isNull, ne } from "@papergenerals/db";
 import { account, session, user } from "@papergenerals/db/schema/auth";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
-import { posts } from "@papergenerals/db/schema/posts";
 import { ORPCError } from "@orpc/server";
 import type {
   ApiDb,
   AppContext,
   ProtectedAppContext,
 } from "../../lib/context-types";
-import { combineFilters, generateId, hashPassword } from "../../lib/utils";
+import { generateId, hashPassword } from "../../lib/utils";
 import { buildProfileUpdateData } from "./user-shared";
-
-type PublicProfilePostRow = {
-  post: {
-    id: string;
-    title: string;
-    description: string;
-    cover: string | null;
-    content: string;
-    status: "draft" | "published";
-    publishedAt: Date | null;
-    createdAt: Date;
-    createdById: string;
-  };
-  author: {
-    id: string | null;
-    name: string | null;
-    image: string | null;
-  } | null;
-};
 
 type PublicProfileOutput = {
   user: {
@@ -48,7 +28,6 @@ type PublicProfileOutput = {
     socialLinks: SocialLink[];
     createdAt: Date;
   };
-  posts: PublicProfilePostRow[];
 };
 
 type CurrentProfileOutput = {
@@ -126,7 +105,6 @@ export async function getPublicProfileService(
   input: { id: string }
 ): Promise<PublicProfileOutput> {
   const { db } = context;
-  const isOwner = context.session?.user?.id === input.id;
 
   const profile = await db.query.user.findFirst({
     where: eq(user.id, input.id),
@@ -144,33 +122,7 @@ export async function getPublicProfileService(
     throw new ORPCError("NOT_FOUND", { message: "User not found" });
   }
 
-  const postRows = (await db
-    .select({
-      post: {
-        id: posts.id,
-        title: posts.title,
-        description: posts.description,
-        cover: posts.cover,
-        content: posts.content,
-        status: posts.status,
-        publishedAt: posts.publishedAt,
-        createdAt: posts.createdAt,
-        createdById: posts.createdById,
-      },
-      author: { id: user.id, name: user.name, image: user.image },
-    })
-    .from(posts)
-    .leftJoin(user, eq(posts.createdById, user.id))
-    .where(
-      combineFilters([
-        eq(posts.createdById, input.id),
-        isOwner ? undefined : eq(posts.status, "published"),
-        isNull(posts.deletedAt),
-      ])
-    )
-    .orderBy(desc(posts.createdAt))) as PublicProfilePostRow[];
-
-  return { user: profile, posts: postRows };
+  return { user: profile };
 }
 
 export async function getCurrentProfileService(

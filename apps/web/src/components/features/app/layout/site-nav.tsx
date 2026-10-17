@@ -1,4 +1,6 @@
+import { site } from "@papergenerals/common";
 import { Link } from "@tanstack/react-router";
+import Logo from "@/components/shared/logo";
 import {
   Sheet,
   SheetClose,
@@ -9,30 +11,38 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
+type NavHref =
+  | "/"
+  | "/workshop"
+  | "/leaderboard"
+  | "/about"
+  | "/prices"
+  | "/account"
+  | "/feedback"
+  | "/signin"
+  | "/signup";
+
+const mainLinks: Array<{ href: NavHref; label: string; icon: string }> = [
+  { href: "/", label: "对局", icon: "i-hugeicons-chess-01" },
+  { href: "/workshop", label: "棋子工坊", icon: "i-hugeicons-paint-brush-01" },
+  { href: "/leaderboard", label: "排行榜", icon: "i-hugeicons-ranking" },
+  { href: "/about", label: "关于", icon: "i-hugeicons-information-circle" },
+];
+
 export function SiteNav() {
   return (
-    <nav
-      aria-label="Main navigation"
-      className="hidden items-center gap-1 lg:flex"
-    >
-      <Link
-        className="rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-background/80 hover:text-foreground"
-        to="/"
-      >
-        Latest
-      </Link>
-      <Link
-        className="rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-background/80 hover:text-foreground"
-        to="/about"
-      >
-        About
-      </Link>
-      <Link
-        className="rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-background/80 hover:text-foreground"
-        to="/prices"
-      >
-        Pricing
-      </Link>
+    <nav aria-label="主导航" className="hidden items-center gap-1 lg:flex">
+      {mainLinks.map((link) => (
+        <Link
+          activeOptions={{ exact: link.href === "/" }}
+          activeProps={{ className: "bg-background/80 text-foreground" }}
+          className="rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-background/80 hover:text-foreground"
+          key={link.href}
+          to={link.href}
+        >
+          {link.label}
+        </Link>
+      ))}
     </nav>
   );
 }
@@ -43,7 +53,7 @@ export function SiteMobileNav({ user }: { user: boolean }) {
       <SheetTrigger
         render={
           <button
-            aria-label="Open navigation"
+            aria-label="打开导航"
             className="inline-flex size-10 items-center justify-center rounded-full text-foreground transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
             type="button"
           />
@@ -57,31 +67,32 @@ export function SiteMobileNav({ user }: { user: boolean }) {
       >
         <SheetHeader className="border-b border-border/80 px-5 py-4 pr-14">
           <SheetTitle className="flex items-center gap-2.5 text-left font-medium">
-            <img alt="" className="size-7" src="/images/logo.svg" />
-            Actnow
+            <Logo className="size-7" />
+            {site.siteName}
           </SheetTitle>
           <SheetDescription className="sr-only">
-            Explore ideas and creative work shared by the Actnow community.
+            {site.description}
           </SheetDescription>
         </SheetHeader>
         <nav
-          aria-label="Mobile navigation"
+          aria-label="移动端导航"
           className="flex flex-col gap-7 overflow-y-auto px-4 py-5 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
-          <MobileSection label="Discover">
-            <MobileLink label="Latest posts" />
-            <MobileLink href="/about" label="About Actnow" />
-            <MobileLink href="/prices" label="Plans and pricing" />
+          <MobileSection label="开始">
+            {mainLinks.map((link) => (
+              <MobileLink href={link.href} key={link.href} label={link.label} />
+            ))}
+            <MobileLink href="/prices" label="会员与价格" />
           </MobileSection>
           {user ? (
-            <MobileSection label="Your space">
-              <MobileLink href="/account" label="Account overview" />
-              <MobileLink href="/feedback" label="Feedback" />
+            <MobileSection label="我的">
+              <MobileLink href="/account" label="我的账户" />
+              <MobileLink href="/feedback" label="意见反馈" />
             </MobileSection>
           ) : (
-            <MobileSection label="Your space">
-              <MobileLink href="/signin" label="Sign in" />
-              <MobileLink href="/signup" label="Create an account" />
+            <MobileSection label="我的">
+              <MobileLink href="/signin" label="登录" />
+              <MobileLink href="/signup" label="注册账号" />
             </MobileSection>
           )}
         </nav>
@@ -104,25 +115,13 @@ function MobileSection({
   );
 }
 
-function MobileLink({
-  href,
-  label,
-}: {
-  href?:
-    | "/about"
-    | "/prices"
-    | "/account"
-    | "/feedback"
-    | "/signin"
-    | "/signup";
-  label: string;
-}) {
+function MobileLink({ href, label }: { href: NavHref; label: string }) {
   return (
     <SheetClose
       render={
         <Link
           className="flex min-h-11 items-center rounded-2xl px-2.5 py-2 text-sm font-medium transition hover:bg-background/80 focus-visible:bg-background focus-visible:outline-none"
-          to={href ?? "/"}
+          to={href}
         />
       }
     >

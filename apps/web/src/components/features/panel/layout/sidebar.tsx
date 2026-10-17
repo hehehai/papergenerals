@@ -27,11 +27,6 @@ const data = {
       icon: "i-hugeicons-user-settings-01",
     },
     {
-      title: "Content",
-      url: "/panel/posts",
-      icon: "i-hugeicons-task-daily-02",
-    },
-    {
       title: "Feedback",
       url: "/panel/feedback",
       icon: "i-hugeicons-chat-feedback-01",

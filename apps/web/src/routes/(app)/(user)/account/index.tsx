@@ -10,18 +10,7 @@ export const Route = createFileRoute("/(app)/(user)/account/")({
 
 function AccountDashboardPage() {
   const { data: user } = useSuspenseQuery(authQueryOptions());
-  const { data: profile } = useQuery({
-    ...orpc.app.user.publicProfile.queryOptions({
-      input: { id: user?.id ?? "" },
-    }),
-    enabled: Boolean(user?.id),
-  });
-  const { data: subscription } = useQuery(
-    orpc.app.user.getProfile.queryOptions()
-  );
-  const posts = profile?.posts ?? [];
-  const published = posts.filter((item) => item.post.status === "published");
-  const drafts = posts.filter((item) => item.post.status === "draft");
+  const { data: profile } = useQuery(orpc.app.user.getProfile.queryOptions());
   const isAdmin = user?.role === "admin";
 
   return (
@@ -44,7 +33,7 @@ function AccountDashboardPage() {
             nativeButton={false}
             render={<Link to="/panel" />}
           >
-            Manage content
+            Admin panel
           </Button>
         )}
       </section>
@@ -54,67 +43,21 @@ function AccountDashboardPage() {
           Overview
         </h2>
         <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
-          <Stat label="Published" value={published.length} />
-          <Stat label="Drafts" value={drafts.length} />
           <Stat
-            label="Plan"
-            value={subscription?.subscription?.plan ?? "Free"}
+            label="Member since"
+            value={
+              profile?.createdAt
+                ? new Date(profile.createdAt).toLocaleDateString()
+                : "—"
+            }
           />
+          <Stat
+            label="Email"
+            value={profile?.emailVerified ? "Verified" : "Unverified"}
+          />
+          <Stat label="Plan" value={profile?.subscription?.plan ?? "Free"} />
         </div>
       </section>
-
-      {isAdmin && (
-        <section>
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
-              Your content
-            </h2>
-            <Link
-              className="text-sm font-medium text-brand hover:underline"
-              to="/panel"
-            >
-              Open content manager
-            </Link>
-          </div>
-          {posts.length ? (
-            <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-              {posts.slice(0, 5).map(({ post }) => (
-                <div className="flex items-center gap-4 p-4" key={post.id}>
-                  <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-placeholder-gradient">
-                    {post.cover ? (
-                      <img
-                        alt=""
-                        className="size-full object-cover"
-                        src={post.cover}
-                      />
-                    ) : (
-                      <span className="i-hugeicons-news-01 size-5 text-placeholder-text" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{post.title}</p>
-                    <p className="mt-1 line-clamp-1 text-muted-foreground text-xs">
-                      {post.description || "No description"}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs ${post.status === "published" ? "bg-brand-muted text-brand-strong" : "bg-muted text-muted-foreground"}`}
-                  >
-                    {post.status === "published" ? "Published" : "Draft"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-border px-6 py-10 text-center">
-              <p className="font-medium">No content yet</p>
-              <p className="mt-1 text-muted-foreground text-sm">
-                Create and publish content from the admin workspace.
-              </p>
-            </div>
-          )}
-        </section>
-      )}
 
       <section>
         <h2 className="mb-3 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">

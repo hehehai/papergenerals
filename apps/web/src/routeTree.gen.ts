@@ -15,7 +15,9 @@ import { Route as adminPanelRouteRouteImport } from './routes/(admin)/panel/rout
 import { Route as appIndexRouteImport } from './routes/(app)/index'
 import { Route as app404RouteImport } from './routes/(app)/404'
 import { Route as appAboutRouteImport } from './routes/(app)/about'
+import { Route as appLeaderboardRouteImport } from './routes/(app)/leaderboard'
 import { Route as appPricesRouteImport } from './routes/(app)/prices'
+import { Route as appWorkshopRouteImport } from './routes/(app)/workshop'
 import { Route as authForgetPasswordRouteImport } from './routes/(auth)/forget-password'
 import { Route as authLoginRouteImport } from './routes/(auth)/login'
 import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-password'
@@ -24,10 +26,7 @@ import { Route as authSignupRouteImport } from './routes/(auth)/signup'
 import { Route as authVerifyEmailRouteImport } from './routes/(auth)/verify-email'
 import { Route as adminPanelIndexRouteImport } from './routes/(admin)/panel/index'
 import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/feedback'
-import { Route as adminPanelPostsRouteImport } from './routes/(admin)/panel/posts'
 import { Route as adminPanelUsersRouteImport } from './routes/(admin)/panel/users'
-import { Route as appUserSlugIndexRouteImport } from './routes/(app)/$userSlug/index'
-import { Route as appUserSlugPostSlugRouteImport } from './routes/(app)/$userSlug/$postSlug'
 import { Route as appuserAccountRouteRouteImport } from './routes/(app)/(user)/account/route'
 import { Route as appuserFeedbackRouteImport } from './routes/(app)/(user)/feedback'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -65,9 +64,19 @@ const appAboutRoute = appAboutRouteImport.update({
   path: '/about',
   getParentRoute: () => appRouteRoute,
 } as any)
+const appLeaderboardRoute = appLeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => appRouteRoute,
+} as any)
 const appPricesRoute = appPricesRouteImport.update({
   id: '/prices',
   path: '/prices',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appWorkshopRoute = appWorkshopRouteImport.update({
+  id: '/workshop',
+  path: '/workshop',
   getParentRoute: () => appRouteRoute,
 } as any)
 const authForgetPasswordRoute = authForgetPasswordRouteImport.update({
@@ -110,25 +119,10 @@ const adminPanelFeedbackRoute = adminPanelFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => adminPanelRouteRoute,
 } as any)
-const adminPanelPostsRoute = adminPanelPostsRouteImport.update({
-  id: '/posts',
-  path: '/posts',
-  getParentRoute: () => adminPanelRouteRoute,
-} as any)
 const adminPanelUsersRoute = adminPanelUsersRouteImport.update({
   id: '/users',
   path: '/users',
   getParentRoute: () => adminPanelRouteRoute,
-} as any)
-const appUserSlugIndexRoute = appUserSlugIndexRouteImport.update({
-  id: '/$userSlug/',
-  path: '/$userSlug/',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appUserSlugPostSlugRoute = appUserSlugPostSlugRouteImport.update({
-  id: '/$userSlug/$postSlug',
-  path: '/$userSlug/$postSlug',
-  getParentRoute: () => appRouteRoute,
 } as any)
 const appuserAccountRouteRoute = appuserAccountRouteRouteImport.update({
   id: '/(user)/account',
@@ -176,7 +170,9 @@ export interface FileRoutesByFullPath {
   '/panel': typeof adminPanelRouteRouteWithChildren
   '/404': typeof app404Route
   '/about': typeof appAboutRoute
+  '/leaderboard': typeof appLeaderboardRoute
   '/prices': typeof appPricesRoute
+  '/workshop': typeof appWorkshopRoute
   '/forget-password': typeof authForgetPasswordRoute
   '/login': typeof authLoginRoute
   '/reset-password': typeof authResetPasswordRoute
@@ -186,14 +182,11 @@ export interface FileRoutesByFullPath {
   '/': typeof appIndexRoute
   '/account': typeof appuserAccountRouteRouteWithChildren
   '/panel/feedback': typeof adminPanelFeedbackRoute
-  '/panel/posts': typeof adminPanelPostsRoute
   '/panel/users': typeof adminPanelUsersRoute
-  '/$userSlug/$postSlug': typeof appUserSlugPostSlugRoute
   '/feedback': typeof appuserFeedbackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/panel/': typeof adminPanelIndexRoute
-  '/$userSlug/': typeof appUserSlugIndexRoute
   '/account/profile': typeof appuserAccountProfileRoute
   '/account/settings': typeof appuserAccountSettingsRoute
   '/account/subscription': typeof appuserAccountSubscriptionRoute
@@ -202,7 +195,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/404': typeof app404Route
   '/about': typeof appAboutRoute
+  '/leaderboard': typeof appLeaderboardRoute
   '/prices': typeof appPricesRoute
+  '/workshop': typeof appWorkshopRoute
   '/forget-password': typeof authForgetPasswordRoute
   '/login': typeof authLoginRoute
   '/reset-password': typeof authResetPasswordRoute
@@ -211,14 +206,11 @@ export interface FileRoutesByTo {
   '/verify-email': typeof authVerifyEmailRoute
   '/': typeof appIndexRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
-  '/panel/posts': typeof adminPanelPostsRoute
   '/panel/users': typeof adminPanelUsersRoute
-  '/$userSlug/$postSlug': typeof appUserSlugPostSlugRoute
   '/feedback': typeof appuserFeedbackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/panel': typeof adminPanelIndexRoute
-  '/$userSlug': typeof appUserSlugIndexRoute
   '/account/profile': typeof appuserAccountProfileRoute
   '/account/settings': typeof appuserAccountSettingsRoute
   '/account/subscription': typeof appuserAccountSubscriptionRoute
@@ -231,7 +223,9 @@ export interface FileRoutesById {
   '/(admin)/panel': typeof adminPanelRouteRouteWithChildren
   '/(app)/404': typeof app404Route
   '/(app)/about': typeof appAboutRoute
+  '/(app)/leaderboard': typeof appLeaderboardRoute
   '/(app)/prices': typeof appPricesRoute
+  '/(app)/workshop': typeof appWorkshopRoute
   '/(auth)/forget-password': typeof authForgetPasswordRoute
   '/(auth)/login': typeof authLoginRoute
   '/(auth)/reset-password': typeof authResetPasswordRoute
@@ -241,14 +235,11 @@ export interface FileRoutesById {
   '/(app)/': typeof appIndexRoute
   '/(app)/(user)/account': typeof appuserAccountRouteRouteWithChildren
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
-  '/(admin)/panel/posts': typeof adminPanelPostsRoute
   '/(admin)/panel/users': typeof adminPanelUsersRoute
-  '/(app)/$userSlug/$postSlug': typeof appUserSlugPostSlugRoute
   '/(app)/(user)/feedback': typeof appuserFeedbackRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/(admin)/panel/': typeof adminPanelIndexRoute
-  '/(app)/$userSlug/': typeof appUserSlugIndexRoute
   '/(app)/(user)/account/profile': typeof appuserAccountProfileRoute
   '/(app)/(user)/account/settings': typeof appuserAccountSettingsRoute
   '/(app)/(user)/account/subscription': typeof appuserAccountSubscriptionRoute
@@ -260,7 +251,9 @@ export interface FileRouteTypes {
     | '/panel'
     | '/404'
     | '/about'
+    | '/leaderboard'
     | '/prices'
+    | '/workshop'
     | '/forget-password'
     | '/login'
     | '/reset-password'
@@ -270,14 +263,11 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/panel/feedback'
-    | '/panel/posts'
     | '/panel/users'
-    | '/$userSlug/$postSlug'
     | '/feedback'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/panel/'
-    | '/$userSlug/'
     | '/account/profile'
     | '/account/settings'
     | '/account/subscription'
@@ -286,7 +276,9 @@ export interface FileRouteTypes {
   to:
     | '/404'
     | '/about'
+    | '/leaderboard'
     | '/prices'
+    | '/workshop'
     | '/forget-password'
     | '/login'
     | '/reset-password'
@@ -295,14 +287,11 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/'
     | '/panel/feedback'
-    | '/panel/posts'
     | '/panel/users'
-    | '/$userSlug/$postSlug'
     | '/feedback'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/panel'
-    | '/$userSlug'
     | '/account/profile'
     | '/account/settings'
     | '/account/subscription'
@@ -314,7 +303,9 @@ export interface FileRouteTypes {
     | '/(admin)/panel'
     | '/(app)/404'
     | '/(app)/about'
+    | '/(app)/leaderboard'
     | '/(app)/prices'
+    | '/(app)/workshop'
     | '/(auth)/forget-password'
     | '/(auth)/login'
     | '/(auth)/reset-password'
@@ -324,14 +315,11 @@ export interface FileRouteTypes {
     | '/(app)/'
     | '/(app)/(user)/account'
     | '/(admin)/panel/feedback'
-    | '/(admin)/panel/posts'
     | '/(admin)/panel/users'
-    | '/(app)/$userSlug/$postSlug'
     | '/(app)/(user)/feedback'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/(admin)/panel/'
-    | '/(app)/$userSlug/'
     | '/(app)/(user)/account/profile'
     | '/(app)/(user)/account/settings'
     | '/(app)/(user)/account/subscription'
@@ -390,11 +378,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAboutRouteImport
       parentRoute: typeof appRouteRoute
     }
+    '/(app)/leaderboard': {
+      id: '/(app)/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof appLeaderboardRouteImport
+      parentRoute: typeof appRouteRoute
+    }
     '/(app)/prices': {
       id: '/(app)/prices'
       path: '/prices'
       fullPath: '/prices'
       preLoaderRoute: typeof appPricesRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/workshop': {
+      id: '/(app)/workshop'
+      path: '/workshop'
+      fullPath: '/workshop'
+      preLoaderRoute: typeof appWorkshopRouteImport
       parentRoute: typeof appRouteRoute
     }
     '/(auth)/forget-password': {
@@ -453,33 +455,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof adminPanelFeedbackRouteImport
       parentRoute: typeof adminPanelRouteRoute
     }
-    '/(admin)/panel/posts': {
-      id: '/(admin)/panel/posts'
-      path: '/posts'
-      fullPath: '/panel/posts'
-      preLoaderRoute: typeof adminPanelPostsRouteImport
-      parentRoute: typeof adminPanelRouteRoute
-    }
     '/(admin)/panel/users': {
       id: '/(admin)/panel/users'
       path: '/users'
       fullPath: '/panel/users'
       preLoaderRoute: typeof adminPanelUsersRouteImport
       parentRoute: typeof adminPanelRouteRoute
-    }
-    '/(app)/$userSlug/': {
-      id: '/(app)/$userSlug/'
-      path: '/$userSlug'
-      fullPath: '/$userSlug/'
-      preLoaderRoute: typeof appUserSlugIndexRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/$userSlug/$postSlug': {
-      id: '/(app)/$userSlug/$postSlug'
-      path: '/$userSlug/$postSlug'
-      fullPath: '/$userSlug/$postSlug'
-      preLoaderRoute: typeof appUserSlugPostSlugRouteImport
-      parentRoute: typeof appRouteRoute
     }
     '/(app)/(user)/account': {
       id: '/(app)/(user)/account'
@@ -560,23 +541,23 @@ const appuserAccountRouteRouteWithChildren =
 interface appRouteRouteChildren {
   app404Route: typeof app404Route
   appAboutRoute: typeof appAboutRoute
+  appLeaderboardRoute: typeof appLeaderboardRoute
   appPricesRoute: typeof appPricesRoute
+  appWorkshopRoute: typeof appWorkshopRoute
   appIndexRoute: typeof appIndexRoute
   appuserAccountRouteRoute: typeof appuserAccountRouteRouteWithChildren
-  appUserSlugPostSlugRoute: typeof appUserSlugPostSlugRoute
   appuserFeedbackRoute: typeof appuserFeedbackRoute
-  appUserSlugIndexRoute: typeof appUserSlugIndexRoute
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
   app404Route: app404Route,
   appAboutRoute: appAboutRoute,
+  appLeaderboardRoute: appLeaderboardRoute,
   appPricesRoute: appPricesRoute,
+  appWorkshopRoute: appWorkshopRoute,
   appIndexRoute: appIndexRoute,
   appuserAccountRouteRoute: appuserAccountRouteRouteWithChildren,
-  appUserSlugPostSlugRoute: appUserSlugPostSlugRoute,
   appuserFeedbackRoute: appuserFeedbackRoute,
-  appUserSlugIndexRoute: appUserSlugIndexRoute,
 }
 
 const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
@@ -607,14 +588,12 @@ const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
 
 interface adminPanelRouteRouteChildren {
   adminPanelFeedbackRoute: typeof adminPanelFeedbackRoute
-  adminPanelPostsRoute: typeof adminPanelPostsRoute
   adminPanelUsersRoute: typeof adminPanelUsersRoute
   adminPanelIndexRoute: typeof adminPanelIndexRoute
 }
 
 const adminPanelRouteRouteChildren: adminPanelRouteRouteChildren = {
   adminPanelFeedbackRoute: adminPanelFeedbackRoute,
-  adminPanelPostsRoute: adminPanelPostsRoute,
   adminPanelUsersRoute: adminPanelUsersRoute,
   adminPanelIndexRoute: adminPanelIndexRoute,
 }

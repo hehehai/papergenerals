@@ -49,14 +49,6 @@ function StatCard({
 
 interface StatCardsProps {
   data: {
-    posts: {
-      total: number;
-      published: number;
-      draft: number;
-      currentMonth: number;
-      previousMonth: number;
-      changePercent: number;
-    };
     users: {
       total: number;
       currentMonth: number;
@@ -94,30 +86,23 @@ function CountCard({
 
 export function StatCards({ data }: StatCardsProps) {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard
-        changePercent={data.posts.changePercent}
-        currentMonth={data.posts.currentMonth}
-        icon="i-hugeicons-task-daily-02"
-        title="Total Posts"
-        value={data.posts.total}
-      />
-      <CountCard
-        icon="i-hugeicons-task-02"
-        title="Published"
-        value={data.posts.published}
-      />
-      <CountCard
-        icon="i-hugeicons-pencil-edit-02"
-        title="Drafts"
-        value={data.posts.draft}
-      />
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
       <StatCard
         changePercent={data.users.changePercent}
         currentMonth={data.users.currentMonth}
         icon="i-hugeicons-user-group"
         title="Total Users"
         value={data.users.total}
+      />
+      <CountCard
+        icon="i-hugeicons-user-add-01"
+        title="New This Month"
+        value={data.users.currentMonth}
+      />
+      <CountCard
+        icon="i-hugeicons-calendar-03"
+        title="New Last Month"
+        value={data.users.previousMonth}
       />
     </div>
   );

@@ -1,7 +1,6 @@
 import { getMonthRange } from "@papergenerals/common";
-import { and, count, eq, gte, isNull, lt } from "@papergenerals/db";
+import { and, count, gte, lt } from "@papergenerals/db";
 import { user } from "@papergenerals/db/schema/auth";
-import { posts } from "@papergenerals/db/schema/posts";
 import { adminProcedure } from "../../index";
 import { calculateChangePercent, getCountFromResult } from "../../lib/utils";
 
@@ -10,45 +9,6 @@ export const statRouter = {
     const { db } = context;
     const thisMonth = getMonthRange(0);
     const lastMonth = getMonthRange(1);
-
-    const totalPosts = getCountFromResult(
-      await db
-        .select({ count: count() })
-        .from(posts)
-        .where(isNull(posts.deletedAt))
-    );
-    const publishedPosts = getCountFromResult(
-      await db
-        .select({ count: count() })
-        .from(posts)
-        .where(and(isNull(posts.deletedAt), eq(posts.status, "published")))
-    );
-    const draftPosts = getCountFromResult(
-      await db
-        .select({ count: count() })
-        .from(posts)
-        .where(and(isNull(posts.deletedAt), eq(posts.status, "draft")))
-    );
-    const thisMonthPosts = getCountFromResult(
-      await db
-        .select({ count: count() })
-        .from(posts)
-        .where(
-          and(isNull(posts.deletedAt), gte(posts.createdAt, thisMonth.start))
-        )
-    );
-    const lastMonthPosts = getCountFromResult(
-      await db
-        .select({ count: count() })
-        .from(posts)
-        .where(
-          and(
-            isNull(posts.deletedAt),
-            gte(posts.createdAt, lastMonth.start),
-            lt(posts.createdAt, lastMonth.end)
-          )
-        )
-    );
 
     const totalUsers = getCountFromResult(
       await db.select({ count: count() }).from(user)
@@ -72,14 +32,6 @@ export const statRouter = {
     );
 
     return {
-      posts: {
-        total: totalPosts,
-        published: publishedPosts,
-        draft: draftPosts,
-        currentMonth: thisMonthPosts,
-        previousMonth: lastMonthPosts,
-        changePercent: calculateChangePercent(thisMonthPosts, lastMonthPosts),
-      },
       users: {
         total: totalUsers,
         currentMonth: thisMonthUsers,

@@ -25,8 +25,8 @@ export const Route = createFileRoute("/(admin)/panel/")({
 
 function StatCardsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {Array.from({ length: 4 }).map((_, i) => (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 3 }).map((_, i) => (
         <Card key={i}>
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">

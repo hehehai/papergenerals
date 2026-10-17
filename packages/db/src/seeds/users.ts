@@ -8,7 +8,7 @@ import { insertInBatches } from "./insert-in-batches";
 const mockUsers = [
   {
     name: "Admin User",
-    email: "admin@actnow.dev",
+    email: "admin@papergenerals.com",
     role: "ADMIN" as const,
   },
   {

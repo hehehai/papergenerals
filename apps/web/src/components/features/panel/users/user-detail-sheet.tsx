@@ -46,12 +46,6 @@ function UserDetailContent({ userId }: { userId: string }) {
     })
   );
 
-  const { data: stats, isLoading: isStatsLoading } = useQuery(
-    orpc.panel.user.getUserStats.queryOptions({
-      input: { id: userId },
-    })
-  );
-
   const handleCopyUserId = async () => {
     if (user) {
       const success = await copy(user.id);
@@ -119,7 +113,7 @@ function UserDetailContent({ userId }: { userId: string }) {
     });
   };
 
-  const isLoading = isUserLoading || isStatsLoading;
+  const isLoading = isUserLoading;
 
   // Create a UserRow-compatible object for dialogs
   const userRow = user
@@ -263,29 +257,6 @@ function UserDetailContent({ userId }: { userId: string }) {
               {/* Scrollable Content */}
               <div className="flex-1 overflow-y-auto px-4 pb-4">
                 <div className="flex flex-col gap-6">
-                  {/* Statistics */}
-                  <section>
-                    <h3 className="mb-3 font-medium text-sm">Statistics</h3>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-lg border p-3">
-                        <p className="font-semibold text-2xl">
-                          {stats?.totalPosts ?? 0}
-                        </p>
-                        <p className="text-muted-foreground text-xs">
-                          Total content
-                        </p>
-                      </div>
-                      <div className="rounded-lg border p-3">
-                        <p className="font-semibold text-2xl">
-                          {stats?.publishedPosts ?? 0}
-                        </p>
-                        <p className="text-muted-foreground text-xs">
-                          Published
-                        </p>
-                      </div>
-                    </div>
-                  </section>
-
                   {/* User Info */}
                   <section>
                     <h3 className="mb-3 font-medium text-sm">User Info</h3>

@@ -2,23 +2,9 @@ import { Dialog } from "@base-ui/react/dialog";
 
 // User Detail Sheet
 export const userDetailSheet = Dialog.createHandle<{ userId: string }>();
-export const postDetailSheet = Dialog.createHandle<{ postId: string }>();
 export const feedbackDetailSheet = Dialog.createHandle<{
   feedbackId: string;
 }>();
-export const panelPostFormDialog = Dialog.createHandle<{
-  mode: "create" | "edit";
-  post?: {
-    id: string;
-    title: string;
-    description: string;
-    cover: string | null;
-    content: string;
-    status: "draft" | "published";
-  };
-}>();
-
-// User Profile Dialog (for app section)
 
 // Feedback Dialog (for app section)
 export const feedbackDialog = Dialog.createHandle();

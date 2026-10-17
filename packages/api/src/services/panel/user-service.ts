@@ -5,12 +5,10 @@ import {
   desc,
   eq,
   inArray,
-  isNull,
   max,
   type SQL,
 } from "@papergenerals/db";
 import { account, session, user } from "@papergenerals/db/schema/auth";
-import { postLikes, posts } from "@papergenerals/db/schema/posts";
 import { ORPCError } from "@orpc/server";
 import type { PanelContext } from "../../lib/context-types";
 import {
@@ -232,33 +230,6 @@ export async function getUserByIdService(
   };
 }
 
-export async function getUserStatsService(
-  context: PanelContext,
-  input: { id: string }
-): Promise<{ totalPosts: number; publishedPosts: number }> {
-  const { db } = context;
-  const totalResult = await db
-    .select({ count: count() })
-    .from(posts)
-    .where(and(eq(posts.createdById, input.id), isNull(posts.deletedAt)));
-
-  const publishedResult = await db
-    .select({ count: count() })
-    .from(posts)
-    .where(
-      and(
-        eq(posts.createdById, input.id),
-        eq(posts.status, "published"),
-        isNull(posts.deletedAt)
-      )
-    );
-
-  return {
-    totalPosts: getCountFromResult(totalResult),
-    publishedPosts: getCountFromResult(publishedResult),
-  };
-}
-
 export async function createUserService(
   context: PanelContext,
   input: {
@@ -372,11 +343,6 @@ export async function deleteUserService(
     });
   }
 
-  await db.delete(postLikes).where(eq(postLikes.userId, input.id));
-  await db
-    .update(posts)
-    .set({ deletedAt: new Date(), isPublic: false })
-    .where(eq(posts.createdById, input.id));
   await db.delete(user).where(eq(user.id, input.id));
 
   return { success: true };
@@ -405,11 +371,6 @@ export async function batchDeleteUsersService(
     });
   }
 
-  await db.delete(postLikes).where(inArray(postLikes.userId, nonAdminIds));
-  await db
-    .update(posts)
-    .set({ deletedAt: new Date(), isPublic: false })
-    .where(inArray(posts.createdById, nonAdminIds));
   await db.delete(user).where(inArray(user.id, nonAdminIds));
 
   return {

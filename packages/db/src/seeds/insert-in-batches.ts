@@ -2,7 +2,7 @@ import type { db as DbType } from "../index";
 
 const MAX_D1_SQL_VARIABLES = 90;
 
-type InsertableTable = Parameters<DbType["insert"]>[0] & {
+type InsertableTable = Parameters<(typeof DbType)["insert"]>[0] & {
   $inferInsert: Record<string, unknown>;
 };
 

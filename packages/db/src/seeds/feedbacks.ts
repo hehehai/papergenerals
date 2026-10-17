@@ -3,7 +3,7 @@ import type { db as DbType } from "../index";
 import { feedbacks } from "../schema/feedback";
 import { insertInBatches } from "./insert-in-batches";
 
-// Realistic feedback data
+// Sample feedback data
 const mockFeedbacks = [
   {
     title: "Dark mode toggle not working on mobile",
@@ -14,72 +14,72 @@ const mockFeedbacks = [
       "Thank you for reporting this! We've identified the issue with iOS Safari and pushed a fix. Please try clearing your cache and refreshing the page.",
   },
   {
-    title: "Feature request: Export posts to CSV",
+    title: "Feature request: Export games as PGN/FEN",
     content:
-      "It would be great to have an option to export all my posts to a CSV file for backup or analysis purposes.",
+      "It would be great to download my finished games (or at least copy a FEN of the final position) so I can analyse them elsewhere.",
     status: "PENDING" as const,
     replyContent: null,
   },
   {
-    title: "Search not finding archived posts",
+    title: "Room link expired too quickly",
     content:
-      "When I search for a post that I've already archived, it doesn't show up in the results. Is this intentional?",
+      "I shared a room link with a friend but by the time they opened it the room was gone. How long do rooms stay open?",
     status: "REPLIED" as const,
     replyContent:
-      "By default, search only shows active posts. You can toggle 'Include archived' in the search filters to see all posts.",
+      "Rooms stay open while at least one player is connected. We're adding a longer grace period so invite links survive a short wait.",
   },
   {
-    title: "Love the new tag system!",
+    title: "Love the hand-drawn pieces!",
     content:
-      "Just wanted to say the new tagging feature is amazing. Makes organizing my tasks so much easier. Great work!",
+      "Just wanted to say drawing my own 帅 and playing with it is amazing. My kids made a whole set. Great work!",
     status: "REPLIED" as const,
     replyContent:
-      "Thank you so much for the kind words! We're glad you're enjoying the tag system. More improvements coming soon!",
+      "Thank you so much for the kind words! We'd love to see the set — more drawing tools are coming soon.",
   },
   {
-    title: "Page loads slowly with many posts",
+    title: "Board is slow on an old laptop",
     content:
-      "I have about 500 posts and the page takes 5-6 seconds to load. Any way to improve this?",
+      "The 3D board takes a while to load and drops frames when I rotate it. Is there a low-quality mode?",
     status: "PENDING" as const,
     replyContent: null,
   },
   {
-    title: "Keyboard shortcuts documentation",
+    title: "Keyboard shortcuts?",
     content:
-      "Are there any keyboard shortcuts available? If so, where can I find the documentation?",
+      "Are there keyboard shortcuts for undo-request or flipping the board? If so, where can I find them?",
     status: "REPLIED" as const,
     replyContent:
-      "Yes! Press '?' anywhere in the app to see all available keyboard shortcuts. We're also adding a dedicated shortcuts page soon.",
+      "Not yet, but board flip and resign/draw shortcuts are on our list. We'll document them on the About page.",
   },
   {
-    title: "Bug: Duplicate notifications",
+    title: "Bug: Duplicate move sounds",
     content:
-      "I'm receiving duplicate email notifications for the same post updates. Started happening after the last update.",
+      "Sometimes the move sound plays twice when my opponent moves. Started happening after the last update.",
     status: "PENDING" as const,
     replyContent: null,
   },
   {
-    title: "Request: Recurring posts",
+    title: "Request: Endgame puzzles",
     content:
-      "Would love to have the ability to create recurring posts (daily, weekly, monthly). This would be super helpful for routine tasks.",
+      "Would love a daily 残局 puzzle mode. It would be a fun way to practise between games.",
     status: "PENDING" as const,
     replyContent: null,
   },
   {
-    title: "Calendar integration",
+    title: "Rating seems off after a disconnect",
     content:
-      "Any plans to integrate with Google Calendar or Outlook? Would be great to see posts with due dates on my calendar.",
+      "My opponent disconnected and I still lost rating points. Shouldn't an abandoned game count as a win?",
     status: "REPLIED" as const,
     replyContent:
-      "Calendar integration is on our roadmap for Q2. We're planning to support Google Calendar, Outlook, and Apple Calendar.",
+      "Good catch — abandoned games now count as a win for the player who stayed once the reconnect timer runs out.",
   },
   {
     title: "Mobile app request",
     content:
-      "Is there a mobile app in development? The web version works but a native app would be much better for quick task entry.",
+      "Is there a mobile app in development? The web version works but a native app would be nicer on a phone.",
     status: "REPLIED" as const,
     replyContent:
-      "We're currently focused on making the web app fully responsive. A native mobile app is planned for later this year.",
+      "We're currently focused on making the web app play well on phones. A native app may come later.",
   },
   {
     title: "Cannot delete account",
@@ -89,32 +89,32 @@ const mockFeedbacks = [
     replyContent: null,
   },
   {
-    title: "Suggestion: Subtasks feature",
+    title: "Suggestion: Share custom piece sets",
     content:
-      "It would be helpful to break down larger posts into subtasks with their own checkboxes and progress tracking.",
+      "It would be fun to publish a piece set I drew so friends can use it in their games too.",
     status: "PENDING" as const,
     replyContent: null,
   },
   {
-    title: "Great customer support!",
+    title: "Great support!",
     content:
-      "Had an issue last week and the support team resolved it within hours. Really appreciate the quick response!",
+      "Had an issue last week and it was resolved within hours. Really appreciate the quick response!",
     status: "REPLIED" as const,
     replyContent:
-      "Thank you for the feedback! We strive to provide the best support possible. Don't hesitate to reach out if you need anything else.",
+      "Thank you for the feedback! Don't hesitate to reach out if you need anything else.",
   },
   {
-    title: "API documentation request",
+    title: "Traditional Chinese labels",
     content:
-      "I'm a developer and would like to integrate your service with my workflow tools. Is there a public API available?",
+      "Could the piece labels and UI support Traditional Chinese (e.g. 帥/將 styles)?",
     status: "REPLIED" as const,
     replyContent:
-      "We have a REST API in beta. Please email api@actnow.dev with your use case and we'll send you the documentation and API key.",
+      "Yes — traditional characters are on the roadmap together with the full language switch.",
   },
   {
     title: "Accessibility improvements needed",
     content:
-      "Some buttons don't have proper aria labels and the color contrast in certain areas is too low for visually impaired users.",
+      "Some buttons don't have proper aria labels and the pencil-gray text is a bit low-contrast for visually impaired users.",
     status: "PENDING" as const,
     replyContent: null,
   },

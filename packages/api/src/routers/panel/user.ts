@@ -14,7 +14,6 @@ import {
   createUserService,
   deleteUserService,
   getUserByIdService,
-  getUserStatsService,
   listUsersForFilterService,
   listUsersService,
   unbanUserService,
@@ -35,10 +34,6 @@ export const userRouter = {
   getById: adminProcedure
     .input(userIdSchema)
     .handler(async ({ context, input }) => getUserByIdService(context, input)),
-
-  getUserStats: adminProcedure
-    .input(userIdSchema)
-    .handler(async ({ context, input }) => getUserStatsService(context, input)),
 
   create: adminProcedure
     .input(userCreateSchema)

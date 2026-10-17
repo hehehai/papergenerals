@@ -3,8 +3,6 @@ import {
   LazyConfirmDialog,
   LazyFeedbackDetailSheet,
   LazyImagePreviewDialog,
-  LazyPanelPostFormDialog,
-  LazyPostDetailSheet,
   LazyUserDetailSheet,
 } from "@/components/shared/lazy-dialogs";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -23,11 +21,9 @@ export default function PanelLayout({ children, user }: PanelLayoutProps) {
       <SidebarInset>{children}</SidebarInset>
       <Suspense fallback={null}>
         <LazyUserDetailSheet />
-        <LazyPostDetailSheet />
         <LazyFeedbackDetailSheet />
         <LazyConfirmDialog />
         <LazyImagePreviewDialog />
-        <LazyPanelPostFormDialog />
       </Suspense>
     </SidebarProvider>
   );

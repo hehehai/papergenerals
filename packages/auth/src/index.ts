@@ -7,7 +7,6 @@ import {
 import { createDb } from "@papergenerals/db";
 import * as schema from "@papergenerals/db/schema/auth";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
-import { postLikes, posts } from "@papergenerals/db/schema/posts";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
@@ -138,17 +137,10 @@ export function createAuth() {
         beforeDelete: async (user) => {
           const reqDb = createDb();
 
-          await reqDb.delete(postLikes).where(eq(postLikes.userId, user.id));
-
           await reqDb
             .update(feedbacks)
             .set({ deletedAt: new Date() })
             .where(eq(feedbacks.createdById, user.id));
-
-          await reqDb
-            .update(posts)
-            .set({ deletedAt: new Date() })
-            .where(eq(posts.createdById, user.id));
         },
       },
     },
