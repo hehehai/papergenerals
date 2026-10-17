@@ -24,3 +24,6 @@ POLAR_PRODUCT_PRO_MONTHLY_ID=""
 POLAR_PRODUCT_PRO_YEARLY_ID=""
 POLAR_PRODUCT_PRO_PLUS_MONTHLY_ID=""
 POLAR_PRODUCT_PRO_PLUS_YEARLY_ID=""
+
+# Workers AI: set to 1 to skip the real model locally (echoes the sketch back)
+AI_MOCK=1

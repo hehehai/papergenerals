@@ -33,19 +33,29 @@ export const SUBSCRIPTION_PLAN_FEATURES: Record<
     label: string;
     /** Max custom piece sets a user can keep in the workshop. */
     maxPieceSets: number;
+    /** Daily AI line-art polish quota (units; fine quality costs 3). */
+    aiPolishPerDay: number;
+    /** Whether the higher quality (FLUX.2 klein 9B) model is available. */
+    aiFineQuality: boolean;
   }
 > = {
   [SubscriptionPlan.FREE]: {
     label: "免费版",
     maxPieceSets: 3,
+    aiPolishPerDay: 5,
+    aiFineQuality: false,
   },
   [SubscriptionPlan.PRO]: {
     label: "Pro",
     maxPieceSets: 50,
+    aiPolishPerDay: 60,
+    aiFineQuality: true,
   },
   [SubscriptionPlan.PRO_PLUS]: {
     label: "Pro+",
     maxPieceSets: 500,
+    aiPolishPerDay: 200,
+    aiFineQuality: true,
   },
 };
 

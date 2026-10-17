@@ -23,6 +23,9 @@ migrations_dir = "../../packages/db/src/migrations"
 binding = "R2"
 bucket_name = "papergenerals"
 
+[ai]
+binding = "AI"
+
 [[durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
@@ -48,6 +51,11 @@ migrations_dir = "../../packages/db/src/migrations"
 [[env.development.r2_buckets]]
 binding = "R2"
 bucket_name = "papergenerals-dev"
+
+# Workers AI is remote-only. To try real AI polish locally, uncomment and run
+# `wrangler login` with an account that has Workers AI access, then remove AI_MOCK from .dev.vars.
+# [env.development.ai]
+# binding = "AI"
 
 [[env.development.durable_objects.bindings]]
 name = "GAME_ROOM"

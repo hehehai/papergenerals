@@ -4,3 +4,5 @@ export * from "./auth";
 export * from "./feedback";
 // Re-export game tables (ratings, finished games, piece sets)
 export * from "./game";
+// Re-export AI generation log (quota + history)
+export * from "./ai";
