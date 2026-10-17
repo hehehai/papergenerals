@@ -83,6 +83,7 @@ browser ── 快速匹配 ── WebSocket /api/match/ws?mode=&tc= ──► M
 - `apps/web/src/game-server/` — `router.ts` (WebSocket upgrades), `identity.ts` (session/guest identity + rating lookup), `game-room.ts`, `matchmaker.ts`, `media.ts` (R2 media for AI art); pairing rules are pure functions in `packages/game/src/matchmaking.ts`
 - Piece sets (`packages/game/src/design.ts`) are `{ pieces: { [type]: { strokes, decor?: { stickers } } }, anim: { idle, capture } }`; the older flat `{ [type]: design }` shape (D1 rows, persisted rooms, localStorage) is migrated transparently by `pieceSetDesignsSchema`
 - `apps/web/src/components/features/game/` — home/lobby, room HUD, workshop, leaderboard
+- `packages/game/src/engine/` — built-in xiangqi engine (own code, MIT): mailbox board + Zobrist, PVS alpha-beta with TT / quiescence, levels 新手 → 大师; runs in a Web Worker (`apps/web/src/game/engine.worker.ts`) for 人机对战 at `/ai`. Strength check: `pnpm --filter @papergenerals/game selfplay`
 - `docs/design/` — product analysis (方案分析.md) and scene mockups
 
 ## Getting Started

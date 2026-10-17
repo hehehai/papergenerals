@@ -5,5 +5,5 @@
     "lib": ["ESNext", "DOM"],
     "types": []
   },
-  "include": ["src"]
+  "include": ["src", "scripts"]
 }

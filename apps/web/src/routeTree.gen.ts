@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
+import { Route as AiRouteImport } from './routes/ai'
 import { Route as adminPanelRouteRouteImport } from './routes/(admin)/panel/route'
 import { Route as appIndexRouteImport } from './routes/(app)/index'
 import { Route as app404RouteImport } from './routes/(app)/404'
@@ -43,6 +44,11 @@ const appRouteRoute = appRouteRouteImport.update({
 } as any)
 const authRouteRoute = authRouteRouteImport.update({
   id: '/(auth)',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiRoute = AiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const adminPanelRouteRoute = adminPanelRouteRouteImport.update({
@@ -173,6 +179,7 @@ const appuserAccountSubscriptionRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/ai': typeof AiRoute
   '/panel': typeof adminPanelRouteRouteWithChildren
   '/404': typeof app404Route
   '/about': typeof appAboutRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/account/': typeof appuserAccountIndexRoute
 }
 export interface FileRoutesByTo {
+  '/ai': typeof AiRoute
   '/404': typeof app404Route
   '/about': typeof appAboutRoute
   '/leaderboard': typeof appLeaderboardRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/(app)': typeof appRouteRouteWithChildren
   '/(auth)': typeof authRouteRouteWithChildren
+  '/ai': typeof AiRoute
   '/(admin)/panel': typeof adminPanelRouteRouteWithChildren
   '/(app)/404': typeof app404Route
   '/(app)/about': typeof appAboutRoute
@@ -257,6 +266,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/ai'
     | '/panel'
     | '/404'
     | '/about'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/account/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/ai'
     | '/404'
     | '/about'
     | '/leaderboard'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/(app)'
     | '/(auth)'
+    | '/ai'
     | '/(admin)/panel'
     | '/(app)/404'
     | '/(app)/about'
@@ -341,6 +353,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   appRouteRoute: typeof appRouteRouteWithChildren
   authRouteRoute: typeof authRouteRouteWithChildren
+  AiRoute: typeof AiRoute
   adminPanelRouteRoute: typeof adminPanelRouteRouteWithChildren
   RCodeRoute: typeof RCodeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -361,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: ''
       preLoaderRoute: typeof authRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai': {
+      id: '/ai'
+      path: '/ai'
+      fullPath: '/ai'
+      preLoaderRoute: typeof AiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(admin)/panel': {
@@ -625,6 +645,7 @@ const adminPanelRouteRouteWithChildren = adminPanelRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   appRouteRoute: appRouteRouteWithChildren,
   authRouteRoute: authRouteRouteWithChildren,
+  AiRoute: AiRoute,
   adminPanelRouteRoute: adminPanelRouteRouteWithChildren,
   RCodeRoute: RCodeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
