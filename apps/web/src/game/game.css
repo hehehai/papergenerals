@@ -200,3 +200,8 @@
 .pg-wiggle {
   animation: pg-wiggle 1.6s ease-in-out infinite;
 }
+
+.pg-range {
+  accent-color: var(--pg-red);
+  cursor: pointer;
+}
