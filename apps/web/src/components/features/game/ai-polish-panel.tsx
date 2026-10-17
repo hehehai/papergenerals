@@ -97,7 +97,7 @@ export function AiPolishPanel({
   const quotaOptions = orpc.app.ai.quota.queryOptions();
   const quota = useQuery({ ...quotaOptions, enabled: signedIn });
   const [style, setStyle] = useState<AiStyle>("pencil");
-  const [quality, setQuality] = useState<AiQuality>("fast");
+  const quality: AiQuality = "fast";
   const [hint, setHint] = useState(PIECE_SUBJECTS[type]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const busy = useRef(false);
@@ -133,8 +133,9 @@ export function AiPolishPanel({
   const costs = quota.data?.costs ?? { fast: 1, fine: 3 };
   const cost = costs[quality];
   const remaining = quota.data?.remaining;
-  const fineOk = quota.data?.fineQuality ?? false;
-  const noQuota = remaining !== undefined && remaining < cost;
+  const noQuota =
+    (remaining !== undefined && remaining < cost) ||
+    quota.data?.globalExhausted === true;
   const generating = phase.kind === "generating";
   // Only an AI picture can be removed here (not a built-in character).
   const hasArt = design?.art?.kind === "paper";
@@ -204,7 +205,9 @@ export function AiPolishPanel({
             ? "查看今天的次数…"
             : remaining > 0
               ? `今天还能润色 ${remaining} 次`
-              : "今天的次数用完啦"}
+              : quota.data?.globalExhausted
+                ? "今天全站名额用完啦"
+                : "今天的次数用完啦"}
         </span>
       </div>
 
@@ -252,46 +255,6 @@ export function AiPolishPanel({
               data-testid="ai-hint"
             />
           </Row>
-          <Row label="画质">
-            <DoodleSegmented
-              aria-label="画质"
-              size="sm"
-              tone="purple"
-              value={quality}
-              onValueChange={setQuality}
-              options={[
-                { value: "fast", label: "普通" },
-                {
-                  value: "fine",
-                  disabled: !fineOk,
-                  label: (
-                    <span
-                      title={
-                        fineOk
-                          ? `更细致，消耗 ${costs.fine} 次`
-                          : "会员可用：更细致的大模型"
-                      }
-                    >
-                      精绘（会员）
-                    </span>
-                  ),
-                },
-              ]}
-            />
-            {!fineOk && quota.data && (
-              <Link
-                to="/prices"
-                className="font-hand text-lg text-crayon-purple underline"
-              >
-                升级会员解锁
-              </Link>
-            )}
-            {quality === "fine" && (
-              <span className="text-[15px] text-faint">
-                每张消耗 {costs.fine} 次
-              </span>
-            )}
-          </Row>
 
           {phase.kind === "error" && (
             <StickyNote
@@ -302,16 +265,6 @@ export function AiPolishPanel({
               data-testid="ai-error"
             >
               {phase.message}
-              {phase.upgrade && (
-                <DoodleButton
-                  render={<Link to="/prices" />}
-                  size="xs"
-                  tone="red"
-                  className="ml-2"
-                >
-                  升级会员
-                </DoodleButton>
-              )}
             </StickyNote>
           )}
 

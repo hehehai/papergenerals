@@ -88,6 +88,26 @@ function sniffImageType(bytes: Uint8Array) {
   return "image/png";
 }
 
+/** Site-wide daily cap so Workers AI stays inside the free allocation. */
+function globalDailyCap() {
+  const raw = Number(getEnvValue("AI_DAILY_GLOBAL_CAP"));
+  return Number.isFinite(raw) && raw > 0 ? raw : 100;
+}
+
+async function usedTodayGlobal(db: DbType) {
+  const row = await db
+    .select({ used: sql<number>`coalesce(sum(${aiGenerations.cost}), 0)` })
+    .from(aiGenerations)
+    .where(
+      and(
+        eq(aiGenerations.status, "succeeded"),
+        gte(aiGenerations.createdAt, startOfChinaDay())
+      )
+    )
+    .get();
+  return Number(row?.used ?? 0);
+}
+
 async function usedToday(db: DbType, userId: string) {
   const row = await db
     .select({ used: sql<number>`coalesce(sum(${aiGenerations.cost}), 0)` })
@@ -113,7 +133,12 @@ export const aiRouter = {
   quota: protectedProcedure.handler(async ({ context }) => {
     const features = planFeatures(context.session.user.subscriptionPlan);
     const used = await usedToday(context.db, context.session.user.id);
+    const globalLeft = Math.max(
+      0,
+      globalDailyCap() - (await usedTodayGlobal(context.db))
+    );
     return {
+      globalExhausted: globalLeft <= 0,
       limit: features.aiPolishPerDay,
       used,
       remaining: Math.max(0, features.aiPolishPerDay - used),
@@ -149,7 +174,12 @@ export const aiRouter = {
       const used = await usedToday(context.db, userId);
       if (used + cost > features.aiPolishPerDay)
         throw new ORPCError("TOO_MANY_REQUESTS", {
-          message: `今天的 AI 润色次数用完啦（${features.aiPolishPerDay} 次/天），明天再来，或升级会员`,
+          message: `今天的 AI 润色次数用完啦（每天 ${features.aiPolishPerDay} 次），明天再来～`,
+        });
+      if ((await usedTodayGlobal(context.db)) + cost > globalDailyCap())
+        throw new ORPCError("TOO_MANY_REQUESTS", {
+          message: "今天全站的 AI 润色名额用完啦，明天再来～",
+          data: { reason: "global_cap" },
         });
 
       const source = decodeDataUrl(input.image);
