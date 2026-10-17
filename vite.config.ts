@@ -16,6 +16,8 @@ export default defineConfig({
       "**/.wrangler",
       "**/wrangler.toml",
       "**/.source",
+      // design reference sources (incl. vendored rough.js), kept as authored
+      "docs/design/mockups/**",
     ],
     printWidth: 80,
     sortPackageJson: false,
