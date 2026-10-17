@@ -2,7 +2,6 @@ import {
   END_REASON_LABELS,
   legalMoves,
   type PlayerInfo,
-  rankFor,
   type RoomState,
   type Side,
   type Square,
@@ -11,20 +10,35 @@ import {
 } from "@papergenerals/game";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DoodleButton } from "@/components/doodle";
 import type { BoardScene, Designs } from "@/game/board-scene";
-import { formatClock, replay } from "@/game/replay";
+import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { remainingMs, useRoom } from "@/game/use-room";
 import { BoardView } from "./board-view";
-
-const QUICK_CHAT = [
-  "你好！",
-  "好棋！",
-  "快点吧～",
-  "再来一局？",
-  "让我想想…",
-  "哈哈",
-];
+import {
+  capturesBy,
+  ChatPanel,
+  CheckHintNote,
+  CheckNote,
+  DrawOfferNote,
+  HudHeadline,
+  HudToast,
+  MobileDock,
+  MoreMenu,
+  MoveStrip,
+  PencilWiggle,
+  PlayerHud,
+  roundOf,
+  SIDE_LABEL,
+  tcLabel,
+  useFirstCheckHint,
+  useToast,
+  useWideLayout,
+} from "./game-hud";
+import { ResultPanel, reasonTextFor, verdictFor } from "./result-panel";
+import { RoomWaiting } from "./room-waiting";
+import { shareOrCopy, useFlag, useRoomLink } from "./share";
 
 export function RoomView({ code }: { code: string }) {
   const myDesigns = useMyDesigns();
@@ -32,11 +46,7 @@ export function RoomView({ code }: { code: string }) {
   const { state } = room;
   const sceneRef = useRef<BoardScene | null>(null);
   const [classicOnly, setClassicOnly] = useState(false);
-  const [toast, setToast] = useState<{
-    id: number;
-    text: string;
-    tone: "red" | "blue" | "yellow";
-  } | null>(null);
+  const [toast, showToast] = useToast();
   const animating = useRef<Promise<void>>(Promise.resolve());
 
   const mySide = state?.you.side ?? null;
@@ -98,7 +108,6 @@ export function RoomView({ code }: { code: string }) {
           animating.current = animating.current.then(() =>
             scene?.playMove(e.move.from, e.move.to)
           );
-          if (e.move.check) flash("将军！", e.ply % 2 === 1 ? "red" : "blue");
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,17 +115,9 @@ export function RoomView({ code }: { code: string }) {
   );
 
   useEffect(() => {
-    if (room.notice) flash(room.notice.text, "yellow");
+    if (room.notice) showToast(room.notice.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.notice]);
-
-  function flash(text: string, tone: "red" | "blue" | "yellow") {
-    setToast({ id: Date.now(), text, tone });
-  }
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 1800);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   // ------------------------------------------------------------ input
   const selectedRef = useRef<Square | null>(null);
@@ -176,9 +177,19 @@ export function RoomView({ code }: { code: string }) {
     return () => clearInterval(t);
   }, []);
 
+  const records = replayed.game.moves;
+  const last = records[records.length - 1];
+  const playing = state?.status === "playing";
+  const inCheck = !!(playing && last?.check);
+  const checkHint = useFirstCheckHint(inCheck && turn === mySide);
+  const [resultPeek, setResultPeek] = useState(false);
+  const wide = useWideLayout();
+  const round = state?.round;
+  useEffect(() => setResultPeek(false), [round]);
+
   if (!state) {
     return (
-      <div className="pg-surface pg-hand grid h-dvh place-items-center text-3xl">
+      <div className="paper-grid grid h-dvh place-items-center font-hand text-3xl text-ink-soft">
         {room.status === "reconnecting"
           ? "连接断开，正在重连…"
           : "正在进入房间…"}
@@ -188,564 +199,334 @@ export function RoomView({ code }: { code: string }) {
 
   const top: Side = other(orientation);
   const bottom: Side = orientation;
-  const lastMove = state.moves[state.moves.length - 1];
+  const caps = capturesBy(records);
+  const offline = room.status !== "open";
+  const tc = tcLabel(state.settings.timeControl);
+
+  const headline =
+    state.status === "ended"
+      ? "对局结束"
+      : turn === mySide
+        ? `轮到你了 · ${SIDE_LABEL[turn]}走棋`
+        : mySide
+          ? `等对手走 · ${SIDE_LABEL[turn]}走棋`
+          : `${SIDE_LABEL[turn]}走棋`;
+  const sub = `第 ${roundOf(records.length)} 回合 · ${tc}${mySide ? "" : " · 观战中"}`;
+
+  const playerProps = (side: Side, compact = false) => {
+    const p = state.players[side];
+    const active = playing && turn === side;
+    return {
+      side,
+      compact,
+      name: p?.name ?? "空位",
+      you: mySide === side,
+      meta: playerMeta(p),
+      clock: remainingMs(state, side, room.clockOffset),
+      active,
+      captured: caps[side],
+      status:
+        mySide === side && offline ? (
+          "重连中…"
+        ) : p && !p.connected ? (
+          <span className="text-faint">离线</span>
+        ) : active ? (
+          mySide === side ? (
+            "该你了"
+          ) : (
+            <>
+              <PencilWiggle /> 思考中…
+            </>
+          )
+        ) : null,
+    };
+  };
+
+  const drawPending = !!state.drawOffer && state.drawOffer === mySide;
+  const actions = (size: "xs" | "sm") =>
+    playing && mySide ? (
+      <>
+        <DoodleButton
+          disabled={!!state.drawOffer}
+          onClick={() => room.send({ t: "draw_offer" })}
+          size={size}
+        >
+          {drawPending ? "已提和…" : "求和"}
+        </DoodleButton>
+        <DoodleButton
+          onClick={() => confirm("确定认输吗？") && room.send({ t: "resign" })}
+          size={size}
+          tone="red"
+        >
+          认输
+        </DoodleButton>
+      </>
+    ) : null;
+
+  const tools = (size: "xs" | "sm", block = false) => (
+    <>
+      <InviteButton block={block} code={state.code} size={size} />
+      <DoodleButton
+        block={block}
+        onClick={() => sceneRef.current?.resetView()}
+        size={size}
+      >
+        ◎ 视角
+      </DoodleButton>
+      <DoodleButton
+        block={block}
+        onClick={() => setClassicOnly((v) => !v)}
+        size={size}
+        tone={classicOnly ? "green" : "plain"}
+      >
+        {classicOnly ? "✓ 只看经典棋子" : "只看经典棋子"}
+      </DoodleButton>
+    </>
+  );
+
+  const chat = (bare = false) => (
+    <ChatPanel
+      bare={bare}
+      canChat={room.status === "open"}
+      className={bare ? "flex-1" : "max-h-[600px] min-h-0 flex-1"}
+      lines={room.chat}
+      mySide={mySide}
+      onSend={(text) => room.send({ t: "chat", text })}
+      spectators={state.spectators}
+    />
+  );
+
+  const showHud =
+    state.status === "playing" || (state.status === "ended" && resultPeek);
 
   return (
-    <div className="pg-surface relative h-dvh w-full overflow-hidden select-none">
+    <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
       <BoardView
-        orientation={orientation}
+        className="absolute inset-0"
         onReady={onReady}
         onSquareClick={onSquareClick}
-        className="absolute inset-0"
+        orientation={orientation}
       />
 
-      {/* top bar */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 md:p-4">
-        <div className="pointer-events-auto flex min-w-0 items-center gap-3">
-          <Link
-            to="/"
-            className="pg-brush shrink-0 whitespace-nowrap text-2xl md:text-4xl"
-            style={{ transform: "rotate(-2deg)" }}
-          >
-            纸上谈兵
-          </Link>
-          <span className="pg-cute hidden shrink-0 rounded-md bg-white/70 px-2 py-0.5 text-sm text-[var(--pg-red)] sm:inline">
-            XQ-{state.code}
-          </span>
-          <span className="pg-hand hidden text-lg text-[var(--pg-muted)] sm:inline">
-            {state.settings.mode === "ranked" ? "积分赛" : "友谊赛"} ·{" "}
-            {state.settings.timeControl
-              ? `${state.settings.timeControl.initialMs / 60000}+${state.settings.timeControl.incrementMs / 1000}`
-              : "不限时"}
-            {state.spectators > 0 && ` · ${state.spectators} 人观战`}
-          </span>
-          {room.status !== "open" && (
-            <span className="pg-hand text-lg text-[var(--pg-red)]">
-              连接中断，重连中…
-            </span>
-          )}
-        </div>
-        <div className="pointer-events-auto flex flex-wrap justify-end gap-2">
-          <ShareButton code={state.code} />
-          <button
-            type="button"
-            className="pg-btn"
-            data-size="sm"
-            onClick={() => sceneRef.current?.resetView()}
-          >
-            ◎ 视角
-          </button>
-          <button
-            type="button"
-            className="pg-btn"
-            data-size="sm"
-            data-tone={classicOnly ? "green" : undefined}
-            onClick={() => setClassicOnly((v) => !v)}
-          >
-            {classicOnly ? "✓ 只看经典棋子" : "只看经典棋子"}
-          </button>
-        </div>
-      </header>
-
-      {/* players */}
-      <div className="pointer-events-none absolute top-16 left-3 md:top-20 md:left-4">
-        <PlayerCard
-          state={state}
-          side={top}
-          turn={turn}
-          clockOffset={room.clockOffset}
-          you={false}
-        />
-      </div>
-      <div className="pointer-events-none absolute bottom-14 left-3 md:bottom-6 md:left-4">
-        <PlayerCard
-          state={state}
-          side={bottom}
-          turn={turn}
-          clockOffset={room.clockOffset}
-          you={mySide === bottom}
-        />
-      </div>
-
-      {/* right column: moves + chat */}
-      <aside className="absolute top-20 right-3 bottom-24 hidden w-56 flex-col gap-3 md:flex lg:w-64">
-        <div
-          className="pg-strip flex min-h-0 flex-1 flex-col px-3 py-2"
-          style={{ transform: "rotate(1deg)" }}
-        >
-          <h3 className="pg-hand text-2xl">棋谱</h3>
-          <MoveList state={state} />
-        </div>
-        <ChatBox
-          lines={room.chat}
-          onSend={(text) => room.send({ t: "chat", text })}
-          canChat={room.status === "open"}
-        />
-      </aside>
-
-      {/* actions */}
-      {state.status === "playing" && mySide && (
-        <div className="absolute right-3 bottom-4 flex gap-2 md:right-4">
-          <button
-            type="button"
-            className="pg-btn"
-            data-size="sm"
-            disabled={!!state.drawOffer}
-            onClick={() => room.send({ t: "draw_offer" })}
-          >
-            求和
-          </button>
-          <button
-            type="button"
-            className="pg-btn"
-            data-size="sm"
-            data-tone="red"
-            onClick={() =>
-              confirm("确定认输吗？") && room.send({ t: "resign" })
-            }
-          >
-            认输
-          </button>
-        </div>
-      )}
-
-      {/* draw offer prompt */}
-      {state.status === "playing" &&
-        mySide &&
-        state.drawOffer === other(mySide) && (
-          <div
-            className="pg-sticky absolute top-1/3 left-1/2 z-10 -translate-x-1/2 text-center text-2xl"
-            style={{ transform: "translateX(-50%) rotate(-2deg)" }}
-          >
-            对方提议和棋
-            <div className="mt-3 flex justify-center gap-2">
-              <button
-                type="button"
-                className="pg-btn"
-                data-tone="green"
-                data-size="sm"
-                onClick={() => room.send({ t: "draw_answer", accept: true })}
-              >
-                同意
-              </button>
-              <button
-                type="button"
-                className="pg-btn"
-                data-size="sm"
-                onClick={() => room.send({ t: "draw_answer", accept: false })}
-              >
-                拒绝
-              </button>
+      {showHud && wide && (
+        <>
+          <HudHeadline
+            className="absolute top-3 left-1/2 -translate-x-1/2"
+            sub={sub}
+            title={headline}
+          />
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4">
+            <PlayerHud {...playerProps(top)} />
+            <MoveStrip
+              className="max-h-[480px] min-h-[120px] flex-1"
+              ongoing={!!playing}
+              records={records}
+            />
+            <div className="pointer-events-auto flex gap-2 pl-1">
+              {actions("sm")}
             </div>
+            <PlayerHud className="mt-auto" {...playerProps(bottom)} />
           </div>
-        )}
+          <div className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3">
+            <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
+              <DoodleButton render={<Link to="/" />} size="xs" tone="ghost">
+                ← 大厅
+              </DoodleButton>
+              {tools("xs")}
+            </div>
+            {chat()}
+          </div>
+        </>
+      )}
+      {showHud && !wide && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5">
+            <div className="flex items-start gap-2">
+              <PlayerHud
+                className="min-w-0 flex-1"
+                {...playerProps(top, true)}
+              />
+              <div className="flex flex-col gap-1.5 pt-1">
+                <MoreMenu>
+                  <DoodleButton block render={<Link to="/" />} size="xs">
+                    ← 回大厅
+                  </DoodleButton>
+                  {tools("xs", true)}
+                </MoreMenu>
+              </div>
+            </div>
+            <HudHeadline className="mt-1" sub={sub} title={headline} />
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]">
+            <PlayerHud {...playerProps(bottom, true)} />
+            <MobileDock
+              actions={actions("xs")}
+              chat={chat(true)}
+              chatCount={room.chat.length}
+              moves={
+                <MoveStrip
+                  className="flex-1"
+                  ongoing={!!playing}
+                  records={records}
+                  title={false}
+                />
+              }
+            />
+          </div>
+        </>
+      )}
+      {showHud && (
+        <>
+          {/* ------------------------------------------------ notes */}
+          {inCheck && (
+            <CheckNote
+              at={turn === orientation ? "bottom" : "top"}
+              compact={!wide}
+            />
+          )}
+          {checkHint && <CheckHintNote compact={!wide} />}
+          {playing && mySide && state.drawOffer === other(mySide) && (
+            <DrawOfferNote
+              className="top-[24%] left-1/2 -translate-x-1/2 lg:top-[30%] lg:left-[calc(50%-250px)] lg:translate-x-0"
+              onAnswer={(accept) => room.send({ t: "draw_answer", accept })}
+            />
+          )}
+          {toast && <HudToast key={toast.id} text={toast.text} />}
+        </>
+      )}
 
-      {state.status === "waiting" && <WaitingPanel state={state} />}
+      {state.status === "waiting" && <RoomWaiting state={state} />}
       {state.status === "ended" && (
-        <ResultPanel
-          state={state}
+        <RoomResult
+          onPeekChange={setResultPeek}
           onRematch={() => room.send({ t: "rematch" })}
+          peek={resultPeek}
+          state={state}
         />
-      )}
-
-      {toast && (
-        <div
-          key={toast.id}
-          className="pg-brush pg-sticky pg-pop pointer-events-none absolute top-[38%] left-1/2 z-20 px-10 text-6xl md:text-7xl"
-          data-tone={toast.tone === "blue" ? "blue" : undefined}
-          style={{
-            color:
-              toast.tone === "red"
-                ? "var(--pg-red)"
-                : toast.tone === "blue"
-                  ? "var(--pg-blue)"
-                  : "var(--pg-ink)",
-            fontSize: toast.tone === "yellow" ? "1.75rem" : undefined,
-          }}
-        >
-          {toast.text}
-        </div>
-      )}
-
-      {lastMove && state.status === "playing" && (
-        <div className="pg-hand pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-lg text-[var(--pg-muted)] md:block">
-          {turn === mySide
-            ? "轮到你了"
-            : mySide
-              ? "等待对手…"
-              : `${turn === "r" ? "红方" : "黑方"}走棋`}
-        </div>
       )}
     </div>
   );
 }
 
-// ---------------------------------------------------------------- pieces of UI
+function playerMeta(p: PlayerInfo | null) {
+  if (!p) return "等待入座";
+  return p.guest ? "游客" : null;
+}
 
-function PlayerCard({
-  state,
-  side,
-  turn,
-  clockOffset,
-  you,
+function InviteButton({
+  code,
+  size,
+  block,
 }: {
-  state: RoomState;
-  side: Side;
-  turn: Side;
-  clockOffset: number;
-  you: boolean;
+  code: string;
+  size: "xs" | "sm";
+  block?: boolean;
 }) {
-  const p: PlayerInfo | null = state.players[side];
-  const active = state.status === "playing" && turn === side;
-  const ms = remainingMs(state, side, clockOffset);
-  const low = ms !== null && ms < 30_000 && active;
-  const rank = p?.rating != null ? rankFor(p.rating) : null;
-  const change = state.ratingChange?.[side];
+  const link = useRoomLink(code);
+  const [copied, flag] = useFlag();
   return (
-    <div
-      className="pg-sticky min-w-40 !px-3 !py-2 transition-transform md:min-w-52 md:!px-[1.1rem] md:!py-[0.9rem]"
-      data-tone={side === "b" ? "blue" : undefined}
-      style={{
-        transform: `rotate(${side === "r" ? -2 : 1.5}deg) scale(${active ? 1.04 : 1})`,
-        outline: active
-          ? `3px solid ${side === "r" ? "var(--pg-red)" : "var(--pg-blue)"}`
-          : undefined,
-      }}
-    >
-      <div className="flex items-center gap-2">
-        <span
-          className="inline-block size-3 rounded-full"
-          style={{
-            background: side === "r" ? "var(--pg-red)" : "var(--pg-blue)",
-          }}
-        />
-        <span className="text-xl md:text-2xl">{p ? p.name : "空位"}</span>
-        {you && (
-          <span className="text-base text-[var(--pg-muted)]">（我）</span>
-        )}
-        {p && !p.connected && (
-          <span className="text-sm text-[var(--pg-red)]">离线</span>
-        )}
-      </div>
-      <div className="mt-1 flex items-end justify-between gap-4">
-        <span className="text-base text-[var(--pg-muted)]">
-          {side === "r" ? "红方" : "黑方"}
-          {p?.guest && " · 游客"}
-          {rank && ` · ${rank.name} `}
-          {change
-            ? `${Math.round(change.before)} → ${Math.round(change.after)}`
-            : p?.rating != null
-              ? Math.round(p.rating)
-              : ""}
-        </span>
-        <span
-          className="pg-cute text-2xl tabular-nums"
-          style={{ color: low ? "var(--pg-red)" : undefined }}
-        >
-          {formatClock(ms)}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function MoveList({ state }: { state: RoomState }) {
-  const ref = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    ref.current?.scrollTo({ top: ref.current.scrollHeight });
-  }, [state.moves.length]);
-  const rows = [];
-  for (let i = 0; i < state.moves.length; i += 2)
-    rows.push(
-      <li key={i} className="flex gap-2">
-        <span className="w-6 text-right text-base text-[var(--pg-muted)]">
-          {i / 2 + 1}.
-        </span>
-        <span className="text-[var(--pg-red)]">{state.moves[i]!.notation}</span>
-        <span className="text-[var(--pg-blue)]">
-          {state.moves[i + 1]?.notation ?? ""}
-        </span>
-      </li>
-    );
-  return (
-    <ol
-      ref={ref}
-      className="pg-hand min-h-0 flex-1 overflow-y-auto text-xl leading-[30px]"
-    >
-      {rows.length ? (
-        rows
-      ) : (
-        <li className="text-[var(--pg-muted)]">还没有落子</li>
-      )}
-    </ol>
-  );
-}
-
-function ChatBox({
-  lines,
-  onSend,
-  canChat,
-}: {
-  lines: { name: string; text: string; from: Side | null; at: number }[];
-  onSend: (t: string) => void;
-  canChat: boolean;
-}) {
-  const [text, setText] = useState("");
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.scrollTo({ top: ref.current.scrollHeight });
-  }, [lines.length]);
-  return (
-    <div className="pg-card flex h-56 flex-col p-2">
-      <div
-        ref={ref}
-        className="pg-hand min-h-0 flex-1 space-y-1 overflow-y-auto text-lg"
-      >
-        {lines.length === 0 && (
-          <p className="text-[var(--pg-muted)]">打个招呼吧～</p>
-        )}
-        {lines.map((l) => (
-          <p key={`${l.at}-${l.name}`}>
-            <span
-              style={{
-                color:
-                  l.from === "r"
-                    ? "var(--pg-red)"
-                    : l.from === "b"
-                      ? "var(--pg-blue)"
-                      : "var(--pg-muted)",
-              }}
-            >
-              {l.name}：
-            </span>
-            {l.text}
-          </p>
-        ))}
-      </div>
-      <div className="mt-1 flex flex-wrap gap-1">
-        {QUICK_CHAT.map((q) => (
-          <button
-            key={q}
-            type="button"
-            className="pg-hand rounded border border-dashed border-black/30 px-1.5 text-base hover:bg-black/5"
-            disabled={!canChat}
-            onClick={() => onSend(q)}
-          >
-            {q}
-          </button>
-        ))}
-      </div>
-      <form
-        className="mt-1 flex gap-1"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (text.trim()) onSend(text.trim());
-          setText("");
-        }}
-      >
-        <input
-          className="pg-input min-w-0 flex-1 text-base"
-          value={text}
-          maxLength={60}
-          placeholder="说点什么…"
-          onChange={(e) => setText(e.target.value)}
-        />
-        <button
-          type="submit"
-          className="pg-btn"
-          data-size="sm"
-          disabled={!canChat}
-        >
-          发送
-        </button>
-      </form>
-    </div>
-  );
-}
-
-function useShareLink(code: string) {
-  const [link, setLink] = useState(`/r/${code}`);
-  useEffect(() => setLink(`${location.origin}/r/${code}`), [code]);
-  return link;
-}
-
-function ShareButton({ code }: { code: string }) {
-  const link = useShareLink(code);
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      className="pg-btn"
-      data-size="sm"
-      data-tone="primary"
+    <DoodleButton
+      block={block}
       onClick={async () => {
-        try {
-          if (navigator.share)
-            await navigator.share({ title: "来纸上谈兵杀一盘", url: link });
-          else await navigator.clipboard.writeText(link);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
-        } catch {
-          // user cancelled
-        }
+        const r = await shareOrCopy({
+          title: "来纸上谈兵杀一盘",
+          text: `来纸上谈兵看我下棋 · 房间 XQ-${code}`,
+          url: link,
+        });
+        if (r === "copied") flag();
       }}
+      size={size}
+      tone="yellow"
     >
       {copied ? "已复制 ✓" : "⇪ 邀请"}
-    </button>
+    </DoodleButton>
   );
 }
 
-function WaitingPanel({ state }: { state: RoomState }) {
-  const link = useShareLink(state.code);
-  const [copied, setCopied] = useState(false);
-  const seated = state.you.side;
-  return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-[rgb(60_50_40/0.18)] p-4">
-      <div
-        className="pg-card pg-tape w-full max-w-lg p-6"
-        style={{ transform: "rotate(-1deg)" }}
-      >
-        <h2 className="pg-brush text-4xl">
-          {seated ? "等对手入座…" : "这一局还没开始"}
-        </h2>
-        <p
-          className="pg-cute mt-2 text-5xl tracking-widest text-[var(--pg-red)]"
-          style={{ transform: "rotate(-2deg)" }}
-        >
-          XQ-{state.code}
-        </p>
-        <p className="pg-hand mt-3 text-xl">
-          把链接发给朋友，对方打开就能坐到你对面。
-        </p>
-        <div className="mt-3 flex gap-2">
-          <input
-            className="pg-input min-w-0 flex-1 font-mono text-sm"
-            readOnly
-            value={link}
-            onFocus={(e) => e.currentTarget.select()}
-          />
-          <button
-            type="button"
-            className="pg-btn"
-            data-tone="primary"
-            onClick={async () => {
-              await navigator.clipboard?.writeText(link);
-              setCopied(true);
-            }}
-          >
-            {copied ? "已复制" : "复制"}
-          </button>
-        </div>
-        <div className="pg-hand mt-4 grid grid-cols-2 gap-3 text-xl">
-          {(["r", "b"] as const).map((s) => (
-            <div
-              key={s}
-              className="pg-sticky text-center"
-              data-tone={s === "b" ? "blue" : undefined}
-            >
-              <div
-                style={{
-                  color: s === "r" ? "var(--pg-red)" : "var(--pg-blue)",
-                }}
-              >
-                {s === "r" ? "红方" : "黑方"}
-              </div>
-              <div className="text-2xl">
-                {state.players[s]?.name ?? (
-                  <span className="pg-wiggle inline-block text-[var(--pg-muted)]">
-                    等待加入…
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="pg-hand mt-4 text-base text-[var(--pg-muted)]">
-          {state.settings.mode === "ranked"
-            ? "积分赛：双方都需登录，输赢计入积分。"
-            : "友谊赛：不计积分，游客也能玩。"}
-          {state.settings.allowCustomPieces
-            ? " 双方可以使用自己画的棋子。"
-            : " 本局只用经典棋子。"}
-        </p>
-      </div>
-    </div>
-  );
+/** Total thinking time, exact once the server has settled the clocks. */
+function roomDuration(state: RoomState) {
+  const tc = state.settings.timeControl;
+  const c = state.clocks;
+  if (!tc || !c || c.since !== null) return null;
+  const n = state.moves.length;
+  const used = (side: Side) => {
+    const moves = side === "r" ? Math.ceil(n / 2) : Math.floor(n / 2);
+    return tc.initialMs + moves * tc.incrementMs - c[side];
+  };
+  const total = used("r") + used("b");
+  return total > 0 ? total : null;
 }
 
-function ResultPanel({
+function RoomResult({
   state,
   onRematch,
+  peek,
+  onPeekChange,
 }: {
   state: RoomState;
   onRematch: () => void;
+  peek: boolean;
+  onPeekChange: (peek: boolean) => void;
 }) {
+  const link = useRoomLink(state.code);
   const me = state.you.side;
-  const title =
-    state.result === "draw"
-      ? "和棋"
-      : me
-        ? state.result === me
-          ? "你赢了！"
-          : "你输了"
-        : state.result === "r"
-          ? "红方胜"
-          : "黑方胜";
-  const won = me && state.result === me;
-  const change = me ? state.ratingChange?.[me] : null;
-  const delta = change ? Math.round(change.after - change.before) : null;
+  const result = state.result ?? "draw";
+  const verdict = verdictFor(result, me);
+  const winner = result === "draw" ? null : result;
+  const { game } = useMemo(() => replay(state.moves), [state.moves]);
+  const last = state.moves[state.moves.length - 1];
+  const lastPiece = last
+    ? (game.board[last.to[1]]?.[last.to[0]] ?? null)
+    : null;
+  const foe = me ? other(me) : null;
+  const opponentName = foe ? (state.players[foe]?.name ?? "对手") : "";
+  const shareText =
+    verdict === "win"
+      ? `我在纸上谈兵赢了 ${opponentName} 一局！`
+      : verdict === "lose"
+        ? `我在纸上谈兵和 ${opponentName} 杀了一盘，下次一定赢回来！`
+        : verdict === "draw"
+          ? "我在纸上谈兵下了一盘和棋～"
+          : "来纸上谈兵看这盘棋～";
   return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-[rgb(60_50_40/0.18)] p-4">
-      <div
-        className="pg-card pg-tape w-full max-w-md p-6 text-center"
-        style={{ transform: "rotate(1deg)" }}
-      >
-        <h2
-          className="pg-brush text-6xl"
-          style={{
-            color: won
-              ? "var(--pg-red)"
-              : state.result === "draw"
-                ? "var(--pg-ink)"
-                : "var(--pg-blue)",
-          }}
-        >
-          {title}
-        </h2>
-        <p className="pg-hand mt-2 text-2xl">
-          {state.reason ? END_REASON_LABELS[state.reason] : ""} · 共{" "}
-          {Math.ceil(state.moves.length / 2)} 回合
-        </p>
-        {delta !== null && (
-          <p
-            className="pg-cute mt-2 text-4xl"
-            style={{ color: delta >= 0 ? "#2b8a3e" : "var(--pg-red)" }}
+    <ResultPanel
+      durationMs={roomDuration(state)}
+      lastPiece={
+        lastPiece ? { type: lastPiece.type, side: lastPiece.side } : null
+      }
+      modeText={tcLabel(state.settings.timeControl)}
+      onPeekChange={onPeekChange}
+      peek={peek}
+      note={
+        me && foe && state.rematch[foe] && !state.rematch[me]
+          ? `${opponentName} 想再来一局… ✉`
+          : me && state.rematch[me]
+            ? `已邀请 ${opponentName} 再来一局，等回复…`
+            : null
+      }
+      primary={
+        me ? (
+          <DoodleButton
+            disabled={state.rematch[me]}
+            onClick={onRematch}
+            size="lg"
+            tone="red"
           >
-            {delta >= 0 ? `+${delta}` : delta} 积分
-          </p>
-        )}
-        <div className="mt-5 flex justify-center gap-3">
-          {me && (
-            <button
-              type="button"
-              className="pg-btn"
-              data-tone="primary"
-              data-size="lg"
-              disabled={state.rematch[me]}
-              onClick={onRematch}
-            >
-              {state.rematch[me]
-                ? "等对方同意…"
-                : state.rematch[other(me)]
-                  ? "对方想再来！接受"
-                  : "再来一局"}
-            </button>
-          )}
-          <Link to="/" className="pg-btn" data-size="lg">
-            回大厅
-          </Link>
-        </div>
-      </div>
-    </div>
+            {state.rematch[me]
+              ? "等对方同意…"
+              : foe && state.rematch[foe]
+                ? "对方想再来！接受"
+                : "再来一局"}
+          </DoodleButton>
+        ) : null
+      }
+      reason={state.reason}
+      reasonText={reasonTextFor(state.reason, verdict, END_REASON_LABELS)}
+      records={game.moves}
+      share={{ title: "纸上谈兵", text: shareText, url: link }}
+      verdict={verdict}
+      viewer={me}
+      winner={winner}
+    />
   );
 }

@@ -1,4 +1,5 @@
 import {
+  type EndReason,
   END_REASON_LABELS,
   ENGINE_LEVEL_ORDER,
   ENGINE_LEVELS,
@@ -9,12 +10,24 @@ import {
   notation,
   other,
   DEFAULT_SET,
+  type PieceType,
   type Side,
   type Square,
   sameSquare,
 } from "@papergenerals/game";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Cloud,
+  DoodleButton,
+  DoodleCard,
+  DoodleSegmented,
+  RoughBox,
+  Star,
+  Sun,
+  Underline,
+  Whale,
+} from "@/components/doodle";
 import {
   AI_TIME_CONTROLS,
   type AiGameState,
@@ -26,20 +39,39 @@ import {
   saveAiGame,
   saveAiSettings,
   settingsOf,
+  type SideChoice,
 } from "@/game/ai-game";
 import type { BoardScene, Designs } from "@/game/board-scene";
 import { EngineCancelledError, EngineClient } from "@/game/engine-client";
 import { getGuestIdentity } from "@/game/guest";
-import { formatClock, replay } from "@/game/replay";
+import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { authClient } from "@/lib/auth-client";
 import { BoardView } from "./board-view";
+import {
+  capturesBy,
+  CheckHintNote,
+  CheckNote,
+  HudHeadline,
+  HudToast,
+  MobileDock,
+  MoreMenu,
+  MoveStrip,
+  PencilWiggle,
+  PlayerHud,
+  roundOf,
+  SIDE_LABEL,
+  tcLabel,
+  useFirstCheckHint,
+  useToast,
+  useWideLayout,
+} from "./game-hud";
+import { PieceCharacter } from "./piece-character";
+import { ResultPanel, reasonTextFor, verdictFor } from "./result-panel";
 
 /** The computer never answers faster than this (feels less robotic). */
 const MIN_THINK_MS = 450;
 const HINT_TIME_MS = 1200;
-
-type Tone = "red" | "blue" | "yellow";
 
 export function AiGameView() {
   // ------------------------------------------------------------ state
@@ -79,19 +111,14 @@ export function AiGameView() {
     score: number;
     book: boolean;
   } | null>(null);
-  const [toast, setToast] = useState<{
-    id: number;
-    text: string;
-    tone: Tone;
-  } | null>(null);
-  const flash = useCallback((text: string, tone: Tone) => {
-    setToast({ id: Date.now(), text, tone });
-  }, []);
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 1800);
-    return () => clearTimeout(t);
-  }, [toast]);
+  const [toast, showToast] = useToast();
+  const flash = useCallback(
+    (text: string) => showToast(text),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+  const [resultPeek, setResultPeek] = useState(false);
+  const wide = useWideLayout();
 
   const replayed = useMemo(() => replay(game?.moves ?? []), [game?.moves]);
   const turn = replayed.game.turn;
@@ -194,11 +221,9 @@ export function AiGameView() {
       animating.current = animating.current.then(() =>
         scene?.playMove(move.from, move.to)
       );
-      if (res.record.check && !g.over)
-        flash("将军！", mover === "r" ? "red" : "blue");
       return true;
     },
-    [flash, setGame]
+    [setGame]
   );
 
   // Computer's turn: ask the worker, wait for animations, play.
@@ -230,7 +255,7 @@ export function AiGameView() {
         if (cancelled || error instanceof EngineCancelledError) return;
         console.error(error);
         setThinking(false);
-        flash("电脑走神了，点「重新开始」或刷新试试", "yellow");
+        flash("电脑走神了，点「重新开始」或刷新试试");
       });
     return () => {
       cancelled = true;
@@ -323,7 +348,7 @@ export function AiGameView() {
       const scene = sceneRef.current;
       await animating.current;
       if (scene) select(scene, res.move.from, [res.move.to]);
-      flash(`提示：${notation(g.board, res.move)}`, "yellow");
+      flash(`提示：${notation(g.board, res.move)}`);
     } catch (error) {
       if (!(error instanceof EngineCancelledError)) console.error(error);
     } finally {
@@ -338,6 +363,7 @@ export function AiGameView() {
     engine.cancel();
     setGame({
       ...s,
+      clocks: settledClocks(s),
       ended: { result: other(s.human), reason: "resign" },
     });
   };
@@ -351,6 +377,7 @@ export function AiGameView() {
       setSetupOpen(false);
       setLevelOpen(false);
       setLastInfo(null);
+      setResultPeek(false);
       resync();
     },
     [engine, resync, setGame]
@@ -369,7 +396,7 @@ export function AiGameView() {
     if (!s || s.level === lv) return;
     setGame({ ...s, level: lv });
     saveAiSettings({ ...settingsOf(s), level: lv });
-    flash(`换成「${ENGINE_LEVELS[lv].label}」电脑`, "yellow");
+    flash(`换成「${ENGINE_LEVELS[lv].label}」电脑`);
   };
 
   // ------------------------------------------------------------ clocks
@@ -386,7 +413,11 @@ export function AiGameView() {
     const left = aiRemainingMs(s, turn, turn, true);
     if (left !== null && left <= 0) {
       engine.cancel();
-      setGame({ ...s, ended: { result: other(turn), reason: "timeout" } });
+      setGame({
+        ...s,
+        clocks: settledClocks(s),
+        ended: { result: other(turn), reason: "timeout" },
+      });
     }
   });
 
@@ -414,357 +445,610 @@ export function AiGameView() {
   // ------------------------------------------------------------ render
   const top: Side = computer;
   const bottom: Side = human;
-  const tcLabel = game?.timeControl
+  const records = replayed.game.moves;
+  const caps = capturesBy(records);
+  const last = records[records.length - 1];
+  const inCheck = playing && !!last?.check;
+  const checkHint = useFirstCheckHint(inCheck && turn === human);
+  const tcText = game?.timeControl
     ? (AI_TIME_CONTROLS.find(
         (t) =>
           t.value?.initialMs === game.timeControl?.initialMs &&
           t.value?.incrementMs === game.timeControl?.incrementMs
-      )?.label ?? "计时")
+      )?.label ?? tcLabel(game.timeControl))
     : "不计时";
+  const levelLabel = ENGINE_LEVELS[level].label;
+  const headline = !playing
+    ? "对局结束"
+    : turn === human
+      ? `${records.length === 0 ? "你先走" : "轮到你了"} · ${SIDE_LABEL[turn]}走棋`
+      : `电脑思考中 · ${SIDE_LABEL[turn]}走棋`;
+  const sub = `第 ${roundOf(records.length)} 回合 · 人机 · ${levelLabel} · ${tcText}`;
+
+  const cards = (compact: boolean) =>
+    game
+      ? {
+          top: (
+            <PlayerHud
+              active={playing && turn === top}
+              avatar={<RobotDoodle thinking={thinking} />}
+              captured={caps[top]}
+              className={compact ? "min-w-0 flex-1" : undefined}
+              clock={aiRemainingMs(game, top, turn, playing)}
+              compact={compact}
+              meta={levelLabel}
+              name="电脑"
+              side={top}
+              status={
+                thinking ? (
+                  <>
+                    <PencilWiggle /> 思考中…
+                  </>
+                ) : null
+              }
+            />
+          ),
+          bottom: (
+            <PlayerHud
+              active={playing && turn === bottom}
+              captured={caps[bottom]}
+              className={compact ? undefined : "mt-auto"}
+              clock={aiRemainingMs(game, bottom, turn, playing)}
+              compact={compact}
+              meta={bottom === "r" ? "先手" : "后手"}
+              name={myName}
+              side={bottom}
+              status={playing && turn === bottom ? "该你了" : null}
+              you
+            />
+          ),
+        }
+      : null;
+
+  const actions = (size: "xs" | "sm") =>
+    game && !setupOpen ? (
+      <>
+        <DoodleButton disabled={!canUndo} onClick={undo} size={size}>
+          ↶ 悔棋
+        </DoodleButton>
+        <DoodleButton
+          disabled={!playing || turn !== human || hinting}
+          onClick={() => void hint()}
+          size={size}
+          tone="green"
+        >
+          {hinting ? "想想…" : "✎ 提示"}
+        </DoodleButton>
+        {playing && (
+          <DoodleButton onClick={resign} size={size} tone="red">
+            认输
+          </DoodleButton>
+        )}
+      </>
+    ) : null;
+
+  const tools = (block: boolean) => (
+    <>
+      <DoodleButton block={block} onClick={restart} size="xs">
+        重新开始
+      </DoodleButton>
+      <DoodleButton
+        block={block}
+        onClick={() => sceneRef.current?.resetView()}
+        size="xs"
+      >
+        ◎ 视角
+      </DoodleButton>
+      <DoodleButton
+        block={block}
+        onClick={() => setClassicOnly((v) => !v)}
+        size="xs"
+        tone={classicOnly ? "green" : "plain"}
+      >
+        {classicOnly ? "✓ 只看经典棋子" : "只看经典棋子"}
+      </DoodleButton>
+    </>
+  );
+
+  const strip = (compact: boolean) => (
+    <MoveStrip
+      className={compact ? "flex-1" : "max-h-[480px] min-h-[120px] flex-1"}
+      ongoing={playing}
+      records={records}
+      title={!compact}
+    />
+  );
+
+  const showHud = !!game && !setupOpen && (!over || resultPeek);
+  const c = cards(!wide);
 
   return (
-    <div className="pg-surface relative h-dvh w-full overflow-hidden select-none">
+    <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
       <BoardView
-        orientation={human}
+        className="absolute inset-0"
         onReady={onReady}
         onSquareClick={onSquareClick}
-        className="absolute inset-0"
+        orientation={human}
       />
 
-      {/* top bar */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 md:p-4">
-        <div className="pointer-events-auto flex min-w-0 items-center gap-3">
-          <Link
-            to="/"
-            className="pg-brush shrink-0 text-2xl whitespace-nowrap md:text-4xl"
-            style={{ transform: "rotate(-2deg)" }}
-          >
-            纸上谈兵
-          </Link>
-          <span className="pg-cute hidden shrink-0 rounded-md bg-white/70 px-2 py-0.5 text-sm text-[var(--pg-red)] sm:inline">
-            人机对战
-          </span>
-          {game && (
-            <span className="pg-hand hidden text-lg text-[var(--pg-muted)] lg:inline">
-              {ENGINE_LEVELS[game.level].label} · {tcLabel}
-              {game.hintsUsed > 0 && ` · 提示 ${game.hintsUsed} 次`}
-              {game.undosUsed > 0 && ` · 悔棋 ${game.undosUsed} 次`}
-            </span>
-          )}
-        </div>
-        <div className="pointer-events-auto relative flex flex-wrap justify-end gap-2">
-          {game && (
-            <button
-              type="button"
-              className="pg-btn"
-              data-size="sm"
-              data-tone={levelOpen ? "primary" : undefined}
-              onClick={() => setLevelOpen((v) => !v)}
-            >
-              换难度
-            </button>
-          )}
-          <button
-            type="button"
-            className="pg-btn"
-            data-size="sm"
-            onClick={() => sceneRef.current?.resetView()}
-          >
-            ◎ 视角
-          </button>
-          <button
-            type="button"
-            className="pg-btn"
-            data-size="sm"
-            data-tone={classicOnly ? "green" : undefined}
-            onClick={() => setClassicOnly((v) => !v)}
-          >
-            {classicOnly ? "✓ 经典棋子" : "经典棋子"}
-          </button>
-          {levelOpen && game && (
-            <LevelPicker
-              current={game.level}
-              onPick={changeLevel}
-              onSetup={() => {
-                setLevelOpen(false);
-                setSetupOpen(true);
-              }}
-            />
-          )}
-        </div>
-      </header>
-
-      {game && (
+      {showHud && c && wide && (
         <>
-          {/* players */}
-          <div className="pointer-events-none absolute top-16 left-3 md:top-20 md:left-4">
-            <PlayerCard
-              side={top}
-              name={`电脑 · ${ENGINE_LEVELS[game.level].label}`}
-              sub={thinking ? null : ENGINE_LEVELS[game.level].blurb}
-              avatar={<RobotDoodle thinking={thinking} />}
-              active={playing && turn === top}
-              clock={aiRemainingMs(game, top, turn, playing)}
-              thinking={thinking}
-            />
+          <HudHeadline
+            className="absolute top-3 left-1/2 -translate-x-1/2"
+            sub={sub}
+            title={headline}
+          />
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4">
+            {c.top}
+            {strip(false)}
+            {lastInfo && import.meta.env.DEV && (
+              <p className="-mt-2 pl-2 font-hand text-[14px] text-faint">
+                {lastInfo.book
+                  ? "电脑：开局库"
+                  : `电脑想了 ${lastInfo.depth} 层 · 评估 ${lastInfo.score}`}
+              </p>
+            )}
+            <div className="pointer-events-auto flex flex-wrap gap-2 pl-1">
+              {actions("sm")}
+            </div>
+            {c.bottom}
           </div>
-          <div className="pointer-events-none absolute bottom-14 left-3 md:bottom-6 md:left-4">
-            <PlayerCard
-              side={bottom}
-              name={myName}
-              you
-              sub={bottom === "r" ? "红方 · 先手" : "黑方 · 后手"}
-              avatar={<FaceDoodle side={bottom} />}
-              active={playing && turn === bottom}
-              clock={aiRemainingMs(game, bottom, turn, playing)}
-            />
+          <div className="pointer-events-auto absolute top-4 right-4 flex max-w-[300px] flex-wrap justify-end gap-1.5">
+            <DoodleButton render={<Link to="/" />} size="xs" tone="ghost">
+              ← 大厅
+            </DoodleButton>
+            <div className="relative">
+              <DoodleButton
+                onClick={() => setLevelOpen((v) => !v)}
+                size="xs"
+                tone={levelOpen ? "yellow" : "plain"}
+              >
+                换难度
+              </DoodleButton>
+              {levelOpen && game && (
+                <LevelPicker
+                  current={game.level}
+                  onPick={changeLevel}
+                  onSetup={() => {
+                    setLevelOpen(false);
+                    setSetupOpen(true);
+                  }}
+                />
+              )}
+            </div>
+            {tools(false)}
           </div>
-
-          {/* right column: moves (upper half only, so the board's right
-              files stay visible near the bottom) */}
-          <aside className="absolute top-20 right-3 bottom-[45%] hidden min-h-48 w-56 flex-col gap-3 md:flex lg:w-64">
-            <div
-              className="pg-strip flex min-h-0 flex-1 flex-col px-3 py-2"
-              style={{ transform: "rotate(1deg)" }}
-            >
-              <h3 className="pg-hand text-2xl">棋谱</h3>
-              <MoveList records={replayed.game.moves} />
-              {lastInfo && import.meta.env.DEV && (
-                <p className="pg-hand text-sm text-[var(--pg-muted)]">
-                  {lastInfo.book
-                    ? "电脑：开局库"
-                    : `电脑想了 ${lastInfo.depth} 层 · 评估 ${lastInfo.score}`}
-                </p>
-              )}
-            </div>
-          </aside>
-
-          {/* actions */}
-          {!setupOpen && (
-            <div className="absolute right-3 bottom-4 flex flex-wrap justify-end gap-2 md:right-4">
-              <button
-                type="button"
-                className="pg-btn"
-                data-size="sm"
-                disabled={!canUndo}
-                onClick={undo}
-              >
-                ↶ 悔棋
-              </button>
-              <button
-                type="button"
-                className="pg-btn"
-                data-size="sm"
-                data-tone="green"
-                disabled={!playing || turn !== human || hinting}
-                onClick={() => void hint()}
-              >
-                {hinting ? "想想…" : "✎ 提示"}
-              </button>
-              {playing && (
-                <button
-                  type="button"
-                  className="pg-btn"
-                  data-size="sm"
-                  data-tone="red"
-                  onClick={resign}
-                >
-                  认输
-                </button>
-              )}
-              <button
-                type="button"
-                className="pg-btn"
-                data-size="sm"
-                onClick={restart}
-              >
-                <span className="md:hidden">重开</span>
-                <span className="hidden md:inline">重新开始</span>
-              </button>
-            </div>
-          )}
-
-          {playing && (
-            <div className="pg-hand pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-lg text-[var(--pg-muted)] md:block">
-              {turn === human ? (
-                game.moves.length === 0 ? (
-                  "你先走～"
-                ) : (
-                  "轮到你了"
-                )
-              ) : (
-                <ThinkingNote />
-              )}
-            </div>
-          )}
-
-          {over && !setupOpen && outcome && (
-            <ResultPanel
-              title={
-                outcome.result === "draw"
-                  ? "和棋"
-                  : outcome.result === human
-                    ? "你赢了！"
-                    : "你输了"
-              }
-              tone={
-                outcome.result === "draw"
-                  ? "ink"
-                  : outcome.result === human
-                    ? "red"
-                    : "blue"
-              }
-              detail={`${END_REASON_LABELS[outcome.reason]} · 共 ${Math.ceil(game.moves.length / 2)} 回合 · 对手「电脑 · ${ENGINE_LEVELS[game.level].label}」`}
-              canUndo={canUndo && outcome.result !== human}
-              onUndo={undo}
-              onAgain={() => startGame(settingsOf(game))}
-              onSetup={() => setSetupOpen(true)}
-            />
-          )}
         </>
       )}
 
-      {loaded && setupOpen && (
-        <SetupPanel
-          initial={game ? settingsOf(game) : settings}
-          resumable={!!game && !over}
-          onStart={startGame}
-          onResume={() => setSetupOpen(false)}
+      {showHud && c && !wide && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5">
+            <div className="flex items-start gap-2">
+              {c.top}
+              <div className="pt-1">
+                <MoreMenu>
+                  <DoodleButton block render={<Link to="/" />} size="xs">
+                    ← 回大厅
+                  </DoodleButton>
+                  <DoodleButton
+                    block
+                    onClick={() => setLevelOpen(true)}
+                    size="xs"
+                  >
+                    换难度
+                  </DoodleButton>
+                  {tools(true)}
+                </MoreMenu>
+              </div>
+            </div>
+            <HudHeadline className="mt-1" sub={sub} title={headline} />
+          </div>
+          {levelOpen && game && (
+            <div className="absolute top-[140px] right-3 z-40">
+              <LevelPicker
+                current={game.level}
+                onPick={changeLevel}
+                onSetup={() => {
+                  setLevelOpen(false);
+                  setSetupOpen(true);
+                }}
+              />
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]">
+            {c.bottom}
+            <MobileDock actions={actions("xs")} moves={strip(true)} />
+          </div>
+        </>
+      )}
+
+      {showHud && (
+        <>
+          {inCheck && (
+            <CheckNote at={turn === human ? "bottom" : "top"} compact={!wide} />
+          )}
+          {checkHint && <CheckHintNote compact={!wide} />}
+          {toast && <HudToast key={toast.id} text={toast.text} />}
+        </>
+      )}
+
+      {game && over && !setupOpen && outcome && (
+        <AiResult
+          canUndo={canUndo && outcome.result !== human}
+          game={game}
+          lastPiece={(() => {
+            if (!last) return null;
+            const p = replayed.game.board[last.to[1]]?.[last.to[0]];
+            return p ? { type: p.type, side: p.side } : null;
+          })()}
+          onAgain={() => startGame(settingsOf(game))}
+          onPeekChange={setResultPeek}
+          onSetup={() => setSetupOpen(true)}
+          onUndo={() => {
+            setResultPeek(false);
+            undo();
+          }}
+          outcome={outcome}
+          peek={resultPeek}
+          records={records}
         />
       )}
 
-      {toast && (
-        <div
-          key={toast.id}
-          className="pg-brush pg-sticky pg-pop pointer-events-none absolute top-[38%] left-1/2 z-20 px-10 text-6xl whitespace-nowrap md:text-7xl"
-          data-tone={toast.tone === "blue" ? "blue" : undefined}
-          style={{
-            color:
-              toast.tone === "red"
-                ? "var(--pg-red)"
-                : toast.tone === "blue"
-                  ? "var(--pg-blue)"
-                  : "var(--pg-ink)",
-            fontSize: toast.tone === "yellow" ? "1.75rem" : undefined,
-          }}
-        >
-          {toast.text}
-        </div>
+      {loaded && setupOpen && (
+        <SetupPage
+          initial={game ? settingsOf(game) : settings}
+          onResume={() => setSetupOpen(false)}
+          onStart={startGame}
+          resumable={!!game && !over}
+        />
       )}
     </div>
   );
+}
+
+/** Clocks with the running turn's time taken off (the game just ended). */
+function settledClocks(s: AiGameState): AiGameState["clocks"] {
+  if (!s.clocks) return null;
+  const turn: Side = s.moves.length % 2 === 0 ? "r" : "b";
+  return {
+    ...s.clocks,
+    [turn]: Math.max(0, s.clocks[turn] - (Date.now() - s.turnStartedAt)),
+  };
+}
+
+/** Exact thinking time of a timed game, from its clocks. */
+function aiDuration(s: AiGameState) {
+  const tc = s.timeControl;
+  if (!tc || !s.clocks) return null;
+  const n = s.moves.length;
+  const used = (side: Side) =>
+    tc.initialMs +
+    (side === "r" ? Math.ceil(n / 2) : Math.floor(n / 2)) * tc.incrementMs -
+    s.clocks![side];
+  const total = used("r") + used("b");
+  return total > 0 ? total : null;
 }
 
 // ---------------------------------------------------------------- pieces of UI
 
-function PlayerCard({
-  side,
-  name,
-  sub,
-  avatar,
-  active,
-  clock,
-  you,
-  thinking,
+function AiResult({
+  game,
+  outcome,
+  records,
+  lastPiece,
+  canUndo,
+  onUndo,
+  onAgain,
+  onSetup,
+  peek,
+  onPeekChange,
 }: {
-  side: Side;
-  name: string;
-  sub: string | null;
-  avatar: React.ReactNode;
-  active: boolean;
-  clock: number | null;
-  you?: boolean;
-  thinking?: boolean;
+  game: AiGameState;
+  outcome: { result: "r" | "b" | "draw"; reason: EndReason };
+  records: readonly MoveRecord[];
+  lastPiece: { type: PieceType; side: Side } | null;
+  canUndo: boolean;
+  onUndo: () => void;
+  onAgain: () => void;
+  onSetup: () => void;
+  peek: boolean;
+  onPeekChange: (peek: boolean) => void;
 }) {
-  const low = clock !== null && clock < 30_000 && active;
+  const verdict = verdictFor(outcome.result, game.human);
+  const level = ENGINE_LEVELS[game.level].label;
+  const tc = game.timeControl
+    ? (AI_TIME_CONTROLS.find(
+        (t) =>
+          t.value?.initialMs === game.timeControl?.initialMs &&
+          t.value?.incrementMs === game.timeControl?.incrementMs
+      )?.label ?? tcLabel(game.timeControl))
+    : "不计时";
+  const url = `${location.origin}/ai`; // client-only route
+  const extra: string[] = [];
+  if (game.hintsUsed) extra.push(`用了 ${game.hintsUsed} 次提示`);
+  if (game.undosUsed) extra.push(`悔了 ${game.undosUsed} 步棋`);
+  return (
+    <ResultPanel
+      durationMs={aiDuration(game)}
+      extra={
+        <>
+          {canUndo && (
+            <DoodleButton onClick={onUndo} size="sm">
+              ↶ 悔一步
+            </DoodleButton>
+          )}
+          <DoodleButton onClick={onSetup} size="sm">
+            换个设置
+          </DoodleButton>
+        </>
+      }
+      lastPiece={lastPiece}
+      modeText={`人机 · ${level} · ${tc}`}
+      onPeekChange={onPeekChange}
+      peek={peek}
+      primary={
+        <DoodleButton onClick={onAgain} size="lg" tone="red">
+          再来一局
+        </DoodleButton>
+      }
+      reason={outcome.reason}
+      reasonText={reasonTextFor(outcome.reason, verdict, END_REASON_LABELS)}
+      records={records}
+      share={{
+        title: "纸上谈兵 · 人机对战",
+        text:
+          verdict === "win"
+            ? `我在纸上谈兵赢了「${level}」电脑！你也来试试：`
+            : verdict === "draw"
+              ? `我和纸上谈兵的「${level}」电脑下成了和棋，你也来试试：`
+              : `纸上谈兵的「${level}」电脑有点厉害，你也来试试：`,
+        url,
+      }}
+      summaryExtra={extra}
+      verdict={verdict}
+      viewer={game.human}
+      winner={outcome.result === "draw" ? null : outcome.result}
+    />
+  );
+}
+
+function LevelPicker({
+  current,
+  onPick,
+  onSetup,
+}: {
+  current: EngineLevel;
+  onPick: (level: EngineLevel) => void;
+  onSetup: () => void;
+}) {
+  return (
+    <DoodleCard
+      className="absolute top-full right-0 z-30 mt-2 w-64 p-3"
+      rotate={-0.8}
+      tone="white"
+    >
+      <p className="font-hand text-[18px] text-faint">电脑的难度（马上生效）</p>
+      <div className="mt-2 grid gap-1.5">
+        {ENGINE_LEVEL_ORDER.map((lv) => (
+          <DoodleButton
+            align="start"
+            block
+            hint={ENGINE_LEVELS[lv].blurb}
+            key={lv}
+            onClick={() => onPick(lv)}
+            size="xs"
+            tone={lv === current ? "yellow" : "plain"}
+          >
+            {lv === current ? "✓ " : ""}
+            {ENGINE_LEVELS[lv].label}
+          </DoodleButton>
+        ))}
+      </div>
+      <button
+        className="mt-2 font-hand text-[18px] text-pencil underline"
+        onClick={onSetup}
+        type="button"
+      >
+        重新设置对局…
+      </button>
+    </DoodleCard>
+  );
+}
+
+const SIDE_OPTIONS = [
+  { value: "r", label: "执红先手" },
+  { value: "b", label: "执黑后手" },
+  { value: "random", label: "随机" },
+] as const;
+
+function SetupPage({
+  initial,
+  resumable,
+  onStart,
+  onResume,
+}: {
+  initial: AiSettings;
+  resumable: boolean;
+  onStart: (s: AiSettings) => void;
+  onResume: () => void;
+}) {
+  const [level, setLevel] = useState(initial.level);
+  const [side, setSide] = useState<SideChoice>(initial.side);
+  const [tcIndex, setTcIndex] = useState(() =>
+    Math.max(
+      0,
+      AI_TIME_CONTROLS.findIndex(
+        (t) =>
+          (t.value === null && initial.timeControl === null) ||
+          (t.value?.initialMs === initial.timeControl?.initialMs &&
+            t.value?.incrementMs === initial.timeControl?.incrementMs)
+      )
+    )
+  );
+  const mySide: Side | null = side === "random" ? null : side;
   return (
     <div
-      className="pg-sticky min-w-40 !px-3 !py-2 transition-transform md:min-w-52 md:!px-[1.1rem] md:!py-[0.9rem]"
-      data-tone={side === "b" ? "blue" : undefined}
-      style={{
-        transform: `rotate(${side === "r" ? -2 : 1.5}deg) scale(${active ? 1.04 : 1})`,
-        outline: active
-          ? `3px solid ${side === "r" ? "var(--pg-red)" : "var(--pg-blue)"}`
-          : undefined,
-      }}
+      className="absolute inset-0 z-30 overflow-y-auto bg-[rgb(244_239_227/0.9)]"
+      data-testid="ai-setup"
     >
-      <div className="flex items-center gap-2">
-        <span className="size-9 shrink-0 md:size-11">{avatar}</span>
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span
-              className="inline-block size-2.5 shrink-0 rounded-full"
-              style={{
-                background: side === "r" ? "var(--pg-red)" : "var(--pg-blue)",
-              }}
-            />
-            <span className="truncate text-xl md:text-2xl">{name}</span>
-            {you && (
-              <span className="shrink-0 text-base text-[var(--pg-muted)]">
-                （我）
+      <Sun
+        animate="spin"
+        className="pointer-events-none absolute top-4 right-6 hidden w-24 lg:block"
+      />
+      <Cloud className="pointer-events-none absolute top-10 right-40 hidden w-24 lg:block" />
+      <Whale
+        animate="bob"
+        className="pointer-events-none absolute right-8 bottom-6 hidden w-36 lg:block"
+      />
+      <div className="relative mx-auto max-w-[960px] px-4 pt-4 pb-10 lg:pt-10">
+        <header className="flex flex-wrap items-center gap-x-8 gap-y-1">
+          <Link
+            className="font-hand text-[22px] text-ink-soft hover:text-ink"
+            to="/"
+          >
+            ← 返回大厅
+          </Link>
+          <h1 className="font-brush text-[42px] leading-tight text-ink lg:text-[60px]">
+            <Underline color="#3c4fae" seed={4}>
+              人机对战
+            </Underline>
+          </h1>
+          <p className="font-hand text-[20px] text-faint lg:text-[24px]">
+            和纸上的小电脑杀一盘，随时悔棋、要提示
+          </p>
+        </header>
+
+        <DoodleCard
+          className="mt-6 px-5 pt-5 pb-6 lg:mt-8 lg:px-8"
+          tape="top-left"
+        >
+          {/* who plays whom */}
+          <div className="flex items-center justify-center gap-4 lg:gap-8">
+            <div className="flex flex-col items-center">
+              {mySide ? (
+                <PieceCharacter side={mySide} size={88} type="K" />
+              ) : (
+                <span className="grid size-[88px] place-items-center font-brush text-[56px] text-faint">
+                  ?
+                </span>
+              )}
+              <span className="font-cute text-[16px] text-ink-soft">
+                你 · {mySide ? SIDE_LABEL[mySide] : "随机"}
               </span>
-            )}
-          </div>
-          <div className="flex items-end justify-between gap-3">
-            <span className="text-base text-[var(--pg-muted)]">
-              {thinking ? <ThinkingNote /> : sub}
-            </span>
-            {clock !== null && (
-              <span
-                className="pg-cute text-2xl tabular-nums"
-                style={{ color: low ? "var(--pg-red)" : undefined }}
-              >
-                {formatClock(clock)}
+            </div>
+            <span className="font-brush text-[48px] text-ink">对</span>
+            <div className="flex flex-col items-center">
+              <span className="size-[88px] p-2">
+                <RobotDoodle thinking={false} />
               </span>
-            )}
+              <span className="font-cute text-[16px] text-ink-soft">
+                电脑 · {ENGINE_LEVELS[level].label}
+              </span>
+            </div>
           </div>
-        </div>
+
+          <h2 className="mt-4 font-hand text-[24px] text-ink-soft">难度</h2>
+          <div
+            aria-label="难度"
+            className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4"
+            role="radiogroup"
+          >
+            {ENGINE_LEVEL_ORDER.map((lv, i) => {
+              const on = lv === level;
+              return (
+                <button
+                  aria-checked={on}
+                  className="dd-focus relative isolate flex flex-col items-start px-4 pt-3 pb-3 text-left transition-transform hover:-rotate-1"
+                  key={lv}
+                  onClick={() => setLevel(lv)}
+                  role="radio"
+                  type="button"
+                >
+                  <RoughBox
+                    bg={on ? "#fff4d4" : "#fffdf6"}
+                    fill={on ? "#f3c24a" : undefined}
+                    hachureGap={8}
+                    shadow={on}
+                    stroke={on ? "#8a6a10" : "#9a93a0"}
+                    strokeWidth={on ? 2.4 : 1.5}
+                  />
+                  <span className="flex w-full items-center justify-between">
+                    <span className="font-cute text-[22px] text-ink">
+                      {on ? "✓ " : ""}
+                      {ENGINE_LEVELS[lv].label}
+                    </span>
+                    <span className="flex">
+                      {Array.from({ length: i + 1 }, (_, k) => (
+                        <Star className="w-4" key={k} />
+                      ))}
+                    </span>
+                  </span>
+                  <span className="mt-1 font-hand text-[17px] leading-snug text-pencil">
+                    {ENGINE_LEVELS[lv].blurb}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div>
+              <h2 className="font-hand text-[24px] text-ink-soft">执子</h2>
+              <DoodleSegmented
+                aria-label="执子"
+                className="mt-2"
+                onValueChange={(v) => setSide(v)}
+                options={SIDE_OPTIONS.map((o) => ({ ...o }))}
+                tone="red"
+                value={side}
+                variant="circle"
+              />
+            </div>
+            <div>
+              <h2 className="font-hand text-[24px] text-ink-soft">计时</h2>
+              <DoodleSegmented
+                aria-label="计时"
+                className="mt-2"
+                onValueChange={(v) => setTcIndex(Number(v))}
+                options={AI_TIME_CONTROLS.map((t, i) => ({
+                  value: String(i),
+                  label: t.label,
+                }))}
+                tone="red"
+                value={String(tcIndex)}
+                variant="circle"
+              />
+            </div>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <DoodleButton
+              className="min-w-[220px] flex-1"
+              onClick={() =>
+                onStart({
+                  level,
+                  side,
+                  timeControl: AI_TIME_CONTROLS[tcIndex]!.value,
+                })
+              }
+              size="lg"
+              tone="red"
+            >
+              开局！
+            </DoodleButton>
+            {resumable && (
+              <DoodleButton onClick={onResume} size="md" tone="blue">
+                继续刚才那局
+              </DoodleButton>
+            )}
+            <DoodleButton render={<Link to="/" />} size="md">
+              回大厅
+            </DoodleButton>
+          </div>
+        </DoodleCard>
       </div>
     </div>
-  );
-}
-
-function ThinkingNote() {
-  return (
-    <span className="inline-flex items-center gap-1 text-[var(--pg-ink)]">
-      <PencilDoodle />
-      电脑思考中…
-    </span>
-  );
-}
-
-function PencilDoodle() {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      className="pg-wiggle inline-block size-6"
-      style={{ animationDuration: "0.5s" }}
-      aria-hidden
-    >
-      <path
-        d="M6 25 L8.5 18.5 L22 5 Q24.5 3.2 26.6 5.4 Q28.6 7.6 26.8 9.8 L13.3 23.4 Z"
-        fill="#ffd43b"
-        stroke="var(--pg-ink)"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M6 25 L8.5 18.5 L13.3 23.4 Z"
-        fill="#f3d9b1"
-        stroke="var(--pg-ink)"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path d="M6 25 L7.2 21.9 L9.1 23.8 Z" fill="var(--pg-ink)" />
-      <path d="M20.4 6.7 L25.1 11.4" stroke="var(--pg-ink)" strokeWidth="1.5" />
-      <path
-        d="M3 29 Q7 27.5 10 28.6 T17 28"
-        fill="none"
-        stroke="var(--pg-muted)"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }
 
@@ -837,339 +1121,5 @@ function RobotDoodle({ thinking }: { thinking: boolean }) {
         strokeLinecap="round"
       />
     </svg>
-  );
-}
-
-function FaceDoodle({ side }: { side: Side }) {
-  const color = side === "r" ? "var(--pg-red)" : "var(--pg-blue)";
-  return (
-    <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-      <path
-        d="M24 5.5 Q41.5 6.5 42 24 Q41 41.8 24 42.3 Q6.3 41.5 6 24 Q6.8 6.8 24 5.5 Z"
-        fill="#fffdf6"
-        stroke="var(--pg-ink)"
-        strokeWidth="2.2"
-      />
-      <path
-        d="M10 15 Q16 6.5 26 8 Q36 8.5 39.5 17 Q31 12.5 24 15.5 Q16 12.6 10 15 Z"
-        fill={color}
-        opacity="0.85"
-      />
-      <circle cx="17.5" cy="23.5" r="2.3" fill="var(--pg-ink)" />
-      <circle cx="30.5" cy="23.5" r="2.3" fill="var(--pg-ink)" />
-      <path
-        d="M17 31 Q24 37 31 30.6"
-        fill="none"
-        stroke="var(--pg-ink)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function MoveList({ records }: { records: readonly MoveRecord[] }) {
-  const ref = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    ref.current?.scrollTo({ top: ref.current.scrollHeight });
-  }, [records.length]);
-  const rows = [];
-  for (let i = 0; i < records.length; i += 2)
-    rows.push(
-      <li key={i} className="flex gap-2">
-        <span className="w-6 text-right text-base text-[var(--pg-muted)]">
-          {i / 2 + 1}.
-        </span>
-        <span className="text-[var(--pg-red)]">{records[i]!.notation}</span>
-        <span className="text-[var(--pg-blue)]">
-          {records[i + 1]?.notation ?? ""}
-        </span>
-      </li>
-    );
-  return (
-    <ol
-      ref={ref}
-      className="pg-hand min-h-0 flex-1 overflow-y-auto text-xl leading-[30px]"
-    >
-      {rows.length ? (
-        rows
-      ) : (
-        <li className="text-[var(--pg-muted)]">还没有落子</li>
-      )}
-    </ol>
-  );
-}
-
-function LevelPicker({
-  current,
-  onPick,
-  onSetup,
-}: {
-  current: EngineLevel;
-  onPick: (level: EngineLevel) => void;
-  onSetup: () => void;
-}) {
-  return (
-    <div
-      className="pg-card pg-hand absolute top-full right-0 z-30 mt-2 w-64 p-3 text-lg"
-      style={{ transform: "rotate(-0.8deg)" }}
-    >
-      <p className="text-[var(--pg-muted)]">电脑的难度（马上生效）</p>
-      <div className="mt-2 grid gap-1.5">
-        {ENGINE_LEVEL_ORDER.map((lv) => (
-          <button
-            key={lv}
-            type="button"
-            className="pg-btn !justify-between"
-            data-size="sm"
-            data-tone={lv === current ? "primary" : undefined}
-            onClick={() => onPick(lv)}
-          >
-            <span>
-              {lv === current ? "✓ " : ""}
-              {ENGINE_LEVELS[lv].label}
-            </span>
-            <span className="text-sm text-[var(--pg-muted)]">
-              {ENGINE_LEVELS[lv].blurb}
-            </span>
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="mt-2 text-base text-[var(--pg-muted)] underline"
-        onClick={onSetup}
-      >
-        重新设置对局…
-      </button>
-    </div>
-  );
-}
-
-function SetupPanel({
-  initial,
-  resumable,
-  onStart,
-  onResume,
-}: {
-  initial: AiSettings;
-  resumable: boolean;
-  onStart: (s: AiSettings) => void;
-  onResume: () => void;
-}) {
-  const [level, setLevel] = useState(initial.level);
-  const [side, setSide] = useState(initial.side);
-  const [tcIndex, setTcIndex] = useState(() =>
-    Math.max(
-      0,
-      AI_TIME_CONTROLS.findIndex(
-        (t) =>
-          (t.value === null && initial.timeControl === null) ||
-          (t.value?.initialMs === initial.timeControl?.initialMs &&
-            t.value?.incrementMs === initial.timeControl?.incrementMs)
-      )
-    )
-  );
-  return (
-    <div className="absolute inset-0 z-10 grid place-items-center overflow-y-auto bg-[rgb(60_50_40/0.18)] p-4">
-      <div
-        className="pg-card pg-tape w-full max-w-lg p-5 md:p-6"
-        style={{ transform: "rotate(-1deg)" }}
-      >
-        <div className="flex items-center gap-3">
-          <span className="size-14 shrink-0">
-            <RobotDoodle thinking={false} />
-          </span>
-          <div>
-            <h2 className="pg-brush text-4xl md:text-5xl">人机对战</h2>
-            <p className="pg-hand text-lg text-[var(--pg-muted)]">
-              和纸上的小电脑杀一盘，随时悔棋、要提示。
-            </p>
-          </div>
-        </div>
-
-        <div className="pg-hand mt-4 space-y-4 text-xl">
-          <div>
-            <span className="text-[var(--pg-muted)]">难度</span>
-            <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {ENGINE_LEVEL_ORDER.map((lv) => (
-                <button
-                  key={lv}
-                  type="button"
-                  className="pg-btn flex-col !gap-0 !py-1.5"
-                  data-tone={level === lv ? "primary" : undefined}
-                  onClick={() => setLevel(lv)}
-                >
-                  <span className="text-xl">
-                    {level === lv ? "✓ " : ""}
-                    {ENGINE_LEVELS[lv].label}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-1 text-lg text-[var(--pg-muted)]">
-              「{ENGINE_LEVELS[level].label}」：{ENGINE_LEVELS[level].blurb}
-            </p>
-          </div>
-          <Row label="执子">
-            {(
-              [
-                ["r", "执红先手"],
-                ["b", "执黑后手"],
-                ["random", "随机"],
-              ] as const
-            ).map(([v, label]) => (
-              <Choice key={v} active={side === v} onClick={() => setSide(v)}>
-                {label}
-              </Choice>
-            ))}
-          </Row>
-          <Row label="计时">
-            {AI_TIME_CONTROLS.map((t, i) => (
-              <Choice
-                key={t.label}
-                active={tcIndex === i}
-                onClick={() => setTcIndex(i)}
-              >
-                {t.label}
-              </Choice>
-            ))}
-          </Row>
-        </div>
-
-        <button
-          type="button"
-          className="pg-btn mt-5 w-full"
-          data-tone="primary"
-          data-size="lg"
-          onClick={() =>
-            onStart({
-              level,
-              side,
-              timeControl: AI_TIME_CONTROLS[tcIndex]!.value,
-            })
-          }
-        >
-          开局！
-        </button>
-        <div className="mt-3 flex justify-center gap-3">
-          {resumable && (
-            <button
-              type="button"
-              className="pg-btn"
-              data-size="sm"
-              onClick={onResume}
-            >
-              继续刚才那局
-            </button>
-          )}
-          <Link to="/" className="pg-btn" data-size="sm">
-            回大厅
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Row({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="w-12 text-[var(--pg-muted)]">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function Choice({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className="pg-btn"
-      data-size="sm"
-      data-tone={active ? "primary" : undefined}
-      onClick={onClick}
-    >
-      {active ? "✓ " : ""}
-      {children}
-    </button>
-  );
-}
-
-function ResultPanel({
-  title,
-  tone,
-  detail,
-  canUndo,
-  onUndo,
-  onAgain,
-  onSetup,
-}: {
-  title: string;
-  tone: "red" | "blue" | "ink";
-  detail: string;
-  canUndo: boolean;
-  onUndo: () => void;
-  onAgain: () => void;
-  onSetup: () => void;
-}) {
-  return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-[rgb(60_50_40/0.18)] p-4">
-      <div
-        className="pg-card pg-tape w-full max-w-md p-6 text-center"
-        style={{ transform: "rotate(1deg)" }}
-      >
-        <h2
-          className="pg-brush text-6xl"
-          style={{ color: `var(--pg-${tone})` }}
-        >
-          {title}
-        </h2>
-        <p className="pg-hand mt-2 text-xl">{detail}</p>
-        <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            className="pg-btn"
-            data-tone="primary"
-            data-size="lg"
-            onClick={onAgain}
-          >
-            再来一局
-          </button>
-          {canUndo && (
-            <button type="button" className="pg-btn" onClick={onUndo}>
-              ↶ 悔一步
-            </button>
-          )}
-        </div>
-        <div className="mt-3 flex justify-center gap-3">
-          <button
-            type="button"
-            className="pg-btn"
-            data-size="sm"
-            onClick={onSetup}
-          >
-            换个设置
-          </button>
-          <Link to="/" className="pg-btn" data-size="sm">
-            回大厅
-          </Link>
-        </div>
-      </div>
-    </div>
   );
 }
