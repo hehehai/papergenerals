@@ -27,3 +27,7 @@ POLAR_PRODUCT_PRO_PLUS_YEARLY_ID=""
 
 # Workers AI: set to 1 to skip the real model locally (echoes the sketch back)
 AI_MOCK=1
+
+# Cloudflare Turnstile (email sign-up). Locally the always-pass test secret is used
+# when this is empty; production: the secret of your Turnstile widget.
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"

@@ -56,6 +56,9 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   // Admin plugin
   BANNED_USER: "你的账号已被封禁，如有疑问请联系我们",
   USER_BANNED: "你的账号已被封禁，如有疑问请联系我们",
+  // Captcha plugin (Cloudflare Turnstile on sign-up)
+  VERIFICATION_FAILED: "人机验证没通过，请刷新页面后再试",
+  MISSING_RESPONSE: "请先完成人机验证",
   // Rate limit
   TOO_MANY_REQUESTS: "操作太频繁了，请稍后再试",
 };

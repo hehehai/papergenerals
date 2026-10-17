@@ -1,18 +1,28 @@
 import type { SignUpFormData } from "@papergenerals/common";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { SigninThirdAuth } from "./signin-third-auth";
 import { SignupForm } from "./signup-form";
+import { type TurnstileHandle, TurnstileWidget } from "./turnstile-widget";
 
 export const SignUp = () => {
   const navigate = useNavigate();
   const [isPending, setIsPending] = useState(false);
+  // Turnstile token (sent as x-captcha-response; checked by Better Auth).
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
+  const waitingForCaptcha = !!turnstileSiteKey && !captcha;
 
   const handleSubmit = async (data: SignUpFormData) => {
+    if (waitingForCaptcha) {
+      toast.info("正在确认你不是机器人，请稍等一下再点注册");
+      return;
+    }
     setIsPending(true);
 
     try {
@@ -21,6 +31,9 @@ export const SignUp = () => {
         password: data.password,
         name: data.name.trim(),
         image: data.image || "",
+        fetchOptions: captcha
+          ? { headers: { "x-captcha-response": captcha } }
+          : undefined,
       });
       if (error) {
         toast.error(getAuthErrorMessage(error, "注册失败，请稍后再试"));
@@ -32,6 +45,8 @@ export const SignUp = () => {
       toast.error(getThrownErrorMessage(err, "注册失败，请稍后再试"));
     } finally {
       setIsPending(false);
+      // Turnstile tokens are single-use.
+      turnstile.current?.reset();
     }
   };
 
@@ -51,8 +66,13 @@ export const SignUp = () => {
         </p>
       </header>
       <SignupForm onSubmit={handleSubmit}>
-        <Button className="w-full" disabled={isPending} type="submit">
-          {isPending ? "注册中…" : "注册"}
+        <TurnstileWidget action="signup" onToken={setCaptcha} ref={turnstile} />
+        <Button
+          className="w-full"
+          disabled={isPending || waitingForCaptcha}
+          type="submit"
+        >
+          {isPending ? "注册中…" : waitingForCaptcha ? "人机验证中…" : "注册"}
         </Button>
       </SignupForm>
       <SigninThirdAuth />

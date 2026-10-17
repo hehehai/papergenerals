@@ -157,6 +157,12 @@ export function createAuth() {
       modelName: "account",
     },
 
+    advanced: {
+      // Cloudflare puts the visitor's address here (used for Turnstile's
+      // remoteip and Better Auth's own rate limiter).
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
+    },
+
     plugins: createAuthPlugins(),
   });
 }
