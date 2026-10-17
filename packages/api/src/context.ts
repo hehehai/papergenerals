@@ -9,6 +9,8 @@ export async function createContext({ req }: { req: Request }) {
   return {
     session,
     db: createDb(),
+    /** Visitor IP (set by Cloudflare; "local" in dev). For rate limiting. */
+    ip: req.headers.get("cf-connecting-ip") ?? "local",
   };
 }
 

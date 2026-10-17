@@ -163,7 +163,12 @@ export function AiPolishPanel({
     } catch (error) {
       const code = (error as { code?: string; status?: number } | null)?.code;
       const status = (error as { status?: number } | null)?.status;
-      const quotaOut = code === "TOO_MANY_REQUESTS" || status === 429;
+      // A burst rate limit (try again in a minute) is not the daily quota.
+      const rateLimited =
+        (error as { data?: { reason?: string } } | null)?.data?.reason ===
+        "rate_limited";
+      const quotaOut =
+        !rateLimited && (code === "TOO_MANY_REQUESTS" || status === 429);
       setPhase({
         kind: "error",
         message: quotaOut

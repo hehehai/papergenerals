@@ -16,6 +16,7 @@ import {
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../../index";
+import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 
 interface RoomIdentity {
@@ -80,6 +81,14 @@ export const gameRouter = {
           : null;
       if (!host)
         throw new ORPCError("BAD_REQUEST", { message: "缺少身份信息" });
+      const rateKey = sessionUser
+        ? `room:user:${sessionUser.id}`
+        : `room:ip:${context.ip}`;
+      if (!(await allowRate("RL_ROOM", rateKey)))
+        throw new ORPCError("TOO_MANY_REQUESTS", {
+          message: "开房间太频繁啦，歇一分钟再来吧",
+          data: { reason: "rate_limited" },
+        });
 
       for (let attempt = 0; attempt < 6; attempt++) {
         const code = randomRoomCode(attempt < 3 ? 4 : 5);

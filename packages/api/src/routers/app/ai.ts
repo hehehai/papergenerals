@@ -13,6 +13,7 @@ import { pieceTypeSchema, type PieceType } from "@papergenerals/game";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 import { protectedProcedure } from "../../index";
+import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 
 /** Cloudflare Workers AI image models (multi-reference editing, image input). */
@@ -138,6 +139,12 @@ export const aiRouter = {
       const features = planFeatures(context.session.user.subscriptionPlan);
       if (input.quality === "fine" && !features.aiFineQuality)
         throw new ORPCError("FORBIDDEN", { message: "精绘是会员功能" });
+      // Burst guard (the daily quota below is the real budget).
+      if (!(await allowRate("RL_AI", `ai:${userId}`)))
+        throw new ORPCError("TOO_MANY_REQUESTS", {
+          message: "AI 画师忙不过来啦，请一分钟后再试",
+          data: { reason: "rate_limited" },
+        });
       const cost = COST[input.quality];
       const used = await usedToday(context.db, userId);
       if (used + cost > features.aiPolishPerDay)

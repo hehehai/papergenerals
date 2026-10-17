@@ -35,6 +35,21 @@ class_name = "GameRoom"
 name = "MATCHMAKER"
 class_name = "Matchmaker"
 
+# Workers Rate Limiting (counters per Cloudflare location; period must be 10 or 60 s).
+# namespace_id: any integer string, unique per account and per limit. Missing
+# bindings (e.g. a platform without them) degrade to "allow".
+# AI polish: per signed-in user.
+[[ratelimits]]
+name = "RL_AI"
+namespace_id = "41001"
+simple = { limit = 6, period = 60 }
+
+# Room creation: per user, or per IP for guests.
+[[ratelimits]]
+name = "RL_ROOM"
+namespace_id = "41002"
+simple = { limit = 10, period = 60 }
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GameRoom"]
@@ -60,6 +75,16 @@ migrations_dir = "../../packages/db/src/migrations"
 [[env.development.r2_buckets]]
 binding = "R2"
 bucket_name = "papergenerals-dev"
+
+[[env.development.ratelimits]]
+name = "RL_AI"
+namespace_id = "43001"
+simple = { limit = 6, period = 60 }
+
+[[env.development.ratelimits]]
+name = "RL_ROOM"
+namespace_id = "43002"
+simple = { limit = 10, period = 60 }
 
 # Workers AI is remote-only. To try real AI polish locally, uncomment and run
 # `wrangler login` with an account that has Workers AI access, then remove AI_MOCK from .dev.vars.
