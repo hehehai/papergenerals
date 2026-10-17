@@ -12,6 +12,7 @@ import type { BoardScene } from "@/game/board-scene";
 import { getGuestIdentity, setGuestName } from "@/game/guest";
 import { client, orpc } from "@/lib/orpc";
 import { BoardView } from "./board-view";
+import { QuickMatchCard } from "./quick-match";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
 
@@ -144,6 +145,8 @@ export function HomeView({
           <p className="pg-hand mt-1 text-2xl text-[var(--pg-muted)] md:text-3xl">
             在笔记本上，和朋友杀一盘。
           </p>
+
+          <QuickMatchCard signedIn={signedIn} />
 
           <div
             className="pg-card pg-tape mt-8 p-5"

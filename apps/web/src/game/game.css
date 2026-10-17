@@ -200,3 +200,72 @@
 .pg-wiggle {
   animation: pg-wiggle 1.6s ease-in-out infinite;
 }
+
+/* Quick-match waiting overlay: a pencil scribbling along a line. */
+.pg-scribble {
+  stroke-dasharray: 100;
+  animation: pg-scribble 3s linear infinite;
+}
+@keyframes pg-scribble {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.pg-pencil-track {
+  /* Same path as the scribble (220×90 box); the pencil tip rides on it. */
+  offset-path: path(
+    "M14 62 C 30 30, 44 78, 60 50 S 88 24, 100 56 S 128 80, 140 46 S 170 26, 180 58 S 200 70, 208 44"
+  );
+  offset-rotate: 0deg;
+  offset-anchor: 20px 90px;
+  animation: pg-pencil-move 3s linear infinite;
+}
+@keyframes pg-pencil-move {
+  0% {
+    offset-distance: 0%;
+  }
+  80%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+.pg-pencil {
+  animation: pg-pencil-wiggle 0.28s ease-in-out infinite alternate;
+}
+@keyframes pg-pencil-wiggle {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes pg-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pg-pop-in {
+  animation: pg-pop-in 0.4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-scribble,
+  .pg-pencil-track,
+  .pg-pencil {
+    animation: none;
+  }
+}

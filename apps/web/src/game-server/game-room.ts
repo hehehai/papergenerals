@@ -1,4 +1,4 @@
-import { createDb, eq, inArray } from "@papergenerals/db";
+import { createDb, inArray } from "@papergenerals/db";
 import { games, userRatings } from "@papergenerals/db/schema/game";
 import {
   type ChatLine,
@@ -22,13 +22,21 @@ import {
   XiangqiGame,
 } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
+import {
+  decodeIdentity,
+  type Identity,
+  IDENTITY_HEADER,
+  lookupRating,
+} from "./identity";
 
-/** Who is on the other end of a socket. Set by the Worker after auth. */
-export interface Identity {
-  id: string;
-  name: string;
-  image: string | null;
-  guest: boolean;
+export { type Identity, IDENTITY_HEADER };
+
+/** Extra options for `GameRoom.init` (used by quick matchmaking). */
+export interface RoomInitOptions {
+  /** Only these user ids may take a seat; everyone else spectates. */
+  reserved?: string[];
+  /** Fail with `room_in_use` if anything already lives under this code. */
+  requireNew?: boolean;
 }
 
 interface Seat extends Identity {
@@ -59,6 +67,8 @@ interface Persisted {
   /** When a seated player disconnected mid-game: deadline to come back. */
   awayDeadline: Record<Side, number | null>;
   createdAt: number;
+  /** Matched rooms: the two players allowed to sit (absent for normal rooms). */
+  reserved?: string[] | null;
 }
 
 const RECONNECT_GRACE_MS = 90_000;
@@ -66,7 +76,6 @@ const CHAT_HISTORY = 30;
 /** Empty rooms are forgotten after a day. */
 const ROOM_TTL_MS = 24 * 60 * 60_000;
 
-export const IDENTITY_HEADER = "x-pg-identity";
 export const ROOM_HEADER = "x-pg-room";
 
 export class GameRoom extends DurableObject<Env> {
@@ -84,10 +93,21 @@ export class GameRoom extends DurableObject<Env> {
   // ------------------------------------------------------------ RPC (from the Worker / API)
 
   /** Create the room with settings. Fails if a game already started here. */
-  async init(code: string, settings: RoomSettings, host: Identity) {
-    if (this.data && (this.data.status !== "waiting" || this.data.moves.length))
+  async init(
+    code: string,
+    settings: RoomSettings,
+    host: Identity,
+    options: RoomInitOptions = {}
+  ) {
+    if (
+      this.data &&
+      (options.requireNew ||
+        this.data.status !== "waiting" ||
+        this.data.moves.length)
+    )
       throw new Error("room_in_use");
     this.data = this.fresh(code, roomSettingsSchema.parse(settings), host.id);
+    if (options.reserved?.length) this.data.reserved = [...options.reserved];
     await this.save();
     await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
     return { code };
@@ -109,10 +129,7 @@ export class GameRoom extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     if (request.headers.get("Upgrade") !== "websocket")
       return new Response("Expected websocket", { status: 426 });
-    const rawIdentity = request.headers.get(IDENTITY_HEADER);
-    const identity = rawIdentity
-      ? (JSON.parse(decodeURIComponent(rawIdentity)) as Identity)
-      : null;
+    const identity = decodeIdentity(request.headers.get(IDENTITY_HEADER));
     const code = request.headers.get(ROOM_HEADER);
     if (!identity || !code) return new Response("Bad request", { status: 400 });
 
@@ -313,19 +330,31 @@ export class GameRoom extends DurableObject<Env> {
       return null;
     }
     if (d.status !== "waiting") return null; // spectator
+    if (d.reserved?.length && !d.reserved.includes(identity.id))
+      return "这是快速匹配的对局，你现在是观战者";
     if (d.settings.mode === "ranked" && identity.guest)
       return "积分赛需要登录后才能入座，你现在是观战者";
 
-    const rating = identity.guest ? null : await this.lookupRating(identity.id);
+    const rating = identity.guest
+      ? null
+      : await lookupRating(this.env.DB, identity.id);
     const seat: Seat = { ...identity, rating };
     let side: Side | null = null;
+    const coin = (): Side => (Math.random() < 0.5 ? "r" : "b");
     if (identity.id === d.hostId) {
       const pref = d.settings.hostSide;
-      side = pref === "random" ? (Math.random() < 0.5 ? "r" : "b") : pref;
+      side = pref === "random" ? coin() : pref;
       if (d.seats[side]) side = d.seats[other(side)] ? null : other(side);
     } else if (!d.seats.r && !d.seats.b) {
-      // The host has not arrived yet: keep their preferred side free.
-      const hostPref = d.settings.hostSide === "b" ? "b" : "r";
+      // The host has not arrived yet: keep their preferred side free. In a
+      // matched room with a random side, whoever arrives first flips the coin
+      // (the host then takes whichever seat is left).
+      const hostPref =
+        d.settings.hostSide === "random" && d.reserved?.length
+          ? coin()
+          : d.settings.hostSide === "b"
+            ? "b"
+            : "r";
       side = other(hostPref);
     } else if (!d.seats.r) side = "r";
     else if (!d.seats.b) side = "b";
@@ -555,20 +584,6 @@ export class GameRoom extends DurableObject<Env> {
       endedAt: new Date(now),
     });
     return change;
-  }
-
-  private async lookupRating(userId: string): Promise<number | null> {
-    try {
-      const db = createDb(this.env.DB);
-      const row = await db
-        .select({ rating: userRatings.rating })
-        .from(userRatings)
-        .where(eq(userRatings.userId, userId))
-        .get();
-      return row?.rating ?? DEFAULT_RATING.rating;
-    } catch {
-      return null;
-    }
   }
 
   // ------------------------------------------------------------ messaging

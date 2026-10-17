@@ -30,9 +30,18 @@ binding = "AI"
 name = "GAME_ROOM"
 class_name = "GameRoom"
 
+# Quick matchmaking queue (one global instance).
+[[durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GameRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Matchmaker"]
 
 [env.development]
 name = "papergenerals-web"
@@ -60,3 +69,7 @@ bucket_name = "papergenerals-dev"
 [[env.development.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
+
+[[env.development.durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
