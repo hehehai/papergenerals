@@ -9,10 +9,13 @@ import {
   MAX_POINTS_TOTAL,
   MAX_STICKERS,
   MAX_STROKES,
+  paperArtOf,
   PIECE_NAMES,
   PIECE_TYPE_LABELS,
   PIECE_TYPES,
+  type PieceArt,
   type PieceDesign,
+  type PieceDisplay,
   type PieceSetDesigns,
   type PieceType,
   SAMPLE_SET,
@@ -29,6 +32,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FONTS, INK, loadGameFonts, paperGrain, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/guest";
+import type { PaperCutout } from "@/game/paper3d";
 import type { PiecePreview } from "@/game/piece-preview";
 import {
   drawStickers,
@@ -37,6 +41,7 @@ import {
   STICKER_SIZE,
   stickerThumbs,
 } from "@/game/stickers";
+import { AiPolishPanel } from "./ai-polish-panel";
 
 const COLORS: [Stroke["color"], string][] = [
   ["auto", "阵营色"],
@@ -90,6 +95,41 @@ function hitSticker(s: Sticker, [x, y]: [number, number]) {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
+/** The cut-out of a piece's AI picture (2D), loaded lazily with three.js. */
+function usePaperCutout(url: string | null) {
+  const [cut, setCut] = useState<{ url: string; cutout: PaperCutout } | null>(
+    null
+  );
+  useEffect(() => {
+    if (!url) return;
+    let live = true;
+    void import("@/game/paper3d")
+      .then(({ loadPaperArt }) => loadPaperArt(url))
+      .then((a) => live && setCut({ url, cutout: a.cutout }))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  return url && cut?.url === url ? cut.cutout : null;
+}
+
+/** Draw a cut-out where it sits on the drawing canvas (canvas coords). */
+function drawCutout(
+  ctx: CanvasRenderingContext2D,
+  cutout: PaperCutout,
+  size: number
+) {
+  const { x0, x1, y0, y1 } = cutout.region;
+  ctx.drawImage(
+    cutout.front,
+    x0 * size,
+    (1 - y1) * size,
+    (x1 - x0) * size,
+    (y1 - y0) * size
+  );
+}
+
 export function WorkshopView({
   onSaveRemote,
   remoteDesigns,
@@ -129,6 +169,8 @@ export function WorkshopView({
   const current: PieceDesign | null = designs.pieces[type] ?? null;
   const strokes = current?.strokes ?? [];
   const stickers = stickersOf(current);
+  const paper = paperArtOf(current);
+  const paperCut = usePaperCutout(paper?.url ?? null);
   const sel = selected !== null ? (stickers[selected] ?? null) : null;
 
   useEffect(() => {
@@ -155,8 +197,10 @@ export function WorkshopView({
         ctx.stroke();
       }
       const drawn = strokes.length > 0 || !!extra;
-      const classic = mode === "decorate" && !drawn;
-      if (ghost && !classic) {
+      // Stickers on a paper piece are placed on its picture.
+      const onPaper = mode === "decorate" && !!paper;
+      const classic = mode === "decorate" && !drawn && !onPaper;
+      if (ghost && !classic && !onPaper) {
         ctx.save();
         ctx.globalAlpha = 0.08;
         ctx.fillStyle = sideColor(side);
@@ -178,16 +222,19 @@ export function WorkshopView({
         ctx.stroke();
         ctx.restore();
       }
-      drawStrokes(
-        ctx,
-        {
-          v: 1,
-          style: "wire",
-          strokes: [...strokes, ...(extra ? [extra] : [])],
-        },
-        side,
-        W
-      );
+      if (onPaper) {
+        if (paperCut) drawCutout(ctx, paperCut, W);
+      } else
+        drawStrokes(
+          ctx,
+          {
+            v: 1,
+            style: "wire",
+            strokes: [...strokes, ...(extra ? [extra] : [])],
+          },
+          side,
+          W
+        );
       drawStickers(ctx, stickers, side, W, {
         alpha: mode === "draw" ? 0.35 : 1,
       });
@@ -205,14 +252,17 @@ export function WorkshopView({
     },
     // stickers/strokes derive from `current`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [current, ghost, side, type, mode, selected]
+    [current, ghost, side, type, mode, selected, paperCut]
   );
 
   useEffect(() => {
     redraw();
   }, [redraw, fontsReady]);
 
-  // 3D preview (lazy three.js)
+  // 3D preview (lazy three.js). It shows whatever is current once loaded —
+  // the account's set may have arrived meanwhile.
+  const latest = useRef({ type, side, current, idle: designs.anim.idle });
+  latest.current = { type, side, current, idle: designs.anim.idle };
   useEffect(() => {
     let disposed = false;
     void import("@/game/piece-preview").then(({ PiecePreview }) => {
@@ -221,8 +271,9 @@ export function WorkshopView({
       if (import.meta.env.DEV)
         (window as unknown as { __pgPreview?: PiecePreview }).__pgPreview =
           preview.current;
-      preview.current.show(type, side, current);
-      preview.current.setIdle(designs.anim.idle);
+      const now = latest.current;
+      preview.current.show(now.type, now.side, now.current);
+      preview.current.setIdle(now.idle);
     });
     return () => {
       disposed = true;
@@ -243,20 +294,36 @@ export function WorkshopView({
     setSaving("idle");
   };
 
-  /** Replace the current piece's strokes and/or stickers. */
-  const updatePiece = (next: { strokes?: Stroke[]; stickers?: Sticker[] }) => {
-    const s = next.strokes ?? strokes;
-    const st = next.stickers ?? stickers;
+  /**
+   * Change a piece (default: the current one): its strokes, stickers, AI
+   * picture (null = remove) and/or display. Nothing left = classic piece.
+   */
+  const updatePiece = (
+    next: {
+      strokes?: Stroke[];
+      stickers?: Sticker[];
+      art?: PieceArt | null;
+      display?: PieceDisplay;
+    },
+    forType: PieceType = type
+  ) => {
     setDesigns((d) => {
+      const prev = d.pieces[forType];
+      const s = next.strokes ?? prev?.strokes ?? [];
+      const st = next.stickers ?? stickersOf(prev);
+      const art = next.art === null ? undefined : (next.art ?? prev?.art);
+      const display = art ? (next.display ?? prev?.display) : undefined;
       const pieces = { ...d.pieces };
-      if (s.length || st.length)
-        pieces[type] = compactDesign({
+      if (s.length || st.length || art)
+        pieces[forType] = compactDesign({
           v: 1,
           style: "wire",
           strokes: s,
           ...(st.length ? { decor: { stickers: st } } : {}),
+          ...(art ? { art } : {}),
+          ...(display === "paper" ? { display } : {}),
         });
-      else delete pieces[type];
+      else delete pieces[forType];
       return { ...d, pieces };
     });
     touched();
@@ -494,29 +561,83 @@ export function WorkshopView({
           {PIECE_TYPES.map((t) => {
             const d = designs.pieces[t] ?? null;
             const n = stickersOf(d).length;
+            const onPaper = !!paperArtOf(d);
             return (
-              <button
+              <div
                 key={t}
-                type="button"
-                onClick={() => setType(t)}
-                className="pg-card flex flex-col items-center p-2 transition-transform hover:-rotate-1"
+                className="pg-card relative flex flex-col items-center p-2 transition-transform hover:-rotate-1"
                 style={{
                   outline:
                     t === type ? `3px solid ${sideColor(side)}` : undefined,
                 }}
+                data-piece-tile={t}
               >
-                <Thumb design={d} side={side} type={t} ready={fontsReady} />
-                <span className="pg-hand text-lg">{PIECE_TYPE_LABELS[t]}</span>
-                <span className="pg-hand text-sm text-[var(--pg-muted)]">
-                  {hasDrawing(d) ? "自绘" : "经典"}
-                  {n ? ` · ${n} 贴纸` : ""}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setType(t)}
+                  className="flex w-full flex-col items-center"
+                  aria-pressed={t === type}
+                >
+                  <Thumb design={d} side={side} type={t} ready={fontsReady} />
+                  <span className="pg-hand text-lg">
+                    {PIECE_TYPE_LABELS[t]}
+                  </span>
+                  <span className="pg-hand text-sm text-[var(--pg-muted)]">
+                    {onPaper ? "AI 纸片" : hasDrawing(d) ? "自绘" : "经典"}
+                    {n ? ` · ${n} 贴纸` : ""}
+                  </span>
+                </button>
+                {onPaper && (
+                  <span
+                    className="pg-ai-badge absolute top-1 right-1 px-1.5 text-xs"
+                    data-testid="ai-badge"
+                  >
+                    AI
+                  </span>
+                )}
+                {d?.art && (
+                  <fieldset
+                    className="pg-hand mt-1 flex overflow-hidden rounded-md border-[1.5px] border-[var(--pg-ink)] text-xs leading-5 whitespace-nowrap"
+                    aria-label="显示方式"
+                    data-testid="display-toggle"
+                  >
+                    {(
+                      [
+                        ["wire", "线条", "线条版"],
+                        ["paper", "纸片", "AI 纸片版"],
+                      ] as const
+                    ).map(([v, short, label]) => {
+                      const on = (d.display ?? "wire") === v;
+                      return (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={on}
+                          data-display={v}
+                          className="px-1 lg:px-1.5"
+                          title={label}
+                          style={{
+                            background: on ? "var(--pg-ink)" : undefined,
+                            color: on ? "var(--pg-paper-light)" : undefined,
+                          }}
+                          onClick={() => {
+                            setType(t);
+                            updatePiece({ display: v }, t);
+                          }}
+                        >
+                          <span className="lg:hidden">{short}</span>
+                          <span className="hidden lg:inline">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </fieldset>
+                )}
+              </div>
             );
           })}
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
           <div>
             <canvas
               ref={canvasRef}
@@ -879,13 +1000,31 @@ export function WorkshopView({
                 </button>
               </div>
             ) : (
-              <div
-                className="pg-sticky mt-4 text-lg"
-                style={{ transform: "rotate(-1deg)" }}
-              >
-                小贴士：棋子的底座永远保留汉字，对手一眼就能认出是什么棋。
-                {!signedIn && " 登录后套装会存到账号里，换设备也能用。"}
-              </div>
+              <>
+                <AiPolishPanel
+                  signedIn={signedIn}
+                  type={type}
+                  side={side}
+                  design={current}
+                  onUse={(t, r) =>
+                    updatePiece(
+                      {
+                        art: { kind: "paper", url: r.url, aiId: r.id },
+                        display: "paper",
+                      },
+                      t
+                    )
+                  }
+                  onRemoveArt={() => updatePiece({ art: null })}
+                />
+                <div
+                  className="pg-sticky mt-4 text-lg"
+                  style={{ transform: "rotate(-1deg)" }}
+                >
+                  小贴士：棋子的底座永远保留汉字，对手一眼就能认出是什么棋。
+                  {!signedIn && " 登录后套装会存到账号里，换设备也能用。"}
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -906,6 +1045,8 @@ function Thumb({
   ready: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const paper = paperArtOf(design);
+  const cutout = usePaperCutout(paper?.url ?? null);
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
@@ -916,7 +1057,8 @@ function Thumb({
     ctx.fillRect(0, 0, S, S);
     ctx.restore();
     const stickers = stickersOf(design);
-    if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
+    if (paper && cutout) drawCutout(ctx, cutout, S);
+    else if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
     else if (stickers.length)
       drawClassicDisc(ctx, PIECE_NAMES[side][type], side, S);
     else {
@@ -934,7 +1076,7 @@ function Thumb({
       ctx.restore();
     }
     drawStickers(ctx, stickers, side, S);
-  }, [design, side, type, ready]);
+  }, [design, side, type, ready, paper, cutout]);
   return (
     <canvas ref={ref} width={120} height={120} className="size-16 md:size-20" />
   );

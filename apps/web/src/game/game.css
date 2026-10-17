@@ -274,3 +274,97 @@
   accent-color: var(--pg-red);
   cursor: pointer;
 }
+
+/* AI 润色: a pencil sketches a little character, then hatches colour in. */
+.pg-ai-outline,
+.pg-ai-hatch {
+  stroke-dasharray: 100;
+  animation: 3.4s linear infinite;
+}
+.pg-ai-outline {
+  animation-name: pg-ai-outline;
+}
+.pg-ai-hatch {
+  animation-name: pg-ai-hatch;
+}
+.pg-ai-eyes {
+  animation: pg-ai-eyes 3.4s linear infinite;
+}
+@keyframes pg-ai-outline {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  43%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes pg-ai-hatch {
+  0%,
+  43% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  85%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes pg-ai-eyes {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  87%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.pg-ai-pencil-track {
+  /* Outline + hatching of the sketch above (200×160 box). */
+  offset-path: path(
+    "M62 128 C 40 126, 34 96, 52 84 C 42 62, 58 40, 82 46 C 88 24, 120 24, 126 46 C 150 40, 166 62, 152 84 C 170 96, 164 126, 142 128 Z M66 118 L 80 64 L 88 116 L 102 58 L 110 114 L 124 60 L 130 112 L 142 80"
+  );
+  offset-rotate: 0deg;
+  offset-anchor: 20px 90px;
+  animation: pg-ai-pencil-move 3.4s linear infinite;
+}
+@keyframes pg-ai-pencil-move {
+  0% {
+    offset-distance: 0%;
+  }
+  85%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+.pg-ai-badge {
+  font-family: var(--pg-font-cute);
+  background: #fff3a8;
+  border: 1.5px solid var(--pg-ink);
+  border-radius: 7px 4px 8px 3px;
+  box-shadow: 1px 2px 0 rgb(43 36 32 / 0.25);
+  transform: rotate(8deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-ai-outline,
+  .pg-ai-hatch,
+  .pg-ai-eyes,
+  .pg-ai-pencil-track {
+    animation: none;
+  }
+}
