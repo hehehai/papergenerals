@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  aiArtOf,
+  BUILTIN_SETS,
+  builtinArtOf,
+  builtinDesign,
   compactDesign,
   DEFAULT_PIECE_ANIM,
+  DEFAULT_SET,
+  FOREST_SET,
   MAX_STICKERS,
   normalizePieceSet,
   paperArtOf,
@@ -108,7 +114,7 @@ describe("AI paper art", () => {
       display: "paper",
     });
     expect(r.success).toBe(true);
-    expect(r.data?.art?.url).toBe(art.url);
+    expect(r.data?.art).toMatchObject({ url: art.url });
     expect(paperArtOf(r.data)).toEqual({ ...art, aiId: "abc-DEF_9" });
     expect(ok({ v: 1, art, display: "paper" })).toBe(true);
     // art without strokes but shown as wire = classic disc
@@ -168,6 +174,78 @@ describe("AI paper art", () => {
         pieces: { N: { ...d, art: { kind: "paper", url: "http://x/y.png" } } },
       })
     ).toBe(null);
+  });
+});
+
+describe("built-in character art", () => {
+  const forest = { kind: "builtin", id: "forest" };
+  const ok = (d: unknown) => pieceDesignSchema.safeParse(d).success;
+
+  it("accepts built-in art alone, with strokes and with stickers", () => {
+    expect(ok({ v: 1, art: forest, display: "paper" })).toBe(true);
+    expect(ok({ ...legacyDesign, art: forest, display: "paper" })).toBe(true);
+    expect(ok({ ...legacyDesign, art: forest })).toBe(true);
+    expect(
+      ok({
+        v: 1,
+        art: forest,
+        display: "paper",
+        decor: { stickers: [sticker()] },
+      })
+    ).toBe(true);
+  });
+
+  it("rejects unknown built-in ids and smuggled URLs", () => {
+    expect(ok({ v: 1, art: { kind: "builtin", id: "ocean" } })).toBe(false);
+    expect(ok({ v: 1, art: { kind: "builtin" } })).toBe(false);
+    // a builtin ref never carries a URL through
+    const d = pieceDesignSchema.parse({
+      v: 1,
+      art: { ...forest, url: "https://evil.example/x.png" },
+      display: "paper",
+    });
+    expect(d.art).toEqual(forest);
+  });
+
+  it("tells built-in and AI art apart", () => {
+    const b = pieceDesignSchema.parse({ v: 1, art: forest, display: "paper" });
+    expect(builtinArtOf(b)).toEqual(forest);
+    expect(aiArtOf(b)).toBe(null);
+    const wire = pieceDesignSchema.parse({ v: 1, art: forest });
+    expect(builtinArtOf(wire)).toBe(null);
+    const ai = pieceDesignSchema.parse({
+      v: 1,
+      art: { kind: "paper", url: "/media/ai/u/x.png" },
+      display: "paper",
+    });
+    expect(builtinArtOf(ai)).toBe(null);
+    expect(aiArtOf(ai)?.url).toBe("/media/ai/u/x.png");
+  });
+
+  it("FOREST_SET is the default and uses the characters everywhere", () => {
+    expect(DEFAULT_SET).toBe(FOREST_SET);
+    expect(Object.keys(FOREST_SET.pieces).sort()).toEqual(
+      ["A", "B", "C", "K", "N", "P", "R"].sort()
+    );
+    for (const d of Object.values(FOREST_SET.pieces))
+      expect(builtinArtOf(d)).toEqual(forest);
+    expect(normalizePieceSet(FOREST_SET)).toEqual(FOREST_SET);
+    expect(compactDesign(builtinDesign())).toEqual(builtinDesign());
+    const r = clientMessageSchema.safeParse({
+      t: "designs",
+      designs: FOREST_SET,
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("offers forest / lines / classic as starting sets", () => {
+    expect(BUILTIN_SETS.map((s) => s.id)).toEqual([
+      "forest",
+      "lines",
+      "classic",
+    ]);
+    for (const s of BUILTIN_SETS)
+      expect(normalizePieceSet(s.set)).toEqual(s.set);
   });
 });
 

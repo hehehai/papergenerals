@@ -78,7 +78,7 @@ export const AI_MEDIA_URL_RE =
   /^\/media\/ai\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(png|jpeg|jpg|webp)$/;
 
 /** A picture of the piece (AI polish result) shown as a paper standee. */
-export const pieceArtSchema = z.object({
+export const aiPieceArtSchema = z.object({
   kind: z.literal("paper"),
   url: z.string().max(200).regex(AI_MEDIA_URL_RE),
   /** The generation the image came from (ai_generations.id). */
@@ -87,6 +87,26 @@ export const pieceArtSchema = z.object({
     .regex(/^[A-Za-z0-9_-]{1,64}$/)
     .optional(),
 });
+export type AiPieceArt = z.infer<typeof aiPieceArtSchema>;
+
+/**
+ * Character art that ships with the app (drawn client-side, no network):
+ * `{ kind: "builtin", id: "forest" }` = the 森林套装 character of the piece's
+ * own type, in its side's colours.
+ */
+export const BUILTIN_ART_IDS = ["forest"] as const;
+export type BuiltinArtId = (typeof BUILTIN_ART_IDS)[number];
+export const builtinPieceArtSchema = z.object({
+  kind: z.literal("builtin"),
+  id: z.enum(BUILTIN_ART_IDS),
+});
+export type BuiltinPieceArt = z.infer<typeof builtinPieceArtSchema>;
+
+/** The picture a piece can stand up as a paper standee. */
+export const pieceArtSchema = z.discriminatedUnion("kind", [
+  aiPieceArtSchema,
+  builtinPieceArtSchema,
+]);
 export type PieceArt = z.infer<typeof pieceArtSchema>;
 
 /** How a piece's figure is shown: 3D wire strokes or the paper standee. */
@@ -200,6 +220,17 @@ export const stickersOf = (d: PieceDesign | null | undefined): Sticker[] =>
 export const paperArtOf = (
   d: PieceDesign | null | undefined
 ): PieceArt | null => (d?.display === "paper" && d.art ? d.art : null);
+/** The piece's AI picture (shown or not). */
+export const aiArtOf = (
+  d: PieceDesign | null | undefined
+): AiPieceArt | null => (d?.art?.kind === "paper" ? d.art : null);
+/** The built-in character the piece is set to show, if any. */
+export const builtinArtOf = (
+  d: PieceDesign | null | undefined
+): BuiltinPieceArt | null => {
+  const art = paperArtOf(d);
+  return art?.kind === "builtin" ? art : null;
+};
 
 /** Round coordinates to keep payloads small. */
 export function compactDesign(design: PieceDesign): PieceDesign {
@@ -392,8 +423,49 @@ const SAMPLE_PIECES: PieceSetDesigns["pieces"] = {
   ),
 };
 
-/** The built-in "doodle" set shown to new players. */
+/** 线条套装: the hand-drawn wire doodles (horse, soldier, chariot, cannon). */
 export const SAMPLE_SET: PieceSetDesigns = {
   pieces: SAMPLE_PIECES,
   anim: { ...DEFAULT_PIECE_ANIM },
 };
+
+/** A piece showing a built-in character as its paper standee. */
+export const builtinDesign = (id: BuiltinArtId = "forest"): PieceDesign => ({
+  v: 1,
+  style: "wire",
+  strokes: [],
+  art: { kind: "builtin", id },
+  display: "paper",
+});
+
+/**
+ * 森林套装: the colored-pencil cartoon characters (owl general, bee guards,
+ * elephants, horses, carts, cannons, mushroom soldiers) — the default set.
+ */
+export const FOREST_SET: PieceSetDesigns = {
+  pieces: Object.fromEntries(
+    PIECE_TYPES.map((t) => [t, builtinDesign("forest")])
+  ) as PieceSetDesigns["pieces"],
+  anim: { ...DEFAULT_PIECE_ANIM },
+};
+
+/** The set players start with (guests, new accounts, the computer in /ai). */
+export const DEFAULT_SET = FOREST_SET;
+
+/** Starting sets offered in the workshop. */
+export const BUILTIN_SETS = [
+  { id: "forest", name: "森林套装", hint: "彩铅小动物", set: FOREST_SET },
+  { id: "lines", name: "线条套装", hint: "会转的 3D 线条", set: SAMPLE_SET },
+  {
+    id: "classic",
+    name: "经典棋子",
+    hint: "朴素的木头棋子",
+    set: { pieces: {}, anim: { ...DEFAULT_PIECE_ANIM } },
+  },
+] as const satisfies readonly {
+  id: string;
+  name: string;
+  hint: string;
+  set: PieceSetDesigns;
+}[];
+export type BuiltinSetId = (typeof BUILTIN_SETS)[number]["id"];
