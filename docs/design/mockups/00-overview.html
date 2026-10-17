@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>00 概览 · 用户流程</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/rough.js"></script><script src="doodles.js"></script>
+<style>
+  h1 { position: absolute; left: 40px; top: 18px; margin: 0; font-family: LC; font-weight: normal; font-size: 54px; }
+  h1 span { font-family: MSZ; color: #d9532c; }
+  .subt { position: absolute; left: 44px; top: 86px; font-size: 18px; color: #6a6470; }
+  .th { position: absolute; width: 300px; padding: 8px 8px 0; background: #fffdf7; box-shadow: 2px 6px 14px rgba(80, 60, 30, .22); }
+  .th img { display: block; width: 284px; height: 178px; border: 1px solid rgba(0, 0, 0, .12); }
+  .th .cap { font-family: KL; font-size: 19px; padding: 4px 4px 8px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .th .cap b { font-family: KL; font-weight: normal; font-size: 16px; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+  .th .cap small { font-family: KL; font-size: 13px; color: #8a8494; margin-left: auto; }
+  .al { position: absolute; font-family: LC; font-size: 22px; white-space: nowrap; }
+  #arrows { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; overflow: visible; }
+</style></head>
+<body class="grid">
+<svg id="arrows"></svg>
+<h1><span>纸上象棋</span> · 产品流程概览</h1>
+<div class="subt">Doodle Xiangqi · 在笔记本上和朋友杀一盘 —— 6 个核心界面与用户流转</div>
+<svg data-doodle="garland" style="left:700px;top:-2px;width:420px"></svg>
+<svg data-doodle="sun" style="left:1320px;top:8px;width:96px"></svg>
+<svg data-doodle="cloud" style="left:1180px;top:30px;width:90px"></svg>
+
+<div class="th" id="t1" style="left:24px;top:196px;transform:rotate(-1.5deg)"><img src="../docs/img/01-home-login.png"><div class="cap"><b style="background:#e0572e">1</b>首页 + 登录<small>大厅 · 三种登录</small></div><div class="tape" style="left:112px;top:-12px"></div></div>
+<div class="th" id="t2" style="left:404px;top:204px;transform:rotate(1deg)"><img src="../docs/img/02-room-share.png"><div class="cap"><b style="background:#4357b8">2</b>创建房间 & 分享<small>二维码 · 链接</small></div><div class="tape" style="left:112px;top:-12px;transform:rotate(4deg)"></div></div>
+<div class="th" id="t3" style="left:784px;top:196px;transform:rotate(-1deg)"><img src="../docs/img/03-match-3d.png"><div class="cap"><b style="background:#e0572e">3</b>对局 · 3D 纸上棋盘<small>走子 · 聊天</small></div><div class="tape" style="left:112px;top:-12px;transform:rotate(-3deg)"></div></div>
+<div class="th" id="t6" style="left:1110px;top:566px;transform:rotate(2deg)"><img src="../docs/img/06-result-rank.png"><div class="cap"><b style="background:#3f8a3a">6</b>结算 & 积分<small>段位 · 天梯</small></div><div class="tape" style="left:112px;top:-12px;transform:rotate(2deg)"></div></div>
+<div class="th" id="t4" style="left:228px;top:596px;transform:rotate(1.5deg)"><img src="../docs/img/04-workshop-draw.png"><div class="cap"><b style="background:#7fae5a">4</b>棋子工坊 · 绘制<small>线稿 → 3D</small></div><div class="tape" style="left:112px;top:-12px;transform:rotate(-2deg)"></div></div>
+<div class="th" id="t5" style="left:628px;top:606px;transform:rotate(-1.2deg)"><img src="../docs/img/05-workshop-decorate.png"><div class="cap"><b style="background:#7fae5a">5</b>装饰 & 套装<small>贴纸 · 动画</small></div><div class="tape" style="left:112px;top:-12px;transform:rotate(3deg)"></div></div>
+
+<div class="al" style="left:478px;top:146px;color:#e0572e">快速匹配（约 8 秒）</div>
+<div class="al" style="left:334px;top:236px;color:#4357b8;font-size:20px;line-height:1.1;text-align:center">创建<br>房间</div>
+<div class="al" style="left:714px;top:236px;color:#4357b8;font-size:20px;line-height:1.1;text-align:center">对手<br>加入</div>
+<div class="al" style="left:1150px;top:432px;color:#3f8a3a">终局</div>
+<div class="al" style="left:1200px;top:196px;color:#e0572e">再来一局 ↺</div>
+<div class="al" style="left:126px;top:496px;color:#3f8a3a">棋子工坊</div>
+<div class="al" style="left:536px;top:640px;color:#3f8a3a;font-size:20px;line-height:1.1;text-align:center">画完<br>去装饰</div>
+<div class="al" style="left:940px;top:468px;color:#7a5a20;font-size:20px;line-height:1.15">对局中使用<br>自定义棋子</div>
+
+<svg data-doodle="whale" style="left:936px;top:744px;width:160px"></svg>
+<div class="sticky" style="left:18px;top:796px;width:200px;transform:rotate(-3deg);font-size:16px;line-height:1.35;padding:10px 12px">主线：登录 → 大厅 →<br>建房/分享 → 对局 → 结算<div class="tape" style="left:56px;top:-12px;width:60px"></div></div>
+<svg data-doodle="star" style="left:1360px;top:300px;width:28px"></svg>
+<svg data-doodle="heart" style="left:560px;top:830px;width:28px"></svg>
+
+<script>
+DX.ready(() => {
+  const A = document.getElementById('arrows');
+  const R = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 }; };
+  const arrow = (pts, c, dash) => {
+    const n = DX.curve(A, pts, { stroke: c, sw: 2.6 });
+    if (dash) n.querySelectorAll('path').forEach((p) => p.setAttribute('stroke-dasharray', '8 7'));
+    const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]]; const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 16;
+    DX.line(A, [[b[0] - Math.cos(ang - 0.45) * L, b[1] - Math.sin(ang - 0.45) * L], b, [b[0] - Math.cos(ang + 0.45) * L, b[1] - Math.sin(ang + 0.45) * L]], { stroke: c, sw: 2.6 });
+  };
+  const t1 = R('t1'), t2 = R('t2'), t3 = R('t3'), t4 = R('t4'), t5 = R('t5'), t6 = R('t6');
+  arrow([[t1.cx, t1.t - 4], [t1.cx + 120, 136], [600, 128], [t3.cx - 120, 136], [t3.cx - 10, t3.t - 6]], '#e0572e', true); // 1 ⇢ 3 quick match
+  arrow([[t1.r + 4, t1.cy + 20], [(t1.r + t2.l) / 2, t1.cy + 10], [t2.l - 6, t2.cy + 20]], '#4357b8');            // 1 → 2
+  arrow([[t2.r + 4, t2.cy + 20], [(t2.r + t3.l) / 2, t2.cy + 10], [t3.l - 6, t3.cy + 16]], '#4357b8');            // 2 → 3
+  arrow([[t3.r - 20, t3.b - 30], [t3.r + 30, t3.b + 40], [t6.l + 70, t6.t - 8]], '#3f8a3a');                       // 3 → 6
+  arrow([[t6.r - 60, t6.t - 6], [t6.r - 20, 400], [t6.r - 70, 250], [t3.r + 8, t3.t + 60]], '#e0572e', true);     // 6 ⇢ 3 rematch
+  arrow([[t1.cx - 60, t1.b + 6], [t1.cx - 50, t4.cy - 40], [t4.l - 8, t4.cy]], '#3f8a3a');                         // 1 → 4
+  arrow([[t4.r + 6, t4.cy + 40], [(t4.r + t5.l) / 2, t4.cy + 30], [t5.l - 6, t5.cy + 30]], '#3f8a3a');              // 4 → 5
+  arrow([[t5.cx + 60, t5.t - 6], [t5.cx + 90, 520], [t3.cx + 20, t3.b + 8]], '#7a5a20', true);                     // 5 ⇢ 3 custom pieces
+});
+</script>
+</body></html>

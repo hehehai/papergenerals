@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>03 对局主界面</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/rough.js"></script><script src="doodles.js"></script><script src="board3d.js"></script>
+<style>
+  #board { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; }
+  .card { position: absolute; left: 20px; width: 266px; padding: 12px 12px; }
+  .card .row { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 54px; height: 54px; flex: none; position: relative; }
+  .avatar svg { position: absolute; left: 0; top: 0; width: 54px; height: 54px; }
+  .name { font-size: 22px; white-space: nowrap; }
+  .rank { font-size: 14px; color: var(--pencil); white-space: nowrap; }
+  .timer { font-family: LC; font-size: 29px; line-height: 1; margin-left: auto; }
+  .caps { display: flex; gap: 4px; margin-top: 8px; align-items: center; font-size: 13px; color: var(--pencil); }
+  .tok { width: 22px; height: 22px; border-radius: 50%; font-family: MSZ; font-size: 15px; display: flex; align-items: center; justify-content: center; background: #fdf7e8; }
+  .tok.b { color: #2a3488; border: 1.5px solid #4d62c4; }
+  .tok.r { color: #c0391b; border: 1.5px solid #e8643a; }
+  .moves { left: 26px; top: 150px; width: 238px; height: 470px; padding: 20px 18px 10px 22px; transform: rotate(-1.2deg); }
+  .moves h3 { margin: 0 0 4px; font-family: LC; font-size: 30px; font-weight: normal; line-height: 30px; }
+  .moves ol { margin: 0; padding: 0; list-style: none; font-family: LC; font-size: 21px; line-height: 30px; color: #3b3550; }
+  .moves li { display: flex; gap: 8px; white-space: nowrap; }
+  .moves li i { font-style: normal; color: var(--faint); width: 24px; text-align: right; }
+  .moves li .r { color: #b8401f; } .moves li .b { color: #2a3488; }
+  .ctl { position: absolute; left: 24px; top: 646px; display: flex; gap: 10px; }
+  .ctl .btn { font-size: 18px; padding: 6px 14px; }
+  .chat { position: absolute; left: 1176px; top: 22px; width: 242px; height: 560px; padding: 14px; }
+  .tabs { display: flex; gap: 16px; font-size: 20px; margin-bottom: 10px; }
+  .tabs .on { position: relative; }
+  .msg { font-family: LC; font-size: 21px; padding: 8px 12px; margin: 10px 0; max-width: 190px; line-height: 1.25; }
+  .msg.me { margin-left: auto; }
+  .sys { font-size: 14px; color: var(--pencil); text-align: center; margin: 8px 0; }
+  .chips { position: absolute; left: 14px; right: 14px; bottom: 64px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 16px; padding: 4px 10px; }
+  .input { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 40px; padding: 8px 12px; font-family: LC; font-size: 20px; color: var(--faint); }
+  .status { position: absolute; left: 500px; top: 26px; width: 440px; text-align: center; }
+  .status .t1 { font-family: LC; font-size: 40px; }
+  .status .t2 { font-size: 16px; color: var(--pencil); margin-top: 2px; }
+</style></head>
+<body class="grid">
+<svg id="board" viewBox="0 0 1440 900"></svg>
+
+<!-- decorations -->
+<svg data-doodle="sun" style="left:300px;top:12px;width:104px"></svg>
+<svg data-doodle="rainbow" style="left:960px;top:34px;width:200px"></svg>
+<svg data-doodle="cloud" style="left:1050px;top:110px;width:86px"></svg>
+<svg data-doodle="grass" style="left:300px;top:690px;width:50px"></svg>
+<svg data-doodle="grass" style="left:1110px;top:700px;width:44px"></svg>
+<svg data-doodle="flower" style="left:310px;top:430px;width:38px"></svg>
+<svg data-doodle="mushroom" style="left:1100px;top:440px;width:52px"></svg>
+<svg data-doodle="whale" style="left:1210px;top:690px;width:190px"></svg>
+<svg data-doodle="star" style="left:1180px;top:640px;width:26px"></svg>
+<svg data-doodle="star" data-color="#4d62c4" data-light="#d3d9f6" data-stroke="#232b6e" style="left:1400px;top:620px;width:22px"></svg>
+<svg data-doodle="swirl" style="left:1130px;top:300px;width:34px"></svg>
+
+<div class="status">
+  <div class="t1">轮到你了 · 红方走棋</div>
+  <div class="t2">第 12 回合 · 积分赛 · 10+5</div>
+</div>
+
+<!-- opponent card (top) -->
+<div class="card" style="top:20px" data-r="rect" data-bg="rgba(201,208,242,.55)" data-stroke="#232b6e" data-shadow="1">
+  <div class="row">
+    <div class="avatar" data-r="ellipse" data-bg="#eef0fb" data-stroke="#232b6e"><svg data-piece="k" data-side="blue" data-base="no" data-vb="-34 -80 68 68"></svg></div>
+    <div><div class="name">墨小白</div><div class="rank"><b style="color:#2a3488;font-weight:normal">黑方</b> · 墨客 · 1602</div></div>
+    <div class="timer" style="color:#2a3488">07:42</div>
+  </div>
+  <div class="caps">吃子 <span class="tok r">兵</span><span class="tok r">炮</span></div>
+</div>
+
+<!-- move list on a torn strip -->
+<div class="torn moves">
+  <h3>棋谱</h3>
+  <ol>
+    <li><i>1.</i><span class="r">炮二平五</span><span class="b">马8进7</span></li>
+    <li><i>2.</i><span class="r">马二进三</span><span class="b">车9平8</span></li>
+    <li><i>3.</i><span class="r">车一平二</span><span class="b">马2进3</span></li>
+    <li><i>4.</i><span class="r">兵七进一</span><span class="b">卒7进1</span></li>
+    <li><i>5.</i><span class="r">马八进七</span><span class="b">炮8进4</span></li>
+    <li><i>6.</i><span class="r">炮五进四</span><span class="b">马3进5</span></li>
+    <li><i>7.</i><span class="r">炮八平五</span><span class="b">炮2平5</span></li>
+    <li><i>8.</i><span class="r">马七进八</span><span class="b">车1进1</span></li>
+    <li><i>9.</i><span class="r">车二进六</span><span class="b">马5进4</span></li>
+    <li><i>10.</i><span class="r">马八退九</span><span class="b">车8进4</span></li>
+    <li><i>11.</i><span class="r">炮五退一</span><span class="b" id="lastmv" data-r="ellipse" data-stroke="#2a3488" data-sw="1.6" style="padding:0 6px">马5进4</span></li>
+    <li><i>12.</i><span class="r" style="opacity:.55">✎ …</span></li>
+  </ol>
+</div>
+
+<div class="ctl">
+  <div class="btn" data-r="rect" data-bg="#fdf7e8">悔棋</div>
+  <div class="btn" data-r="rect" data-bg="#fdf7e8">求和</div>
+  <div class="btn" data-r="rect" data-bg="#fde3dc" data-stroke="#a63a1f">认输</div>
+</div>
+
+<!-- my card (bottom) -->
+<div class="card" style="top:752px" data-r="rect" data-bg="rgba(251,201,166,.6)" data-stroke="#8f3a20" data-shadow="1">
+  <div class="row">
+    <div class="avatar" data-r="ellipse" data-bg="#fff3e8" data-stroke="#8f3a20"><svg data-piece="p" data-side="red" data-base="no" data-vb="-34 -78 68 68"></svg></div>
+    <div><div class="name">纸飞机（我）</div><div class="rank"><b style="color:#b8401f;font-weight:normal">红方</b> · 墨客 · 1580</div></div>
+    <div class="timer" id="mytimer" style="color:#b8401f">05:16</div>
+  </div>
+  <div class="caps">吃子 <span class="tok b">卒</span><span class="tok b">卒</span><span class="tok b">马</span><span style="margin-left:auto;color:#b8401f">思考中…</span></div>
+</div>
+
+<!-- chat -->
+<div class="chat" data-r="rect" data-bg="rgba(251,248,239,.92)" data-shadow="1">
+  <div class="tabs"><span class="on" data-r="underline" data-stroke="#e0572e" data-sw="2.4">聊天</span><span class="muted">观战 (12)</span></div>
+  <div class="msg" data-r="rect" data-radius="14" data-bg="#e3e8fb" data-stroke="#232b6e">嘿嘿，跳马！<br>将军~</div>
+  <div style="display:flex;align-items:center;gap:6px"><svg data-doodle="emoji" data-mood="smug" style="position:relative;width:46px;height:46px"></svg><span class="muted" style="font-size:13px">墨小白 发送了表情</span></div>
+  <div class="msg me" data-r="rect" data-radius="14" data-bg="#fde3c8" data-stroke="#8f3a20">等我想想…</div>
+  <div class="sys">— 黑方 马5进4 · 将军！—</div>
+  <div class="msg" data-r="rect" data-radius="14" data-bg="#e3e8fb" data-stroke="#232b6e" style="display:flex;align-items:center;gap:6px">看我小黑马<svg data-piece="h" data-side="blue" data-base="no" data-mood="smug" data-vb="-40 -90 84 92" style="position:relative;width:52px;height:56px"></svg></div>
+  <div class="msg me" data-r="rect" data-radius="14" data-bg="#fde3c8" data-stroke="#8f3a20">这马跳得好刁钻 <svg data-doodle="emoji" data-mood="worried" style="position:relative;width:24px;height:24px;vertical-align:-6px"></svg></div>
+  <div class="chips">
+    <span class="chip" data-r="rect" data-radius="10" data-bg="#fff">好棋！</span>
+    <span class="chip" data-r="rect" data-radius="10" data-bg="#fff">快点吧~</span>
+    <span class="chip" data-r="rect" data-radius="10" data-bg="#fff">再来一局</span>
+    <span class="chip" data-r="rect" data-radius="10" data-bg="#fff"><svg data-doodle="emoji" data-mood="open" style="position:relative;width:20px;height:20px;vertical-align:-4px"></svg></span>
+  </div>
+  <div class="input" data-r="rect" data-bg="#fff">说点什么… ✎</div>
+</div>
+
+<div class="sticky pink" id="check" style="left:820px;top:800px;transform:rotate(-5deg);font-size:46px;padding:6px 22px;color:#b0281e">将军!<div class="tape" style="left:46px;top:-12px;transform:rotate(4deg)"></div></div>
+<svg data-doodle="arrow" data-vb="0 0 100 60" data-pts="[[92,52],[60,24],[8,14]]" data-stroke="#b0281e" data-sw="2.6" style="left:742px;top:758px;width:100px;height:60px"></svg>
+
+<div class="sticky blue" style="left:284px;top:560px;width:150px;transform:rotate(3deg);font-size:19px;line-height:1.25;padding:10px 12px">被将军时<br>只有能解将的<br>走法会亮起哦</div>
+
+<script>
+DX.ready(() => {
+  const B = makeBoard(document.getElementById('board'), { cx: 720, cy: 442, focal: 1120, tilt: 55, riverU: [1.15, 5.9] });
+  // hints for the selected red horse at (1,3)
+  for (const [u, v] of [[0, 1], [2, 1], [0, 5], [2, 5], [3, 4]]) {
+    B.ring(u, v, { r: 0.2, stroke: '#9a93a0', sw: 1.6, dash: '3 4', rough: 0.8 });
+    const p = B.P(u, v), s = B.S(p[2]);
+    DX.plain(B.gMarks, `M${p[0] - 5 * s},${p[1] - 4 * s} L${p[0] + 5 * s},${p[1] + 4 * s} M${p[0] + 5 * s},${p[1] - 4 * s} L${p[0] - 5 * s},${p[1] + 4 * s}`, { stroke: '#9a93a0', 'stroke-width': 1.6 });
+  }
+  B.ring(3, 2, { r: 0.5, stroke: '#e0572e', sw: 2.8, fill: 'rgba(240,120,70,.16)' });
+  B.ring(3, 2, { r: 0.56, stroke: '#e0572e', sw: 1.4, start: 1.3, rough: 1.6 });
+  B.ring(1, 3, { r: 0.48, stroke: '#f0a020', sw: 3, fill: 'rgba(255,220,120,.35)' });
+  // ghost at the black horse's origin
+  B.ring(4, 4, { r: 0.42, stroke: '#4d62c4', sw: 1.4, dash: '5 5', rough: 0.6 });
+
+  const R = 'red', K = 'blue';
+  B.pieces([
+    ['k', R, 4, 0, { mood: 'worried' }], ['a', R, 3, 0], ['a', R, 5, 0], ['e', R, 2, 0], ['e', R, 6, 0],
+    ['r', R, 0, 0], ['r', R, 8, 1], ['h', R, 1, 3, { lift: 16, mood: 'open' }], ['h', R, 6, 2],
+    ['c', R, 4, 2], ['c', R, 7, 4], ['p', R, 0, 3], ['p', R, 2, 4], ['p', R, 6, 3], ['p', R, 8, 3],
+    ['k', K, 4, 9], ['a', K, 3, 9], ['a', K, 5, 9], ['e', K, 2, 9], ['e', K, 6, 9],
+    ['r', K, 0, 9], ['r', K, 8, 7], ['h', K, 3, 2, { mood: 'smug' }], ['h', K, 6, 7],
+    ['c', K, 1, 7], ['c', K, 4, 6], ['p', K, 0, 6], ['p', K, 2, 6], ['p', K, 6, 6], ['p', K, 8, 6], ['p', K, 4, 5],
+  ]);
+  B.trail([4, 4], [3, 2], { hop: 48, color: '#2a3488', n: 14 });
+  // "吃!" label near capture target
+  const p = B.P(3, 2);
+  DX.el('text', { x: p[0] - 100, y: p[1] - 50, 'font-family': 'LC', 'font-size': 40, fill: '#e0572e', stroke: '#fbf8ef', 'stroke-width': 7, 'paint-order': 'stroke', 'stroke-linejoin': 'round', transform: `rotate(-8 ${p[0] - 100} ${p[1] - 50})` }, B.gTop).textContent = '吃!';
+  // pencil scribble around my timer
+});
+</script>
+</body></html>

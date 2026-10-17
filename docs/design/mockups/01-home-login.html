@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>01 首页 + 登录</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/rough.js"></script><script src="doodles.js"></script><script src="board3d.js"></script>
+<style>
+  #hero { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; }
+  .title { position: absolute; left: 132px; top: 70px; font-family: MSZ; font-size: 128px; line-height: 1; color: #2f2b3a; letter-spacing: 6px; }
+  .title .z { color: #d9532c; }
+  .sub { position: absolute; left: 140px; top: 236px; font-family: LC; font-size: 34px; color: #4a4558; }
+  .menu { position: absolute; left: 136px; top: 312px; display: flex; flex-direction: column; gap: 22px; }
+  .menu .btn { width: 400px; white-space: nowrap; height: 82px; justify-content: flex-start; padding-left: 22px; font-size: 32px; gap: 16px; }
+  .menu .btn small { font-family: LC; font-size: 18px; color: #6a6470; margin-left: auto; margin-right: 18px; }
+  .menu .ic { width: 58px; height: 58px; position: relative; flex: none; }
+  .menu .ic svg { position: absolute; inset: 0; width: 58px; height: 58px; }
+  .pcard { position: absolute; left: 136px; top: 656px; width: 440px; white-space: nowrap; padding: 16px 18px; }
+  .pcard .row { display: flex; gap: 14px; align-items: center; }
+  .pcard .av { width: 70px; height: 70px; position: relative; flex: none; }
+  .pcard .av svg { position: absolute; inset: 0; width: 70px; height: 70px; }
+  .bar { height: 18px; position: relative; margin-top: 10px; }
+  .login { position: absolute; left: 1046px; top: 120px; width: 350px; height: 640px; padding: 30px 30px; transform: rotate(1.6deg); background: #fffdf6; box-shadow: 3px 8px 18px rgba(80, 60, 30, .18); }
+  .login h2 { margin: 0; font-family: LC; font-weight: normal; font-size: 44px; }
+  .login p { font-size: 16px; color: #6a6470; margin: 6px 0 24px; line-height: 1.5; }
+  .login .btn { width: 100%; height: 64px; font-size: 24px; margin-bottom: 18px; justify-content: flex-start; padding-left: 20px; }
+  .login .ic { width: 38px; height: 38px; flex: none; position: relative; }
+  .login .ic svg { position: absolute; inset: 0; }
+  .or { text-align: center; font-family: LC; font-size: 20px; color: #9a93a0; margin: 6px 0 14px; }
+  .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: #6a6470; line-height: 1.5; margin-top: 18px; }
+  .chk { width: 22px; height: 22px; flex: none; position: relative; }
+  .note { position: absolute; font-family: LC; color: #8a8494; font-size: 20px; }
+</style></head>
+<body class="ruled">
+<svg id="hero" viewBox="0 0 1440 900"></svg>
+
+<svg data-doodle="garland" style="left:560px;top:-4px;width:520px"></svg>
+<svg data-doodle="sun" style="left:1300px;top:10px;width:120px"></svg>
+<svg data-doodle="rainbow" style="left:680px;top:112px;width:240px"></svg>
+<svg data-doodle="cloud" style="left:930px;top:180px;width:90px"></svg>
+<svg data-doodle="whale" style="left:820px;top:760px;width:190px"></svg>
+<svg data-doodle="plane" style="left:570px;top:232px;width:110px"></svg>
+<svg data-doodle="grass" style="left:600px;top:760px;width:50px"></svg>
+<svg data-doodle="flower" style="left:640px;top:740px;width:40px"></svg>
+<svg data-doodle="flower" data-color="#8ab4f0" data-light="#dce8fb" data-stroke="#4a6fb0" style="left:1000px;top:770px;width:36px"></svg>
+<svg data-doodle="star" style="left:600px;top:290px;width:26px"></svg>
+<svg data-doodle="heart" style="left:1010px;top:300px;width:30px"></svg>
+
+<div class="title">纸<span class="z">上</span>象棋</div>
+<svg data-doodle="underline" data-stroke="#e0572e" style="left:140px;top:206px;width:420px"></svg>
+<div class="sub">在笔记本上，和朋友杀一盘</div>
+
+<div class="menu">
+  <div class="btn" data-r="rect" data-fill="#f39a6a" data-bg="#fde6d4" data-stroke="#8f3a20" data-sw="2.2" data-gap="10" data-shadow="1">
+    <span class="ic"><svg data-piece="h" data-side="red" data-base="no" data-vb="-38 -92 80 94"></svg></span>快速匹配<small>约 8 秒</small></div>
+  <div class="btn" data-r="rect" data-fill="#8a9ae0" data-bg="#e6eafb" data-stroke="#232b6e" data-sw="2.2" data-gap="10" data-shadow="1">
+    <span class="ic"><svg data-piece="r" data-side="blue" data-base="no" data-vb="-38 -86 80 90"></svg></span>创建房间<small>邀请好友</small></div>
+  <div class="btn" data-r="rect" data-fill="#9cc77a" data-bg="#e8f5dc" data-stroke="#3f6a2a" data-sw="2.2" data-gap="10" data-shadow="1">
+    <span class="ic"><svg data-doodle="pencil" data-color="#7fae5a" data-light="#d6ecbf" data-vb="-80 -40 160 80" style="transform:rotate(-40deg)"></svg></span>棋子工坊<small>画你的棋子</small></div>
+</div>
+
+<div class="pcard" data-r="rect" data-bg="rgba(255,253,246,.92)" data-shadow="1" data-sw="1.8">
+  <div class="row">
+    <div class="av" data-r="ellipse" data-bg="#fff1e2" data-stroke="#8f3a20"><svg data-piece="p" data-side="red" data-base="no" data-vb="-36 -80 72 72"></svg></div>
+    <div style="flex:1">
+      <div style="font-size:26px">纸飞机 <span class="hand" style="font-size:18px;color:#8a8494">ID 20481</span></div>
+      <div style="font-size:21px;margin-top:2px">积分 <b style="color:#d9532c;font-weight:normal">1580</b> · 段位「<span class="brush" style="font-size:24px">墨客</span>」</div>
+    </div>
+    <svg data-doodle="medal" data-rank="1" style="position:relative;width:40px;height:52px"></svg>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div style="display:flex;justify-content:space-between;font-size:14px;color:#6a6470;margin-top:6px"><span>距「书生」还差 120 分</span><span>胜 128 · 负 96 · 和 11</span></div>
+</div>
+
+<!-- login card -->
+<div class="login">
+  <div class="tape" style="left:138px;top:-10px;transform:rotate(-3deg)"></div>
+  <h2>登录 / 注册</h2>
+  <p>登录后，积分、段位和<br>你亲手画的棋子都会保存下来。</p>
+  <div class="btn" data-r="rect" data-fill="#7cc876" data-bg="#e4f5de" data-stroke="#2f6a2a" data-sw="2" data-gap="9">
+    <span class="ic"><svg viewBox="0 0 40 40" id="ic-wx"></svg></span>微信登录</div>
+  <div class="btn" data-r="rect" data-fill="#f3c24a" data-bg="#fff4d4" data-stroke="#8a6a10" data-sw="2" data-gap="9">
+    <span class="ic"><svg viewBox="0 0 40 40" id="ic-ph"></svg></span>手机号登录</div>
+  <div class="btn" data-r="rect" data-bg="#ffffff" data-stroke="#4a4558" data-sw="2">
+    <span class="ic"><svg viewBox="0 0 40 40" id="ic-g"></svg></span>Google 登录</div>
+  <div class="or">— 或者 —</div>
+  <div style="text-align:center;font-size:22px;"><span data-r="underline" data-stroke="#4357b8" data-sw="1.8" style="padding:0 4px">先当游客玩一盘 →</span></div>
+  <div class="agree"><span class="chk" id="chk"></span><span>我已阅读并同意《用户协议》和《隐私政策》</span></div>
+</div>
+<div class="note" style="left:1080px;top:792px;transform:rotate(1.5deg)">↑ 未登录时弹出的登录卡片</div>
+<div class="sticky" style="left:742px;top:262px;transform:rotate(-7deg);font-size:34px;padding:8px 18px">ready?<div class="tape" style="left:20px;top:-12px;width:56px;transform:rotate(-6deg)"></div></div>
+
+<script>
+DX.ready(() => {
+  const B = makeBoard(document.getElementById('hero'), { cx: 812, cy: 548, focal: 540, tilt: 50, dist: 15, pieceScale: 1.12, margin: [0.6, 0.6] });
+  B.ring(4, 3, { r: 0.42, stroke: '#e0572e', sw: 2.2, fill: 'rgba(240,120,70,.14)' });
+  B.pieces([
+    ['k', 'red', 4, 0], ['h', 'red', 2, 2, { mood: 'joy' }], ['c', 'red', 6, 2], ['p', 'red', 4, 3, { mood: 'open' }], ['r', 'red', 0, 0],
+    ['k', 'blue', 4, 9, { mood: 'smug' }], ['p', 'blue', 4, 6], ['h', 'blue', 6, 7], ['e', 'blue', 2, 9], ['p', 'blue', 0, 6],
+  ]);
+  B.trail([4, 2], [4, 3], { hop: 0, color: '#c0391b', n: 5, r: 2.6 });
+  // progress bar
+  const bar = document.getElementById('bar'); const w = bar.offsetWidth;
+  const s = DX.el('svg', { width: w, height: 22, viewBox: `0 -2 ${w} 22`, style: 'position:absolute;left:0;top:0;overflow:visible' }, bar);
+  s.appendChild(DX.rc.rectangle(2, 2, (w - 4) * 0.72, 14, DX.O({ fill: '#ee7a45', fillStyle: 'zigzag', hachureGap: 3.5, stroke: 'none', roughness: 1.3 })));
+  s.appendChild(DX.rc.rectangle(1, 1, w - 2, 16, DX.O({ stroke: '#4a4558', strokeWidth: 1.6, roughness: 1 })));
+  // icons
+  const wx = document.getElementById('ic-wx');
+  DX.blob(wx, 'M4,16 C4,8 11,4 17,4 C24,4 30,8 30,15 C30,22 24,26 17,26 L11,30 L12,25 C7,23 4,20 4,16 Z', { fill: '#3a9a3a', light: '#ffffff', stroke: '#2f6a2a', sw: 1.6, gap: 3 });
+  DX.blob(wx, 'M18,24 C18,18 23,15 28,15 C34,15 38,19 38,24 C38,29 34,32 29,32 L33,36 L26,33 C21,32 18,28 18,24 Z', { light: '#ffffff', stroke: '#2f6a2a', sw: 1.6 });
+  const ph = document.getElementById('ic-ph');
+  DX.blob(ph, 'M11,3 L29,3 Q32,3 32,6 L32,34 Q32,37 29,37 L11,37 Q8,37 8,34 L8,6 Q8,3 11,3 Z', { fill: '#f0b020', light: '#fff', stroke: '#5a4a20', sw: 1.6, gap: 3 });
+  DX.el('rect', { x: 12, y: 8, width: 16, height: 22, rx: 2, fill: '#fffaf0', stroke: '#5a4a20', 'stroke-width': 1 }, ph);
+  DX.el('circle', { cx: 20, cy: 33.5, r: 1.6, fill: '#5a4a20' }, ph);
+  const gg = document.getElementById('ic-g');
+  [['#e8584a', -0.2, 1.4], ['#f0b020', 1.4, 2.3], ['#3fa060', 2.3, 3.6], ['#4a7ad8', 3.6, 5.2]].forEach(([c, a0, a1]) => {
+    const p = []; for (let a = a0; a <= a1; a += 0.15) p.push([20 + Math.cos(a) * 14, 20 + Math.sin(a) * 14]);
+    DX.curve(gg, p, { stroke: c, sw: 4.2 });
+  });
+  DX.line(gg, [[20, 20], [34, 20]], { stroke: '#4a7ad8', sw: 4 });
+  const chk = document.getElementById('chk');
+  const cs = DX.el('svg', { width: 24, height: 24, viewBox: '0 0 24 24', style: 'position:absolute;overflow:visible' }, chk);
+  cs.appendChild(DX.rc.rectangle(2, 2, 18, 18, DX.O({ stroke: '#4a4558', strokeWidth: 1.5 })));
+  DX.line(cs, [[5, 11], [10, 17], [22, -2]], { stroke: '#d9532c', sw: 2.6 });
+});
+</script>
+</body></html>

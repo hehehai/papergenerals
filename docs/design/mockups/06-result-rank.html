@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>06 结算 & 积分</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/rough.js"></script><script src="doodles.js"></script><script src="board3d.js"></script>
+<style>
+  .win { position: absolute; left: 96px; top: 40px; font-family: LC; font-size: 138px; line-height: 1; color: #d9432a; transform: rotate(-4deg); }
+  .sub { position: absolute; left: 110px; top: 236px; font-size: 22px; color: #4a4558; }
+  .pts { position: absolute; left: 618px; top: 58px; font-family: LC; color: #3f8a3a; transform: rotate(6deg); }
+  .pts .n { font-size: 96px; line-height: 1; }
+  .pts .t { font-size: 34px; }
+  .rankbox { position: absolute; left: 96px; top: 292px; width: 800px; padding: 18px 24px; background: rgba(253, 250, 242, .94); }
+  .replay { position: absolute; left: 96px; top: 480px; width: 400px; height: 300px; background: #fffdf7; padding: 14px; transform: rotate(-2deg); }
+  .side { position: absolute; left: 540px; top: 492px; width: 360px; }
+  .acts { position: absolute; left: 96px; top: 806px; display: flex; gap: 22px; }
+  .acts .btn { font-size: 26px; padding: 14px 30px; white-space: nowrap; }
+  .lb { position: absolute; left: 960px; top: 40px; width: 450px; height: 820px; padding: 22px 24px; background: rgba(253, 250, 242, .95); }
+  .lb h2 { margin: 0; font-family: LC; font-weight: normal; font-size: 42px; }
+  .lbt { display: flex; gap: 10px; margin: 8px 0 12px; }
+  .lbt span { font-size: 18px; padding: 4px 14px; }
+  .ent { display: flex; align-items: center; gap: 12px; height: 66px; padding: 0 10px; }
+  .ent .no { width: 46px; text-align: center; font-family: LC; font-size: 28px; color: #6a6470; flex: none; position: relative; height: 56px; display: flex; align-items: center; justify-content: center; }
+  .ent .no svg { width: 40px; height: 54px; position: relative !important; }
+  .ent .av { width: 46px; height: 46px; position: relative; flex: none; }
+  .ent .av svg:not(.rr) { position: absolute; inset: 0; width: 46px; height: 46px; }
+  .ent .nm { font-size: 21px; white-space: nowrap; }
+  .ent .rk { font-size: 14px; color: #8a8494; }
+  .ent .sc { margin-left: auto; font-family: LC; font-size: 26px; color: #3b3550; }
+  .sep { border-top: 2px dashed #c8c2cc; margin: 6px 4px; }
+</style></head>
+<body class="grid">
+<!-- confetti -->
+<svg id="confetti" style="position:absolute;left:0;top:0;width:1440px;height:900px;overflow:visible"></svg>
+
+<div class="win">你赢了!</div>
+<svg data-doodle="underline" data-stroke="#d9432a" style="left:100px;top:196px;width:460px;transform:rotate(-4deg)"></svg>
+<div class="sub">绝杀！<b style="color:#b8401f;font-weight:normal">马后炮</b> · 第 38 回合 · 用时 18:42 · 积分赛 10+5</div>
+<div class="pts"><div class="n">+18</div><div class="t">积分 ↑</div></div>
+<svg data-doodle="star" style="left:760px;top:190px;width:36px"></svg>
+<svg data-doodle="star" data-color="#7fae5a" data-light="#d6ecbf" data-stroke="#4f7a34" style="left:590px;top:30px;width:26px"></svg>
+<svg data-doodle="star" data-color="#4d62c4" data-light="#d3d9f6" data-stroke="#232b6e" style="left:900px;top:40px;width:24px"></svg>
+<svg data-piece="k" data-side="red" data-mood="joy" style="left:790px;top:60px;width:104px;transform:rotate(8deg)"></svg>
+<svg data-piece="h" data-side="red" data-mood="joy" style="left:868px;top:150px;width:84px;transform:rotate(-6deg)"></svg>
+
+<!-- rank progress -->
+<div class="rankbox" data-r="rect" data-sw="2" data-shadow="1">
+  <div style="display:flex;align-items:baseline;gap:14px">
+    <span style="font-family:LC;font-size:28px">段位</span>
+    <span class="brush" style="font-size:34px;color:#b8401f">墨客</span>
+    <span style="font-size:20px;color:#6a6470">1580 → <b style="color:#3f8a3a;font-weight:normal">1598</b></span>
+    <span style="margin-left:auto;font-size:18px;color:#6a6470">距「<span class="brush" style="font-size:22px">书生</span>」还差 102 分 · 连胜 ×3 🔥</span>
+  </div>
+  <div id="bar" style="height:44px;position:relative;margin-top:14px"></div>
+  <div style="display:flex;justify-content:space-between;font-size:15px;color:#8a8494;margin-top:4px"><span>墨客 1500</span><span style="color:#3f8a3a">本局 +18（含连胜 +3）</span><span>书生 1700</span></div>
+</div>
+
+<!-- replay thumbnail -->
+<div class="replay" data-r="rect" data-sw="1.6" data-shadow="1">
+  <svg id="mini" viewBox="0 0 372 230" style="position:absolute;left:14px;top:12px;width:372px;height:230px"></svg>
+  <div style="position:absolute;left:150px;top:86px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;padding-left:6px" data-r="ellipse" data-fill="#e0572e" data-bg="rgba(224,87,46,.85)" data-stroke="#8f3a20" data-fs="solid">▶</div>
+  <div style="position:absolute;left:18px;bottom:12px;font-family:LC;font-size:22px;color:#4a4558">回放 · 绝杀一步 <span style="color:#b8401f">炮二进七</span></div>
+  <div class="tape" style="left:160px;top:-12px;transform:rotate(3deg)"></div>
+</div>
+
+<!-- side: match facts -->
+<div class="side">
+  <div style="font-family:LC;font-size:28px;margin-bottom:8px">本局小结</div>
+  <div style="display:flex;flex-direction:column;gap:10px;font-size:19px;color:#4a4558">
+    <div>✎ 吃子 <b style="color:#b8401f;font-weight:normal">9</b> · 被吃 6</div>
+    <div>✎ 最佳一步：第 31 回合 <span style="color:#b8401f">马七进六</span></div>
+    <div>✎ 失误：第 22 回合（AI 复盘可查看）</div>
+    <div>✎ 使用棋子：我的森林套装</div>
+  </div>
+  <div class="sticky green" style="position:relative;margin-top:22px;width:300px;transform:rotate(-2deg);font-size:22px;padding:10px 16px">解锁成就「马踏连营」<br><span style="font-size:17px">一盘里用马吃掉 3 个子</span></div>
+</div>
+
+<div class="acts">
+  <div class="btn" data-r="rect" data-fill="#f39a6a" data-bg="#fde6d4" data-stroke="#8f3a20" data-gap="8" data-sw="2.4" data-shadow="1">再来一局</div>
+  <div class="btn" data-r="rect" data-fill="#8a9ae0" data-bg="#e6eafb" data-stroke="#232b6e" data-gap="8" data-sw="2.2" data-shadow="1">分享对局</div>
+  <div class="btn" data-r="rect" data-fill="#9cc77a" data-bg="#e8f5dc" data-stroke="#3f6a2a" data-gap="8" data-sw="2.2" data-shadow="1">查看复盘</div>
+  <div class="hand" style="align-self:center;font-size:20px;color:#9a93a0">墨小白 想再来一局… ✉</div>
+</div>
+
+<!-- leaderboard -->
+<div class="lb" data-r="rect" data-sw="2" data-shadow="1">
+  <div style="display:flex;align-items:baseline;justify-content:space-between"><h2>天梯排行榜</h2><span style="font-size:15px;color:#9a93a0">周日 24:00 结算</span></div>
+  <div class="lbt">
+    <span data-r="rect" data-fill="#f3c24a" data-bg="#fff4d4" data-stroke="#8a6a10" data-gap="7" data-sw="2">本周</span>
+    <span class="muted" data-r="rect" data-stroke="#9a93a0" data-sw="1.2">好友</span>
+    <span class="muted" data-r="rect" data-stroke="#9a93a0" data-sw="1.2">全服</span>
+  </div>
+  <div id="list"></div>
+  <div style="position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:14px" data-r="rect" data-radius="12" data-bg="#fff8dc" data-stroke="#8a6a10" data-sw="1.4">
+    <svg data-doodle="pencil" data-color="#f0b020" data-light="#fde68f" style="position:relative;width:90px;height:20px;margin:16px 0 16px 14px;transform:rotate(-20deg)"></svg>
+    <div style="font-size:17px;line-height:1.4;padding:10px 10px 10px 0">本周前 100 名：限定贴纸<br><span class="hand" style="font-size:22px;color:#8a6a10">「金色毛笔」+ 头像框</span></div>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+DX.ready(() => {
+  // leaderboard entries
+  const L = [
+    [1, '落子无悔', '棋圣', 2310, 'k', 'blue'], [2, '小象飞田', '翰林', 2204, 'e', 'red'], [3, '炮打隔山', '翰林', 2187, 'c', 'blue'],
+    [4, '蘑菇军团', '举人', 2050, 'p', 'red'], [5, '车马炮', '举人', 1998, 'r', 'blue'], [6, '一只蜜蜂', '秀才', 1930, 'a', 'red'],
+    [7, '墨小白', '墨客', 1584, 'k', 'blue'], ['…'], [36, '纸飞机（我）', '墨客', 1598, 'p', 'red', true],
+  ];
+  const list = document.getElementById('list');
+  for (const e of L) {
+    if (e[0] === '…') { const s = document.createElement('div'); s.className = 'sep'; list.appendChild(s); continue; }
+    const [no, nm, rk, sc, t, side, me] = e;
+    const d = document.createElement('div'); d.className = 'ent';
+    if (me) Object.assign(d.dataset, { r: 'rect', radius: '12', stroke: '#e0572e', sw: '2.4', bg: 'rgba(251,201,166,.5)' });
+    d.innerHTML = `<div class="no">${no <= 3 ? `<svg data-doodle="medal" data-rank="${no}"></svg>` : no}</div>
+      <div class="av" data-r="ellipse" data-bg="${side === 'red' ? '#fff1e2' : '#eef0fb'}" data-stroke="${side === 'red' ? '#8f3a20' : '#232b6e'}"><svg data-piece="${t}" data-side="${side}" data-base="no" data-vb="-42 -92 84 88"></svg></div>
+      <div><div class="nm">${nm}</div><div class="rk">${rk}${me ? ' · 本周 ↑5 名' : ''}</div></div>
+      <div class="sc">${sc}</div>`;
+    list.appendChild(d);
+  }
+  DX.renderDoodles(list); DX.roughify(list);
+  // rank bar
+  const bar = document.getElementById('bar'); const w = bar.offsetWidth;
+  const s = DX.el('svg', { width: w, height: 44, viewBox: `0 0 ${w} 44`, style: 'position:absolute;overflow:visible' }, bar);
+  const f0 = 80 / 200, f1 = 98 / 200;
+  s.appendChild(DX.rc.rectangle(3, 6, (w - 6) * f0, 28, DX.O({ fill: '#e8643a', fillStyle: 'hachure', hachureGap: 3.2, fillWeight: 1.6, stroke: 'none', roughness: 1.6 })));
+  s.appendChild(DX.rc.rectangle(3 + (w - 6) * f0, 6, (w - 6) * (f1 - f0), 28, DX.O({ fill: '#3f8a3a', fillStyle: 'cross-hatch', hachureGap: 4, stroke: 'none', roughness: 1.6 })));
+  s.appendChild(DX.rc.rectangle(2, 4, w - 4, 32, DX.O({ stroke: '#3b3550', strokeWidth: 2.2, roughness: 1.2 })));
+  const px = 3 + (w - 6) * f1;
+  const pg = DX.el('g', { transform: `translate(${px + 26},${-2}) rotate(-120) scale(.42)` }, s); DX.DOODLE.pencil.draw(pg, { color: '#e8643a' });
+  DX.el('text', { x: 3 + (w - 6) * f0 + 6, y: 27, 'font-family': 'LC', 'font-size': 20, fill: '#fff' }, s).textContent = '+18';
+  // replay mini board
+  const B = makeBoard(document.getElementById('mini'), { cx: 186, cy: 108, focal: 360, tilt: 52, dist: 15, pieceScale: 0.4, margin: [0.5, 0.45] });
+  B.pieces([
+    ['k', 'blue', 4, 9, { mood: 'worried' }], ['a', 'blue', 4, 8], ['e', 'blue', 2, 9], ['r', 'blue', 0, 7], ['p', 'blue', 6, 5],
+    ['c', 'red', 4, 6], ['h', 'red', 4, 7], ['k', 'red', 4, 0], ['r', 'red', 8, 2], ['p', 'red', 2, 4],
+  ]);
+  B.trail([4, 4], [4, 6], { hop: 0, n: 6, color: '#c0391b', r: 2 });
+  // confetti
+  const cf = document.getElementById('confetti');
+  const cols = ['#e8584a', '#f0b020', '#7fae5a', '#4d62c4', '#f07a8a', '#8a6cc8'];
+  let sd = 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 160; i++) {
+    const x = 40 + rnd() * 900, y = 6 + rnd() * 274; const inBox = (a, b, c, d) => x > a && x < c && y > b && y < d; if (inBox(80, 30, 720, 280) || inBox(600, 40, 790, 220) || inBox(770, 50, 950, 250)) continue;
+    const c = cols[i % 6], k = i % 3;
+    if (k === 0) DX.line(cf, [[x, y], [x + 8 + rnd() * 6, y + 4 - rnd() * 8]], { stroke: c, sw: 2.6 });
+    else if (k === 1) DX.curve(cf, [[x, y], [x + 5, y + 6], [x, y + 12], [x + 5, y + 18]], { stroke: c, sw: 2 });
+    else DX.el('circle', { cx: x, cy: y, r: 3 + rnd() * 2, fill: c, opacity: 0.8 }, cf);
+  }
+});
+</script>
+</body></html>
