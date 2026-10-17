@@ -212,6 +212,7 @@ export class Matchmaker extends DurableObject<Env> {
         timeControl: TIME_CONTROLS[a.tc],
         allowCustomPieces: true,
         hostSide: "random",
+        listed: false,
       };
       const code = await this.createRoom(settings, host.identity, [a.id, b.id]);
 
