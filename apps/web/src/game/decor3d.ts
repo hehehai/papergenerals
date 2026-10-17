@@ -92,6 +92,9 @@ export function buildStickers(
   // In front of a drawn figure; on a classic disc stand behind the centre so
   // the character on the disc stays readable.
   const z0 = frame?.z0 ?? (hasDrawing(design) ? 0.17 : -0.16);
+  // Stickers on a bare classic disc have no figure to sit on and read as tiny
+  // from the board camera, so they are drawn a bit larger.
+  const boost = !frame && !hasDrawing(design) ? 1.6 : 1;
   stickers.forEach((s, i) => {
     const m = stickerMaterials(s, side);
     const g = new THREE.Group();
@@ -102,7 +105,7 @@ export function buildStickers(
     back.rotation.y = Math.PI;
     back.position.z = -PAPER;
     g.add(front, back);
-    const w = STICKER_SIZE * s.scale * k;
+    const w = STICKER_SIZE * s.scale * k * boost;
     g.scale.set(w, w, 1);
     g.position.set(
       (s.x - cx) * k,
