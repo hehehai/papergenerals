@@ -12,6 +12,7 @@ Chinese chess, doodled on notebook paper — draw your own pieces and play frien
 - **Share-a-link rooms**: one Cloudflare Durable Object per room (WebSocket hibernation), server-authoritative rules, clocks (5+3 / 10+5 / 15+10), draw offers, resign, rematch with side swap, chat, spectators, 90 s reconnect grace
 - **Piece workshop (棋子工坊)**: draw any piece as vector strokes; every stroke becomes a 3D colored-pencil "wire" sculpture standing on the classic disc (the Chinese character always stays readable). Sets sync to the account and to your opponent in the room
 - **Decorations (装饰)**: stick doodle stickers (top hat, crown, flower, bow, scarf, glasses, star, heart, sprout, moustache) on drawn or classic pieces — paper cut-outs in 3D — and pick set-wide idle (呼吸 / 摇摆 / 跳跳 / 不动) and capture animations (墨迹涂掉 / 纸团飞走 / 橡皮擦除, played by the capturing side's set). 「只看经典棋子」 hides them
+- **AI 线稿润色**: signed-in players turn a piece's doodle into a colored-pencil / crayon / ink-and-wash illustration (Cloudflare Workers AI, FLUX.2 klein); the picture is cut out (background removed, white border, ink outline) and stands on the disc as a paper standee (纸片立牌, L1.5). Per piece 线条版 / AI 纸片版 toggle; daily quota per plan (`aiPolishPerDay`, 精绘 for members); `AI_MOCK=1` echoes the sketch locally
 - **Accounts & ratings**: Better Auth (email/password, email OTP, magic link, GitHub, Google); guests can play friendly games; ranked games use Glicko-2 with ranks 白纸 → 铅笔 → 墨客 → 书生 → 丹青 → 谈兵宗师 and a leaderboard
 - **Profile & settings**: bio, social links, sessions, linked accounts, appearance
 - **Subscription billing**: Better Auth + Polar plans (`Free` / `Pro` / `Pro+`), monthly and yearly
@@ -73,15 +74,16 @@ browser ── /r/:code ── WebSocket /api/rooms/:code/ws ──► Worker (s
                                               · validates every move with @papergenerals/game
                                               · on game end → D1: games, user_ratings (Glicko-2)
 browser ── oRPC app.game.* ── createRoom / me / leaderboard / pieceSet.get|save
+browser ── oRPC app.ai.quota|polish ── Workers AI (FLUX.2 klein) → R2 ai/<user>/<id>.png ── GET /media/ai/… (media.ts)
 browser ── 快速匹配 ── WebSocket /api/match/ws?mode=&tc= ──► Matchmaker Durable Object (src/game-server/matchmaker.ts)
                                               · one global queue; entries live in socket attachments (hibernation-safe)
                                               · pairs same mode + time control (ranked: rating window ±100 → ±500)
                                               · on a pair: GameRoom.init(code, …, { reserved: [a, b] }) → {t:"matched", code}
 ```
 
-- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `stickers.ts` / `decor3d.ts` (doodle stickers, 2D + 3D cut-outs), `capture-fx.ts` / `piece-anim.ts` (capture + idle animations), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (WebSocket client), `use-matchmaking.ts` (quick-match client)
+- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `stickers.ts` / `decor3d.ts` (doodle stickers, 2D + 3D cut-outs; `buildPieceFigure` picks wire or paper), `paper3d.ts` (AI picture → cut-out → paper standee, cached per URL), `capture-fx.ts` / `piece-anim.ts` (capture + idle animations), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (WebSocket client), `use-matchmaking.ts` (quick-match client)
 - `apps/web/src/game-server/` — `router.ts` (WebSocket upgrades), `identity.ts` (session/guest identity + rating lookup), `game-room.ts`, `matchmaker.ts`, `media.ts` (R2 media for AI art); pairing rules are pure functions in `packages/game/src/matchmaking.ts`
-- Piece sets (`packages/game/src/design.ts`) are `{ pieces: { [type]: { strokes, decor?: { stickers } } }, anim: { idle, capture } }`; the older flat `{ [type]: design }` shape (D1 rows, persisted rooms, localStorage) is migrated transparently by `pieceSetDesignsSchema`
+- Piece sets (`packages/game/src/design.ts`) are `{ pieces: { [type]: { strokes, decor?: { stickers }, art?: { kind: "paper", url, aiId? }, display?: "wire" | "paper" } }, anim: { idle, capture } }` — `art.url` must be one of our own `/media/ai/<user>/<id>.<png|jpeg|jpg|webp>` images (sets are rendered on the opponent's screen); the older flat `{ [type]: design }` shape (D1 rows, persisted rooms, localStorage) is migrated transparently by `pieceSetDesignsSchema`
 - `apps/web/src/components/features/game/` — home/lobby, room HUD, workshop, leaderboard
 - `packages/game/src/engine/` — built-in xiangqi engine (own code, MIT): mailbox board + Zobrist, PVS alpha-beta with TT / quiescence, levels 新手 → 大师; runs in a Web Worker (`apps/web/src/game/engine.worker.ts`) for 人机对战 at `/ai`. Strength check: `pnpm --filter @papergenerals/game selfplay`
 - `docs/design/` — product analysis (方案分析.md) and scene mockups
