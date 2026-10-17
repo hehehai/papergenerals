@@ -39,7 +39,7 @@ export function ReplyDialog({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!reply.trim()) {
-      toast.error("Reply cannot be empty");
+      toast.error("回复内容不能为空");
       return;
     }
 
@@ -55,7 +55,7 @@ export function ReplyDialog({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Reply to Feedback</DialogTitle>
+          <DialogTitle>回复反馈</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="rounded-lg border bg-muted/50 p-3">
@@ -69,7 +69,7 @@ export function ReplyDialog({
           <form className="space-y-3" onSubmit={handleSubmit}>
             <Textarea
               onChange={(e) => setReply(e.target.value)}
-              placeholder="Write your reply..."
+              placeholder="请输入回复内容…"
               rows={5}
               value={reply}
             />
@@ -80,10 +80,10 @@ export function ReplyDialog({
                 type="button"
                 variant="outline"
               >
-                Cancel
+                取消
               </Button>
               <Button disabled={isSubmitting} type="submit">
-                {isSubmitting ? "Sending..." : "Send Reply"}
+                {isSubmitting ? "发送中…" : "发送回复"}
               </Button>
             </DialogFooter>
           </form>

@@ -122,7 +122,7 @@ export const feedbackPanelRouter = {
 
       const feedback = rows[0];
       if (!feedback) {
-        throw new ORPCError("NOT_FOUND", { message: "Feedback not found" });
+        throw new ORPCError("NOT_FOUND", { message: "反馈不存在" });
       }
 
       return feedback;
@@ -138,7 +138,7 @@ export const feedbackPanelRouter = {
       });
 
       if (!existing) {
-        throw new ORPCError("NOT_FOUND", { message: "Feedback not found" });
+        throw new ORPCError("NOT_FOUND", { message: "反馈不存在" });
       }
 
       const [updated] = await db
@@ -165,7 +165,7 @@ export const feedbackPanelRouter = {
       });
 
       if (!existing) {
-        throw new ORPCError("NOT_FOUND", { message: "Feedback not found" });
+        throw new ORPCError("NOT_FOUND", { message: "反馈不存在" });
       }
 
       await db

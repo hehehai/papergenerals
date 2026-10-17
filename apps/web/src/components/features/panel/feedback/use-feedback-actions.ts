@@ -13,11 +13,11 @@ export function useFeedbackActions() {
     mutationFn: (input: Parameters<typeof client.panel.feedback.reply>[0]) =>
       client.panel.feedback.reply(input),
     onSuccess: () => {
-      toast.success("Reply sent successfully");
+      toast.success("回复已发送");
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to send reply");
+      toast.error(error.message || "发送回复失败");
     },
   });
 
@@ -25,11 +25,11 @@ export function useFeedbackActions() {
     mutationFn: (input: Parameters<typeof client.panel.feedback.delete>[0]) =>
       client.panel.feedback.delete(input),
     onSuccess: () => {
-      toast.success("Feedback deleted successfully");
+      toast.success("反馈已删除");
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete feedback");
+      toast.error(error.message || "删除反馈失败");
     },
   });
 

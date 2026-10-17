@@ -24,6 +24,11 @@ import {
 } from "@/components/ui/select";
 import type { UserRow } from "./columns";
 
+const ROLE_ITEMS = [
+  { value: "USER", label: "普通用户" },
+  { value: "ADMIN", label: "管理员" },
+];
+
 interface UserFormDialogProps {
   mode: "create" | "edit";
   user?: UserRow;
@@ -92,12 +97,10 @@ export function UserFormDialog({
       <DialogContent overlayProps={{ forceRender: true }}>
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "Create User" : "Edit User"}
+            {mode === "create" ? "新建用户" : "编辑用户"}
           </DialogTitle>
           <DialogDescription>
-            {mode === "create"
-              ? "Add a new user to the system."
-              : "Update user information."}
+            {mode === "create" ? "向系统中添加一个新用户。" : "修改用户信息。"}
           </DialogDescription>
         </DialogHeader>
 
@@ -131,7 +134,7 @@ export function UserFormDialog({
                 field.state.meta.isTouched && !field.state.meta.isValid;
               return (
                 <Field>
-                  <FieldLabel htmlFor="name">Name</FieldLabel>
+                  <FieldLabel htmlFor="name">昵称</FieldLabel>
                   <Input
                     aria-invalid={isInvalid}
                     disabled={form.state.isSubmitting}
@@ -139,7 +142,7 @@ export function UserFormDialog({
                     name={field.name}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Enter name"
+                    placeholder="请输入昵称"
                     value={field.state.value}
                   />
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -155,7 +158,7 @@ export function UserFormDialog({
                 field.state.meta.isTouched && !field.state.meta.isValid;
               return (
                 <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <FieldLabel htmlFor="email">邮箱</FieldLabel>
                   <Input
                     aria-invalid={isInvalid}
                     disabled={mode === "edit" || form.state.isSubmitting}
@@ -163,7 +166,7 @@ export function UserFormDialog({
                     name={field.name}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Enter email"
+                    placeholder="请输入邮箱"
                     type="email"
                     value={field.state.value}
                   />
@@ -181,10 +184,10 @@ export function UserFormDialog({
               return (
                 <Field>
                   <FieldLabel htmlFor="password">
-                    Password
+                    密码
                     {mode === "edit" && (
                       <span className="ml-1 font-normal text-muted-foreground">
-                        (leave blank to keep current)
+                        （留空则不修改）
                       </span>
                     )}
                   </FieldLabel>
@@ -196,7 +199,7 @@ export function UserFormDialog({
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value)}
                     placeholder={
-                      mode === "create" ? "Enter password" : "New password"
+                      mode === "create" ? "请输入密码" : "请输入新密码"
                     }
                     type="password"
                     value={field.state.value}
@@ -211,9 +214,10 @@ export function UserFormDialog({
           <form.Field name="role">
             {(field) => (
               <Field>
-                <FieldLabel>Role</FieldLabel>
+                <FieldLabel>角色</FieldLabel>
                 <Select
                   disabled={form.state.isSubmitting}
+                  items={ROLE_ITEMS}
                   onValueChange={(v) =>
                     field.handleChange(v as "ADMIN" | "USER")
                   }
@@ -223,8 +227,8 @@ export function UserFormDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="USER">User</SelectItem>
-                    <SelectItem value="ADMIN">Admin</SelectItem>
+                    <SelectItem value="USER">普通用户</SelectItem>
+                    <SelectItem value="ADMIN">管理员</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
@@ -239,7 +243,7 @@ export function UserFormDialog({
             type="button"
             variant="outline"
           >
-            Cancel
+            取消
           </Button>
           <Button
             disabled={form.state.isSubmitting}
@@ -247,10 +251,10 @@ export function UserFormDialog({
             type="submit"
           >
             {form.state.isSubmitting
-              ? "Saving..."
+              ? "保存中…"
               : mode === "create"
-                ? "Create"
-                : "Save"}
+                ? "创建"
+                : "保存"}
           </Button>
         </DialogFooter>
       </DialogContent>

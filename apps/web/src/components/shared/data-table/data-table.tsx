@@ -43,7 +43,7 @@ export function DataTable<TData extends RowData>({
   enableSortingRemoval = false,
   enableRowSelection = false,
   onRowSelectionChange,
-  emptyMessage = "No results.",
+  emptyMessage = "暂无数据",
   className,
 }: DataTableProps<TData>) {
   const [pagination, setPagination] = useState<PaginationState>({

@@ -16,7 +16,7 @@ interface DataTableToolbarProps {
 export function DataTableToolbar({
   searchValue,
   onSearchChange,
-  searchPlaceholder = "Search...",
+  searchPlaceholder = "搜索…",
   children,
 }: DataTableToolbarProps) {
   return (
@@ -31,6 +31,7 @@ export function DataTableToolbar({
         {!!searchValue.length && (
           <InputGroupAddon align="inline-end">
             <Button
+              aria-label="清除搜索"
               onClick={() => onSearchChange("")}
               size="icon-xs"
               variant="ghost"

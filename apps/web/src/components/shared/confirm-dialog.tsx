@@ -51,7 +51,7 @@ export function ConfirmDialog() {
             </AlertDialogHeader>
             <AlertDialogFooter className="py-2.5">
               <AlertDialogCancel disabled={isLoading}>
-                {payload.cancelText ?? "Cancel"}
+                {payload.cancelText ?? "取消"}
               </AlertDialogCancel>
               <AlertDialogAction
                 disabled={isLoading}
@@ -63,9 +63,9 @@ export function ConfirmDialog() {
               >
                 {isLoading
                   ? payload.variant === "destructive"
-                    ? "Deleting..."
-                    : "Loading..."
-                  : (payload.confirmText ?? "Confirm")}
+                    ? "删除中…"
+                    : "处理中…"
+                  : (payload.confirmText ?? "确认")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

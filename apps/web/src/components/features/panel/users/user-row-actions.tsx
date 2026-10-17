@@ -29,7 +29,7 @@ export function UserRowActions({ user }: UserRowActionsProps) {
   const handleCopyUserId = async () => {
     const success = await copy(user.id);
     if (success) {
-      toast.success("User ID copied to clipboard");
+      toast.success("用户 ID 已复制");
     }
   };
 
@@ -60,15 +60,14 @@ export function UserRowActions({ user }: UserRowActionsProps) {
 
   const handleDelete = () => {
     confirmDialog.openWithPayload({
-      title: "Delete User",
+      title: "删除用户",
       description: (
         <>
-          Are you sure you want to delete{" "}
-          <strong>{user.name || user.email}</strong>? This action cannot be
-          undone.
+          确定要删除用户 <strong>{user.name || user.email}</strong>
+          吗？此操作无法撤销。
         </>
       ),
-      confirmText: "Delete",
+      confirmText: "删除",
       variant: "destructive",
       onConfirm: async () => {
         await actions.remove.mutateAsync({ id: user.id });
@@ -83,7 +82,7 @@ export function UserRowActions({ user }: UserRowActionsProps) {
       <div className="flex items-center justify-end gap-1.5">
         <Button onClick={() => setEditOpen(true)} size="sm" variant="outline">
           <span className="i-hugeicons-user-edit-01 size-3.5" />
-          Edit
+          编辑
         </Button>
         <Button
           onClick={() => userDetailSheet.openWithPayload({ userId: user.id })}
@@ -91,7 +90,7 @@ export function UserRowActions({ user }: UserRowActionsProps) {
           variant="outline"
         >
           <span className="i-hugeicons-user-account size-3.5" />
-          Detail
+          详情
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -104,7 +103,7 @@ export function UserRowActions({ user }: UserRowActionsProps) {
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={handleCopyUserId}>
               <span className="i-hugeicons-copy-01 size-4" />
-              Copy UserId
+              复制用户 ID
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {user.banned ? (
@@ -114,7 +113,7 @@ export function UserRowActions({ user }: UserRowActionsProps) {
                 variant="destructive"
               >
                 <span className="i-hugeicons-lock-key size-4" />
-                {actions.unban.isPending ? "Unbanning..." : "Unban"}
+                {actions.unban.isPending ? "解封中…" : "解封"}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem
@@ -122,13 +121,13 @@ export function UserRowActions({ user }: UserRowActionsProps) {
                 variant="destructive"
               >
                 <span className="i-hugeicons-lock-password size-4" />
-                Ban
+                封禁
               </DropdownMenuItem>
             )}
             {!isAdmin && (
               <DropdownMenuItem onClick={handleDelete} variant="destructive">
                 <span className="i-hugeicons-delete-03 size-4" />
-                Delete
+                删除
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

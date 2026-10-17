@@ -13,9 +13,9 @@ import { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 
 const STATUS_OPTIONS = [
-  { value: "ALL" as const, label: "All" },
-  { value: "PENDING" as const, label: "Pending" },
-  { value: "REPLIED" as const, label: "Replied" },
+  { value: "ALL" as const, label: "全部状态" },
+  { value: "PENDING" as const, label: "待处理" },
+  { value: "REPLIED" as const, label: "已回复" },
 ];
 
 const PAGE_SIZE = 10;
@@ -32,8 +32,8 @@ const searchSchema = z.object({
 type SearchParams = z.infer<typeof searchSchema>;
 
 const feedbackMeta = createPageMeta({
-  title: "Manage Feedback",
-  description: "Review and reply to user feedback",
+  title: "反馈管理",
+  description: "查看并回复用户反馈。",
   url: "/panel/feedback",
   noIndex: true,
 });
@@ -93,10 +93,10 @@ function RouteComponent() {
         className="justify-between"
         left={
           <div className="flex flex-1 items-center gap-3">
-            <h2 className="font-semibold">Feedback</h2>
+            <h2 className="shrink-0 font-semibold">反馈</h2>
             <DataTableToolbar
               onSearchChange={handleSearchChange}
-              searchPlaceholder="Search by title or content..."
+              searchPlaceholder="搜索标题或内容…"
               searchValue={search.search}
             >
               <StatusFilterSelect

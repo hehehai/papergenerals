@@ -119,7 +119,7 @@ function Carousel({
       }}
     >
       <div
-        aria-roledescription="carousel"
+        aria-roledescription="轮播"
         className={cn("relative", className)}
         data-slot="carousel"
         onKeyDownCapture={handleKeyDown}
@@ -158,7 +158,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 
   return (
     <div
-      aria-roledescription="slide"
+      aria-roledescription="幻灯片"
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation === "horizontal" ? "pl-4" : "pt-4",
@@ -196,7 +196,7 @@ function CarouselPrevious({
       {...props}
     >
       <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">上一张</span>
     </Button>
   );
 }
@@ -226,7 +226,7 @@ function CarouselNext({
       {...props}
     >
       <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">下一张</span>
     </Button>
   );
 }

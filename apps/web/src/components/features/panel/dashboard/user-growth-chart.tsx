@@ -15,8 +15,8 @@ interface UserGrowthChartProps {
 
 const chartConfig = {
   count: {
-    label: "New users",
-    color: "hsl(var(--chart-1))",
+    label: "新增用户",
+    color: "var(--chart-1)",
   },
 } satisfies ChartConfig;
 
@@ -26,11 +26,9 @@ export function UserGrowthChart({ data }: UserGrowthChartProps) {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-base">
           <span className="i-hugeicons-chart-column size-5" />
-          User Growth Trend
+          用户增长趋势
         </CardTitle>
-        <h4 className="font-medium text-muted-foreground text-sm">
-          Last 3 Months
-        </h4>
+        <h4 className="font-medium text-muted-foreground text-sm">近 3 个月</h4>
       </CardHeader>
       <CardContent>
         <ChartContainer className="h-70 w-full" config={chartConfig}>

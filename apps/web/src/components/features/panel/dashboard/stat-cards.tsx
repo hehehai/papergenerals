@@ -28,9 +28,10 @@ function StatCard({
       </CardHeader>
       <CardContent>
         <div className="font-semibold text-3xl tabular-nums">
-          {value.toLocaleString()}
+          {value.toLocaleString("zh-CN")}
         </div>
         <div className="mt-1 flex items-center gap-1.5 text-sm">
+          <span className="text-muted-foreground">较上月</span>
           <span
             className={cn(
               "font-medium",
@@ -38,9 +39,11 @@ function StatCard({
             )}
           >
             {isPositive ? "+" : ""}
-            {changePercent}%({currentMonth})
+            {changePercent}%
           </span>
-          <span className="text-muted-foreground">vs Last Month</span>
+          <span className="text-muted-foreground">
+            （本月新增 {currentMonth}）
+          </span>
         </div>
       </CardContent>
     </Card>
@@ -77,7 +80,7 @@ function CountCard({
       </CardHeader>
       <CardContent>
         <div className="font-semibold text-3xl tabular-nums">
-          {value.toLocaleString()}
+          {value.toLocaleString("zh-CN")}
         </div>
       </CardContent>
     </Card>
@@ -91,17 +94,17 @@ export function StatCards({ data }: StatCardsProps) {
         changePercent={data.users.changePercent}
         currentMonth={data.users.currentMonth}
         icon="i-hugeicons-user-group"
-        title="Total Users"
+        title="用户总数"
         value={data.users.total}
       />
       <CountCard
         icon="i-hugeicons-user-add-01"
-        title="New This Month"
+        title="本月新增"
         value={data.users.currentMonth}
       />
       <CountCard
         icon="i-hugeicons-calendar-03"
-        title="New Last Month"
+        title="上月新增"
         value={data.users.previousMonth}
       />
     </div>

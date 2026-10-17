@@ -14,7 +14,7 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
-      <title>Paper Generals · 纸上谈兵</title>
+      <title>纸上谈兵</title>
       <path
         d="M60 7C89 6 114 30 113 59C112 89 90 113 60 113C30 114 7 90 8 60C8 31 31 8 60 7Z"
         fill="#FBF3DF"

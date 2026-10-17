@@ -18,21 +18,21 @@ export function BanDialog({
 
   return (
     <ReasonDialog
-      confirmingText="Banning..."
-      confirmText="Ban User"
+      confirmingText="封禁中…"
+      confirmText="确认封禁"
       description={
         <>
-          You are about to ban <strong>{user.name || user.email}</strong>.
-          Please provide a reason.
+          即将封禁用户 <strong>{user.name || user.email}</strong>
+          ，请填写封禁原因。
         </>
       }
-      label="Reason"
+      label="封禁原因"
       onConfirm={(reason) => onConfirm(user.id, reason)}
       onOpenChange={onOpenChange}
       open={open}
       overlayProps={{ forceRender: true }}
-      placeholder="Enter the reason for banning this user..."
-      title="Ban User"
+      placeholder="请输入封禁该用户的原因…"
+      title="封禁用户"
     />
   );
 }

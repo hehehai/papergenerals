@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
 import { confirmDialog } from "@/components/shared/confirm-dialog";
@@ -18,6 +17,7 @@ import {
 import { useCopy } from "@/hooks/use-copy";
 import { orpc } from "@/lib/orpc";
 import { userDetailSheet } from "@/stores/handlers";
+import { formatPanelDateTime, getUserRoleLabel } from "../format";
 import { BanDialog } from "./ban-dialog";
 import { useUserActions } from "./use-user-actions";
 import { UserDetailSkeleton } from "./user-detail-skeleton";
@@ -50,7 +50,7 @@ function UserDetailContent({ userId }: { userId: string }) {
     if (user) {
       const success = await copy(user.id);
       if (success) {
-        toast.success("User ID copied to clipboard");
+        toast.success("用户 ID 已复制");
       }
     }
   };
@@ -59,7 +59,7 @@ function UserDetailContent({ userId }: { userId: string }) {
     if (user) {
       const success = await copy(user.email);
       if (success) {
-        toast.success("Email copied to clipboard");
+        toast.success("邮箱已复制");
       }
     }
   };
@@ -96,15 +96,14 @@ function UserDetailContent({ userId }: { userId: string }) {
   const handleDelete = () => {
     if (!user) return;
     confirmDialog.openWithPayload({
-      title: "Delete User",
+      title: "删除用户",
       description: (
         <>
-          Are you sure you want to delete{" "}
-          <strong>{user.name || user.email}</strong>? This action cannot be
-          undone.
+          确定要删除用户 <strong>{user.name || user.email}</strong>
+          吗？此操作无法撤销。
         </>
       ),
-      confirmText: "Delete",
+      confirmText: "删除",
       variant: "destructive",
       onConfirm: async () => {
         await actions.remove.mutateAsync({ id: user.id });
@@ -166,10 +165,10 @@ function UserDetailContent({ userId }: { userId: string }) {
                             user.role === "ADMIN" ? "default" : "secondary"
                           }
                         >
-                          {user.role}
+                          {getUserRoleLabel(user.role)}
                         </Badge>
                         {user.banned && (
-                          <Badge variant="destructive">Banned</Badge>
+                          <Badge variant="destructive">已封禁</Badge>
                         )}
                       </div>
                       <SheetDescription className="leading-none">
@@ -179,12 +178,9 @@ function UserDetailContent({ userId }: { userId: string }) {
                   </div>
                   <div className="flex items-center gap-2">
                     {user.banned && user.banReason && (
-                      <div className="flex items-center gap-0.5">
-                        <p className="text-muted-foreground text-sm">
-                          {user.banReason}
-                        </p>
-                        <Badge variant="destructive">Baned</Badge>
-                      </div>
+                      <p className="max-w-56 truncate text-muted-foreground text-sm">
+                        封禁原因：{user.banReason}
+                      </p>
                     )}
                     <SheetClose
                       className={buttonVariants({
@@ -205,11 +201,11 @@ function UserDetailContent({ userId }: { userId: string }) {
                     variant="outline"
                   >
                     <span className="i-hugeicons-copy-01 size-3.5" />
-                    Copy ID
+                    复制 ID
                   </Button>
                   <Button onClick={handleCopyEmail} size="sm" variant="outline">
                     <span className="i-hugeicons-mail-01 size-3.5" />
-                    Copy Email
+                    复制邮箱
                   </Button>
                   <Separator
                     className="h-5 data-[orientation=vertical]:self-center"
@@ -221,7 +217,7 @@ function UserDetailContent({ userId }: { userId: string }) {
                     variant="outline"
                   >
                     <span className="i-hugeicons-user-edit-01 size-3.5" />
-                    Edit
+                    编辑
                   </Button>
                   {user.banned ? (
                     <Button
@@ -231,7 +227,7 @@ function UserDetailContent({ userId }: { userId: string }) {
                       variant="outline"
                     >
                       <span className="i-hugeicons-lock-key size-3.5" />
-                      {actions.unban.isPending ? "Unbanning..." : "Unban"}
+                      {actions.unban.isPending ? "解封中…" : "解封"}
                     </Button>
                   ) : (
                     <Button
@@ -240,7 +236,7 @@ function UserDetailContent({ userId }: { userId: string }) {
                       variant="outline"
                     >
                       <span className="i-hugeicons-lock-password size-3.5" />
-                      Ban
+                      封禁
                     </Button>
                   )}
                   <Button
@@ -249,7 +245,7 @@ function UserDetailContent({ userId }: { userId: string }) {
                     variant="destructive"
                   >
                     <span className="i-hugeicons-delete-03 size-3.5" />
-                    Delete
+                    删除
                   </Button>
                 </div>
               </div>
@@ -259,31 +255,19 @@ function UserDetailContent({ userId }: { userId: string }) {
                 <div className="flex flex-col gap-6">
                   {/* User Info */}
                   <section>
-                    <h3 className="mb-3 font-medium text-sm">User Info</h3>
+                    <h3 className="mb-3 font-medium text-sm">基本信息</h3>
                     <div className="space-y-2">
                       <InfoRow
-                        label="Created"
-                        value={
-                          user.createdAt
-                            ? formatDistanceToNow(new Date(user.createdAt), {
-                                addSuffix: true,
-                              })
-                            : "-"
-                        }
+                        label="创建时间"
+                        value={formatPanelDateTime(user.createdAt)}
                       />
                       <InfoRow
-                        label="Updated"
-                        value={
-                          user.updatedAt
-                            ? formatDistanceToNow(new Date(user.updatedAt), {
-                                addSuffix: true,
-                              })
-                            : "-"
-                        }
+                        label="更新时间"
+                        value={formatPanelDateTime(user.updatedAt)}
                       />
                       <InfoRow
-                        label="Email Verified"
-                        value={user.emailVerified ? "Yes" : "No"}
+                        label="邮箱验证"
+                        value={user.emailVerified ? "已验证" : "未验证"}
                       />
                     </div>
                   </section>

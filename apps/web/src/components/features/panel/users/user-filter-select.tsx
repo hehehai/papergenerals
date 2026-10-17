@@ -75,7 +75,7 @@ export function UserFilterSelect({
                 <span className="truncate">{selectedUser.name}</span>
               </div>
             ) : (
-              "All Users"
+              "全部用户"
             )}
             {value ? (
               <span
@@ -110,7 +110,7 @@ export function UserFilterSelect({
           <Input
             className="h-9 border-0 px-2 shadow-none focus-visible:ring-0"
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search users..."
+            placeholder="搜索用户…"
             ref={inputRef}
             value={search}
           />
@@ -121,14 +121,14 @@ export function UserFilterSelect({
           {/* Loading state */}
           {isLoading && (
             <div className="py-6 text-center text-muted-foreground text-sm">
-              Loading...
+              加载中…
             </div>
           )}
 
           {/* Empty state */}
           {!isLoading && users?.length === 0 && (
             <div className="py-6 text-center text-muted-foreground text-sm">
-              No users found.
+              未找到用户
             </div>
           )}
 

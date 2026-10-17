@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
-      aria-label="pagination"
+      aria-label="分页"
       className={cn("mx-auto flex w-full justify-center", className)}
       data-slot="pagination"
       role="navigation"
@@ -79,7 +79,7 @@ function PaginationPrevious({
 }: React.ComponentProps<typeof PaginationLink>) {
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label="上一页"
       className={cn("pl-1.5!", className)}
       size="default"
       {...props}
@@ -89,7 +89,7 @@ function PaginationPrevious({
         icon={ArrowLeft01Icon}
         strokeWidth={2}
       />
-      <span className="hidden sm:block">Previous</span>
+      <span className="hidden sm:block">上一页</span>
     </PaginationLink>
   );
 }
@@ -100,12 +100,12 @@ function PaginationNext({
 }: React.ComponentProps<typeof PaginationLink>) {
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label="下一页"
       className={cn("pr-1.5!", className)}
       size="default"
       {...props}
     >
-      <span className="hidden sm:block">Next</span>
+      <span className="hidden sm:block">下一页</span>
       <HugeiconsIcon
         data-icon="inline-end"
         icon={ArrowRight01Icon}
@@ -130,7 +130,7 @@ function PaginationEllipsis({
       {...props}
     >
       <HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">更多页</span>
     </span>
   );
 }

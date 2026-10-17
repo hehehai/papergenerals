@@ -142,7 +142,7 @@ function Rating({
     <RatingContext.Provider value={contextValue}>
       <div
         aria-disabled={disabled}
-        aria-label="Rating"
+        aria-label="评分"
         className={cn(
           "inline-flex items-center gap-0.5 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           orientation === "vertical" && "flex-col",
@@ -190,7 +190,7 @@ function RatingItem({ index, className }: RatingItemProps) {
     <button
       aria-checked={index <= value}
       aria-disabled={disabled}
-      aria-label={`${index} star`}
+      aria-label={`${index} 星`}
       className={cn(
         "inline-flex items-center justify-center outline-none transition-colors",
         "text-muted-foreground/40",

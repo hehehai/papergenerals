@@ -9,8 +9,8 @@ import { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 
 const dashboardMeta = createPageMeta({
-  title: "Admin Dashboard",
-  description: "Paper Generals admin overview.",
+  title: "管理后台",
+  description: "纸上谈兵管理后台概览。",
   url: "/panel",
   noIndex: true,
 });
@@ -59,7 +59,7 @@ function RouteComponent() {
     <div className="w-full">
       <NavMainHeader
         left={
-          <h1 className="font-semibold text-xl tracking-[-0.03em]">Overview</h1>
+          <h1 className="font-semibold text-xl tracking-[-0.03em]">概览</h1>
         }
       />
       <div className="space-y-6 p-6">

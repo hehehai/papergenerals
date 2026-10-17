@@ -100,7 +100,7 @@ export function UserDataTable({
                 className="h-24 text-center text-muted-foreground"
                 colSpan={columns.length}
               >
-                Loading...
+                加载中…
               </FrameTableCell>
             </FrameTableRow>
           ) : data.length ? (
@@ -122,7 +122,7 @@ export function UserDataTable({
                 className="h-24 text-center text-muted-foreground"
                 colSpan={columns.length}
               >
-                No users found.
+                暂无用户
               </FrameTableCell>
             </FrameTableRow>
           )}
@@ -141,7 +141,7 @@ export function UserDataTable({
             variant="destructive"
           >
             <span className="i-hugeicons-delete-03 size-3.5" />
-            {actions.batchDelete.isPending ? "Deleting..." : "Delete Selected"}
+            {actions.batchDelete.isPending ? "删除中…" : "删除所选"}
           </Button>
         )}
         serverPagination={

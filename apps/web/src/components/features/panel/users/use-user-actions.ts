@@ -13,11 +13,11 @@ export function useUserActions() {
     mutationFn: (input: Parameters<typeof client.panel.user.create>[0]) =>
       client.panel.user.create(input),
     onSuccess: () => {
-      toast.success("User created successfully");
+      toast.success("用户已创建");
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create user");
+      toast.error(error.message || "创建用户失败");
     },
   });
 
@@ -25,11 +25,11 @@ export function useUserActions() {
     mutationFn: (input: Parameters<typeof client.panel.user.update>[0]) =>
       client.panel.user.update(input),
     onSuccess: () => {
-      toast.success("User updated successfully");
+      toast.success("用户信息已更新");
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update user");
+      toast.error(error.message || "更新用户失败");
     },
   });
 
@@ -37,11 +37,11 @@ export function useUserActions() {
     mutationFn: (input: Parameters<typeof client.panel.user.delete>[0]) =>
       client.panel.user.delete(input),
     onSuccess: () => {
-      toast.success("User deleted successfully");
+      toast.success("用户已删除");
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete user");
+      toast.error(error.message || "删除用户失败");
     },
   });
 
@@ -49,11 +49,11 @@ export function useUserActions() {
     mutationFn: (input: Parameters<typeof client.panel.user.batchDelete>[0]) =>
       client.panel.user.batchDelete(input),
     onSuccess: (result) => {
-      toast.success(`${result.deletedCount} user(s) deleted successfully`);
+      toast.success(`已删除 ${result.deletedCount} 个用户`);
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete users");
+      toast.error(error.message || "批量删除用户失败");
     },
   });
 
@@ -61,11 +61,11 @@ export function useUserActions() {
     mutationFn: (input: Parameters<typeof client.panel.user.ban>[0]) =>
       client.panel.user.ban(input),
     onSuccess: () => {
-      toast.success("User banned successfully");
+      toast.success("用户已封禁");
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to ban user");
+      toast.error(error.message || "封禁用户失败");
     },
   });
 
@@ -73,11 +73,11 @@ export function useUserActions() {
     mutationFn: (input: Parameters<typeof client.panel.user.unban>[0]) =>
       client.panel.user.unban(input),
     onSuccess: () => {
-      toast.success("User unbanned successfully");
+      toast.success("用户已解封");
       invalidate();
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to unban user");
+      toast.error(error.message || "解封用户失败");
     },
   });
 
