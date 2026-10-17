@@ -1,21 +1,33 @@
+import { DEFAULT_SET } from "@papergenerals/game";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef } from "react";
 import {
-  rankFor,
-  roomCodeSchema,
-  type RoomSettings,
-  DEFAULT_SET,
-  TIME_CONTROLS,
-} from "@papergenerals/game";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { DoodleButton, StickyNote } from "@/components/doodle";
+  Cloud,
+  DoodleButton,
+  DoodleCard,
+  Flower,
+  Grass,
+  Heart,
+  PaperPage,
+  PaperPlane,
+  Pencil,
+  Rainbow,
+  Star,
+  StarGarland,
+  StickyNote,
+  Sun,
+  Whale,
+} from "@/components/doodle";
 import type { BoardScene } from "@/game/board-scene";
-import { getGuestIdentity, setGuestName } from "@/game/guest";
-import { client, orpc } from "@/lib/orpc";
+import { orpc } from "@/lib/orpc";
+import { cn } from "@/lib/utils";
 import { BoardView } from "./board-view";
-import { QuickMatchCard } from "./quick-match";
-
-type TimeKey = keyof typeof TIME_CONTROLS | "none";
+import { CreateRoomButton } from "./create-room";
+import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
+import { JoinRoomButton } from "./join-room";
+import { OpenRoomsList } from "./open-rooms";
+import { PieceCharacter } from "./piece-character";
 
 const DEMO: [[number, number], [number, number]][] = [
   [
@@ -52,57 +64,23 @@ const DEMO: [[number, number], [number, number]][] = [
   ],
 ];
 
-export function HomeView({
-  signedIn,
-  userName,
-}: {
-  signedIn: boolean;
-  userName: string | null;
-}) {
-  const navigate = useNavigate();
-  const [mode, setMode] = useState<RoomSettings["mode"]>("friendly");
-  const [time, setTime] = useState<TimeKey>("10+5");
-  const [allowCustom, setAllowCustom] = useState(true);
-  const [hostSide, setHostSide] = useState<RoomSettings["hostSide"]>("r");
-  const [joinCode, setJoinCode] = useState("");
-  const [guestName, setGuestNameState] = useState("");
-  const [error, setError] = useState<string | null>(null);
+export interface HomeUser {
+  name: string;
+  image?: string | null;
+}
 
-  useEffect(() => {
-    setGuestNameState(getGuestIdentity().name);
-  }, []);
+export function HomeView({ user }: { user: HomeUser | null }) {
+  const signedIn = Boolean(user);
 
   const me = useQuery({
     ...orpc.app.game.me.queryOptions(),
     enabled: signedIn,
   });
 
-  const create = useMutation({
-    mutationFn: async () => {
-      const guest = getGuestIdentity();
-      return client.app.game.createRoom({
-        settings: {
-          mode,
-          timeControl: time === "none" ? null : TIME_CONTROLS[time],
-          allowCustomPieces: allowCustom,
-          hostSide,
-        },
-        guestId: guest.id,
-        guestName: guest.name,
-      });
-    },
-    onSuccess: ({ code }) => navigate({ to: "/r/$code", params: { code } }),
-    onError: (e) => setError(e.message),
-  });
-
-  const join = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = joinCode.trim().toUpperCase().replace(/^XQ-?/, "");
-    if (!roomCodeSchema.safeParse(code).success)
-      return setError(
-        "房间号不对哦：4～8 位字母数字（没有 0、1、I、O），例如 7K3P"
-      );
-    navigate({ to: "/r/$code", params: { code } });
+  const playAsGuest = () => {
+    document
+      .getElementById("open-rooms")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   // Autoplaying demo board
@@ -133,239 +111,214 @@ export function HomeView({
     []
   );
 
-  const rating = me.data?.rating;
-  const rank = rating ? rankFor(rating) : null;
-
   return (
-    <div className="pg-surface min-h-[calc(100dvh-4rem)]">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 md:px-8 lg:grid-cols-[minmax(0,460px)_1fr] lg:py-12">
-        <section>
-          <h1 className="pg-brush text-7xl leading-tight md:text-8xl">
-            纸上<span className="text-[var(--pg-red)]">谈</span>兵
+    <PaperPage
+      className="relative min-h-[calc(100dvh-4rem)] overflow-hidden"
+      variant="ruled"
+    >
+      <PageDecor />
+      <div
+        className={cn(
+          "relative grid gap-x-8 gap-y-8 px-4 pt-6 pb-12 sm:pr-8 sm:pl-14 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:pt-8 lg:pr-10 lg:pl-32",
+          !signedIn &&
+            "xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)_minmax(0,21rem)]"
+        )}
+      >
+        {/* left: title, menu, player card */}
+        <section className="min-w-0 lg:row-span-2 xl:row-span-1">
+          <h1 className="whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] text-ink leading-none tracking-[0.04em]">
+            纸上<span className="text-crayon-red">谈</span>兵
           </h1>
-          <p className="pg-hand mt-1 text-2xl text-[var(--pg-muted)] md:text-3xl">
-            在笔记本上，和朋友杀一盘。
+          <TitleSwoosh />
+          <p className="mt-1 font-hand text-[1.75rem] text-ink-soft leading-tight sm:text-[2rem]">
+            在笔记本上，和朋友杀一盘
           </p>
 
-          <QuickMatchCard signedIn={signedIn} />
-
-          <div
-            className="pg-card pg-tape mt-8 p-5"
-            style={{ transform: "rotate(-0.6deg)" }}
-          >
-            <h2 className="pg-hand text-3xl">开一个房间</h2>
-            <div className="pg-hand mt-3 space-y-3 text-xl">
-              <Row label="对局">
-                <Choice
-                  active={mode === "friendly"}
-                  onClick={() => setMode("friendly")}
-                >
-                  友谊赛
-                </Choice>
-                <Choice
-                  active={mode === "ranked"}
-                  disabled={!signedIn}
-                  onClick={() => setMode("ranked")}
-                >
-                  积分赛{!signedIn && "（需登录）"}
-                </Choice>
-              </Row>
-              <Row label="计时">
-                {(["5+3", "10+5", "15+10", "none"] as const).map((k) => (
-                  <Choice
-                    key={k}
-                    active={time === k}
-                    onClick={() => setTime(k)}
-                  >
-                    {k === "none" ? "不限时" : k}
-                  </Choice>
-                ))}
-              </Row>
-              <Row label="执子">
-                <Choice
-                  active={hostSide === "r"}
-                  onClick={() => setHostSide("r")}
-                >
-                  红方先手
-                </Choice>
-                <Choice
-                  active={hostSide === "b"}
-                  onClick={() => setHostSide("b")}
-                >
-                  黑方
-                </Choice>
-                <Choice
-                  active={hostSide === "random"}
-                  onClick={() => setHostSide("random")}
-                >
-                  随机
-                </Choice>
-              </Row>
-              <Row label="棋子">
-                <Choice
-                  active={allowCustom}
-                  onClick={() => setAllowCustom(true)}
-                >
-                  允许自绘棋子
-                </Choice>
-                <Choice
-                  active={!allowCustom}
-                  onClick={() => setAllowCustom(false)}
-                >
-                  只用经典
-                </Choice>
-              </Row>
-            </div>
+          <nav aria-label="开始下棋" className="mt-6 flex flex-col gap-3.5">
+            <CreateRoomButton />
+            <JoinRoomButton />
             <DoodleButton
+              align="start"
               block
-              className="mt-5"
-              loading={create.isPending}
-              onClick={() => create.mutate()}
-              size="lg"
-              tone="yellow"
+              className="min-h-[4.5rem] max-sm:[&_.dd-btn-hint]:hidden"
+              hint="和电脑练练"
+              icon={<PieceCharacter side="b" size={56} type="K" />}
+              render={<Link to="/ai" />}
+              seed="home-ai"
+              size="xl"
+              tone="purple"
             >
-              {create.isPending ? "正在铺纸…" : "创建房间并邀请朋友"}
-            </DoodleButton>
-          </div>
-
-          <form onSubmit={join} className="mt-6 flex items-center gap-2">
-            <input
-              className="pg-input min-w-0 flex-1 uppercase"
-              placeholder="输入房间号，如 7K3P"
-              value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value)}
-            />
-            <DoodleButton size="sm" tone="blue" type="submit">
-              加入
-            </DoodleButton>
-          </form>
-          {error && (
-            <p className="pg-hand mt-2 text-lg text-[var(--pg-red)]">{error}</p>
-          )}
-
-          <div className="mt-6 grid grid-cols-3 gap-3">
-            <DoodleButton render={<Link to="/ai" />} size="sm" tone="blue">
-              ⚙ 人机对战
+              人机对战
             </DoodleButton>
             <DoodleButton
+              align="start"
+              block
+              className="min-h-[4.5rem] max-sm:[&_.dd-btn-hint]:hidden"
+              hint="画你的棋子"
+              icon={
+                <Pencil
+                  className="w-full -rotate-40"
+                  color="green"
+                  style={{ height: "auto" }}
+                />
+              }
               render={<Link to="/workshop" />}
-              size="sm"
+              seed="home-workshop"
+              size="xl"
               tone="green"
             >
-              ✎ 棋子工坊
+              棋子工坊
             </DoodleButton>
-            <DoodleButton render={<Link to="/leaderboard" />} size="sm">
-              ★ 排行榜
-            </DoodleButton>
-          </div>
+          </nav>
 
-          <StickyNote
-            className="mt-8"
-            rotate={1.5}
-            tape={false}
-            tone={signedIn ? "yellow" : "blue"}
-          >
-            {signedIn ? (
-              <div className="text-xl">
-                <div className="text-2xl">{userName}</div>
-                {me.data ? (
-                  <div className="text-[var(--pg-muted)]">
-                    积分{" "}
-                    <span className="pg-cute text-[var(--pg-red)]">
-                      {Math.round(me.data.rating)}
-                    </span>{" "}
-                    · 段位「{rank?.name}」 · {me.data.wins} 胜 {me.data.losses}{" "}
-                    负 {me.data.draws} 和
-                  </div>
-                ) : (
-                  <div className="text-[var(--pg-muted)]">读取战绩中…</div>
-                )}
-              </div>
-            ) : (
-              <div className="text-xl">
-                <label className="flex items-center gap-2">
-                  游客昵称
-                  <input
-                    className="pg-input w-36 text-lg"
-                    value={guestName}
-                    maxLength={16}
-                    onChange={(e) => setGuestNameState(e.target.value)}
-                    onBlur={() => guestName.trim() && setGuestName(guestName)}
-                  />
-                </label>
-                <p className="mt-1 text-lg text-[var(--pg-muted)]">
-                  <Link to="/login" className="underline">
-                    登录
-                  </Link>{" "}
-                  后可以打积分赛、保存棋子套装。
-                </p>
-              </div>
-            )}
-          </StickyNote>
+          {user ? (
+            <PlayerCard
+              className="mt-6"
+              image={user.image}
+              name={user.name}
+              stats={me.data}
+            />
+          ) : (
+            <GuestCard className="mt-6" />
+          )}
         </section>
 
-        <section className="relative min-h-[420px] lg:min-h-[640px]">
+        {/* middle: the demo board */}
+        <section
+          aria-label="对局演示"
+          className="relative flex min-w-0 flex-col max-lg:order-last max-lg:mt-4 lg:pt-36"
+        >
+          <BoardDecor />
+          <DoodleCard
+            className="relative h-[clamp(340px,92vw,460px)] p-2 sm:h-[480px] lg:h-auto lg:max-h-[max(420px,calc(100dvh-19rem))] lg:w-full lg:max-w-[50rem] lg:self-center lg:aspect-[0.95] xl:aspect-[0.92]"
+            rotate={0.8}
+            seed="home-board"
+            tape="corners"
+            tone="white"
+          >
+            <div className="h-full overflow-hidden rounded-[6px]">
+              <BoardView
+                onReady={onReady}
+                onSquareClick={() => undefined}
+                orientation="r"
+              />
+            </div>
+          </DoodleCard>
+          <Whale
+            animate="bob"
+            className="pointer-events-none absolute -right-2 -bottom-10 z-10 w-28 sm:w-36 lg:-bottom-12 lg:w-40"
+          />
           <div
-            className="pg-card absolute inset-0 overflow-hidden"
-            style={{ transform: "rotate(0.8deg)" }}
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-8 left-2 z-10 flex items-end"
           >
-            <BoardView
-              orientation="r"
-              onReady={onReady}
-              onSquareClick={() => undefined}
-            />
+            <Grass className="w-10" />
+            <Flower className="-ml-1 w-8" />
           </div>
-          <StickyNote
-            className="absolute -top-3 right-6 z-10 text-xl"
-            rotate={4}
-            tape={false}
-            tone="pink"
+        </section>
+
+        {/* right: login card for guests */}
+        {!signedIn && (
+          <aside className="min-w-0 max-lg:order-last lg:col-start-2 xl:col-start-3 xl:pt-16">
+            <LoginCard
+              className="mx-auto max-w-[24rem]"
+              onPlayAsGuest={playAsGuest}
+            />
+          </aside>
+        )}
+
+        {/* public rooms waiting for an opponent */}
+        <section
+          aria-labelledby="open-rooms-title"
+          className="min-w-0 scroll-mt-24 lg:col-span-full lg:mt-6"
+          id="open-rooms"
+        >
+          <DoodleCard
+            className="px-4 pt-5 pb-3 sm:px-7"
+            rotate={-0.3}
+            seed="home-open-rooms"
+            tape="top-left"
+            tone="white"
           >
-            棋子都是可以自己画的哦 →
-          </StickyNote>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2
+                className="font-hand text-[1.875rem] leading-tight sm:text-[2.25rem]"
+                id="open-rooms-title"
+              >
+                房间列表 · 等人来下
+              </h2>
+              <p className="font-hand text-faint text-lg">
+                开房间时勾上「公开到房间列表」，就会出现在这里
+              </p>
+            </div>
+            <OpenRoomsList />
+          </DoodleCard>
         </section>
       </div>
-    </div>
+    </PaperPage>
   );
 }
 
-function Row({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+/** The thick red brush swoosh under the title (mockup 01). */
+function TitleSwoosh() {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="w-12 text-[var(--pg-muted)]">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function Choice({
-  active,
-  disabled,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className="pg-btn"
-      data-size="sm"
-      data-tone={active ? "primary" : undefined}
-      disabled={disabled}
-      onClick={onClick}
+    <svg
+      aria-hidden="true"
+      className="-mt-1 block h-auto w-[min(26rem,92%)] overflow-visible"
+      fill="none"
+      viewBox="0 0 420 26"
     >
-      {active ? "✓ " : ""}
-      {children}
-    </button>
+      <path
+        d="M4 13 C 70 5, 150 10, 230 7 S 360 6, 416 9"
+        stroke="#e0572e"
+        strokeLinecap="round"
+        strokeWidth="5"
+      />
+      <path
+        d="M34 20 C 120 15, 220 19, 300 15 S 380 15, 396 14"
+        stroke="#e0572e"
+        strokeLinecap="round"
+        strokeWidth="3"
+      />
+    </svg>
+  );
+}
+
+/** Decorations scattered on the page (behind the content). */
+function PageDecor() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <StarGarland className="absolute top-[-6px] left-[40%] hidden w-[30rem] lg:block" />
+      <Sun
+        animate="spin"
+        className="absolute top-0 right-1 w-14 sm:top-2 sm:right-3 sm:w-24 lg:top-3 lg:right-6 lg:w-28"
+      />
+      <PaperPlane className="absolute top-[9rem] left-[36rem] hidden w-20 lg:block" />
+      <Star className="absolute top-[18rem] left-[33rem] hidden w-6 lg:block" />
+      <Heart className="absolute top-[19rem] right-[24rem] hidden w-7 xl:block" />
+    </div>
+  );
+}
+
+/** Rainbow, cloud and the 「ready?」 note above the demo board. */
+function BoardDecor() {
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-6 left-[8%] hidden w-[min(15rem,60%)] lg:block"
+      >
+        <Rainbow className="w-full" />
+      </div>
+      <Cloud className="pointer-events-none absolute top-[5.5rem] right-[6%] hidden w-20 lg:block" />
+      <StickyNote
+        aria-hidden="true"
+        className="absolute -top-5 -left-2 z-20 px-4 py-1 text-[1.75rem] lg:top-[7.2rem] lg:left-[42%]"
+        rotate={-7}
+        tone="yellow"
+      >
+        ready?
+      </StickyNote>
+    </>
   );
 }
