@@ -36,12 +36,10 @@ export function CreateRoomButton() {
       const guest = getGuestIdentity();
       return client.app.game.createRoom({
         settings: {
-          // No 积分赛 any more; TODO(mode): drop once the API no longer needs it.
-          mode: "friendly",
           timeControl: time === "none" ? null : TIME_CONTROLS[time],
           allowCustomPieces: allowCustom,
           hostSide,
-          // TODO(listed): send `listed` (公开到房间列表) once the API accepts it.
+          listed,
         },
         guestId: guest.id,
         guestName: guest.name,

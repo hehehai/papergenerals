@@ -1,5 +1,7 @@
 import type { PieceType, Side } from "@papergenerals/game";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { orpc } from "@/lib/orpc";
 import {
   DoodleAvatar,
   DoodleBadge,
@@ -16,6 +18,8 @@ export interface OpenRoom {
   /** e.g. "10+5"; null = 不限时. */
   timeControl: string | null;
   allowCustomPieces: boolean;
+  /** The side the joining player gets. */
+  openSide?: Side;
 }
 
 const AVATAR_PIECES: PieceType[] = ["N", "B", "P", "R", "C", "A", "K"];
@@ -49,6 +53,11 @@ export function OpenRoomRow({ room }: { room: OpenRoom }) {
           <DoodleBadge tone="blue">
             {room.timeControl ? `⏱ ${room.timeControl}` : "不限时"}
           </DoodleBadge>
+          {room.openSide && (
+            <DoodleBadge tone={room.openSide === "r" ? "red" : "blue"}>
+              你执{room.openSide === "r" ? "红" : "黑"}
+            </DoodleBadge>
+          )}
           {room.allowCustomPieces && (
             <span className="inline-flex items-center" title="允许自绘棋子">
               <Pencil
@@ -73,12 +82,18 @@ export function OpenRoomRow({ room }: { room: OpenRoom }) {
 }
 
 /**
- * 房间列表 · 等人来下: public rooms waiting for an opponent.
- * Placeholder — the data source is wired up later; until then it shows the
- * empty state.
+ * 房间列表 · 等人来下: public rooms waiting for an opponent (D1 `open_rooms`,
+ * kept in sync by the GameRoom Durable Objects). Refreshes every 30 s while
+ * the tab is visible — cheap, and rooms rarely wait long.
  */
 export function OpenRoomsList() {
-  const rooms: OpenRoom[] = [];
+  const query = useQuery({
+    ...orpc.app.game.openRooms.queryOptions(),
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+    staleTime: 10_000,
+  });
+  const rooms: OpenRoom[] = query.data ?? [];
 
   if (rooms.length === 0)
     return (

@@ -40,9 +40,6 @@ export function SiteFooter() {
               <Link className={linkClassName} to="/workshop">
                 棋子工坊
               </Link>
-              <Link className={linkClassName} to="/leaderboard">
-                排行榜
-              </Link>
             </FooterColumn>
             <FooterColumn title="关于">
               <Link className={linkClassName} to="/about">

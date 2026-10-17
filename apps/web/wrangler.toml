@@ -32,11 +32,6 @@ binding = "AI"
 name = "GAME_ROOM"
 class_name = "GameRoom"
 
-# Quick matchmaking queue (one global instance).
-[[durable_objects.bindings]]
-name = "MATCHMAKER"
-class_name = "Matchmaker"
-
 # Workers Rate Limiting (counters per Cloudflare location; period must be 10 or 60 s).
 # namespace_id: any integer string, unique per account and per limit. Missing
 # bindings (e.g. a platform without them) degrade to "allow".
@@ -55,10 +50,6 @@ simple = { limit = 10, period = 60 }
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GameRoom"]
-
-[[migrations]]
-tag = "v2"
-new_sqlite_classes = ["Matchmaker"]
 
 [env.development]
 name = "papergenerals-web"
@@ -99,6 +90,3 @@ simple = { limit = 10, period = 60 }
 name = "GAME_ROOM"
 class_name = "GameRoom"
 
-[[env.development.durable_objects.bindings]]
-name = "MATCHMAKER"
-class_name = "Matchmaker"

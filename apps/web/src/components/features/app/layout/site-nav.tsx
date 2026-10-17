@@ -23,7 +23,6 @@ type NavHref =
   | "/"
   | "/ai"
   | "/workshop"
-  | "/leaderboard"
   | "/about"
   | "/prices"
   | "/account"
@@ -35,7 +34,6 @@ const mainLinks: Array<{ href: NavHref; label: string }> = [
   { href: "/", label: "对局" },
   { href: "/ai", label: "人机对战" },
   { href: "/workshop", label: "棋子工坊" },
-  { href: "/leaderboard", label: "排行榜" },
   { href: "/about", label: "关于" },
 ];
 
