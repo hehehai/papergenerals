@@ -15,8 +15,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
       onSubmit: signUpSchema,
     },
     defaultValues: {
-      firstName: "",
-      lastName: "",
+      name: "",
       email: "",
       password: "",
       passwordConfirmation: "",
@@ -59,48 +58,27 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <form.Field name="firstName">
-          {(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
-            return (
-              <Field>
-                <FieldLabel className="sr-only">名字</FieldLabel>
-                <Input
-                  aria-invalid={isInvalid}
-                  name={field.name}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="名字"
-                  value={field.state.value}
-                />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
-            );
-          }}
-        </form.Field>
-        <form.Field name="lastName">
-          {(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
-            return (
-              <Field>
-                <FieldLabel className="sr-only">姓氏</FieldLabel>
-                <Input
-                  aria-invalid={isInvalid}
-                  name={field.name}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="姓氏"
-                  value={field.state.value}
-                />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
-            );
-          }}
-        </form.Field>
-      </div>
+      <form.Field name="name">
+        {(field) => {
+          const isInvalid =
+            field.state.meta.isTouched && !field.state.meta.isValid;
+          return (
+            <Field data-invalid={isInvalid}>
+              <FieldLabel className="sr-only">昵称</FieldLabel>
+              <Input
+                aria-invalid={isInvalid}
+                autoComplete="nickname"
+                name={field.name}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                placeholder="昵称（对局时对手看到的名字）"
+                value={field.state.value}
+              />
+              {isInvalid && <FieldError errors={field.state.meta.errors} />}
+            </Field>
+          );
+        }}
+      </form.Field>
 
       <form.Field name="email">
         {(field) => {

@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  emailSchema,
-  nameSchema,
-  passwordSchema,
-  simplePasswordSchema,
-} from "./common";
+import { emailSchema, passwordSchema, simplePasswordSchema } from "./common";
 
 // Legacy: User auth schema for old UserAuthForm component
 export const userAuthSchema = z.object({
@@ -37,8 +32,7 @@ export type SignInOtpFormData = z.infer<typeof signInOtpSchema>;
 // Sign up
 export const signUpSchema = z
   .object({
-    firstName: nameSchema,
-    lastName: nameSchema,
+    name: z.string().trim().min(1, "请填写昵称").max(20, "昵称最多 20 个字"),
     email: emailSchema,
     password: passwordSchema,
     passwordConfirmation: z.string().min(1, "请再次输入密码"),

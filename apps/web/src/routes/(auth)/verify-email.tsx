@@ -6,7 +6,7 @@ import { client } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 
 const searchSchema = z.object({
-  token: z.string(),
+  token: z.coerce.string(),
   email: z.email(),
 });
 

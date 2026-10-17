@@ -5,7 +5,7 @@ import { ResetPasswordInvalid } from "@/components/features/app/auth/reset-passw
 import { createPageMeta } from "@/lib/seo";
 
 const searchSchema = z.object({
-  token: z.string(),
+  token: z.coerce.string(),
   email: z.email(),
 });
 

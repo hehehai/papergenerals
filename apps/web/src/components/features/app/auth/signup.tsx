@@ -19,7 +19,7 @@ export const SignUp = () => {
       const { error } = await authClient.signUp.email({
         email: data.email,
         password: data.password,
-        name: `${data.firstName} ${data.lastName}`,
+        name: data.name.trim(),
         image: data.image || "",
       });
       if (error) {
