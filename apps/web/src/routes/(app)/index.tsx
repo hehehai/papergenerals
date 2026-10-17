@@ -11,5 +11,9 @@ export const Route = createFileRoute("/(app)/")({
 
 function HomeComponent() {
   const { session } = Route.useRouteContext();
-  return <HomeView signedIn={!!session} userName={session?.name ?? null} />;
+  return (
+    <HomeView
+      user={session ? { name: session.name, image: session.image } : null}
+    />
+  );
 }
