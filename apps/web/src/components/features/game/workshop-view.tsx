@@ -95,23 +95,38 @@ function hitSticker(s: Sticker, [x, y]: [number, number]) {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
-/** The cut-out of a piece's AI picture (2D), loaded lazily with three.js. */
-function usePaperCutout(url: string | null) {
-  const [cut, setCut] = useState<{ url: string; cutout: PaperCutout } | null>(
+/**
+ * The 2D cut-out of a piece's picture: a built-in character (drawn on the
+ * client) or an AI picture (loaded lazily with three.js).
+ */
+function usePaperCutout(art: PieceArt | null, type: PieceType, side: Side) {
+  const key = !art
+    ? null
+    : art.kind === "builtin"
+      ? `builtin|${art.id}|${type}|${side}`
+      : art.url;
+  const [cut, setCut] = useState<{ key: string; cutout: PaperCutout } | null>(
     null
   );
   useEffect(() => {
-    if (!url) return;
+    if (!art || !key) return;
     let live = true;
-    void import("@/game/paper3d")
-      .then(({ loadPaperArt }) => loadPaperArt(url))
-      .then((a) => live && setCut({ url, cutout: a.cutout }))
+    const load =
+      art.kind === "builtin"
+        ? import("@/game/forest-set").then((m) => m.forestCutout(type, side))
+        : import("@/game/paper3d")
+            .then(({ loadPaperArt }) => loadPaperArt(art.url))
+            .then((a) => a.cutout);
+    void load
+      .then((cutout) => live && setCut({ key, cutout }))
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [url]);
-  return url && cut?.url === url ? cut.cutout : null;
+    // `key` covers art, type and side
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return key && cut?.key === key ? cut.cutout : null;
 }
 
 /** Draw a cut-out where it sits on the drawing canvas (canvas coords). */
@@ -170,7 +185,7 @@ export function WorkshopView({
   const strokes = current?.strokes ?? [];
   const stickers = stickersOf(current);
   const paper = paperArtOf(current);
-  const paperCut = usePaperCutout(paper?.url ?? null);
+  const paperCut = usePaperCutout(paper, type, side);
   const sel = selected !== null ? (stickers[selected] ?? null) : null;
 
   useEffect(() => {
@@ -561,7 +576,7 @@ export function WorkshopView({
           {PIECE_TYPES.map((t) => {
             const d = designs.pieces[t] ?? null;
             const n = stickersOf(d).length;
-            const onPaper = !!paperArtOf(d);
+            const onPaper = paperArtOf(d)?.kind === "paper";
             return (
               <div
                 key={t}
@@ -1046,7 +1061,7 @@ function Thumb({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const paper = paperArtOf(design);
-  const cutout = usePaperCutout(paper?.url ?? null);
+  const cutout = usePaperCutout(paper, type, side);
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;

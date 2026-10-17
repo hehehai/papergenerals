@@ -40,6 +40,9 @@ export class PiecePreview {
   private side: Side = "r";
   private idle: IdleAnim = DEFAULT_PIECE_ANIM.idle;
   private sleeping = false;
+  /** A flat paper standee: rock it to and fro instead of spinning it edge-on. */
+  private paper = false;
+  private spin = 0;
   private demo: Promise<void> | null = null;
   private tweens: Tween[] = [];
   private raf = 0;
@@ -116,14 +119,16 @@ export class PiecePreview {
       this.faceMat.needsUpdate = true;
     }
     const art = paperArtOf(design);
+    this.paper = !!art;
     if (art && design) {
       // Paper standee: cheap to rebuild once its picture is cut out; it
       // carries its own stickers (placed on the picture's frame).
-      const key = `paper|${side}|${art.url}|${JSON.stringify(design.decor ?? null)}|${JSON.stringify(design.strokes)}`;
+      const src = art.kind === "builtin" ? `${art.id}|${type}` : art.url;
+      const key = `paper|${side}|${src}|${JSON.stringify(design.decor ?? null)}|${JSON.stringify(design.strokes)}`;
       if (key === this.wireKey) return;
       this.wireKey = key;
       this.clearFigure();
-      this.wire = buildPieceFigure(design, side, { height: 1.2 });
+      this.wire = buildPieceFigure(design, side, { type, height: 1.2 });
       this.holder.add(this.wire);
       return;
     }
@@ -257,7 +262,15 @@ export class PiecePreview {
         tw.done();
       }
     }
-    if (now > this.pausedUntil) this.turntable.rotation.y += 0.012;
+    if (now > this.pausedUntil) {
+      this.spin += 0.012;
+      if (this.paper) {
+        // ease back towards the rocking angle after a drag
+        const target = Math.sin(this.spin * 0.8) * 0.75;
+        this.turntable.rotation.y +=
+          (target - this.turntable.rotation.y) * 0.05;
+      } else this.turntable.rotation.y += 0.012;
+    }
     const h = this.holder;
     if (this.sleeping) {
       h.rotation.set(0, 0, (Math.PI / 2) * 0.92);

@@ -117,6 +117,8 @@ export class BoardScene {
   private downAt: [number, number] | null = null;
   private resizeObserver: ResizeObserver;
   private disposed = false;
+  /** Figures lean back towards the camera (more when it looks down steeply). */
+  private lean = -0.22;
   onSquareClick?: (square: Square) => void;
 
   constructor(
@@ -587,10 +589,11 @@ export class BoardScene {
     const design = this.designs[v.side]?.pieces[v.type];
     if (!design) return;
     v.figure = buildPieceFigure(design, v.side, {
+      type: v.type,
       height: 1.2,
       thickness: 0.026,
     });
-    v.figure.rotation.x = -0.22;
+    v.figure.rotation.x = this.lean;
     v.figure.traverse((o) => {
       o.userData.pid = v.id;
     });
@@ -835,6 +838,11 @@ export class BoardScene {
       this.boil.value = Math.floor(Math.random() * 100);
     }
     const az = this.controls.getAzimuthalAngle();
+    this.lean = -THREE.MathUtils.clamp(
+      0.48 * (Math.PI / 2 - this.controls.getPolarAngle()),
+      0.22,
+      0.62
+    );
     for (const v of this.pieces.values()) {
       v.lift.position.y += (v.liftTarget - v.lift.position.y) * 0.2;
       v.base.rotation.y = Math.PI / 2 + this.flip + v.tilt;
@@ -853,8 +861,11 @@ export class BoardScene {
         v.holder.position.set(0, 0.16 + idle.hop + hop, 0);
         v.holder.scale.set(idle.sx, idle.sy, idle.sx);
       }
-      if (boilTick && v.figure)
-        v.figure.scale.setScalar(1 + (Math.random() - 0.5) * 0.02);
+      if (v.figure) {
+        v.figure.rotation.x = this.lean;
+        if (boilTick)
+          v.figure.scale.setScalar(1 + (Math.random() - 0.5) * 0.02);
+      }
     }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);

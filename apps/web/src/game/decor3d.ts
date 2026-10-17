@@ -7,6 +7,7 @@ import {
   hasDrawing,
   paperArtOf,
   type PieceDesign,
+  type PieceType,
   type Side,
   type Sticker,
   stickersOf,
@@ -20,6 +21,7 @@ import {
 } from "./figure3d";
 import {
   buildPaperStandee,
+  builtinPaperArt,
   CARD_THICKNESS,
   loadPaperArt,
   type PaperAsset,
@@ -131,6 +133,14 @@ function buildWireFigure(
   return group;
 }
 
+/**
+ * Standees stand towards the back of the disc (the figures face the camera),
+ * so the character printed on the disc stays readable in front of them.
+ */
+const STANDEE_BACK = 0.17;
+/** Built-in characters stand a little taller than a full-canvas drawing. */
+const BUILTIN_SCALE = 1.1;
+
 function fillPaper(
   group: THREE.Group,
   asset: PaperAsset,
@@ -138,27 +148,33 @@ function fillPaper(
   side: Side,
   height: number
 ) {
-  group.add(buildPaperStandee(asset, height));
+  const card = new THREE.Group();
+  card.position.z = (-STANDEE_BACK * height) / 1.2;
+  card.add(buildPaperStandee(asset, height));
   if (stickersOf(design).length) {
     const f = paperFrame(asset, height);
-    group.add(
+    card.add(
       buildStickers(design, side, height, {
         ...f,
         z0: (CARD_THICKNESS * height) / 1.2 / 2 + 0.006,
       })
     );
   }
+  group.add(card);
 }
 
 export interface PieceFigureOptions extends FigureOptions {
+  /** The piece type (built-in character art is drawn per type). */
+  type?: PieceType;
   /** Called when an async part (the paper standee picture) has been swapped in. */
   onUpdate?: (group: THREE.Group) => void;
 }
 
 /**
  * The figure standing on a piece: the hand-drawn wire sculpture or — when
- * the piece is set to show its AI picture — the paper standee, plus stickers.
- * The standee picture loads asynchronously; until then (or if it fails) the
+ * the piece is set to show a picture — the paper standee, plus stickers.
+ * Built-in characters (森林套装) are drawn synchronously on the client; an AI
+ * picture loads asynchronously, and until then (or if it fails) the
  * wire figure / classic disc stands in. Children added later inherit the
  * group's `userData.pid` (board picking).
  */
@@ -172,6 +188,12 @@ export function buildPieceFigure(
   const height = options.height ?? 1.2;
   const group = new THREE.Group();
   group.name = "piece-figure";
+  if (art.kind === "builtin") {
+    if (!options.type) return buildWireFigure(design, side, options);
+    const asset = builtinPaperArt(art, options.type, side);
+    fillPaper(group, asset, design, side, height * BUILTIN_SCALE);
+    return group;
+  }
   const ready = peekPaperArt(art.url);
   if (ready) {
     fillPaper(group, ready, design, side, height);

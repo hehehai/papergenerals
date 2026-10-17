@@ -4,7 +4,9 @@
  * cut-out border, thin ink outline — and stood up on the piece disc as a thin
  * card with a paper back and a little folded stand.
  */
+import type { BuiltinPieceArt, PieceType, Side } from "@papergenerals/game";
 import * as THREE from "three";
+import { forestCutout } from "./forest-set";
 
 /** Working resolution of the cut-out (longest side of the source image). */
 const WORK = 512;
@@ -329,6 +331,50 @@ function loadImage(url: string) {
   });
 }
 
+function assetFromCutout(cutout: PaperCutout): PaperAsset {
+  const frontMap = texture(cutout.front);
+  const shape = { alphaTest: 0.5, alphaToCoverage: true };
+  return {
+    cutout,
+    front: new THREE.MeshBasicMaterial({ map: frontMap, ...shape }),
+    back: new THREE.MeshBasicMaterial({
+      map: texture(cutout.back),
+      ...shape,
+    }),
+    edge: new THREE.MeshBasicMaterial({
+      map: texture(cutout.edge),
+      side: THREE.DoubleSide,
+      ...shape,
+    }),
+    depth: new THREE.MeshDepthMaterial({
+      depthPacking: THREE.RGBADepthPacking,
+      map: frontMap,
+      alphaTest: 0.5,
+    }),
+  };
+}
+
+const builtins = new Map<string, PaperAsset>();
+
+/**
+ * A built-in character (森林套装) as a paper standee asset: drawn on the
+ * client, synchronously, once per art id + piece type + side; the 32 pieces
+ * of a game share 14 of them.
+ */
+export function builtinPaperArt(
+  art: BuiltinPieceArt,
+  type: PieceType,
+  side: Side
+): PaperAsset {
+  const key = `${art.id}|${type}|${side}`;
+  let asset = builtins.get(key);
+  if (!asset) {
+    asset = assetFromCutout(forestCutout(type, side));
+    builtins.set(key, asset);
+  }
+  return asset;
+}
+
 /** Already processed art (no flash of the fallback when rebuilding). */
 export function peekPaperArt(url: string) {
   return assets.get(url) ?? null;
@@ -342,27 +388,7 @@ export function loadPaperArt(url: string): Promise<PaperAsset> {
   if (!p) {
     p = loadImage(url)
       .then((img) => {
-        const cutout = makeCutout(img);
-        const frontMap = texture(cutout.front);
-        const shape = { alphaTest: 0.5, alphaToCoverage: true };
-        const asset: PaperAsset = {
-          cutout,
-          front: new THREE.MeshBasicMaterial({ map: frontMap, ...shape }),
-          back: new THREE.MeshBasicMaterial({
-            map: texture(cutout.back),
-            ...shape,
-          }),
-          edge: new THREE.MeshBasicMaterial({
-            map: texture(cutout.edge),
-            side: THREE.DoubleSide,
-            ...shape,
-          }),
-          depth: new THREE.MeshDepthMaterial({
-            depthPacking: THREE.RGBADepthPacking,
-            map: frontMap,
-            alphaTest: 0.5,
-          }),
-        };
+        const asset = assetFromCutout(makeCutout(img));
         assets.set(url, asset);
         return asset;
       })

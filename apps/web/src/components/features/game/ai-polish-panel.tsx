@@ -126,7 +126,8 @@ export function AiPolishPanel({
   const fineOk = quota.data?.fineQuality ?? false;
   const noQuota = remaining !== undefined && remaining < cost;
   const generating = phase.kind === "generating";
-  const hasArt = !!design?.art;
+  // Only an AI picture can be removed here (not a built-in character).
+  const hasArt = design?.art?.kind === "paper";
 
   const generate = async () => {
     if (!design || !strokes.length || busy.current) return;
@@ -336,8 +337,8 @@ export function AiPolishPanel({
           {hasArt && (
             <div className="pg-hand mt-3 flex flex-wrap items-center gap-2 text-base text-[var(--pg-muted)]">
               <span>
-                这只棋子已经有一张 AI 纸片图了，可以在上面的棋子格里切换线条版 /
-                纸片版。
+                这只棋子已经有一张 AI 纸片图了，可以在上面的棋子格里切换角色 /
+                自绘 / AI。
               </span>
               <button
                 type="button"
