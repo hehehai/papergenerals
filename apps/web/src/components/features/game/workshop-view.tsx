@@ -1,4 +1,7 @@
 import {
+  aiArtOf,
+  type AiPieceArt,
+  builtinArtOf,
   CAPTURE_ANIMS,
   type CaptureAnim,
   compactDesign,
@@ -31,6 +34,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FONTS, INK, loadGameFonts, paperGrain, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
+import { FOREST_NAMES } from "@/game/forest-set";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/guest";
 import type { PaperCutout } from "@/game/paper3d";
 import type { PiecePreview } from "@/game/piece-preview";
@@ -42,6 +46,11 @@ import {
   stickerThumbs,
 } from "@/game/stickers";
 import { AiPolishPanel } from "./ai-polish-panel";
+import {
+  type PieceSource,
+  PieceSourceToggle,
+  StarterSetPicker,
+} from "./piece-set-picker";
 
 const COLORS: [Stroke["color"], string][] = [
   ["auto", "阵营色"],
@@ -343,6 +352,23 @@ export function WorkshopView({
     });
     touched();
   };
+  /** AI pictures set aside this session while a piece shows its character. */
+  const aiStash = useRef<Partial<Record<PieceType, AiPieceArt>>>({});
+  const pickSource = (t: PieceType, source: PieceSource) => {
+    setType(t);
+    const d = designs.pieces[t] ?? null;
+    const ai = aiArtOf(d);
+    if (source === "builtin") {
+      if (ai) aiStash.current[t] = ai;
+      updatePiece(
+        { art: { kind: "builtin", id: "forest" }, display: "paper" },
+        t
+      );
+    } else if (source === "paper") {
+      const art = ai ?? aiStash.current[t];
+      if (art) updatePiece({ art, display: "paper" }, t);
+    } else updatePiece({ display: "wire" }, t);
+  };
   const setStickers = (next: Sticker[]) => updatePiece({ stickers: next });
   const patchSelected = (patch: Partial<Sticker>) => {
     if (selected === null || !sel) return;
@@ -403,7 +429,11 @@ export function WorkshopView({
     if (!s) return;
     if (s.pts.length < 2) s.pts.push([s.pts[0]![0] + 0.005, s.pts[0]![1]]);
     setWarning(null);
-    updatePiece({ strokes: [...strokes, s] });
+    // Drawing on a piece that shows its character switches it to the drawing.
+    updatePiece({
+      strokes: [...strokes, s],
+      ...(builtinArtOf(current) ? { display: "wire" as const } : {}),
+    });
   };
 
   // ------------------------------------------------------------ decorate mode
@@ -541,7 +571,9 @@ export function WorkshopView({
             </div>
             <p className="pg-hand mt-1 text-xl text-[var(--pg-muted)]">
               {mode === "draw"
-                ? `画一只你的「${PIECE_TYPE_LABELS[type]}」，每一笔都会变成会转的 3D 彩铅线。没画的棋子用经典样式。`
+                ? builtinArtOf(current)
+                  ? `现在用的是森林套装的「${FOREST_NAMES[type]}」。画一笔就换成你画的，棋子格里随时能切回「角色」。`
+                  : `画一只你的「${PIECE_TYPE_LABELS[type]}」，每一笔都会变成会转的 3D 彩铅线。没画的棋子用经典样式。`
                 : `给「${PIECE_TYPE_LABELS[type]}」贴上小贴纸，再挑整套棋子的待机和吃子动画。经典棋子也能贴哦。`}
             </p>
           </div>
@@ -571,12 +603,22 @@ export function WorkshopView({
           </div>
         </div>
 
+        <StarterSetPicker
+          designs={designs}
+          side={side}
+          onPick={(pieces) => {
+            setDesigns((d) => ({ ...d, pieces }));
+            touched();
+          }}
+        />
+
         {/* set overview */}
         <div className="mt-5 grid grid-cols-4 gap-3 sm:grid-cols-7">
           {PIECE_TYPES.map((t) => {
             const d = designs.pieces[t] ?? null;
             const n = stickersOf(d).length;
             const onPaper = paperArtOf(d)?.kind === "paper";
+            const onBuiltin = !!builtinArtOf(d);
             return (
               <div
                 key={t}
@@ -598,7 +640,13 @@ export function WorkshopView({
                     {PIECE_TYPE_LABELS[t]}
                   </span>
                   <span className="pg-hand text-sm text-[var(--pg-muted)]">
-                    {onPaper ? "AI 纸片" : hasDrawing(d) ? "自绘" : "经典"}
+                    {onBuiltin
+                      ? FOREST_NAMES[t]
+                      : onPaper
+                        ? "AI 纸片"
+                        : hasDrawing(d)
+                          ? "自绘"
+                          : "经典"}
                     {n ? ` · ${n} 贴纸` : ""}
                   </span>
                 </button>
@@ -610,43 +658,11 @@ export function WorkshopView({
                     AI
                   </span>
                 )}
-                {d?.art && (
-                  <fieldset
-                    className="pg-hand mt-1 flex overflow-hidden rounded-md border-[1.5px] border-[var(--pg-ink)] text-xs leading-5 whitespace-nowrap"
-                    aria-label="显示方式"
-                    data-testid="display-toggle"
-                  >
-                    {(
-                      [
-                        ["wire", "线条", "线条版"],
-                        ["paper", "纸片", "AI 纸片版"],
-                      ] as const
-                    ).map(([v, short, label]) => {
-                      const on = (d.display ?? "wire") === v;
-                      return (
-                        <button
-                          key={v}
-                          type="button"
-                          aria-pressed={on}
-                          data-display={v}
-                          className="px-1 lg:px-1.5"
-                          title={label}
-                          style={{
-                            background: on ? "var(--pg-ink)" : undefined,
-                            color: on ? "var(--pg-paper-light)" : undefined,
-                          }}
-                          onClick={() => {
-                            setType(t);
-                            updatePiece({ display: v }, t);
-                          }}
-                        >
-                          <span className="lg:hidden">{short}</span>
-                          <span className="hidden lg:inline">{label}</span>
-                        </button>
-                      );
-                    })}
-                  </fieldset>
-                )}
+                <PieceSourceToggle
+                  design={d}
+                  hasAi={!!aiStash.current[t]}
+                  onPick={(v) => pickSource(t, v)}
+                />
               </div>
             );
           })}
