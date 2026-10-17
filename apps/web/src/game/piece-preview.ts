@@ -4,6 +4,7 @@ import {
   DEFAULT_PIECE_ANIM,
   type IdleAnim,
   other,
+  paperArtOf,
   PIECE_NAMES,
   type PieceDesign,
   type PieceType,
@@ -12,7 +13,7 @@ import {
 import * as THREE from "three";
 import * as Art from "./art";
 import { playCaptureFx } from "./capture-fx";
-import { buildStickers } from "./decor3d";
+import { buildPieceFigure, buildStickers } from "./decor3d";
 import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
 import { idlePose } from "./piece-anim";
 
@@ -114,6 +115,18 @@ export class PiecePreview {
       this.faceMat.map = tex;
       this.faceMat.needsUpdate = true;
     }
+    const art = paperArtOf(design);
+    if (art && design) {
+      // Paper standee: cheap to rebuild once its picture is cut out; it
+      // carries its own stickers (placed on the picture's frame).
+      const key = `paper|${side}|${art.url}|${JSON.stringify(design.decor ?? null)}|${JSON.stringify(design.strokes)}`;
+      if (key === this.wireKey) return;
+      this.wireKey = key;
+      this.clearFigure();
+      this.wire = buildPieceFigure(design, side, { height: 1.2 });
+      this.holder.add(this.wire);
+      return;
+    }
     // Rebuilding the wire tubes is the costly part: skip it while only the
     // stickers change (dragging, resizing…).
     const wireKey = side + JSON.stringify(design?.strokes ?? []);
@@ -140,6 +153,16 @@ export class PiecePreview {
     if (design?.decor?.stickers.length) {
       this.decor = buildStickers(design, side, 1.2);
       this.holder.add(this.decor);
+    }
+  }
+
+  private clearFigure() {
+    for (const k of ["wire", "decor"] as const) {
+      const g = this[k];
+      if (!g) continue;
+      this.holder.remove(g);
+      disposeFigure(g);
+      this[k] = null;
     }
   }
 

@@ -128,6 +128,8 @@ export function buildFigure(
 }
 
 export function disposeFigure(group: THREE.Object3D) {
+  // Async builders (paper standees) check this before filling the group in.
+  group.userData.disposed = true;
   group.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh && !mesh.geometry.userData.shared) mesh.geometry.dispose();
