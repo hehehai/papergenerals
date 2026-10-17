@@ -10,31 +10,39 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { toast } from "sonner";
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      staleTime: 1000 * 60 * 2, // 2 minutes
+/**
+ * Create a QueryClient. Call once per router (getRouter runs per SSR request
+ * and once in the browser) — a module-level singleton would share cached
+ * data, including the signed-in user, across requests on the server.
+ */
+export function createQueryClient() {
+  const queryClient: QueryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        refetchOnWindowFocus: false,
+        staleTime: 1000 * 60 * 2, // 2 minutes
+      },
     },
-  },
-  queryCache: new QueryCache({
-    onError: (error) => {
-      toast.error(`Error: ${error.message}`, {
-        action: {
-          label: "retry",
-          onClick: () => {
-            queryClient.invalidateQueries();
+    queryCache: new QueryCache({
+      onError: (error) => {
+        toast.error(`Error: ${error.message}`, {
+          action: {
+            label: "retry",
+            onClick: () => {
+              queryClient.invalidateQueries();
+            },
           },
-        },
-      });
-    },
-  }),
-  mutationCache: new MutationCache({
-    onError: (error) => {
-      toast.error(error.message || "Operation failed");
-    },
-  }),
-});
+        });
+      },
+    }),
+    mutationCache: new MutationCache({
+      onError: (error) => {
+        toast.error(error.message || "Operation failed");
+      },
+    }),
+  });
+  return queryClient;
+}
 
 const getORPCClient = createIsomorphicFn()
   .server(() =>

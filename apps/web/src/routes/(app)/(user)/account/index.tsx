@@ -1,8 +1,9 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { UserRole } from "@papergenerals/common";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { orpc } from "@/lib/orpc";
 import { authQueryOptions } from "@/lib/queries";
+import { getPlanLabel } from "@/lib/subscription";
 
 export const Route = createFileRoute("/(app)/(user)/account/")({
   component: AccountDashboardPage,
@@ -10,8 +11,7 @@ export const Route = createFileRoute("/(app)/(user)/account/")({
 
 function AccountDashboardPage() {
   const { data: user } = useSuspenseQuery(authQueryOptions());
-  const { data: profile } = useQuery(orpc.app.user.getProfile.queryOptions());
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === UserRole.ADMIN;
 
   return (
     <div className="space-y-8">
@@ -46,16 +46,16 @@ function AccountDashboardPage() {
           <Stat
             label="Member since"
             value={
-              profile?.createdAt
-                ? new Date(profile.createdAt).toLocaleDateString()
+              user?.createdAt
+                ? new Date(user.createdAt).toISOString().slice(0, 10)
                 : "—"
             }
           />
           <Stat
             label="Email"
-            value={profile?.emailVerified ? "Verified" : "Unverified"}
+            value={user?.emailVerified ? "Verified" : "Unverified"}
           />
-          <Stat label="Plan" value={profile?.subscription?.plan ?? "Free"} />
+          <Stat label="Plan" value={getPlanLabel(user?.subscriptionPlan)} />
         </div>
       </section>
 

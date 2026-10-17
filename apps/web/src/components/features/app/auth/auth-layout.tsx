@@ -6,6 +6,7 @@ export const AuthLayout = ({ children }: React.PropsWithChildren) => (
     <main className="flex min-h-screen w-full flex-col p-4">
       <header className="flex shrink-0 items-center justify-between">
         <Button
+          nativeButton={false}
           render={
             <Link to="/">
               <span className="i-hugeicons-arrow-left-01 size-4" /> Back

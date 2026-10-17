@@ -72,7 +72,9 @@ export function createPolarPlugin() {
 
   return polar({
     client: polarClient,
-    createCustomerOnSignUp: true,
+    // Without a token (e.g. local dev) signup must not depend on Polar;
+    // billing customers are created lazily via ensureBillingCustomer.
+    createCustomerOnSignUp: Boolean(accessToken),
     use: [
       checkout({
         products: checkoutProducts,
