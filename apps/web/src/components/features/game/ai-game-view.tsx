@@ -8,7 +8,7 @@ import {
   type MoveRecord,
   notation,
   other,
-  SAMPLE_SET,
+  DEFAULT_SET,
   type Side,
   type Square,
   sameSquare,
@@ -116,8 +116,8 @@ export function AiGameView() {
   const designs: Designs = useMemo(() => {
     if (classicOnly) return { r: null, b: null };
     return human === "r"
-      ? { r: myDesigns, b: SAMPLE_SET }
-      : { r: SAMPLE_SET, b: myDesigns };
+      ? { r: myDesigns, b: DEFAULT_SET }
+      : { r: DEFAULT_SET, b: myDesigns };
   }, [classicOnly, human, myDesigns]);
 
   // ------------------------------------------------------------ scene

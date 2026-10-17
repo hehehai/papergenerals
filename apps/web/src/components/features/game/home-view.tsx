@@ -2,7 +2,7 @@ import {
   rankFor,
   roomCodeSchema,
   type RoomSettings,
-  SAMPLE_SET,
+  DEFAULT_SET,
   TIME_CONTROLS,
 } from "@papergenerals/game";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -110,7 +110,7 @@ export function HomeView({
     demoScene.current = scene;
     void (async () => {
       const { replay } = await import("@/game/replay");
-      scene.setDesigns({ r: SAMPLE_SET, b: SAMPLE_SET });
+      scene.setDesigns({ r: DEFAULT_SET, b: DEFAULT_SET });
       for (;;) {
         const { game, lost } = replay([]);
         scene.setPosition(game.board, lost);

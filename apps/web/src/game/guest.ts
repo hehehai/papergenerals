@@ -1,7 +1,7 @@
 import {
   normalizePieceSet,
   type PieceSetDesigns,
-  SAMPLE_SET,
+  DEFAULT_SET,
 } from "@papergenerals/game";
 
 const GUEST_ID_KEY = "pg-guest-id";
@@ -41,11 +41,11 @@ export function setGuestName(name: string) {
 export function loadLocalDesigns(): PieceSetDesigns {
   try {
     const raw = localStorage.getItem(DESIGNS_KEY);
-    if (!raw) return SAMPLE_SET;
+    if (!raw) return DEFAULT_SET;
     // Also migrates sets saved before decorations existed.
-    return normalizePieceSet(JSON.parse(raw)) ?? SAMPLE_SET;
+    return normalizePieceSet(JSON.parse(raw)) ?? DEFAULT_SET;
   } catch {
-    return SAMPLE_SET;
+    return DEFAULT_SET;
   }
 }
 
