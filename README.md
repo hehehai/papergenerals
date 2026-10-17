@@ -106,7 +106,7 @@ browser ── 快速匹配 ── WebSocket /api/match/ws?mode=&tc= ──► M
 
 省额度的关键点：
 
-- **兼容模式**：WebSocket 5 秒内连不上或 1 分钟内断 3 次 → 改为每 5 秒 `GET /api/rooms/:code/state` + `POST /api/rooms/:code/send`（同样的身份与消息校验）；15 秒没拉取算离线；标签页隐藏时暂停（对局中改为 30 秒一次），对局结束 3 分钟后停止。开发时 `?transport=poll` 可强制进入。
+- **兼容模式**：WebSocket 5 秒内连不上或 1 分钟内断 3 次 → 改为每 5 秒 `GET /api/rooms/:code/state` + `POST /api/rooms/:code/send`（同样的身份与消息校验）；15 秒没拉取算离线；标签页隐藏时暂停（对局中改为 12 秒一次），对局结束 3 分钟后停止，空房间久等会放慢再停止。开发时 `?transport=poll` 可强制进入。
 - **心跳不唤醒 DO**：房间与匹配都用 `setWebSocketAutoResponse` 回应 `{"t":"ping"}`；开发环境 `GET /api/rooms/:code/debug` 可以看到心跳不会让 `webSocketMessage` 计数增加。
 - **房间只有一个 alarm 且只往前挪**（每次 `setAlarm` 都是一行存储写入）；轮询玩家由 alarm 每 30 秒清理，不用会阻止休眠的 `setTimeout`。
 - **匹配**：加入即配对，之后每 10 秒检查一次，队列空了就停。

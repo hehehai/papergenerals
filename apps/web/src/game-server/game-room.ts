@@ -116,7 +116,7 @@ export class GameRoom extends DurableObject<Env> {
   private pollers = new Map<string, Poller>();
   /** Recent chat timestamps per player (throttle; reset by hibernation). */
   private chatTimes = new Map<string, number[]>();
-  /** The alarm we last set (skips identical re-arming). */
+  /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
   /** Since this instance woke up (dev diagnostics, see debugInfo). */
   private wsMessages = 0;

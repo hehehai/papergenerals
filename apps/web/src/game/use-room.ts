@@ -46,14 +46,20 @@ const WS_FAILURE_WINDOW_MS = 60_000;
 const WS_HEARTBEAT_MS = 30_000;
 const POLL_REQUEST_TIMEOUT_MS = 8_000;
 /**
- * Hidden tab while seated in a live game: a slow heartbeat poll, so leaving
- * the tab for a minute does not forfeit the game by abandonment (90 s grace).
- * Otherwise polling pauses while the tab is hidden.
+ * Hidden tab while seated in a live game: a slower poll that still beats the
+ * 15 s presence timeout, so switching tabs neither shows you as offline nor
+ * forfeits by abandonment (90 s grace). Otherwise polling pauses while hidden.
+ * (Browsers may throttle hidden timers to once a minute after ~5 min; that
+ * still stays inside the grace period.)
  */
-const POLL_HIDDEN_PLAYING_MS = 30_000;
+const POLL_HIDDEN_PLAYING_MS = 12_000;
 /** After the game ends, keep polling (slowly) a little for rematch offers. */
 const POLL_ENDED_MS = 15_000;
 const POLL_ENDED_FOR_MS = 3 * 60_000;
+/** Nothing happened in the room for this long: poll slowly, later stop. */
+const POLL_IDLE_AFTER_MS = 10 * 60_000;
+const POLL_IDLE_MS = 30_000;
+const POLL_IDLE_STOP_MS = 30 * 60_000;
 
 function initialTransport(): RoomTransport {
   if (import.meta.env.DEV) {
@@ -130,6 +136,8 @@ export function useRoom(code: string, { myDesigns }: Options) {
     const inflight = new Set<AbortController>();
     let pollFailures = 0;
     let endedAt: number | null = null;
+    /** Last time a polled state differed from the previous one. */
+    let changedAt = Date.now();
     let lastServerTime = 0;
     const wsFailures: number[] = [];
     const chatSeen = new Set<string>();
@@ -263,6 +271,13 @@ export function useRoom(code: string, { myDesigns }: Options) {
         return s?.status === "playing" && s.you.side
           ? POLL_HIDDEN_PLAYING_MS
           : null;
+      // An idle room (e.g. waiting for a friend for a long time). A live game
+      // always polls at full speed (presence and the reconnect grace).
+      const idle = Date.now() - changedAt;
+      if (s?.status !== "playing") {
+        if (idle > POLL_IDLE_STOP_MS) return null;
+        if (idle > POLL_IDLE_AFTER_MS) return POLL_IDLE_MS;
+      }
       return ROOM_POLL_INTERVAL_MS;
     };
 
@@ -317,6 +332,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
               setNotice({ id: Date.now(), text: body.error });
             // Acting (e.g. asking for a rematch) resumes paused polling.
             endedAt = null;
+            changedAt = Date.now();
             if (!pollTimer && !polling) schedulePoll();
           } catch {
             setNotice({
@@ -366,6 +382,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
           strip(prev) === strip(next);
         if (unchanged) return;
       }
+      changedAt = Date.now();
       const continues =
         !!prev &&
         prev.round === next.round &&
@@ -483,8 +500,10 @@ export function useRoom(code: string, { myDesigns }: Options) {
     // Back in the foreground: refresh right away; hidden: slow down/pause.
     const onVisible = () => {
       if (modeRef.current !== "polling") return;
-      if (!document.hidden) void poll();
-      else if (!polling) schedulePoll();
+      if (!document.hidden) {
+        changedAt = Math.max(changedAt, Date.now() - POLL_IDLE_AFTER_MS);
+        void poll();
+      } else if (!polling) schedulePoll();
     };
     document.addEventListener("visibilitychange", onVisible);
 
