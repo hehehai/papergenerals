@@ -1,37 +1,14 @@
-import type { ColumnDef } from "@/lib/react-table";
+import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
+import { useHydrated } from "@tanstack/react-router";
 import {
-  flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   useReactTable,
 } from "@/lib/react-table";
-import { useMemo } from "react";
-import { Frame, FrameFooter } from "@/components/shared/frame";
-import {
-  FrameTable,
-  FrameTableBody,
-  FrameTableCell,
-  FrameTableHead,
-  FrameTableHeader,
-  FrameTableRow,
-} from "@/components/shared/frame-table";
-import { Button } from "@/components/ui/button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { DoodleBadge, DoodleButton, DoodleCard } from "@/components/doodle";
 import { cn } from "@/lib/utils";
-import { createFeedbackColumns } from "./columns";
+import { FeedbackRowActions } from "./row-actions";
 import type { FeedbackRow, FeedbackStatus } from "./types";
 
 interface FeedbackDataTableProps {
@@ -43,6 +20,12 @@ interface FeedbackDataTableProps {
   onEdit: (feedback: FeedbackRow) => void;
 }
 
+const STATUS_LABEL: Record<FeedbackRow["status"], string> = {
+  PENDING: "待处理",
+  REPLIED: "已回复 ✓",
+};
+
+/** The user's feedback as a simple list of paper slips, 10 per page. */
 export function FeedbackDataTable({
   data,
   status,
@@ -51,14 +34,9 @@ export function FeedbackDataTable({
   className,
   onEdit,
 }: FeedbackDataTableProps) {
-  const columns = useMemo<ColumnDef<FeedbackRow>[]>(
-    () => createFeedbackColumns({ status, onEdit }),
-    [status, onEdit]
-  );
-
   const table = useReactTable({
     data,
-    columns,
+    columns: [],
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getRowId: (row) => String(row.id),
@@ -70,152 +48,147 @@ export function FeedbackDataTable({
   const { pageIndex } = table.getState().pagination;
   const totalPages = table.getPageCount();
 
-  return (
-    <Frame className={cn("w-full", className)}>
-      <FrameTable className="table-fixed">
-        <FrameTableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <FrameTableRow
-              className="hover:bg-transparent"
-              key={headerGroup.id}
-            >
-              {headerGroup.headers.map((header) => {
-                const columnSize = header.column.getSize();
-                return (
-                  <FrameTableHead
-                    key={header.id}
-                    style={
-                      columnSize ? { width: `${columnSize}px` } : undefined
-                    }
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </FrameTableHead>
-                );
-              })}
-            </FrameTableRow>
-          ))}
-        </FrameTableHeader>
+  if (isLoading || data.length === 0) {
+    return (
+      <DoodleCard
+        className={cn("px-6 py-12 text-center", className)}
+        shadow={false}
+        tone="ghost"
+      >
+        <p className="font-hand text-2xl text-faint">
+          {isLoading ? "加载中…" : "还没有反馈。"}
+        </p>
+      </DoodleCard>
+    );
+  }
 
-        <FrameTableBody>
-          {isLoading ? (
-            <FrameTableRow>
-              <FrameTableCell
-                className="h-24 text-center text-muted-foreground"
-                colSpan={columns.length}
-              >
-                加载中…
-              </FrameTableCell>
-            </FrameTableRow>
-          ) : data.length ? (
-            table.getRowModel().rows.map((row) => (
-              <FrameTableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <FrameTableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </FrameTableCell>
-                ))}
-              </FrameTableRow>
-            ))
-          ) : (
-            <FrameTableRow>
-              <FrameTableCell
-                className="h-24 text-center text-muted-foreground"
-                colSpan={columns.length}
-              >
-                还没有反馈。
-              </FrameTableCell>
-            </FrameTableRow>
-          )}
-        </FrameTableBody>
-      </FrameTable>
+  return (
+    <div className={cn("space-y-4", className)}>
+      <ul className="space-y-4">
+        {table.getRowModel().rows.map((row) => (
+          <li key={row.id}>
+            <FeedbackItem
+              feedback={row.original}
+              onEdit={onEdit}
+              showStatus={status === "ALL"}
+            />
+          </li>
+        ))}
+      </ul>
 
       {totalPages > 1 && (
-        <FrameFooter className="p-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 whitespace-nowrap">
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <p className="text-muted-foreground text-sm">显示</p>
-                <Select
-                  onValueChange={(value) => {
-                    table.setPageIndex(Number(value) - 1);
-                  }}
-                  value={String(pageIndex + 1)}
-                >
-                  <SelectTrigger
-                    aria-label="选择显示范围"
-                    className="w-fit min-w-none"
-                    size="sm"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Array.from({ length: totalPages }, (_, i) => {
-                      const start =
-                        i * table.getState().pagination.pageSize + 1;
-                      const end = Math.min(
-                        (i + 1) * table.getState().pagination.pageSize,
-                        table.getRowCount()
-                      );
-                      const pageNum = i + 1;
-                      return (
-                        <SelectItem key={pageNum} value={String(pageNum)}>
-                          {`${start}-${end}`}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-                <p className="text-muted-foreground text-sm">条，共</p>
-              </div>
-              <p className="text-muted-foreground text-sm">
-                <strong className="font-medium text-foreground">
-                  {table.getRowCount()}
-                </strong>{" "}
-                条
-              </p>
-            </div>
-
-            <Pagination className="justify-end">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    render={
-                      <Button
-                        disabled={!table.getCanPreviousPage()}
-                        onClick={() => table.previousPage()}
-                        size="sm"
-                        variant="outline"
-                      />
-                    }
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <span className="px-2 text-muted-foreground text-xs">
-                    第 {pageIndex + 1} / {totalPages} 页
-                  </span>
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    render={
-                      <Button
-                        disabled={!table.getCanNextPage()}
-                        onClick={() => table.nextPage()}
-                        size="sm"
-                        variant="outline"
-                      />
-                    }
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
+        <nav
+          aria-label="翻页"
+          className="flex flex-wrap items-center justify-between gap-3 pt-1"
+        >
+          <p className="font-cute text-pencil-muted">
+            共 <span className="text-ink">{table.getRowCount()}</span> 条
+          </p>
+          <div className="flex items-center gap-3">
+            <DoodleButton
+              disabled={!table.getCanPreviousPage()}
+              onClick={() => table.previousPage()}
+              size="sm"
+            >
+              ← 上一页
+            </DoodleButton>
+            <span className="font-cute text-pencil-muted text-sm">
+              第 {pageIndex + 1} / {totalPages} 页
+            </span>
+            <DoodleButton
+              disabled={!table.getCanNextPage()}
+              onClick={() => table.nextPage()}
+              size="sm"
+            >
+              下一页 →
+            </DoodleButton>
           </div>
-        </FrameFooter>
+        </nav>
       )}
-    </Frame>
+    </div>
+  );
+}
+
+function FeedbackItem({
+  feedback,
+  showStatus,
+  onEdit,
+}: {
+  feedback: FeedbackRow;
+  showStatus: boolean;
+  onEdit: (feedback: FeedbackRow) => void;
+}) {
+  const { title, content, snapshots, replyContent, createdAt } = feedback;
+  return (
+    <DoodleCard className="px-5 py-4" tone="white">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="min-w-0 break-words font-cute text-[1.1875rem] text-ink">
+              {title}
+            </h3>
+            {showStatus && (
+              <DoodleBadge
+                rotate={-2}
+                tone={feedback.status === "REPLIED" ? "green" : "yellow"}
+              >
+                {STATUS_LABEL[feedback.status]}
+              </DoodleBadge>
+            )}
+          </div>
+          <p className="mt-0.5 font-cute text-faint text-sm">
+            <RelativeTime value={createdAt} />
+          </p>
+        </div>
+        <FeedbackRowActions feedback={feedback} onEdit={onEdit} />
+      </div>
+
+      {content && (
+        <p className="mt-2 line-clamp-3 whitespace-pre-line break-words font-read text-ink-soft text-sm leading-relaxed">
+          {content}
+        </p>
+      )}
+
+      {snapshots?.length ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {snapshots.map((url, i) => (
+            <a
+              className="dd-focus font-cute text-crayon-blue-line text-sm underline decoration-crayon-blue/40 underline-offset-4 hover:decoration-crayon-blue"
+              href={url}
+              key={url}
+              rel="noreferrer"
+              target="_blank"
+            >
+              截图 {i + 1}（{new URL(url).hostname}）
+            </a>
+          ))}
+        </div>
+      ) : null}
+
+      {replyContent && (
+        <div
+          className="mt-4 border-crayon-green-line/50 border-l-4 bg-crayon-green-light/70 px-4 py-2.5"
+          style={{ borderRadius: "4px 12px 6px 10px" }}
+        >
+          <p className="font-hand text-crayon-green-text text-lg">回复</p>
+          <p className="whitespace-pre-line break-words font-read text-ink-soft text-sm leading-relaxed">
+            {replyContent}
+          </p>
+        </div>
+      )}
+    </DoodleCard>
+  );
+}
+
+/** 「3 天前」 — computed after hydration so SSR and client text match. */
+function RelativeTime({ value }: { value: Date | string }) {
+  const hydrated = useHydrated();
+  const date = new Date(value);
+  return (
+    <time dateTime={date.toISOString()}>
+      {hydrated
+        ? formatDistanceToNow(date, { addSuffix: true, locale: zhCN })
+        : " "}
+    </time>
   );
 }

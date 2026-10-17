@@ -1,3 +1,5 @@
+import { DoodleSegmented } from "@/components/doodle";
+import { PanelHeading } from "@/components/features/app/account/settings-panel";
 import { useTheme } from "@/components/shared/theme-provider";
 import { cn } from "@/lib/utils";
 
@@ -11,37 +13,31 @@ const themes = [
   },
 ] as const;
 
+type ThemeValue = (typeof themes)[number]["value"];
+
 export function AppearanceTab() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-4">
-        <div>
-          <h3 className="font-medium">主题</h3>
-          <p className="text-muted-foreground text-sm">
-            选择你喜欢的界面主题。
-          </p>
-        </div>
-        <div className="flex gap-3">
-          {themes.map(({ value, icon, label }) => (
-            <button
-              className={cn(
-                "flex flex-1 flex-col items-center gap-2 rounded-lg border p-4 transition-colors",
-                theme === value
-                  ? "border-primary/10 bg-muted"
-                  : "hover:border-foreground/20"
-              )}
-              key={value}
-              onClick={() => setTheme(value)}
-              type="button"
-            >
-              <span className={cn(icon, "size-6")} />
-              <span className="text-sm">{label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-    </div>
+    <section>
+      <PanelHeading description="选择你喜欢的界面主题。棋盘和笔记本页面始终是纸张的浅色。">
+        主题
+      </PanelHeading>
+      <DoodleSegmented<ThemeValue>
+        aria-label="主题"
+        onValueChange={setTheme}
+        options={themes.map(({ value, icon, label }) => ({
+          value,
+          label: (
+            <>
+              <span className={cn(icon, "size-4")} />
+              {label}
+            </>
+          ),
+        }))}
+        tone="yellow"
+        value={(theme as ThemeValue | undefined) ?? "system"}
+      />
+    </section>
   );
 }

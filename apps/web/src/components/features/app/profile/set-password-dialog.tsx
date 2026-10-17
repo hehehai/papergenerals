@@ -2,7 +2,8 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+import { DoodleButton, DoodleInput } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
 import {
   Dialog,
   DialogContent,
@@ -11,8 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
 import { setPasswordDialog } from "@/stores/handlers";
 
@@ -94,9 +93,13 @@ function SetPasswordContent() {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field>
-                <FieldLabel htmlFor="new-password">新密码</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="new-password"
+                invalid={isInvalid}
+                label="新密码"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
                   id="new-password"
@@ -107,8 +110,7 @@ function SetPasswordContent() {
                   type="password"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>
@@ -118,9 +120,13 @@ function SetPasswordContent() {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field>
-                <FieldLabel htmlFor="confirm-password">确认密码</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="confirm-password"
+                invalid={isInvalid}
+                label="确认密码"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
                   id="confirm-password"
@@ -131,19 +137,23 @@ function SetPasswordContent() {
                   type="password"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>
 
-        <DialogFooter className="pt-2">
-          <Button onClick={handleClose} type="button" variant="outline">
+        <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
+          <DoodleButton onClick={handleClose} size="sm" tone="ghost">
             取消
-          </Button>
-          <Button disabled={form.state.isSubmitting} type="submit">
+          </DoodleButton>
+          <DoodleButton
+            disabled={form.state.isSubmitting}
+            size="sm"
+            tone="red"
+            type="submit"
+          >
             {form.state.isSubmitting ? "设置中…" : "设置密码"}
-          </Button>
+          </DoodleButton>
         </DialogFooter>
       </form>
     </>

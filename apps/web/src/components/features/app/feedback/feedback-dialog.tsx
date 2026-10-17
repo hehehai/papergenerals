@@ -2,7 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { MediaCarouselUpload } from "@/components/features/common/media/media-carousel-upload";
-import { Button } from "@/components/ui/button";
+import { DoodleButton, DoodleInput, DoodleTextarea } from "@/components/doodle";
+import {
+  PaperLabel,
+  PencilError,
+} from "@/components/features/common/form/paper-field";
 import {
   Dialog,
   DialogContent,
@@ -11,9 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { client, orpc } from "@/lib/orpc";
 import { feedbackDialog } from "@/stores/handlers";
 
@@ -111,11 +112,14 @@ function FeedbackDialogContent() {
       </DialogHeader>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
-        <div className="space-y-2">
-          <Label htmlFor="feedback-title">
-            标题 <span className="text-destructive">*</span>
-          </Label>
-          <Input
+        <div className="flex flex-col gap-1.5">
+          <PaperLabel htmlFor="feedback-title">
+            标题{" "}
+            <span aria-hidden="true" className="text-crayon-red">
+              *
+            </span>
+          </PaperLabel>
+          <DoodleInput
             aria-invalid={!!errors.title}
             id="feedback-title"
             maxLength={200}
@@ -123,16 +127,17 @@ function FeedbackDialogContent() {
             placeholder="一句话概括你的想法"
             value={title}
           />
-          {errors.title && (
-            <p className="text-destructive text-xs">{errors.title}</p>
-          )}
+          {errors.title && <PencilError>{errors.title}</PencilError>}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="feedback-content">
-            内容 <span className="text-destructive">*</span>
-          </Label>
-          <Textarea
+        <div className="flex flex-col gap-1.5">
+          <PaperLabel htmlFor="feedback-content">
+            内容{" "}
+            <span aria-hidden="true" className="text-crayon-red">
+              *
+            </span>
+          </PaperLabel>
+          <DoodleTextarea
             aria-invalid={!!errors.content}
             id="feedback-content"
             maxLength={2000}
@@ -141,12 +146,10 @@ function FeedbackDialogContent() {
             rows={4}
             value={content}
           />
-          {errors.content && (
-            <p className="text-destructive text-xs">{errors.content}</p>
-          )}
+          {errors.content && <PencilError>{errors.content}</PencilError>}
         </div>
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <MediaCarouselUpload
             addLabel="添加"
             disabled={mutation.isPending}
@@ -156,24 +159,27 @@ function FeedbackDialogContent() {
             onChange={setSnapshots}
             value={snapshots}
           />
-          {errors.snapshots && (
-            <p className="text-destructive text-xs">{errors.snapshots}</p>
-          )}
+          {errors.snapshots && <PencilError>{errors.snapshots}</PencilError>}
           {snapshots.map((_, index) => {
             const key = `snapshot-${index}`;
             if (!errors[key]) return null;
             return (
-              <p className="text-destructive text-xs" key={key}>
+              <PencilError key={key}>
                 截图 {index + 1}：{errors[key]}
-              </p>
+              </PencilError>
             );
           })}
         </div>
 
-        <DialogFooter>
-          <Button disabled={mutation.isPending} type="submit">
+        <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
+          <DoodleButton
+            loading={mutation.isPending}
+            size="sm"
+            tone="red"
+            type="submit"
+          >
             {mutation.isPending ? "提交中…" : "提交反馈"}
-          </Button>
+          </DoodleButton>
         </DialogFooter>
       </form>
     </>

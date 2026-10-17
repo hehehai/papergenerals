@@ -1,8 +1,8 @@
 import { type SignUpFormData, signUpSchema } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { ImageUpload } from "@/components/features/common/media/image-upload";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { DoodleInput } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
 
 interface SignupFormProps {
   onSubmit: (data: SignUpFormData) => void;
@@ -28,7 +28,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -41,8 +41,8 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
               fallback="?"
               onChange={(url) => field.handleChange(url)}
               placeholder={
-                <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-                  <span className="i-hugeicons-user-account size-5 text-muted-foreground" />
+                <span className="flex size-12 items-center justify-center rounded-full border-2 border-faint border-dashed bg-paper-white">
+                  <span className="i-hugeicons-user-account size-5 text-pencil-muted" />
                 </span>
               }
               size="sm"
@@ -52,9 +52,9 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
             />
           )}
         </form.Field>
-        <div className="flex-1">
-          <p className="text-muted-foreground text-sm">上传头像</p>
-          <p className="text-muted-foreground/60 text-xs">选填</p>
+        <div className="flex-1 font-cute">
+          <p className="text-[0.9375rem] text-ink-soft">上传头像</p>
+          <p className="font-hand text-faint text-lg leading-tight">选填</p>
         </div>
       </div>
 
@@ -63,19 +63,23 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">昵称</FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="signup-name"
+              invalid={isInvalid}
+              label="昵称"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 autoComplete="nickname"
+                id="signup-name"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="昵称（对局时对手看到的名字）"
+                placeholder="对局时对手看到的名字"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>
@@ -86,20 +90,24 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
             field.state.meta.isTouched && !field.state.meta.isValid;
 
           return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">邮箱</FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="signup-email"
+              invalid={isInvalid}
+              label="邮箱"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 autoComplete="off"
+                id="signup-email"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="邮箱"
+                placeholder="name@example.com"
                 type="email"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>
@@ -109,21 +117,25 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">密码</FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="signup-password"
+              hint="8 位以上，含大小写字母和数字"
+              invalid={isInvalid}
+              label="密码"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 autoComplete="off"
-                id={field.name}
+                id="signup-password"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="密码（8 位以上，含大小写字母和数字）"
+                placeholder="设置一个密码"
                 type="password"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>
@@ -133,12 +145,16 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">确认密码</FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="signup-password-confirm"
+              invalid={isInvalid}
+              label="确认密码"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 autoComplete="off"
-                id={field.name}
+                id="signup-password-confirm"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
@@ -146,8 +162,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
                 type="password"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>

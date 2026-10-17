@@ -3,8 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { DoodleButton, DoodleInput, DoodleToggle } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
 import {
   Dialog,
   DialogContent,
@@ -13,8 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
 import { orpc } from "@/lib/orpc";
@@ -108,9 +106,13 @@ function ChangePasswordContent() {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field>
-                <FieldLabel htmlFor="current-password">当前密码</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="current-password"
+                invalid={isInvalid}
+                label="当前密码"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="current-password"
                   id="current-password"
@@ -121,8 +123,7 @@ function ChangePasswordContent() {
                   type="password"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>
@@ -132,9 +133,13 @@ function ChangePasswordContent() {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field>
-                <FieldLabel htmlFor="new-password">新密码</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="new-password"
+                invalid={isInvalid}
+                label="新密码"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
                   id="new-password"
@@ -145,8 +150,7 @@ function ChangePasswordContent() {
                   type="password"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>
@@ -156,9 +160,13 @@ function ChangePasswordContent() {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field>
-                <FieldLabel htmlFor="confirm-password">确认新密码</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="confirm-password"
+                invalid={isInvalid}
+                label="确认新密码"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
                   id="confirm-password"
@@ -169,33 +177,31 @@ function ChangePasswordContent() {
                   type="password"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>
 
-        <div className="flex items-center gap-2">
-          <Checkbox
-            checked={revokeOtherSessions}
-            id="revoke-sessions"
-            onCheckedChange={(checked) => setRevokeOtherSessions(!!checked)}
-          />
-          <label
-            className="cursor-pointer text-sm leading-none"
-            htmlFor="revoke-sessions"
-          >
-            同时退出其他设备上的登录
-          </label>
-        </div>
+        <DoodleToggle
+          checked={revokeOtherSessions}
+          id="revoke-sessions"
+          label="同时退出其他设备上的登录"
+          onCheckedChange={setRevokeOtherSessions}
+          size="sm"
+        />
 
-        <DialogFooter>
-          <Button onClick={handleClose} type="button" variant="outline">
+        <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
+          <DoodleButton onClick={handleClose} size="sm" tone="ghost">
             取消
-          </Button>
-          <Button disabled={isSubmitting} type="submit">
+          </DoodleButton>
+          <DoodleButton
+            disabled={isSubmitting}
+            size="sm"
+            tone="red"
+            type="submit"
+          >
             {isSubmitting ? "修改中…" : "修改密码"}
-          </Button>
+          </DoodleButton>
         </DialogFooter>
       </form>
     </>

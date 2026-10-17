@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { DoodleButton, PaperPlane, StickyNote } from "@/components/doodle";
 import {
   Dialog,
   DialogContent,
@@ -66,15 +66,20 @@ function VerifyEmailContent({ email }: { email: string }) {
             ，点击邮件中的链接即可完成验证。
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center justify-center py-6">
-          <div className="flex size-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-            <span className="i-hugeicons-mail-send-01 size-8 text-green-600 dark:text-green-400" />
-          </div>
+        <div className="flex justify-center py-4">
+          <StickyNote
+            className="flex items-center gap-3 text-2xl"
+            rotate={-3}
+            tone="blue"
+          >
+            <PaperPlane className="w-12" />
+            去邮箱看看吧
+          </StickyNote>
         </div>
-        <DialogFooter>
-          <Button onClick={handleClose} variant="outline">
+        <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
+          <DoodleButton onClick={handleClose} size="sm" tone="ghost">
             关闭
-          </Button>
+          </DoodleButton>
         </DialogFooter>
       </DialogContent>
     );
@@ -89,18 +94,28 @@ function VerifyEmailContent({ email }: { email: string }) {
           还没有验证，点击下方按钮获取验证链接。
         </DialogDescription>
       </DialogHeader>
-      <div className="flex items-center justify-center py-6">
-        <div className="flex size-16 items-center justify-center rounded-full bg-yellow-100 dark:bg-yellow-900/30">
-          <span className="i-hugeicons-mail-02 size-8 text-yellow-600 dark:text-yellow-400" />
-        </div>
+      <div className="flex justify-center py-4">
+        <StickyNote
+          className="flex items-center gap-3 text-2xl"
+          rotate={-3}
+          tone="yellow"
+        >
+          <PaperPlane className="w-12" />
+          还差一步
+        </StickyNote>
       </div>
-      <DialogFooter>
-        <Button onClick={handleClose} type="button" variant="outline">
+      <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
+        <DoodleButton onClick={handleClose} size="sm" tone="ghost">
           取消
-        </Button>
-        <Button disabled={isSending} onClick={handleSendVerification}>
+        </DoodleButton>
+        <DoodleButton
+          disabled={isSending}
+          onClick={handleSendVerification}
+          size="sm"
+          tone="red"
+        >
           {isSending ? "发送中…" : "发送验证邮件"}
-        </Button>
+        </DoodleButton>
       </DialogFooter>
     </DialogContent>
   );

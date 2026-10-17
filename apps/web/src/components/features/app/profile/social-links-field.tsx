@@ -1,6 +1,9 @@
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { DoodleButton, DoodleInput } from "@/components/doodle";
+import {
+  PaperLabel,
+  PencilError,
+} from "@/components/features/common/form/paper-field";
+import { Field } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -38,9 +41,9 @@ export function SocialLinksField({
   const canAddMore = socialLinks.length < 4;
 
   return (
-    <Field>
-      <FieldLabel>社交链接</FieldLabel>
-      <div className="space-y-2">
+    <Field className="gap-1.5" data-invalid={isInvalid}>
+      <PaperLabel>社交链接</PaperLabel>
+      <div className="space-y-2.5">
         {socialLinks.map((item, index) => {
           const usedPlatforms = new Set(
             socialLinks
@@ -50,7 +53,7 @@ export function SocialLinksField({
 
           return (
             <div
-              className="flex items-center gap-2"
+              className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
               key={`${item.platform}-${index}`}
             >
               <Select
@@ -65,7 +68,11 @@ export function SocialLinksField({
                 }}
                 value={item.platform}
               >
-                <SelectTrigger className="w-36">
+                <SelectTrigger
+                  aria-label="平台"
+                  className="h-12 w-36 border-2 border-ink/50 bg-paper-white font-cute text-base"
+                  style={{ borderRadius: "var(--dd-wobble)" }}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent alignItemWithTrigger={false}>
@@ -84,8 +91,10 @@ export function SocialLinksField({
                 </SelectContent>
               </Select>
 
-              <Input
+              <DoodleInput
                 aria-invalid={isInvalid}
+                aria-label={`${getSocialPlatformLabel(item.platform)}链接`}
+                frameClassName="min-w-0 flex-1 basis-48"
                 disabled={isPending}
                 onBlur={onBlur}
                 onChange={(e) => {
@@ -100,24 +109,24 @@ export function SocialLinksField({
                 value={item.url}
               />
 
-              <Button
+              <DoodleButton
                 aria-label={`移除${getSocialPlatformLabel(item.platform)}链接`}
                 disabled={isPending}
                 onClick={() => {
                   onChange(socialLinks.filter((_, i) => i !== index));
                 }}
                 size="sm"
-                type="button"
-                variant="outline"
+                tone="ghost"
               >
                 移除
-              </Button>
+              </DoodleButton>
             </div>
           );
         })}
 
-        <Button
+        <DoodleButton
           disabled={isPending || !canAddMore}
+          icon={<span className="i-hugeicons-plus-sign size-full" />}
           onClick={() => {
             onChange([
               ...socialLinks,
@@ -125,14 +134,11 @@ export function SocialLinksField({
             ]);
           }}
           size="sm"
-          type="button"
-          variant="outline"
         >
-          <span className="i-hugeicons-plus-sign size-4" />
           添加链接
-        </Button>
+        </DoodleButton>
       </div>
-      {isInvalid && <FieldError errors={errors} />}
+      {isInvalid && <PencilError errors={errors} />}
     </Field>
   );
 }

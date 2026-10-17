@@ -4,10 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { ImageUpload } from "@/components/features/common/media/image-upload";
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { DoodleButton, DoodleInput, DoodleTextarea } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
 import { client, orpc } from "@/lib/orpc";
 import {
   normalizeSocialLinks,
@@ -103,7 +101,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
   return (
     <form
-      className="space-y-4"
+      className="max-w-xl space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -111,7 +109,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     >
       <form.Field name="image">
         {(field) => (
-          <div className="flex justify-center">
+          <div className="flex justify-center sm:justify-start">
             <ImageUpload
               disabled={isPending}
               fallback={form.getFieldValue("name")?.charAt(0) || "?"}
@@ -129,9 +127,13 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field>
-              <FieldLabel htmlFor="name">昵称</FieldLabel>
-              <Input
+            <PaperField
+              errors={field.state.meta.errors}
+              htmlFor="name"
+              invalid={isInvalid}
+              label="昵称"
+            >
+              <DoodleInput
                 aria-invalid={isInvalid}
                 disabled={isPending}
                 id="name"
@@ -141,8 +143,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
                 placeholder="输入你的昵称"
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>
@@ -152,20 +153,26 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           const isInvalid =
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
-            <Field>
-              <FieldLabel htmlFor="bio">个人简介</FieldLabel>
-              <Textarea
+            <PaperField
+              errors={field.state.meta.errors}
+              hint="最多 500 字"
+              htmlFor="bio"
+              invalid={isInvalid}
+              label="个人简介"
+            >
+              <DoodleTextarea
                 aria-invalid={isInvalid}
+                className="font-read"
                 disabled={isPending}
                 id="bio"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
                 placeholder="介绍一下自己吧"
+                rows={3}
                 value={field.state.value}
               />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
+            </PaperField>
           );
         }}
       </form.Field>
@@ -193,9 +200,9 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         </form.Field>
       </div>
 
-      <Button disabled={isPending} size="sm" type="submit">
+      <DoodleButton loading={isPending} tone="green" type="submit">
         {isPending ? "保存中…" : "保存修改"}
-      </Button>
+      </DoodleButton>
     </form>
   );
 }

@@ -3,13 +3,9 @@ import {
   resetPasswordSetSchema,
 } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { DoodleInput } from "@/components/doodle";
+import { PaperField } from "@/components/features/common/form/paper-field";
+import { FieldGroup } from "@/components/ui/field";
 
 interface ForgotPasswordSetProps {
   onSubmit: (data: ResetPasswordSetFormData) => void;
@@ -35,7 +31,7 @@ export const ForgotPasswordSet = ({
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -47,12 +43,16 @@ export const ForgotPasswordSet = ({
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel className="sr-only">新密码</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="reset-password"
+                invalid={isInvalid}
+                label="新密码"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="off"
-                  id={field.name}
+                  id="reset-password"
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
@@ -60,8 +60,7 @@ export const ForgotPasswordSet = ({
                   type="password"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>
@@ -70,12 +69,16 @@ export const ForgotPasswordSet = ({
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel className="sr-only">确认新密码</FieldLabel>
-                <Input
+              <PaperField
+                errors={field.state.meta.errors}
+                htmlFor="reset-password-confirm"
+                invalid={isInvalid}
+                label="确认新密码"
+              >
+                <DoodleInput
                   aria-invalid={isInvalid}
                   autoComplete="off"
-                  id={field.name}
+                  id="reset-password-confirm"
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
@@ -83,8 +86,7 @@ export const ForgotPasswordSet = ({
                   type="password"
                   value={field.state.value}
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              </PaperField>
             );
           }}
         </form.Field>

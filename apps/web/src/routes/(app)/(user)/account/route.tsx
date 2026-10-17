@@ -17,8 +17,8 @@ export const Route = createFileRoute("/(app)/(user)/account")({
 function AccountLayout() {
   return (
     <div className="min-h-full">
-      <div className="container mx-auto max-w-7xl px-4 py-9 pb-16">
-        <div className="grid items-start gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+      <div className="container mx-auto max-w-6xl px-4 py-9 pb-20">
+        <div className="grid items-start gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-12">
           <AccountSidebar />
           <main className="min-w-0">
             <Outlet />

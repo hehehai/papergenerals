@@ -1,17 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useHydrated } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { confirmDialog } from "@/components/shared/confirm-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { DoodleBadge, DoodleButton } from "@/components/doodle";
 import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item";
+  PanelHeading,
+  PanelRow,
+} from "@/components/features/app/account/settings-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/formatters";
 import { client, orpc } from "@/lib/orpc";
@@ -19,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 export function SessionTab() {
   const queryClient = useQueryClient();
+  const hydrated = useHydrated();
 
   const { data: sessions = [], isLoading: isSessionsLoading } = useQuery(
     orpc.app.user.getSessions.queryOptions()
@@ -50,74 +46,78 @@ export function SessionTab() {
     });
   };
 
-  if (isSessionsLoading || isLinkedLoading) {
+  // Same markup as the server until hydrated (see AccountTab).
+  if (!hydrated || isSessionsLoading || isLinkedLoading) {
     return <SessionTabSkeleton />;
   }
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-3">
-        <h3 className="font-medium">登录设备</h3>
-        <ItemGroup>
+    <div className="space-y-8">
+      <section>
+        <PanelHeading>登录设备</PanelHeading>
+        <div>
           {sessions.map((session) => (
-            <Item key={session.id} size="sm" variant="muted">
-              <ItemContent>
-                <ItemTitle>
-                  {session.isCurrent ? "当前设备" : "其他设备"}
-                  {session.isCurrent && (
-                    <Badge className="py-px" shape="bar" variant="secondary">
-                      在线
-                    </Badge>
-                  )}
-                </ItemTitle>
-                {session.userAgent && (
-                  <ItemDescription className="line-clamp-1">
-                    {session.userAgent}
-                  </ItemDescription>
-                )}
-                <ItemDescription>
-                  {session.ipAddress && `${session.ipAddress} · `}
-                  {formatDateTime(session.createdAt)}
-                </ItemDescription>
-              </ItemContent>
-              {!session.isCurrent && (
-                <ItemActions>
-                  <Button
-                    className="min-w-18"
+            <PanelRow
+              actions={
+                !session.isCurrent && (
+                  <DoodleButton
                     onClick={() => handleRevokeSession(session.id)}
                     size="sm"
-                    variant="outline"
+                    tone="ghost"
                   >
                     退出登录
-                  </Button>
-                </ItemActions>
-              )}
-            </Item>
+                  </DoodleButton>
+                )
+              }
+              description={
+                <>
+                  {session.userAgent && (
+                    <span className="line-clamp-1 block">
+                      {session.userAgent}
+                    </span>
+                  )}
+                  <span className="block">
+                    {session.ipAddress && `${session.ipAddress} · `}
+                    {formatDateTime(session.createdAt)}
+                  </span>
+                </>
+              }
+              key={session.id}
+              title={
+                <>
+                  {session.isCurrent ? "当前设备" : "其他设备"}
+                  {session.isCurrent && (
+                    <DoodleBadge rotate={-2} tone="green">
+                      在线
+                    </DoodleBadge>
+                  )}
+                </>
+              }
+            />
           ))}
-        </ItemGroup>
+        </div>
       </section>
 
       {linkedAccounts.length > 0 && (
-        <section className="space-y-3">
-          <h3 className="font-medium">已绑定的账号</h3>
-          <ItemGroup>
+        <section>
+          <PanelHeading>已绑定的账号</PanelHeading>
+          <div>
             {linkedAccounts.map((account) => (
-              <Item key={account.id} size="sm" variant="muted">
-                <ItemMedia variant="icon">
+              <PanelRow
+                description={account.accountId}
+                key={account.id}
+                media={
                   <span
                     className={cn(
                       getProviderIcon(account.providerId),
-                      "size-4"
+                      "size-5 shrink-0 text-ink-soft"
                     )}
                   />
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle>{getProviderLabel(account.providerId)}</ItemTitle>
-                  <ItemDescription>{account.accountId}</ItemDescription>
-                </ItemContent>
-              </Item>
+                }
+                title={getProviderLabel(account.providerId)}
+              />
             ))}
-          </ItemGroup>
+          </div>
         </section>
       )}
     </div>
