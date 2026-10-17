@@ -1,11 +1,13 @@
 import { UserRole } from "@papergenerals/common";
 import { admin } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { createCaptchaPlugin } from "./captcha";
 import { createEmailOtpPlugin } from "./email-otp";
 import { createMagicLinkPlugin } from "./magic-link";
 import { createPolarPlugin } from "./polar";
 
 export function createAuthPlugins() {
+  const captcha = createCaptchaPlugin();
   return [
     createEmailOtpPlugin(),
     createMagicLinkPlugin(),
@@ -15,6 +17,8 @@ export function createAuthPlugins() {
       adminRoles: [UserRole.ADMIN],
       bannedUserMessage: "你的账号已被封禁，如有疑问请联系我们。",
     }),
+    // Turnstile on email sign-up (when a secret is configured).
+    ...(captcha ? [captcha] : []),
     // Must be last plugin
     tanstackStartCookies(),
   ];

@@ -4,6 +4,10 @@ import {
   type MoveRecord,
   normalizePieceSet,
   type PieceSetDesigns,
+  ROOM_PING,
+  ROOM_POLL_INTERVAL_MS,
+  ROOM_PONG,
+  type RoomPollResponse,
   type RoomState,
   type ServerMessage,
   type Side,
@@ -17,6 +21,12 @@ export type ConnectionStatus =
   | "reconnecting"
   | "closed";
 
+/**
+ * `websocket` normally; `polling` (「兼容模式」) when the network breaks
+ * WebSockets (some mobile networks in mainland China, corporate proxies).
+ */
+export type RoomTransport = "websocket" | "polling";
+
 export type RoomEvent =
   | { type: "moved"; move: MoveRecord; ply: number }
   | { type: "resync" }
@@ -27,16 +37,68 @@ interface Options {
   myDesigns: PieceSetDesigns | null;
 }
 
-/** WebSocket connection to a game room (Durable Object). */
+/** Give up on WebSockets if a socket is not open after this long… */
+const WS_OPEN_TIMEOUT_MS = 5_000;
+/** …or after this many failures within the window. */
+const WS_MAX_FAILURES = 3;
+const WS_FAILURE_WINDOW_MS = 60_000;
+/** Keep-alive interval; answered by the runtime (does not wake the room). */
+const WS_HEARTBEAT_MS = 30_000;
+const POLL_REQUEST_TIMEOUT_MS = 8_000;
+/**
+ * Hidden tab while seated in a live game: a slower poll that still beats the
+ * 15 s presence timeout, so switching tabs neither shows you as offline nor
+ * forfeits by abandonment (90 s grace). Otherwise polling pauses while hidden.
+ * (Browsers may throttle hidden timers to once a minute after ~5 min; that
+ * still stays inside the grace period.)
+ */
+const POLL_HIDDEN_PLAYING_MS = 12_000;
+/** After the game ends, keep polling (slowly) a little for rematch offers. */
+const POLL_ENDED_MS = 15_000;
+const POLL_ENDED_FOR_MS = 3 * 60_000;
+/** Nothing happened in the room for this long: poll slowly, later stop. */
+const POLL_IDLE_AFTER_MS = 10 * 60_000;
+const POLL_IDLE_MS = 30_000;
+const POLL_IDLE_STOP_MS = 30 * 60_000;
+
+function initialTransport(): RoomTransport {
+  if (import.meta.env.DEV) {
+    // Dev/testing only: `?transport=poll` forces compatibility mode.
+    const forced = new URLSearchParams(location.search).get("transport");
+    if (forced === "poll") return "polling";
+  }
+  // Polling only ever starts after a WebSocket failure.
+  return "websocket";
+}
+
+const sameMove = (a: MoveRecord, b: MoveRecord | undefined) =>
+  !!b &&
+  a.from[0] === b.from[0] &&
+  a.from[1] === b.from[1] &&
+  a.to[0] === b.to[0] &&
+  a.to[1] === b.to[1];
+
+const chatKey = (l: ChatLine) => `${l.at}|${l.name}|${l.text}`;
+
+/**
+ * Connection to a game room (Durable Object): a WebSocket, falling back to
+ * HTTP polling (`GET …/state` every 2 s + `POST …/send`) when sockets cannot
+ * open or keep dropping. The returned API is the same for both transports.
+ */
 export function useRoom(code: string, { myDesigns }: Options) {
-  const [state, setState] = useState<RoomState | null>(null);
+  const [state, setStateRaw] = useState<RoomState | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
+  const [transport, setTransport] = useState<RoomTransport>("websocket");
   const [chat, setChat] = useState<ChatLine[]>([]);
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(
     null
   );
   const [clockOffset, setClockOffset] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
+  const modeRef = useRef<RoomTransport>("websocket");
+  /** Polling mode: posts a client message (set by the connection effect). */
+  const postRef = useRef<((msg: ClientMessage) => void) | null>(null);
+  const stateRef = useRef<RoomState | null>(null);
   const listeners = useRef(new Set<(e: RoomEvent) => void>());
   const designsRef = useRef(myDesigns);
   designsRef.current = myDesigns;
@@ -46,7 +108,20 @@ export function useRoom(code: string, { myDesigns }: Options) {
     for (const fn of listeners.current) fn(e);
   };
 
+  const setState = useCallback(
+    (next: RoomState | null | ((s: RoomState | null) => RoomState | null)) => {
+      const value = typeof next === "function" ? next(stateRef.current) : next;
+      stateRef.current = value;
+      setStateRaw(value);
+    },
+    []
+  );
+
   const send = useCallback((msg: ClientMessage) => {
+    if (modeRef.current === "polling") {
+      if (msg.t !== "ping") postRef.current?.(msg);
+      return;
+    }
     const ws = wsRef.current;
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
   }, []);
@@ -56,35 +131,287 @@ export function useRoom(code: string, { myDesigns }: Options) {
     let attempt = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let ping: ReturnType<typeof setInterval> | undefined;
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    let pollTimer: ReturnType<typeof setTimeout> | undefined;
+    const inflight = new Set<AbortController>();
+    let pollFailures = 0;
+    let endedAt: number | null = null;
+    /** Last time a polled state differed from the previous one. */
+    let changedAt = Date.now();
+    let lastServerTime = 0;
+    const wsFailures: number[] = [];
+    const chatSeen = new Set<string>();
+    let chatPrimed = false;
+    /** Raw JSON of the last designs per side (to keep object identity). */
+    const designsJson: Record<Side, string | null> = { r: null, b: null };
+
+    const query = () => {
+      const guest = getGuestIdentity();
+      return new URLSearchParams({ guest: guest.id, name: guest.name });
+    };
+
+    /** Publish my custom pieces once per seat/round. */
+    const publishDesigns = (s: RoomState) => {
+      const side = s.you.side;
+      const key = side ? `${side}:${s.round}` : null;
+      if (
+        key &&
+        publishedFor.current !== key &&
+        s.settings.allowCustomPieces &&
+        designsRef.current !== null
+      ) {
+        publishedFor.current = key;
+        send({ t: "designs", designs: designsRef.current });
+      }
+    };
+
+    // -------------------------------------------------------------- WebSocket
 
     const connect = () => {
-      const guest = getGuestIdentity();
       const proto = location.protocol === "https:" ? "wss" : "ws";
-      const qs = new URLSearchParams({ guest: guest.id, name: guest.name });
       const ws = new WebSocket(
-        `${proto}://${location.host}/api/rooms/${code}/ws?${qs}`
+        `${proto}://${location.host}/api/rooms/${code}/ws?${query()}`
       );
       wsRef.current = ws;
       setStatus(attempt ? "reconnecting" : "connecting");
+      clearTimeout(openTimer);
+      openTimer = setTimeout(() => {
+        // Never opened: this network probably blocks WebSockets.
+        if (ws.readyState !== WebSocket.OPEN && wsRef.current === ws)
+          fallBackToPolling();
+      }, WS_OPEN_TIMEOUT_MS);
 
       ws.onopen = () => {
+        clearTimeout(openTimer);
         attempt = 0;
         setStatus("open");
         clearInterval(ping);
-        ping = setInterval(() => send({ t: "ping", at: Date.now() }), 20_000);
+        // Auto-answered by the runtime: keeps proxies from dropping an idle
+        // socket without waking the Durable Object. Clock offsets come from
+        // the serverTime of state/moved messages.
+        ping = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) ws.send(ROOM_PING);
+        }, WS_HEARTBEAT_MS);
       };
       ws.onmessage = (ev) => {
+        if (ev.data === ROOM_PONG) return;
         const msg = JSON.parse(ev.data as string) as ServerMessage;
         handle(msg);
       };
       ws.onclose = () => {
         clearInterval(ping);
-        if (closed) return;
+        clearTimeout(openTimer);
+        if (closed || wsRef.current !== ws) return;
+        const now = Date.now();
+        wsFailures.push(now);
+        while (wsFailures[0]! < now - WS_FAILURE_WINDOW_MS) wsFailures.shift();
+        if (wsFailures.length >= WS_MAX_FAILURES) return fallBackToPolling();
         setStatus("reconnecting");
         attempt++;
         timer = setTimeout(connect, Math.min(8000, 500 * 2 ** attempt));
       };
     };
+
+    const fallBackToPolling = () => {
+      if (closed || modeRef.current === "polling") return;
+      modeRef.current = "polling";
+      setTransport("polling");
+      clearTimeout(timer);
+      clearTimeout(openTimer);
+      clearInterval(ping);
+      const ws = wsRef.current;
+      wsRef.current = null;
+      if (ws) {
+        ws.onclose = ws.onmessage = ws.onopen = null;
+        try {
+          ws.close();
+        } catch {
+          // already closed
+        }
+      }
+      void poll();
+    };
+
+    // -------------------------------------------------------------- polling
+
+    const fetchState = async (): Promise<boolean> => {
+      const ctrl = new AbortController();
+      inflight.add(ctrl);
+      const timeout = setTimeout(() => ctrl.abort(), POLL_REQUEST_TIMEOUT_MS);
+      try {
+        const res = await fetch(`/api/rooms/${code}/state?${query()}`, {
+          cache: "no-store",
+          signal: ctrl.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = (await res.json()) as RoomPollResponse;
+        if (closed) return false;
+        applyPoll(body);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timeout);
+        inflight.delete(ctrl);
+      }
+    };
+
+    /** When to poll next (null = pause until the tab is visible / the player acts). */
+    const nextPollDelay = (): number | null => {
+      if (pollFailures) return Math.min(16_000, 1000 * 2 ** pollFailures);
+      const s = stateRef.current;
+      if (s?.status === "ended") {
+        endedAt ??= Date.now();
+        if (document.hidden || Date.now() - endedAt > POLL_ENDED_FOR_MS)
+          return null;
+        return POLL_ENDED_MS;
+      }
+      endedAt = null;
+      if (document.hidden)
+        return s?.status === "playing" && s.you.side
+          ? POLL_HIDDEN_PLAYING_MS
+          : null;
+      // An idle room (e.g. waiting for a friend for a long time). A live game
+      // always polls at full speed (presence and the reconnect grace).
+      const idle = Date.now() - changedAt;
+      if (s?.status !== "playing") {
+        if (idle > POLL_IDLE_STOP_MS) return null;
+        if (idle > POLL_IDLE_AFTER_MS) return POLL_IDLE_MS;
+      }
+      return ROOM_POLL_INTERVAL_MS;
+    };
+
+    /** Arm the next poll, or pause (no timer) when nextPollDelay says so. */
+    const schedulePoll = () => {
+      clearTimeout(pollTimer);
+      pollTimer = undefined;
+      const delay = nextPollDelay();
+      if (delay !== null) pollTimer = setTimeout(poll, delay);
+    };
+
+    let polling = false;
+    const poll = async () => {
+      if (closed || polling) return;
+      polling = true;
+      clearTimeout(pollTimer);
+      pollTimer = undefined;
+      const ok = await fetchState();
+      polling = false;
+      if (closed) return;
+      if (ok) {
+        pollFailures = 0;
+        setStatus("open");
+      } else {
+        pollFailures++;
+        setStatus("reconnecting");
+      }
+      schedulePoll();
+    };
+
+    let sending: Promise<void> = Promise.resolve();
+    postRef.current = (msg: ClientMessage) => {
+      sending = sending.then(async () => {
+        for (let tries = 0; tries < 2 && !closed; tries++) {
+          try {
+            const res = await fetch(`/api/rooms/${code}/send?${query()}`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(msg),
+            });
+            // Not (or no longer) registered as a poller: join, then retry.
+            if (res.status === 409 && tries === 0) {
+              await fetchState();
+              continue;
+            }
+            const body = (await res.json().catch(() => null)) as
+              | (RoomPollResponse & { error?: undefined })
+              | { error: string; state?: undefined }
+              | null;
+            if (body?.state) applyPoll(body);
+            else if (body?.error)
+              setNotice({ id: Date.now(), text: body.error });
+            // Acting (e.g. asking for a rematch) resumes paused polling.
+            endedAt = null;
+            changedAt = Date.now();
+            if (!pollTimer && !polling) schedulePoll();
+          } catch {
+            setNotice({
+              id: Date.now(),
+              text: "网络不太稳，刚才的操作没发出去",
+            });
+          }
+          return;
+        }
+      });
+    };
+
+    const applyPoll = (body: RoomPollResponse) => {
+      // Responses can overtake each other (poll vs. send): keep the newest.
+      if (body.state.serverTime < lastServerTime) return;
+      lastServerTime = body.state.serverTime;
+      for (const msg of body.messages) if (msg.t !== "state") handle(msg);
+      applyState(body.state);
+      // Chat has no push channel here: show lines we have not seen yet.
+      const fresh = body.chat.filter((l) => !chatSeen.has(chatKey(l)));
+      for (const l of fresh) chatSeen.add(chatKey(l));
+      if (chatPrimed && fresh.length)
+        setChat((c) => [...c, ...fresh].slice(-50));
+      chatPrimed = true;
+    };
+
+    /** Diff a polled state against the current one and emit the same events as the socket. */
+    const applyState = (raw: RoomState) => {
+      setClockOffset(raw.serverTime - Date.now());
+      const prev = stateRef.current;
+      const designs = { ...raw.designs };
+      for (const side of ["r", "b"] as const) {
+        const json = JSON.stringify(raw.designs[side]);
+        designs[side] =
+          prev && json === designsJson[side]
+            ? prev.designs[side]
+            : normalizePieceSet(raw.designs[side]);
+        designsJson[side] = json;
+      }
+      const next: RoomState = { ...raw, designs };
+      if (prev) {
+        const strip = (s: RoomState) =>
+          JSON.stringify({ ...s, designs: null, serverTime: 0 });
+        const unchanged =
+          prev.designs.r === next.designs.r &&
+          prev.designs.b === next.designs.b &&
+          strip(prev) === strip(next);
+        if (unchanged) return;
+      }
+      changedAt = Date.now();
+      const continues =
+        !!prev &&
+        prev.round === next.round &&
+        next.moves.length >= prev.moves.length &&
+        prev.moves.every((m, i) => sameMove(m, next.moves[i]));
+      setState(next);
+      if (!prev || !continues) {
+        emit({ type: "resync" });
+      } else {
+        const added = next.moves.slice(prev.moves.length);
+        if (added.length > 3) emit({ type: "resync" });
+        else
+          added.forEach((move, i) =>
+            emit({ type: "moved", move, ply: prev.moves.length + i + 1 })
+          );
+        if (prev.status === "playing" && next.status === "ended")
+          emit({ type: "ended" });
+        if (
+          prev.drawOffer &&
+          prev.drawOffer === prev.you.side &&
+          !next.drawOffer &&
+          next.status === "playing"
+        )
+          setNotice({ id: Date.now(), text: "对方拒绝了和棋" });
+      }
+      publishDesigns(next);
+    };
+
+    // -------------------------------------------------------------- messages
 
     const handle = (msg: ServerMessage) => {
       switch (msg.t) {
@@ -99,18 +426,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
             },
           });
           emit({ type: "resync" });
-          // Publish my custom pieces once per seat/round.
-          const side = msg.state.you.side;
-          const key = side ? `${side}:${msg.state.round}` : null;
-          if (
-            key &&
-            publishedFor.current !== key &&
-            msg.state.settings.allowCustomPieces &&
-            designsRef.current !== null
-          ) {
-            publishedFor.current = key;
-            send({ t: "designs", designs: designsRef.current });
-          }
+          publishDesigns(msg.state);
           break;
         }
         case "moved":
@@ -141,6 +457,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
           emit({ type: "ended" });
           break;
         case "chat":
+          chatSeen.add(chatKey(msg.line));
           setChat((c) => [...c, msg.line].slice(-50));
           break;
         case "draw_offer":
@@ -173,20 +490,42 @@ export function useRoom(code: string, { myDesigns }: Options) {
             setNotice({ id: Date.now(), text: msg.message });
           break;
         case "pong":
-          setClockOffset(msg.serverTime - Date.now());
+          // Reply to an explicit {t:"ping", at} (keep-alives get ROOM_PONG).
+          if (msg.serverTime !== undefined)
+            setClockOffset(msg.serverTime - Date.now());
           break;
       }
     };
 
-    connect();
+    // Back in the foreground: refresh right away; hidden: slow down/pause.
+    const onVisible = () => {
+      if (modeRef.current !== "polling") return;
+      if (!document.hidden) {
+        changedAt = Math.max(changedAt, Date.now() - POLL_IDLE_AFTER_MS);
+        void poll();
+      } else if (!polling) schedulePoll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    modeRef.current = initialTransport();
+    setTransport(modeRef.current);
+    if (modeRef.current === "polling") void poll();
+    else connect();
     return () => {
       closed = true;
+      document.removeEventListener("visibilitychange", onVisible);
       clearTimeout(timer);
+      clearTimeout(openTimer);
+      clearTimeout(pollTimer);
       clearInterval(ping);
-      wsRef.current?.close();
+      for (const ctrl of inflight) ctrl.abort();
+      postRef.current = null;
+      const ws = wsRef.current;
+      wsRef.current = null;
+      ws?.close();
       setStatus("closed");
     };
-  }, [code, send]);
+  }, [code, send, setState]);
 
   // Re-publish when the player edits their set mid-session.
   useEffect(() => {
@@ -214,7 +553,18 @@ export function useRoom(code: string, { myDesigns }: Options) {
     [send]
   );
 
-  return { state, status, chat, notice, clockOffset, send, move, subscribe };
+  return {
+    state,
+    status,
+    chat,
+    notice,
+    clockOffset,
+    send,
+    move,
+    subscribe,
+    /** Extra (non-breaking): "polling" shows the 「兼容模式」 badge. */
+    transport,
+  };
 }
 
 export function remainingMs(

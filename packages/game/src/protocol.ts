@@ -63,7 +63,9 @@ export const clientMessageSchema = z.discriminatedUnion("t", [
     t: z.literal("designs"),
     designs: pieceSetDesignsSchema.nullable(),
   }),
-  z.object({ t: z.literal("ping"), at: z.number() }),
+  // Explicit clock sync. Keep-alives use ROOM_PING instead (answered by the
+  // runtime without waking the room up).
+  z.object({ t: z.literal("ping"), at: z.number().optional() }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 
@@ -143,7 +145,36 @@ export type ServerMessage =
     }
   | { t: "designs"; side: Side; designs: PieceSetDesigns | null }
   | { t: "error"; code: string; message: string }
-  | { t: "pong"; at: number; serverTime: number };
+  | { t: "pong"; at?: number; serverTime?: number };
+
+/**
+ * Room keep-alive frames. The GameRoom answers `ROOM_PING` with `ROOM_PONG`
+ * via WebSocket auto-response, without waking the hibernated Durable Object
+ * (no request, no duration), so they must match exactly. Clock offsets come
+ * from the `serverTime` of `state` / `moved` messages instead.
+ */
+export const ROOM_PING = '{"t":"ping"}';
+export const ROOM_PONG = '{"t":"pong"}';
+
+// ---------------------------------------------------------------- polling fallback
+// Networks that break WebSockets use plain HTTP instead (「兼容模式」):
+// `GET /api/rooms/:code/state` every ~2 s and `POST /api/rooms/:code/send`
+// with a ClientMessage body (guests pass `guest` + `name` in the query string).
+
+/** Body of both polling endpoints. */
+export interface RoomPollResponse {
+  /** Same as the WebSocket `state` message. */
+  state: RoomState;
+  /** Recent chat lines (oldest first); clients de-duplicate. */
+  chat: ChatLine[];
+  /** Direct replies to this request: errors and notices. */
+  messages: ServerMessage[];
+}
+
+/** Polling clients fetch the state this often (visible tab, live room). */
+export const ROOM_POLL_INTERVAL_MS = 5_000;
+/** A polling client counts as connected if it polled this recently. */
+export const ROOM_POLL_TIMEOUT_MS = 15_000;
 
 // ---------------------------------------------------------------- quick matchmaking
 // WebSocket `/api/match/ws?mode=…&tc=…` (guests also pass `guest` + `name`).

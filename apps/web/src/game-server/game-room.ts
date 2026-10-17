@@ -12,6 +12,10 @@ import {
   type PieceSetDesigns,
   type PlayerInfo,
   type RatingChange,
+  ROOM_PING,
+  ROOM_POLL_TIMEOUT_MS,
+  ROOM_PONG,
+  type RoomPollResponse,
   type RoomSettings,
   type RoomState,
   roomSettingsSchema,
@@ -47,6 +51,17 @@ interface Attachment {
   identity: Identity;
 }
 
+/** Where a reply goes: a WebSocket, or the body of an HTTP (polling) response. */
+interface Conn {
+  send(msg: ServerMessage): void;
+}
+
+/** A client on the HTTP polling fallback (`GET /state` + `POST /send`). */
+interface Poller {
+  identity: Identity;
+  lastSeen: number;
+}
+
 interface Persisted {
   code: string;
   hostId: string | null;
@@ -67,26 +82,58 @@ interface Persisted {
   /** When a seated player disconnected mid-game: deadline to come back. */
   awayDeadline: Record<Side, number | null>;
   createdAt: number;
+  /** Non-playing rooms are forgotten at this time if nobody is connected. */
+  expiresAt?: number;
   /** Matched rooms: the two players allowed to sit (absent for normal rooms). */
   reserved?: string[] | null;
 }
 
 const RECONNECT_GRACE_MS = 90_000;
+/** Chat throttle per player: at most one line a second and 20 a minute. */
+const CHAT_MIN_INTERVAL_MS = 1_000;
+const CHAT_PER_MINUTE = 20;
 const CHAT_HISTORY = 30;
 /** Empty rooms are forgotten after a day. */
 const ROOM_TTL_MS = 24 * 60 * 60_000;
+/**
+ * While polling clients exist, the room alarm re-checks them this often
+ * (alarm-driven, not a timer: timers keep a Durable Object out of hibernation
+ * and bill duration the whole time).
+ */
+const POLL_SWEEP_MS = 30_000;
+/** Persist a poller's lastSeen on polls this far apart (slow/hidden polling). */
+const POLL_PERSIST_GAP_MS = 8_000;
 
 export const ROOM_HEADER = "x-pg-room";
 
 export class GameRoom extends DurableObject<Env> {
   private data: Persisted | null = null;
   private game = new XiangqiGame();
+  /**
+   * Polling clients. Persisted on join/leave and on slow polls (≥ 8 s apart,
+   * when the object may hibernate in between) — not on every 5 s poll.
+   */
+  private pollers = new Map<string, Poller>();
+  /** Recent chat timestamps per player (throttle; reset by hibernation). */
+  private chatTimes = new Map<string, number[]>();
+  /** The pending alarm as last set by us (null after it fired / on wake-up). */
+  private alarmAt: number | null = null;
+  /** Since this instance woke up (dev diagnostics, see debugInfo). */
+  private wsMessages = 0;
+  private alarmWrites = 0;
+  private saves = 0;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    // Keep-alive pings are answered by the runtime without waking the room.
+    ctx.setWebSocketAutoResponse(
+      new WebSocketRequestResponsePair(ROOM_PING, ROOM_PONG)
+    );
     ctx.blockConcurrencyWhile(async () => {
       this.data = (await ctx.storage.get<Persisted>("room")) ?? null;
       if (this.data) this.game = XiangqiGame.fromMoves(this.data.moves);
+      for (const p of (await ctx.storage.get<Poller[]>("pollers")) ?? [])
+        if (p?.identity?.id) this.pollers.set(p.identity.id, p);
     });
   }
 
@@ -109,8 +156,30 @@ export class GameRoom extends DurableObject<Env> {
     this.data = this.fresh(code, roomSettingsSchema.parse(settings), host.id);
     if (options.reserved?.length) this.data.reserved = [...options.reserved];
     await this.save();
-    await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
+    await this.scheduleAlarm();
     return { code };
+  }
+
+  /**
+   * Dev diagnostics (`GET /api/rooms/:code/debug`, development only): shows
+   * that keep-alive pings never reach `webSocketMessage`.
+   */
+  async debugInfo() {
+    const sockets = this.ctx.getWebSockets();
+    const autoResponses = sockets
+      .map((ws) => this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime())
+      .filter((t): t is number => typeof t === "number");
+    return {
+      wsMessages: this.wsMessages,
+      alarmWrites: this.alarmWrites,
+      saves: this.saves,
+      sockets: sockets.length,
+      pollers: this.pollers.size,
+      lastAutoResponseAt: autoResponses.length
+        ? Math.max(...autoResponses)
+        : null,
+      alarmAt: await this.ctx.storage.getAlarm(),
+    };
   }
 
   async summary() {
@@ -124,20 +193,33 @@ export class GameRoom extends DurableObject<Env> {
     };
   }
 
-  // ------------------------------------------------------------ WebSocket
+  // ------------------------------------------------------------ WebSocket / HTTP
 
   async fetch(request: Request): Promise<Response> {
-    if (request.headers.get("Upgrade") !== "websocket")
-      return new Response("Expected websocket", { status: 426 });
     const identity = decodeIdentity(request.headers.get(IDENTITY_HEADER));
     const code = request.headers.get(ROOM_HEADER);
     if (!identity || !code) return new Response("Bad request", { status: 400 });
+    const { pathname } = new URL(request.url);
+    const websocket = request.headers.get("Upgrade") === "websocket";
+    const action = websocket
+      ? "ws"
+      : pathname.endsWith("/state") && request.method === "GET"
+        ? "state"
+        : pathname.endsWith("/send") && request.method === "POST"
+          ? "send"
+          : null;
+    if (!action) return new Response("Expected websocket", { status: 426 });
 
     if (!this.data) {
+      if (action === "send")
+        return Response.json({ error: "房间不存在" }, { status: 404 });
       // Opening an unknown code creates a friendly room hosted by the visitor.
       this.data = this.fresh(code, roomSettingsSchema.parse({}), identity.id);
-      await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
+      await this.save();
+      await this.scheduleAlarm();
     }
+    if (action === "state") return this.pollState(identity);
+    if (action === "send") return this.pollSend(identity, request);
 
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
@@ -155,26 +237,136 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
+    this.wsMessages++;
+    // Normally auto-answered (see constructor); never treat it as a message.
+    if (raw === ROOM_PING) return void ws.send(ROOM_PONG);
     const { identity } = ws.deserializeAttachment() as Attachment;
-    let msg: ClientMessage;
-    try {
-      const parsed = clientMessageSchema.safeParse(
-        JSON.parse(
-          typeof raw === "string" ? raw : new TextDecoder().decode(raw)
-        )
-      );
-      if (!parsed.success) throw new Error();
-      msg = parsed.data;
-    } catch {
-      this.send(ws, {
+    const msg = parseClientMessage(
+      typeof raw === "string" ? raw : new TextDecoder().decode(raw)
+    );
+    const conn: Conn = { send: (m) => this.send(ws, m) };
+    if (!msg)
+      return conn.send({
         t: "error",
         code: "bad_message",
         message: "无法识别的消息",
       });
-      return;
+    await this.handleMessage(conn, identity, msg);
+  }
+
+  // ------------------------------------------------------------ HTTP polling fallback
+
+  /**
+   * `GET /api/rooms/:code/state` — compatibility mode for networks that break
+   * WebSockets. The client polls every ~5 s; the first poll seats the player
+   * like opening a socket does. No push channel: replies are the full state.
+   */
+  private async pollState(identity: Identity): Promise<Response> {
+    const messages: ServerMessage[] = [];
+    const now = Date.now();
+    const prev = this.pollers.get(identity.id);
+    this.pollers.set(identity.id, { identity, lastSeen: now });
+    if (!prev) {
+      const notice = await this.seat(identity);
+      await this.save();
+      await this.savePollers();
+      if (notice)
+        messages.push({ t: "error", code: "notice", message: notice });
+      this.broadcastPresence();
+      await this.scheduleAlarm(); // starts the poller sweep
+    } else if (now - prev.lastSeen >= POLL_PERSIST_GAP_MS) {
+      // Slow polling (hidden tab / ended game): the object may hibernate
+      // between polls and lose memory, so keep lastSeen in storage too.
+      await this.savePollers();
     }
+    return this.pollResponse(identity, messages);
+  }
+
+  /** `POST /api/rooms/:code/send` — one client message, same rules as the socket. */
+  private async pollSend(
+    identity: Identity,
+    request: Request
+  ): Promise<Response> {
+    const poller = this.pollers.get(identity.id);
+    if (!poller)
+      return Response.json(
+        { error: "请先进入房间（GET /state）" },
+        { status: 409 }
+      );
+    poller.lastSeen = Date.now();
+    const msg = parseClientMessage(await request.text());
+    const messages: ServerMessage[] = [];
+    if (!msg)
+      messages.push({
+        t: "error",
+        code: "bad_message",
+        message: "无法识别的消息",
+      });
+    else if (msg.t !== "ping")
+      await this.handleMessage(
+        { send: (m) => messages.push(m) },
+        identity,
+        msg
+      );
+    const limited = messages.some(
+      (m) => m.t === "error" && m.code === "rate_limited"
+    );
+    return this.pollResponse(identity, messages, limited ? 429 : 200);
+  }
+
+  private pollResponse(
+    identity: Identity,
+    messages: ServerMessage[],
+    status = 200
+  ): Response {
+    const body: RoomPollResponse = {
+      state: this.stateFor(identity),
+      chat: this.data!.chat,
+      messages,
+    };
+    return Response.json(body, {
+      status,
+      headers: { "cache-control": "no-store" },
+    });
+  }
+
+  private activePoller(id: string, now = Date.now()) {
+    const p = this.pollers.get(id);
+    return !!p && now - p.lastSeen <= ROOM_POLL_TIMEOUT_MS;
+  }
+
+  /**
+   * Polling clients that stopped polling leave like a closed socket. Runs from
+   * the room alarm (every ~30 s while pollers exist); presence in states is
+   * computed live from lastSeen, so only the push to socket clients and the
+   * seat/grace bookkeeping wait for the sweep.
+   */
+  private async sweepPollers() {
+    const now = Date.now();
+    const gone = [...this.pollers.values()].filter(
+      (p) => !this.activePoller(p.identity.id, now)
+    );
+    if (!gone.length) return;
+    for (const p of gone) this.pollers.delete(p.identity.id);
+    await this.savePollers();
+    for (const p of gone) await this.onGone(p.identity);
+  }
+
+  private async savePollers() {
+    if (this.pollers.size)
+      await this.ctx.storage.put("pollers", [...this.pollers.values()]);
+    else await this.ctx.storage.delete("pollers");
+  }
+
+  // ------------------------------------------------------------ client messages
+
+  private async handleMessage(
+    conn: Conn,
+    identity: Identity,
+    msg: ClientMessage
+  ) {
     if (msg.t === "ping") {
-      this.send(ws, { t: "pong", at: msg.at, serverTime: Date.now() });
+      conn.send({ t: "pong", at: msg.at ?? 0, serverTime: Date.now() });
       return;
     }
     const d = this.data;
@@ -184,9 +376,9 @@ export class GameRoom extends DurableObject<Env> {
     switch (msg.t) {
       case "move": {
         if (!side || d.status !== "playing")
-          return this.reject(ws, "not_playing", "现在不能走棋");
+          return this.reject(conn, "not_playing", "现在不能走棋");
         if (msg.ply !== this.game.moves.length)
-          return this.reject(ws, "stale", "棋局已更新", identity);
+          return this.reject(conn, "stale", "棋局已更新", identity);
         const now = Date.now();
         if (d.clocks && this.flagged(now)) {
           await this.checkDeadlines();
@@ -194,7 +386,7 @@ export class GameRoom extends DurableObject<Env> {
         }
         const res = this.game.play({ from: msg.from, to: msg.to }, side);
         if (!res.ok)
-          return this.reject(ws, res.error, "这步棋不合规则", identity);
+          return this.reject(conn, res.error, "这步棋不合规则", identity);
         d.moves.push({ from: msg.from, to: msg.to });
         d.drawOffer = null;
         if (d.clocks && d.settings.timeControl) {
@@ -246,6 +438,12 @@ export class GameRoom extends DurableObject<Env> {
         return;
       }
       case "chat": {
+        if (!this.allowChat(identity.id))
+          return this.reject(
+            conn,
+            "rate_limited",
+            "说话太快啦，歇一会儿再发吧"
+          );
         const line: ChatLine = {
           from: side,
           name: identity.name,
@@ -260,7 +458,7 @@ export class GameRoom extends DurableObject<Env> {
       case "designs":
         if (!side) return;
         if (!d.settings.allowCustomPieces)
-          return this.reject(ws, "custom_disabled", "这个房间只允许经典棋子");
+          return this.reject(conn, "custom_disabled", "这个房间只允许经典棋子");
         d.designs[side] = msg.designs;
         await this.save();
         this.broadcast({ t: "designs", side, designs: msg.designs });
@@ -276,20 +474,49 @@ export class GameRoom extends DurableObject<Env> {
     await this.onLeave(ws);
   }
 
+  /** Simple per-player chat throttle (no Rate Limiting binding needed). */
+  private allowChat(id: string) {
+    const now = Date.now();
+    const recent = (this.chatTimes.get(id) ?? []).filter(
+      (t) => now - t < 60_000
+    );
+    const last = recent[recent.length - 1];
+    if (
+      (last !== undefined && now - last < CHAT_MIN_INTERVAL_MS) ||
+      recent.length >= CHAT_PER_MINUTE
+    ) {
+      this.chatTimes.set(id, recent);
+      return false;
+    }
+    recent.push(now);
+    this.chatTimes.set(id, recent);
+    return true;
+  }
+
+  /**
+   * The room's single alarm: clock flags and reconnect deadlines while
+   * playing, poller sweeps while pollers exist, and the idle TTL otherwise.
+   */
   async alarm() {
+    this.alarmAt = null; // fired
     const d = this.data;
     if (!d) return;
-    if (d.status === "playing") {
-      await this.checkDeadlines();
-      if (this.data?.status === "playing") await this.scheduleAlarm();
-      return;
+    await this.sweepPollers();
+    if (d.status === "playing") await this.checkDeadlines();
+    else if (Date.now() >= (d.expiresAt ?? 0)) {
+      // Idle room: forget it if nobody is connected.
+      if (this.ctx.getWebSockets().length === 0 && this.pollers.size === 0) {
+        await this.ctx.storage.deleteAll();
+        this.alarmAt = null;
+        this.data = null;
+        this.game = new XiangqiGame();
+        this.pollers.clear();
+        return;
+      }
+      d.expiresAt = Date.now() + ROOM_TTL_MS;
+      await this.save();
     }
-    // Idle room: forget it if nobody is connected.
-    if (this.ctx.getWebSockets().length === 0) {
-      await this.ctx.storage.deleteAll();
-      this.data = null;
-      this.game = new XiangqiGame();
-    } else await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
+    await this.scheduleAlarm();
   }
 
   // ------------------------------------------------------------ seating
@@ -318,6 +545,7 @@ export class GameRoom extends DurableObject<Env> {
       chat: [],
       awayDeadline: { r: null, b: null },
       createdAt: Date.now(),
+      expiresAt: Date.now() + ROOM_TTL_MS,
     };
   }
 
@@ -400,12 +628,19 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   private async onLeave(ws: WebSocket) {
+    const { identity } = ws.deserializeAttachment() as Attachment;
+    await this.onGone(identity, ws);
+  }
+
+  /** A socket closed or a poller timed out: free the seat or start the grace period. */
+  private async onGone(identity: Identity, ws?: WebSocket) {
     const d = this.data;
     if (!d) return;
-    const { identity } = ws.deserializeAttachment() as Attachment;
-    const stillHere = this.ctx
-      .getWebSockets(identity.id)
-      .some((s) => s !== ws && s.readyState === WebSocket.OPEN);
+    const stillHere =
+      this.activePoller(identity.id) ||
+      this.ctx
+        .getWebSockets(identity.id)
+        .some((s) => s !== ws && s.readyState === WebSocket.OPEN);
     if (stillHere) return;
     const side = this.sideOf(identity.id);
     if (side && d.status === "playing") {
@@ -443,14 +678,43 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
+  /** Arm the one alarm for the earliest thing due (see `alarm`). */
   private async scheduleAlarm() {
     const d = this.data;
-    if (!d || d.status !== "playing") return;
+    if (!d) return;
     const times: number[] = [];
-    if (d.clocks?.since != null)
-      times.push(d.clocks.since + d.clocks[this.game.turn] + 50);
-    for (const t of Object.values(d.awayDeadline)) if (t) times.push(t + 50);
-    if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
+    if (d.status === "playing") {
+      if (d.clocks?.since != null)
+        times.push(d.clocks.since + d.clocks[this.game.turn] + 50);
+      for (const t of Object.values(d.awayDeadline)) if (t) times.push(t + 50);
+    } else times.push(d.expiresAt ?? Date.now() + ROOM_TTL_MS);
+    if (this.pollers.size) {
+      const oldest = Math.min(
+        ...[...this.pollers.values()].map((p) => p.lastSeen)
+      );
+      times.push(
+        Math.max(
+          oldest + ROOM_POLL_TIMEOUT_MS + 500,
+          Date.now() + POLL_SWEEP_MS
+        )
+      );
+    }
+    if (times.length) await this.armAlarm(Math.min(...times));
+  }
+
+  /**
+   * One alarm at a time, only ever moved earlier. An alarm that fires before
+   * anything is due just re-arms (see `alarm`), so after a move we usually
+   * keep the pending alarm instead of rewriting it: every setAlarm() is a
+   * storage row write (Workers Free: 100k/day), an early wake-up costs one
+   * request every few minutes.
+   */
+  private async armAlarm(at: number) {
+    const pending = this.alarmAt;
+    if (pending !== null && pending <= at && pending > Date.now()) return;
+    this.alarmAt = at;
+    this.alarmWrites++;
+    await this.ctx.storage.setAlarm(at);
   }
 
   // ------------------------------------------------------------ ending
@@ -471,6 +735,7 @@ export class GameRoom extends DurableObject<Env> {
     d.reason = reason;
     d.drawOffer = null;
     d.awayDeadline = { r: null, b: null };
+    d.expiresAt = now + ROOM_TTL_MS;
     try {
       d.ratingChange = await this.record(result, reason, now);
     } catch (error) {
@@ -484,7 +749,7 @@ export class GameRoom extends DurableObject<Env> {
       ratingChange: d.ratingChange,
     });
     this.broadcastState();
-    await this.ctx.storage.setAlarm(now + ROOM_TTL_MS);
+    await this.scheduleAlarm();
   }
 
   /** Persist the game to D1 and update ratings for ranked games. */
@@ -591,6 +856,7 @@ export class GameRoom extends DurableObject<Env> {
   private playerInfos(): Record<Side, PlayerInfo | null> {
     const d = this.data!;
     const connected = (id: string) =>
+      this.activePoller(id) ||
       this.ctx.getWebSockets(id).some((s) => s.readyState === WebSocket.OPEN);
     const info = (s: Seat | null): PlayerInfo | null =>
       s && {
@@ -613,6 +879,8 @@ export class GameRoom extends DurableObject<Env> {
         .filter((s) => s.readyState === WebSocket.OPEN)
         .map((s) => (s.deserializeAttachment() as Attachment).identity.id)
     );
+    for (const id of this.pollers.keys())
+      if (this.activePoller(id)) ids.add(id);
     return [...ids].filter((id) => !seated.has(id)).length;
   }
 
@@ -676,17 +944,27 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   private reject(
-    ws: WebSocket,
+    conn: Conn,
     code: string,
     message: string,
     identity?: Identity
   ) {
-    this.send(ws, { t: "error", code, message });
+    conn.send({ t: "error", code, message });
     // Resync the client so it can recover from optimistic updates.
-    if (identity) this.send(ws, { t: "state", state: this.stateFor(identity) });
+    if (identity) conn.send({ t: "state", state: this.stateFor(identity) });
   }
 
   private async save() {
+    this.saves++;
     if (this.data) await this.ctx.storage.put("room", this.data);
+  }
+}
+
+function parseClientMessage(raw: string): ClientMessage | null {
+  try {
+    const parsed = clientMessageSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
   }
 }

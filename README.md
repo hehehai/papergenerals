@@ -9,12 +9,13 @@ Chinese chess, doodled on notebook paper — draw your own pieces and play frien
 ## Features
 
 - **3D xiangqi on notebook paper**: Three.js board drawn in pencil / colored pencil, line "boil", hop-and-squash moves, dotted ink trails, captured pieces napping beside the board
-- **Share-a-link rooms**: one Cloudflare Durable Object per room (WebSocket hibernation), server-authoritative rules, clocks (5+3 / 10+5 / 15+10), draw offers, resign, rematch with side swap, chat, spectators, 90 s reconnect grace
+- **Share-a-link rooms**: one Cloudflare Durable Object per room (WebSocket hibernation), server-authoritative rules, clocks (5+3 / 10+5 / 15+10), draw offers, resign, rematch with side swap, chat, spectators, 90 s reconnect grace; networks that break WebSockets fall back to HTTP polling automatically (「兼容模式」)
 - **森林套装 (default pieces)**: colored-pencil cartoon characters — crowned owl 帅/将, bee guards 仕/士, little elephants 相/象, horses 马, carts 车, cannons 炮, mushroom soldiers 兵/卒 — in vermilion vs ballpoint blue, standing on the discs as paper standees. Drawn on the client with rough.js (deterministic, no network) and shared by all 32 pieces; also available as 2D illustrations (`<PieceCharacter type side size />`)
 - **Piece workshop (棋子工坊)**: start from a built-in set (森林套装 / 线条套装 / 经典棋子) and switch each piece between its character (角色), your own drawing (自绘) and AI art; draw any piece as vector strokes; every stroke becomes a 3D colored-pencil "wire" sculpture standing on the classic disc (the Chinese character always stays readable). Sets sync to the account and to your opponent in the room
+
 - **Decorations (装饰)**: stick doodle stickers (top hat, crown, flower, bow, scarf, glasses, star, heart, sprout, moustache) on drawn or classic pieces — paper cut-outs in 3D — and pick set-wide idle (呼吸 / 摇摆 / 跳跳 / 不动) and capture animations (墨迹涂掉 / 纸团飞走 / 橡皮擦除, played by the capturing side's set). 「只看经典棋子」 hides them
 - **AI 线稿润色**: signed-in players turn a piece's doodle into a colored-pencil / crayon / ink-and-wash illustration (Cloudflare Workers AI, FLUX.2 klein); the picture is cut out (background removed, white border, ink outline) and stands on the disc as a paper standee (纸片立牌, L1.5). Per piece 线条版 / AI 纸片版 toggle; daily quota per plan (`aiPolishPerDay`, 精绘 for members); `AI_MOCK=1` echoes the sketch locally
-- **Accounts & ratings**: Better Auth (email/password, email OTP, magic link, GitHub, Google); guests can play friendly games; ranked games use Glicko-2 with ranks 白纸 → 铅笔 → 墨客 → 书生 → 丹青 → 谈兵宗师 and a leaderboard
+- **Accounts & ratings**: Better Auth (email/password, email OTP, magic link, GitHub, Google; Cloudflare Turnstile on email sign-up); guests can play friendly games; ranked games use Glicko-2 with ranks 白纸 → 铅笔 → 墨客 → 书生 → 丹青 → 谈兵宗师 and a leaderboard
 - **Profile & settings**: bio, social links, sessions, linked accounts, appearance
 - **Subscription billing**: Better Auth + Polar plans (`Free` / `Pro` / `Pro+`), monthly and yearly
 - **Feedback workflow**: users send feedback with screenshots, and admins reply from the panel
@@ -68,26 +69,51 @@ papergenerals/
 
 ```
 browser ── /r/:code ── WebSocket /api/rooms/:code/ws ──► Worker (src/server.ts)
-                                                         │  auth: Better Auth session, or ?guest=<id>&name=
-                                                         ▼
+          (兼容模式) GET  /api/rooms/:code/state   ──►   │  auth: Better Auth session, or ?guest=<id>&name=
+                     POST /api/rooms/:code/send    ──►   ▼
                                               GameRoom Durable Object (src/game-server/game-room.ts)
-                                              · seats, moves, clocks (alarms), chat, designs
+                                              · seats, moves, clocks, chat, designs
                                               · validates every move with @papergenerals/game
+                                              · keep-alive {"t":"ping"} → auto-response (does not wake the DO)
+                                              · one alarm: clock flags, reconnect grace, poller sweep, idle TTL
                                               · on game end → D1: games, user_ratings (Glicko-2)
-browser ── oRPC app.game.* ── createRoom / me / leaderboard / pieceSet.get|save
-browser ── oRPC app.ai.quota|polish ── Workers AI (FLUX.2 klein) → R2 ai/<user>/<id>.png ── GET /media/ai/… (media.ts)
+browser ── oRPC app.game.* ── createRoom (RL_ROOM rate limit) / me / leaderboard / pieceSet.get|save
+browser ── oRPC app.ai.quota|polish (RL_AI) ── Workers AI (FLUX.2 klein) → R2 ai/<user>/<id>.png ── GET /media/ai/… (media.ts)
+browser ── /signup ── Turnstile widget → x-captcha-response → Better Auth captcha plugin (/sign-up/email)
 browser ── 快速匹配 ── WebSocket /api/match/ws?mode=&tc= ──► Matchmaker Durable Object (src/game-server/matchmaker.ts)
                                               · one global queue; entries live in socket attachments (hibernation-safe)
                                               · pairs same mode + time control (ranked: rating window ±100 → ±500)
                                               · on a pair: GameRoom.init(code, …, { reserved: [a, b] }) → {t:"matched", code}
 ```
 
-- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `stickers.ts` / `decor3d.ts` (doodle stickers, 2D + 3D cut-outs; `buildPieceFigure` picks wire or paper), `paper3d.ts` (AI picture → cut-out → paper standee, cached per URL; built-in characters too), `forest-set.ts` (森林套装 characters drawn with rough.js → paper cut-outs, cached per type + side), `capture-fx.ts` / `piece-anim.ts` (capture + idle animations), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (WebSocket client), `use-matchmaking.ts` (quick-match client)
-- `apps/web/src/game-server/` — `router.ts` (WebSocket upgrades), `identity.ts` (session/guest identity + rating lookup), `game-room.ts`, `matchmaker.ts`, `media.ts` (R2 media for AI art); pairing rules are pure functions in `packages/game/src/matchmaking.ts`
+- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `stickers.ts` / `decor3d.ts` (doodle stickers, 2D + 3D cut-outs; `buildPieceFigure` picks wire or paper), `paper3d.ts` (AI picture → cut-out → paper standee, cached per URL; built-in characters too), `forest-set.ts` (森林套装 characters drawn with rough.js → paper cut-outs, cached per type + side), `capture-fx.ts` / `piece-anim.ts` (capture + idle animations), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (room client: WebSocket, HTTP-polling fallback after a WebSocket failure, same hook API), `use-matchmaking.ts` (quick-match client)
+- `apps/web/src/game-server/` — `router.ts` (room WebSocket + polling endpoints, matchmaking upgrade), `identity.ts` (session/guest identity + rating lookup), `game-room.ts`, `matchmaker.ts`, `media.ts` (R2 media for AI art); pairing rules are pure functions in `packages/game/src/matchmaking.ts`
 - Piece sets (`packages/game/src/design.ts`) are `{ pieces: { [type]: { strokes, decor?: { stickers }, art?: { kind: "paper", url, aiId? } | { kind: "builtin", id: "forest" }, display?: "wire" | "paper" } }, anim: { idle, capture } }` — a `builtin` art is the 森林套装 character of the piece's type (`FOREST_SET` = all 7, the default set for guests, new accounts, the computer and the home demo); an AI `art.url` must be one of our own `/media/ai/<user>/<id>.<png|jpeg|jpg|webp>` images (sets are rendered on the opponent's screen); the older flat `{ [type]: design }` shape (D1 rows, persisted rooms, localStorage) is migrated transparently by `pieceSetDesignsSchema`
+
 - `apps/web/src/components/features/game/` — home/lobby, room HUD, workshop, leaderboard
 - `packages/game/src/engine/` — built-in xiangqi engine (own code, MIT): mailbox board + Zobrist, PVS alpha-beta with TT / quiescence, levels 新手 → 大师; runs in a Web Worker (`apps/web/src/game/engine.worker.ts`) for 人机对战 at `/ai`. Strength check: `pnpm --filter @papergenerals/game selfplay`
 - `docs/design/` — product analysis (方案分析.md) and scene mockups
+
+## Cloudflare 能力
+
+站点按 **Workers 免费计划** 能跑起来的方式设计，详细的额度测算、部署步骤和「流量上来以后再做」清单见 [docs/部署指南.md](docs/部署指南.md)。
+
+| 能力                                                  | 用在哪                                                                                          |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Workers + 静态资源                                    | SSR、API、WebSocket 入口（`apps/web/src/server.ts`）                                            |
+| Durable Objects（SQLite 后端，WebSocket Hibernation） | `GameRoom`（每个房间一个）、`Matchmaker`（全站一个匹配队列）                                    |
+| D1 / R2                                               | 账号、对局、积分、棋子套装 / AI 纸片立牌图片                                                    |
+| Workers AI                                            | AI 线稿润色（每天 10,000 neurons 免费额度）                                                     |
+| Turnstile                                             | 只保护邮箱注册（Better Auth captcha 插件，`x-captcha-response`）                                |
+| Rate Limiting 绑定                                    | `RL_AI`：AI 润色每人每分钟 6 次；`RL_ROOM`：开房间每人（游客按 IP）每分钟 10 次；绑定缺失时放行 |
+
+省额度的关键点：
+
+- **兼容模式**：WebSocket 5 秒内连不上或 1 分钟内断 3 次 → 改为每 5 秒 `GET /api/rooms/:code/state` + `POST /api/rooms/:code/send`（同样的身份与消息校验）；15 秒没拉取算离线；标签页隐藏时暂停（对局中改为 12 秒一次），对局结束 3 分钟后停止，空房间久等会放慢再停止。开发时 `?transport=poll` 可强制进入。
+- **心跳不唤醒 DO**：房间与匹配都用 `setWebSocketAutoResponse` 回应 `{"t":"ping"}`；开发环境 `GET /api/rooms/:code/debug` 可以看到心跳不会让 `webSocketMessage` 计数增加。
+- **房间只有一个 alarm 且只往前挪**（每次 `setAlarm` 都是一行存储写入）；轮询玩家由 alarm 每 30 秒清理，不用会阻止休眠的 `setTimeout`。
+- **匹配**：加入即配对，之后每 10 秒检查一次，队列空了就停。
+- **聊天节流**在 DO 内存里做（每人每秒 1 条、每分钟 20 条）。
 
 ## Getting Started
 
@@ -187,6 +213,19 @@ pnpm run cf-typegen             # Generate Wrangler/Cloudflare runtime types fro
 | `GOOGLE_CLIENT_ID`     | Optional | Google OAuth client ID     |
 | `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret |
 
+### Turnstile (email sign-up)
+
+| Variable                  | Required | Description                                                                                  |
+| ------------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `TURNSTILE_SECRET_KEY`    | Prod     | Worker secret of your Turnstile widget. Dev without it: Cloudflare's always-pass test secret |
+| `VITE_TURNSTILE_SITE_KEY` | Prod     | Public site key, baked in at build time. Dev without it: the always-pass test site key       |
+
+Set both or neither (secret only → sign-ups are rejected for a missing token; site key only → not verified). Test keys: <https://developers.cloudflare.com/turnstile/troubleshooting/testing/>. Scripts that call `/api/auth/sign-up/email` locally must send `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`.
+
+### Rate limiting
+
+`RL_AI` and `RL_ROOM` are Workers Rate Limiting bindings in `wrangler.toml` (also enforced locally by Miniflare). Pick account-unique `namespace_id`s; without the bindings the code allows everything.
+
 ### Email (Resend)
 
 | Variable         | Required | Description                                     |
@@ -222,7 +261,7 @@ The Worker uses native `R2` bindings: bucket `papergenerals` for production and 
 
 ## Deployment
 
-The Worker is named `papergenerals-web` and is configured in [`apps/web/wrangler.toml`](apps/web/wrangler.toml).
+The Worker is named `papergenerals-web` and is configured in [`apps/web/wrangler.toml`](apps/web/wrangler.toml). Step-by-step guide in Chinese (free-plan quotas, API token permissions, Turnstile, custom domain, staging, China access): [docs/部署指南.md](docs/部署指南.md).
 
 1. Create the D1 database and R2 buckets, then put the real `database_id` into `wrangler.toml`.
 2. Apply the schema to the production database:
@@ -236,6 +275,7 @@ The Worker is named `papergenerals-web` and is configured in [`apps/web/wrangler
    ```bash
    cd apps/web
    wrangler secret put BETTER_AUTH_SECRET
+   wrangler secret put TURNSTILE_SECRET_KEY   # plus VITE_TURNSTILE_SITE_KEY at build time
    wrangler secret put RESEND_API_KEY
    wrangler secret put POLAR_ACCESS_TOKEN
    wrangler secret put POLAR_WEBHOOK_SECRET

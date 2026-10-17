@@ -27,8 +27,13 @@ export const MATCHMAKER_NAME = "global";
 /** Header carrying the validated `MatchRequest` from the Worker. */
 export const MATCH_REQUEST_HEADER = "x-pg-match";
 
-/** Pairing + queue-status tick while anybody is waiting. */
-const TICK_MS = 2_000;
+/**
+ * Re-pairing + queue-status tick while anybody is waiting. Joins pair right
+ * away; the tick only widens ranked rating windows and refreshes the queue
+ * counts, so it can be slow (alarm invocations count as Durable Object
+ * requests: 10 s ≈ 8.6k/day if someone is always waiting, vs 43k at 2 s).
+ */
+const TICK_MS = 10_000;
 /** Join/leave status pushes are throttled to one per this interval. */
 const STATUS_THROTTLE_MS = 1_000;
 const ROOM_CODE_ATTEMPTS = 5;
@@ -156,10 +161,11 @@ export class Matchmaker extends DurableObject<Env> {
   }
 
   async alarm() {
-    const waiting = this.waiting();
-    if (waiting.length === 0) return;
-    await this.ctx.storage.setAlarm(Date.now() + TICK_MS);
+    if (this.waiting().length === 0) return; // queue empty: the tick stops
     await this.pairNow();
+    // Only keep ticking while somebody is still searching.
+    if (this.waiting().length > 0)
+      await this.ctx.storage.setAlarm(Date.now() + TICK_MS);
     this.pushStatus(true);
   }
 

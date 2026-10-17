@@ -16,6 +16,7 @@ import { formatClock, replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { remainingMs, useRoom } from "@/game/use-room";
 import { BoardView } from "./board-view";
+import { ConnectionModeBadge } from "./connection-badge";
 
 const QUICK_CHAT = [
   "你好！",
@@ -219,6 +220,7 @@ export function RoomView({ code }: { code: string }) {
               : "不限时"}
             {state.spectators > 0 && ` · ${state.spectators} 人观战`}
           </span>
+          <ConnectionModeBadge transport={room.transport} />
           {room.status !== "open" && (
             <span className="pg-hand text-lg text-[var(--pg-red)]">
               连接中断，重连中…
