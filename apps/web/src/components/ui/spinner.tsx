@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <HugeiconsIcon
-      aria-label="Loading"
+      aria-label="加载中"
       className={cn("size-4 animate-spin", className)}
       icon={Loading03Icon}
       role="status"

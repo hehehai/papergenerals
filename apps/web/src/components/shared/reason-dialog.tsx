@@ -33,10 +33,10 @@ export function ReasonDialog({
   onConfirm,
   title,
   description,
-  label = "Reason",
-  placeholder = "Enter the reason...",
-  confirmText = "Confirm",
-  confirmingText = "Confirming...",
+  label = "原因",
+  placeholder = "请输入原因…",
+  confirmText = "确认",
+  confirmingText = "提交中…",
   variant = "destructive",
   overlayProps,
 }: ReasonDialogProps) {
@@ -46,7 +46,7 @@ export function ReasonDialog({
 
   const handleConfirm = async () => {
     if (!reason.trim()) {
-      setError(`${label} is required`);
+      setError(`请填写${label}`);
       return;
     }
 
@@ -101,7 +101,7 @@ export function ReasonDialog({
             type="button"
             variant="outline"
           >
-            Cancel
+            取消
           </Button>
           <Button disabled={loading} onClick={handleConfirm} variant={variant}>
             {loading ? confirmingText : confirmText}

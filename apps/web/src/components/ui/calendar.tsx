@@ -237,7 +237,9 @@ function Calendar({
       }}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+          date.toLocaleString(props.locale?.code ?? "default", {
+            month: "short",
+          }),
         ...formatters,
       }}
       showOutsideDays={showOutsideDays}

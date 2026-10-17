@@ -1,4 +1,7 @@
+import { format } from "date-fns";
+import { zhCN as dateFnsZhCN } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
+import { zhCN } from "react-day-picker/locale";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -7,6 +10,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+
+function formatDay(date: Date) {
+  return format(date, "yyyy年M月d日", { locale: dateFnsZhCN });
+}
 
 interface DateRangeFilterProps {
   value: DateRange | undefined;
@@ -23,20 +30,23 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
           render={
             <Button
               className={cn(
-                "relative w-55 justify-start gap-1 font-normal",
+                "relative w-72 justify-start gap-1 font-normal",
                 !hasValue && "text-muted-foreground"
               )}
               variant="outline"
             >
               <span className="i-hugeicons-calendar-03 mr-1 size-4" />
-              {value?.from
-                ? value.to
-                  ? `${value.from.toLocaleDateString()} - ${value.to.toLocaleDateString()}`
-                  : value.from.toLocaleDateString()
-                : "Pick a date range"}
+              <span className="truncate">
+                {value?.from
+                  ? value.to
+                    ? `${formatDay(value.from)} - ${formatDay(value.to)}`
+                    : formatDay(value.from)
+                  : "选择创建日期范围"}
+              </span>
 
               {hasValue && (
                 <span
+                  aria-label="清除日期范围"
                   className={cn(
                     buttonVariants({ size: "icon-xs", variant: "ghost" }),
                     "absolute top-1/2 right-1 ml-auto -translate-y-1/2"
@@ -55,6 +65,7 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
         <PopoverContent align="start" className="w-auto">
           <Calendar
             className="p-0"
+            locale={zhCN}
             mode="range"
             numberOfMonths={2}
             onSelect={onChange}

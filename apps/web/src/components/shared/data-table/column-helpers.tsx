@@ -8,7 +8,7 @@ export function createSelectionColumn<
   return {
     cell: ({ row }) => (
       <Checkbox
-        aria-label="Select row"
+        aria-label="选择此行"
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
       />
@@ -19,7 +19,7 @@ export function createSelectionColumn<
       const isSomeSelected = table.getIsSomePageRowsSelected();
       return (
         <Checkbox
-          aria-label="Select all rows"
+          aria-label="全选本页"
           checked={isAllSelected}
           indeterminate={isSomeSelected && !isAllSelected}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
@@ -43,7 +43,7 @@ export function createActionsColumn<TData extends RowData>({
   return {
     cell: ({ row }) => render(row.original),
     enableSorting: false,
-    header: "Actions",
+    header: "操作",
     id: "actions",
     size,
   };

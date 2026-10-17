@@ -1,4 +1,7 @@
+import { format } from "date-fns";
+import { zhCN as dateFnsZhCN } from "date-fns/locale";
 import * as React from "react";
+import { zhCN } from "react-day-picker/locale";
 import {
   Button,
   type ButtonProps,
@@ -21,7 +24,7 @@ type DatePickerProps = Omit<ButtonProps, "value" | "onChange"> & {
 export function DatePicker({
   value,
   onChange,
-  placeholder = "Select date",
+  placeholder = "选择日期",
   className,
   ...props
 }: DatePickerProps) {
@@ -43,10 +46,13 @@ export function DatePicker({
             {...props}
           >
             <span className="i-hugeicons-calendar-03 mr-1 size-4" />
-            {value ? value.toLocaleDateString() : placeholder}
+            {value
+              ? format(value, "yyyy年M月d日", { locale: dateFnsZhCN })
+              : placeholder}
 
             {hasValue && (
               <span
+                aria-label="清除日期"
                 className={cn(
                   buttonVariants({ size: "icon-xs", variant: "ghost" }),
                   "absolute top-1/2 right-1 ml-auto -translate-y-1/2"
@@ -65,6 +71,7 @@ export function DatePicker({
       <PopoverContent align="start" className="w-auto overflow-hidden p-0">
         <Calendar
           captionLayout="dropdown"
+          locale={zhCN}
           mode="single"
           onSelect={(date) => {
             onChange(date);

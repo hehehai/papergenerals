@@ -172,7 +172,7 @@ function PaginationInfo({
     <div className="flex items-center gap-2 whitespace-nowrap">
       {pageCount > 1 && (
         <div className="flex items-center gap-2 whitespace-nowrap">
-          <p className="text-muted-foreground text-sm">Viewing</p>
+          <p className="text-muted-foreground text-sm">显示第</p>
           <Select
             items={Array.from({ length: pageCount }, (_, i) => {
               const start = i * pageSize + 1;
@@ -186,7 +186,7 @@ function PaginationInfo({
             value={pageIndex + 1}
           >
             <SelectTrigger
-              aria-label="Select result range"
+              aria-label="选择显示范围"
               className="w-fit min-w-none"
               size="sm"
             >
@@ -205,12 +205,11 @@ function PaginationInfo({
               })}
             </SelectContent>
           </Select>
-          <p className="text-muted-foreground text-sm">of</p>
         </div>
       )}
       <p className="text-muted-foreground text-sm">
-        <strong className="font-medium text-foreground">{totalRows}</strong>{" "}
-        results
+        {pageCount > 1 ? "条，" : ""}共{" "}
+        <strong className="font-medium text-foreground">{totalRows}</strong> 条
       </p>
     </div>
   );
@@ -250,7 +249,7 @@ function PaginationControls({
         </PaginationItem>
         <PaginationItem>
           <span className="px-2 text-muted-foreground text-xs">
-            Page {pageIndex + 1} of {pageCount}
+            第 {pageIndex + 1} / {pageCount} 页
           </span>
         </PaginationItem>
         <PaginationItem>
@@ -312,7 +311,7 @@ export function DataTablePagination<TData extends RowData>({
         {hasSelection && selectionActions ? (
           <div className="flex items-center gap-2">
             <span className="whitespace-nowrap text-muted-foreground text-sm">
-              {selectionContext.count} Selected
+              已选 {selectionContext.count} 项
             </span>
             <div className="flex items-center gap-2">
               <Button
@@ -320,7 +319,7 @@ export function DataTablePagination<TData extends RowData>({
                 size="sm"
                 variant="outline"
               >
-                Clear
+                取消选择
               </Button>
               {resolvedSelectionActions}
             </div>
