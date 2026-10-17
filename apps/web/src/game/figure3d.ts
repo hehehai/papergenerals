@@ -2,6 +2,7 @@
 import type { PieceDesign, Side } from "@papergenerals/game";
 import * as THREE from "three";
 import { sideColor } from "./art";
+import { CLASSIC_DISC_TOP } from "./draw-strokes";
 
 let toonGradient: THREE.DataTexture | null = null;
 function gradientMap() {
@@ -39,6 +40,30 @@ export interface FigureOptions {
   depth?: number;
 }
 
+/**
+ * How drawing-canvas coordinates map onto the figure: the drawing is centred
+ * horizontally and its lowest point stands on the disc. Pieces without a
+ * drawing (stickers only) use the canvas centre and baseline.
+ */
+export function figureFrame(design: Pick<PieceDesign, "strokes">) {
+  let minX = 1;
+  let maxX = 0;
+  let minY = 1;
+  let any = false;
+  for (const s of design.strokes) {
+    if (s.pts.length < 2) continue;
+    any = true;
+    for (const [x, y] of s.pts) {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+    }
+  }
+  return any
+    ? { cx: (minX + maxX) / 2, minY }
+    : { cx: 0.5, minY: CLASSIC_DISC_TOP };
+}
+
 export function buildFigure(
   design: PieceDesign,
   side: Side,
@@ -47,17 +72,8 @@ export function buildFigure(
   const group = new THREE.Group();
   const strokes = design.strokes.filter((s) => s.pts.length >= 2);
   if (!strokes.length) return group;
-  let minX = 1;
-  let maxX = 0;
-  let minY = 1;
-  for (const s of strokes)
-    for (const [x, y] of s.pts) {
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minY = Math.min(minY, y);
-    }
+  const { cx, minY } = figureFrame(design);
   const k = height;
-  const cx = (minX + maxX) / 2;
   strokes.forEach((s, i) => {
     const n = s.pts.length;
     const first = s.pts[0]!;
@@ -114,6 +130,6 @@ export function buildFigure(
 export function disposeFigure(group: THREE.Object3D) {
   group.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.isMesh) mesh.geometry.dispose();
+    if (mesh.isMesh && !mesh.geometry.userData.shared) mesh.geometry.dispose();
   });
 }

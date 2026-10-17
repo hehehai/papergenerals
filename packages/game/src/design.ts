@@ -24,16 +24,70 @@ export const strokeSchema = z.object({
 
 export const pieceStyles = ["wire"] as const;
 
+// ---------------------------------------------------------------- decorations
+/** Doodle stickers that can be stuck onto any piece (drawn or classic). */
+export const STICKER_IDS = [
+  "tophat",
+  "crown",
+  "flower",
+  "bow",
+  "scarf",
+  "glasses",
+  "star",
+  "heart",
+  "sprout",
+  "moustache",
+] as const;
+export type StickerId = (typeof STICKER_IDS)[number];
+export const MAX_STICKERS = 8;
+export const STICKER_SCALE_MIN = 0.3;
+export const STICKER_SCALE_MAX = 2;
+
+const colorSchema = z.union([
+  z.literal("auto"),
+  z.string().regex(/^#[0-9a-fA-F]{6}$/),
+]);
+
+export const stickerSchema = z.object({
+  id: z.enum(STICKER_IDS),
+  /** Centre in drawing-canvas coordinates (0..1, y up), like strokes. */
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  scale: z.number().min(STICKER_SCALE_MIN).max(STICKER_SCALE_MAX),
+  /** Radians, counter-clockwise. */
+  rot: z
+    .number()
+    .min(-Math.PI * 2)
+    .max(Math.PI * 2),
+  /** Main tint; omitted = the sticker's own colour, "auto" = side colour. */
+  color: colorSchema.optional(),
+});
+export type Sticker = z.infer<typeof stickerSchema>;
+
+export const pieceDecorSchema = z.object({
+  stickers: z.array(stickerSchema).max(MAX_STICKERS).default([]),
+});
+export type PieceDecor = z.infer<typeof pieceDecorSchema>;
+
+/**
+ * One piece type of a set. Either a drawing (strokes), decorations, or both:
+ * `strokes: []` + stickers = the classic disc piece wearing stickers.
+ * Old saved designs (`{ v, style, strokes }` with ≥1 stroke) parse unchanged.
+ */
 export const pieceDesignSchema = z
   .object({
     v: z.literal(1),
     style: z.enum(pieceStyles).default("wire"),
-    strokes: z.array(strokeSchema).min(1).max(MAX_STROKES),
+    strokes: z.array(strokeSchema).max(MAX_STROKES).default([]),
+    decor: pieceDecorSchema.optional(),
   })
   .refine(
     (d) => d.strokes.reduce((n, s) => n + s.pts.length, 0) <= MAX_POINTS_TOTAL,
     { message: "Too many points" }
-  );
+  )
+  .refine((d) => d.strokes.length > 0 || (d.decor?.stickers.length ?? 0) > 0, {
+    message: "Empty design",
+  });
 
 export type Stroke = z.infer<typeof strokeSchema>;
 export type PieceDesign = z.infer<typeof pieceDesignSchema>;
@@ -42,23 +96,95 @@ export const pieceTypeSchema = z.enum(
   PIECE_TYPES as [PieceType, ...PieceType[]]
 );
 
-/** A set maps piece types to designs; missing types use the classic piece. */
-export const pieceSetDesignsSchema = z.partialRecord(
-  pieceTypeSchema,
-  pieceDesignSchema
+// ---------------------------------------------------------------- set-wide animations
+export const IDLE_ANIMS = ["breathe", "sway", "bounce", "still"] as const;
+export const CAPTURE_ANIMS = ["scribble", "crumple", "eraser"] as const;
+export type IdleAnim = (typeof IDLE_ANIMS)[number];
+export type CaptureAnim = (typeof CAPTURE_ANIMS)[number];
+export const DEFAULT_PIECE_ANIM = {
+  idle: "sway",
+  capture: "scribble",
+} as const satisfies { idle: IdleAnim; capture: CaptureAnim };
+
+export const pieceAnimSchema = z.object({
+  idle: z.enum(IDLE_ANIMS).default(DEFAULT_PIECE_ANIM.idle),
+  /** Played when THIS set's pieces capture an enemy piece. */
+  capture: z.enum(CAPTURE_ANIMS).default(DEFAULT_PIECE_ANIM.capture),
+});
+export type PieceAnim = z.infer<typeof pieceAnimSchema>;
+
+/**
+ * Sets used to be a bare `{ [pieceType]: design }` record. They are now
+ * `{ pieces, anim }`; the legacy shape (anything without a `pieces` key, e.g.
+ * rows already in D1 or a room's persisted state) is wrapped transparently.
+ */
+function migrateLegacySet(raw: unknown) {
+  if (
+    raw &&
+    typeof raw === "object" &&
+    !Array.isArray(raw) &&
+    !("pieces" in raw) &&
+    !("anim" in raw)
+  )
+    return { pieces: raw };
+  return raw;
+}
+
+const pieceSetObjectSchema = z.object({
+  /** Missing types use the classic piece. */
+  pieces: z.partialRecord(pieceTypeSchema, pieceDesignSchema).default({}),
+  anim: pieceAnimSchema.default({ ...DEFAULT_PIECE_ANIM }),
+});
+
+export const pieceSetDesignsSchema = z.preprocess(
+  migrateLegacySet,
+  pieceSetObjectSchema
 );
-export type PieceSetDesigns = Partial<Record<PieceType, PieceDesign>>;
+
+export interface PieceSetDesigns {
+  pieces: Partial<Record<PieceType, PieceDesign>>;
+  anim: PieceAnim;
+}
+
+/** Parse (and migrate) a stored / received set; null when invalid. */
+export function normalizePieceSet(raw: unknown): PieceSetDesigns | null {
+  if (raw == null) return null;
+  const parsed = pieceSetDesignsSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+export const emptyPieceSet = (): PieceSetDesigns => ({
+  pieces: {},
+  anim: { ...DEFAULT_PIECE_ANIM },
+});
+
+/** True when the design has a hand-drawn figure (not just stickers). */
+export const hasDrawing = (d: PieceDesign | null | undefined) =>
+  !!d && d.strokes.length > 0;
+export const stickersOf = (d: PieceDesign | null | undefined): Sticker[] =>
+  d?.decor?.stickers ?? [];
 
 /** Round coordinates to keep payloads small. */
 export function compactDesign(design: PieceDesign): PieceDesign {
   const r = (n: number) => Math.round(n * 1000) / 1000;
-  return {
+  const out: PieceDesign = {
     ...design,
     strokes: design.strokes.map((s) => ({
       ...s,
       pts: s.pts.map(([x, y]) => [r(x), r(y)] as [number, number]),
     })),
   };
+  if (design.decor)
+    out.decor = {
+      stickers: design.decor.stickers.map((s) => ({
+        ...s,
+        x: r(s.x),
+        y: r(s.y),
+        scale: r(s.scale),
+        rot: r(s.rot),
+      })),
+    };
+  return out;
 }
 
 // ---------------------------------------------------------------- samples
@@ -81,8 +207,7 @@ const design = (...strokes: Pts[]): PieceDesign => ({
   strokes: strokes.map((pts) => ({ pts, color: "auto", width: 1 })),
 });
 
-/** The built-in "doodle" set shown to new players. */
-export const SAMPLE_SET: PieceSetDesigns = {
+const SAMPLE_PIECES: PieceSetDesigns["pieces"] = {
   N: design(
     [
       [0.28, 0.5],
@@ -228,4 +353,10 @@ export const SAMPLE_SET: PieceSetDesigns = {
     arc(0.9, 0.84, 0.04, 0, 6.3, 8),
     arc(0.84, 0.92, 0.03, 0, 6.3, 8)
   ),
+};
+
+/** The built-in "doodle" set shown to new players. */
+export const SAMPLE_SET: PieceSetDesigns = {
+  pieces: SAMPLE_PIECES,
+  anim: { ...DEFAULT_PIECE_ANIM },
 };

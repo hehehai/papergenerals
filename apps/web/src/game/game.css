@@ -269,3 +269,8 @@
     animation: none;
   }
 }
+
+.pg-range {
+  accent-color: var(--pg-red);
+  cursor: pointer;
+}

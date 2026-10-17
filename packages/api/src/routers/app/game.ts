@@ -4,6 +4,8 @@ import { user } from "@papergenerals/db/schema/auth";
 import { games, pieceSets, userRatings } from "@papergenerals/db/schema/game";
 import {
   DEFAULT_RATING,
+  emptyPieceSet,
+  normalizePieceSet,
   pieceSetDesignsSchema,
   randomRoomCode,
   rankFor,
@@ -177,7 +179,8 @@ export const gameRouter = {
         ? {
             id: set.id,
             name: set.name,
-            designs: set.designs,
+            // Rows saved before decorations use the legacy flat shape.
+            designs: normalizePieceSet(set.designs) ?? emptyPieceSet(),
             updatedAt: set.updatedAt,
           }
         : null;

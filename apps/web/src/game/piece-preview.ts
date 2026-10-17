@@ -1,5 +1,9 @@
-/** Small turntable that shows one piece (disc + 3D line figure). */
+/** Small turntable that shows one piece (disc + 3D line figure + stickers). */
 import {
+  type CaptureAnim,
+  DEFAULT_PIECE_ANIM,
+  type IdleAnim,
+  other,
   PIECE_NAMES,
   type PieceDesign,
   type PieceType,
@@ -7,15 +11,36 @@ import {
 } from "@papergenerals/game";
 import * as THREE from "three";
 import * as Art from "./art";
+import { playCaptureFx } from "./capture-fx";
+import { buildStickers } from "./decor3d";
 import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
+import { idlePose } from "./piece-anim";
+
+interface Tween {
+  t0: number;
+  dur: number;
+  fn: (t: number) => void;
+  done: () => void;
+}
 
 export class PiecePreview {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
   private turntable = new THREE.Group();
+  private root = new THREE.Group();
+  private lift = new THREE.Group();
+  private holder = new THREE.Group();
   private faceMat = new THREE.MeshBasicMaterial();
-  private figure: THREE.Group | null = null;
+  private wire: THREE.Group | null = null;
+  private decor: THREE.Group | null = null;
+  private faceKey = "";
+  private wireKey = "";
+  private side: Side = "r";
+  private idle: IdleAnim = DEFAULT_PIECE_ANIM.idle;
+  private sleeping = false;
+  private demo: Promise<void> | null = null;
+  private tweens: Tween[] = [];
   private raf = 0;
   private dragX: number | null = null;
   private pausedUntil = 0;
@@ -28,6 +53,7 @@ export class PiecePreview {
       preserveDrawingBuffer: true,
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.localClippingEnabled = true;
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.cursor = "grab";
     this.renderer.domElement.style.touchAction = "none";
@@ -53,7 +79,10 @@ export class PiecePreview {
       inkOutlineMaterial
     );
     outline.position.y = 0.08;
-    this.turntable.add(outline, base);
+    this.holder.position.y = 0.16;
+    this.lift.add(outline, base, this.holder);
+    this.root.add(this.lift);
+    this.turntable.add(this.root);
 
     const el = this.renderer.domElement;
     el.addEventListener("pointerdown", (e) => {
@@ -74,26 +103,94 @@ export class PiecePreview {
   }
 
   show(type: PieceType, side: Side, design: PieceDesign | null) {
-    this.faceMat.map?.dispose();
-    const tex = new THREE.CanvasTexture(
-      Art.pieceFace(PIECE_NAMES[side][type], side)
-    );
-    tex.colorSpace = THREE.SRGBColorSpace;
-    this.faceMat.map = tex;
-    this.faceMat.needsUpdate = true;
-    if (this.figure) {
-      this.turntable.remove(this.figure);
-      disposeFigure(this.figure);
-      this.figure = null;
+    this.side = side;
+    if (this.faceKey !== side + type) {
+      this.faceKey = side + type;
+      this.faceMat.map?.dispose();
+      const tex = new THREE.CanvasTexture(
+        Art.pieceFace(PIECE_NAMES[side][type], side)
+      );
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this.faceMat.map = tex;
+      this.faceMat.needsUpdate = true;
     }
-    if (design?.strokes.length) {
-      this.figure = buildFigure(design, side, {
-        height: 1.2,
-        thickness: 0.026,
+    // Rebuilding the wire tubes is the costly part: skip it while only the
+    // stickers change (dragging, resizing…).
+    const wireKey = side + JSON.stringify(design?.strokes ?? []);
+    if (wireKey !== this.wireKey) {
+      this.wireKey = wireKey;
+      if (this.wire) {
+        this.holder.remove(this.wire);
+        disposeFigure(this.wire);
+        this.wire = null;
+      }
+      if (design?.strokes.length) {
+        this.wire = buildFigure(design, side, {
+          height: 1.2,
+          thickness: 0.026,
+        });
+        this.holder.add(this.wire);
+      }
+    }
+    if (this.decor) {
+      this.holder.remove(this.decor);
+      disposeFigure(this.decor);
+      this.decor = null;
+    }
+    if (design?.decor?.stickers.length) {
+      this.decor = buildStickers(design, side, 1.2);
+      this.holder.add(this.decor);
+    }
+  }
+
+  /** Turn the turntable to an angle and hold it there for a while. */
+  setAngle(rad: number, holdMs = 60_000) {
+    this.turntable.rotation.y = rad;
+    this.pausedUntil = performance.now() + holdMs;
+  }
+
+  setIdle(idle: IdleAnim) {
+    this.idle = idle;
+  }
+
+  /** Demo of a capture animation on the shown piece; it then gets back up. */
+  playCapture(kind: CaptureAnim) {
+    if (this.demo) return this.demo;
+    this.pausedUntil = performance.now() + 3500;
+    const ink = Art.sideColor(other(this.side));
+    let decal: { mesh: THREE.Mesh; dispose: () => void } | null = null;
+    this.demo = playCaptureFx(kind, {
+      host: { tween: (d, fn) => this.tween(d, fn), layer: this.scene },
+      piece: { root: this.root, lift: this.lift },
+      dest: new THREE.Vector3(0, 0, 0),
+      faceMap: this.faceMat.map,
+      arc: kind === "crumple" ? 1.1 : 0.9,
+      land: () => {
+        this.sleeping = true;
+      },
+      onScribble: () => {
+        decal = scribbleDecal(ink);
+        this.scene.add(decal.mesh);
+      },
+    })
+      .then(() => this.tween(750, () => undefined))
+      .then(() => {
+        this.sleeping = false;
+        const d = decal;
+        if (d)
+          return this.tween(300, (t) => {
+            (d.mesh.material as THREE.MeshBasicMaterial).opacity = 1 - t;
+          }).then(() => {
+            this.scene.remove(d.mesh);
+            d.dispose();
+          });
+      })
+      .finally(() => {
+        this.root.position.set(0, 0, 0);
+        this.root.rotation.set(0, 0, 0);
+        this.demo = null;
       });
-      this.figure.position.y = 0.16;
-      this.turntable.add(this.figure);
-    }
+    return this.demo;
   }
 
   /** PNG snapshot of the current view (for thumbnails). */
@@ -105,9 +202,16 @@ export class PiecePreview {
   dispose() {
     cancelAnimationFrame(this.raf);
     this.observer.disconnect();
-    if (this.figure) disposeFigure(this.figure);
+    if (this.wire) disposeFigure(this.wire);
+    if (this.decor) disposeFigure(this.decor);
     this.renderer.dispose();
     this.renderer.domElement.remove();
+  }
+
+  private tween(dur: number, fn: (t: number) => void) {
+    return new Promise<void>((done) =>
+      this.tweens.push({ t0: performance.now(), dur, fn, done })
+    );
   }
 
   private resize() {
@@ -119,10 +223,59 @@ export class PiecePreview {
     this.camera.updateProjectionMatrix();
   }
 
-  private frame = () => {
+  private frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame);
-    if (performance.now() > this.pausedUntil)
-      this.turntable.rotation.y += 0.012;
+    for (let i = this.tweens.length - 1; i >= 0; i--) {
+      const tw = this.tweens[i]!;
+      const k = Math.min(1, (now - tw.t0) / tw.dur);
+      tw.fn(k);
+      if (k >= 1) {
+        this.tweens.splice(i, 1);
+        tw.done();
+      }
+    }
+    if (now > this.pausedUntil) this.turntable.rotation.y += 0.012;
+    const h = this.holder;
+    if (this.sleeping) {
+      h.rotation.set(0, 0, (Math.PI / 2) * 0.92);
+      h.position.set(0.2, 0.1, 0);
+      h.scale.set(1, 1, 1);
+    } else {
+      const pose = idlePose(this.idle, now / 1000, 0);
+      h.rotation.set(0, pose.yaw, pose.roll);
+      h.position.set(0, 0.16 + pose.hop, 0);
+      h.scale.set(pose.sx, pose.sy, pose.sx);
+    }
     this.renderer.render(this.scene, this.camera);
+  };
+}
+
+/** An ink scribble lying on the ground (preview stand-in for the board overlay). */
+function scribbleDecal(color: string) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d")!;
+  const pts: [number, number][] = [];
+  for (let i = 0; i < 14; i++)
+    pts.push([
+      40 + (i % 2) * 176 + (Math.random() - 0.5) * 20,
+      50 + i * 12 + (Math.random() - 0.5) * 6,
+    ]);
+  Art.pencil(ctx, pts, { color, width: 9, alpha: 0.75, amp: 3 });
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.4, 1.4),
+    new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.004;
+  return {
+    mesh,
+    dispose: () => {
+      mesh.geometry.dispose();
+      (mesh.material as THREE.Material).dispose();
+      map.dispose();
+    },
   };
 }
