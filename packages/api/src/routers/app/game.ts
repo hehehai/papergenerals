@@ -207,15 +207,13 @@ export const gameRouter = {
           return { id: existing.id };
         }
         const id = generateId();
-        await db
-          .insert(pieceSets)
-          .values({
-            id,
-            userId,
-            name: input.name,
-            designs: input.designs,
-            isActive: true,
-          });
+        await db.insert(pieceSets).values({
+          id,
+          userId,
+          name: input.name,
+          designs: input.designs,
+          isActive: true,
+        });
         return { id };
       }),
   },

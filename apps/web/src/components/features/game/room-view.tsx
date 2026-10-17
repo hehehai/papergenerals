@@ -201,15 +201,15 @@ export function RoomView({ code }: { code: string }) {
 
       {/* top bar */}
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 md:p-4">
-        <div className="pointer-events-auto flex items-center gap-3">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-3">
           <Link
             to="/"
-            className="pg-brush text-3xl md:text-4xl"
+            className="pg-brush shrink-0 whitespace-nowrap text-2xl md:text-4xl"
             style={{ transform: "rotate(-2deg)" }}
           >
             纸上谈兵
           </Link>
-          <span className="pg-cute rounded-md bg-white/70 px-2 py-0.5 text-sm text-[var(--pg-red)]">
+          <span className="pg-cute hidden shrink-0 rounded-md bg-white/70 px-2 py-0.5 text-sm text-[var(--pg-red)] sm:inline">
             XQ-{state.code}
           </span>
           <span className="pg-hand hidden text-lg text-[var(--pg-muted)] sm:inline">
@@ -248,7 +248,7 @@ export function RoomView({ code }: { code: string }) {
       </header>
 
       {/* players */}
-      <div className="pointer-events-none absolute top-20 left-3 md:left-4">
+      <div className="pointer-events-none absolute top-16 left-3 md:top-20 md:left-4">
         <PlayerCard
           state={state}
           side={top}
@@ -257,7 +257,7 @@ export function RoomView({ code }: { code: string }) {
           you={false}
         />
       </div>
-      <div className="pointer-events-none absolute bottom-20 left-3 md:bottom-6 md:left-4">
+      <div className="pointer-events-none absolute bottom-14 left-3 md:bottom-6 md:left-4">
         <PlayerCard
           state={state}
           side={bottom}
@@ -403,7 +403,7 @@ function PlayerCard({
   const change = state.ratingChange?.[side];
   return (
     <div
-      className="pg-sticky min-w-52 transition-transform"
+      className="pg-sticky min-w-40 !px-3 !py-2 transition-transform md:min-w-52 md:!px-[1.1rem] md:!py-[0.9rem]"
       data-tone={side === "b" ? "blue" : undefined}
       style={{
         transform: `rotate(${side === "r" ? -2 : 1.5}deg) scale(${active ? 1.04 : 1})`,
@@ -419,7 +419,7 @@ function PlayerCard({
             background: side === "r" ? "var(--pg-red)" : "var(--pg-blue)",
           }}
         />
-        <span className="text-2xl">{p ? p.name : "空位"}</span>
+        <span className="text-xl md:text-2xl">{p ? p.name : "空位"}</span>
         {you && (
           <span className="text-base text-[var(--pg-muted)]">（我）</span>
         )}

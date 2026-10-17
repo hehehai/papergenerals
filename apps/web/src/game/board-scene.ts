@@ -131,7 +131,7 @@ export class BoardScene {
     this.controls.minPolarAngle = 0.15;
     this.controls.maxPolarAngle = 1.2;
     this.controls.minDistance = 8;
-    this.controls.maxDistance = 26;
+    this.controls.maxDistance = 48;
 
     this.scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb8a98f, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -195,11 +195,24 @@ export class BoardScene {
   resetView() {
     const aspect =
       this.container.clientWidth / Math.max(1, this.container.clientHeight);
-    // Portrait screens need a higher, farther camera to fit the board.
-    if (aspect < 0.8) this.camera.position.set(0, 21, 9.5);
-    else if (aspect < 1.2) this.camera.position.set(0, 15, 11.5);
-    else this.camera.position.set(0, 10.2, 12.6);
-    this.controls.target.set(0, 0, aspect < 0.8 ? 0.2 : 0.7);
+    if (aspect >= 1.2) {
+      this.camera.position.set(0, 10.2, 12.6);
+      this.controls.target.set(0, 0, 0.7);
+    } else {
+      // Narrow screens: look more top-down and back off until the board fits.
+      const polar = aspect < 0.8 ? 0.42 : 0.6;
+      const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
+      const hHalf = Math.atan(Math.tan(vHalf) * aspect);
+      const fitWidth = 9.7 / 2 / Math.tan(hHalf);
+      const fitDepth = (11.4 * Math.cos(polar)) / 2 / Math.tan(vHalf);
+      const d = Math.max(fitWidth, fitDepth);
+      this.camera.position.set(
+        0,
+        d * Math.cos(polar),
+        d * Math.sin(polar) + 0.3
+      );
+      this.controls.target.set(0, 0, 0.3);
+    }
     this.controls.minAzimuthAngle = -0.9;
     this.controls.maxAzimuthAngle = 0.9;
     this.controls.update();
@@ -670,10 +683,11 @@ export class BoardScene {
     this.renderer.setSize(w, h, false);
     this.renderer.domElement.style.width = `${w}px`;
     this.renderer.domElement.style.height = `${h}px`;
-    const wasPortrait = this.camera.aspect < 0.8;
+    const bucket = (a: number) => (a < 0.8 ? 0 : a < 1.2 ? 1 : 2);
+    const before = bucket(this.camera.aspect);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    if (wasPortrait !== this.camera.aspect < 0.8) this.resetView();
+    if (before !== bucket(this.camera.aspect)) this.resetView();
   }
 
   private onPointerDown = (e: PointerEvent) => {

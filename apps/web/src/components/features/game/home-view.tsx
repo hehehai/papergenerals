@@ -1,5 +1,6 @@
 import {
   rankFor,
+  roomCodeSchema,
   type RoomSettings,
   SAMPLE_SET,
   TIME_CONTROLS,
