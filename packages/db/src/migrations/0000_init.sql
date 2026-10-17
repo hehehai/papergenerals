@@ -1,3 +1,21 @@
+CREATE TABLE `ai_generations` (
+	`id` text PRIMARY KEY NOT NULL,
+	`user_id` text NOT NULL,
+	`kind` text DEFAULT 'polish' NOT NULL,
+	`model` text NOT NULL,
+	`piece_type` text,
+	`style` text,
+	`hint` text,
+	`source_key` text,
+	`result_key` text,
+	`status` text NOT NULL,
+	`error` text,
+	`cost` integer DEFAULT 1 NOT NULL,
+	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5) * 86400000 as integer)) NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `ai_generations_user_created_idx` ON `ai_generations` (`user_id`,`created_at`);--> statement-breakpoint
 CREATE TABLE `account` (
 	`id` text PRIMARY KEY NOT NULL,
 	`account_id` text NOT NULL,
@@ -81,4 +99,50 @@ CREATE TABLE `feedbacks` (
 );
 --> statement-breakpoint
 CREATE INDEX `feedbacks_created_by_idx` ON `feedbacks` (`created_by_id`);--> statement-breakpoint
-CREATE INDEX `feedbacks_status_idx` ON `feedbacks` (`status`);
+CREATE INDEX `feedbacks_status_idx` ON `feedbacks` (`status`);--> statement-breakpoint
+CREATE TABLE `games` (
+	`id` text PRIMARY KEY NOT NULL,
+	`room_code` text NOT NULL,
+	`round` integer DEFAULT 1 NOT NULL,
+	`red_user_id` text,
+	`black_user_id` text,
+	`red_name` text NOT NULL,
+	`black_name` text NOT NULL,
+	`result` text NOT NULL,
+	`reason` text NOT NULL,
+	`moves` text DEFAULT '[]' NOT NULL,
+	`ply_count` integer DEFAULT 0 NOT NULL,
+	`started_at` integer NOT NULL,
+	`ended_at` integer DEFAULT (cast((julianday('now') - 2440587.5) * 86400000 as integer)) NOT NULL,
+	FOREIGN KEY (`red_user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null,
+	FOREIGN KEY (`black_user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null
+);
+--> statement-breakpoint
+CREATE INDEX `games_red_user_idx` ON `games` (`red_user_id`);--> statement-breakpoint
+CREATE INDEX `games_black_user_idx` ON `games` (`black_user_id`);--> statement-breakpoint
+CREATE INDEX `games_ended_at_idx` ON `games` (`ended_at`);--> statement-breakpoint
+CREATE TABLE `piece_sets` (
+	`id` text PRIMARY KEY NOT NULL,
+	`user_id` text NOT NULL,
+	`name` text(40) NOT NULL,
+	`designs` text DEFAULT '{}' NOT NULL,
+	`is_active` integer DEFAULT false NOT NULL,
+	`status` text DEFAULT 'draft' NOT NULL,
+	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5) * 86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5) * 86400000 as integer)) NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `piece_sets_user_idx` ON `piece_sets` (`user_id`);--> statement-breakpoint
+CREATE TABLE `open_rooms` (
+	`code` text PRIMARY KEY NOT NULL,
+	`host_name` text NOT NULL,
+	`host_image` text,
+	`open_side` text NOT NULL,
+	`time_control` text,
+	`allow_custom_pieces` integer DEFAULT true NOT NULL,
+	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5) * 86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5) * 86400000 as integer)) NOT NULL
+);
+--> statement-breakpoint
+CREATE INDEX `open_rooms_updated_idx` ON `open_rooms` (`updated_at`);

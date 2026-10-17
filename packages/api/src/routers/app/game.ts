@@ -1,15 +1,12 @@
 import { getBinding } from "@papergenerals/common/runtime-env";
-import { and, desc, eq, gt, or } from "@papergenerals/db";
-import { user } from "@papergenerals/db/schema/auth";
-import { games, pieceSets, userRatings } from "@papergenerals/db/schema/game";
+import { and, desc, eq, gt, or, sql } from "@papergenerals/db";
+import { games, pieceSets } from "@papergenerals/db/schema/game";
 import { openRooms } from "@papergenerals/db/schema/rooms";
 import {
-  DEFAULT_RATING,
   emptyPieceSet,
   normalizePieceSet,
   pieceSetDesignsSchema,
   randomRoomCode,
-  rankFor,
   roomCodeSchema,
   roomSettingsSchema,
   type RoomSettings,
@@ -63,8 +60,6 @@ export const gameRouter = {
     )
     .handler(async ({ input, context }) => {
       const sessionUser = context.session?.user;
-      if (input.settings.mode === "ranked" && !sessionUser)
-        throw new ORPCError("UNAUTHORIZED", { message: "积分赛需要先登录" });
       const host: RoomIdentity | null = sessionUser
         ? {
             id: sessionUser.id,
@@ -131,71 +126,49 @@ export const gameRouter = {
     .input(z.object({ code: roomCodeSchema }))
     .handler(async ({ input }) => roomStub(input.code).summary()),
 
+  /** 战绩: wins / losses / draws and the latest games of the signed-in player. */
   me: protectedProcedure.handler(async ({ context }) => {
     const userId = context.session.user.id;
     const { db } = context;
-    const rating = await db.query.userRatings.findFirst({
-      where: eq(userRatings.userId, userId),
-    });
-    const value = rating?.rating ?? DEFAULT_RATING.rating;
+    const mine = or(eq(games.redUserId, userId), eq(games.blackUserId, userId));
+    const won = or(
+      and(eq(games.redUserId, userId), eq(games.result, "r")),
+      and(eq(games.blackUserId, userId), eq(games.result, "b"))
+    );
+    const row = await db
+      .select({
+        games: sql<number>`count(*)`,
+        wins: sql<number>`coalesce(sum(case when ${won} then 1 else 0 end), 0)`,
+        draws: sql<number>`coalesce(sum(case when ${games.result} = 'draw' then 1 else 0 end), 0)`,
+      })
+      .from(games)
+      .where(mine)
+      .get();
+    const total = Number(row?.games ?? 0);
+    const wins = Number(row?.wins ?? 0);
+    const draws = Number(row?.draws ?? 0);
     const recent = await db
       .select()
       .from(games)
-      .where(or(eq(games.redUserId, userId), eq(games.blackUserId, userId)))
+      .where(mine)
       .orderBy(desc(games.endedAt))
       .limit(10);
     return {
-      rating: value,
-      rd: rating?.rd ?? DEFAULT_RATING.rd,
-      games: rating?.games ?? 0,
-      wins: rating?.wins ?? 0,
-      losses: rating?.losses ?? 0,
-      draws: rating?.draws ?? 0,
-      rank: rankFor(value),
+      games: total,
+      wins,
+      losses: total - wins - draws,
+      draws,
       recent: recent.map((g) => ({
         id: g.id,
-        mode: g.mode,
         side: g.redUserId === userId ? ("r" as const) : ("b" as const),
         opponent: g.redUserId === userId ? g.blackName : g.redName,
         result: g.result,
         reason: g.reason,
         plyCount: g.plyCount,
-        ratingAfter:
-          g.redUserId === userId ? g.redRatingAfter : g.blackRatingAfter,
-        ratingBefore:
-          g.redUserId === userId ? g.redRatingBefore : g.blackRatingBefore,
         endedAt: g.endedAt,
       })),
     };
   }),
-
-  leaderboard: publicProcedure
-    .input(
-      z
-        .object({ limit: z.number().int().min(1).max(100).default(50) })
-        .default({ limit: 50 })
-    )
-    .handler(async ({ input, context }) => {
-      const rows = await context.db
-        .select({
-          userId: userRatings.userId,
-          rating: userRatings.rating,
-          games: userRatings.games,
-          wins: userRatings.wins,
-          name: user.name,
-          image: user.image,
-        })
-        .from(userRatings)
-        .innerJoin(user, eq(user.id, userRatings.userId))
-        .where(gt(userRatings.games, 0))
-        .orderBy(desc(userRatings.rating))
-        .limit(input.limit);
-      return rows.map((r, i) => ({
-        ...r,
-        place: i + 1,
-        rank: rankFor(r.rating).name,
-      }));
-    }),
 
   pieceSet: {
     get: protectedProcedure.handler(async ({ context }) => {

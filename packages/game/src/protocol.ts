@@ -21,7 +21,6 @@ export const TIME_CONTROLS = {
 } as const satisfies Record<string, TimeControl>;
 
 export const roomSettingsSchema = z.object({
-  mode: z.enum(["friendly", "ranked"]).default("friendly"),
   timeControl: timeControlSchema.nullable().default(TIME_CONTROLS["10+5"]),
   allowCustomPieces: z.boolean().default(true),
   hostSide: z.enum(["r", "b", "random"]).default("r"),
@@ -78,7 +77,6 @@ export interface PlayerInfo {
   name: string;
   image: string | null;
   guest: boolean;
-  rating: number | null;
   connected: boolean;
 }
 
@@ -88,11 +86,6 @@ export interface Clocks {
   b: number;
   /** Server time (ms) when the running clock (side to move) started, or null when paused. */
   since: number | null;
-}
-
-export interface RatingChange {
-  r: { before: number; after: number } | null;
-  b: { before: number; after: number } | null;
 }
 
 export interface RoomState {
@@ -105,7 +98,6 @@ export interface RoomState {
   clocks: Clocks | null;
   result: GameResult | null;
   reason: EndReason | null;
-  ratingChange: RatingChange | null;
   designs: Record<Side, PieceSetDesigns | null>;
   drawOffer: Side | null;
   rematch: Record<Side, boolean>;
@@ -135,7 +127,6 @@ export type ServerMessage =
       t: "ended";
       result: GameResult;
       reason: EndReason;
-      ratingChange: RatingChange | null;
     }
   | { t: "chat"; line: ChatLine }
   | { t: "draw_offer"; from: Side }

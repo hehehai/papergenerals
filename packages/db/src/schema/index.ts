@@ -2,7 +2,7 @@
 export * from "./auth";
 // Re-export feedback tables and relations
 export * from "./feedback";
-// Re-export game tables (ratings, finished games, piece sets)
+// Re-export game tables (finished games, piece sets)
 export * from "./game";
 // Re-export AI generation log (quota + history)
 export * from "./ai";

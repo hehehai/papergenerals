@@ -451,7 +451,6 @@ export function useRoom(code: string, { myDesigns }: Options) {
                 status: "ended",
                 result: msg.result,
                 reason: msg.reason,
-                ratingChange: msg.ratingChange,
               }
           );
           emit({ type: "ended" });

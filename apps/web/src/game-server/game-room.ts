@@ -1,18 +1,16 @@
-import { createDb, eq, inArray } from "@papergenerals/db";
+import { createDb, eq } from "@papergenerals/db";
 import { openRooms } from "@papergenerals/db/schema/rooms";
-import { games, userRatings } from "@papergenerals/db/schema/game";
+import { games } from "@papergenerals/db/schema/game";
 import {
   type ChatLine,
   type ClientMessage,
   type Clocks,
   clientMessageSchema,
-  DEFAULT_RATING,
   type EndReason,
   type GameResult,
   type Move,
   type PieceSetDesigns,
   type PlayerInfo,
-  type RatingChange,
   ROOM_PING,
   ROOM_POLL_TIMEOUT_MS,
   ROOM_PONG,
@@ -20,33 +18,17 @@ import {
   type RoomSettings,
   type RoomState,
   roomSettingsSchema,
-  rateGame,
   type ServerMessage,
   type Side,
   other,
   XiangqiGame,
 } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
-import {
-  decodeIdentity,
-  type Identity,
-  IDENTITY_HEADER,
-  lookupRating,
-} from "./identity";
+import { decodeIdentity, type Identity, IDENTITY_HEADER } from "./identity";
 
 export { type Identity, IDENTITY_HEADER };
 
-/** Extra options for `GameRoom.init` (used by quick matchmaking). */
-export interface RoomInitOptions {
-  /** Only these user ids may take a seat; everyone else spectates. */
-  reserved?: string[];
-  /** Fail with `room_in_use` if anything already lives under this code. */
-  requireNew?: boolean;
-}
-
-interface Seat extends Identity {
-  rating: number | null;
-}
+interface Seat extends Identity {}
 
 interface Attachment {
   identity: Identity;
@@ -73,7 +55,6 @@ interface Persisted {
   clocks: Clocks | null;
   result: GameResult | null;
   reason: EndReason | null;
-  ratingChange: RatingChange | null;
   designs: Record<Side, PieceSetDesigns | null>;
   drawOffer: Side | null;
   rematch: Record<Side, boolean>;
@@ -85,8 +66,6 @@ interface Persisted {
   createdAt: number;
   /** Non-playing rooms are forgotten at this time if nobody is connected. */
   expiresAt?: number;
-  /** Matched rooms: the two players allowed to sit (absent for normal rooms). */
-  reserved?: string[] | null;
   /** Whether this room currently has a row in the public room list (D1). */
   inDirectory?: boolean;
 }
@@ -143,21 +122,10 @@ export class GameRoom extends DurableObject<Env> {
   // ------------------------------------------------------------ RPC (from the Worker / API)
 
   /** Create the room with settings. Fails if a game already started here. */
-  async init(
-    code: string,
-    settings: RoomSettings,
-    host: Identity,
-    options: RoomInitOptions = {}
-  ) {
-    if (
-      this.data &&
-      (options.requireNew ||
-        this.data.status !== "waiting" ||
-        this.data.moves.length)
-    )
+  async init(code: string, settings: RoomSettings, host: Identity) {
+    if (this.data && (this.data.status !== "waiting" || this.data.moves.length))
       throw new Error("room_in_use");
     this.data = this.fresh(code, roomSettingsSchema.parse(settings), host.id);
-    if (options.reserved?.length) this.data.reserved = [...options.reserved];
     await this.save();
     await this.scheduleAlarm();
     return { code };
@@ -544,7 +512,6 @@ export class GameRoom extends DurableObject<Env> {
       clocks: null,
       result: null,
       reason: null,
-      ratingChange: null,
       designs: { r: null, b: null },
       drawOffer: null,
       rematch: { r: false, b: false },
@@ -566,15 +533,7 @@ export class GameRoom extends DurableObject<Env> {
       return null;
     }
     if (d.status !== "waiting") return null; // spectator
-    if (d.reserved?.length && !d.reserved.includes(identity.id))
-      return "这是快速匹配的对局，你现在是观战者";
-    if (d.settings.mode === "ranked" && identity.guest)
-      return "积分赛需要登录后才能入座，你现在是观战者";
-
-    const rating = identity.guest
-      ? null
-      : await lookupRating(this.env.DB, identity.id);
-    const seat: Seat = { ...identity, rating };
+    const seat: Seat = { ...identity };
     let side: Side | null = null;
     const coin = (): Side => (Math.random() < 0.5 ? "r" : "b");
     if (identity.id === d.hostId) {
@@ -582,15 +541,8 @@ export class GameRoom extends DurableObject<Env> {
       side = pref === "random" ? coin() : pref;
       if (d.seats[side]) side = d.seats[other(side)] ? null : other(side);
     } else if (!d.seats.r && !d.seats.b) {
-      // The host has not arrived yet: keep their preferred side free. In a
-      // matched room with a random side, whoever arrives first flips the coin
-      // (the host then takes whichever seat is left).
-      const hostPref =
-        d.settings.hostSide === "random" && d.reserved?.length
-          ? coin()
-          : d.settings.hostSide === "b"
-            ? "b"
-            : "r";
+      // The host has not arrived yet: keep their preferred side free.
+      const hostPref = d.settings.hostSide === "b" ? "b" : "r";
       side = other(hostPref);
     } else if (!d.seats.r) side = "r";
     else if (!d.seats.b) side = "b";
@@ -609,7 +561,6 @@ export class GameRoom extends DurableObject<Env> {
     d.startedAt = now;
     d.result = null;
     d.reason = null;
-    d.ratingChange = null;
     d.drawOffer = null;
     d.rematch = { r: false, b: false };
     d.awayDeadline = { r: null, b: null };
@@ -745,94 +696,28 @@ export class GameRoom extends DurableObject<Env> {
     d.awayDeadline = { r: null, b: null };
     d.expiresAt = now + ROOM_TTL_MS;
     try {
-      d.ratingChange = await this.record(result, reason, now);
+      await this.record(result, reason, now);
     } catch (error) {
       console.error("Failed to record game", error);
     }
     await this.save();
-    this.broadcast({
-      t: "ended",
-      result,
-      reason,
-      ratingChange: d.ratingChange,
-    });
+    this.broadcast({ t: "ended", result, reason });
     this.broadcastState();
     await this.scheduleAlarm();
   }
 
-  /** Persist the game to D1 and update ratings for ranked games. */
-  private async record(
-    result: GameResult,
-    reason: EndReason,
-    now: number
-  ): Promise<RatingChange | null> {
+  /** Persist the finished game to D1 (战绩) when a registered player took part. */
+  private async record(result: GameResult, reason: EndReason, now: number) {
     const d = this.data!;
     const red = d.seats.r;
     const black = d.seats.b;
-    if (!red || !black) return null;
-    const registered = [red, black].filter((s) => !s.guest);
-    if (registered.length === 0 || d.moves.length === 0) return null;
-
+    if (!red || !black) return;
+    if ((red.guest && black.guest) || d.moves.length === 0) return;
     const db = createDb(this.env.DB);
-    let change: RatingChange | null = null;
-    const ranked =
-      d.settings.mode === "ranked" &&
-      !red.guest &&
-      !black.guest &&
-      d.moves.length >= 2;
-
-    if (ranked) {
-      const rows = await db
-        .select()
-        .from(userRatings)
-        .where(inArray(userRatings.userId, [red.id, black.id]));
-      const get = (id: string) =>
-        rows.find((r) => r.userId === id) ?? {
-          ...DEFAULT_RATING,
-          games: 0,
-          wins: 0,
-          losses: 0,
-          draws: 0,
-        };
-      const rr = get(red.id);
-      const br = get(black.id);
-      const score = result === "r" ? 1 : result === "b" ? 0 : 0.5;
-      const [nr, nb] = rateGame(rr, br, score);
-      const upsert = async (
-        id: string,
-        before: typeof rr,
-        after: typeof nr,
-        s: number
-      ) => {
-        const values = {
-          rating: after.rating,
-          rd: after.rd,
-          volatility: after.volatility,
-          games: before.games + 1,
-          wins: before.wins + (s === 1 ? 1 : 0),
-          losses: before.losses + (s === 0 ? 1 : 0),
-          draws: before.draws + (s === 0.5 ? 1 : 0),
-        };
-        await db
-          .insert(userRatings)
-          .values({ userId: id, ...values })
-          .onConflictDoUpdate({ target: userRatings.userId, set: values });
-      };
-      await upsert(red.id, rr, nr, score);
-      await upsert(black.id, br, nb, 1 - score);
-      change = {
-        r: { before: rr.rating, after: nr.rating },
-        b: { before: br.rating, after: nb.rating },
-      };
-      red.rating = nr.rating;
-      black.rating = nb.rating;
-    }
-
     await db.insert(games).values({
       id: crypto.randomUUID(),
       roomCode: d.code,
       round: d.round,
-      mode: ranked ? "ranked" : "friendly",
       redUserId: red.guest ? null : red.id,
       blackUserId: black.guest ? null : black.id,
       redName: red.name,
@@ -849,14 +734,9 @@ export class GameRoom extends DurableObject<Env> {
           ]
       ),
       plyCount: d.moves.length,
-      redRatingBefore: change?.r?.before ?? null,
-      redRatingAfter: change?.r?.after ?? null,
-      blackRatingBefore: change?.b?.before ?? null,
-      blackRatingAfter: change?.b?.after ?? null,
       startedAt: new Date(d.startedAt ?? now),
       endedAt: new Date(now),
     });
-    return change;
   }
 
   // ------------------------------------------------------------ messaging
@@ -872,7 +752,6 @@ export class GameRoom extends DurableObject<Env> {
         name: s.name,
         image: s.image,
         guest: s.guest,
-        rating: s.rating,
         connected: connected(s.id),
       };
     return { r: info(d.seats.r), b: info(d.seats.b) };
@@ -904,7 +783,6 @@ export class GameRoom extends DurableObject<Env> {
       clocks: d.clocks,
       result: d.result,
       reason: d.reason,
-      ratingChange: d.ratingChange,
       designs: d.designs,
       drawOffer: d.drawOffer,
       rematch: d.rematch,
@@ -989,7 +867,6 @@ export class GameRoom extends DurableObject<Env> {
       !forceRemove &&
       d.status === "waiting" &&
       d.settings.listed !== false &&
-      !d.reserved?.length &&
       !!host &&
       !!openSide;
     if (want === !!d.inDirectory) return;

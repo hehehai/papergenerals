@@ -13,7 +13,6 @@ import {
   type PieceType,
 } from "../rules";
 import { XiangqiGame } from "../game";
-import { rankFor, updateRating } from "../glicko2";
 import { clientMessageSchema } from "../protocol";
 import { pieceDesignSchema, SAMPLE_SET } from "../design";
 
@@ -126,24 +125,6 @@ describe("XiangqiGame", () => {
       { from: [7, 9], to: [6, 7] },
     ]);
     expect(g.moves.map((m) => m.notation)).toEqual(["炮二平五", "马8进7"]);
-  });
-});
-
-describe("glicko2", () => {
-  it("reproduces Glickman's worked example", () => {
-    const r = updateRating({ rating: 1500, rd: 200, volatility: 0.06 }, [
-      { opponent: { rating: 1400, rd: 30, volatility: 0.06 }, score: 1 },
-      { opponent: { rating: 1550, rd: 100, volatility: 0.06 }, score: 0 },
-      { opponent: { rating: 1700, rd: 300, volatility: 0.06 }, score: 0 },
-    ]);
-    expect(r.rating).toBeCloseTo(1464.06, 1);
-    expect(r.rd).toBeCloseTo(151.52, 1);
-    expect(r.volatility).toBeCloseTo(0.05999, 4);
-  });
-
-  it("maps ratings to ranks", () => {
-    expect(rankFor(1580).name).toBe("墨客");
-    expect(rankFor(1200).name).toBe("白纸");
   });
 });
 

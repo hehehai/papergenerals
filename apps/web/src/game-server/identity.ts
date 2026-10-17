@@ -1,7 +1,4 @@
 import { getAuth } from "@papergenerals/auth";
-import { createDb, eq } from "@papergenerals/db";
-import { userRatings } from "@papergenerals/db/schema/game";
-import { DEFAULT_RATING } from "@papergenerals/game";
 
 /** Who is on the other end of a socket. Set by the Worker after auth. */
 export interface Identity {
@@ -48,24 +45,6 @@ export async function resolveIdentity(
     image: null,
     guest: true,
   };
-}
-
-/** Current rating of a registered user (default rating if never played). */
-export async function lookupRating(
-  db: D1Database,
-  userId: string
-): Promise<number | null> {
-  try {
-    const row = await createDb(db)
-      .select({ rating: userRatings.rating })
-      .from(userRatings)
-      .where(eq(userRatings.userId, userId))
-      .get();
-    return row?.rating ?? DEFAULT_RATING.rating;
-  } catch (error) {
-    console.error("rating lookup failed", error);
-    return null;
-  }
 }
 
 export const encodeIdentity = (identity: Identity) =>
