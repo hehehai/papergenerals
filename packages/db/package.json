@@ -1,5 +1,5 @@
 {
-  "name": "@actnow/db",
+  "name": "@papergenerals/db",
   "type": "module",
   "exports": {
     ".": {
@@ -19,7 +19,7 @@
     "tsx": "^4.23.15"
   },
   "dependencies": {
-    "@actnow/common": "workspace:*",
+    "@papergenerals/common": "workspace:*",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",

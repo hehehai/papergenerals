@@ -1,4 +1,4 @@
-import { getAuth } from "@actnow/auth";
+import { getAuth } from "@papergenerals/auth";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 

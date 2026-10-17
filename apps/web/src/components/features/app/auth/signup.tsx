@@ -1,4 +1,4 @@
-import type { SignUpFormData } from "@actnow/common";
+import type { SignUpFormData } from "@papergenerals/common";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";

@@ -1,10 +1,10 @@
 import {
   getPolarPlanByProductIdMap,
   getSnapshotFromSubscriptions,
-} from "@actnow/auth/subscription-snapshot";
-import { getEnvValue } from "@actnow/common/runtime-env";
-import { createDb, eq } from "@actnow/db";
-import { user } from "@actnow/db/schema/auth";
+} from "@papergenerals/auth/subscription-snapshot";
+import { getEnvValue } from "@papergenerals/common/runtime-env";
+import { createDb, eq } from "@papergenerals/db";
+import { user } from "@papergenerals/db/schema/auth";
 import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
 import { createPolarCore } from "@polar-sh/sdk/2026-10";
 

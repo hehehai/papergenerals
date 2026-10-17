@@ -1,5 +1,5 @@
-import { createContext } from "@actnow/api/context";
-import { appRouter } from "@actnow/api/routers/index";
+import { createContext } from "@papergenerals/api/context";
+import { appRouter } from "@papergenerals/api/routers/index";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";

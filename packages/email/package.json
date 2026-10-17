@@ -1,5 +1,5 @@
 {
-  "name": "@actnow/email",
+  "name": "@papergenerals/email",
   "exports": {
     ".": {
       "default": "./src/index.ts"

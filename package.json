@@ -1,5 +1,5 @@
 {
-  "name": "actnow",
+  "name": "papergenerals",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -16,18 +16,18 @@
     "dev:web": "pnpm --filter web dev",
     "dev:start": "pnpm --filter web run start",
     "check-types": "pnpm -r check-types",
-    "db:generate": "pnpm --filter @actnow/db db:generate",
+    "db:generate": "pnpm --filter @papergenerals/db db:generate",
     "db:migrate": "pnpm --filter web db:migrate",
     "db:migrate:local": "pnpm --filter web db:migrate:local",
     "db:migrate:remote": "pnpm --filter web db:migrate:remote",
     "db:migrate:production": "pnpm --filter web db:migrate:production",
-    "db:seed": "pnpm --filter @actnow/db db:seed",
+    "db:seed": "pnpm --filter @papergenerals/db db:seed",
     "deploy": "pnpm --filter web run deploy",
     "cf-typegen": "pnpm --filter web cf-typegen",
     "deploy:destroy": "pnpm --filter web run destroy"
   },
   "dependencies": {
-    "@actnow/common": "workspace:*",
+    "@papergenerals/common": "workspace:*",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "dotenv": "catalog:",
     "zod": "^4.6.7"

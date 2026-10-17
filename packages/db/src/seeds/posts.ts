@@ -1,4 +1,4 @@
-import { isNull } from "@actnow/db";
+import { isNull } from "@papergenerals/db";
 import { nanoid } from "nanoid";
 import type { db as DbType } from "../index";
 import { posts } from "../schema/posts";

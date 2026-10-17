@@ -1,5 +1,5 @@
-import { createContext } from "@actnow/api/context";
-import { appRouter } from "@actnow/api/routers/index";
+import { createContext } from "@papergenerals/api/context";
+import { appRouter } from "@papergenerals/api/routers/index";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { ORPCError, onError, ValidationError } from "@orpc/server";

@@ -1,7 +1,7 @@
 import {
   type SignInPasswordFormData,
   signInPasswordSchema,
-} from "@actnow/common";
+} from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

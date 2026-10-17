@@ -1,4 +1,4 @@
-import type { Auth } from "@actnow/auth";
+import type { Auth } from "@papergenerals/auth";
 import { polarClient } from "@polar-sh/better-auth/client";
 import {
   adminClient,

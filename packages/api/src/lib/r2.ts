@@ -1,4 +1,4 @@
-import { getBinding, getEnvValue } from "@actnow/common/runtime-env";
+import { getBinding, getEnvValue } from "@papergenerals/common/runtime-env";
 import { format } from "date-fns";
 import slug from "slug";
 

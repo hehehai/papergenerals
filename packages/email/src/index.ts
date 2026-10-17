@@ -1,5 +1,5 @@
-import { site } from "@actnow/common";
-import { getRequiredEnv } from "@actnow/common/runtime-env";
+import { site } from "@papergenerals/common";
+import { getRequiredEnv } from "@papergenerals/common/runtime-env";
 import type { JSXElementConstructor, ReactElement } from "react";
 
 // Lazy-loaded dependencies to reduce initial bundle size

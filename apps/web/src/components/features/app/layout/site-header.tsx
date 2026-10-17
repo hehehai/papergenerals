@@ -1,4 +1,4 @@
-import { site } from "@actnow/common";
+import { site } from "@papergenerals/common";
 import { Link } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";

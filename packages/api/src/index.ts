@@ -1,4 +1,4 @@
-import { UserRole } from "@actnow/common";
+import { UserRole } from "@papergenerals/common";
 import { ORPCError, os } from "@orpc/server";
 import type { Context } from "./context";
 

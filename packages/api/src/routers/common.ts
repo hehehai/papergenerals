@@ -2,7 +2,7 @@ import {
   adminUploadSchema,
   publicUploadSchema,
   userUploadSchema,
-} from "@actnow/common";
+} from "@papergenerals/common";
 import { adminProcedure, protectedProcedure, publicProcedure } from "../index";
 import { uploadR2File } from "../lib/r2";
 

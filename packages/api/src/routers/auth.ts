@@ -1,4 +1,4 @@
-import { getAuth } from "@actnow/auth";
+import { getAuth } from "@papergenerals/auth";
 import { z } from "zod";
 import { publicProcedure } from "../index";
 

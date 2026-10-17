@@ -1,4 +1,4 @@
-import { getBinding } from "@actnow/common/runtime-env";
+import { getBinding } from "@papergenerals/common/runtime-env";
 import { type AnyColumn, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";

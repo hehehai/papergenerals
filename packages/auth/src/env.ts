@@ -1,5 +1,5 @@
-import { site } from "@actnow/common";
-import { getEnvValue, isDevelopment } from "@actnow/common/runtime-env";
+import { site } from "@papergenerals/common";
+import { getEnvValue, isDevelopment } from "@papergenerals/common/runtime-env";
 
 export function getAppBaseUrl() {
   const configuredUrl = getEnvValue("BETTER_AUTH_URL");

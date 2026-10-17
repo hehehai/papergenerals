@@ -1,4 +1,4 @@
-import { UserRole } from "@actnow/common";
+import { UserRole } from "@papergenerals/common";
 import { admin } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { createEmailOtpPlugin } from "./email-otp";

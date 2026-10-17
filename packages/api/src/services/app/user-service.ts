@@ -1,16 +1,16 @@
 import {
   ensurePolarCustomerForUser,
   getPolarCustomerStateByExternalId,
-} from "@actnow/auth/polar-customer";
+} from "@papergenerals/auth/polar-customer";
 import {
   getPolarPlanByProductIdMap,
   getSnapshotFromSubscriptions,
-} from "@actnow/auth/subscription-snapshot";
-import type { SocialLink } from "@actnow/common";
-import { and, desc, eq, isNull, ne } from "@actnow/db";
-import { account, session, user } from "@actnow/db/schema/auth";
-import { feedbacks } from "@actnow/db/schema/feedback";
-import { posts } from "@actnow/db/schema/posts";
+} from "@papergenerals/auth/subscription-snapshot";
+import type { SocialLink } from "@papergenerals/common";
+import { and, desc, eq, isNull, ne } from "@papergenerals/db";
+import { account, session, user } from "@papergenerals/db/schema/auth";
+import { feedbacks } from "@papergenerals/db/schema/feedback";
+import { posts } from "@papergenerals/db/schema/posts";
 import { ORPCError } from "@orpc/server";
 import type {
   ApiDb,

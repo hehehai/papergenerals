@@ -1,4 +1,7 @@
-import { type SignInEmailFormData, signInEmailSchema } from "@actnow/common";
+import {
+  type SignInEmailFormData,
+  signInEmailSchema,
+} from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

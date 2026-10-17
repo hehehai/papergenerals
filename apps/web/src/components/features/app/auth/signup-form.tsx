@@ -1,4 +1,4 @@
-import { type SignUpFormData, signUpSchema } from "@actnow/common";
+import { type SignUpFormData, signUpSchema } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { ImageUpload } from "@/components/features/common/media/image-upload";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

@@ -2,7 +2,7 @@ import {
   postDetailSchema,
   postFeedSchema,
   postSearchSchema,
-} from "@actnow/common";
+} from "@papergenerals/common";
 import { publicProcedure } from "../../index";
 import {
   getPostDetailService,

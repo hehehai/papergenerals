@@ -6,7 +6,7 @@ import {
   userListForFilterSchema,
   userListSchema,
   userUpdateSchema,
-} from "@actnow/common";
+} from "@papergenerals/common";
 import { adminProcedure } from "../../index";
 import {
   banUserService,

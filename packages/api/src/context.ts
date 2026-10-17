@@ -1,5 +1,5 @@
-import { getAuth } from "@actnow/auth";
-import { createDb } from "@actnow/db";
+import { getAuth } from "@papergenerals/auth";
+import { createDb } from "@papergenerals/db";
 
 export async function createContext({ req }: { req: Request }) {
   const session = await getAuth().api.getSession({

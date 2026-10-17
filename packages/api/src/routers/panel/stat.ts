@@ -1,7 +1,7 @@
-import { getMonthRange } from "@actnow/common";
-import { and, count, eq, gte, isNull, lt } from "@actnow/db";
-import { user } from "@actnow/db/schema/auth";
-import { posts } from "@actnow/db/schema/posts";
+import { getMonthRange } from "@papergenerals/common";
+import { and, count, eq, gte, isNull, lt } from "@papergenerals/db";
+import { user } from "@papergenerals/db/schema/auth";
+import { posts } from "@papergenerals/db/schema/posts";
 import { adminProcedure } from "../../index";
 import { calculateChangePercent, getCountFromResult } from "../../lib/utils";
 

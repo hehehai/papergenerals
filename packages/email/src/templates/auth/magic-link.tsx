@@ -1,4 +1,4 @@
-import { site } from "@actnow/common";
+import { site } from "@papergenerals/common";
 import { Button, Heading, Link, Section, Text } from "react-email";
 import { BaseLayout } from "./base-layout";
 

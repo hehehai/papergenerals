@@ -1,4 +1,4 @@
-import { site } from "@actnow/common";
+import { site } from "@papergenerals/common";
 import { createFileRoute } from "@tanstack/react-router";
 import { createPageMeta } from "@/lib/seo";
 

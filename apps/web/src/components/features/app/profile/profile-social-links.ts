@@ -1,4 +1,4 @@
-import type { SocialLink } from "@actnow/common";
+import type { SocialLink } from "@papergenerals/common";
 import { z } from "zod";
 
 export const SOCIAL_PLATFORMS = [

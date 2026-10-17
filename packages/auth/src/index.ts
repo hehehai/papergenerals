@@ -1,13 +1,13 @@
-import { site } from "@actnow/common";
+import { site } from "@papergenerals/common";
 import {
   getEnvValue,
   getRuntimeEnv,
   isDevelopment,
-} from "@actnow/common/runtime-env";
-import { createDb } from "@actnow/db";
-import * as schema from "@actnow/db/schema/auth";
-import { feedbacks } from "@actnow/db/schema/feedback";
-import { postLikes, posts } from "@actnow/db/schema/posts";
+} from "@papergenerals/common/runtime-env";
+import { createDb } from "@papergenerals/db";
+import * as schema from "@papergenerals/db/schema/auth";
+import { feedbacks } from "@papergenerals/db/schema/feedback";
+import { postLikes, posts } from "@papergenerals/db/schema/posts";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
@@ -62,9 +62,9 @@ export function createAuth() {
           });
         }
 
-        const { sendEmail } = await import("@actnow/email");
+        const { sendEmail } = await import("@papergenerals/email");
         const { VerificationEmail } =
-          await import("@actnow/email/templates/auth");
+          await import("@papergenerals/email/templates/auth");
 
         await sendEmail({
           to: user.email,

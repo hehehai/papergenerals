@@ -1,7 +1,7 @@
-import { site } from "@actnow/common";
-import { isDevelopment } from "@actnow/common/runtime-env";
-import { createDb } from "@actnow/db";
-import { user } from "@actnow/db/schema/auth";
+import { site } from "@papergenerals/common";
+import { isDevelopment } from "@papergenerals/common/runtime-env";
+import { createDb } from "@papergenerals/db";
+import { user } from "@papergenerals/db/schema/auth";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { eq } from "drizzle-orm";
 import { getAppBaseUrl } from "../env";
@@ -28,8 +28,9 @@ export function createMagicLinkPlugin() {
         }
 
         // Lazy load email dependencies to reduce initial bundle size
-        const { sendEmail } = await import("@actnow/email");
-        const { MagicLinkEmail } = await import("@actnow/email/templates/auth");
+        const { sendEmail } = await import("@papergenerals/email");
+        const { MagicLinkEmail } =
+          await import("@papergenerals/email/templates/auth");
 
         await sendEmail({
           to: email,

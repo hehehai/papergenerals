@@ -1,4 +1,4 @@
-import { UserRole } from "@actnow/common";
+import { UserRole } from "@papergenerals/common";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

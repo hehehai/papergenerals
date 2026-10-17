@@ -6,7 +6,7 @@ import {
   SubscriptionCycle,
   SubscriptionPlan,
   type SubscriptionPlanType,
-} from "@actnow/common";
+} from "@papergenerals/common";
 
 export type SubscriptionSnapshot = {
   plan?: string | null;

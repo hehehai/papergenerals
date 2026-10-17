@@ -1,5 +1,5 @@
-import { getAuth } from "@actnow/auth";
-import { signInPasswordSchema } from "@actnow/common";
+import { getAuth } from "@papergenerals/auth";
+import { signInPasswordSchema } from "@papergenerals/common";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 

@@ -1,7 +1,7 @@
 import {
   type ResetPasswordSetFormData,
   resetPasswordSetSchema,
-} from "@actnow/common";
+} from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import {
   Field,

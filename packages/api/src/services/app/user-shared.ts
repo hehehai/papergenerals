@@ -1,4 +1,4 @@
-import type { SocialLink } from "@actnow/common";
+import type { SocialLink } from "@papergenerals/common";
 
 interface UpdateProfileInput {
   name?: string;

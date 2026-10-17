@@ -2,9 +2,9 @@ import {
   feedbackCreateSchema,
   feedbackDeleteSchema,
   feedbackUpdateSchema,
-} from "@actnow/common";
-import { and, eq, isNull } from "@actnow/db";
-import { feedbacks } from "@actnow/db/schema/feedback";
+} from "@papergenerals/common";
+import { and, eq, isNull } from "@papergenerals/db";
+import { feedbacks } from "@papergenerals/db/schema/feedback";
 import { ORPCError } from "@orpc/server";
 import { protectedProcedure } from "../../index";
 import { generateId } from "../../lib/utils";

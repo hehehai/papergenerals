@@ -1,4 +1,7 @@
-import { updateProfileSchema, userPublicProfileSchema } from "@actnow/common";
+import {
+  updateProfileSchema,
+  userPublicProfileSchema,
+} from "@papergenerals/common";
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../../index";
 import {

@@ -1,4 +1,8 @@
-import { SubscriptionPlan, SubscriptionStatus, UserRole } from "@actnow/common";
+import {
+  SubscriptionPlan,
+  SubscriptionStatus,
+  UserRole,
+} from "@papergenerals/common";
 import { relations, sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { CURRENT_TIMESTAMP_MS, jsonText, timestampMs } from "./helpers";

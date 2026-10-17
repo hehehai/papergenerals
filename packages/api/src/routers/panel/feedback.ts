@@ -3,10 +3,19 @@ import {
   feedbackIdSchema,
   feedbackListSchema,
   feedbackReplySchema,
-} from "@actnow/common";
-import { and, count, desc, eq, ilike, isNull, or, type SQL } from "@actnow/db";
-import { user } from "@actnow/db/schema/auth";
-import { feedbacks } from "@actnow/db/schema/feedback";
+} from "@papergenerals/common";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  isNull,
+  or,
+  type SQL,
+} from "@papergenerals/db";
+import { user } from "@papergenerals/db/schema/auth";
+import { feedbacks } from "@papergenerals/db/schema/feedback";
 import { ORPCError } from "@orpc/server";
 import { adminProcedure } from "../../index";
 import {

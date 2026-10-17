@@ -1,6 +1,6 @@
-import { and, desc, eq, ilike, isNull, lt, ne, or, type SQL } from "@actnow/db";
-import { user } from "@actnow/db/schema/auth";
-import { posts } from "@actnow/db/schema/posts";
+import { and, desc, eq, ilike, isNull, lt, ne, or, type SQL } from "@papergenerals/db";
+import { user } from "@papergenerals/db/schema/auth";
+import { posts } from "@papergenerals/db/schema/posts";
 import { ORPCError } from "@orpc/server";
 import type { AppContext } from "../../lib/context-types";
 import { combineFilters } from "../../lib/utils";

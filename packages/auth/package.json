@@ -1,5 +1,5 @@
 {
-  "name": "@actnow/auth",
+  "name": "@papergenerals/auth",
   "exports": {
     ".": {
       "default": "./src/index.ts"
@@ -16,8 +16,8 @@
     "dotenv-cli": "^11.0.0"
   },
   "dependencies": {
-    "@actnow/db": "workspace:*",
-    "@actnow/email": "workspace:*",
+    "@papergenerals/db": "workspace:*",
+    "@papergenerals/email": "workspace:*",
     "@devmehq/email-validator-js": "^2.10.4",
     "@polar-sh/better-auth": "^2.1.0",
     "@polar-sh/sdk": "^1.0.2",

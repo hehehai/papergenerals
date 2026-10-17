@@ -1,5 +1,5 @@
-import { eq, gte, ilike, lte, or, type SQL } from "@actnow/db";
-import { user } from "@actnow/db/schema/auth";
+import { eq, gte, ilike, lte, or, type SQL } from "@papergenerals/db";
+import { user } from "@papergenerals/db/schema/auth";
 
 interface BuildUserListConditionsInput {
   search?: string;

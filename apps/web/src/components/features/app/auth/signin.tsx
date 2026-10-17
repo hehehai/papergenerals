@@ -2,7 +2,7 @@ import type {
   SignInEmailFormData,
   SignInOtpFormData,
   SignInPasswordFormData,
-} from "@actnow/common";
+} from "@papergenerals/common";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";

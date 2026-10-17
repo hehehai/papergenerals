@@ -1,4 +1,4 @@
-import { getEnvValue } from "@actnow/common/runtime-env";
+import { getEnvValue } from "@papergenerals/common/runtime-env";
 import { createPolar } from "@polar-sh/sdk/2026-10";
 
 type PolarEnvKey = "POLAR_ACCESS_TOKEN" | "POLAR_ENVIRONMENT";

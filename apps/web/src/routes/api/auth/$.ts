@@ -1,4 +1,4 @@
-import { getAuth } from "@actnow/auth";
+import { getAuth } from "@papergenerals/auth";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/auth/$")({

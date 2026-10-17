@@ -1,5 +1,5 @@
-import { SubscriptionPlan, SubscriptionStatus } from "@actnow/common";
-import { getEnvValue as getRuntimeEnvValue } from "@actnow/common/runtime-env";
+import { SubscriptionPlan, SubscriptionStatus } from "@papergenerals/common";
+import { getEnvValue as getRuntimeEnvValue } from "@papergenerals/common/runtime-env";
 
 type PolarProductEnvKey =
   | "POLAR_PRODUCT_PRO_MONTHLY_ID"

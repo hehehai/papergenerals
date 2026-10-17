@@ -1,4 +1,4 @@
-import { UserRole } from "@actnow/common";
+import { UserRole } from "@papergenerals/common";
 import {
   and,
   count,
@@ -8,9 +8,9 @@ import {
   isNull,
   max,
   type SQL,
-} from "@actnow/db";
-import { account, session, user } from "@actnow/db/schema/auth";
-import { postLikes, posts } from "@actnow/db/schema/posts";
+} from "@papergenerals/db";
+import { account, session, user } from "@papergenerals/db/schema/auth";
+import { postLikes, posts } from "@papergenerals/db/schema/posts";
 import { ORPCError } from "@orpc/server";
 import type { PanelContext } from "../../lib/context-types";
 import {

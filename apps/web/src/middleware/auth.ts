@@ -1,5 +1,5 @@
-import { getAuth } from "@actnow/auth";
-import { UserRole } from "@actnow/common";
+import { getAuth } from "@papergenerals/auth";
+import { UserRole } from "@papergenerals/common";
 import { notFound, redirect } from "@tanstack/react-router";
 import { createMiddleware } from "@tanstack/react-start";
 import { setResponseStatus } from "@tanstack/react-start/server";

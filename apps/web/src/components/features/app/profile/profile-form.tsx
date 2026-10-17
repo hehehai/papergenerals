@@ -1,4 +1,4 @@
-import type { SocialLink } from "@actnow/common";
+import type { SocialLink } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";

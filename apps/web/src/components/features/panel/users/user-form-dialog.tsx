@@ -1,4 +1,4 @@
-import { userFormSchema } from "@actnow/common";
+import { userFormSchema } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import type { ReactElement } from "react";
 import { useEffect } from "react";

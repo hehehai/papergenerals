@@ -1,5 +1,5 @@
-import { hashPassword as hashBetterAuthPassword } from "@actnow/auth/crypto";
-import { and, asc, desc, type SQL, sql } from "@actnow/db";
+import { hashPassword as hashBetterAuthPassword } from "@papergenerals/auth/crypto";
+import { and, asc, desc, type SQL, sql } from "@papergenerals/db";
 import { ORPCError } from "@orpc/server";
 import type { ApiDb } from "./context-types";
 

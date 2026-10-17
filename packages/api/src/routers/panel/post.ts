@@ -3,10 +3,10 @@ import {
   postBatchDeleteSchema,
   postIdSchema,
   postListSchema,
-} from "@actnow/common";
-import { and, count, eq, ilike, inArray, isNull, or } from "@actnow/db";
-import { user } from "@actnow/db/schema/auth";
-import { posts } from "@actnow/db/schema/posts";
+} from "@papergenerals/common";
+import { and, count, eq, ilike, inArray, isNull, or } from "@papergenerals/db";
+import { user } from "@papergenerals/db/schema/auth";
+import { posts } from "@papergenerals/db/schema/posts";
 import { ORPCError } from "@orpc/server";
 import { adminProcedure } from "../../index";
 import {

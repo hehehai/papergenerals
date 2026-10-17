@@ -1,4 +1,4 @@
-import { runWithRuntimeEnv } from "@actnow/common/runtime-env";
+import { runWithRuntimeEnv } from "@papergenerals/common/runtime-env";
 import handler from "@tanstack/react-start/server-entry";
 
 type WorkerBindings = Record<string, unknown>;

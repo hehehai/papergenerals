@@ -1,4 +1,4 @@
-import { site } from "@actnow/common";
+import { site } from "@papergenerals/common";
 import {
   type BreadcrumbItem,
   createBreadcrumbSchema,

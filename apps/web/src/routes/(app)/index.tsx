@@ -1,4 +1,4 @@
-import { site } from "@actnow/common";
+import { site } from "@papergenerals/common";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { FeedSection } from "@/components/features/app/home/feed-section";

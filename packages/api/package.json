@@ -1,5 +1,5 @@
 {
-  "name": "@actnow/api",
+  "name": "@papergenerals/api",
   "exports": {
     ".": {
       "default": "./src/index.ts"
@@ -14,8 +14,8 @@
     "@types/slug": "^5.0.9"
   },
   "dependencies": {
-    "@actnow/auth": "workspace:*",
-    "@actnow/db": "workspace:*",
+    "@papergenerals/auth": "workspace:*",
+    "@papergenerals/db": "workspace:*",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",

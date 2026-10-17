@@ -2,7 +2,7 @@ import {
   SUBSCRIPTION_PLAN_FEATURES,
   SubscriptionPlan,
   type SubscriptionPlanType,
-} from "@actnow/common";
+} from "@papergenerals/common";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";

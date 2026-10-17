@@ -1,4 +1,4 @@
-import { UserRole } from "@actnow/common";
+import { UserRole } from "@papergenerals/common";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
