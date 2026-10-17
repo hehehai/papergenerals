@@ -3,9 +3,8 @@ import { SignUp } from "@/components/features/app/auth/signup";
 import { createPageMeta } from "@/lib/seo";
 
 const signupMeta = createPageMeta({
-  title: "Sign Up",
-  description:
-    "Create a Paper Generals account to play xiangqi with friends and draw your own pieces.",
+  title: "注册",
+  description: "注册纸上谈兵账号，和朋友下象棋，画一套属于自己的棋子。",
   url: "/signup",
   noIndex: true,
 });

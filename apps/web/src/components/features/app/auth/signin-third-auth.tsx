@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
 import { cn } from "@/lib/utils";
 
 interface SigninThirdAuthProps extends React.HTMLAttributes<HTMLDivElement> {}
@@ -24,14 +25,12 @@ export const SigninThirdAuth = ({
         callbackURL: "/",
       });
       if (error) {
-        toast.error(error.message || "Failed to sign in with GitHub");
+        toast.error(getAuthErrorMessage(error, "GitHub 登录失败，请稍后再试"));
         setGithubPending(false);
       }
       // Don't reset pending on success - user will be redirected
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to sign in with GitHub"
-      );
+      toast.error(getThrownErrorMessage(err, "GitHub 登录失败，请稍后再试"));
       setGithubPending(false);
     }
   };
@@ -44,14 +43,12 @@ export const SigninThirdAuth = ({
         callbackURL: "/",
       });
       if (error) {
-        toast.error(error.message || "Failed to sign in with Google");
+        toast.error(getAuthErrorMessage(error, "Google 登录失败，请稍后再试"));
         setGooglePending(false);
       }
       // Don't reset pending on success - user will be redirected
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to sign in with Google"
-      );
+      toast.error(getThrownErrorMessage(err, "Google 登录失败，请稍后再试"));
       setGooglePending(false);
     }
   };
@@ -64,7 +61,7 @@ export const SigninThirdAuth = ({
         </div>
         <div className="relative flex justify-center text-xs">
           <span className="bg-background px-2 text-neutral-500">
-            or continue with
+            或使用以下方式
           </span>
         </div>
       </div>
@@ -93,7 +90,7 @@ export const SigninThirdAuth = ({
               />
             </svg>
           )}
-          Github
+          GitHub
         </Button>
 
         <Button

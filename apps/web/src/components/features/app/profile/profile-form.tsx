@@ -16,16 +16,16 @@ import {
 import { SocialLinksField } from "./social-links-field";
 
 const profileFormSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, "请填写昵称"),
   image: z.string().nullable(),
-  bio: z.string().max(500, "Bio must be at most 500 characters"),
+  bio: z.string().max(500, "个人简介不能超过 500 个字符"),
   socialLinks: z
     .array(socialLinkFormItemSchema)
-    .max(4, "At most 4 social links are allowed")
+    .max(4, "最多添加 4 个社交链接")
     .refine(
       (links) =>
         new Set(links.map((link) => link.platform)).size === links.length,
-      "Social platforms must be unique"
+      "每个平台只能添加一个链接"
     ),
 });
 
@@ -52,7 +52,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       socialLinks?: SocialLink[];
     }) => client.app.user.updateProfile(data),
     onSuccess: () => {
-      toast.success("Profile updated");
+      toast.success("个人资料已更新");
       queryClient.invalidateQueries({
         queryKey: orpc.app.user.getProfile.key(),
       });
@@ -130,7 +130,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field>
-              <FieldLabel htmlFor="name">Name</FieldLabel>
+              <FieldLabel htmlFor="name">昵称</FieldLabel>
               <Input
                 aria-invalid={isInvalid}
                 disabled={isPending}
@@ -138,7 +138,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="Enter your name"
+                placeholder="输入你的昵称"
                 value={field.state.value}
               />
               {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -153,7 +153,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field>
-              <FieldLabel htmlFor="bio">Bio</FieldLabel>
+              <FieldLabel htmlFor="bio">个人简介</FieldLabel>
               <Textarea
                 aria-invalid={isInvalid}
                 disabled={isPending}
@@ -161,7 +161,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="Tell others about yourself"
+                placeholder="介绍一下自己吧"
                 value={field.state.value}
               />
               {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -194,7 +194,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       </div>
 
       <Button disabled={isPending} size="sm" type="submit">
-        {isPending ? "Saving..." : "Save Changes"}
+        {isPending ? "保存中…" : "保存修改"}
       </Button>
     </form>
   );

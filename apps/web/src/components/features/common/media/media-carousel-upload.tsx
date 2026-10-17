@@ -63,7 +63,7 @@ function MediaCarouselHeader({
       </div>
       <div className="flex items-center gap-2">
         <Button
-          aria-label="Previous media"
+          aria-label="上一项"
           disabled={disabled || !canScrollPrev}
           onClick={scrollPrev}
           size="icon-sm"
@@ -73,7 +73,7 @@ function MediaCarouselHeader({
           <span className="i-hugeicons-arrow-left-01 size-4" />
         </Button>
         <Button
-          aria-label="Next media"
+          aria-label="下一项"
           disabled={disabled || !canScrollNext}
           onClick={scrollNext}
           size="icon-sm"
@@ -90,7 +90,7 @@ function MediaCarouselHeader({
           variant="default"
         >
           <span className="i-hugeicons-add-01 size-4" />
-          <span>{addLabel ?? "Add"}</span>
+          <span>{addLabel ?? "添加"}</span>
         </Button>
       </div>
     </div>
@@ -106,13 +106,13 @@ function MediaCarouselRemoveButton({
 }) {
   return (
     <Button
-      aria-label="Remove media item"
+      aria-label="移除"
       disabled={disabled}
       onClick={() => {
         confirmDialog.openWithPayload({
-          title: "Remove this media item?",
-          description: "This will remove the item from the list.",
-          confirmText: "Remove",
+          title: "确定移除吗？",
+          description: "这一项将从列表中移除。",
+          confirmText: "移除",
           variant: "destructive",
           onConfirm,
         });
@@ -136,7 +136,7 @@ function MediaCarouselEmptyState({
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/30 p-6 text-center">
       <div className="text-pretty text-muted-foreground text-sm">
-        No media yet. Add one to get started.
+        还没有添加任何内容，点下方按钮添加吧。
       </div>
       <Button
         disabled={!canAdd}
@@ -146,7 +146,7 @@ function MediaCarouselEmptyState({
         variant="outline"
       >
         <span className="i-hugeicons-add-01 size-4" />
-        <span>Add media</span>
+        <span>添加</span>
       </Button>
     </div>
   );

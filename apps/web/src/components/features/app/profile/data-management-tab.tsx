@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { confirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { client, orpc } from "@/lib/orpc";
 
 export function DataManagementTab() {
@@ -14,7 +15,7 @@ export function DataManagementTab() {
   const deleteFeedbackMutation = useMutation({
     mutationFn: () => client.app.user.deleteAllFeedback(),
     onSuccess: (result) => {
-      toast.success(`Deleted ${result.deletedCount} feedback item(s)`);
+      toast.success(`已删除 ${result.deletedCount} 条反馈`);
       queryClient.invalidateQueries({
         queryKey: orpc.app.feedback.list.key(),
       });
@@ -26,22 +27,23 @@ export function DataManagementTab() {
     mutationFn: async () => {
       const result = await authClient.deleteUser();
       if (result.error) {
-        throw new Error(result.error.message);
+        throw new Error(
+          getAuthErrorMessage(result.error, "删除账号失败，请稍后再试")
+        );
       }
       return result;
     },
     onSuccess: () => {
-      toast.success("Account deleted");
+      toast.success("账号已删除，期待再会");
       navigate({ to: "/" });
     },
   });
 
   const handleDeleteAccount = () => {
     confirmDialog.openWithPayload({
-      title: "Delete Account",
-      description:
-        "Are you sure you want to delete your account? All your data will be permanently removed. This action cannot be undone.",
-      confirmText: "Delete Account",
+      title: "删除账号",
+      description: "确定要删除账号吗？你的所有数据都将被永久删除，且无法恢复。",
+      confirmText: "删除账号",
       variant: "destructive",
       onConfirm: async () => {
         await deleteAccountMutation.mutateAsync();
@@ -54,19 +56,18 @@ export function DataManagementTab() {
       {/* Delete Feedback */}
       <section className="space-y-3">
         <div>
-          <h3 className="font-medium">My Feedback</h3>
+          <h3 className="font-medium">我的反馈</h3>
           <p className="text-muted-foreground text-sm">
-            Remove all feedback you have submitted.
+            删除你提交过的所有反馈。
           </p>
         </div>
         <Button
           disabled={deleteFeedbackMutation.isPending}
           onClick={() =>
             confirmDialog.openWithPayload({
-              title: "Delete All Feedback",
-              description:
-                "Are you sure you want to delete all of your feedback entries? This action cannot be undone.",
-              confirmText: "Delete All",
+              title: "删除全部反馈",
+              description: "确定要删除你的全部反馈吗？删除后无法恢复。",
+              confirmText: "全部删除",
               variant: "destructive",
               onConfirm: async () => {
                 await deleteFeedbackMutation.mutateAsync();
@@ -75,9 +76,7 @@ export function DataManagementTab() {
           }
           variant="outline"
         >
-          {deleteFeedbackMutation.isPending
-            ? "Deleting..."
-            : "Delete All Feedback"}
+          {deleteFeedbackMutation.isPending ? "删除中…" : "删除全部反馈"}
         </Button>
       </section>
 
@@ -86,10 +85,9 @@ export function DataManagementTab() {
       {/* Delete Account */}
       <section className="space-y-3">
         <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-4">
-          <h3 className="font-medium text-destructive">Delete Account</h3>
+          <h3 className="font-medium text-destructive">删除账号</h3>
           <p className="mt-1 text-muted-foreground text-sm">
-            Permanently delete your account and all associated data. This action
-            is irreversible.
+            永久删除你的账号及所有相关数据，此操作无法撤销。
           </p>
           <Button
             className="mt-4"
@@ -97,7 +95,7 @@ export function DataManagementTab() {
             onClick={handleDeleteAccount}
             variant="destructive"
           >
-            {deleteAccountMutation.isPending ? "Deleting..." : "Delete Account"}
+            {deleteAccountMutation.isPending ? "删除中…" : "删除账号"}
           </Button>
         </div>
       </section>

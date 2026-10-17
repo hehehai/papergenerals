@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
+import { getThrownErrorMessage } from "@/lib/auth-errors";
 import { client, orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 import {
@@ -35,8 +36,8 @@ import {
 } from "@/lib/subscription-snapshot";
 
 const pricingMeta = createPageMeta({
-  title: "Pricing",
-  description: "Choose a plan that fits your workflow.",
+  title: "会员与价格",
+  description: "纸上谈兵会员方案：免费和朋友对弈，升级解锁更多自定义棋子。",
   url: "/prices",
 });
 
@@ -131,9 +132,7 @@ function PricingPage() {
     try {
       await checkoutMutation.mutateAsync(slug);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to open checkout"
-      );
+      toast.error(getThrownErrorMessage(error, "无法打开支付页面，请稍后再试"));
     }
   };
 
@@ -142,7 +141,7 @@ function PricingPage() {
       await portalMutation.mutateAsync();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Unable to open billing portal"
+        getThrownErrorMessage(error, "无法打开账单管理页面，请稍后再试")
       );
     }
   };
@@ -150,9 +149,9 @@ function PricingPage() {
   return (
     <div className="container mx-auto flex flex-col gap-8 px-4 py-12">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-balance font-semibold text-3xl">Pricing</h1>
+        <h1 className="text-balance font-semibold text-3xl">会员与价格</h1>
         <p className="mt-3 text-pretty text-muted-foreground text-sm">
-          Choose your plan. Upgrade or manage billing at any time.
+          挑一个适合你的方案，随时可以升级或管理订阅。
         </p>
       </div>
 
@@ -202,10 +201,10 @@ function PricingPage() {
                 </p>
                 <p className="font-semibold text-2xl tabular-nums">
                   {plan === SubscriptionPlan.FREE
-                    ? "Free"
+                    ? "免费"
                     : billingCycle === "yearly"
-                      ? "Yearly"
-                      : "Monthly"}
+                      ? "按年付费"
+                      : "按月付费"}
                 </p>
               </CardHeader>
 
@@ -219,7 +218,8 @@ function PricingPage() {
                 <div className="flex items-center gap-2">
                   <span className="i-hugeicons-checkmark-circle-02 size-4 text-primary" />
                   <span>
-                    Custom piece sets: {features.maxPieceSets.toLocaleString()}
+                    自定义棋子：最多{" "}
+                    {features.maxPieceSets.toLocaleString("zh-CN")} 套
                   </span>
                 </div>
               </CardContent>
@@ -232,7 +232,7 @@ function PricingPage() {
                       onClick={handleOpenPortal}
                       variant="outline"
                     >
-                      {isCurrent ? "Current plan" : "Manage in portal"}
+                      {isCurrent ? "当前方案" : "前往管理"}
                     </Button>
                   ) : isCurrent ? (
                     <Button
@@ -240,23 +240,19 @@ function PricingPage() {
                       onClick={handleOpenPortal}
                       variant="outline"
                     >
-                      {portalMutation.isPending
-                        ? "Opening..."
-                        : "Manage Subscription"}
+                      {portalMutation.isPending ? "正在打开…" : "管理订阅"}
                     </Button>
                   ) : (
                     <Button
                       disabled={checkoutMutation.isPending}
                       onClick={() => handleCheckout(plan)}
                     >
-                      {checkoutMutation.isPending
-                        ? "Redirecting..."
-                        : "Upgrade"}
+                      {checkoutMutation.isPending ? "正在跳转…" : "升级"}
                     </Button>
                   )
                 ) : (
                   <Button nativeButton={false} render={<Link to="/signin" />}>
-                    Sign in to continue
+                    登录后订阅
                   </Button>
                 )}
               </CardFooter>
@@ -269,12 +265,13 @@ function PricingPage() {
         <div className="rounded-xl border bg-card p-4 text-sm">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span>
-              Current Plan: <strong>{getPlanLabel(currentPlan)}</strong>
+              当前方案：<strong>{getPlanLabel(currentPlan)}</strong>
             </span>
             <span>
-              Status: <SubscriptionStatusBadge status={currentStatus} />
+              状态：
+              <SubscriptionStatusBadge status={currentStatus} />
             </span>
-            <span>Cycle: {getBillingCycleLabel(currentCycle)}</span>
+            <span>计费周期：{getBillingCycleLabel(currentCycle)}</span>
           </div>
         </div>
       )}

@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
+import { getThrownErrorMessage } from "@/lib/auth-errors";
 import { formatDateTime } from "@/lib/formatters";
 import { orpc } from "@/lib/orpc";
 import {
@@ -91,7 +92,7 @@ export function SubscriptionTab() {
       await portalMutation.mutateAsync();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Unable to open billing portal"
+        getThrownErrorMessage(error, "无法打开账单管理页面，请稍后再试")
       );
     }
   };
@@ -99,12 +100,12 @@ export function SubscriptionTab() {
   if (!session) {
     return (
       <div className="space-y-4">
-        <h3 className="text-balance font-medium">Subscription</h3>
+        <h3 className="text-balance font-medium">订阅</h3>
         <p className="text-pretty text-muted-foreground text-sm">
-          Sign in to manage your subscription details.
+          登录后即可管理你的订阅。
         </p>
         <Button nativeButton={false} render={<Link to="/signin" />}>
-          Sign in
+          登录
         </Button>
       </div>
     );
@@ -129,9 +130,9 @@ export function SubscriptionTab() {
     <div className="space-y-6">
       <section className="space-y-3">
         <div>
-          <h3 className="text-balance font-medium">Current Plan</h3>
+          <h3 className="text-balance font-medium">当前方案</h3>
           <p className="text-pretty text-muted-foreground text-sm">
-            Review your current entitlement and renewal details.
+            查看当前权益和续费信息。
           </p>
         </div>
 
@@ -142,26 +143,16 @@ export function SubscriptionTab() {
                 {getPlanLabel(plan)}
               </CardTitle>
               <CardDescription className="text-pretty">
-                Manage billing and subscription lifecycle in Polar customer
-                portal.
+                账单与订阅变更请前往 Polar 客户中心管理。
               </CardDescription>
             </div>
             <SubscriptionStatusBadge status={status} />
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <InfoRow label="Plan" value={getPlanLabel(plan)} />
-            <InfoRow
-              label="Status"
-              value={getSubscriptionStatusLabel(status)}
-            />
-            <InfoRow
-              label="Billing Cycle"
-              value={getBillingCycleLabel(cycle)}
-            />
-            <InfoRow
-              label="Current Period End"
-              value={formatDateTime(periodEnd, "—")}
-            />
+            <InfoRow label="方案" value={getPlanLabel(plan)} />
+            <InfoRow label="状态" value={getSubscriptionStatusLabel(status)} />
+            <InfoRow label="计费周期" value={getBillingCycleLabel(cycle)} />
+            <InfoRow label="本期结束" value={formatDateTime(periodEnd, "—")} />
           </CardContent>
           <CardFooter>
             <Button
@@ -169,7 +160,7 @@ export function SubscriptionTab() {
               onClick={handleOpenPortal}
               variant="outline"
             >
-              {portalMutation.isPending ? "Opening..." : "Manage Subscription"}
+              {portalMutation.isPending ? "正在打开…" : "管理订阅"}
             </Button>
           </CardFooter>
         </Card>
@@ -177,9 +168,9 @@ export function SubscriptionTab() {
 
       <section className="space-y-3">
         <div>
-          <h3 className="text-balance font-medium">Billing History</h3>
+          <h3 className="text-balance font-medium">账单记录</h3>
           <p className="text-pretty text-muted-foreground text-sm">
-            Recent subscription-related orders from Polar.
+            最近的订阅订单（来自 Polar）。
           </p>
         </div>
 
@@ -194,7 +185,7 @@ export function SubscriptionTab() {
                   >
                     <div className="space-y-1">
                       <p className="font-medium">
-                        {order.product?.name ?? "Subscription"}
+                        {order.product?.name ?? "订阅"}
                       </p>
                       <p className="text-muted-foreground text-xs">
                         {formatDateTime(order.created_at, "—")}
@@ -202,7 +193,7 @@ export function SubscriptionTab() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge variant="outline">
-                        {order.status.replaceAll("_", " ").toUpperCase()}
+                        {getOrderStatusLabel(order.status)}
                       </Badge>
                       <span className="font-medium tabular-nums">
                         {formatOrderAmount(order.total_amount, order.currency)}
@@ -212,16 +203,14 @@ export function SubscriptionTab() {
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm">
-                No billing history yet.
-              </p>
+              <p className="text-muted-foreground text-sm">暂无账单记录。</p>
             )}
           </CardContent>
         </Card>
       </section>
 
       {(isStateLoading || isOrdersLoading) && (
-        <p className="text-muted-foreground text-sm">Loading subscription...</p>
+        <p className="text-muted-foreground text-sm">正在加载订阅信息…</p>
       )}
     </div>
   );
@@ -236,8 +225,23 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  pending: "待支付",
+  paid: "已支付",
+  refunded: "已退款",
+  partially_refunded: "部分退款",
+  void: "已作废",
+};
+
+function getOrderStatusLabel(status: string): string {
+  return (
+    ORDER_STATUS_LABELS[status.toLowerCase()] ??
+    status.replaceAll("_", " ").toUpperCase()
+  );
+}
+
 function formatOrderAmount(amountInCents: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat("zh-CN", {
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(amountInCents / 100);

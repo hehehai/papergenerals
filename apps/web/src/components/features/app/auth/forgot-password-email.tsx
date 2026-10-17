@@ -42,7 +42,7 @@ export const ForgotPasswordEmail = ({
           return (
             <Field data-invalid={isInvalid}>
               <FieldLabel className="sr-only" htmlFor={field.name}>
-                Email
+                邮箱
               </FieldLabel>
               <Input
                 aria-invalid={isInvalid}
@@ -51,7 +51,7 @@ export const ForgotPasswordEmail = ({
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="Email"
+                placeholder="邮箱"
                 type="email"
                 value={field.state.value}
               />

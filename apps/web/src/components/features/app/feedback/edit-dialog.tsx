@@ -51,26 +51,26 @@ export function EditFeedbackDialog({
     const nextErrors: Record<string, string> = {};
 
     if (!title.trim()) {
-      nextErrors.title = "Title is required";
+      nextErrors.title = "请填写标题";
     } else if (title.length > 200) {
-      nextErrors.title = "Title must be under 200 characters";
+      nextErrors.title = "标题不能超过 200 个字符";
     }
 
     if (!content.trim()) {
-      nextErrors.content = "Content is required";
+      nextErrors.content = "请填写内容";
     } else if (content.length > 2000) {
-      nextErrors.content = "Content must be under 2000 characters";
+      nextErrors.content = "内容不能超过 2000 个字符";
     }
 
     const cleanSnapshots = snapshots.filter((value) => value.trim());
     if (cleanSnapshots.length > 3) {
-      nextErrors.snapshots = "You can provide up to 3 snapshots";
+      nextErrors.snapshots = "最多只能添加 3 张截图";
     }
     cleanSnapshots.forEach((url, index) => {
       try {
         new URL(url);
       } catch {
-        nextErrors[`snapshot-${index}`] = "Invalid URL";
+        nextErrors[`snapshot-${index}`] = "链接格式不正确";
       }
     });
 
@@ -99,18 +99,18 @@ export function EditFeedbackDialog({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Feedback</DialogTitle>
+          <DialogTitle>编辑反馈</DialogTitle>
           <DialogDescription>
             {isPending
-              ? "Update your feedback while it is still pending."
-              : "Feedback has been replied. Updates will keep the reply attached."}
+              ? "反馈还在处理中，可以随时修改。"
+              : "这条反馈已有回复，修改后回复仍会保留。"}
           </DialogDescription>
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
             <Label htmlFor="feedback-title">
-              Title <span className="text-destructive">*</span>
+              标题 <span className="text-destructive">*</span>
             </Label>
             <Input
               id="feedback-title"
@@ -125,7 +125,7 @@ export function EditFeedbackDialog({
 
           <div className="space-y-2">
             <Label htmlFor="feedback-content">
-              Content <span className="text-destructive">*</span>
+              内容 <span className="text-destructive">*</span>
             </Label>
             <Textarea
               id="feedback-content"
@@ -140,7 +140,7 @@ export function EditFeedbackDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Snapshots (optional)</Label>
+            <Label>截图（选填）</Label>
             <div className="space-y-2">
               {snapshots.map((value, index) => (
                 <div className="flex items-center gap-2" key={index}>
@@ -178,7 +178,7 @@ export function EditFeedbackDialog({
               if (!errors[errorKey]) return null;
               return (
                 <p className="text-destructive text-xs" key={errorKey}>
-                  Snapshot {index + 1}: {errors[errorKey]}
+                  截图 {index + 1}：{errors[errorKey]}
                 </p>
               );
             })}
@@ -189,7 +189,7 @@ export function EditFeedbackDialog({
                 type="button"
                 variant="outline"
               >
-                Add Snapshot
+                添加截图
               </Button>
             )}
           </div>
@@ -200,10 +200,10 @@ export function EditFeedbackDialog({
               type="button"
               variant="outline"
             >
-              Cancel
+              取消
             </Button>
             <Button disabled={actions.update.isPending} type="submit">
-              {actions.update.isPending ? "Saving..." : "Save Changes"}
+              {actions.update.isPending ? "保存中…" : "保存修改"}
             </Button>
           </DialogFooter>
         </form>

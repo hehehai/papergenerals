@@ -8,6 +8,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import {
   acceptTypes,
@@ -32,7 +33,7 @@ export function MediaUpload({
   const { upload, isUploading } = useUploadHook({
     onSuccess: (result) => onChange(result.url),
     onError: (error) => {
-      toast.error(error.message || "Upload failed");
+      toast.error(getErrorMessage(error, "上传失败，请稍后再试"));
     },
   });
 
@@ -75,7 +76,7 @@ export function MediaUpload({
   const handlePaste = async () => {
     const clipboardMedia = await readClipboardMedia(mediaType);
     if (!clipboardMedia) {
-      toast.error("Invalid media URL or no image in clipboard.");
+      toast.error("剪贴板里没有图片或有效的链接");
       return;
     }
 
@@ -105,7 +106,7 @@ export function MediaUpload({
           <InputGroupInput
             disabled={disabled || isUploading}
             onChange={handleInputChange}
-            placeholder={`Enter ${mediaType} URL...`}
+            placeholder={isVideo ? "输入视频链接…" : "输入图片链接…"}
             value={value || ""}
           />
           <InputGroupAddon align="inline-end">
@@ -114,7 +115,7 @@ export function MediaUpload({
               onClick={handlePaste}
               variant="secondary"
             >
-              Paste
+              粘贴
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
@@ -145,7 +146,7 @@ export function MediaUpload({
                 )}
               />
               <span className="text-xs">
-                {isVideo ? "Upload video" : "Upload image"}
+                {isVideo ? "上传视频" : "上传图片"}
               </span>
             </div>
           )}
@@ -164,7 +165,7 @@ export function MediaUpload({
           ) : (
             <div className="flex gap-2">
               <Button
-                aria-label="Upload media"
+                aria-label="上传"
                 className="border-background/30 hover:border-background/70"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -177,7 +178,7 @@ export function MediaUpload({
                 <span className="i-hugeicons-file-upload size-4" />
               </Button>
               <Button
-                aria-label="Preview media"
+                aria-label="预览"
                 className="border-background/30 hover:border-background/70"
                 onClick={handlePreview}
                 size="icon"
@@ -213,5 +214,5 @@ function MediaPreview({ media, isVideo }: { media: string; isVideo: boolean }) {
     );
   }
 
-  return <img alt="Preview" className="size-full object-cover" src={media} />;
+  return <img alt="预览" className="size-full object-cover" src={media} />;
 }

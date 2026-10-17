@@ -16,14 +16,13 @@ export function FeedbackRowActions({
 
   const handleDelete = () => {
     confirmDialog.openWithPayload({
-      title: "Delete Feedback",
+      title: "删除反馈",
       description: (
         <>
-          Are you sure you want to delete <strong>{feedback.title}</strong>?
-          This action cannot be undone.
+          确定要删除「<strong>{feedback.title}</strong>」吗？删除后无法恢复。
         </>
       ),
-      confirmText: "Delete",
+      confirmText: "删除",
       variant: "destructive",
       onConfirm: async () => {
         await actions.remove.mutateAsync({ id: feedback.id });
@@ -38,12 +37,12 @@ export function FeedbackRowActions({
       {canEdit && (
         <Button onClick={() => onEdit(feedback)} size="sm" variant="outline">
           <span className="i-hugeicons-pencil-edit-02 size-3.5" />
-          Edit
+          编辑
         </Button>
       )}
       <Button onClick={handleDelete} size="sm" variant="outline">
         <span className="i-hugeicons-delete-03 size-3.5" />
-        Delete
+        删除
       </Button>
     </div>
   );

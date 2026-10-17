@@ -10,8 +10,8 @@ const searchSchema = z.object({
 });
 
 const resetPasswordMeta = createPageMeta({
-  title: "Reset Password",
-  description: "Set a new password for your Paper Generals account.",
+  title: "重置密码",
+  description: "为你的纸上谈兵账号设置新密码。",
   url: "/reset-password",
   noIndex: true,
 });

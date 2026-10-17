@@ -17,13 +17,13 @@ import { cn } from "@/lib/utils";
 const dashboardItems = [
   {
     to: "/account",
-    label: "Overview",
+    label: "总览",
     icon: "i-hugeicons-home-01",
     exact: true,
   },
   {
     to: "/feedback",
-    label: "Feedback",
+    label: "意见反馈",
     icon: "i-hugeicons-chat-feedback-01",
     exact: false,
   },
@@ -32,19 +32,19 @@ const dashboardItems = [
 const accountItems = [
   {
     to: "/account/profile",
-    label: "Profile",
+    label: "个人资料",
     icon: "i-hugeicons-user-account",
     exact: false,
   },
   {
     to: "/account/subscription",
-    label: "Subscription",
+    label: "订阅",
     icon: "i-hugeicons-credit-card",
     exact: false,
   },
   {
     to: "/account/settings",
-    label: "Settings",
+    label: "设置",
     icon: "i-hugeicons-settings-01",
     exact: false,
   },
@@ -59,7 +59,7 @@ export function AccountSidebar() {
   const { data: profile } = useQuery(orpc.app.user.getProfile.queryOptions());
   const displayUser = {
     ...user,
-    name: profile?.name ?? user?.name ?? "Member",
+    name: profile?.name ?? user?.name ?? "棋友",
     email: profile?.email ?? user?.email ?? "",
     image: profile?.image ?? user?.image,
   };
@@ -98,7 +98,7 @@ export function AccountSidebar() {
           onClick={signOut}
           variant="outline"
         >
-          Sign out
+          退出登录
         </Button>
       </section>
 
@@ -119,7 +119,7 @@ export function AccountSidebar() {
                   activeItem?.icon ?? "i-hugeicons-menu-01"
                 )}
               />
-              {activeItem?.label ?? "Account menu"}
+              {activeItem?.label ?? "账号菜单"}
             </span>
             <span className="i-hugeicons-unfold-more size-4 text-muted-foreground" />
           </DropdownMenuTrigger>
@@ -135,9 +135,9 @@ export function AccountSidebar() {
 
       <div className="hidden lg:block">
         <p className="mb-2 px-1 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
-          Your space
+          我的空间
         </p>
-        <nav aria-label="Your space" className="space-y-1">
+        <nav aria-label="我的空间" className="space-y-1">
           {dashboardItems.map((item) => {
             const active = item.exact
               ? location.pathname === item.to
@@ -160,9 +160,9 @@ export function AccountSidebar() {
           })}
         </nav>
         <p className="mt-4 mb-2 px-1 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
-          Account
+          账号
         </p>
-        <nav aria-label="Account settings" className="space-y-1">
+        <nav aria-label="账号设置" className="space-y-1">
           {accountItems.map((item) => {
             const active = item.exact
               ? location.pathname === item.to

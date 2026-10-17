@@ -42,14 +42,14 @@ export const SigninEmailPassword = ({
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">Email</FieldLabel>
+              <FieldLabel className="sr-only">邮箱</FieldLabel>
               <Input
                 aria-invalid={isInvalid}
                 autoComplete="off"
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="Email"
+                placeholder="邮箱"
                 type="email"
                 value={field.state.value}
               />
@@ -64,7 +64,7 @@ export const SigninEmailPassword = ({
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel className="sr-only">Password</FieldLabel>
+              <FieldLabel className="sr-only">密码</FieldLabel>
               <Input
                 aria-invalid={isInvalid}
                 autoComplete="off"
@@ -72,7 +72,7 @@ export const SigninEmailPassword = ({
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="Password"
+                placeholder="密码"
                 type="password"
                 value={field.state.value}
               />

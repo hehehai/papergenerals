@@ -3,8 +3,8 @@ import { ForgotPassword } from "@/components/features/app/auth/forgot-password";
 import { createPageMeta } from "@/lib/seo";
 
 const forgetPasswordMeta = createPageMeta({
-  title: "Forgot Password",
-  description: "Reset your Paper Generals account password.",
+  title: "忘记密码",
+  description: "重置你的纸上谈兵账号密码。",
   url: "/forget-password",
   noIndex: true,
 });

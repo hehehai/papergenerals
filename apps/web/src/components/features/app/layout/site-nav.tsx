@@ -71,7 +71,7 @@ export function SiteMobileNav({ user }: { user: boolean }) {
             {site.siteName}
           </SheetTitle>
           <SheetDescription className="sr-only">
-            {site.description}
+            {site.descriptionZh}
           </SheetDescription>
         </SheetHeader>
         <nav

@@ -2,12 +2,12 @@ import { useTheme } from "@/components/shared/theme-provider";
 import { cn } from "@/lib/utils";
 
 const themes = [
-  { value: "light", icon: "i-hugeicons-sun-01", label: "Light" },
-  { value: "dark", icon: "i-hugeicons-moon-01", label: "Dark" },
+  { value: "light", icon: "i-hugeicons-sun-01", label: "浅色" },
+  { value: "dark", icon: "i-hugeicons-moon-01", label: "深色" },
   {
     value: "system",
     icon: "i-hugeicons-computer-phone-sync",
-    label: "System",
+    label: "跟随系统",
   },
 ] as const;
 
@@ -18,9 +18,9 @@ export function AppearanceTab() {
     <div className="space-y-6">
       <section className="space-y-4">
         <div>
-          <h3 className="font-medium">Theme</h3>
+          <h3 className="font-medium">主题</h3>
           <p className="text-muted-foreground text-sm">
-            Select your preferred theme for the interface.
+            选择你喜欢的界面主题。
           </p>
         </div>
         <div className="flex gap-3">

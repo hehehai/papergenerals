@@ -108,7 +108,7 @@ export function FeedbackDataTable({
                 className="h-24 text-center text-muted-foreground"
                 colSpan={columns.length}
               >
-                Loading...
+                加载中…
               </FrameTableCell>
             </FrameTableRow>
           ) : data.length ? (
@@ -127,7 +127,7 @@ export function FeedbackDataTable({
                 className="h-24 text-center text-muted-foreground"
                 colSpan={columns.length}
               >
-                No feedback found.
+                还没有反馈。
               </FrameTableCell>
             </FrameTableRow>
           )}
@@ -139,7 +139,7 @@ export function FeedbackDataTable({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 whitespace-nowrap">
               <div className="flex items-center gap-2 whitespace-nowrap">
-                <p className="text-muted-foreground text-sm">Viewing</p>
+                <p className="text-muted-foreground text-sm">显示</p>
                 <Select
                   onValueChange={(value) => {
                     table.setPageIndex(Number(value) - 1);
@@ -147,7 +147,7 @@ export function FeedbackDataTable({
                   value={String(pageIndex + 1)}
                 >
                   <SelectTrigger
-                    aria-label="Select result range"
+                    aria-label="选择显示范围"
                     className="w-fit min-w-none"
                     size="sm"
                   >
@@ -170,13 +170,13 @@ export function FeedbackDataTable({
                     })}
                   </SelectContent>
                 </Select>
-                <p className="text-muted-foreground text-sm">of</p>
+                <p className="text-muted-foreground text-sm">条，共</p>
               </div>
               <p className="text-muted-foreground text-sm">
                 <strong className="font-medium text-foreground">
                   {table.getRowCount()}
                 </strong>{" "}
-                results
+                条
               </p>
             </div>
 
@@ -196,7 +196,7 @@ export function FeedbackDataTable({
                 </PaginationItem>
                 <PaginationItem>
                   <span className="px-2 text-muted-foreground text-xs">
-                    Page {pageIndex + 1} of {totalPages}
+                    第 {pageIndex + 1} / {totalPages} 页
                   </span>
                 </PaginationItem>
                 <PaginationItem>

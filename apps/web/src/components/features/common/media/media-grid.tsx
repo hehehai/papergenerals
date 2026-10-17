@@ -21,9 +21,9 @@ export function MediaGrid({
   media,
   columns = 3,
   className,
-  emptyText = "No media",
-  previewTitle = "Media preview",
-  previewAlt = "Media",
+  emptyText = "暂无内容",
+  previewTitle = "预览",
+  previewAlt = "图片",
   previewFilename,
   previewMode = "button",
 }: MediaGridProps) {
@@ -98,7 +98,7 @@ export function MediaGrid({
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100">
               <Button
-                aria-label="Preview media"
+                aria-label="预览"
                 onClick={() => handlePreview(index)}
                 size="icon-sm"
                 type="button"

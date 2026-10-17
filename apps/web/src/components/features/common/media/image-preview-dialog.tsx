@@ -15,7 +15,7 @@ import {
 import { useFileDownload } from "@/hooks/use-file-download";
 import { imagePreviewDialog } from "@/stores/handlers";
 
-const filenameSanitizeRegex = /[^a-z0-9]+/g;
+const filenameSanitizeRegex = /[^a-z0-9\u4e00-\u9fff]+/g;
 const filenameExtensionRegex = /(\.[a-z0-9]+)$/i;
 
 export function ImagePreviewDialog() {
@@ -56,8 +56,8 @@ function ImagePreviewContent({
   const contentRef = useRef<HTMLDivElement>(null);
   const { download } = useFileDownload();
   const src = images[currentIndex] ?? images[0];
-  const title = payload.title ?? "Image preview";
-  const alt = payload.alt ?? "Preview image";
+  const title = payload.title ?? "图片预览";
+  const alt = payload.alt ?? "预览图片";
   const filenameBase =
     payload.filename ??
     `${title.toLowerCase().replace(filenameSanitizeRegex, "-")}.jpg`;
@@ -88,7 +88,7 @@ function ImagePreviewContent({
                 <TooltipTrigger
                   render={
                     <Button
-                      aria-label="Previous image"
+                      aria-label="上一张"
                       disabled={currentIndex === 0}
                       onClick={() =>
                         setCurrentIndex((prev) => Math.max(prev - 1, 0))
@@ -100,13 +100,13 @@ function ImagePreviewContent({
                     </Button>
                   }
                 />
-                <TooltipContent>Previous</TooltipContent>
+                <TooltipContent>上一张</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger
                   render={
                     <Button
-                      aria-label="Next image"
+                      aria-label="下一张"
                       disabled={currentIndex === images.length - 1}
                       onClick={() =>
                         setCurrentIndex((prev) =>
@@ -120,7 +120,7 @@ function ImagePreviewContent({
                     </Button>
                   }
                 />
-                <TooltipContent>Next</TooltipContent>
+                <TooltipContent>下一张</TooltipContent>
               </Tooltip>
             </>
           )}
@@ -128,7 +128,7 @@ function ImagePreviewContent({
             <TooltipTrigger
               render={
                 <Button
-                  aria-label="Download image"
+                  aria-label="下载图片"
                   onClick={() => download({ url: src, filename })}
                   size="icon-xs"
                   variant="ghost"
@@ -137,13 +137,13 @@ function ImagePreviewContent({
                 </Button>
               }
             />
-            <TooltipContent>Download</TooltipContent>
+            <TooltipContent>下载</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  aria-label="Toggle fullscreen"
+                  aria-label="切换全屏"
                   onClick={handleFullscreen}
                   size="icon-xs"
                   variant="ghost"
@@ -152,25 +152,21 @@ function ImagePreviewContent({
                 </Button>
               }
             />
-            <TooltipContent>Toggle fullscreen</TooltipContent>
+            <TooltipContent>全屏</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
               render={
                 <DialogClose
                   render={
-                    <Button
-                      aria-label="Close dialog"
-                      size="icon-xs"
-                      variant="ghost"
-                    />
+                    <Button aria-label="关闭" size="icon-xs" variant="ghost" />
                   }
                 >
                   <span className="i-hugeicons-cancel-01 size-4" />
                 </DialogClose>
               }
             />
-            <TooltipContent>Close</TooltipContent>
+            <TooltipContent>关闭</TooltipContent>
           </Tooltip>
         </div>
       </DialogHeader>

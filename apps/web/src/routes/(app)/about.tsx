@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createPageMeta } from "@/lib/seo";
 
 const aboutMeta = createPageMeta({
-  title: `关于${site.nameZh}`,
-  description: `${site.descriptionZh} ${site.description}`,
+  title: "关于",
+  description: site.descriptionZh,
   url: "/about",
 });
 
@@ -22,7 +22,7 @@ function AboutComponent() {
       <h1 className="font-bold text-3xl">
         关于{site.nameZh}
         <span className="ml-3 font-medium text-muted-foreground text-xl">
-          About {site.name}
+          {site.name}
         </span>
       </h1>
 
@@ -30,12 +30,6 @@ function AboutComponent() {
         <p>
           {site.nameZh}
           是一款画在笔记本纸上的中国象棋。棋盘是铅笔描的格子，棋子是彩色铅笔涂出来的——你也可以亲手画一套自己的棋子，然后发一个链接，约朋友来下一盘。
-        </p>
-
-        <p lang="en">
-          {site.name} is Chinese chess (xiangqi), doodled on notebook paper.
-          Draw your own pieces, share a room link, and play friends in a few
-          seconds — no download needed.
         </p>
 
         <h2 className="font-semibold text-foreground text-xl">玩法</h2>

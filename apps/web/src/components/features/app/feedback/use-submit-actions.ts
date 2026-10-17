@@ -15,7 +15,7 @@ export function useFeedbackActions() {
     mutationFn: (input: Parameters<typeof client.app.feedback.update>[0]) =>
       client.app.feedback.update(input),
     onSuccess: () => {
-      toast.success("Feedback updated");
+      toast.success("反馈已更新");
       invalidate();
     },
   });
@@ -24,7 +24,7 @@ export function useFeedbackActions() {
     mutationFn: (input: Parameters<typeof client.app.feedback.delete>[0]) =>
       client.app.feedback.delete(input),
     onSuccess: () => {
-      toast.success("Feedback deleted");
+      toast.success("反馈已删除");
       invalidate();
     },
   });

@@ -48,7 +48,7 @@ export function AccountTab() {
   return (
     <div className="space-y-6">
       <section className="space-y-4">
-        <h3 className="font-medium">Profile</h3>
+        <h3 className="font-medium">个人资料</h3>
         <ProfileForm
           profile={{
             name: profile.name,
@@ -60,19 +60,19 @@ export function AccountTab() {
       </section>
 
       <section className="space-y-3">
-        <h3 className="font-medium">Account</h3>
+        <h3 className="font-medium">账号</h3>
         <ItemGroup>
           <Item size="sm" variant="muted">
             <ItemContent>
               <ItemTitle>
-                Email
+                邮箱
                 {profile.emailVerified ? (
                   <Badge className="py-px" shape="dot" variant="default">
-                    Verified
+                    已验证
                   </Badge>
                 ) : (
                   <Badge className="py-px" shape="dot" variant="secondary">
-                    Unverified
+                    未验证
                   </Badge>
                 )}
               </ItemTitle>
@@ -85,18 +85,18 @@ export function AccountTab() {
                 size="sm"
                 variant="outline"
               >
-                {profile.emailVerified ? "Edit" : "Verify"}
+                {profile.emailVerified ? "修改" : "去验证"}
               </Button>
             </ItemActions>
           </Item>
 
           <Item size="sm" variant="muted">
             <ItemContent>
-              <ItemTitle>Password</ItemTitle>
+              <ItemTitle>密码</ItemTitle>
               <ItemDescription>
                 {profile.hasCredential
-                  ? "Password is set"
-                  : "No password set (using OAuth)"}
+                  ? "已设置密码"
+                  : "尚未设置密码（当前使用第三方登录）"}
               </ItemDescription>
             </ItemContent>
             <ItemActions>
@@ -106,7 +106,7 @@ export function AccountTab() {
                 size="sm"
                 variant="outline"
               >
-                {profile.hasCredential ? "Change" : "Set Password"}
+                {profile.hasCredential ? "修改" : "设置密码"}
               </Button>
             </ItemActions>
           </Item>

@@ -3,7 +3,7 @@ import { AccountSidebar } from "@/components/features/app/account/account-sideba
 import { authQueryOptions } from "@/lib/queries";
 import { createPageMeta } from "@/lib/seo";
 
-const accountMeta = createPageMeta({ title: "Your account", noIndex: true });
+const accountMeta = createPageMeta({ title: "我的账户", noIndex: true });
 
 export const Route = createFileRoute("/(app)/(user)/account")({
   beforeLoad: async ({ context }) => {

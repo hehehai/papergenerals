@@ -48,7 +48,7 @@ export const ForgotPasswordSet = ({
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
-                <FieldLabel className="sr-only">New password</FieldLabel>
+                <FieldLabel className="sr-only">新密码</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="off"
@@ -56,7 +56,7 @@ export const ForgotPasswordSet = ({
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="New Password"
+                  placeholder="新密码"
                   type="password"
                   value={field.state.value}
                 />
@@ -71,9 +71,7 @@ export const ForgotPasswordSet = ({
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
-                <FieldLabel className="sr-only">
-                  Confirm new password
-                </FieldLabel>
+                <FieldLabel className="sr-only">确认新密码</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="off"
@@ -81,7 +79,8 @@ export const ForgotPasswordSet = ({
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="Confirm new password"
+                  placeholder="再次输入新密码"
+                  type="password"
                   value={field.state.value}
                 />
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}

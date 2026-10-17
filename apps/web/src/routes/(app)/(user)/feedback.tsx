@@ -15,8 +15,8 @@ import { createPageMeta } from "@/lib/seo";
 import { feedbackDialog } from "@/stores/handlers";
 
 const feedbackMeta = createPageMeta({
-  title: "My Feedback",
-  description: "Review and manage the feedback you have shared.",
+  title: "我的反馈",
+  description: "查看和管理你提交过的反馈。",
   url: "/feedback",
   noIndex: true,
 });
@@ -78,7 +78,7 @@ function FeedbackComponent() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="mb-6 text-balance font-bold text-2xl">My Feedback</h1>
+      <h1 className="mb-6 text-balance font-bold text-2xl">我的反馈</h1>
 
       <Tabs
         onValueChange={(value) => setActiveTab(value as FeedbackStatus)}
@@ -86,16 +86,16 @@ function FeedbackComponent() {
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <TabsList>
-            <TabsTrigger value="ALL">All ({counts.ALL})</TabsTrigger>
+            <TabsTrigger value="ALL">全部（{counts.ALL}）</TabsTrigger>
             <TabsTrigger value="PENDING">
-              Pending ({counts.PENDING})
+              待处理（{counts.PENDING}）
             </TabsTrigger>
             <TabsTrigger value="REPLIED">
-              Replied ({counts.REPLIED})
+              已回复（{counts.REPLIED}）
             </TabsTrigger>
           </TabsList>
           <Button onClick={() => feedbackDialog.openWithPayload(undefined)}>
-            Create Feedback
+            提交反馈
           </Button>
         </div>
 

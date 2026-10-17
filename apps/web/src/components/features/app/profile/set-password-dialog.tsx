@@ -13,16 +13,16 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { client, orpc } from "@/lib/orpc";
+import { client, getErrorMessage, orpc } from "@/lib/orpc";
 import { setPasswordDialog } from "@/stores/handlers";
 
 const setPasswordSchema = z
   .object({
-    newPassword: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    newPassword: z.string().min(8, "密码至少需要 8 位"),
+    confirmPassword: z.string().min(1, "请再次输入密码"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: "两次输入的密码不一致",
     path: ["confirmPassword"],
   });
 
@@ -43,14 +43,14 @@ function SetPasswordContent() {
     mutationFn: (data: { newPassword: string }) =>
       client.app.user.setPassword(data),
     onSuccess: () => {
-      toast.success("Password set successfully");
+      toast.success("密码设置成功");
       queryClient.invalidateQueries({
         queryKey: orpc.app.user.getProfile.key(),
       });
       setPasswordDialog.close();
     },
     onError: (error) => {
-      toast.error(error.message || "Failed to set password");
+      toast.error(getErrorMessage(error, "设置密码失败，请稍后再试"));
     },
   });
 
@@ -77,9 +77,9 @@ function SetPasswordContent() {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Set Password</DialogTitle>
+        <DialogTitle>设置密码</DialogTitle>
         <DialogDescription>
-          Create a password to enable email/password login for your account.
+          设置密码后，就可以用「邮箱 + 密码」登录了。
         </DialogDescription>
       </DialogHeader>
       <form
@@ -95,7 +95,7 @@ function SetPasswordContent() {
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field>
-                <FieldLabel htmlFor="new-password">New Password</FieldLabel>
+                <FieldLabel htmlFor="new-password">新密码</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
@@ -103,7 +103,7 @@ function SetPasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="Enter new password"
+                  placeholder="输入新密码（至少 8 位）"
                   type="password"
                   value={field.state.value}
                 />
@@ -119,9 +119,7 @@ function SetPasswordContent() {
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field>
-                <FieldLabel htmlFor="confirm-password">
-                  Confirm Password
-                </FieldLabel>
+                <FieldLabel htmlFor="confirm-password">确认密码</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
@@ -129,7 +127,7 @@ function SetPasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="Confirm new password"
+                  placeholder="再次输入新密码"
                   type="password"
                   value={field.state.value}
                 />
@@ -141,10 +139,10 @@ function SetPasswordContent() {
 
         <DialogFooter className="pt-2">
           <Button onClick={handleClose} type="button" variant="outline">
-            Cancel
+            取消
           </Button>
           <Button disabled={form.state.isSubmitting} type="submit">
-            {form.state.isSubmitting ? "Setting..." : "Set Password"}
+            {form.state.isSubmitting ? "设置中…" : "设置密码"}
           </Button>
         </DialogFooter>
       </form>

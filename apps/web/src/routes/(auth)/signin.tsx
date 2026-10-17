@@ -10,9 +10,8 @@ const routeSearchSchema = z.object({
 });
 
 const signinMeta = createPageMeta({
-  title: "Sign In",
-  description:
-    "Sign in to Paper Generals to play xiangqi with friends and draw your own pieces.",
+  title: "登录",
+  description: "登录纸上谈兵，和朋友下象棋，画一套属于自己的棋子。",
   url: "/signin",
   noIndex: true,
 });

@@ -15,7 +15,7 @@ export const SOCIAL_PLATFORM_OPTIONS: Array<{
   placeholder: string;
 }> = [
   { value: "x", label: "X", placeholder: "https://x.com/username" },
-  { value: "website", label: "Website", placeholder: "https://your-site.com" },
+  { value: "website", label: "个人网站", placeholder: "https://your-site.com" },
   {
     value: "facebook",
     label: "Facebook",
@@ -34,9 +34,9 @@ export const socialLinkFormItemSchema = z.object({
   url: z
     .string()
     .trim()
-    .min(1, "Link is required")
+    .min(1, "请填写链接")
     .refine((value) => z.url().safeParse(value).success, {
-      message: "Invalid URL",
+      message: "链接格式不正确",
     }),
 });
 

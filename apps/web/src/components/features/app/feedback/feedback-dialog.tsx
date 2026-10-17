@@ -41,7 +41,7 @@ function FeedbackDialogContent() {
       snapshots: string[];
     }) => client.app.feedback.create(input),
     onSuccess: () => {
-      toast.success("Feedback submitted");
+      toast.success("反馈已提交，感谢你的建议！");
       queryClient.invalidateQueries({
         queryKey: orpc.app.feedback.list.key(),
       });
@@ -61,28 +61,28 @@ function FeedbackDialogContent() {
     const nextErrors: Record<string, string> = {};
 
     if (!title.trim()) {
-      nextErrors.title = "Title is required";
+      nextErrors.title = "请填写标题";
     } else if (title.length > 200) {
-      nextErrors.title = "Title must be under 200 characters";
+      nextErrors.title = "标题不能超过 200 个字符";
     }
 
     if (!content.trim()) {
-      nextErrors.content = "Content is required";
+      nextErrors.content = "请填写内容";
     } else if (content.length > 2000) {
-      nextErrors.content = "Content must be under 2000 characters";
+      nextErrors.content = "内容不能超过 2000 个字符";
     }
 
     const cleanSnapshots = snapshots.map((value) => value?.trim() ?? "");
     const filledSnapshots = cleanSnapshots.filter(Boolean);
     if (filledSnapshots.length > 3) {
-      nextErrors.snapshots = "You can upload up to 3 snapshots";
+      nextErrors.snapshots = "最多只能上传 3 张截图";
     }
     cleanSnapshots.forEach((url, index) => {
       if (!url) return;
       try {
         new URL(url);
       } catch {
-        nextErrors[`snapshot-${index}`] = "Invalid URL";
+        nextErrors[`snapshot-${index}`] = "链接格式不正确";
       }
     });
 
@@ -104,23 +104,23 @@ function FeedbackDialogContent() {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Share Feedback</DialogTitle>
+        <DialogTitle>意见反馈</DialogTitle>
         <DialogDescription>
-          Tell us what you are building or what you’d like to see next.
+          遇到问题，或者有想要的新玩法？告诉我们吧。
         </DialogDescription>
       </DialogHeader>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="space-y-2">
           <Label htmlFor="feedback-title">
-            Title <span className="text-destructive">*</span>
+            标题 <span className="text-destructive">*</span>
           </Label>
           <Input
             aria-invalid={!!errors.title}
             id="feedback-title"
             maxLength={200}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="My idea..."
+            placeholder="一句话概括你的想法"
             value={title}
           />
           {errors.title && (
@@ -130,14 +130,14 @@ function FeedbackDialogContent() {
 
         <div className="space-y-2">
           <Label htmlFor="feedback-content">
-            Content <span className="text-destructive">*</span>
+            内容 <span className="text-destructive">*</span>
           </Label>
           <Textarea
             aria-invalid={!!errors.content}
             id="feedback-content"
             maxLength={2000}
             onChange={(event) => setContent(event.target.value)}
-            placeholder="Describe your request or tell us what could be better..."
+            placeholder="详细说说你遇到的问题或希望改进的地方…"
             rows={4}
             value={content}
           />
@@ -148,9 +148,9 @@ function FeedbackDialogContent() {
 
         <div className="space-y-2">
           <MediaCarouselUpload
-            addLabel="Add"
+            addLabel="添加"
             disabled={mutation.isPending}
-            label="Snapshots (optional)"
+            label="截图（选填）"
             maxItems={3}
             mediaType="image"
             onChange={setSnapshots}
@@ -164,7 +164,7 @@ function FeedbackDialogContent() {
             if (!errors[key]) return null;
             return (
               <p className="text-destructive text-xs" key={key}>
-                Snapshot {index + 1}: {errors[key]}
+                截图 {index + 1}：{errors[key]}
               </p>
             );
           })}
@@ -172,7 +172,7 @@ function FeedbackDialogContent() {
 
         <DialogFooter>
           <Button disabled={mutation.isPending} type="submit">
-            {mutation.isPending ? "Submitting..." : "Submit Feedback"}
+            {mutation.isPending ? "提交中…" : "提交反馈"}
           </Button>
         </DialogFooter>
       </form>

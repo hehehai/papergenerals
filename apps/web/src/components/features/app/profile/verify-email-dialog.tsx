@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
 import { verifyEmailDialog } from "@/stores/handlers";
 
 export function VerifyEmailDialog() {
@@ -26,7 +27,7 @@ function VerifyEmailContent({ email }: { email: string }) {
 
   const handleSendVerification = async () => {
     if (!email) {
-      toast.error("Email address not found");
+      toast.error("未找到邮箱地址");
       return;
     }
 
@@ -38,15 +39,13 @@ function VerifyEmailContent({ email }: { email: string }) {
       });
 
       if (error) {
-        toast.error(error.message || "Failed to send verification email");
+        toast.error(getAuthErrorMessage(error, "验证邮件发送失败，请稍后再试"));
       } else {
         setEmailSent(true);
-        toast.success("Verification email sent");
+        toast.success("验证邮件已发送");
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to send verification email"
-      );
+      toast.error(getThrownErrorMessage(err, "验证邮件发送失败，请稍后再试"));
     } finally {
       setIsSending(false);
     }
@@ -61,10 +60,10 @@ function VerifyEmailContent({ email }: { email: string }) {
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Check Your Email</DialogTitle>
+          <DialogTitle>查收邮件</DialogTitle>
           <DialogDescription>
-            We've sent a verification link to <strong>{email}</strong>. Please
-            click the link in the email to verify your address.
+            验证链接已发送至 <strong>{email}</strong>
+            ，点击邮件中的链接即可完成验证。
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center justify-center py-6">
@@ -74,7 +73,7 @@ function VerifyEmailContent({ email }: { email: string }) {
         </div>
         <DialogFooter>
           <Button onClick={handleClose} variant="outline">
-            Close
+            关闭
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -84,10 +83,10 @@ function VerifyEmailContent({ email }: { email: string }) {
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Verify Your Email</DialogTitle>
+        <DialogTitle>验证邮箱</DialogTitle>
         <DialogDescription>
-          Your email address <strong>{email}</strong> is not verified. Click the
-          button below to receive a verification link.
+          你的邮箱 <strong>{email}</strong>{" "}
+          还没有验证，点击下方按钮获取验证链接。
         </DialogDescription>
       </DialogHeader>
       <div className="flex items-center justify-center py-6">
@@ -97,10 +96,10 @@ function VerifyEmailContent({ email }: { email: string }) {
       </div>
       <DialogFooter>
         <Button onClick={handleClose} type="button" variant="outline">
-          Cancel
+          取消
         </Button>
         <Button disabled={isSending} onClick={handleSendVerification}>
-          {isSending ? "Sending..." : "Send Verification Email"}
+          {isSending ? "发送中…" : "发送验证邮件"}
         </Button>
       </DialogFooter>
     </DialogContent>

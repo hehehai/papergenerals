@@ -16,17 +16,18 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
 import { orpc } from "@/lib/orpc";
 import { changePasswordDialog } from "@/stores/handlers";
 
 const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    currentPassword: z.string().min(1, "请输入当前密码"),
+    newPassword: z.string().min(8, "密码至少需要 8 位"),
+    confirmPassword: z.string().min(1, "请再次输入新密码"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: "两次输入的密码不一致",
     path: ["confirmPassword"],
   });
 
@@ -64,19 +65,17 @@ function ChangePasswordContent() {
         });
 
         if (error) {
-          toast.error(error.message || "Failed to change password");
+          toast.error(getAuthErrorMessage(error, "修改密码失败，请稍后再试"));
           return;
         }
 
-        toast.success("Password changed successfully");
+        toast.success("密码已修改");
         queryClient.invalidateQueries({
           queryKey: orpc.app.user.getSessions.key(),
         });
         changePasswordDialog.close();
       } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Failed to change password"
-        );
+        toast.error(getThrownErrorMessage(err, "修改密码失败，请稍后再试"));
       } finally {
         setIsSubmitting(false);
       }
@@ -92,9 +91,9 @@ function ChangePasswordContent() {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Change Password</DialogTitle>
+        <DialogTitle>修改密码</DialogTitle>
         <DialogDescription>
-          Enter your current password and choose a new password.
+          输入当前密码，然后设置一个新密码。
         </DialogDescription>
       </DialogHeader>
       <form
@@ -110,9 +109,7 @@ function ChangePasswordContent() {
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field>
-                <FieldLabel htmlFor="current-password">
-                  Current Password
-                </FieldLabel>
+                <FieldLabel htmlFor="current-password">当前密码</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="current-password"
@@ -120,7 +117,7 @@ function ChangePasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="Enter current password"
+                  placeholder="输入当前密码"
                   type="password"
                   value={field.state.value}
                 />
@@ -136,7 +133,7 @@ function ChangePasswordContent() {
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field>
-                <FieldLabel htmlFor="new-password">New Password</FieldLabel>
+                <FieldLabel htmlFor="new-password">新密码</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
@@ -144,7 +141,7 @@ function ChangePasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="Enter new password"
+                  placeholder="输入新密码（至少 8 位）"
                   type="password"
                   value={field.state.value}
                 />
@@ -160,9 +157,7 @@ function ChangePasswordContent() {
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field>
-                <FieldLabel htmlFor="confirm-password">
-                  Confirm New Password
-                </FieldLabel>
+                <FieldLabel htmlFor="confirm-password">确认新密码</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="new-password"
@@ -170,7 +165,7 @@ function ChangePasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="Confirm new password"
+                  placeholder="再次输入新密码"
                   type="password"
                   value={field.state.value}
                 />
@@ -190,16 +185,16 @@ function ChangePasswordContent() {
             className="cursor-pointer text-sm leading-none"
             htmlFor="revoke-sessions"
           >
-            Sign out of all other devices
+            同时退出其他设备上的登录
           </label>
         </div>
 
         <DialogFooter>
           <Button onClick={handleClose} type="button" variant="outline">
-            Cancel
+            取消
           </Button>
           <Button disabled={isSubmitting} type="submit">
-            {isSubmitting ? "Changing..." : "Change Password"}
+            {isSubmitting ? "修改中…" : "修改密码"}
           </Button>
         </DialogFooter>
       </form>

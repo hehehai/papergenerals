@@ -11,8 +11,8 @@ const searchSchema = z.object({
 });
 
 const verifyEmailMeta = createPageMeta({
-  title: "Verify Email",
-  description: "Verify your email address for your Paper Generals account.",
+  title: "验证邮箱",
+  description: "验证你的纸上谈兵账号邮箱。",
   url: "/verify-email",
   noIndex: true,
 });

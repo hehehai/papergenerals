@@ -12,6 +12,7 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
 import { changeEmailDialog } from "@/stores/handlers";
 
 export function ChangeEmailDialog() {
@@ -29,7 +30,7 @@ function ChangeEmailContent() {
 
   const handleSendVerification = async () => {
     if (!newEmail) {
-      toast.error("Please enter a new email address");
+      toast.error("请输入新邮箱");
       return;
     }
 
@@ -41,15 +42,13 @@ function ChangeEmailContent() {
       });
 
       if (error) {
-        toast.error(error.message || "Failed to send verification email");
+        toast.error(getAuthErrorMessage(error, "验证邮件发送失败，请稍后再试"));
       } else {
         setEmailSent(true);
-        toast.success("Verification email sent to your new address");
+        toast.success("验证邮件已发送到新邮箱");
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to send verification email"
-      );
+      toast.error(getThrownErrorMessage(err, "验证邮件发送失败，请稍后再试"));
     } finally {
       setIsSending(false);
     }
@@ -65,11 +64,10 @@ function ChangeEmailContent() {
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Check Your Email</DialogTitle>
+          <DialogTitle>查收邮件</DialogTitle>
           <DialogDescription>
-            We've sent a verification link to <strong>{newEmail}</strong>.
-            Please click the link in the email to confirm your new email
-            address.
+            验证链接已发送至 <strong>{newEmail}</strong>
+            ，点击邮件中的链接即可完成邮箱修改。
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center justify-center py-6">
@@ -79,7 +77,7 @@ function ChangeEmailContent() {
         </div>
         <DialogFooter>
           <Button onClick={handleClose} variant="outline">
-            Close
+            关闭
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -89,20 +87,19 @@ function ChangeEmailContent() {
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Change Email Address</DialogTitle>
+        <DialogTitle>修改邮箱</DialogTitle>
         <DialogDescription>
-          Enter your new email address. We'll send a verification link to
-          confirm the change.
+          输入新的邮箱地址，我们会发送一封验证邮件来确认修改。
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-4 py-4">
         <Field>
-          <FieldLabel htmlFor="new-email">New Email Address</FieldLabel>
+          <FieldLabel htmlFor="new-email">新邮箱</FieldLabel>
           <Input
             autoComplete="email"
             id="new-email"
             onChange={(e) => setNewEmail(e.target.value)}
-            placeholder="Enter new email address"
+            placeholder="输入新邮箱"
             type="email"
             value={newEmail}
           />
@@ -110,13 +107,13 @@ function ChangeEmailContent() {
       </div>
       <DialogFooter>
         <Button onClick={handleClose} type="button" variant="outline">
-          Cancel
+          取消
         </Button>
         <Button
           disabled={!newEmail || isSending}
           onClick={handleSendVerification}
         >
-          {isSending ? "Sending..." : "Send Verification"}
+          {isSending ? "发送中…" : "发送验证邮件"}
         </Button>
       </DialogFooter>
     </DialogContent>

@@ -2,6 +2,7 @@ import { UserRole } from "@papergenerals/common";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/formatters";
 import { authQueryOptions } from "@/lib/queries";
 import { getPlanLabel } from "@/lib/subscription";
 
@@ -18,13 +19,13 @@ function AccountDashboardPage() {
       <section className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div>
           <p className="font-medium text-[11px] text-brand uppercase tracking-[0.16em]">
-            Your account
+            我的账户
           </p>
           <h1 className="mt-2 text-balance font-medium text-3xl tracking-tight">
-            Welcome back, {user?.name?.split(" ")[0] ?? "there"}
+            欢迎回来，{user?.name || "棋友"}
           </h1>
           <p className="mt-2 text-muted-foreground text-sm">
-            Manage your profile and account preferences.
+            在这里管理你的个人资料和账号设置。
           </p>
         </div>
         {isAdmin && (
@@ -33,41 +34,34 @@ function AccountDashboardPage() {
             nativeButton={false}
             render={<Link to="/panel" />}
           >
-            Admin panel
+            管理后台
           </Button>
         )}
       </section>
 
       <section>
         <h2 className="mb-3 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
-          Overview
+          总览
         </h2>
         <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
+          <Stat label="注册时间" value={formatDate(user?.createdAt, "—")} />
           <Stat
-            label="Member since"
-            value={
-              user?.createdAt
-                ? new Date(user.createdAt).toISOString().slice(0, 10)
-                : "—"
-            }
+            label="邮箱"
+            value={user?.emailVerified ? "已验证" : "未验证"}
           />
-          <Stat
-            label="Email"
-            value={user?.emailVerified ? "Verified" : "Unverified"}
-          />
-          <Stat label="Plan" value={getPlanLabel(user?.subscriptionPlan)} />
+          <Stat label="会员方案" value={getPlanLabel(user?.subscriptionPlan)} />
         </div>
       </section>
 
       <section>
         <h2 className="mb-3 font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
-          Account
+          账号
         </h2>
         <div className="grid gap-3 sm:max-w-xl">
           <QuickLink
-            description="Update your name, avatar, and profile details."
+            description="修改昵称、头像和个人资料。"
             icon="i-hugeicons-user-account"
-            label="Edit profile"
+            label="编辑个人资料"
             to="/account/profile"
           />
         </div>

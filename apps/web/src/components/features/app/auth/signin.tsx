@@ -9,6 +9,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { signInPassword } from "@/functions/sign-in-password";
 import { authClient } from "@/lib/auth-client";
+import {
+  getAuthErrorMessage,
+  getThrownErrorMessage,
+  isBannedAuthError,
+} from "@/lib/auth-errors";
 import { SigninEmail } from "./signin-email";
 import { SigninEmailOtp } from "./signin-email-otp";
 import { SigninEmailPassword } from "./signin-email-password";
@@ -24,14 +29,19 @@ export const SignIn = () => {
   // Handle OAuth callback errors (e.g., banned user)
   useEffect(() => {
     if (error) {
-      if (error === "USER_BANNED" || error_description?.includes("banned")) {
-        toast.error(
-          error_description ||
-            "Your account has been banned. Please contact support.",
-          { duration: 6000 }
-        );
+      if (
+        isBannedAuthError({ code: error }) ||
+        error_description?.includes("banned") ||
+        error_description?.includes("封禁")
+      ) {
+        toast.error("你的账号已被封禁，如有疑问请联系我们", { duration: 6000 });
       } else {
-        toast.error(error_description || error || "Authentication failed");
+        toast.error(
+          getAuthErrorMessage(
+            { code: error.toUpperCase(), message: error_description },
+            "登录失败，请重试"
+          )
+        );
       }
       // Clean up URL params
       navigate({ to: "/signin" });
@@ -46,14 +56,12 @@ export const SignIn = () => {
         callbackURL: "/",
       });
       if (error) {
-        toast.error(error.message || "Failed to send magic link");
+        toast.error(getAuthErrorMessage(error, "登录链接发送失败，请稍后再试"));
       } else {
-        toast.success("Check your email for the magic link!");
+        toast.success("登录链接已发送，快去邮箱看看吧！");
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to send magic link"
-      );
+      toast.error(getThrownErrorMessage(err, "登录链接发送失败，请稍后再试"));
     } finally {
       setIsPending(false);
     }
@@ -64,20 +72,19 @@ export const SignIn = () => {
     try {
       const response = await signInPassword({ data });
       if (!response.ok) {
-        const errorCode = response.error.code;
-        if (errorCode === "USER_BANNED") {
-          toast.error("Your account has been banned. Please contact support.", {
+        if (isBannedAuthError(response.error)) {
+          toast.error("你的账号已被封禁，如有疑问请联系我们", {
             duration: 6000,
           });
           return;
         }
-        toast.error(response.error.message || "Invalid email or password");
+        toast.error(getAuthErrorMessage(response.error, "邮箱或密码不正确"));
         return;
       }
 
       window.location.assign("/");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to sign in");
+      toast.error(getThrownErrorMessage(err, "登录失败，请稍后再试"));
     } finally {
       setIsPending(false);
     }
@@ -93,25 +100,22 @@ export const SignIn = () => {
         });
         if (error) {
           // Handle banned user error
-          const errorCode = (error as { code?: string })?.code;
-          if (errorCode === "USER_BANNED") {
+          if (isBannedAuthError(error)) {
             const banReason = (error as { banReason?: string })?.banReason;
             toast.error(
               banReason
-                ? `Your account has been banned: ${banReason}`
-                : "Your account has been banned. Please contact support.",
+                ? `你的账号已被封禁：${banReason}`
+                : "你的账号已被封禁，如有疑问请联系我们",
               { duration: 6000 }
             );
             return;
           }
-          toast.error(error.message || "Failed to verify OTP");
+          toast.error(getAuthErrorMessage(error, "验证码校验失败，请重试"));
         } else {
           navigate({ to: "/" });
         }
       } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Failed to verify OTP"
-        );
+        toast.error(getThrownErrorMessage(err, "验证码校验失败，请重试"));
       } finally {
         setIsPending(false);
       }
@@ -120,19 +124,19 @@ export const SignIn = () => {
 
   const signinMap = {
     email: {
-      label: "Magic Link",
+      label: "邮箱链接",
       onSubmit: handleEmailSubmit,
-      submitLabel: "Send Magic Link",
+      submitLabel: "发送登录链接",
     },
     "email-otp": {
-      label: "Email OTP",
+      label: "验证码",
       onSubmit: handleOtpSubmit,
-      submitLabel: "Verify",
+      submitLabel: "验证并登录",
     },
     password: {
-      label: "Password",
+      label: "密码",
       onSubmit: handlePasswordSubmit,
-      submitLabel: "Sign In",
+      submitLabel: "登录",
     },
   };
 
@@ -161,7 +165,7 @@ export const SignIn = () => {
 
   const submitButton = (
     <Button className="w-full" disabled={isPending} type="submit">
-      {isPending ? "Processing..." : activeMode.submitLabel}
+      {isPending ? "处理中…" : activeMode.submitLabel}
     </Button>
   );
 
@@ -169,15 +173,15 @@ export const SignIn = () => {
     <div className="w-full max-w-sm">
       <header>
         <img
-          alt="Paper Generals"
+          alt="纸上谈兵"
           className="mb-3 size-10"
           height={60}
           src="/images/logo.svg"
           width={60}
         />
-        <h1 className="mb-1 text-2xl font-medium tracking-tight">Sign in</h1>
+        <h1 className="mb-1 text-2xl font-medium tracking-tight">登录</h1>
         <p className="mb-8 text-secondary-foreground">
-          Welcome back — your pieces are waiting on the board.
+          欢迎回来，你的棋子还在棋盘上等你。
         </p>
       </header>
 
@@ -210,13 +214,13 @@ export const SignIn = () => {
             className="text-foreground hover:underline"
             to="/forget-password"
           >
-            Forget password?
+            忘记密码？
           </Link>
         </p>
         <p className="text-secondary-foreground text-sm">
-          Don&apos;t have an account?{" "}
+          还没有账号？
           <Link className="text-foreground hover:underline" to="/signup">
-            Sign up
+            去注册
           </Link>
         </p>
       </footer>

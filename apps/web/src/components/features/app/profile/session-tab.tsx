@@ -13,6 +13,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatDateTime } from "@/lib/formatters";
 import { client, orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export function SessionTab() {
     mutationFn: (sessionId: string) =>
       client.app.user.revokeSession({ sessionId }),
     onSuccess: () => {
-      toast.success("Session revoked");
+      toast.success("已退出该设备");
       queryClient.invalidateQueries({
         queryKey: orpc.app.user.getSessions.key(),
       });
@@ -39,10 +40,9 @@ export function SessionTab() {
 
   const handleRevokeSession = (sessionId: string) => {
     confirmDialog.openWithPayload({
-      title: "Revoke Session",
-      description:
-        "Are you sure you want to revoke this session? The device will be signed out.",
-      confirmText: "Revoke",
+      title: "退出设备登录",
+      description: "确定要让这台设备退出登录吗？",
+      confirmText: "退出登录",
       variant: "destructive",
       onConfirm: async () => {
         await revokeSessionMutation.mutateAsync(sessionId);
@@ -57,16 +57,16 @@ export function SessionTab() {
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <h3 className="font-medium">Sessions</h3>
+        <h3 className="font-medium">登录设备</h3>
         <ItemGroup>
           {sessions.map((session) => (
             <Item key={session.id} size="sm" variant="muted">
               <ItemContent>
                 <ItemTitle>
-                  {session.isCurrent ? "Current Session" : "Session"}
+                  {session.isCurrent ? "当前设备" : "其他设备"}
                   {session.isCurrent && (
                     <Badge className="py-px" shape="bar" variant="secondary">
-                      Active
+                      在线
                     </Badge>
                   )}
                 </ItemTitle>
@@ -77,7 +77,7 @@ export function SessionTab() {
                 )}
                 <ItemDescription>
                   {session.ipAddress && `${session.ipAddress} · `}
-                  {new Date(session.createdAt).toLocaleDateString()}
+                  {formatDateTime(session.createdAt)}
                 </ItemDescription>
               </ItemContent>
               {!session.isCurrent && (
@@ -88,7 +88,7 @@ export function SessionTab() {
                     size="sm"
                     variant="outline"
                   >
-                    Revoke
+                    退出登录
                   </Button>
                 </ItemActions>
               )}
@@ -99,7 +99,7 @@ export function SessionTab() {
 
       {linkedAccounts.length > 0 && (
         <section className="space-y-3">
-          <h3 className="font-medium">Linked Accounts</h3>
+          <h3 className="font-medium">已绑定的账号</h3>
           <ItemGroup>
             {linkedAccounts.map((account) => (
               <Item key={account.id} size="sm" variant="muted">
@@ -112,9 +112,7 @@ export function SessionTab() {
                   />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle className="capitalize">
-                    {account.providerId}
-                  </ItemTitle>
+                  <ItemTitle>{getProviderLabel(account.providerId)}</ItemTitle>
                   <ItemDescription>{account.accountId}</ItemDescription>
                 </ItemContent>
               </Item>
@@ -124,6 +122,19 @@ export function SessionTab() {
       )}
     </div>
   );
+}
+
+function getProviderLabel(providerId: string) {
+  switch (providerId) {
+    case "credential":
+      return "邮箱密码";
+    case "github":
+      return "GitHub";
+    case "google":
+      return "Google";
+    default:
+      return providerId;
+  }
 }
 
 function getProviderIcon(providerId: string) {

@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useAdminUpload, usePublicUpload, useUpload } from "@/hooks/use-upload";
+import { getErrorMessage } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
 interface ImageUploadProps {
@@ -59,7 +60,7 @@ export function ImageUpload({
   const { upload, isUploading } = useUploadHook({
     onSuccess: (result) => onChange(result.url),
     onError: (error) => {
-      toast.error(error.message || "Upload failed");
+      toast.error(getErrorMessage(error, "上传失败，请稍后再试"));
     },
   });
 
@@ -104,7 +105,7 @@ export function ImageUpload({
       }
       return (
         <img
-          alt="Uploaded"
+          alt="已上传的图片"
           className={cn("object-cover", sizeClass, "rounded-lg")}
           src={image}
         />

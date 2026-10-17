@@ -39,7 +39,7 @@ export function SocialLinksField({
 
   return (
     <Field>
-      <FieldLabel>Social Links</FieldLabel>
+      <FieldLabel>社交链接</FieldLabel>
       <div className="space-y-2">
         {socialLinks.map((item, index) => {
           const usedPlatforms = new Set(
@@ -101,7 +101,7 @@ export function SocialLinksField({
               />
 
               <Button
-                aria-label={`Remove ${getSocialPlatformLabel(item.platform)} link`}
+                aria-label={`移除${getSocialPlatformLabel(item.platform)}链接`}
                 disabled={isPending}
                 onClick={() => {
                   onChange(socialLinks.filter((_, i) => i !== index));
@@ -110,7 +110,7 @@ export function SocialLinksField({
                 type="button"
                 variant="outline"
               >
-                Remove
+                移除
               </Button>
             </div>
           );
@@ -129,7 +129,7 @@ export function SocialLinksField({
           variant="outline"
         >
           <span className="i-hugeicons-plus-sign size-4" />
-          Add Link
+          添加链接
         </Button>
       </div>
       {isInvalid && <FieldError errors={errors} />}

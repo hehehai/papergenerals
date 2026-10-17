@@ -18,6 +18,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
 
 interface SigninEmailOtpProps {
   onSubmit: (data: SignInOtpFormData) => void;
@@ -49,7 +50,7 @@ export const SigninEmailOtp = ({
   const handleSendOtp = async () => {
     const email = form.getFieldValue("email");
     if (!email) {
-      toast.error("Please enter your email first");
+      toast.error("请先输入邮箱");
       return;
     }
 
@@ -61,15 +62,13 @@ export const SigninEmailOtp = ({
       });
 
       if (error) {
-        toast.error(error.message || "Failed to send verification code");
+        toast.error(getAuthErrorMessage(error, "验证码发送失败，请稍后再试"));
       } else {
         setOtpSent(true);
-        toast.success("Verification code sent to your email");
+        toast.success("验证码已发送到你的邮箱");
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to send verification code"
-      );
+      toast.error(getThrownErrorMessage(err, "验证码发送失败，请稍后再试"));
     } finally {
       setSending(false);
     }
@@ -91,14 +90,14 @@ export const SigninEmailOtp = ({
 
             return (
               <Field data-invalid={isInvalid}>
-                <FieldLabel className="sr-only">Email</FieldLabel>
+                <FieldLabel className="sr-only">邮箱</FieldLabel>
                 <Input
                   aria-invalid={isInvalid}
                   autoComplete="off"
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="Email"
+                  placeholder="邮箱"
                   type="email"
                   value={field.state.value}
                 />
@@ -116,9 +115,7 @@ export const SigninEmailOtp = ({
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel className="sr-only">
-                      Verification Code
-                    </FieldLabel>
+                    <FieldLabel className="sr-only">验证码</FieldLabel>
                     <InputOTP
                       aria-invalid={isInvalid}
                       disabled={field.state.value === ""}
@@ -199,7 +196,7 @@ export const SigninEmailOtp = ({
                 type="button"
                 variant="outline"
               >
-                {sending ? "Sending..." : "Send Verification Code"}
+                {sending ? "发送中…" : "发送验证码"}
               </Button>
             )}
           </form.Subscribe>

@@ -1,5 +1,6 @@
 import type { ColumnDef } from "@/lib/react-table";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -23,7 +24,7 @@ export function createFeedbackColumns(
   const columns: ColumnDef<FeedbackRow>[] = [
     {
       accessorKey: "title",
-      header: "Feedback",
+      header: "反馈",
       size: 320,
       cell: ({ row }) => {
         const { title, content, snapshots } = row.original;
@@ -58,7 +59,7 @@ export function createFeedbackColumns(
   if (showStatus) {
     columns.push({
       accessorKey: "status",
-      header: "Status",
+      header: "状态",
       size: 120,
       cell: ({ row }) => {
         const variants: Record<FeedbackRow["status"], "secondary" | "default"> =
@@ -66,9 +67,13 @@ export function createFeedbackColumns(
             PENDING: "secondary",
             REPLIED: "default",
           };
+        const labels: Record<FeedbackRow["status"], string> = {
+          PENDING: "待处理",
+          REPLIED: "已回复",
+        };
         return (
           <Badge variant={variants[row.original.status]}>
-            {row.original.status}
+            {labels[row.original.status]}
           </Badge>
         );
       },
@@ -78,7 +83,7 @@ export function createFeedbackColumns(
   if (status === "REPLIED") {
     columns.push({
       accessorKey: "reply",
-      header: "Reply",
+      header: "回复",
       size: 220,
       cell: ({ row }) => {
         const { replyContent } = row.original;
@@ -97,12 +102,13 @@ export function createFeedbackColumns(
 
   columns.push({
     accessorKey: "createdAt",
-    header: "Created",
+    header: "提交时间",
     size: 120,
     cell: ({ row }) => (
       <span className="text-muted-foreground text-sm">
         {formatDistanceToNow(new Date(row.original.createdAt), {
           addSuffix: true,
+          locale: zhCN,
         })}
       </span>
     ),
@@ -110,7 +116,7 @@ export function createFeedbackColumns(
 
   columns.push({
     id: "actions",
-    header: () => <div className="text-right">Actions</div>,
+    header: () => <div className="text-right">操作</div>,
     size: 160,
     enableSorting: false,
     cell: ({ row }) => (

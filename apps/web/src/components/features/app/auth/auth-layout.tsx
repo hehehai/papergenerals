@@ -9,7 +9,7 @@ export const AuthLayout = ({ children }: React.PropsWithChildren) => (
           nativeButton={false}
           render={
             <Link to="/">
-              <span className="i-hugeicons-arrow-left-01 size-4" /> Back
+              <span className="i-hugeicons-arrow-left-01 size-4" /> 返回
             </Link>
           }
           variant="ghost"
