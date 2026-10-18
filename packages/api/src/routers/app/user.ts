@@ -2,6 +2,7 @@ import {
   updateProfileSchema,
   userPublicProfileSchema,
 } from "@papergenerals/common";
+import { avatarConfigSchema } from "@papergenerals/game";
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../../index";
 import {
@@ -14,6 +15,7 @@ import {
   revokeSessionService,
   setPasswordService,
   syncBillingSnapshotService,
+  updateAvatarService,
   updateProfileService,
 } from "../../services/app/user-service";
 
@@ -41,6 +43,11 @@ export const appUserRouter = {
     .handler(async ({ context, input }) =>
       updateProfileService(context, input)
     ),
+
+  /** Save the 手绘组合头像 (validated: known ids, ≤ 3 stickers). */
+  updateAvatar: protectedProcedure
+    .input(avatarConfigSchema)
+    .handler(async ({ context, input }) => updateAvatarService(context, input)),
 
   getSessions: protectedProcedure.handler(async ({ context }) =>
     getUserSessionsService(context)

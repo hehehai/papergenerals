@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AvatarConfig } from "./avatar";
 import { pieceSetDesignsSchema, type PieceSetDesigns } from "./design";
 import type { EndReason, GameResult, MoveRecord } from "./game";
 import type { Side } from "./rules";
@@ -76,6 +77,8 @@ export interface PlayerInfo {
   id: string;
   name: string;
   image: string | null;
+  /** 手绘组合头像 (saved, or the fixed one of the id); shown to everyone. */
+  avatar: AvatarConfig;
   guest: boolean;
   connected: boolean;
 }

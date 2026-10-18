@@ -11,6 +11,8 @@ export const openRooms = sqliteTable(
     code: text("code").primaryKey(),
     hostName: text("host_name").notNull(),
     hostImage: text("host_image"),
+    /** The host's 手绘组合头像 config (JSON), always set by the room. */
+    hostAvatar: text("host_avatar"),
     /** The side still free for the joining player: "r" | "b". */
     openSide: text("open_side", { enum: ["r", "b"] }).notNull(),
     /** e.g. "10+5", or null for no clock. */

@@ -18,6 +18,7 @@
   "dependencies": {
     "@papergenerals/db": "workspace:*",
     "@papergenerals/email": "workspace:*",
+    "@papergenerals/game": "workspace:*",
     "@devmehq/email-validator-js": "^2.10.4",
     "@polar-sh/better-auth": "^2.1.0",
     "@polar-sh/sdk": "^1.0.2",

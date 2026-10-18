@@ -2,6 +2,7 @@ import { createDb, eq } from "@papergenerals/db";
 import { openRooms } from "@papergenerals/db/schema/rooms";
 import { games } from "@papergenerals/db/schema/game";
 import {
+  avatarOf,
   type ChatLine,
   type ClientMessage,
   type Clocks,
@@ -18,6 +19,7 @@ import {
   type RoomSettings,
   type RoomState,
   roomSettingsSchema,
+  serializeAvatar,
   type ServerMessage,
   type Side,
   other,
@@ -527,13 +529,21 @@ export class GameRoom extends DurableObject<Env> {
   /** Seat the visitor if possible. Returns a notice for the visitor, if any. */
   private async seat(identity: Identity): Promise<string | null> {
     const d = this.data!;
+    // Never trust what is stored or forwarded: re-validate the avatar.
+    const seat: Seat = { ...identity, avatar: avatarOf(identity) };
     const existing = this.sideOf(identity.id);
     if (existing) {
       d.awayDeadline[existing] = null;
+      // Rejoining after changing the nickname / avatar: show the new ones.
+      const old = d.seats[existing]!;
+      if (
+        old.name !== seat.name ||
+        JSON.stringify(old.avatar) !== JSON.stringify(seat.avatar)
+      )
+        d.seats[existing] = { ...old, name: seat.name, avatar: seat.avatar };
       return null;
     }
     if (d.status !== "waiting") return null; // spectator
-    const seat: Seat = { ...identity };
     let side: Side | null = null;
     const coin = (): Side => (Math.random() < 0.5 ? "r" : "b");
     if (identity.id === d.hostId) {
@@ -751,6 +761,7 @@ export class GameRoom extends DurableObject<Env> {
         id: s.id,
         name: s.name,
         image: s.image,
+        avatar: avatarOf(s),
         guest: s.guest,
         connected: connected(s.id),
       };
@@ -877,6 +888,7 @@ export class GameRoom extends DurableObject<Env> {
         const values = {
           hostName: host.name,
           hostImage: host.image,
+          hostAvatar: serializeAvatar(avatarOf(host)),
           openSide,
           timeControl: tc
             ? `${tc.initialMs / 60_000}+${tc.incrementMs / 1000}`

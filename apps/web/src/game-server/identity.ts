@@ -1,10 +1,18 @@
 import { getAuth } from "@papergenerals/auth";
+import {
+  type AvatarConfig,
+  avatarFromSeed,
+  avatarOf,
+  guestAvatarSeed,
+} from "@papergenerals/game";
 
 /** Who is on the other end of a socket. Set by the Worker after auth. */
 export interface Identity {
   id: string;
   name: string;
   image: string | null;
+  /** 手绘组合头像: the saved one, or the fixed one of the id. */
+  avatar: AvatarConfig;
   guest: boolean;
 }
 
@@ -30,6 +38,7 @@ export async function resolveIdentity(
         id: session.user.id,
         name: session.user.name || session.user.email.split("@")[0] || "棋手",
         image: session.user.image ?? null,
+        avatar: avatarOf(session.user),
         guest: false,
       };
     }
@@ -43,6 +52,7 @@ export async function resolveIdentity(
     id: `guest:${guestId}`,
     name: rawName || `游客${guestId.slice(0, 4)}`,
     image: null,
+    avatar: avatarFromSeed(guestAvatarSeed(guestId)),
     guest: true,
   };
 }

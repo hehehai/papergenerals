@@ -368,6 +368,9 @@ importers:
       '@papergenerals/email':
         specifier: workspace:*
         version: link:../email
+      '@papergenerals/game':
+        specifier: workspace:*
+        version: link:../game
       '@polar-sh/better-auth':
         specifier: ^2.1.0
         version: 2.1.0(@polar-sh/sdk@1.0.2)(@stripe/react-stripe-js@4.0.2(@stripe/stripe-js@7.9.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@stripe/stripe-js@7.9.0)(better-auth@1.7.7(@tanstack/react-start@1.169.1(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.8.2)))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@4.20260109.0)(@neondatabase/serverless@1.0.2)(@types/pg@8.23.1)(kysely@0.29.6)(pg@8.16.3)(postgres@3.4.8))(pg@8.16.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(solid-js@1.9.17)(vitest@5.0.3))(react@19.3.0)(zod@4.6.7)

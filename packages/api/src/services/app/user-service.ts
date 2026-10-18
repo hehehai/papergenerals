@@ -10,6 +10,11 @@ import { type SocialLink, site } from "@papergenerals/common";
 import { and, eq, isNull, ne } from "@papergenerals/db";
 import { account, session, user } from "@papergenerals/db/schema/auth";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
+import {
+  type AvatarConfig,
+  parseAvatar,
+  serializeAvatar,
+} from "@papergenerals/game";
 import { ORPCError } from "@orpc/server";
 import type {
   ApiDb,
@@ -36,6 +41,8 @@ type CurrentProfileOutput = {
   email: string;
   emailVerified: boolean;
   image: string | null;
+  /** Saved 手绘组合头像, null = none yet (use the fixed one of the id). */
+  avatar: AvatarConfig | null;
   role: string | null;
   bio: string | null;
   socialLinks: SocialLink[];
@@ -139,6 +146,7 @@ export async function getCurrentProfileService(
       email: true,
       emailVerified: true,
       image: true,
+      avatar: true,
       role: true,
       bio: true,
       socialLinks: true,
@@ -165,6 +173,7 @@ export async function getCurrentProfileService(
 
   return {
     ...profile,
+    avatar: parseAvatar(profile.avatar),
     hasCredential: !!credentialAccount,
     subscription: {
       plan: profile.subscriptionPlan,
@@ -327,6 +336,23 @@ export async function updateProfileService(
     });
 
   return updated ?? null;
+}
+
+/** Save the user's 手绘组合头像 (already validated by the procedure input). */
+export async function updateAvatarService(
+  context: ProtectedAppContext,
+  input: AvatarConfig
+): Promise<{ avatar: AvatarConfig }> {
+  const text = serializeAvatar(input);
+  const avatar = parseAvatar(text);
+  if (!avatar) {
+    throw new ORPCError("BAD_REQUEST", { message: "头像数据不对，请重试" });
+  }
+  await context.db
+    .update(user)
+    .set({ avatar: text })
+    .where(eq(user.id, context.session.user.id));
+  return { avatar };
 }
 
 export async function getUserSessionsService(
