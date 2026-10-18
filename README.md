@@ -96,6 +96,10 @@
 
 ![森林套装](docs/screenshots/forest-set.jpg)
 
+**手绘组合头像**（角色 × 表情 × 背景 × 配色 + 贴纸）
+
+![手绘头像](docs/screenshots/avatars/dev-avatars-40-random.jpg)
+
 **手机端**（首页 / 结算 / 棋子工坊）
 
 ![手机端](docs/screenshots/mobile.jpg)
@@ -275,7 +279,7 @@ papergenerals/
 | [docs/进展报告.md](docs/进展报告.md)                                                 | 开发进展记录                                          |
 | [docs/音频授权.md](docs/音频授权.md)                                                 | 音效来源（Kenney CC0）与合成声音说明                  |
 | [docs/套装与贴纸开发.md](docs/套装与贴纸开发.md)                                     | 新增角色套装 / 贴纸 / 一键装扮的约定与预览页          |
-| [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 待开发：AI 润色换 doubao、隐藏付费、手绘组合头像      |
+| [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 已完成：AI 润色换 doubao、隐藏付费、手绘组合头像      |
 | [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                          |
 | [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                        |
 
