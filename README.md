@@ -1,305 +1,255 @@
-# Paper Generals · 纸上谈兵
+# 纸上谈兵 · Paper Generals
 
-Chinese chess, doodled on notebook paper — draw your own pieces and play friends with a link.
+> 画在笔记本上的中国象棋 —— 亲手画棋子，发个链接就能和朋友对弈。
+>
+> Chinese chess, doodled on notebook paper — draw your own pieces and play friends with a link.
 
-画在笔记本上的中国象棋：亲手画棋子，发个链接就能和朋友对弈。
+![纸上谈兵首页](docs/screenshots/home.jpg)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+纸上谈兵是一个手绘风格的 3D 中国象棋网页游戏：棋盘画在方格笔记本上，棋子是彩铅画的卡通角色，以「纸片立牌」的样子站在棋盘上；走子会跳一下、留下虚线墨迹，吃子时棋子被涂掉、飞到场边「睡觉」。玩家可以在「棋子工坊」里画自己的棋子、贴贴纸、用 AI 把线稿润色成插画，然后用自己的一套和朋友对战。
 
-## Features
+整个应用跑在 **Cloudflare Workers** 上（每个房间一个 Durable Object），按「初期零成本、人多再扩容」设计。
 
-- **3D xiangqi on notebook paper**: Three.js board drawn in pencil / colored pencil, line "boil", hop-and-squash moves, dotted ink trails, captured pieces napping beside the board
-- **Share-a-link rooms**: get together by room link / QR code, by typing the room code, or from the public **room list (房间列表 · 等人来下)** on the home page (rooms are listed by default via `settings.listed`; rooms auto-created by typing an unknown code are private). One Cloudflare Durable Object per room (WebSocket hibernation), server-authoritative rules, clocks (5+3 / 10+5 / 15+10), draw offers, resign, rematch with side swap, chat, spectators, 90 s reconnect grace; networks that break WebSockets fall back to HTTP polling automatically (「兼容模式」)
-- **人机对战** (`/ai`): built-in engine running in a Web Worker in the browser — free, no server cost
-- **森林套装 (default pieces)**: colored-pencil cartoon characters — crowned owl 帅/将, bee guards 仕/士, little elephants 相/象, horses 马, carts 车, cannons 炮, mushroom soldiers 兵/卒 — in vermilion vs ballpoint blue, standing on the discs as paper standees. Drawn on the client with rough.js (deterministic, no network) and shared by all 32 pieces; also available as 2D illustrations (`<PieceCharacter type side size />`)
-- **Piece workshop (棋子工坊)**: start from a built-in set (森林套装 / 线条套装 / 经典棋子) and switch each piece between its character (角色), your own drawing (自绘) and AI art; draw any piece as vector strokes; every stroke becomes a 3D colored-pencil "wire" sculpture standing on the classic disc (the Chinese character always stays readable). Sets sync to the account and to your opponent in the room
+---
 
-- **Decorations (装饰)**: stick doodle stickers (top hat, crown, flower, bow, scarf, glasses, star, heart, sprout, moustache) on drawn or classic pieces — paper cut-outs in 3D — and pick set-wide idle (呼吸 / 摇摆 / 跳跳 / 不动) and capture animations (墨迹涂掉 / 纸团飞走 / 橡皮擦除, played by the capturing side's set). 「只看经典棋子」 hides them
-- **AI 线稿润色**: signed-in players turn a piece's doodle into a colored-pencil / crayon / ink-and-wash illustration (Cloudflare Workers AI, FLUX.2 klein); the picture is cut out (background removed, white border, ink outline) and stands on the disc as a paper standee (纸片立牌, L1.5). Per piece 线条版 / AI 纸片版 toggle; 3 polishes per user per day on every plan (`aiPolishPerDay`) plus a site-wide daily cap `AI_DAILY_GLOBAL_CAP` (wrangler var, default 100) so Workers AI stays in the free 10k neurons/day — when it is reached the panel says 「今天全站的 AI 润色名额用完啦」; `AI_MOCK=1` echoes the sketch locally
-- **Accounts & 战绩**: Better Auth (email/password, email OTP, magic link, GitHub, Google; Cloudflare Turnstile on email sign-up); guests can play without an account; signed-in players get 战绩 — wins / losses / draws and recent games, computed from the `games` table (`app.game.me`). No ratings / ranks / leaderboard (could come back later)
-- **Doodle UI**: pages follow the hand-drawn mockups (`docs/design/mockups`) using the doodle design system in `apps/web/src/components/doodle` ([README](apps/web/src/components/doodle/README.md)); live style guide at `/dev/doodle`
-- **Profile & settings**: bio, social links, sessions, linked accounts, appearance
-- **Subscription billing**: Better Auth + Polar plans (`Free` / `Pro` / `Pro+`), monthly and yearly
-- **Feedback workflow**: users send feedback with screenshots, and admins reply from the panel
-- **Admin panel**: user stats and growth chart, user management (ban, roles), feedback inbox
+## 目录
 
-## Tech Stack
+- [功能](#功能)
+- [截图](#截图)
+- [原型与设计](#原型与设计)
+- [技术栈](#技术栈)
+- [架构](#架构)
+- [本地开发](#本地开发)
+- [环境变量](#环境变量)
+- [部署](#部署)
+- [目录结构](#目录结构)
+- [文档](#文档)
 
-| Category            | Technology                                        |
-| ------------------- | ------------------------------------------------- |
-| **Frontend**        | React 19, TanStack Start (SSR), TanStack Router   |
-| **Styling**         | Tailwind CSS v4, shadcn/ui (base-nova)            |
-| **API Layer**       | oRPC (end-to-end type-safe RPC)                   |
-| **Database**        | Cloudflare D1 + Drizzle ORM                       |
-| **Authentication**  | Better Auth                                       |
-| **File Storage**    | Cloudflare R2 Workers binding                     |
-| **Email**           | React Email + Resend                              |
-| **Deployment**      | Cloudflare Workers + Wrangler                     |
-| **Code Quality**    | Vite+ (Oxlint + Oxfmt), tsgo                      |
-| **Package Manager** | pnpm 10 (monorepo workspaces, `@papergenerals/*`) |
+---
 
-## Project Structure
+## 功能
+
+### 🎲 两人对局
+
+- **三种方式凑一局**：分享房间链接 / 二维码、输入房间号、首页的「**房间列表 · 等人来下**」一键加入（建房时默认公开，可关闭）
+- **3D 笔记本棋盘**：Three.js 渲染，线条会轻微「抖动」像逐帧手绘；可拖动旋转视角，手机竖屏自动适配
+- **完整象棋规则**：蹩马腿、塞象眼、炮架、飞将、将死 / 困毙、长将判负、三次重复判和、六十回合无吃子判和；中文记谱（炮二平五、马8进7…）
+- **对局功能**：计时（5+3 / 10+5 / 15+10 / 不限时）、求和、认输、再来一局（自动交换红黑）、聊天和快捷短语、观战、掉线 90 秒内可重连
+- **服务器权威**：每一步都在服务端用同一份规则校验，防作弊
+- **兼容模式**：网络不支持 WebSocket 时自动改为 HTTP 轮询，照常下棋
+- **战绩**：登录后记录胜 / 负 / 和与最近对局；游客无需注册也能玩
+
+### 🤖 人机对战
+
+- 自研引擎（MIT，非 GPL），四档难度：新手 / 普通 / 高手 / 大师
+- 在浏览器的 Web Worker 里计算，**不占服务器资源**；支持提示、悔棋、刷新续玩
+
+### 🎨 棋子工坊
+
+- **森林套装**（默认棋子）：猫头鹰帅、蜜蜂仕、小象、小马、小木车、小火炮、蘑菇兵，红方朱红 / 黑方圆珠笔蓝
+- **自己画棋子**：随手画线稿，每一笔实时变成会转的 3D 彩铅「铁丝」；底座永远保留汉字，对手一眼认得是什么棋
+- **装饰**：10 种手绘贴纸（礼帽、皇冠、蝴蝶结…），可选待机动画（呼吸 / 摇摆 / 跳跳）和吃子动画（墨迹涂掉 / 纸团飞走 / 橡皮擦除）
+- **AI 线稿润色**：把线稿交给 Cloudflare Workers AI（FLUX.2 klein）重画成彩铅 / 蜡笔 / 钢笔淡彩插画，自动抠图做成纸片立牌；每人每天 3 次，全站每日上限保证不超免费额度
+- 套装保存到账号，对局时**对手能看到你画的棋子**；也可以切换「只看经典棋子」
+
+### 🔐 账号与后台
+
+- 邮箱验证码 / 邮箱链接 / 密码 / Google / GitHub 登录，注册有 Cloudflare Turnstile 人机验证
+- 个人资料、账号安全、意见反馈
+- 管理后台：用户统计、用户管理（封禁 / 角色）、反馈处理
+
+---
+
+## 截图
+
+| 首页                                            | 创建房间 · 分享邀请                                 |
+| ----------------------------------------------- | --------------------------------------------------- |
+| ![首页](docs/screenshots/home.jpg)              | ![创建房间](docs/screenshots/room-waiting.jpg)      |
+| **对局中**                                      | **结算**                                            |
+| ![对局](docs/screenshots/room-ingame.jpg)       | ![结算](docs/screenshots/room-result.jpg)           |
+| **棋子工坊 · 绘制**                             | **棋子工坊 · 装饰 & 套装**                          |
+| ![工坊绘制](docs/screenshots/workshop-draw.jpg) | ![工坊装饰](docs/screenshots/workshop-decorate.jpg) |
+| **人机对战**                                    | **登录**                                            |
+| ![人机对战](docs/screenshots/ai-setup.jpg)      | ![登录](docs/screenshots/signin.jpg)                |
+
+**房间列表 · 等人来下**
+
+![房间列表](docs/screenshots/home-room-list.jpg)
+
+**森林套装（默认棋子）**
+
+![森林套装](docs/screenshots/forest-set.jpg)
+
+**手机端**（首页 / 结算 / 棋子工坊）
+
+![手机端](docs/screenshots/mobile.jpg)
+
+---
+
+## 原型与设计
+
+项目从一段「把国际象棋画在笔记本上」的视频得到灵感，先做了可行性分析和分场景草图，再按草图还原界面。
+
+| 用户流程总览                                          | 首页 · 登录                                               |
+| ----------------------------------------------------- | --------------------------------------------------------- |
+| ![流程总览](docs/design/img/00-overview.jpg)          | ![首页原型](docs/design/img/01-home-login.jpg)            |
+| **创建房间 · 分享**                                   | **3D 对局**                                               |
+| ![建房原型](docs/design/img/02-room-share.jpg)        | ![对局原型](docs/design/img/03-match-3d.jpg)              |
+| **棋子工坊 · 绘制**                                   | **棋子工坊 · 装饰**                                       |
+| ![工坊绘制原型](docs/design/img/04-workshop-draw.jpg) | ![工坊装饰原型](docs/design/img/05-workshop-decorate.jpg) |
+
+- 方案分析（可行性、技术选型、路线图、风险）：[docs/design/方案分析.md](docs/design/方案分析.md)
+- 原型 HTML 源码（rough.js 手绘组件库）：[docs/design/mockups](docs/design/mockups)
+- 实现用的手绘设计系统：[apps/web/src/components/doodle](apps/web/src/components/doodle/README.md)，本地运行后访问 `/dev/doodle` 查看组件样式页
+
+> 原型图里的积分 / 段位 / 排行榜 / 快速匹配在产品简化时去掉了，当前版本只保留两人对局 + 战绩。
+
+---
+
+## 技术栈
+
+| 分类      | 技术                                                             |
+| --------- | ---------------------------------------------------------------- |
+| 前端      | React 19、TanStack Start（SSR）、TanStack Router、TanStack Query |
+| 3D / 手绘 | Three.js、rough.js、Canvas 程序化纹理                            |
+| 样式      | Tailwind CSS v4、shadcn/ui（base-nova）、自研 doodle 组件        |
+| 接口      | oRPC（端到端类型安全）                                           |
+| 实时对战  | Cloudflare Durable Objects（SQLite 后端，WebSocket Hibernation） |
+| 数据库    | Cloudflare D1 + Drizzle ORM                                      |
+| 存储      | Cloudflare R2                                                    |
+| AI        | Cloudflare Workers AI（FLUX.2 klein 4B）                         |
+| 账号      | Better Auth + Cloudflare Turnstile                               |
+| 邮件      | React Email + Resend                                             |
+| 支付      | Polar（可选）                                                    |
+| 部署      | Cloudflare Workers + Wrangler                                    |
+| 工程      | pnpm 10 monorepo、Vite+（Oxlint + Oxfmt）、tsgo、Vitest          |
+
+---
+
+## 架构
+
+```
+浏览器 ── /r/:code ── WebSocket /api/rooms/:code/ws ──► Worker（apps/web/src/server.ts）
+        （兼容模式）GET /state · POST /send            │  身份：Better Auth 会话，或游客 ?guest=<id>&name=
+                                                       ▼
+                                   GameRoom Durable Object（每个房间一个）
+                                   · 座位、走子、棋钟、聊天、双方棋子套装
+                                   · 用 @papergenerals/game 校验每一步
+                                   · 心跳由平台自动应答，不唤醒 DO；一个 alarm 负责计时 / 掉线 / 过期
+                                   · 结束时写 D1 `games`（战绩）；等人时同步 D1 `open_rooms`（房间列表）
+
+浏览器 ── oRPC app.game.* ── createRoom / openRooms / me（战绩）/ pieceSet.get|save
+浏览器 ── oRPC app.ai.*   ── Workers AI 重画线稿 → R2 → GET /media/ai/…
+浏览器 ── /ai ── engine.worker.ts（浏览器内引擎，无服务器开销）
+```
+
+- `packages/game`：与平台无关的核心 —— 规则、记谱、对局状态、引擎、房间协议、棋子设计数据（含单元测试）
+- `apps/web/src/game-server`：依赖 Cloudflare 的部分 —— 房间 DO、路由、身份、媒体
+- `apps/web/src/game`：浏览器端渲染 —— 3D 棋盘、线稿转 3D、纸片立牌、森林套装、贴纸、动画、房间连接
+
+省额度的设计（心跳不唤醒、单 alarm、房间列表每房约 2 次写入、AI 全站日上限）和免费额度测算见 [docs/部署指南.md](docs/部署指南.md)。
+
+---
+
+## 本地开发
+
+**环境要求**：Node.js 24+、pnpm 10（`packageManager` 固定为 `pnpm@10.29.3`）。本地开发完全跑在 Wrangler 模拟器上，不需要 Cloudflare 账号。
+
+```bash
+pnpm install
+cp apps/web/.dev.vars.example apps/web/.dev.vars   # 至少填 BETTER_AUTH_SECRET
+pnpm run dev:web                                   # 自动应用本地 D1 迁移，启动 http://localhost:3020
+```
+
+可选：`pnpm run db:seed` 写入演示用户和反馈（管理员 `admin@papergenerals.com` / `password123`）。
+
+本地没有 Workers AI 凭据，`.dev.vars` 里设 `AI_MOCK=1`，AI 润色会原样返回线稿用于联调。
+
+### 常用命令
+
+```bash
+pnpm run dev:web                          # 启动 web（:3020）
+pnpm --filter @papergenerals/game test    # 规则 / 引擎 / 棋子设计测试
+pnpm --filter @papergenerals/game selfplay # 引擎自对弈强度测试
+pnpm run check-types                      # 类型检查（tsgo）
+pnpm run check                            # lint + 格式检查（先 pnpm run format）
+pnpm run db:generate                      # 由 Drizzle schema 生成迁移
+pnpm run db:migrate                       # 应用迁移到本地 D1
+pnpm run cf-typegen                       # 生成 Cloudflare 绑定类型
+pnpm run build                            # 生产构建
+```
+
+---
+
+## 环境变量
+
+本地放在 `apps/web/.dev.vars`（已 git 忽略，模板见 `.dev.vars.example`）；非机密的默认值在 [`apps/web/wrangler.toml`](apps/web/wrangler.toml)。只有 `VITE_` 开头的变量会暴露给浏览器，**机密不要放进 `VITE_` 变量**。
+
+| 变量                                               | 必填   | 说明                                                                       |
+| -------------------------------------------------- | ------ | -------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`                               | 是     | 会话签名密钥（`pnpm dlx @better-auth/cli@latest secret` 生成）             |
+| `BETTER_AUTH_URL` / `CORS_ORIGIN`                  | 是     | 站点地址（开发 `http://localhost:3020`，生产 `https://papergenerals.com`） |
+| `RESEND_API_KEY` / `EMAIL_USER`                    | 是     | 发送验证码、登录链接邮件                                                   |
+| `TURNSTILE_SECRET_KEY` / `VITE_TURNSTILE_SITE_KEY` | 生产   | 注册人机验证；两个要么都设、要么都不设，本地默认用 Cloudflare 测试密钥     |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否     | Google 登录                                                                |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否     | GitHub 登录                                                                |
+| `AI_DAILY_GLOBAL_CAP`                              | 否     | 全站每天 AI 润色张数上限（默认 100）                                       |
+| `AI_MOCK`                                          | 仅开发 | `1` = 不调用 Workers AI，原样返回线稿                                      |
+| `POLAR_*`                                          | 否     | Polar 订阅支付（不用会员功能可不配）                                       |
+| `VITE_CLOUD_FLARE_R2_URL`                          | 否     | R2 公开访问地址                                                            |
+
+脚本在本地调用注册接口时需带请求头 `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`（Turnstile 测试 token）。
+
+---
+
+## 部署
+
+部署到 Cloudflare Workers（Worker 名 `papergenerals-web`）。完整中文步骤（创建 D1 / R2、Turnstile、限流绑定、密钥、自定义域名、API Token 权限、国内访问、免费额度测算）见 **[docs/部署指南.md](docs/部署指南.md)**。简要：
+
+```bash
+pnpm --filter web exec wrangler d1 create papergenerals   # 把 database_id 填进 wrangler.toml
+pnpm run db:migrate:production                            # 只有一个迁移 0000_init.sql
+cd apps/web && wrangler secret put BETTER_AUTH_SECRET     # 以及 RESEND_API_KEY、TURNSTILE_SECRET_KEY 等
+pnpm run deploy                                           # 同时应用 GameRoom 的 DO 迁移 v1
+```
+
+> 费用提示：免费套餐每个请求限 10 ms CPU（等待数据库 / 网络的时间不算）。普通请求和对局同步都很轻；密码哈希和较重的页面渲染可能超限（错误 1102）。建议先部署后在 Workers 日志里看实际 CPU，再决定是否升级每月 5 美元的 Workers Paid。
+
+---
+
+## 目录结构
 
 ```
 papergenerals/
-├── apps/
-│   └── web/                      # Full-stack app (TanStack Start on Workers, port 3020)
-│       └── src/
-│           ├── routes/
-│           │   ├── (auth)/       # signin / signup / reset / verify
-│           │   ├── (app)/        # Play (/), workshop, about, prices, account, feedback, /dev/doodle
-│           │   ├── r.$code.tsx   # Room page (/r/:code)
-│           │   ├── ai.tsx        # 人机对战 (/ai)
-│           │   ├── (admin)/      # Admin panel (/panel)
-│           │   └── api/          # auth + oRPC handlers
-│           ├── components/
-│           │   ├── doodle/       # Hand-drawn design system (see its README)
-│           │   ├── ui/           # shadcn/ui components
-│           │   ├── shared/       # Shared components (logo, dialogs, data-table…)
-│           │   └── features/     # Feature-specific components
-│           ├── lib/              # auth-client, orpc, seo, utils
-│           ├── hooks/
-│           └── stores/
-│
+├── apps/web/                    # 全栈应用（TanStack Start on Workers）
+│   ├── src/routes/              # (app) 首页 / 工坊 / 账号… · (auth) 登录注册 · (admin) 后台 · r.$code 房间 · ai 人机
+│   ├── src/components/doodle/   # 手绘设计系统
+│   ├── src/components/features/ # 页面组件（game/ 对局与工坊，app/ 账号，panel/ 后台）
+│   ├── src/game/                # 3D 棋盘、棋子渲染、房间客户端、引擎 Worker
+│   ├── src/game-server/         # GameRoom Durable Object、路由、身份、媒体
+│   └── wrangler.toml            # Cloudflare 绑定配置
 ├── packages/
-│   ├── api/                      # oRPC routers (app / panel / common / auth) + services
-│   ├── auth/                     # Better Auth configuration + Polar
-│   ├── db/                       # Drizzle schema, migrations (single 0000_init.sql), seeds
-│   ├── email/                    # React Email templates
-│   ├── common/                   # Site constants, shared types and validations
-│   └── game/                     # Xiangqi rules, notation, game state, engine, room protocol, piece designs (+ tests)
+│   ├── game/                    # 规则、引擎、协议、棋子设计（平台无关，含测试）
+│   ├── api/                     # oRPC 路由
+│   ├── auth/                    # Better Auth 配置
+│   ├── db/                      # Drizzle schema 与迁移
+│   ├── email/                   # 邮件模板
+│   └── common/                  # 站点常量、校验规则
+└── docs/                        # 方案、原型、截图、部署指南
 ```
 
-### Game architecture
+---
 
-```
-browser ── /r/:code ── WebSocket /api/rooms/:code/ws ──► Worker (src/server.ts)
-          (兼容模式) GET  /api/rooms/:code/state   ──►   │  auth: Better Auth session, or ?guest=<id>&name=
-                     POST /api/rooms/:code/send    ──►   ▼
-                                              GameRoom Durable Object (src/game-server/game-room.ts)
-                                              · seats, moves, clocks, chat, designs
-                                              · validates every move with @papergenerals/game
-                                              · keep-alive {"t":"ping"} → auto-response (does not wake the DO)
-                                              · one alarm: clock flags, reconnect grace, poller sweep, idle TTL
-                                              · on game end → D1 `games` (战绩; when a registered player took part)
-                                              · listed room waiting with one seated player → D1 `open_rooms` row;
-                                                deleted on start / leave / expiry (~2 D1 writes per room)
-browser ── oRPC app.game.* ── createRoom (RL_ROOM rate limit) / openRooms / roomSummary / me (战绩) / pieceSet.get|save
-browser ── home 房间列表 ── app.game.openRooms every 30 s while visible (rooms updated within the last hour)
-browser ── oRPC app.ai.quota|polish (RL_AI, 3/day per user, AI_DAILY_GLOBAL_CAP site-wide) ── Workers AI (FLUX.2 klein 4B) → R2 ai/<user>/<id>.png ── GET /media/ai/… (media.ts)
-browser ── /signup ── Turnstile widget → x-captcha-response → Better Auth captcha plugin (/sign-up/email)
-browser ── /ai ── engine.worker.ts (in-browser engine, no server)
-```
+## 文档
 
-- `apps/web/src/game/` — client rendering: `board-scene.ts` (Three.js board), `figure3d.ts` (strokes → 3D tubes), `stickers.ts` / `decor3d.ts` (doodle stickers, 2D + 3D cut-outs; `buildPieceFigure` picks wire or paper), `paper3d.ts` (AI picture → cut-out → paper standee, cached per URL; built-in characters too), `forest-set.ts` (森林套装 characters drawn with rough.js → paper cut-outs, cached per type + side), `capture-fx.ts` / `piece-anim.ts` (capture + idle animations), `art.ts` (hand-drawn canvas helpers), `use-room.ts` (room client: WebSocket, HTTP-polling fallback after a WebSocket failure, same hook API)
-- `apps/web/src/game-server/` — `router.ts` (room WebSocket + polling endpoints), `identity.ts` (session/guest identity), `game-room.ts` (incl. `open_rooms` sync), `media.ts` (R2 media for AI art)
-- Piece sets (`packages/game/src/design.ts`) are `{ pieces: { [type]: { strokes, decor?: { stickers }, art?: { kind: "paper", url, aiId? } | { kind: "builtin", id: "forest" }, display?: "wire" | "paper" } }, anim: { idle, capture } }` — a `builtin` art is the 森林套装 character of the piece's type (`FOREST_SET` = all 7, the default set for guests, new accounts, the computer and the home demo); an AI `art.url` must be one of our own `/media/ai/<user>/<id>.<png|jpeg|jpg|webp>` images (sets are rendered on the opponent's screen); the older flat `{ [type]: design }` shape (D1 rows, persisted rooms, localStorage) is migrated transparently by `pieceSetDesignsSchema`
-
-- `apps/web/src/components/features/game/` — home (create / join / `open-rooms.tsx` room list), room waiting / HUD / result, workshop, `/ai`
-- `packages/game/src/engine/` — built-in xiangqi engine (own code, MIT): mailbox board + Zobrist, PVS alpha-beta with TT / quiescence, levels 新手 → 大师; runs in a Web Worker (`apps/web/src/game/engine.worker.ts`) for 人机对战 at `/ai`. Strength check: `pnpm --filter @papergenerals/game selfplay`
-- `docs/design/` — product analysis (方案分析.md) and scene mockups
-
-## Cloudflare 能力
-
-站点按 **Workers 免费计划** 能跑起来的方式设计，详细的额度测算、部署步骤和「流量上来以后再做」清单见 [docs/部署指南.md](docs/部署指南.md)。
-
-| 能力                                                  | 用在哪                                                                                             |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Workers + 静态资源                                    | SSR、API、WebSocket 入口（`apps/web/src/server.ts`）                                               |
-| Durable Objects（SQLite 后端，WebSocket Hibernation） | `GameRoom`（每个房间一个，迁移只有 `v1`）                                                          |
-| D1 / R2                                               | 账号、对局（战绩）、房间列表 `open_rooms`、棋子套装 / AI 纸片立牌图片                              |
-| Workers AI                                            | AI 线稿润色（每人每天 3 次 + 全站每天 `AI_DAILY_GLOBAL_CAP` 张，守住每天 10,000 neurons 免费额度） |
-| Turnstile                                             | 只保护邮箱注册（Better Auth captcha 插件，`x-captcha-response`）                                   |
-| Rate Limiting 绑定                                    | `RL_AI`：AI 润色每人每分钟 6 次；`RL_ROOM`：开房间每人（游客按 IP）每分钟 10 次；绑定缺失时放行    |
-
-省额度的关键点：
-
-- **兼容模式**：WebSocket 5 秒内连不上或 1 分钟内断 3 次 → 改为每 5 秒 `GET /api/rooms/:code/state` + `POST /api/rooms/:code/send`（同样的身份与消息校验）；15 秒没拉取算离线；标签页隐藏时暂停（对局中改为 12 秒一次），对局结束 3 分钟后停止，空房间久等会放慢再停止。开发时 `?transport=poll` 可强制进入。
-- **心跳不唤醒 DO**：房间用 `setWebSocketAutoResponse` 回应 `{"t":"ping"}`；开发环境 `GET /api/rooms/:code/debug` 可以看到心跳不会让 `webSocketMessage` 计数增加。
-- **房间只有一个 alarm 且只往前挪**（每次 `setAlarm` 都是一行存储写入）；轮询玩家由 alarm 每 30 秒清理，不用会阻止休眠的 `setTimeout`。
-- **房间列表**：只在「上架 / 下架」状态变化时写 D1（每个房间约 2 次写入）；首页只在标签页可见时每 30 秒拉一次。
-- **CPU**：免费计划每次请求 10 ms CPU，密码哈希和较重的 SSR 可能触发 1102 —— 上线时建议直接用 $5 的 Workers Paid，或引导用户用邮箱验证码 / 魔法链接登录。
-- **聊天节流**在 DO 内存里做（每人每秒 1 条、每分钟 20 条）。
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js 24+**
-- **pnpm 10** (`packageManager` is pinned to `pnpm@10.29.3`; `corepack enable` picks it up)
-- A Cloudflare account (only for remote D1 and deploys; local dev runs fully on Wrangler's emulators)
-
-### Setup
-
-1. Install dependencies:
-
-   ```bash
-   pnpm install
-   ```
-
-2. Configure local Worker secrets:
-
-   ```bash
-   cp apps/web/.dev.vars.example apps/web/.dev.vars
-   ```
-
-   Set at least `BETTER_AUTH_SECRET` (generate with `pnpm dlx @better-auth/cli@latest secret`). See [Environment Variables](#environment-variables) below.
-   `apps/web/.env` is only a legacy fallback for plain Node-based tooling.
-
-3. Initialize the local D1 database:
-
-   ```bash
-   pnpm run db:migrate   # applies packages/db/src/migrations to apps/web/.wrangler/state
-   pnpm run db:seed      # optional: demo users + feedback (resets those tables)
-   ```
-
-   Seeded users all use the password `password123`; the admin is `admin@papergenerals.com`.
-
-## Development
-
-```bash
-pnpm run dev:web
-```
-
-This applies local D1 migrations and then starts Vite on [http://localhost:3020](http://localhost:3020).
-
-### Commands
-
-```bash
-# Development
-pnpm run dev:web      # Start the web app on :3020 (applies local D1 migrations first)
-pnpm run dev          # Run every workspace package's dev script
-
-# Type checking & code quality
-pnpm --filter @papergenerals/game test  # rules (perft), repetition, engine, piece designs
-pnpm run check-types  # tsgo --noEmit
-pnpm run lint         # Oxlint (via Vite+)
-pnpm run format       # Oxfmt (via Vite+)
-pnpm run check        # lint + format check
-
-# Database
-pnpm run db:generate            # Generate a migration from the Drizzle schema (packages/db/src/schema)
-pnpm run db:migrate             # Alias of db:migrate:local
-pnpm run db:migrate:local       # Apply migrations to local D1 (development env)
-pnpm run db:migrate:remote      # Apply migrations to remote D1 (development env)
-pnpm run db:migrate:production  # Apply migrations to production D1
-pnpm run db:seed                # Reset and seed local D1 with sample data
-pnpm run cf-typegen             # Generate Wrangler/Cloudflare runtime types from development env
-```
-
-## Environment Variables
-
-### Files and loading
-
-- `apps/web/.dev.vars` holds local Worker secrets (git-ignored; template in `apps/web/.dev.vars.example`).
-- Non-secret runtime defaults live in [`apps/web/wrangler.toml`](apps/web/wrangler.toml). In development, `CORS_ORIGIN` and `BETTER_AUTH_URL` are `http://localhost:3020`; in production they are `https://papergenerals.com`.
-- Server-side code reads Worker bindings/env first.
-- Only variables prefixed with `VITE_` are exposed to the browser. **Never** put secrets in `VITE_` variables.
-
-### Core
-
-| Variable          | Required | Description                                           |
-| ----------------- | -------- | ----------------------------------------------------- |
-| `CORS_ORIGIN`     | Yes      | Allowed origin for auth and API requests              |
-| `BETTER_AUTH_URL` | Yes      | Base URL used by Better Auth for redirects and emails |
-
-### Workers AI
-
-| Variable              | Required | Description                                                                   |
-| --------------------- | -------- | ----------------------------------------------------------------------------- |
-| `AI_DAILY_GLOBAL_CAP` | Optional | Site-wide AI polish images per day (`[vars]` in `wrangler.toml`, default 100) |
-| `AI_MOCK`             | Dev only | `1` echoes the sketch instead of calling Workers AI (never set in production) |
-
-### Database (D1)
-
-- D1 is configured through the `DB` binding in `wrangler.toml` (production database `papergenerals`, development database `papergenerals-dev`).
-- Local D1 state is persisted in `apps/web/.wrangler/state`.
-- The production `database_id` is a placeholder. Run `pnpm --filter web exec wrangler d1 create papergenerals` and paste the returned id before running remote migrations or deploying.
-
-### Authentication
-
-| Variable               | Required | Description                |
-| ---------------------- | -------- | -------------------------- |
-| `BETTER_AUTH_SECRET`   | Yes      | Token signing secret       |
-| `GITHUB_CLIENT_ID`     | Optional | GitHub OAuth client ID     |
-| `GITHUB_CLIENT_SECRET` | Optional | GitHub OAuth client secret |
-| `GOOGLE_CLIENT_ID`     | Optional | Google OAuth client ID     |
-| `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret |
-
-### Turnstile (email sign-up)
-
-| Variable                  | Required | Description                                                                                  |
-| ------------------------- | -------- | -------------------------------------------------------------------------------------------- |
-| `TURNSTILE_SECRET_KEY`    | Prod     | Worker secret of your Turnstile widget. Dev without it: Cloudflare's always-pass test secret |
-| `VITE_TURNSTILE_SITE_KEY` | Prod     | Public site key, baked in at build time. Dev without it: the always-pass test site key       |
-
-Set both or neither (secret only → sign-ups are rejected for a missing token; site key only → not verified). Test keys: <https://developers.cloudflare.com/turnstile/troubleshooting/testing/>. Scripts that call `/api/auth/sign-up/email` locally must send `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`.
-
-### Rate limiting
-
-`RL_AI` and `RL_ROOM` are Workers Rate Limiting bindings in `wrangler.toml` (also enforced locally by Miniflare). Pick account-unique `namespace_id`s; without the bindings the code allows everything.
-
-### Email (Resend)
-
-| Variable         | Required | Description                                     |
-| ---------------- | -------- | ----------------------------------------------- |
-| `EMAIL_USER`     | Yes      | From address for transactional emails           |
-| `RESEND_API_KEY` | Yes      | Resend API key (verification, OTP, magic links) |
-
-### Polar billing
-
-| Variable                            | Required | Description                                     |
-| ----------------------------------- | -------- | ----------------------------------------------- |
-| `POLAR_ACCESS_TOKEN`                | Yes      | Polar organization access token                 |
-| `POLAR_WEBHOOK_SECRET`              | Yes      | Verifies webhooks at `/api/auth/polar/webhooks` |
-| `POLAR_ENVIRONMENT`                 | Yes      | `sandbox` or `production`                       |
-| `POLAR_PRODUCT_PRO_MONTHLY_ID`      | Yes      | Product for checkout slug `pro-monthly`         |
-| `POLAR_PRODUCT_PRO_YEARLY_ID`       | Yes      | Product for checkout slug `pro-yearly`          |
-| `POLAR_PRODUCT_PRO_PLUS_MONTHLY_ID` | Yes      | Product for checkout slug `pro-plus-monthly`    |
-| `POLAR_PRODUCT_PRO_PLUS_YEARLY_ID`  | Yes      | Product for checkout slug `pro-plus-yearly`     |
-
-### Cloudflare R2
-
-The Worker uses native `R2` bindings: bucket `papergenerals` for production and `papergenerals-dev` for development (local dev uses Wrangler's R2 emulator). Create both buckets before deploying. For public media delivery, connect a custom domain to the production bucket and set `VITE_CLOUD_FLARE_R2_URL`.
-
-| Variable                  | Required | Description                       |
-| ------------------------- | -------- | --------------------------------- |
-| `VITE_CLOUD_FLARE_R2_URL` | Optional | Public base URL for reading media |
-
-### API namespaces
-
-- `app.*`: user-facing APIs (`user`, `feedback`, `game`, `ai`)
-- `panel.*`: admin APIs (`user`, `stat`, `feedback`)
-- `common.*` / `auth.*`: shared and auth-related endpoints
-
-## Deployment
-
-The Worker is named `papergenerals-web` and is configured in [`apps/web/wrangler.toml`](apps/web/wrangler.toml). Step-by-step guide in Chinese (free-plan quotas, API token permissions, Turnstile, custom domain, staging, China access): [docs/部署指南.md](docs/部署指南.md).
-
-1. Create the D1 database and R2 buckets, then put the real `database_id` into `wrangler.toml`.
-2. Apply the schema to the production database (a single migration, `packages/db/src/migrations/0000_init.sql`; the GameRoom Durable Object migration `v1` is applied by `wrangler deploy`):
-
-   ```bash
-   pnpm run db:migrate:production
-   ```
-
-3. Set production secrets:
-
-   ```bash
-   cd apps/web
-   wrangler secret put BETTER_AUTH_SECRET
-   wrangler secret put TURNSTILE_SECRET_KEY   # plus VITE_TURNSTILE_SITE_KEY at build time
-   wrangler secret put RESEND_API_KEY
-   wrangler secret put POLAR_ACCESS_TOKEN
-   wrangler secret put POLAR_WEBHOOK_SECRET
-   ```
-
-4. Build and deploy:
-
-   ```bash
-   pnpm run deploy
-   ```
+| 文档                                                                                 | 内容                                                  |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| [docs/design/方案分析.md](docs/design/方案分析.md)                                   | 可行性分析、技术选型、路线图、风险                    |
+| [docs/部署指南.md](docs/部署指南.md)                                                 | Cloudflare 部署步骤、免费额度测算、国内访问、扩容清单 |
+| [docs/进展报告.md](docs/进展报告.md)                                                 | 开发进展记录                                          |
+| [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                          |
+| [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                        |
 
 ## License
 
-[MIT License](LICENSE)
+[MIT](LICENSE)

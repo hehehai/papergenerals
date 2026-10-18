@@ -24,7 +24,7 @@ export const site = {
   author: "Paper Generals",
   authorUrl: "https://papergenerals.com",
   // Placeholder until the public repository exists.
-  githubUrl: "https://github.com/papergenerals/papergenerals",
+  githubUrl: "https://github.com/hehehai/papergenerals",
   ogImage: "https://papergenerals.com/images/og.jpg",
   icons: [{ rel: "icon", url: "/favicon.svg", type: "image/svg+xml" }],
 };
