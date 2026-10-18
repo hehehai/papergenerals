@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import {
   Cloud,
@@ -38,6 +38,10 @@ import {
 
 /** Unlisted style guide for the doodle design system (see components/doodle/README.md). */
 export const Route = createFileRoute("/(app)/dev/doodle")({
+  // Internal preview page: only available in development builds.
+  beforeLoad: () => {
+    if (!import.meta.env.DEV) throw notFound();
+  },
   head: () => ({
     meta: [
       { title: "Doodle 组件 · 纸上谈兵" },

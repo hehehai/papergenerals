@@ -9,7 +9,7 @@ import {
   type Side,
   type StickerId,
 } from "@papergenerals/game";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DoodleCard, DoodleSegmented, Underline } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/piece-character";
@@ -32,6 +32,10 @@ import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
  * `?set=ocean` shows one set only, `?only=sets|stickers|themes` one section.
  */
 export const Route = createFileRoute("/(app)/dev/sets")({
+  // Internal preview page: only available in development builds.
+  beforeLoad: () => {
+    if (!import.meta.env.DEV) throw notFound();
+  },
   validateSearch: (s: Record<string, unknown>) => ({
     set: typeof s.set === "string" ? s.set : undefined,
     only: typeof s.only === "string" ? s.only : undefined,

@@ -61,7 +61,7 @@ export function PieceSoundControls({
           「{PIECE_NAMES[side][type]}」走动时的叫声 · 对手也听得到
         </small>
       </h3>
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
         {SOUND_PRESETS.map((id) => {
           const on = value === id;
           return (
