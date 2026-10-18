@@ -15,6 +15,7 @@ interface __BaseEnv_Env {
 	EMAIL_USER: string;
 	RESEND_API_KEY: string;
 	AI_MOCK: string;
+	AIHUBMIX_API_KEY: string;
 	GAME_ROOM: DurableObjectNamespace<import("./src/server").GameRoom>;
 }
 declare namespace Cloudflare {
@@ -29,7 +30,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "CORS_ORIGIN" | "BETTER_AUTH_URL" | "POLAR_ENVIRONMENT" | "AI_DAILY_GLOBAL_CAP" | "NODE_ENV" | "BETTER_AUTH_SECRET" | "EMAIL_USER" | "RESEND_API_KEY" | "AI_MOCK">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "CORS_ORIGIN" | "BETTER_AUTH_URL" | "POLAR_ENVIRONMENT" | "AI_DAILY_GLOBAL_CAP" | "NODE_ENV" | "BETTER_AUTH_SECRET" | "EMAIL_USER" | "RESEND_API_KEY" | "AI_MOCK" | "AIHUBMIX_API_KEY">> {}
 }
 declare module "*.txt" {
 	const value: string;

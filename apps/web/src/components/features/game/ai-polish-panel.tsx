@@ -1,5 +1,6 @@
-import { site } from "@papergenerals/common";
 import {
+  AI_POLISH_HINT_MAX,
+  type AiPolishStyle,
   PIECE_TYPE_LABELS,
   type PieceDesign,
   type PieceType,
@@ -18,10 +19,7 @@ import {
 import { drawStrokes } from "@/game/draw-strokes";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
 
-type AiStyle = "pencil" | "crayon" | "ink";
-type AiQuality = "fast" | "fine";
-
-const STYLES: [AiStyle, string, string][] = [
+const STYLES: [AiPolishStyle, string, string][] = [
   ["pencil", "彩铅", "软软的彩色铅笔，看得见笔触"],
   ["crayon", "蜡笔", "粗粗的蜡笔，颜色鲜亮"],
   ["ink", "钢笔淡彩", "圆珠笔线条 + 淡淡水彩"],
@@ -70,7 +68,7 @@ type Phase =
   | { kind: "idle" }
   | { kind: "generating"; startedAt: number }
   | { kind: "result"; result: Result }
-  | { kind: "error"; message: string; upgrade: boolean };
+  | { kind: "error"; message: string };
 
 export interface AiPolishPanelProps {
   signedIn: boolean;
@@ -96,9 +94,13 @@ export function AiPolishPanel({
 }: AiPolishPanelProps) {
   const queryClient = useQueryClient();
   const quotaOptions = orpc.app.ai.quota.queryOptions();
-  const quota = useQuery({ ...quotaOptions, enabled: signedIn });
-  const [style, setStyle] = useState<AiStyle>("pencil");
-  const quality: AiQuality = "fast";
+  const quota = useQuery({
+    ...quotaOptions,
+    enabled: signedIn,
+    // Another tab's polish is running: look again until it is done.
+    refetchInterval: (q) => (q.state.data?.busy ? 5000 : false),
+  });
+  const [style, setStyle] = useState<AiPolishStyle>("pencil");
   const [hint, setHint] = useState(PIECE_SUBJECTS[type]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const busy = useRef(false);
@@ -131,12 +133,14 @@ export function AiPolishPanel({
     );
 
   const strokes = design?.strokes ?? [];
-  const costs = quota.data?.costs ?? { fast: 1, fine: 3 };
-  const cost = costs[quality];
+  const cost = 1;
+  const limit = quota.data?.limit;
   const remaining = quota.data?.remaining;
   const noQuota =
     (remaining !== undefined && remaining < cost) ||
     quota.data?.globalExhausted === true;
+  // A polish from another tab or device is still running.
+  const otherBusy = quota.data?.busy === true && phase.kind !== "generating";
   const generating = phase.kind === "generating";
   // Only an AI picture can be removed here (not a built-in character).
   const hasArt = design?.art?.kind === "paper";
@@ -151,13 +155,16 @@ export function AiPolishPanel({
         pieceType: forType,
         image: renderPolishInput(design, side),
         style,
-        quality,
         hint: hint.trim() || undefined,
-        seed: Math.floor(Math.random() * 2_147_483_647),
       });
       queryClient.setQueryData(quotaOptions.queryKey, (q) =>
         q
-          ? { ...q, remaining: out.remaining, used: q.limit - out.remaining }
+          ? {
+              ...q,
+              remaining: out.remaining,
+              used: q.limit - out.remaining,
+              busy: false,
+            }
           : q
       );
       // Prepare the cut-out now: the card shows it, and the 3D preview gets
@@ -186,10 +193,9 @@ export function AiPolishPanel({
         kind: "error",
         message: quotaOut
           ? getErrorMessage(error, "今天的 AI 润色次数用完啦，明天再来吧")
-          : code === "FORBIDDEN"
-            ? getErrorMessage(error, "这个画质暂时用不了")
+          : code === "CONFLICT"
+            ? getErrorMessage(error, "上一张还在画呢，等它画完再来～")
             : getErrorMessage(error, "AI 画师走神了，请稍后再试"),
-        upgrade: quotaOut || code === "FORBIDDEN",
       });
       void quota.refetch();
     } finally {
@@ -205,7 +211,7 @@ export function AiPolishPanel({
           {remaining === undefined
             ? "查看今天的次数…"
             : remaining > 0
-              ? `今天还能润色 ${remaining} 次`
+              ? `今天还能润色 ${remaining} 次（每天 ${limit} 次）`
               : quota.data?.globalExhausted
                 ? "今天全站名额用完啦"
                 : "今天的次数用完啦"}
@@ -250,7 +256,7 @@ export function AiPolishPanel({
               size="sm"
               frameClassName="min-w-0 flex-1"
               value={hint}
-              maxLength={40}
+              maxLength={AI_POLISH_HINT_MAX}
               placeholder={PIECE_SUBJECTS[type]}
               onChange={(e) => setHint(e.target.value)}
               data-testid="ai-hint"
@@ -273,7 +279,7 @@ export function AiPolishPanel({
             <DoodleButton
               tone="purple"
               data-testid="ai-polish"
-              disabled={!strokes.length || noQuota || generating}
+              disabled={!strokes.length || noQuota || generating || otherBusy}
               onClick={generate}
             >
               ✦ 开始润色
@@ -282,23 +288,11 @@ export function AiPolishPanel({
               {!strokes.length
                 ? "先在画布上画几笔，AI 才知道要画什么"
                 : noQuota
-                  ? site.billingEnabled
-                    ? "今天的次数不够了，明天再来或升级会员"
-                    : "今天的次数不够了，明天再来吧"
-                  : `大约要 3–10 秒 · 消耗 ${cost} 次`}
+                  ? "今天的次数不够了，明天再来吧"
+                  : otherBusy
+                    ? "上一张还在画呢，等它画完再来～"
+                    : `大约要 10–20 秒 · 消耗 ${cost} 次`}
             </span>
-            {site.billingEnabled &&
-              noQuota &&
-              strokes.length > 0 &&
-              phase.kind !== "error" && (
-                <DoodleButton
-                  render={<Link to="/prices" />}
-                  size="xs"
-                  tone="red"
-                >
-                  升级会员
-                </DoodleButton>
-              )}
           </div>
           {hasArt && (
             <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-pencil">
@@ -445,7 +439,7 @@ function Sketching({ startedAt }: { startedAt: number }) {
       </div>
       <p className="font-hand text-2xl">{line}</p>
       <p className="text-[15px] text-faint">
-        已经画了 {secs} 秒，一般 3–10 秒就好
+        已经画了 {secs} 秒，一般 10–20 秒就好
       </p>
     </div>
   );
@@ -502,7 +496,7 @@ function ResultCard({
           tone="purple"
           data-testid="ai-retry"
           disabled={!canRetry}
-          title={`换个随机种子再画一张，消耗 ${cost} 次`}
+          title={`再画一张，消耗 ${cost} 次`}
           onClick={onRetry}
         >
           再来一张
