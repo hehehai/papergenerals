@@ -96,7 +96,13 @@ export type AiPieceArt = z.infer<typeof aiPieceArtSchema>;
  * apps/web/src/game/sets/<id>.ts) — append new ids, never rename or remove
  * one (saved sets and rooms refer to them). See docs/套装与贴纸开发.md.
  */
-export const BUILTIN_ART_IDS = ["forest", "ocean", "sweets", "cats"] as const;
+export const BUILTIN_ART_IDS = [
+  "forest",
+  "ocean",
+  "sweets",
+  "cats",
+  "heroes",
+] as const;
 export type BuiltinArtId = (typeof BUILTIN_ART_IDS)[number];
 export const builtinPieceArtSchema = z.object({
   kind: z.literal("builtin"),
@@ -185,6 +191,8 @@ export const SOUND_PRESETS = [
   "mute",
   "meow",
   "dingdong",
+  "gong",
+  "wardrum",
 ] as const;
 export type SoundPresetId = (typeof SOUND_PRESETS)[number];
 export type PieceSounds = Partial<Record<PieceType, SoundPresetId>>;

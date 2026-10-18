@@ -398,6 +398,72 @@ const PRESETS: Record<Exclude<SoundPresetId, "default">, VoiceFn> = {
       note(0.2, 784, 0.32);
     }
   },
+  /** 小锣: a small opera gong "哐", its pitch bending up (two on capture). */
+  gong: (v, cap) => {
+    const clang = (at: number, dur: number, g: number) => {
+      tone(v, {
+        f: 600,
+        to: 700,
+        glide: dur * 0.7,
+        at,
+        dur,
+        gain: g,
+        attack: 0.003,
+      });
+      tone(v, {
+        f: 890,
+        to: 1030,
+        glide: dur * 0.6,
+        at,
+        dur: dur * 0.7,
+        gain: g * 0.45,
+        attack: 0.003,
+      });
+      tone(v, {
+        f: 1270,
+        to: 1450,
+        at,
+        dur: dur * 0.4,
+        gain: g * 0.22,
+        attack: 0.002,
+      });
+      noise(v, { at, dur: 0.05, gain: g * 0.5, f: 2600, q: 1.4 });
+    };
+    if (cap) {
+      clang(0, 0.2, 0.15);
+      clang(0.16, 0.38, 0.18);
+    } else clang(0, 0.48, 0.18);
+  },
+  /** 战鼓: a deep war-drum "咚" (咚·咚 on capture). */
+  wardrum: (v, cap) => {
+    const boom = (at: number, g: number) => {
+      tone(v, {
+        f: 150,
+        to: 66,
+        glide: 0.16,
+        at,
+        dur: 0.34,
+        gain: g,
+        attack: 0.004,
+        lp: 700,
+      });
+      tone(v, {
+        f: 290,
+        to: 150,
+        glide: 0.08,
+        at,
+        dur: 0.12,
+        gain: g * 0.35,
+        attack: 0.003,
+      });
+      noise(v, { at, dur: 0.07, gain: g * 0.55, f: 220, q: 0.7 });
+      noise(v, { at, dur: 0.02, gain: g * 0.18, f: 1600, q: 1 });
+    };
+    if (cap) {
+      boom(0, 0.21);
+      boom(0.18, 0.28);
+    } else boom(0, 0.28);
+  },
 };
 
 /** A cat's "meow": a nasal buzz gliding up then down, its vowel opening. */

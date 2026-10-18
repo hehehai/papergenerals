@@ -38,6 +38,7 @@ export const CHARACTER_SETS: Record<BuiltinArtId, SetEntry> = {
   ocean: { name: "海洋派对", hint: "海里的朋友们", category: "动物", load: () => import("./ocean") },
   sweets: { name: "甜品铺", hint: "甜甜的点心们", category: "美食", load: () => import("./sweets") },
   cats: { name: "喵喵军团", hint: "穿上戏服的猫咪", category: "动物", load: () => import("./cats") },
+  heroes: { name: "古风小将", hint: "Q 版古代小军团", category: "古风", load: () => import("./heroes") },
 };
 
 /** Set ids in gallery order (= `BUILTIN_ART_IDS` order). */
