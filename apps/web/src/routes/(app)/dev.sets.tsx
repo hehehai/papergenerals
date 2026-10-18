@@ -5,6 +5,7 @@ import {
   PIECE_TYPES,
   type PieceDesign,
   type PieceType,
+  SAMPLE_SET,
   type Side,
   type StickerId,
 } from "@papergenerals/game";
@@ -171,20 +172,33 @@ function StickerCell({ id }: { id: StickerId }) {
   );
 }
 
+/** Where the 一键装扮 preview puts the themes. */
+type ThemeBase = BuiltinArtId | "lines" | "classic";
+
 function ThemeRow({
   theme,
   set,
   side,
 }: {
   theme: (typeof DECOR_THEMES)[number];
-  set: BuiltinArtId;
+  set: ThemeBase;
   side: Side;
 }) {
-  // the theme on all 7 characters of a set (anchors need the set loaded)
-  const def = useCharacterSets([set])[set];
-  const designs = PIECE_TYPES.map((t): PieceDesign => {
-    const d = builtinDesign(set);
-    return def ? { ...d, decor: { stickers: applyTheme(theme, t, d) } } : d;
+  // the theme on all 7 characters of a set (anchors need the set loaded),
+  // or on 线条套装 / 经典棋子
+  const art = set === "lines" || set === "classic" ? null : set;
+  const def = useCharacterSets(art ? [art] : [])[art ?? "forest"];
+  const designs = PIECE_TYPES.map((t): PieceDesign | null => {
+    const d = art
+      ? builtinDesign(art)
+      : set === "lines"
+        ? (SAMPLE_SET.pieces[t] ?? null)
+        : null;
+    if (art && !def) return d;
+    const stickers = applyTheme(theme, t, d);
+    return d
+      ? { ...d, decor: { stickers } }
+      : { v: 1, style: "wire", strokes: [], decor: { stickers } };
   });
   return (
     <div className="flex flex-wrap items-center gap-2" data-theme={theme.id}>
@@ -194,7 +208,7 @@ function ThemeRow({
       {PIECE_TYPES.map((t, i) => (
         <Thumb
           key={t}
-          design={designs[i]!}
+          design={designs[i] ?? null}
           side={side}
           type={t}
           ready
@@ -207,7 +221,7 @@ function ThemeRow({
 
 function SetsPreview() {
   const { set, only } = Route.useSearch();
-  const [themeSet, setThemeSet] = useState<BuiltinArtId>("forest");
+  const [themeSet, setThemeSet] = useState<ThemeBase>("forest");
   const [side, setSide] = useState<Side>("r");
   const [, setFonts] = useState(false);
   useEffect(() => {
@@ -272,10 +286,14 @@ function SetsPreview() {
               size="sm"
               value={themeSet}
               onValueChange={setThemeSet}
-              options={CHARACTER_SET_IDS.map((id) => ({
-                value: id,
-                label: CHARACTER_SETS[id].name,
-              }))}
+              options={[
+                ...CHARACTER_SET_IDS.map((id) => ({
+                  value: id as ThemeBase,
+                  label: CHARACTER_SETS[id].name,
+                })),
+                { value: "lines", label: "线条" },
+                { value: "classic", label: "经典" },
+              ]}
             />
             <DoodleSegmented
               aria-label="阵营"

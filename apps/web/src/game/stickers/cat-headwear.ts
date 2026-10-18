@@ -9,6 +9,7 @@ import {
   smooth,
   type Pt,
 } from "./kit";
+import { moreHeadwear } from "./more-headwear";
 
 export default defineCategory({
   id: "headwear",
@@ -108,5 +109,6 @@ export default defineCategory({
         ]);
       },
     },
+    ...moreHeadwear,
   },
 });

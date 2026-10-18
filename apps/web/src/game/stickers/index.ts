@@ -20,6 +20,8 @@ import accessory from "./cat-accessory";
 import face from "./cat-face";
 import headwear from "./cat-headwear";
 import nature from "./cat-nature";
+import festival from "./cat-festival";
+import effects from "./cat-effects";
 import { type AnyStickerCategory, type Ctx, INK, type StickerDef } from "./kit";
 
 /** The picker's tabs, in order. */
@@ -28,6 +30,8 @@ export const STICKER_CATEGORIES = [
   face,
   accessory,
   nature,
+  festival,
+  effects,
 ] as const satisfies readonly AnyStickerCategory[];
 
 // Every id of STICKER_IDS must be drawn by exactly one category: a missing

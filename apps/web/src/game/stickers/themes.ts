@@ -23,6 +23,7 @@ import {
 import { CLASSIC_DISC_TOP } from "../draw-strokes";
 import { getLoadedSet } from "../sets";
 import { characterAnchors } from "../sets/kit";
+import { FESTIVE_THEMES } from "./themes-festive";
 
 type P = [number, number];
 
@@ -170,6 +171,7 @@ export const DECOR_THEMES: DecorTheme[] = [
       ];
     },
   },
+  ...FESTIVE_THEMES,
 ];
 
 /** The stickers a theme gives every piece type (≤ MAX_STICKERS each). */
