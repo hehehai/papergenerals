@@ -1,4 +1,5 @@
 import {
+  type AvatarConfig,
   type EndReason,
   END_REASON_LABELS,
   ENGINE_LEVEL_ORDER,
@@ -11,6 +12,7 @@ import {
   other,
   DEFAULT_SET,
   type PieceType,
+  ROBOT_AVATAR,
   type Side,
   type Square,
   sameSquare,
@@ -22,6 +24,7 @@ import {
   DoodleButton,
   DoodleCard,
   DoodleSegmented,
+  PgAvatar,
   RoughBox,
   Star,
   Sun,
@@ -53,6 +56,7 @@ import {
 } from "@/game/audio";
 import type { BoardScene, Designs } from "@/game/board-scene";
 import { EngineCancelledError, EngineClient } from "@/game/engine-client";
+import { useMyAvatar } from "@/game/avatar/use-my-avatar";
 import { getGuestIdentity } from "@/game/guest";
 import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
@@ -78,7 +82,12 @@ import {
   useWideLayout,
 } from "./game-hud";
 import { PieceCharacter } from "./piece-character";
-import { ResultPanel, reasonTextFor, verdictFor } from "./result-panel";
+import {
+  ResultPanel,
+  type ResultPlayer,
+  reasonTextFor,
+  verdictFor,
+} from "./result-panel";
 import { SoundButton } from "./sound-settings";
 
 /** The computer never answers faster than this (feels less robotic). */
@@ -150,6 +159,7 @@ export function AiGameView() {
   const [guestName, setGuestName] = useState("你");
   useEffect(() => setGuestName(getGuestIdentity().name), []);
   const myName = session?.user?.name || guestName;
+  const { avatar: myAvatar } = useMyAvatar();
 
   const myDesigns = useMyDesigns();
   const designs: Designs = useMemo(() => {
@@ -514,7 +524,7 @@ export function AiGameView() {
           top: (
             <PlayerHud
               active={playing && turn === top}
-              avatar={<RobotDoodle thinking={thinking} />}
+              avatar={ROBOT_AVATAR}
               captured={caps[top]}
               className={compact ? "min-w-0 flex-1" : undefined}
               clock={aiRemainingMs(game, top, turn, playing)}
@@ -534,6 +544,7 @@ export function AiGameView() {
           bottom: (
             <PlayerHud
               active={playing && turn === bottom}
+              avatar={myAvatar}
               captured={caps[bottom]}
               className={compact ? undefined : "mt-auto"}
               clock={aiRemainingMs(game, bottom, turn, playing)}
@@ -748,6 +759,7 @@ export function AiGameView() {
             setResultPeek(false);
             undo();
           }}
+          me={{ name: myName, avatar: myAvatar }}
           outcome={outcome}
           peek={resultPeek}
           records={records}
@@ -802,7 +814,9 @@ function AiResult({
   onSetup,
   peek,
   onPeekChange,
+  me,
 }: {
+  me: { name: string; avatar: AvatarConfig | null };
   game: AiGameState;
   outcome: { result: "r" | "b" | "draw"; reason: EndReason };
   records: readonly MoveRecord[];
@@ -830,6 +844,12 @@ function AiResult({
   return (
     <ResultPanel
       durationMs={aiDuration(game)}
+      players={
+        {
+          [game.human]: { ...me, you: true },
+          [other(game.human)]: { name: "电脑", avatar: ROBOT_AVATAR },
+        } as Record<Side, ResultPlayer>
+      }
       extra={
         <>
           {canUndo && (
@@ -1001,9 +1021,7 @@ function SetupPage({
             </div>
             <span className="font-brush text-[48px] text-ink">对</span>
             <div className="flex flex-col items-center">
-              <span className="size-[88px] p-2">
-                <RobotDoodle thinking={false} />
-              </span>
+              <PgAvatar config={ROBOT_AVATAR} name="电脑" size={88} />
               <span className="font-cute text-[16px] text-ink-soft">
                 电脑 · {ENGINE_LEVELS[level].label}
               </span>
@@ -1111,77 +1129,5 @@ function SetupPage({
         </DoodleCard>
       </div>
     </div>
-  );
-}
-
-function RobotDoodle({ thinking }: { thinking: boolean }) {
-  return (
-    <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-      <path
-        d="M24 9 L24.6 4.5"
-        stroke="var(--pg-ink)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="24.8"
-        cy="3.8"
-        r="2.3"
-        fill={thinking ? "#ff8787" : "#fffdf6"}
-        stroke="var(--pg-ink)"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M10.5 12.5 Q24 7.8 37.8 11.6 Q41.6 25 38.2 37.5 Q24 41.2 10.2 38.1 Q6.8 25 10.5 12.5 Z"
-        fill="#fffdf6"
-        stroke="var(--pg-ink)"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M6.2 21 Q4.2 25 6.4 29 M41.8 21 Q43.8 25 41.6 29"
-        fill="none"
-        stroke="var(--pg-ink)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      {thinking ? (
-        <>
-          <path
-            d="M15 21.5 Q18 19 21 21.5 M27 21.5 Q30 19 33 21.5"
-            fill="none"
-            stroke="var(--pg-ink)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M18 31 Q20 29.5 22 31 T26 31 T30 31"
-            fill="none"
-            stroke="var(--pg-ink)"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </>
-      ) : (
-        <>
-          <circle cx="18" cy="21.5" r="2.6" fill="var(--pg-ink)" />
-          <circle cx="30" cy="21.5" r="2.6" fill="var(--pg-ink)" />
-          <path
-            d="M17.5 29.5 Q24 34 30.5 29.2"
-            fill="none"
-            stroke="var(--pg-ink)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-      <path
-        d="M12.5 26 Q14 27.2 15.5 26 M32.5 26 Q34 27.2 35.5 26"
-        fill="none"
-        stroke="#ff8787"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }

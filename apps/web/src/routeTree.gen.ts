@@ -30,11 +30,13 @@ import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/f
 import { Route as adminPanelUsersRouteImport } from './routes/(admin)/panel/users'
 import { Route as appuserAccountRouteRouteImport } from './routes/(app)/(user)/account/route'
 import { Route as appuserFeedbackRouteImport } from './routes/(app)/(user)/feedback'
+import { Route as appDevAvatarsRouteImport } from './routes/(app)/dev.avatars'
 import { Route as appDevDoodleRouteImport } from './routes/(app)/dev.doodle'
 import { Route as appDevSetsRouteImport } from './routes/(app)/dev.sets'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc/$'
 import { Route as appuserAccountIndexRouteImport } from './routes/(app)/(user)/account/index'
+import { Route as appuserAccountAvatarRouteImport } from './routes/(app)/(user)/account/avatar'
 import { Route as appuserAccountProfileRouteImport } from './routes/(app)/(user)/account/profile'
 import { Route as appuserAccountSettingsRouteImport } from './routes/(app)/(user)/account/settings'
 import { Route as appuserAccountSubscriptionRouteImport } from './routes/(app)/(user)/account/subscription'
@@ -142,6 +144,11 @@ const appuserFeedbackRoute = appuserFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => appRouteRoute,
 } as any)
+const appDevAvatarsRoute = appDevAvatarsRouteImport.update({
+  id: '/dev/avatars',
+  path: '/dev/avatars',
+  getParentRoute: () => appRouteRoute,
+} as any)
 const appDevDoodleRoute = appDevDoodleRouteImport.update({
   id: '/dev/doodle',
   path: '/dev/doodle',
@@ -165,6 +172,11 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
 const appuserAccountIndexRoute = appuserAccountIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => appuserAccountRouteRoute,
+} as any)
+const appuserAccountAvatarRoute = appuserAccountAvatarRouteImport.update({
+  id: '/avatar',
+  path: '/avatar',
   getParentRoute: () => appuserAccountRouteRoute,
 } as any)
 const appuserAccountProfileRoute = appuserAccountProfileRouteImport.update({
@@ -203,11 +215,13 @@ export interface FileRoutesByFullPath {
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/feedback': typeof appuserFeedbackRoute
+  '/dev/avatars': typeof appDevAvatarsRoute
   '/dev/doodle': typeof appDevDoodleRoute
   '/dev/sets': typeof appDevSetsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/panel/': typeof adminPanelIndexRoute
+  '/account/avatar': typeof appuserAccountAvatarRoute
   '/account/profile': typeof appuserAccountProfileRoute
   '/account/settings': typeof appuserAccountSettingsRoute
   '/account/subscription': typeof appuserAccountSubscriptionRoute
@@ -230,11 +244,13 @@ export interface FileRoutesByTo {
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/feedback': typeof appuserFeedbackRoute
+  '/dev/avatars': typeof appDevAvatarsRoute
   '/dev/doodle': typeof appDevDoodleRoute
   '/dev/sets': typeof appDevSetsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/panel': typeof adminPanelIndexRoute
+  '/account/avatar': typeof appuserAccountAvatarRoute
   '/account/profile': typeof appuserAccountProfileRoute
   '/account/settings': typeof appuserAccountSettingsRoute
   '/account/subscription': typeof appuserAccountSubscriptionRoute
@@ -262,11 +278,13 @@ export interface FileRoutesById {
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
   '/(admin)/panel/users': typeof adminPanelUsersRoute
   '/(app)/(user)/feedback': typeof appuserFeedbackRoute
+  '/(app)/dev/avatars': typeof appDevAvatarsRoute
   '/(app)/dev/doodle': typeof appDevDoodleRoute
   '/(app)/dev/sets': typeof appDevSetsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/(admin)/panel/': typeof adminPanelIndexRoute
+  '/(app)/(user)/account/avatar': typeof appuserAccountAvatarRoute
   '/(app)/(user)/account/profile': typeof appuserAccountProfileRoute
   '/(app)/(user)/account/settings': typeof appuserAccountSettingsRoute
   '/(app)/(user)/account/subscription': typeof appuserAccountSubscriptionRoute
@@ -293,11 +311,13 @@ export interface FileRouteTypes {
     | '/panel/feedback'
     | '/panel/users'
     | '/feedback'
+    | '/dev/avatars'
     | '/dev/doodle'
     | '/dev/sets'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/panel/'
+    | '/account/avatar'
     | '/account/profile'
     | '/account/settings'
     | '/account/subscription'
@@ -320,11 +340,13 @@ export interface FileRouteTypes {
     | '/panel/feedback'
     | '/panel/users'
     | '/feedback'
+    | '/dev/avatars'
     | '/dev/doodle'
     | '/dev/sets'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/panel'
+    | '/account/avatar'
     | '/account/profile'
     | '/account/settings'
     | '/account/subscription'
@@ -351,11 +373,13 @@ export interface FileRouteTypes {
     | '/(admin)/panel/feedback'
     | '/(admin)/panel/users'
     | '/(app)/(user)/feedback'
+    | '/(app)/dev/avatars'
     | '/(app)/dev/doodle'
     | '/(app)/dev/sets'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/(admin)/panel/'
+    | '/(app)/(user)/account/avatar'
     | '/(app)/(user)/account/profile'
     | '/(app)/(user)/account/settings'
     | '/(app)/(user)/account/subscription'
@@ -521,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appuserFeedbackRouteImport
       parentRoute: typeof appRouteRoute
     }
+    '/(app)/dev/avatars': {
+      id: '/(app)/dev/avatars'
+      path: '/dev/avatars'
+      fullPath: '/dev/avatars'
+      preLoaderRoute: typeof appDevAvatarsRouteImport
+      parentRoute: typeof appRouteRoute
+    }
     '/(app)/dev/doodle': {
       id: '/(app)/dev/doodle'
       path: '/dev/doodle'
@@ -556,6 +587,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appuserAccountIndexRouteImport
       parentRoute: typeof appuserAccountRouteRoute
     }
+    '/(app)/(user)/account/avatar': {
+      id: '/(app)/(user)/account/avatar'
+      path: '/avatar'
+      fullPath: '/account/avatar'
+      preLoaderRoute: typeof appuserAccountAvatarRouteImport
+      parentRoute: typeof appuserAccountRouteRoute
+    }
     '/(app)/(user)/account/profile': {
       id: '/(app)/(user)/account/profile'
       path: '/profile'
@@ -581,6 +619,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface appuserAccountRouteRouteChildren {
+  appuserAccountAvatarRoute: typeof appuserAccountAvatarRoute
   appuserAccountProfileRoute: typeof appuserAccountProfileRoute
   appuserAccountSettingsRoute: typeof appuserAccountSettingsRoute
   appuserAccountSubscriptionRoute: typeof appuserAccountSubscriptionRoute
@@ -588,6 +627,7 @@ interface appuserAccountRouteRouteChildren {
 }
 
 const appuserAccountRouteRouteChildren: appuserAccountRouteRouteChildren = {
+  appuserAccountAvatarRoute: appuserAccountAvatarRoute,
   appuserAccountProfileRoute: appuserAccountProfileRoute,
   appuserAccountSettingsRoute: appuserAccountSettingsRoute,
   appuserAccountSubscriptionRoute: appuserAccountSubscriptionRoute,
@@ -605,6 +645,7 @@ interface appRouteRouteChildren {
   appIndexRoute: typeof appIndexRoute
   appuserAccountRouteRoute: typeof appuserAccountRouteRouteWithChildren
   appuserFeedbackRoute: typeof appuserFeedbackRoute
+  appDevAvatarsRoute: typeof appDevAvatarsRoute
   appDevDoodleRoute: typeof appDevDoodleRoute
   appDevSetsRoute: typeof appDevSetsRoute
 }
@@ -617,6 +658,7 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appIndexRoute: appIndexRoute,
   appuserAccountRouteRoute: appuserAccountRouteRouteWithChildren,
   appuserFeedbackRoute: appuserFeedbackRoute,
+  appDevAvatarsRoute: appDevAvatarsRoute,
   appDevDoodleRoute: appDevDoodleRoute,
   appDevSetsRoute: appDevSetsRoute,
 }

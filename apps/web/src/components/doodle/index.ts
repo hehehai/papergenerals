@@ -2,6 +2,8 @@
  * Paper Generals doodle design system. See ./README.md and /dev/doodle.
  */
 export { DoodleAvatar, DoodleBadge } from "./avatar";
+export { PgAvatar } from "./pg-avatar";
+export type { PgAvatarProps } from "./pg-avatar";
 export type { DoodleAvatarProps, DoodleBadgeProps } from "./avatar";
 export { DoodleButton, Spinner } from "./button";
 export type { DoodleButtonProps, DoodleButtonSize } from "./button";

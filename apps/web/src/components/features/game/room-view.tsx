@@ -277,6 +277,8 @@ export function RoomView({ code }: { code: string }) {
       side,
       compact,
       name: p?.name ?? "空位",
+      avatar: p?.avatar ?? null,
+      avatarSeed: p?.id ?? null,
       you: mySide === side,
       meta: playerMeta(p),
       clock: remainingMs(state, side, room.clockOffset),
@@ -481,6 +483,10 @@ export function RoomView({ code }: { code: string }) {
   );
 }
 
+function resultPlayer(p: PlayerInfo | null, you: boolean) {
+  return p ? { name: p.name, avatar: p.avatar, seed: p.id, you } : null;
+}
+
 function playerMeta(p: PlayerInfo | null) {
   if (!p) return "等待入座";
   return p.guest ? "游客" : null;
@@ -564,6 +570,10 @@ function RoomResult({
   return (
     <ResultPanel
       durationMs={roomDuration(state)}
+      players={{
+        r: resultPlayer(state.players.r, me === "r"),
+        b: resultPlayer(state.players.b, me === "b"),
+      }}
       lastPiece={
         lastPiece ? { type: lastPiece.type, side: lastPiece.side } : null
       }

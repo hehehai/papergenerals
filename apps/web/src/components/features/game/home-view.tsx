@@ -172,12 +172,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
           </nav>
 
           {user ? (
-            <PlayerCard
-              className="mt-6"
-              image={user.image}
-              name={user.name}
-              stats={me.data}
-            />
+            <PlayerCard className="mt-6" name={user.name} stats={me.data} />
           ) : (
             <GuestCard className="mt-6" />
           )}

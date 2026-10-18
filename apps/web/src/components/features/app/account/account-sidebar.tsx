@@ -1,11 +1,12 @@
 import { site } from "@papergenerals/common";
+import { parseAvatar } from "@papergenerals/game";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  DoodleAvatar,
   DoodleButton,
   DoodleCard,
   Highlight,
+  PgAvatar,
 } from "@/components/doodle";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
@@ -32,6 +33,12 @@ const allAccountItems = [
     to: "/account/profile",
     label: "个人资料",
     icon: "i-hugeicons-user-account",
+    exact: false,
+  },
+  {
+    to: "/account/avatar",
+    label: "头像",
+    icon: "i-hugeicons-paint-brush-04",
     exact: false,
   },
   {
@@ -66,7 +73,7 @@ export function AccountSidebar() {
     ...user,
     name: profile?.name ?? user?.name ?? "棋友",
     email: profile?.email ?? user?.email ?? "",
-    image: profile?.image ?? user?.image,
+    avatar: profile?.avatar ?? parseAvatar(user?.avatar),
   };
   const isActive = (item: NavItem) =>
     item.exact
@@ -82,12 +89,13 @@ export function AccountSidebar() {
     <aside className="min-w-0 space-y-5">
       <DoodleCard className="px-5 pt-7 pb-5" rotate={-0.8} tape tone="white">
         <div className="flex items-center gap-4 lg:flex-col lg:text-center">
-          <DoodleAvatar
-            name={displayUser.name}
-            size={72}
-            src={displayUser.image}
-            tone="red"
-          />
+          <Link
+            aria-label="换头像"
+            className="dd-focus shrink-0 rounded-full transition-transform hover:-rotate-3"
+            to="/account/avatar"
+          >
+            <PgAvatar config={displayUser.avatar} seed={user?.id} size={84} />
+          </Link>
           <div className="min-w-0 lg:w-full">
             <p className="truncate font-hand text-[1.75rem] text-ink leading-tight">
               {displayUser.name}

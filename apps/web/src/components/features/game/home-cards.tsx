@@ -2,18 +2,18 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  DoodleAvatar,
   DoodleButton,
   DoodleCard,
   DoodleDivider,
   DoodleInput,
+  PgAvatar,
   Underline,
 } from "@/components/doodle";
+import { useMyAvatar } from "@/game/avatar/use-my-avatar";
 import { getGuestIdentity, setGuestName } from "@/game/guest";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
 import { cn } from "@/lib/utils";
-import { PieceCharacter } from "./piece-character";
 
 export interface MyStats {
   wins: number;
@@ -24,17 +24,16 @@ export interface MyStats {
 /** Bottom-left player card (mockup 01): avatar, name and 战绩. */
 export function PlayerCard({
   name,
-  image,
   stats,
   className,
 }: {
   name: string;
-  image?: string | null;
   /** From `app.game.me`; undefined while loading. */
   stats: MyStats | undefined;
   className?: string;
 }) {
   const total = stats ? stats.wins + stats.losses + stats.draws : 0;
+  const { avatar } = useMyAvatar();
   return (
     <DoodleCard
       className={cn("px-4 py-3.5", className)}
@@ -44,14 +43,25 @@ export function PlayerCard({
       tone="white"
     >
       <div className="flex items-center gap-3.5">
-        <DoodleAvatar
-          fallback={<PieceCharacter label="" side="r" size={50} type="P" />}
-          size={64}
-          src={image}
-          tone="red"
-        />
+        <Link
+          aria-label="换头像"
+          className="dd-focus shrink-0 rounded-full transition-transform hover:-rotate-3"
+          title="换头像"
+          to="/account/avatar"
+        >
+          <PgAvatar config={avatar} size={66} />
+        </Link>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-2xl">{name}</div>
+          <div className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate text-2xl">{name}</span>
+            <Link
+              className="shrink-0 font-hand text-base text-crayon-blue hover:underline"
+              data-testid="change-avatar"
+              to="/account/avatar"
+            >
+              换个头像 ✎
+            </Link>
+          </div>
           {stats ? (
             total > 0 ? (
               <div className="text-lg leading-snug">
@@ -79,6 +89,7 @@ export function PlayerCard({
 /** Guest version: editable nickname + a nudge to sign in to keep 战绩. */
 export function GuestCard({ className }: { className?: string }) {
   const [name, setName] = useState("");
+  const { avatar } = useMyAvatar();
   useEffect(() => {
     setName(getGuestIdentity().name);
   }, []);
@@ -91,11 +102,7 @@ export function GuestCard({ className }: { className?: string }) {
       tone="white"
     >
       <div className="flex items-center gap-3.5">
-        <DoodleAvatar
-          fallback={<PieceCharacter side="r" size={50} type="P" />}
-          size={64}
-          tone="red"
-        />
+        <PgAvatar config={avatar} size={66} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-lg">
             <span className="shrink-0">游客</span>

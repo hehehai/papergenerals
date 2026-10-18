@@ -4,6 +4,7 @@
  * sticky notes (将军 / 求和 / hints) and the mobile bottom sheet.
  */
 import {
+  type AvatarConfig,
   type ChatLine,
   type MoveRecord,
   PIECE_NAMES,
@@ -12,7 +13,7 @@ import {
 } from "@papergenerals/game";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
-  DoodleAvatar,
+  PgAvatar,
   DoodleButton,
   DoodleCard,
   DoodleInput,
@@ -24,7 +25,6 @@ import {
 import { Pen } from "@/components/doodle/lib/pen";
 import { formatClock } from "@/game/replay";
 import { cn } from "@/lib/utils";
-import { PieceCharacter } from "./piece-character";
 
 export const SIDE_LABEL: Record<Side, string> = { r: "红方", b: "黑方" };
 /** Ink colors of the two sides on paper (mockup 03). */
@@ -101,32 +101,19 @@ export function HudHeadline({
 
 // ---------------------------------------------------------------- avatars
 
-/** Round pencil frame with the side's 帅/将 character (or a custom doodle). */
+/** A player's 手绘组合头像 (saved one, else the fixed one of `seed`). */
 export function PlayerAvatar({
-  side,
+  avatar,
+  seed,
+  name,
   size = 54,
-  children,
 }: {
-  side: Side;
+  avatar?: AvatarConfig | null;
+  seed?: string | null;
+  name?: string;
   size?: number;
-  children?: ReactNode;
 }) {
-  return (
-    <DoodleAvatar
-      fallback={
-        children ?? (
-          <PieceCharacter
-            className="mt-[6%]"
-            side={side}
-            size={Math.round(size * 0.84)}
-            type="K"
-          />
-        )
-      }
-      size={size}
-      tone={side === "r" ? "red" : "blue"}
-    />
-  );
+  return <PgAvatar config={avatar} name={name} seed={seed} size={size} />;
 }
 
 /** Small round token with a piece's character (吃子 chips). */
@@ -163,8 +150,10 @@ export interface PlayerHudProps {
   side: Side;
   name: string;
   you?: boolean;
-  /** Custom avatar content (e.g. the robot); default: the side's king. */
-  avatar?: ReactNode;
+  /** 手绘组合头像 (e.g. from PlayerInfo, or the robot's). */
+  avatar?: AvatarConfig | null;
+  /** Fixed avatar when `avatar` is missing (player id). */
+  avatarSeed?: string | null;
   /** After 红方 ·  — e.g. 「墨客 · 1602」 or 「游客」. */
   meta?: ReactNode;
   clock: number | null;
@@ -182,6 +171,7 @@ export function PlayerHud({
   name,
   you,
   avatar,
+  avatarSeed,
   meta,
   clock,
   active,
@@ -207,9 +197,12 @@ export function PlayerHud({
       tone={side === "r" ? "red" : "blue"}
     >
       <div className="flex items-center gap-2.5">
-        <PlayerAvatar side={side} size={compact ? 38 : 54}>
-          {avatar}
-        </PlayerAvatar>
+        <PlayerAvatar
+          avatar={avatar}
+          name={name}
+          seed={avatarSeed}
+          size={compact ? 40 : 56}
+        />
         <div className="min-w-0 flex-1">
           <div
             className={cn(
