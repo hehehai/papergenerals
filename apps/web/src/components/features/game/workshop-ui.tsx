@@ -249,6 +249,7 @@ export function DoodleRange({
   max,
   step,
   onChange,
+  onCommit,
   className,
   ...aria
 }: {
@@ -257,6 +258,8 @@ export function DoodleRange({
   max: number;
   step: number;
   onChange: (value: number) => void;
+  /** Released (pointer up / key up), e.g. to preview the new value. */
+  onCommit?: () => void;
   className?: string;
   "aria-label"?: string;
 }) {
@@ -269,6 +272,8 @@ export function DoodleRange({
       step={step}
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
+      onKeyUp={onCommit}
+      onPointerUp={onCommit}
       className={cn(
         "dd-focus h-6 cursor-pointer appearance-none bg-transparent",
         "[&::-webkit-slider-runnable-track]:h-[4px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(90deg,#e8643a_var(--pct),#c9c4cc_var(--pct))]",

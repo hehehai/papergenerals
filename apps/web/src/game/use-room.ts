@@ -552,8 +552,12 @@ export function useRoom(code: string, { myDesigns }: Options) {
     [send]
   );
 
+  /** The latest state, already updated when an event is emitted. */
+  const getState = useCallback(() => stateRef.current, []);
+
   return {
     state,
+    getState,
     status,
     chat,
     notice,

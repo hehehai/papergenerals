@@ -41,6 +41,16 @@ import {
   settingsOf,
   type SideChoice,
 } from "@/game/ai-game";
+import {
+  moveSounds,
+  movingPieceOf,
+  playCue,
+  resultCue,
+  useClockTick,
+  useCueOnChange,
+  useGameAudio,
+  useVoicePreset,
+} from "@/game/audio";
 import type { BoardScene, Designs } from "@/game/board-scene";
 import { EngineCancelledError, EngineClient } from "@/game/engine-client";
 import { getGuestIdentity } from "@/game/guest";
@@ -68,6 +78,7 @@ import {
 } from "./game-hud";
 import { PieceCharacter } from "./piece-character";
 import { ResultPanel, reasonTextFor, verdictFor } from "./result-panel";
+import { SoundButton } from "./sound-settings";
 
 /** The computer never answers faster than this (feels less robotic). */
 const MIN_THINK_MS = 450;
@@ -180,6 +191,10 @@ export function AiGameView() {
     sceneRef.current?.setDesigns(designs);
   }, [designs]);
 
+  // ------------------------------------------------------------ sounds
+  useGameAudio(playing);
+  const voiceOf = useVoicePreset(designs, human);
+
   /** Snap the scene to the current state once running animations finish. */
   const resync = useCallback(() => {
     animating.current = animating.current.then(() => syncScene());
@@ -218,12 +233,17 @@ export function AiGameView() {
       });
       selectedRef.current = null;
       const scene = sceneRef.current;
-      animating.current = animating.current.then(() =>
-        scene?.playMove(move.from, move.to)
-      );
+      const piece = movingPieceOf(g);
+      animating.current = animating.current.then(() => {
+        const land =
+          piece && moveSounds(piece, voiceOf(piece.side, piece.type));
+        return scene
+          ? scene.playMove(move.from, move.to, land ?? undefined)
+          : land?.();
+      });
       return true;
     },
-    [setGame]
+    [setGame, voiceOf]
   );
 
   // Computer's turn: ask the worker, wait for animations, play.
@@ -282,7 +302,10 @@ export function AiGameView() {
       if (g.over || s.ended) return;
       const piece = g.board[sq[1]]![sq[0]];
       if (g.turn !== s.human) {
-        if (piece?.side === s.human) scene.shake(sq);
+        if (piece?.side === s.human) {
+          scene.shake(sq);
+          playCue("invalid");
+        }
         return;
       }
       const sel = selectedRef.current;
@@ -296,9 +319,13 @@ export function AiGameView() {
       }
       if (piece && piece.side === s.human) {
         select(scene, sq, legalMoves(g.board, sq[0], sq[1]));
+        playCue("select");
         return;
       }
-      if (piece) scene.shake(sq);
+      if (piece) {
+        scene.shake(sq);
+        playCue("invalid");
+      }
       select(scene, null);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -420,6 +447,21 @@ export function AiGameView() {
       });
     }
   });
+
+  // Result jingle (not for a finished game found on load) and my clock.
+  useCueOnChange(
+    !loaded
+      ? undefined
+      : game && outcome
+        ? `${game.id}:${outcome.result}`
+        : null,
+    outcome && game ? resultCue(outcome.result, game.human) : null,
+    animating
+  );
+  useClockTick(
+    game ? aiRemainingMs(game, human, turn, playing) : null,
+    playing && turn === human
+  );
 
   // Test hook (dev only): click a board square without raycasting.
   useEffect(() => {
@@ -617,6 +659,7 @@ export function AiGameView() {
               )}
             </div>
             {tools(false)}
+            <SoundButton />
           </div>
         </>
       )}
@@ -626,7 +669,8 @@ export function AiGameView() {
           <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5">
             <div className="flex items-start gap-2">
               {c.top}
-              <div className="pt-1">
+              <div className="flex flex-col gap-1.5 pt-1">
+                <SoundButton />
                 <MoreMenu>
                   <DoodleButton block render={<Link to="/" />} size="xs">
                     ← 回大厅
@@ -917,6 +961,9 @@ function SetupPage({
           <p className="font-hand text-[20px] text-faint lg:text-[24px]">
             和纸上的小电脑杀一盘，随时悔棋、要提示
           </p>
+          <div className="ml-auto">
+            <SoundButton />
+          </div>
         </header>
 
         <DoodleCard

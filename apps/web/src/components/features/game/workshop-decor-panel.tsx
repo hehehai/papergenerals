@@ -71,6 +71,8 @@ export interface DecorControlsProps {
   onCapture: (a: CaptureAnim) => void;
   onPreviewCapture: () => void;
   onSave: () => void;
+  /** Extra sections before the buttons (the 「声音」 picker). */
+  extra?: ReactNode;
 }
 
 export function DecorControls({
@@ -88,6 +90,7 @@ export function DecorControls({
   onCapture,
   onPreviewCapture,
   onSave,
+  extra,
 }: DecorControlsProps) {
   return (
     <>
@@ -243,6 +246,8 @@ export function DecorControls({
           })}
         </div>
       </Section>
+
+      {extra}
 
       <div className="mt-5 flex flex-wrap justify-end gap-3">
         <DoodleButton size="sm" onClick={onPreviewCapture}>

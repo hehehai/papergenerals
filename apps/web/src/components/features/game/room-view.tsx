@@ -11,6 +11,16 @@ import {
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DoodleButton } from "@/components/doodle";
+import {
+  moveSounds,
+  movingPieceOf,
+  playCue,
+  resultCue,
+  useClockTick,
+  useCueOnChange,
+  useGameAudio,
+  useVoicePreset,
+} from "@/game/audio";
 import type { BoardScene, Designs } from "@/game/board-scene";
 import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
@@ -40,6 +50,7 @@ import {
 import { ResultPanel, reasonTextFor, verdictFor } from "./result-panel";
 import { RoomWaiting } from "./room-waiting";
 import { shareOrCopy, useFlag, useRoomLink } from "./share";
+import { SoundButton } from "./sound-settings";
 
 export function RoomView({ code }: { code: string }) {
   const myDesigns = useMyDesigns();
@@ -97,6 +108,10 @@ export function RoomView({ code }: { code: string }) {
     sceneRef.current?.setDesigns(designs);
   }, [designs]);
 
+  // ------------------------------------------------------------ sounds
+  useGameAudio(state?.status === "playing");
+  const voiceOf = useVoicePreset(designs, mySide);
+
   useEffect(
     () =>
       room.subscribe((e) => {
@@ -106,9 +121,23 @@ export function RoomView({ code }: { code: string }) {
         } else if (e.type === "moved") {
           selectedRef.current = null;
           const scene = sceneRef.current;
-          animating.current = animating.current.then(() =>
-            scene?.playMove(e.move.from, e.move.to)
-          );
+          const s = room.getState();
+          const piece = s
+            ? movingPieceOf(replay(s.moves.slice(0, e.ply)).game)
+            : null;
+          animating.current = animating.current.then(() => {
+            const land =
+              piece && moveSounds(piece, voiceOf(piece.side, piece.type));
+            return scene
+              ? scene.playMove(e.move.from, e.move.to, land ?? undefined)
+              : land?.();
+          });
+        } else if (e.type === "ended") {
+          const s = room.getState();
+          if (s?.result) {
+            const cue = resultCue(s.result, s.you.side);
+            animating.current = animating.current.then(() => playCue(cue));
+          }
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -139,7 +168,10 @@ export function RoomView({ code }: { code: string }) {
       const { game } = replay(s.moves);
       const piece = game.board[sq[1]]![sq[0]];
       if (game.turn !== s.you.side) {
-        if (piece?.side === s.you.side) scene.shake(sq);
+        if (piece?.side === s.you.side) {
+          scene.shake(sq);
+          playCue("invalid");
+        }
         return;
       }
       const sel = selectedRef.current;
@@ -153,9 +185,13 @@ export function RoomView({ code }: { code: string }) {
       }
       if (piece && piece.side === s.you.side) {
         select(scene, sq, legalMoves(game.board, sq[0], sq[1]), piece.side);
+        playCue("select");
         return;
       }
-      if (piece) scene.shake(sq);
+      if (piece) {
+        scene.shake(sq);
+        playCue("invalid");
+      }
       select(scene, null);
     },
     [room]
@@ -187,6 +223,19 @@ export function RoomView({ code }: { code: string }) {
   const wide = useWideLayout();
   const round = state?.round;
   useEffect(() => setResultPeek(false), [round]);
+
+  // `undefined` until the room is loaded: no sounds for what was already there.
+  const foe = state && mySide ? state.players[other(mySide)] : null;
+  useCueOnChange(state ? (foe?.id ?? null) : undefined, "join");
+  const lastChat = room.chat[room.chat.length - 1];
+  useCueOnChange(
+    state ? (lastChat ? `${lastChat.at}|${lastChat.name}` : null) : undefined,
+    "chat"
+  );
+  useClockTick(
+    state && mySide ? remainingMs(state, mySide, room.clockOffset) : null,
+    playing && turn === mySide
+  );
 
   if (!state) {
     return (
@@ -340,6 +389,7 @@ export function RoomView({ code }: { code: string }) {
                 ← 大厅
               </DoodleButton>
               {tools("xs")}
+              <SoundButton />
             </div>
             {chat()}
           </div>
@@ -354,6 +404,7 @@ export function RoomView({ code }: { code: string }) {
                 {...playerProps(top, true)}
               />
               <div className="flex flex-col gap-1.5 pt-1">
+                <SoundButton />
                 <MoreMenu>
                   <DoodleButton block render={<Link to="/" />} size="xs">
                     ← 回大厅

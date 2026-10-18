@@ -324,8 +324,11 @@ export class BoardScene {
     this.composeOverlay();
   }
 
-  /** Animate a move on the scene's own board copy. */
-  async playMove(from: Square, to: Square): Promise<void> {
+  /**
+   * Animate a move on the scene's own board copy. `onLand` (optional) fires
+   * when the hopping piece touches down (used for the landing sound).
+   */
+  async playMove(from: Square, to: Square, onLand?: () => void): Promise<void> {
     if (!this.board) return;
     const piece = this.board[from[1]]![from[0]];
     if (!piece) return;
@@ -363,6 +366,7 @@ export class BoardScene {
         this.captureOut(captured.id, captured.side, piece.side, to, capture!);
       }
     });
+    onLand?.();
     await this.tween(220, (t) => {
       const s = Math.sin(t * Math.PI) * (1 - t);
       v.lift.scale.set(1 + s * 0.25, 1 - s * 0.35, 1 + s * 0.25);
