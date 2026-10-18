@@ -74,7 +74,13 @@ function RootDocument() {
       <body
         className={cn("min-h-screen", paper && "pg-paper-theme paper-grid")}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        {/* User pages are always light paper; only the admin panel can switch themes. */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          forcedTheme={paper ? "light" : undefined}
+        >
           <Outlet />
           <Toaster richColors {...(paper && { theme: "light" as const })} />
         </ThemeProvider>
