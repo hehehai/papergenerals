@@ -4,6 +4,7 @@
  * from the move list, and 再来一局 / 分享对局 / 回大厅.
  */
 import {
+  type AvatarConfig,
   type EndReason,
   type MoveRecord,
   type PieceType,
@@ -14,6 +15,7 @@ import { type ReactNode, useMemo } from "react";
 import {
   DoodleButton,
   DoodleCard,
+  PgAvatar,
   Star,
   StickyNote,
   Underline,
@@ -49,9 +51,19 @@ export interface ResultPanelProps {
   /** More 本局小结 lines (e.g. 提示 2 次). */
   summaryExtra?: string[];
   share: { title: string; text: string; url: string };
+  /** The two players (avatar + name) for the 对阵 line. */
+  players?: Record<Side, ResultPlayer | null>;
   /** 「看看棋盘」: hide the sheet (controlled by the parent, which shows the HUD). */
   peek: boolean;
   onPeekChange: (peek: boolean) => void;
+}
+
+export interface ResultPlayer {
+  name: string;
+  avatar: AvatarConfig | null;
+  /** Fixed avatar when `avatar` is missing (player id). */
+  seed?: string | null;
+  you?: boolean;
 }
 
 const TITLE: Record<Verdict, string> = {
@@ -103,6 +115,7 @@ function ResultSheet({
   aside,
   summaryExtra,
   share,
+  players,
   onPeekChange,
 }: ResultPanelProps) {
   const [shared, flagShared] = useFlag(2000);
@@ -141,6 +154,7 @@ function ResultSheet({
               {durationMs !== null && ` · 用时 ${formatDuration(durationMs)}`}
               {` · ${modeText}`}
             </p>
+            {players && <Versus players={players} winner={winner} />}
           </div>
           <div className="ml-auto flex items-end gap-4">
             <Characters lastPiece={lastPiece} winner={winner} />
@@ -252,6 +266,57 @@ function Characters({
         />
       )}
       <Star className="absolute -top-2 -left-6 w-8" color="yellow" />
+    </div>
+  );
+}
+
+/** 对阵: both players' avatars and names; the winner gets a star. */
+function Versus({
+  players,
+  winner,
+}: {
+  players: Record<Side, ResultPlayer | null>;
+  winner: Side | null;
+}) {
+  const one = (side: Side) => {
+    const p = players[side];
+    if (!p) return null;
+    const won = winner === side;
+    return (
+      <div
+        className="flex min-w-0 items-center gap-2"
+        data-testid={`result-player-${side}`}
+      >
+        <span className="relative shrink-0">
+          <PgAvatar config={p.avatar} name={p.name} seed={p.seed} size={52} />
+          {won && (
+            <Star
+              className="absolute -top-2 -right-2 w-6 rotate-12"
+              color="yellow"
+            />
+          )}
+        </span>
+        <span className="min-w-0 font-cute text-[16px] leading-tight lg:text-[18px]">
+          <span className="block truncate text-ink">
+            {p.name}
+            {p.you ? "（我）" : ""}
+          </span>
+          <span style={{ color: SIDE_INK[side] }}>
+            {SIDE_LABEL[side]}
+            {won ? " · 胜" : winner ? "" : " · 和"}
+          </span>
+        </span>
+      </div>
+    );
+  };
+  return (
+    <div
+      className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"
+      data-testid="result-versus"
+    >
+      {one("r")}
+      <span className="font-brush text-[28px] text-ink-soft">对</span>
+      {one("b")}
     </div>
   );
 }

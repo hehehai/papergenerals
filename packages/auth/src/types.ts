@@ -8,6 +8,7 @@ export type Session = typeof auth.$Infer.Session & {
     subscriptionCycle?: string | null;
     subscriptionCurrentPeriodEnd?: Date | null;
     subscriptionUpdatedAt?: Date | null;
+    avatar?: string | null;
   };
 };
 

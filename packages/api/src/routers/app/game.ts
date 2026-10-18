@@ -3,7 +3,12 @@ import { and, desc, eq, gt, or, sql } from "@papergenerals/db";
 import { games, pieceSets } from "@papergenerals/db/schema/game";
 import { openRooms } from "@papergenerals/db/schema/rooms";
 import {
+  type AvatarConfig,
+  avatarFromSeed,
+  avatarOf,
   emptyPieceSet,
+  guestAvatarSeed,
+  parseAvatar,
   normalizePieceSet,
   pieceSetDesignsSchema,
   randomRoomCode,
@@ -21,6 +26,7 @@ interface RoomIdentity {
   id: string;
   name: string;
   image: string | null;
+  avatar: AvatarConfig;
   guest: boolean;
 }
 
@@ -65,6 +71,7 @@ export const gameRouter = {
             id: sessionUser.id,
             name: sessionUser.name,
             image: sessionUser.image ?? null,
+            avatar: avatarOf(sessionUser),
             guest: false,
           }
         : input.guestId
@@ -72,6 +79,7 @@ export const gameRouter = {
               id: `guest:${input.guestId}`,
               name: input.guestName || "游客",
               image: null,
+              avatar: avatarFromSeed(guestAvatarSeed(input.guestId)),
               guest: true,
             }
           : null;
@@ -114,7 +122,8 @@ export const gameRouter = {
     return rows.map((r) => ({
       code: r.code,
       hostName: r.hostName,
-      hostImage: r.hostImage,
+      // Rows written before avatars existed: a fixed one from the code.
+      hostAvatar: parseAvatar(r.hostAvatar) ?? avatarFromSeed(r.code),
       openSide: r.openSide,
       timeControl: r.timeControl,
       allowCustomPieces: r.allowCustomPieces,

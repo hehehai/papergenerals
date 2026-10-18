@@ -23,6 +23,7 @@ import {
   Heart,
   Mushroom,
   PaperPlane,
+  PgAvatar,
   RoughBox,
   Star,
   StarGarland,
@@ -302,11 +303,34 @@ function Seat({
       hatched={false}
       tone={side === "r" ? "red" : "blue"}
     >
-      <span className="lg:hidden">
-        <PieceCharacter side={side} size={96} type="K" />
+      {/* the player's 手绘组合头像, with their side's 帅/将 beside it */}
+      <span className="relative lg:hidden">
+        <PgAvatar
+          config={player.avatar}
+          name={player.name}
+          seed={player.id}
+          size={96}
+        />
+        <PieceCharacter
+          className="absolute -right-5 -bottom-2"
+          side={side}
+          size={44}
+          type="K"
+        />
       </span>
-      <span className="hidden lg:block">
-        <PieceCharacter side={side} size={136} type="K" />
+      <span className="relative hidden lg:block">
+        <PgAvatar
+          config={player.avatar}
+          name={player.name}
+          seed={player.id}
+          size={136}
+        />
+        <PieceCharacter
+          className="absolute -right-7 -bottom-2"
+          side={side}
+          size={60}
+          type="K"
+        />
       </span>
       <div className="mt-2 max-w-full truncate font-cute text-[19px] text-ink lg:text-[22px]">
         {player.name}

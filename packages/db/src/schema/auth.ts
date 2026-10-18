@@ -22,6 +22,11 @@ export const user = sqliteTable("user", {
     .default(false)
     .notNull(),
   image: text("image"),
+  /**
+   * 手绘组合头像 config as JSON (packages/game/src/avatar.ts), set at sign-up;
+   * null for older accounts (they get a fixed one derived from the id).
+   */
+  avatar: text("avatar"),
   polarCustomerId: text("polar_customer_id").unique(),
   subscriptionPlan: text("subscription_plan")
     .default(SubscriptionPlan.FREE)

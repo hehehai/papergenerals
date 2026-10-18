@@ -7,6 +7,7 @@ import {
 import { createDb } from "@papergenerals/db";
 import * as schema from "@papergenerals/db/schema/auth";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
+import { randomAvatar, serializeAvatar } from "@papergenerals/game";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
@@ -130,6 +131,13 @@ export function createAuth() {
           required: false,
           input: false,
         },
+        // 手绘组合头像 (JSON, see packages/game/src/avatar.ts): random at
+        // sign-up (databaseHooks below), changed via app.user.updateAvatar.
+        avatar: {
+          type: "string",
+          required: false,
+          input: false,
+        },
       },
       modelName: "user",
       deleteUser: {
@@ -141,6 +149,22 @@ export function createAuth() {
             .update(feedbacks)
             .set({ deletedAt: new Date() })
             .where(eq(feedbacks.createdById, user.id));
+        },
+      },
+    },
+
+    databaseHooks: {
+      user: {
+        create: {
+          // Every new account gets a random hand-drawn avatar.
+          before: async (user) => ({
+            data: {
+              ...user,
+              avatar:
+                (user as { avatar?: string | null }).avatar ??
+                serializeAvatar(randomAvatar()),
+            },
+          }),
         },
       },
     },

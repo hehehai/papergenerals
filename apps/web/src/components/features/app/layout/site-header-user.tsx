@@ -1,7 +1,8 @@
 import { site, UserRole } from "@papergenerals/common";
+import { parseAvatar } from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { DoodleAvatar } from "@/components/doodle";
+import { PgAvatar } from "@/components/doodle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +21,7 @@ interface SiteHeaderUserProps {
     name: string;
     email: string;
     image?: string | null;
+    avatar?: string | null;
     role?: string | null;
   };
 }
@@ -38,7 +40,8 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
     ...user,
     name: profile?.name ?? user.name,
     email: profile?.email ?? user.email,
-    image: profile?.image ?? user.image,
+    // 手绘组合头像 (OAuth photos are not shown on user pages).
+    avatar: profile?.avatar ?? parseAvatar(user.avatar),
   };
   const isAdmin = user.role === UserRole.ADMIN;
 
@@ -51,12 +54,7 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
             className="dd-focus group/user flex max-w-48 items-center gap-2 py-1 font-cute text-[1.0625rem] text-ink"
             type="button"
           >
-            <DoodleAvatar
-              name={displayUser.name}
-              size={36}
-              src={displayUser.image}
-              tone="red"
-            />
+            <PgAvatar config={displayUser.avatar} seed={user.id} size={38} />
             <span className="hidden truncate sm:inline">
               {displayUser.name}
             </span>
@@ -80,12 +78,7 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
-            <DoodleAvatar
-              name={displayUser.name}
-              size={40}
-              src={displayUser.image}
-              tone="red"
-            />
+            <PgAvatar config={displayUser.avatar} seed={user.id} size={44} />
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="truncate text-ink text-base leading-tight">
                 {displayUser.name}
@@ -115,6 +108,11 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
           <DropdownMenuItem render={<Link to="/account/profile" />}>
             <span className="i-hugeicons-user-account" />
             个人资料
+          </DropdownMenuItem>
+
+          <DropdownMenuItem render={<Link to="/account/avatar" />}>
+            <span className="i-hugeicons-paint-brush-04" />
+            换头像
           </DropdownMenuItem>
 
           {site.billingEnabled && (

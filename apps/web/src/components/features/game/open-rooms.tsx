@@ -1,12 +1,12 @@
-import type { PieceType, Side } from "@papergenerals/game";
+import type { AvatarConfig, Side } from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { orpc } from "@/lib/orpc";
 import {
-  DoodleAvatar,
   DoodleBadge,
   DoodleButton,
   Pencil,
+  PgAvatar,
 } from "@/components/doodle";
 import { PieceCharacter } from "./piece-character";
 
@@ -14,7 +14,8 @@ import { PieceCharacter } from "./piece-character";
 export interface OpenRoom {
   code: string;
   hostName: string;
-  hostImage?: string | null;
+  /** The host's 手绘组合头像 (missing in sample rows: fixed one of the code). */
+  hostAvatar?: AvatarConfig | null;
   /** e.g. "10+5"; null = 不限时. */
   timeControl: string | null;
   allowCustomPieces: boolean;
@@ -22,30 +23,15 @@ export interface OpenRoom {
   openSide?: Side;
 }
 
-const AVATAR_PIECES: PieceType[] = ["N", "B", "P", "R", "C", "A", "K"];
-
-function pieceFor(seed: string): { type: PieceType; side: Side } {
-  let h = 0;
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return {
-    type: AVATAR_PIECES[h % AVATAR_PIECES.length]!,
-    side: (h >> 3) % 2 ? "b" : "r",
-  };
-}
-
 /** A row: host, 计时, custom-pieces mark and 「加入」. */
 export function OpenRoomRow({ room }: { room: OpenRoom }) {
-  const piece = pieceFor(room.code);
   return (
     <li className="flex items-center gap-3 py-2.5">
-      <DoodleAvatar
-        fallback={
-          <PieceCharacter side={piece.side} size={34} type={piece.type} />
-        }
+      <PgAvatar
+        config={room.hostAvatar}
         name={room.hostName}
-        size={44}
-        src={room.hostImage}
-        tone={piece.side === "r" ? "red" : "blue"}
+        seed={room.code}
+        size={48}
       />
       <div className="min-w-0 flex-1">
         <div className="truncate text-lg leading-tight">{room.hostName}</div>

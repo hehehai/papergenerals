@@ -3,8 +3,14 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { ImageUpload } from "@/components/features/common/media/image-upload";
-import { DoodleButton, DoodleInput, DoodleTextarea } from "@/components/doodle";
+import { Link } from "@tanstack/react-router";
+import {
+  DoodleButton,
+  DoodleInput,
+  DoodleTextarea,
+  PgAvatar,
+} from "@/components/doodle";
+import { useMyAvatar } from "@/game/avatar/use-my-avatar";
 import { PaperField } from "@/components/features/common/form/paper-field";
 import { client, orpc } from "@/lib/orpc";
 import {
@@ -38,6 +44,7 @@ interface ProfileFormProps {
 
 export function ProfileForm({ profile }: ProfileFormProps) {
   const queryClient = useQueryClient();
+  const { avatar } = useMyAvatar();
   const normalizedProfileSocialLinks = normalizeSocialLinks(
     profile.socialLinks ?? []
   );
@@ -107,20 +114,22 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         form.handleSubmit();
       }}
     >
-      <form.Field name="image">
-        {(field) => (
-          <div className="flex justify-center sm:justify-start">
-            <ImageUpload
-              disabled={isPending}
-              fallback={form.getFieldValue("name")?.charAt(0) || "?"}
-              onChange={(value) => field.handleChange(value)}
-              uploadType="user"
-              value={field.state.value}
-              variant="avatar"
-            />
-          </div>
-        )}
-      </form.Field>
+      {/* 手绘组合头像 (photos are not shown on user pages) */}
+      <div className="flex items-center justify-center gap-4 sm:justify-start">
+        <PgAvatar config={avatar} size={88} />
+        <div className="space-y-1.5">
+          <p className="font-hand text-xl text-pencil leading-snug">
+            对手看到的手绘头像
+          </p>
+          <DoodleButton
+            render={<Link to="/account/avatar" />}
+            size="sm"
+            tone="yellow"
+          >
+            换头像
+          </DoodleButton>
+        </div>
+      </div>
 
       <form.Field name="name">
         {(field) => {

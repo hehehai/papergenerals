@@ -1,6 +1,5 @@
 import { type SignUpFormData, signUpSchema } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
-import { ImageUpload } from "@/components/features/common/media/image-upload";
 import { DoodleInput } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
 
@@ -34,29 +33,12 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
         form.handleSubmit();
       }}
     >
-      <div className="flex items-center gap-3">
-        <form.Field name="image">
-          {(field) => (
-            <ImageUpload
-              fallback="?"
-              onChange={(url) => field.handleChange(url)}
-              placeholder={
-                <span className="flex size-12 items-center justify-center rounded-full border-2 border-faint border-dashed bg-paper-white">
-                  <span className="i-hugeicons-user-account size-5 text-pencil-muted" />
-                </span>
-              }
-              size="sm"
-              uploadType="public"
-              value={field.state.value}
-              variant="avatar"
-            />
-          )}
-        </form.Field>
-        <div className="flex-1 font-cute">
-          <p className="text-[0.9375rem] text-ink-soft">上传头像</p>
-          <p className="font-hand text-faint text-lg leading-tight">选填</p>
-        </div>
-      </div>
+      <p
+        className="-rotate-1 font-hand text-lg text-pencil leading-snug"
+        data-testid="signup-avatar-note"
+      >
+        🎨 注册后会随机送你一个手绘头像，随时可以在「换头像」里改
+      </p>
 
       <form.Field name="name">
         {(field) => {
