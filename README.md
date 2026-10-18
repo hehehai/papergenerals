@@ -157,13 +157,13 @@
 
 ```bash
 pnpm install
-cp apps/web/.dev.vars.example apps/web/.dev.vars   # 至少填 BETTER_AUTH_SECRET
+cp apps/web/.env.example apps/web/.env             # 至少填 BETTER_AUTH_SECRET
 pnpm run dev:web                                   # 自动应用本地 D1 迁移，启动 http://localhost:3020
 ```
 
 可选：`pnpm run db:seed` 写入演示用户和反馈（管理员 `admin@papergenerals.com` / `password123`）。
 
-本地没有 Workers AI 凭据，`.dev.vars` 里设 `AI_MOCK=1`，AI 润色会原样返回线稿用于联调。
+本地没有 Workers AI 凭据，模板里默认 `AI_MOCK="1"`，AI 润色会原样返回线稿用于联调。
 
 ### 常用命令
 
@@ -183,20 +183,29 @@ pnpm run build                            # 生产构建
 
 ## 环境变量
 
-本地放在 `apps/web/.dev.vars`（已 git 忽略，模板见 `.dev.vars.example`）；非机密的默认值在 [`apps/web/wrangler.toml`](apps/web/wrangler.toml)。只有 `VITE_` 开头的变量会暴露给浏览器，**机密不要放进 `VITE_` 变量**。
+**所有环境变量只有一个模板：[`apps/web/.env.example`](apps/web/.env.example)**，每一项都写了中文说明、本地和生产分别怎么填。
 
-| 变量                                               | 必填   | 说明                                                                       |
-| -------------------------------------------------- | ------ | -------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`                               | 是     | 会话签名密钥（`pnpm dlx @better-auth/cli@latest secret` 生成）             |
-| `BETTER_AUTH_URL` / `CORS_ORIGIN`                  | 是     | 站点地址（开发 `http://localhost:3020`，生产 `https://papergenerals.com`） |
-| `RESEND_API_KEY` / `EMAIL_USER`                    | 是     | 发送验证码、登录链接邮件                                                   |
-| `TURNSTILE_SECRET_KEY` / `VITE_TURNSTILE_SITE_KEY` | 生产   | 注册人机验证；两个要么都设、要么都不设，本地默认用 Cloudflare 测试密钥     |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否     | Google 登录                                                                |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否     | GitHub 登录                                                                |
-| `AI_DAILY_GLOBAL_CAP`                              | 否     | 全站每天 AI 润色张数上限（默认 100）                                       |
-| `AI_MOCK`                                          | 仅开发 | `1` = 不调用 Workers AI，原样返回线稿                                      |
-| `POLAR_*`                                          | 否     | Polar 订阅支付（不用会员功能可不配）                                       |
-| `VITE_CLOUD_FLARE_R2_URL`                          | 否     | R2 公开访问地址                                                            |
+| 用途     | 做法                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------- |
+| 本地开发 | `cp apps/web/.env.example apps/web/.env`，至少填 `BETTER_AUTH_SECRET`                       |
+| 生产部署 | `cp apps/web/.env.example apps/web/.env.production`，按「生产」提示填好后 `pnpm run deploy` |
+
+- `.env` / `.env.production` 已被 git 忽略；**不要再建 `.dev.vars`**（它存在时 Cloudflare 会忽略 `.env`）。
+- 同一个文件同时给两边用：Vite 读取 `VITE_*` 变量打包进前端；Worker 读取其余变量（本地由 Wrangler 加载 `.env`，部署时用 `wrangler deploy --secrets-file .env.production` 作为密钥上传）。
+- 只有 `VITE_` 开头的变量会暴露给浏览器，**机密不要用 `VITE_` 开头**。
+- 非机密配置（站点地址 `CORS_ORIGIN` / `BETTER_AUTH_URL`、`POLAR_ENVIRONMENT`、`AI_DAILY_GLOBAL_CAP`）在 [`apps/web/wrangler.toml`](apps/web/wrangler.toml) 的 `[vars]` 里。
+
+| 变量                                               | 必填 | 说明                                                       |
+| -------------------------------------------------- | ---- | ---------------------------------------------------------- |
+| `NODE_ENV`                                         | 是   | 本地 `development`，生产 `production`                      |
+| `BETTER_AUTH_SECRET`                               | 是   | 会话签名密钥                                               |
+| `EMAIL_USER` / `RESEND_API_KEY`                    | 生产 | 发验证码、登录链接邮件；本地留空时验证码打印在终端         |
+| `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | 生产 | 注册人机验证，两个要么都设要么都空；本地留空自动用测试密钥 |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否   | Google 登录                                                |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否   | GitHub 登录                                                |
+| `AI_MOCK`                                          | 否   | 本地 `1`（不调模型），生产 `0`                             |
+| `VITE_CLOUD_FLARE_R2_URL`                          | 否   | R2 公开访问域名                                            |
+| `POLAR_*`                                          | 否   | Polar 会员支付                                             |
 
 脚本在本地调用注册接口时需带请求头 `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`（Turnstile 测试 token）。
 
@@ -209,8 +218,8 @@ pnpm run build                            # 生产构建
 ```bash
 pnpm --filter web exec wrangler d1 create papergenerals   # 把 database_id 填进 wrangler.toml
 pnpm run db:migrate:production                            # 只有一个迁移 0000_init.sql
-cd apps/web && wrangler secret put BETTER_AUTH_SECRET     # 以及 RESEND_API_KEY、TURNSTILE_SECRET_KEY 等
-pnpm run deploy                                           # 同时应用 GameRoom 的 DO 迁移 v1
+cp apps/web/.env.example apps/web/.env.production        # 填生产环境的值
+pnpm run deploy                                           # 构建 + 上传密钥 + 部署（同时应用 DO 迁移 v1）
 ```
 
 > 费用提示：免费套餐每个请求限 10 ms CPU（等待数据库 / 网络的时间不算）。普通请求和对局同步都很轻；密码哈希和较重的页面渲染可能超限（错误 1102）。建议先部署后在 Workers 日志里看实际 CPU，再决定是否升级每月 5 美元的 Workers Paid。

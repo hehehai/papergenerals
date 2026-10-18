@@ -82,7 +82,7 @@ namespace_id = "43002"
 simple = { limit = 10, period = 60 }
 
 # Workers AI is remote-only. To try real AI polish locally, uncomment and run
-# `wrangler login` with an account that has Workers AI access, then remove AI_MOCK from .dev.vars.
+# `wrangler login` with an account that has Workers AI access, then set AI_MOCK="0" in apps/web/.env.
 # [env.development.ai]
 # binding = "AI"
 
