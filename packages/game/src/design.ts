@@ -92,9 +92,11 @@ export type AiPieceArt = z.infer<typeof aiPieceArtSchema>;
 /**
  * Character art that ships with the app (drawn client-side, no network):
  * `{ kind: "builtin", id: "forest" }` = the 森林套装 character of the piece's
- * own type, in its side's colours.
+ * own type, in its side's colours. One id per built-in character set (套装,
+ * apps/web/src/game/sets/<id>.ts) — append new ids, never rename or remove
+ * one (saved sets and rooms refer to them). See docs/套装与贴纸开发.md.
  */
-export const BUILTIN_ART_IDS = ["forest"] as const;
+export const BUILTIN_ART_IDS = ["forest", "ocean"] as const;
 export type BuiltinArtId = (typeof BUILTIN_ART_IDS)[number];
 export const builtinPieceArtSchema = z.object({
   kind: z.literal("builtin"),
@@ -477,34 +479,40 @@ export const builtinDesign = (id: BuiltinArtId = "forest"): PieceDesign => ({
   display: "paper",
 });
 
+/** A built-in character set: all 7 pieces show that set's characters. */
+export const builtinSet = (id: BuiltinArtId): PieceSetDesigns => ({
+  pieces: Object.fromEntries(
+    PIECE_TYPES.map((t) => [t, builtinDesign(id)])
+  ) as PieceSetDesigns["pieces"],
+  anim: { ...DEFAULT_PIECE_ANIM },
+});
+
 /**
  * 森林套装: the colored-pencil cartoon characters (owl general, bee guards,
  * elephants, horses, carts, cannons, mushroom soldiers) — the default set.
  */
-export const FOREST_SET: PieceSetDesigns = {
-  pieces: Object.fromEntries(
-    PIECE_TYPES.map((t) => [t, builtinDesign("forest")])
-  ) as PieceSetDesigns["pieces"],
-  anim: { ...DEFAULT_PIECE_ANIM },
-};
+export const FOREST_SET: PieceSetDesigns = builtinSet("forest");
 
 /** The set players start with (guests, new accounts, the computer in /ai). */
 export const DEFAULT_SET = FOREST_SET;
 
-/** Starting sets offered in the workshop. */
-export const BUILTIN_SETS = [
-  { id: "forest", name: "森林套装", hint: "彩铅小动物", set: FOREST_SET },
-  { id: "lines", name: "线条套装", hint: "会转的 3D 线条", set: SAMPLE_SET },
-  {
-    id: "classic",
-    name: "经典棋子",
-    hint: "朴素的木头棋子",
-    set: { pieces: {}, anim: { ...DEFAULT_PIECE_ANIM } },
-  },
-] as const satisfies readonly {
-  id: string;
-  name: string;
-  hint: string;
+/** 经典棋子: no figures, the plain wooden discs. */
+export const CLASSIC_SET: PieceSetDesigns = {
+  pieces: {},
+  anim: { ...DEFAULT_PIECE_ANIM },
+};
+
+/**
+ * Starting sets offered in the workshop: every built-in character set (in
+ * `BUILTIN_ART_IDS` order), then 线条套装 and 经典棋子. Names, hints and
+ * categories are display data of the web app (game/sets/index.ts).
+ */
+export const BUILTIN_SETS: readonly {
+  id: BuiltinSetId;
   set: PieceSetDesigns;
-}[];
-export type BuiltinSetId = (typeof BUILTIN_SETS)[number]["id"];
+}[] = [
+  ...BUILTIN_ART_IDS.map((id) => ({ id, set: builtinSet(id) })),
+  { id: "lines", set: SAMPLE_SET },
+  { id: "classic", set: CLASSIC_SET },
+];
+export type BuiltinSetId = BuiltinArtId | "lines" | "classic";

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   aiArtOf,
+  BUILTIN_ART_IDS,
   BUILTIN_SETS,
+  builtinSet,
   builtinArtOf,
   builtinDesign,
   compactDesign,
@@ -15,6 +17,8 @@ import {
   pieceSetDesignsSchema,
   SAMPLE_SET,
   SOUND_PRESETS,
+  STICKER_IDS,
+  stickerSchema,
   soundPresetOf,
   type Sticker,
 } from "../design";
@@ -198,7 +202,9 @@ describe("built-in character art", () => {
   });
 
   it("rejects unknown built-in ids and smuggled URLs", () => {
-    expect(ok({ v: 1, art: { kind: "builtin", id: "ocean" } })).toBe(false);
+    expect(ok({ v: 1, art: { kind: "builtin", id: "atlantis" } })).toBe(false);
+    expect(ok({ v: 1, art: { kind: "builtin", id: "lines" } })).toBe(false);
+    expect(ok({ v: 1, art: { kind: "builtin", id: "" } })).toBe(false);
     expect(ok({ v: 1, art: { kind: "builtin" } })).toBe(false);
     // a builtin ref never carries a URL through
     const d = pieceDesignSchema.parse({
@@ -240,9 +246,55 @@ describe("built-in character art", () => {
     expect(r.success).toBe(true);
   });
 
-  it("offers forest / lines / classic as starting sets", () => {
+  it("knows every built-in character set id", () => {
+    expect(BUILTIN_ART_IDS[0]).toBe("forest");
+    expect(BUILTIN_ART_IDS).toContain("ocean");
+    expect(new Set(BUILTIN_ART_IDS).size).toBe(BUILTIN_ART_IDS.length);
+    for (const id of BUILTIN_ART_IDS) {
+      expect(id).toMatch(/^[a-z][a-z0-9-]*$/);
+      expect(["lines", "classic"]).not.toContain(id);
+      expect(ok({ v: 1, art: { kind: "builtin", id }, display: "paper" })).toBe(
+        true
+      );
+    }
+  });
+
+  it("builds a built-in set from all 7 pieces of one character set", () => {
+    const ocean = builtinSet("ocean");
+    expect(Object.keys(ocean.pieces).sort()).toEqual(
+      ["A", "B", "C", "K", "N", "P", "R"].sort()
+    );
+    for (const d of Object.values(ocean.pieces))
+      expect(builtinArtOf(d)).toEqual({ kind: "builtin", id: "ocean" });
+    expect(normalizePieceSet(ocean)).toEqual(ocean);
+    expect(
+      clientMessageSchema.safeParse({ t: "designs", designs: ocean }).success
+    ).toBe(true);
+    // mix & match: an ocean general with forest soldiers and a drawn horse
+    const mixed = {
+      pieces: {
+        ...FOREST_SET.pieces,
+        K: builtinDesign("ocean"),
+        N: legacyDesign,
+      },
+      anim: DEFAULT_PIECE_ANIM,
+    };
+    expect(normalizePieceSet(mixed)?.pieces.K?.art).toEqual({
+      kind: "builtin",
+      id: "ocean",
+    });
+  });
+
+  it("old saved forest sets parse unchanged", () => {
+    const old = {
+      pieces: { K: { v: 1, strokes: [], art: forest, display: "paper" } },
+    };
+    expect(normalizePieceSet(old)?.pieces.K).toEqual(builtinDesign("forest"));
+  });
+
+  it("offers every character set, then lines / classic as starting sets", () => {
     expect(BUILTIN_SETS.map((s) => s.id)).toEqual([
-      "forest",
+      ...BUILTIN_ART_IDS,
       "lines",
       "classic",
     ]);
@@ -354,5 +406,37 @@ describe("piece voices", () => {
     expect(r.success).toBe(true);
     if (r.success && r.data.t === "designs")
       expect(r.data.designs?.sounds).toEqual({ N: "whistle" });
+  });
+});
+
+describe("sticker ids", () => {
+  it("are unique, kebab/lowercase ids and all valid in a sticker", () => {
+    expect(new Set(STICKER_IDS).size).toBe(STICKER_IDS.length);
+    for (const id of STICKER_IDS) {
+      expect(id).toMatch(/^[a-z][a-z0-9-]*$/);
+      expect(
+        stickerSchema.safeParse({ id, x: 0.5, y: 0.5, scale: 1, rot: 0 })
+          .success
+      ).toBe(true);
+    }
+  });
+
+  it("keeps the original 10 ids (saved designs refer to them)", () => {
+    expect(STICKER_IDS.slice(0, 10)).toEqual([
+      "tophat",
+      "crown",
+      "flower",
+      "bow",
+      "scarf",
+      "glasses",
+      "star",
+      "heart",
+      "sprout",
+      "moustache",
+    ]);
+    expect(
+      stickerSchema.safeParse({ id: "nope", x: 0.5, y: 0.5, scale: 1, rot: 0 })
+        .success
+    ).toBe(false);
   });
 });

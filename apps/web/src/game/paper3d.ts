@@ -6,7 +6,8 @@
  */
 import type { BuiltinPieceArt, PieceType, Side } from "@papergenerals/game";
 import * as THREE from "three";
-import { forestCutout } from "./forest-set";
+import { characterCutout } from "./sets/kit";
+import { getLoadedSet, loadSet } from "./sets";
 
 /** Working resolution of the cut-out (longest side of the source image). */
 const WORK = 512;
@@ -357,22 +358,35 @@ function assetFromCutout(cutout: PaperCutout): PaperAsset {
 const builtins = new Map<string, PaperAsset>();
 
 /**
- * A built-in character (森林套装) as a paper standee asset: drawn on the
- * client, synchronously, once per art id + piece type + side; the 32 pieces
- * of a game share 14 of them.
+ * A built-in character (森林套装, 海洋派对…) as a paper standee asset: drawn
+ * on the client, synchronously, once per art id + piece type + side; the 32
+ * pieces of a game share 14 of them. Null while the set's chunk is not
+ * loaded yet (see `ensureSetsLoaded` / `loadBuiltinPaperArt`).
  */
 export function builtinPaperArt(
   art: BuiltinPieceArt,
   type: PieceType,
   side: Side
-): PaperAsset {
+): PaperAsset | null {
   const key = `${art.id}|${type}|${side}`;
   let asset = builtins.get(key);
   if (!asset) {
-    asset = assetFromCutout(forestCutout(type, side));
+    const def = getLoadedSet(art.id);
+    if (!def) return null;
+    asset = assetFromCutout(characterCutout(def, type, side));
     builtins.set(key, asset);
   }
   return asset;
+}
+
+/** Load the character's set chunk, then build its standee asset. */
+export async function loadBuiltinPaperArt(
+  art: BuiltinPieceArt,
+  type: PieceType,
+  side: Side
+): Promise<PaperAsset> {
+  await loadSet(art.id);
+  return builtinPaperArt(art, type, side)!;
 }
 
 /** Already processed art (no flash of the fallback when rebuilding). */

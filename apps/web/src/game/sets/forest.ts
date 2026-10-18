@@ -1,0 +1,492 @@
+/**
+ * 森林套装 — the colored-pencil cartoon characters from the design mockups
+ * (docs/design/mockups/doodles.js): 帅/将 crowned owl · 仕/士 bee guard ·
+ * 相/象 little elephant · 马 little horse · 车 little cart · 炮 little
+ * cannon · 兵/卒 mushroom soldier. The default set (loaded eagerly).
+ */
+import {
+  type Body,
+  blob,
+  CREAM,
+  clipped,
+  dot,
+  defineSet,
+  E,
+  face,
+  group,
+  INK,
+  LEAF,
+  line,
+  plain,
+  STEEL,
+  BLUSH,
+  WOOD,
+  YEL,
+} from "./kit";
+
+/** 兵 / 卒 — mushroom soldier with a spear. */
+const mushroom: Body = (pen, p) => {
+  line(
+    pen,
+    [
+      [23, 1],
+      [26, -60],
+    ],
+    { stroke: WOOD.fill, sw: 2.6 }
+  );
+  blob(pen, "M26,-58 L21.5,-65 L26.5,-76 L31,-64 Z", {
+    fill: STEEL.fill,
+    light: STEEL.light,
+    stroke: STEEL.line,
+    sw: 1.4,
+    gap: 2.2,
+  });
+  // stem / body
+  blob(pen, "M-15,0 C-19,-20 -15,-38 0,-40 C15,-38 19,-20 15,0 Q0,4 -15,0 Z", {
+    fill: CREAM.fill,
+    light: CREAM.light,
+    stroke: p.line,
+    sw: 1.9,
+  });
+  // little arm holding the spear
+  blob(pen, "M13,-19 Q19,-21 23.5,-25", { stroke: p.line, sw: 1.8 });
+  dot(pen, 23.5, -24, 2.6, 2.6, CREAM.fill);
+  // cap
+  blob(
+    pen,
+    "M-30,-34 C-31,-61 -14,-73 0,-73 C14,-73 31,-61 30,-34 Q0,-25 -30,-34 Z",
+    { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 }
+  );
+  for (const [x, y, r] of [
+    [-14, -55, 5.2],
+    [5, -64, 4.4],
+    [17, -48, 4.2],
+    [-1, -46, 3.2],
+    [-22, -41, 2.8],
+  ] as const)
+    dot(pen, x, y, r, r * 0.85, "#fffaf0", 0.95);
+  face(pen, 0, -20, 0.98);
+};
+
+/** 马 — little horse facing right. */
+const horse: Body = (pen, p) => {
+  // tail
+  blob(pen, "M-22,-30 C-35,-34 -38,-21 -31,-12", {
+    stroke: p.dark,
+    sw: 3.4,
+    rough: 0.6,
+  });
+  for (const x of [-17, -8, 7, 15])
+    blob(
+      pen,
+      `M${x - 3.2},-21 L${x - 3.2},-1 L${x + 3.2},-1 L${x + 3.2},-21 Z`,
+      {
+        fill: p.main,
+        light: p.light,
+        stroke: p.line,
+        sw: 1.5,
+        gap: 2.4,
+      }
+    );
+  if (pen.mode === "art")
+    for (const x of [-17, -8, 7, 15]) {
+      pen.ctx.fillStyle = p.dark;
+      pen.ctx.beginPath();
+      pen.ctx.roundRect(x - 3.7, -4.5, 7.4, 4.5, 1.5);
+      pen.ctx.fill();
+    }
+  blob(pen, E(-2, -28, 23, 13), {
+    fill: p.main,
+    light: p.light,
+    stroke: p.line,
+    sw: 1.9,
+  });
+  // neck + head
+  blob(
+    pen,
+    "M6,-34 C4,-48 6,-60 13,-68 C19,-76 33,-76 36.5,-67 C38.5,-60 33,-55.5 27,-56 C23,-50 22,-42 22,-34 Z",
+    { fill: p.main, light: p.light, stroke: p.line, sw: 1.9 }
+  );
+  // ear
+  blob(pen, "M14,-71 L17,-84 L23.5,-72 Z", {
+    fill: p.main,
+    light: p.light,
+    stroke: p.line,
+    sw: 1.5,
+    gap: 2.2,
+  });
+  // mane
+  blob(
+    pen,
+    "M13,-70 L5,-66 L9,-61 L2,-56 L6,-51 L1,-45 L6,-40 L10,-50 L10,-62 Z",
+    {
+      fill: p.dark,
+      light: p.dark,
+      stroke: p.line,
+      sw: 1.3,
+      gap: 2,
+    }
+  );
+  // nostril + face (on the head)
+  dot(pen, 33.5, -61.5, 1.4, 1.2, INK);
+  face(pen, 24, -66, 0.78);
+};
+
+/** 车 — little cart with a flag. */
+const cart: Body = (pen, p) => {
+  line(
+    pen,
+    [
+      [16, -48],
+      [16, -80],
+    ],
+    { stroke: WOOD.fill, sw: 2.4 }
+  );
+  blob(pen, "M16,-80 Q26,-78 34,-73.5 Q25,-69 16,-67 Z", {
+    fill: YEL.fill,
+    light: YEL.light,
+    stroke: YEL.line,
+    sw: 1.4,
+    gap: 2.2,
+  });
+  blob(pen, "M-28,-50 L28,-50 L26,-14 Q0,-10 -26,-14 Z", {
+    fill: p.main,
+    light: p.light,
+    stroke: p.line,
+    sw: 2,
+  });
+  blob(pen, "M-31,-55 L31,-55 L29,-47 L-29,-47 Z", {
+    fill: p.dark,
+    light: p.main,
+    stroke: p.line,
+    sw: 1.7,
+    gap: 2.4,
+  });
+  for (const x of [-15, 15]) {
+    blob(pen, E(x, -12, 11.5, 11.5), {
+      fill: WOOD.fill,
+      light: WOOD.light,
+      stroke: WOOD.line,
+      sw: 1.8,
+      gap: 2.6,
+    });
+    for (let a = 0; a < 3; a++) {
+      const t = (a * Math.PI) / 3 + 0.3;
+      plain(
+        pen,
+        `M${x + Math.cos(t) * 9.5},${-12 + Math.sin(t) * 9.5} L${x - Math.cos(t) * 9.5},${-12 - Math.sin(t) * 9.5}`,
+        WOOD.line,
+        1.3
+      );
+    }
+    dot(pen, x, -12, 3.2, 3.2, WOOD.line);
+  }
+  face(pen, 0, -34, 1);
+};
+
+/** 炮 — little cannon with a puff of smoke. */
+const cannon: Body = (pen, p) => {
+  // cannonballs (tucked against the wheel so the cut-out stays one piece)
+  for (const [x, y] of [
+    [14, -5],
+    [22.5, -5],
+    [18.2, -12.5],
+  ] as const)
+    blob(pen, E(x, y, 4.6, 4.6), {
+      fill: "#555",
+      light: "#a4a4ac",
+      stroke: "#333",
+      sw: 1.3,
+      gap: 2,
+    });
+  // puff of smoke at the muzzle
+  blob(
+    pen,
+    "M20,-50 q-3,-8 5,-9 q1,-8 9,-5 q8,-3 8,6 q6,4 0,9 q-5,5 -11,1 q-8,3 -11,-2 Z",
+    { light: "#ffffff", stroke: "#8f8898", sw: 1.4, rough: 0.7 }
+  );
+  group(pen, -2, -36, (-24 * Math.PI) / 180, () => {
+    blob(pen, "M-27,-13 Q-31,0 -27,13 L22,11 L22,-11 Z", {
+      fill: p.main,
+      light: p.light,
+      stroke: p.line,
+      sw: 2,
+    });
+    blob(pen, "M-21,-12.8 L-21,12.8 M12,-11.2 L12,11.2", {
+      stroke: p.dark,
+      sw: 2.4,
+    });
+    blob(pen, E(24, 0, 5.5, 13), {
+      fill: p.dark,
+      light: p.dark,
+      stroke: p.line,
+      sw: 1.7,
+      gap: 2,
+    });
+    dot(pen, 25, 0, 2.5, 8, "#2a1f22");
+    face(pen, -4, -1.5, 0.88);
+  });
+  blob(pen, E(-6, -16, 15.5, 15.5), {
+    fill: WOOD.fill,
+    light: WOOD.light,
+    stroke: WOOD.line,
+    sw: 1.9,
+    gap: 2.6,
+  });
+  for (let a = 0; a < 4; a++) {
+    const t = (a * Math.PI) / 4;
+    plain(
+      pen,
+      `M${-6 + Math.cos(t) * 12.5},${-16 + Math.sin(t) * 12.5} L${-6 - Math.cos(t) * 12.5},${-16 - Math.sin(t) * 12.5}`,
+      WOOD.line,
+      1.3
+    );
+  }
+  dot(pen, -6, -16, 3.8, 3.8, WOOD.line);
+};
+
+/** 帅 / 将 — crowned owl. */
+const owl: Body = (pen, p) => {
+  blob(pen, "M-25,0 C-31,-30 -26,-64 0,-66 C26,-64 31,-30 25,0 Q0,5 -25,0 Z", {
+    fill: p.main,
+    light: p.light,
+    stroke: p.line,
+    sw: 2.1,
+  });
+  // ear tufts
+  for (const s of [-1, 1])
+    blob(pen, `M${s * 24},-58 L${s * 28},-75 L${s * 14},-64 Z`, {
+      fill: p.dark,
+      light: p.main,
+      stroke: p.line,
+      sw: 1.6,
+      gap: 2,
+    });
+  // belly with little feather ticks
+  blob(pen, E(0, -20, 15, 16), {
+    light: "#fdf2e0",
+    stroke: p.line,
+    sw: 1.3,
+    rough: 0.7,
+    op: 0.95,
+  });
+  for (const [x, y] of [
+    [-6, -26],
+    [5, -24],
+    [-2, -16],
+    [8, -14],
+    [-9, -12],
+  ] as const)
+    plain(
+      pen,
+      `M${x - 2.6},${y - 1.5} L${x},${y + 1.1} L${x + 2.6},${y - 1.5}`,
+      p.dark,
+      1.4
+    );
+  // wings
+  for (const s of [-1, 1])
+    blob(pen, `M${s * 24},-36 Q${s * 34},-20 ${s * 22},-6`, {
+      stroke: p.line,
+      sw: 1.9,
+    });
+  // big owl eyes
+  for (const x of [-10, 10]) {
+    blob(pen, E(x, -46, 9.2, 9.2), {
+      light: "#fffdf7",
+      stroke: p.line,
+      sw: 1.6,
+      rough: 0.6,
+    });
+    dot(pen, x + 1, -45, 4.8, 4.8, INK);
+    dot(pen, x + 2.5, -47.2, 1.7, 1.7, "#fff");
+  }
+  blob(pen, "M-4,-38 L4,-38 L0,-31 Z", {
+    fill: YEL.fill,
+    light: YEL.light,
+    stroke: YEL.line,
+    sw: 1.3,
+    gap: 2,
+  });
+  for (const x of [-17.5, 17.5]) dot(pen, x, -35.5, 3.8, 2.4, BLUSH, 0.6);
+  // crown
+  blob(
+    pen,
+    "M-14,-63 L-15.5,-81 L-7,-72.5 L0,-86 L7,-72.5 L15.5,-81 L14,-63 Q0,-60 -14,-63 Z",
+    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.7, gap: 2.4 }
+  );
+  dot(pen, 0, -69, 2.8, 2.8, "#d6343e");
+};
+
+/** 仕 / 士 — bee guard with a spear. */
+const bee: Body = (pen, p) => {
+  // wings (pale blue pencil, so they read on the white cut-out border)
+  for (const s of [-1, 1])
+    blob(pen, E(s * 20, -58, 13, 9), {
+      fill: "#8fb6e0",
+      light: "#e4f0fb",
+      stroke: "#5f7396",
+      sw: 1.4,
+      rough: 0.7,
+      gap: 3.6,
+      fw: 0.8,
+    });
+  line(
+    pen,
+    [
+      [23, 1],
+      [26, -72],
+    ],
+    { stroke: WOOD.fill, sw: 2.6 }
+  );
+  blob(pen, "M26,-70 L21.5,-77 L26.5,-88 L31,-76 Z", {
+    fill: STEEL.fill,
+    light: STEEL.light,
+    stroke: STEEL.line,
+    sw: 1.4,
+    gap: 2.2,
+  });
+  const body = E(0, -32, 20.5, 28.5);
+  blob(pen, body, { fill: YEL.fill, light: YEL.light });
+  clipped(pen, body, () => {
+    for (const y of [-30, -16])
+      blob(
+        pen,
+        `M-24,${y - 4} Q0,${y} 24,${y - 4} L24,${y + 3.5} Q0,${y + 7.5} -24,${y + 3.5} Z`,
+        { fill: p.dark, light: p.main, gap: 2.2 }
+      );
+  });
+  blob(pen, body, { stroke: p.line, sw: 2.1 });
+  // antennae
+  for (const s of [-1, 1]) {
+    blob(pen, `M${s * 5},-59 Q${s * 8},-71 ${s * 13},-73`, {
+      stroke: p.line,
+      sw: 1.7,
+    });
+    dot(pen, s * 13.5, -73.5, 2.7, 2.7, p.dark, 1, true);
+  }
+  // arm holding the spear
+  blob(pen, "M18,-28 Q24,-30 24,-36", { stroke: p.line, sw: 1.8 });
+  face(pen, 0, -44, 0.95);
+};
+
+/** 相 / 象 — little elephant with a sprout. */
+const elephant: Body = (pen, p) => {
+  for (const x of [-12, 12])
+    blob(pen, `M${x - 6},-10 L${x - 6},0 L${x + 6},0 L${x + 6},-10 Z`, {
+      fill: p.main,
+      light: p.light,
+      stroke: p.line,
+      sw: 1.6,
+      gap: 2.4,
+    });
+  for (const s of [-1, 1])
+    blob(pen, E(s * 25, -38, 12.5, 16.5), {
+      fill: p.dark,
+      light: p.main,
+      stroke: p.line,
+      sw: 1.8,
+      gap: 2.6,
+    });
+  for (const s of [-1, 1]) dot(pen, s * 26, -38, 6.3, 9.5, "#f6a6a6", 0.55);
+  blob(
+    pen,
+    "M-23,-6 C-28,-30 -22,-54 0,-55 C22,-54 28,-30 23,-6 Q0,0 -23,-6 Z",
+    {
+      fill: p.main,
+      light: p.light,
+      stroke: p.line,
+      sw: 2.1,
+    }
+  );
+  // trunk
+  blob(
+    pen,
+    "M-5,-36 C-8,-22 -5,-13 5,-11 C11,-10 13,-16 8,-17 C4,-18 3,-23 5,-36 Z",
+    { fill: p.main, light: p.light, stroke: p.line, sw: 1.7, gap: 2.4 }
+  );
+  // tusks
+  for (const s of [-1, 1])
+    plain(pen, `M${s * 8},-30 Q${s * 11.5},-24 ${s * 9},-19.5`, "#b8a88e", 2.8);
+  // sprout
+  blob(pen, "M0,-55 C-2,-63 4,-67 6,-62.5 C10,-67 15,-60.5 8,-57", {
+    fill: LEAF.fill,
+    light: LEAF.light,
+    stroke: LEAF.line,
+    sw: 1.4,
+    gap: 2,
+  });
+  face(pen, 0, -41, 0.95);
+};
+
+export default defineSet({
+  id: "forest",
+  names: {
+    K: "猫头鹰王",
+    A: "蜜蜂卫士",
+    B: "小象",
+    N: "小马",
+    R: "小木车",
+    C: "小火炮",
+    P: "蘑菇兵",
+  },
+  bodies: {
+    K: owl,
+    A: bee,
+    B: elephant,
+    N: horse,
+    R: cart,
+    C: cannon,
+    P: mushroom,
+  },
+  anchors: {
+    K: {
+      top: [0, -64],
+      eyes: [0, -46],
+      mouth: [0, -32],
+      neck: [0, -27],
+      head: 52,
+    },
+    A: {
+      top: [0, -59],
+      eyes: [0, -44],
+      mouth: [0, -38],
+      neck: [0, -27],
+      head: 40,
+    },
+    B: {
+      top: [0, -54],
+      eyes: [0, -41],
+      mouth: [0, -33],
+      neck: [0, -14],
+      head: 46,
+    },
+    N: {
+      top: [21, -73],
+      eyes: [24, -66],
+      mouth: [29, -60],
+      neck: [15, -46],
+      head: 24,
+    },
+    R: {
+      top: [-6, -55],
+      eyes: [0, -34],
+      mouth: [0, -29],
+      neck: [0, -22],
+      head: 54,
+    },
+    C: {
+      top: [-8, -49],
+      eyes: [-6, -36],
+      mouth: [-5, -31],
+      neck: [-6, -22],
+      head: 34,
+    },
+    P: {
+      top: [0, -72],
+      eyes: [0, -20],
+      mouth: [0, -15],
+      neck: [0, -9],
+      head: 46,
+    },
+  },
+});

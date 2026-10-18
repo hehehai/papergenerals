@@ -22,6 +22,7 @@ import {
 import {
   buildPaperStandee,
   builtinPaperArt,
+  loadBuiltinPaperArt,
   CARD_THICKNESS,
   loadPaperArt,
   type PaperAsset,
@@ -173,9 +174,10 @@ export interface PieceFigureOptions extends FigureOptions {
 /**
  * The figure standing on a piece: the hand-drawn wire sculpture or — when
  * the piece is set to show a picture — the paper standee, plus stickers.
- * Built-in characters (森林套装) are drawn synchronously on the client; an AI
- * picture loads asynchronously, and until then (or if it fails) the
- * wire figure / classic disc stands in. Children added later inherit the
+ * Built-in characters are drawn synchronously on the client once their set's
+ * chunk is loaded (callers preload with `ensureSetsLoaded`); an AI picture —
+ * or a set that is not loaded yet — loads asynchronously, and until then (or
+ * if it fails) the wire figure / classic disc stands in. Children added later inherit the
  * group's `userData.pid` (board picking).
  */
 export function buildPieceFigure(
@@ -188,25 +190,28 @@ export function buildPieceFigure(
   const height = options.height ?? 1.2;
   const group = new THREE.Group();
   group.name = "piece-figure";
-  if (art.kind === "builtin") {
-    if (!options.type) return buildWireFigure(design, side, options);
-    const asset = builtinPaperArt(art, options.type, side);
-    fillPaper(group, asset, design, side, height * BUILTIN_SCALE);
-    return group;
-  }
-  const ready = peekPaperArt(art.url);
+  const builtin = art.kind === "builtin";
+  if (builtin && !options.type) return buildWireFigure(design, side, options);
+  // Built-in characters stand a little taller than a full-canvas drawing.
+  const paperHeight = builtin ? height * BUILTIN_SCALE : height;
+  const ready = builtin
+    ? builtinPaperArt(art, options.type!, side)
+    : peekPaperArt(art.url);
   if (ready) {
-    fillPaper(group, ready, design, side, height);
+    fillPaper(group, ready, design, side, paperHeight);
     return group;
   }
   const fallback = buildWireFigure(design, side, options);
   group.add(fallback);
-  loadPaperArt(art.url)
+  const load = builtin
+    ? loadBuiltinPaperArt(art, options.type!, side)
+    : loadPaperArt(art.url);
+  load
     .then((asset) => {
       if (group.userData.disposed) return;
       group.remove(fallback);
       disposeFigure(fallback);
-      fillPaper(group, asset, design, side, height);
+      fillPaper(group, asset, design, side, paperHeight);
       const pid = group.userData.pid;
       if (pid !== undefined)
         group.traverse((o) => {

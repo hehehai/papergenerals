@@ -1,6 +1,7 @@
 import {
   aiArtOf,
   type AiPieceArt,
+  type BuiltinArtId,
   builtinArtOf,
   compactDesign,
   emptyPieceSet,
@@ -43,12 +44,19 @@ import {
 } from "@/components/doodle";
 import { FONTS, INK, loadGameFonts, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
-import { FOREST_NAMES } from "@/game/forest-set";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/guest";
 import type { PiecePreview } from "@/game/piece-preview";
+import { setIdsOf } from "@/game/sets";
+import { useCharacterSets } from "@/game/sets/use-sets";
 import { drawStickers, STICKER_SIZE, stickerThumbs } from "@/game/stickers";
+import { applyTheme, type DecorTheme } from "@/game/stickers/themes";
 import { AiPolishPanel } from "./ai-polish-panel";
-import { type PieceSource, pieceSourceOf } from "./piece-set-picker";
+import {
+  mainSetIdOf,
+  type PieceSource,
+  pieceSourceOf,
+  setName,
+} from "./piece-set-picker";
 import { DecorControls } from "./workshop-decor-panel";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
@@ -93,7 +101,7 @@ type Mode = "draw" | "decorate";
 
 const SOURCE_STYLE: Record<PieceSource, string> = {
   wire: "彩色铁丝风格",
-  builtin: "森林角色纸片",
+  builtin: "内置角色纸片",
   paper: "AI 纸片立牌",
 };
 
@@ -197,6 +205,12 @@ export function WorkshopView({
   const paperCut = usePaperCutout(paper, type, side);
   const sel = selected !== null ? (stickers[selected] ?? null) : null;
   const source = pieceSourceOf(current);
+  const builtin = builtinArtOf(current);
+  const setDefs = useCharacterSets(setIdsOf(designs));
+  /** 「海洋派对 · 章鱼船长」 for the current piece's character. */
+  const characterName = builtin
+    ? (setDefs[builtin.id]?.names[type] ?? setName(builtin.id))
+    : null;
   const hist: History =
     history.type === type ? history : { type, past: [], future: [] };
 
@@ -424,15 +438,43 @@ export function WorkshopView({
     const d = designs.pieces[t] ?? null;
     const ai = aiArtOf(d);
     if (src === "builtin") {
-      if (ai) aiStash.current[t] = ai;
-      updatePiece(
-        { art: { kind: "builtin", id: "forest" }, display: "paper" },
-        t
-      );
+      // the piece's own (hidden) character, else the set's main one
+      const id = d?.art?.kind === "builtin" ? d.art.id : mainSetIdOf(designs);
+      pickCharacter(t, id);
     } else if (src === "paper") {
       const art = ai ?? aiStash.current[t];
       if (art) updatePiece({ art, display: "paper" }, t);
     } else updatePiece({ display: "wire" }, t);
+  };
+  /** Show a character set's character on piece `t` (mix & match). */
+  function pickCharacter(t: PieceType, id: BuiltinArtId) {
+    setType(t);
+    const ai = aiArtOf(designs.pieces[t] ?? null);
+    if (ai) aiStash.current[t] = ai;
+    updatePiece({ art: { kind: "builtin", id }, display: "paper" }, t);
+  }
+  /** 一键装扮: a theme's stickers on all 7 pieces (null = remove them all). */
+  const dressUp = (theme: DecorTheme | null) => {
+    const placed = PIECE_TYPES.reduce(
+      (n, t) => n + stickersOf(designs.pieces[t] ?? null).length,
+      0
+    );
+    if (
+      placed > 0 &&
+      !window.confirm(
+        theme
+          ? `「${theme.name}」会换掉 7 种棋子上已经贴的 ${placed} 张贴纸，确定吗？`
+          : `撕掉 7 种棋子上的全部 ${placed} 张贴纸，确定吗？`
+      )
+    )
+      return;
+    for (const t of PIECE_TYPES) {
+      const d = designs.pieces[t] ?? null;
+      const next = theme ? applyTheme(theme, t, d) : [];
+      if (next.length || stickersOf(d).length)
+        updatePiece({ stickers: next }, t);
+    }
+    setSelected(null);
   };
   const hasAi = (t: PieceType) =>
     !!aiStash.current[t] || !!aiArtOf(designs.pieces[t] ?? null);
@@ -690,8 +732,8 @@ export function WorkshopView({
   );
 
   const canvasNote =
-    source === "builtin"
-      ? `现在是森林套装的「${FOREST_NAMES[type]}」，画一笔就换成你画的`
+    source === "builtin" && builtin
+      ? `现在是${setName(builtin.id)}的「${characterName}」，画一笔就换成你画的`
       : source === "paper"
         ? "现在显示 AI 纸片版 · 改了线稿可以再润色一张"
         : `画布 · 一笔一笔画出你的${PIECE_NAMES[side][type]}`;
@@ -994,7 +1036,7 @@ export function WorkshopView({
                   onValueChange={(v) => pickSource(type, v)}
                   options={[
                     { value: "wire", label: "彩色铁丝" },
-                    { value: "builtin", label: "森林角色" },
+                    { value: "builtin", label: "内置角色" },
                     {
                       value: "paper",
                       label: "AI 纸片",
@@ -1069,8 +1111,19 @@ export function WorkshopView({
               setMode("draw");
             }}
             onPickSource={pickSource}
-            onPickSet={(pieces) => {
-              setDesigns((d) => ({ ...d, pieces }));
+            onPickCharacter={pickCharacter}
+            onPickSet={(pieces, sounds) => {
+              // a character set brings its suggested voices (or none)
+              setDesigns((d) => ({
+                ...d,
+                pieces,
+                sounds:
+                  sounds === undefined
+                    ? d.sounds
+                    : Object.keys(sounds).length
+                      ? sounds
+                      : undefined,
+              }));
               setHistory({ type, past: [], future: [] });
               touched();
             }}
@@ -1085,7 +1138,7 @@ export function WorkshopView({
               </h2>
               <span className="text-[15px] text-faint">
                 {source === "builtin"
-                  ? FOREST_NAMES[type]
+                  ? characterName
                   : source === "paper"
                     ? "AI 纸片"
                     : strokes.length
@@ -1118,6 +1171,7 @@ export function WorkshopView({
                 setStickers([]);
                 setSelected(null);
               }}
+              onTheme={dressUp}
               idle={designs.anim.idle}
               capture={designs.anim.capture}
               onIdle={(a) => setAnim({ idle: a })}

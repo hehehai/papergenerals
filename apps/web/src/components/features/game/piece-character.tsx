@@ -1,17 +1,22 @@
-import type { PieceType, Side } from "@papergenerals/game";
+import type { BuiltinArtId, PieceType, Side } from "@papergenerals/game";
 import { PIECE_NAMES } from "@papergenerals/game";
 import { useEffect, useState } from "react";
 
 /**
- * PNG data URL of a 森林套装 character (paper cut-out with its white border).
- * Drawn on the client once per type + side and cached; loads rough.js lazily.
+ * PNG data URL of a built-in character (paper cut-out with its white
+ * border), 森林套装 by default. Drawn on the client once per set + type +
+ * side and cached; loads rough.js and the set's chunk lazily.
  */
 export async function pieceCharacterUrl(
   type: PieceType,
-  side: Side
+  side: Side,
+  set: BuiltinArtId = "forest"
 ): Promise<string> {
-  const { forestCharacterUrl } = await import("@/game/forest-set");
-  return forestCharacterUrl(type, side);
+  const [{ loadSet }, { characterUrl }] = await Promise.all([
+    import("@/game/sets"),
+    import("@/game/sets/kit"),
+  ]);
+  return characterUrl(await loadSet(set), type, side);
 }
 
 export interface PieceCharacterProps {
@@ -22,6 +27,8 @@ export interface PieceCharacterProps {
   className?: string;
   /** Accessible label; defaults to the piece's character (帅, 卒…). */
   label?: string;
+  /** Which built-in character set (default 森林套装). */
+  set?: BuiltinArtId;
 }
 
 /**
@@ -35,20 +42,22 @@ export function PieceCharacter({
   size = 64,
   className,
   label,
+  set = "forest",
 }: PieceCharacterProps) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    void pieceCharacterUrl(type, side).then((u) => live && setSrc(u));
+    void pieceCharacterUrl(type, side, set).then((u) => live && setSrc(u));
     return () => {
       live = false;
     };
-  }, [type, side]);
+  }, [type, side, set]);
   return (
     <span
       className={`inline-flex shrink-0 items-end justify-center ${className ?? ""}`}
       style={{ width: size, height: size }}
       data-piece-character={`${side}${type}`}
+      data-character-set={set}
     >
       {src && (
         <img

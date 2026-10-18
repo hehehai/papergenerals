@@ -1,7 +1,7 @@
 /**
- * Controls of the workshop's 装饰 panel (mockup 05, right): sticker palette,
- * the selected sticker's size / rotation / colour, and the set's idle and
- * capture animations.
+ * Controls of the workshop's 装饰 panel (mockup 05, right): 一键装扮 themes,
+ * the sticker palette (one tab per category), the selected sticker's size /
+ * rotation / colour, and the set's idle and capture animations.
  */
 import {
   CAPTURE_ANIMS,
@@ -10,15 +10,21 @@ import {
   type IdleAnim,
   MAX_STICKERS,
   type Sticker,
-  STICKER_IDS,
   STICKER_SCALE_MAX,
   STICKER_SCALE_MIN,
   type StickerId,
 } from "@papergenerals/game";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { DoodleButton, DoodleSegmented, RoughBox } from "@/components/doodle";
 import { INK } from "@/game/art";
-import { STICKER_COLORS, STICKER_INFO } from "@/game/stickers";
+import {
+  STICKER_CATEGORIES,
+  STICKER_COLORS,
+  STICKER_INFO,
+  stickerCategoryOf,
+  stickerIdsOf,
+} from "@/game/stickers";
+import { DECOR_THEMES, type DecorTheme } from "@/game/stickers/themes";
 import { CaptureIcon, DoodleRange, Swatch } from "./workshop-ui";
 
 const IDLE_LABELS: Record<IdleAnim, [string, string]> = {
@@ -64,6 +70,8 @@ export interface DecorControlsProps {
   onPatch: (patch: Partial<Sticker>) => void;
   onRemove: () => void;
   onClear: () => void;
+  /** 一键装扮: put a theme on all 7 pieces (null = remove all stickers). */
+  onTheme: (theme: DecorTheme | null) => void;
   idle: IdleAnim;
   capture: CaptureAnim;
   onIdle: (a: IdleAnim) => void;
@@ -84,6 +92,7 @@ export function DecorControls({
   onPatch,
   onRemove,
   onClear,
+  onTheme,
   idle,
   capture,
   onIdle,
@@ -92,14 +101,102 @@ export function DecorControls({
   onSave,
   extra,
 }: DecorControlsProps) {
+  const [tab, setTab] = useState(STICKER_CATEGORIES[0].id);
+  // selecting a sticker on the canvas shows its tab
+  const selTab = sel ? stickerCategoryOf(sel.id).id : null;
+  const [lastSel, setLastSel] = useState<string | null>(null);
+  if (selTab !== lastSel) {
+    setLastSel(selTab);
+    if (selTab) setTab(selTab);
+  }
+  const cat =
+    STICKER_CATEGORIES.find((c) => c.id === tab) ?? STICKER_CATEGORIES[0];
   return (
     <>
+      <Section title="一键装扮" note="7 种棋子一起换上，再逐个微调">
+        <div
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+          data-testid="decor-themes"
+        >
+          {DECOR_THEMES.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              data-theme={t.id}
+              onClick={() => onTheme(t)}
+              className="dd-focus relative isolate shrink-0 px-3 py-1 font-hand text-xl whitespace-nowrap transition-transform hover:-rotate-2"
+            >
+              <RoughBox
+                bg="#fff8e6"
+                fill="#f6d27a"
+                hachureGap={9}
+                radius={10}
+                stroke="#8a6a20"
+                strokeWidth={1.6}
+              />
+              {t.emoji ? `${t.emoji} ` : ""}
+              {t.name}
+            </button>
+          ))}
+          <button
+            type="button"
+            data-theme="none"
+            onClick={() => onTheme(null)}
+            className="dd-focus relative isolate shrink-0 px-3 py-1 font-hand text-xl whitespace-nowrap text-ink-soft transition-transform hover:-rotate-2"
+          >
+            <RoughBox
+              bg="#fffdf6"
+              radius={10}
+              stroke="#9a93a0"
+              strokeWidth={1.3}
+            />
+            ✕ 清除装饰
+          </button>
+        </div>
+      </Section>
+
       <Section
         title="贴纸"
         note={`已贴 ${stickers.length}/${MAX_STICKERS} · 先点贴纸，再点画布放上去；拖动摆放，滚轮缩放`}
       >
-        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-          {STICKER_IDS.map((id) => {
+        <div
+          className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1"
+          role="tablist"
+          aria-label="贴纸分类"
+          data-testid="sticker-tabs"
+        >
+          {STICKER_CATEGORIES.map((c) => {
+            const on = c.id === cat.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                data-category={c.id}
+                onClick={() => setTab(c.id)}
+                className="dd-focus relative isolate shrink-0 px-3 py-0.5 font-hand text-lg whitespace-nowrap transition-transform hover:-rotate-2"
+              >
+                <RoughBox
+                  shape="pill"
+                  bg={on ? "#fdeee2" : "#fffdf6"}
+                  stroke={on ? "#e0572e" : "#9a93a0"}
+                  strokeWidth={on ? 2 : 1.3}
+                />
+                {c.label}
+                <small className="ml-1 font-cute text-xs text-faint">
+                  {stickerIdsOf(c).length}
+                </small>
+              </button>
+            );
+          })}
+        </div>
+        <div
+          className="grid grid-cols-5 gap-2 sm:grid-cols-8"
+          role="tabpanel"
+          aria-label={cat.label}
+        >
+          {stickerIdsOf(cat).map((id) => {
             const on = armed === id;
             return (
               <button

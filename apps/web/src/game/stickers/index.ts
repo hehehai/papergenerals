@@ -1,0 +1,194 @@
+/**
+ * Doodle sticker library: each sticker is drawn procedurally with the
+ * hand-drawn helpers (pencil outlines + colored-pencil hatching, ./kit.ts)
+ * and then "cut out" of paper: a white border with a wobbly ink edge around
+ * it. Stickers live in category files (`cat-<id>.ts`, one tab of the
+ * workshop picker each); see docs/套装与贴纸开发.md.
+ *
+ * Adding stickers: new entries in a category file + the ids appended to
+ * `STICKER_IDS` (packages/game/src/design.ts). A new category: a new
+ * `cat-<id>.ts` + one line in `STICKER_CATEGORIES` below.
+ */
+import {
+  type Side,
+  type Sticker,
+  STICKER_IDS,
+  type StickerId,
+} from "@papergenerals/game";
+import { setSeed, sideColor } from "../art";
+import accessory from "./cat-accessory";
+import face from "./cat-face";
+import headwear from "./cat-headwear";
+import nature from "./cat-nature";
+import { type AnyStickerCategory, type Ctx, INK, type StickerDef } from "./kit";
+
+/** The picker's tabs, in order. */
+export const STICKER_CATEGORIES = [
+  headwear,
+  face,
+  accessory,
+  nature,
+] as const satisfies readonly AnyStickerCategory[];
+
+// Every id of STICKER_IDS must be drawn by exactly one category: a missing
+// one is a type error here (naming the id).
+type Covered = (typeof STICKER_CATEGORIES)[number] extends infer C
+  ? C extends { stickers: infer S }
+    ? keyof S
+    : never
+  : never;
+const allCovered: [Exclude<StickerId, Covered>] extends [never]
+  ? true
+  : Exclude<StickerId, Covered> = true;
+void allCovered;
+
+/** Every sticker's definition by id. */
+export const STICKERS = Object.assign(
+  {},
+  ...STICKER_CATEGORIES.map((c) => c.stickers as Record<string, StickerDef>)
+) as Record<StickerId, StickerDef>;
+
+/** Label + default colour per sticker. */
+export const STICKER_INFO: Record<StickerId, { label: string; color: string }> =
+  STICKERS;
+
+/** The sticker ids of a category, in its file's order. */
+export const stickerIdsOf = (c: AnyStickerCategory) =>
+  Object.keys(c.stickers) as StickerId[];
+
+/** The category a sticker belongs to. */
+export const stickerCategoryOf = (id: StickerId): AnyStickerCategory =>
+  STICKER_CATEGORIES.find((c) => id in c.stickers)!;
+
+/** Tint choices for stickers (undefined = the sticker's own colour). */
+export const STICKER_COLORS: [Sticker["color"], string][] = [
+  [undefined, "原色"],
+  ["auto", "阵营色"],
+  ["#e03131", "红"],
+  ["#f06595", "粉"],
+  ["#f2b705", "金"],
+  ["#37b24d", "绿"],
+  ["#339af0", "天蓝"],
+  ["#5f3dc4", "紫"],
+  ["#2b2420", "墨"],
+];
+
+/** Texture size (px) of one sticker; the art lives in a 100-unit box. */
+export const STICKER_PX = 256;
+const UNIT = STICKER_PX / 116;
+
+export function stickerColor(s: Pick<Sticker, "id" | "color">, side: Side) {
+  if (!s.color) return STICKERS[s.id].color;
+  return s.color === "auto" ? sideColor(side) : s.color;
+}
+
+// ---------------------------------------------------------------- cut-out
+function blank() {
+  const c = document.createElement("canvas");
+  c.width = c.height = STICKER_PX;
+  return c;
+}
+
+function silhouette(src: HTMLCanvasElement, color: string) {
+  const c = blank();
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(src, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+/** Union of the shape shifted around discs of radius r (cheap dilation). */
+function dilate(ctx: Ctx, sil: HTMLCanvasElement, r: number, seed: number) {
+  const rings = [1, 0.66, 0.33];
+  for (const k of rings)
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + seed;
+      const rr = r * k * (1 + Math.sin(a * 3 + seed) * 0.08);
+      ctx.drawImage(sil, Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+  ctx.drawImage(sil, 0, 0);
+}
+
+export interface StickerCanvases {
+  /** Art on a white paper cut-out with an ink edge. */
+  front: HTMLCanvasElement;
+  /** Plain paper back, mirrored to line up with the front. */
+  back: HTMLCanvasElement;
+}
+
+const cache = new Map<string, StickerCanvases>();
+
+export function stickerCanvases(id: StickerId, color: string): StickerCanvases {
+  const key = `${id}|${color}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const seed = [...id].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 7) % 1e5;
+  const art = blank();
+  const actx = art.getContext("2d")!;
+  actx.translate(STICKER_PX / 2, STICKER_PX / 2);
+  actx.scale(UNIT, UNIT);
+  setSeed(seed);
+  STICKERS[id].draw(actx, color);
+
+  const white = silhouette(art, "#fffdf8");
+  const ink = silhouette(art, INK);
+  const front = blank();
+  const fctx = front.getContext("2d")!;
+  dilate(fctx, ink, 12, seed);
+  dilate(fctx, white, 9.5, seed);
+  fctx.drawImage(art, 0, 0);
+
+  const back = blank();
+  const bctx = back.getContext("2d")!;
+  bctx.translate(STICKER_PX, 0);
+  bctx.scale(-1, 1);
+  dilate(bctx, ink, 12, seed);
+  dilate(bctx, silhouette(art, "#f1ead9"), 9.5, seed);
+
+  const out = { front, back };
+  cache.set(key, out);
+  return out;
+}
+
+/** Thumbnail data URLs for the palette (own colour). */
+let thumbs: Record<StickerId, string> | null = null;
+export function stickerThumbs() {
+  if (thumbs) return thumbs;
+  thumbs = Object.fromEntries(
+    STICKER_IDS.map((id) => [
+      id,
+      stickerCanvases(id, STICKER_INFO[id].color).front.toDataURL(),
+    ])
+  ) as Record<StickerId, string>;
+  return thumbs;
+}
+
+/**
+ * Size of a scale-1 sticker (the whole cut-out texture) in drawing-canvas
+ * units; the 3D figure maps canvas units to world units with its `height`.
+ */
+export const STICKER_SIZE = 0.3;
+
+/** Draw a design's stickers flat onto a 2D canvas (editor + thumbnails). */
+export function drawStickers(
+  ctx: Ctx,
+  stickers: readonly Sticker[],
+  side: Side,
+  size: number,
+  { alpha = 1, offsetY = 0 }: { alpha?: number; offsetY?: number } = {}
+) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  for (const s of stickers) {
+    const { front } = stickerCanvases(s.id, stickerColor(s, side));
+    const w = STICKER_SIZE * s.scale * size;
+    ctx.save();
+    ctx.translate(s.x * size, (1 - s.y - offsetY) * size);
+    ctx.rotate(-s.rot);
+    ctx.drawImage(front, -w / 2, -w / 2, w, w);
+    ctx.restore();
+  }
+  ctx.restore();
+}

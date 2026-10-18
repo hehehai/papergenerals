@@ -1,24 +1,59 @@
 /**
- * Workshop bits for the built-in sets: the starting-set picker (森林套装 /
- * 线条套装 / 经典棋子) and the per-piece source toggle (角色 / 自绘 / AI).
+ * Workshop bits for the built-in sets: the starting-set gallery (every
+ * character set grouped by category, 线条套装, 经典棋子), the per-piece
+ * source toggle (角色 / 自绘 / AI) and the per-piece character picker (mix
+ * & match: an ocean 帅 with forest 兵…).
  */
 import {
   aiArtOf,
   BUILTIN_SETS,
+  type BuiltinArtId,
   type BuiltinSetId,
   builtinArtOf,
-  paperArtOf,
   PIECE_NAMES,
+  paperArtOf,
   type PieceDesign,
   type PieceSetDesigns,
+  type PieceSounds,
+  type PieceType,
   SAMPLE_SET,
   type Side,
 } from "@papergenerals/game";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RoughBox } from "@/components/doodle";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { FONTS, INK, sideColor } from "@/game/art";
 import { drawStrokes } from "@/game/draw-strokes";
+import {
+  CHARACTER_SET_IDS,
+  CHARACTER_SETS,
+  isCharacterSetId,
+  loadSet,
+  SET_CATEGORIES,
+} from "@/game/sets";
+import { useCharacterSets } from "@/game/sets/use-sets";
+import { cn } from "@/lib/utils";
 import { PieceCharacter } from "./piece-character";
+
+/** Gallery group of 线条套装 / 经典棋子. */
+const PLAIN_CATEGORY = "简约";
+
+/** Display data of every starting set, in gallery order. */
+export const STARTER_SETS = BUILTIN_SETS.map((s) => ({
+  ...s,
+  ...(isCharacterSetId(s.id)
+    ? CHARACTER_SETS[s.id]
+    : s.id === "lines"
+      ? { name: "线条套装", hint: "会转的 3D 线条", category: PLAIN_CATEGORY }
+      : { name: "经典棋子", hint: "朴素的木头棋子", category: PLAIN_CATEGORY }),
+}));
+
+/** Display name of a character set (「森林套装」). */
+export const setName = (id: BuiltinArtId) => CHARACTER_SETS[id]?.name ?? id;
 
 /** Which built-in set the designs are exactly (pieces only), if any. */
 export function builtinSetIdOf(designs: PieceSetDesigns): BuiltinSetId | null {
@@ -28,105 +63,214 @@ export function builtinSetIdOf(designs: PieceSetDesigns): BuiltinSetId | null {
   );
 }
 
-function SetThumb({ id, side }: { id: BuiltinSetId; side: Side }) {
+/** The character set most pieces of the design use (for new 角色 picks). */
+export function mainSetIdOf(designs: PieceSetDesigns): BuiltinArtId {
+  const n = new Map<BuiltinArtId, number>();
+  for (const d of Object.values(designs.pieces))
+    if (d?.art?.kind === "builtin") n.set(d.art.id, (n.get(d.art.id) ?? 0) + 1);
+  let best: BuiltinArtId = "forest";
+  let max = 0;
+  for (const [id, c] of n)
+    if (c > max) {
+      best = id;
+      max = c;
+    }
+  return best;
+}
+
+/** Three little 2D pieces for the non-character sets' cards. */
+function PlainThumb({ id }: { id: "lines" | "classic" }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
     const ctx = cv.getContext("2d")!;
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.restore();
-    if (id === "lines")
-      drawStrokes(ctx, SAMPLE_SET.pieces.N ?? null, side, cv.width, 1.6);
-    else if (id === "classic") {
-      const S = cv.width;
+    const S = cv.height;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const types: PieceType[] =
+      id === "lines" ? ["N", "R", "C"] : ["K", "N", "P"];
+    types.forEach((t, i) => {
       ctx.save();
-      ctx.fillStyle = "#fbf3e2";
-      ctx.strokeStyle = sideColor(side);
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(S / 2, S / 2, S * 0.38, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = side === "r" ? INK.rDeep : INK.bDeep;
-      ctx.font = `${S * 0.42}px ${FONTS.brush}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(PIECE_NAMES[side].N, S / 2, S / 2 + S * 0.03);
+      ctx.translate(i * S, 0);
+      if (id === "lines")
+        drawStrokes(ctx, SAMPLE_SET.pieces[t] ?? null, "r", S, 1.6);
+      else {
+        ctx.fillStyle = "#fbf3e2";
+        ctx.strokeStyle = sideColor("r");
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(S / 2, S / 2, S * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = INK.rDeep;
+        ctx.font = `${S * 0.4}px ${FONTS.brush}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(PIECE_NAMES.r[t], S / 2, S / 2 + S * 0.03);
+      }
       ctx.restore();
-    }
-  }, [id, side]);
-  if (id === "forest") return <PieceCharacter type="N" side={side} size={36} />;
-  return <canvas ref={ref} width={72} height={72} className="size-9" />;
+    });
+  }, [id]);
+  return (
+    <canvas
+      ref={ref}
+      width={3 * 88}
+      height={88}
+      className="h-11 w-[132px]"
+      aria-hidden="true"
+    />
+  );
 }
 
-/** 起步套装: replace the whole set (keeps the animations) with a built-in one. */
-export function StarterSetPicker({
+/** Pieces shown on a gallery card. */
+const CARD_PIECES: PieceType[] = ["K", "N", "P"];
+
+/** A hand-drawn filter chip. */
+function Chip({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className="dd-focus relative isolate shrink-0 px-3 py-0.5 font-hand text-lg whitespace-nowrap transition-transform hover:-rotate-2"
+    >
+      <RoughBox
+        shape="pill"
+        bg={on ? "#fde6d4" : "#fffdf6"}
+        stroke={on ? "#8f3a20" : "#9a93a0"}
+        strokeWidth={on ? 2 : 1.3}
+      />
+      {children}
+    </button>
+  );
+}
+
+/**
+ * 套装画廊: replace the whole set (keeps the animations) with a built-in
+ * one. Cards grouped by category, with filter chips.
+ */
+export function SetGallery({
   designs,
-  side,
   onPick,
 }: {
   designs: PieceSetDesigns;
-  side: Side;
-  onPick: (pieces: PieceSetDesigns["pieces"]) => void;
+  /**
+   * New pieces, and for character sets their suggested voices (`{}` = all
+   * default); undefined = keep the current voices.
+   */
+  onPick: (pieces: PieceSetDesigns["pieces"], sounds?: PieceSounds) => void;
 }) {
   const current = builtinSetIdOf(designs);
+  const [filter, setFilter] = useState<string>("全部");
+  const categories = [
+    ...SET_CATEGORIES.filter((c) => STARTER_SETS.some((s) => s.category === c)),
+    PLAIN_CATEGORY,
+  ];
+  const shown = STARTER_SETS.filter(
+    (s) => filter === "全部" || s.category === filter
+  );
+  const pick = async (s: (typeof STARTER_SETS)[number]) => {
+    if (current === s.id) return;
+    if (
+      current === null &&
+      !window.confirm(
+        `换成「${s.name}」会替换现在的 7 种棋子（自绘、贴纸、AI 图的选择都会换掉），确定吗？`
+      )
+    )
+      return;
+    const sounds = isCharacterSetId(s.id)
+      ? await loadSet(s.id).then(
+          (d) => ({ ...d.sounds }),
+          () => ({})
+        )
+      : undefined;
+    onPick(structuredClone(s.set.pieces), sounds);
+  };
   return (
-    <div
-      className="flex flex-wrap items-center gap-x-3 gap-y-2"
-      data-testid="starter-sets"
-    >
-      <span className="font-hand text-xl text-ink-soft">从内置套装开始</span>
-      {BUILTIN_SETS.map((s) => {
-        const on = current === s.id;
-        return (
-          <button
-            key={s.id}
-            type="button"
-            data-set={s.id}
-            aria-pressed={on}
-            title={s.hint}
-            className="dd-focus relative isolate flex items-center gap-1.5 py-1 pr-3 pl-1.5 text-base transition-transform hover:-rotate-1"
-            onClick={() => {
-              if (on) return;
-              const custom = current === null;
-              if (
-                custom &&
-                !window.confirm(
-                  `换成「${s.name}」会替换现在的 7 种棋子（自绘、贴纸、AI 图的选择都会换掉），确定吗？`
-                )
-              )
-                return;
-              onPick(structuredClone(s.set.pieces));
-            }}
-          >
-            {on ? (
-              <RoughBox
-                bg="#fde6d4"
-                fill="#f39a6a"
-                hachureGap={8}
-                radius={10}
-                stroke="#8f3a20"
-                strokeWidth={2}
-              />
-            ) : (
-              <RoughBox
-                bg="#fffdf6"
-                radius={10}
-                stroke="#9a93a0"
-                strokeWidth={1.4}
-              />
-            )}
-            <SetThumb id={s.id} side={side} />
-            <span className="leading-tight whitespace-nowrap">
-              {s.name}
-              {on ? " ✓" : ""}
-            </span>
-          </button>
-        );
-      })}
+    <div data-testid="starter-sets">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h3 className="font-hand text-2xl text-ink-soft">套装画廊</h3>
+        <span className="text-[15px] text-faint">
+          点一套换上 · 也可以在上面每种棋子的「角色▾」里混搭
+        </span>
+      </div>
+      <div
+        className="-mx-1 mt-1.5 flex gap-1.5 overflow-x-auto px-1 pb-1"
+        data-testid="set-filters"
+      >
+        {["全部", ...categories].map((c) => (
+          <Chip key={c} on={filter === c} onClick={() => setFilter(c)}>
+            {c}
+          </Chip>
+        ))}
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {shown.map((s) => {
+          const on = current === s.id;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              data-set={s.id}
+              aria-pressed={on}
+              title={s.hint}
+              className="dd-focus relative isolate flex min-w-0 flex-col items-center px-2 pt-2 pb-1.5 text-center transition-transform hover:-rotate-1"
+              onClick={() => void pick(s)}
+            >
+              {on ? (
+                <RoughBox
+                  bg="#fde6d4"
+                  fill="#f6b48e"
+                  hachureGap={12}
+                  radius={12}
+                  stroke="#8f3a20"
+                  strokeWidth={2.4}
+                />
+              ) : (
+                <RoughBox
+                  bg="#fffdf6"
+                  radius={12}
+                  stroke="#9a93a0"
+                  strokeWidth={1.4}
+                />
+              )}
+              <span className="flex h-12 items-end justify-center">
+                {isCharacterSetId(s.id) ? (
+                  CARD_PIECES.map((t) => (
+                    <PieceCharacter
+                      key={t}
+                      type={t}
+                      side="r"
+                      size={44}
+                      set={s.id as BuiltinArtId}
+                      label=""
+                    />
+                  ))
+                ) : (
+                  <PlainThumb id={s.id as "lines" | "classic"} />
+                )}
+              </span>
+              <span className="mt-1 max-w-full rounded-md bg-paper-white/85 px-1.5">
+                <span className="block font-hand text-xl leading-tight whitespace-nowrap">
+                  {s.name}
+                  {on ? " ✓" : ""}
+                </span>
+                <span className="block truncate text-[13px] leading-4 text-pencil">
+                  {s.category} · {s.hint}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -139,20 +283,86 @@ export function pieceSourceOf(d: PieceDesign | null): PieceSource {
   return paperArtOf(d) ? "paper" : "wire";
 }
 
-/** Small segmented control on a workshop tile: 角色 / 自绘 / AI. */
-export function PieceSourceToggle({
-  design,
-  hasAi,
+/**
+ * Every character set's character for one piece type (mix & match). Loads
+ * the sets' chunks when shown.
+ */
+export function CharacterPicker({
+  type,
+  side,
+  value,
   onPick,
 }: {
+  type: PieceType;
+  side: Side;
+  value: BuiltinArtId | null;
+  onPick: (id: BuiltinArtId) => void;
+}) {
+  const defs = useCharacterSets(CHARACTER_SET_IDS);
+  return (
+    <div className="grid grid-cols-3 gap-1.5" data-testid="character-picker">
+      {CHARACTER_SET_IDS.map((id) => {
+        const on = value === id;
+        const name = defs[id]?.names[type];
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={on}
+            data-set={id}
+            title={`${setName(id)} · ${name ?? ""}`}
+            onClick={() => onPick(id)}
+            className={cn(
+              "dd-focus relative isolate flex min-w-0 flex-col items-center px-1 pt-1 pb-0.5 transition-transform hover:-rotate-2"
+            )}
+          >
+            <RoughBox
+              bg={on ? "#fde6d4" : "#fffdf6"}
+              radius={9}
+              stroke={on ? "#8f3a20" : "#b8b2bc"}
+              strokeWidth={on ? 2.2 : 1.2}
+            />
+            <PieceCharacter type={type} side={side} size={56} set={id} />
+            <span className="w-full truncate text-center text-[13px] leading-4">
+              {name ?? "…"}
+            </span>
+            <span className="w-full truncate text-center text-[11px] leading-3 text-faint">
+              {setName(id)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Small segmented control on a workshop tile: 角色▾ / 自绘 / AI. */
+export function PieceSourceToggle({
+  design,
+  type,
+  side,
+  hasAi,
+  onPick,
+  onPickCharacter,
+}: {
   design: PieceDesign | null;
+  type: PieceType;
+  side: Side;
   /** An AI picture is available (on the piece or set aside this session). */
   hasAi: boolean;
   onPick: (source: PieceSource) => void;
+  /** Show this character set's character for the piece. */
+  onPickCharacter: (id: BuiltinArtId) => void;
 }) {
   const now = pieceSourceOf(design);
+  const [open, setOpen] = useState(false);
+  const builtin = builtinArtOf(design);
   const options: [PieceSource, string, string][] = [
-    ["builtin", "角色", "森林套装的角色"],
+    [
+      "builtin",
+      now === "builtin" ? "角色▾" : "角色",
+      "内置套装的角色 · 再点一下换别的套装",
+    ],
     [
       "wire",
       "自绘",
@@ -160,6 +370,15 @@ export function PieceSourceToggle({
     ],
   ];
   if (hasAi || aiArtOf(design)) options.push(["paper", "AI", "AI 纸片版"]);
+  const style = (on: boolean) =>
+    on
+      ? {
+          background:
+            "repeating-linear-gradient(-41deg, #f6b48e 0 2px, #fde6d4 2px 5px)",
+          color: "#8f3a20",
+          boxShadow: "inset 0 0 0 1.5px #8f3a20",
+        }
+      : { color: "#6a6470" };
   return (
     <fieldset
       className="mt-1.5 flex items-center gap-0.5 rounded-[10px_4px_9px_5px/5px_9px_4px_10px] border-[1.5px] border-ink-soft/70 bg-paper-white p-0.5 text-sm leading-5 whitespace-nowrap"
@@ -168,6 +387,49 @@ export function PieceSourceToggle({
     >
       {options.map(([v, short, label]) => {
         const on = now === v;
+        if (v === "builtin" && on)
+          return (
+            <Popover key={v} open={open} onOpenChange={setOpen}>
+              <PopoverTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-pressed
+                    aria-label={`${short} · 换别的套装的角色`}
+                    data-display={v}
+                    className="dd-focus rounded-md px-1.5 transition-colors"
+                    title={label}
+                    style={style(true)}
+                  />
+                }
+              >
+                {short}
+              </PopoverTrigger>
+              <PopoverContent
+                className="w-[min(20rem,calc(100vw-1.5rem))] gap-2 bg-paper-white px-3 pt-2.5 pb-3 font-cute text-base"
+                data-testid="character-popover"
+              >
+                <p className="font-hand text-2xl leading-none">
+                  换角色 ·{" "}
+                  <span
+                    className="font-brush"
+                    style={{ color: sideColor(side) }}
+                  >
+                    {PIECE_NAMES[side][type]}
+                  </span>
+                </p>
+                <CharacterPicker
+                  type={type}
+                  side={side}
+                  value={builtin?.id ?? null}
+                  onPick={(id) => {
+                    onPickCharacter(id);
+                    setOpen(false);
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
+          );
         return (
           <button
             key={v}
@@ -176,16 +438,7 @@ export function PieceSourceToggle({
             data-display={v}
             className="dd-focus rounded-md px-1.5 transition-colors"
             title={label}
-            style={
-              on
-                ? {
-                    background:
-                      "repeating-linear-gradient(-41deg, #f6b48e 0 2px, #fde6d4 2px 5px)",
-                    color: "#8f3a20",
-                    boxShadow: "inset 0 0 0 1.5px #8f3a20",
-                  }
-                : { color: "#6a6470" }
-            }
+            style={style(on)}
             onClick={() => onPick(v)}
           >
             {short}

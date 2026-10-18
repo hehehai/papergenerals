@@ -19,6 +19,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as Art from "./art";
 import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
 import { buildPieceFigure } from "./decor3d";
+import { ensureSetsLoaded, missingSetIds, setIdsOf } from "./sets";
 import { idlePose } from "./piece-anim";
 import { disposeFigure, inkOutlineMaterial } from "./figure3d";
 import {
@@ -124,6 +125,7 @@ export class BoardScene {
   private lost: Record<Side, number[]> = { r: [], b: [] };
   private designs: Designs = { r: null, b: null };
   private designKeys: Record<Side, string> = { r: "", b: "" };
+  private pendingDesigns: Designs | null = null;
   /** Bumped on every snap (setPosition) so running capture effects stop. */
   private epoch = 0;
   private tweens: Tween[] = [];
@@ -320,6 +322,23 @@ export class BoardScene {
   }
 
   setDesigns(designs: Designs) {
+    // Built-in character sets load as their own chunks: wait for the ones
+    // these designs use (forest is always there), keeping the current
+    // figures meanwhile, so pieces never flash a classic disc.
+    const missing = missingSetIds(setIdsOf(designs.r, designs.b));
+    this.pendingDesigns = designs;
+    if (missing.length) {
+      void ensureSetsLoaded(missing).then(() => {
+        if (!this.disposed && this.pendingDesigns === designs)
+          this.applyDesigns(designs);
+      });
+      return;
+    }
+    this.applyDesigns(designs);
+  }
+
+  private applyDesigns(designs: Designs) {
+    this.pendingDesigns = null;
     this.designs = designs;
     for (const side of ["r", "b"] as const) {
       // Room state updates re-send identical sets; only rebuild on change.

@@ -5,6 +5,7 @@
  * thumbnail shared with the rest of the workshop.
  */
 import {
+  type BuiltinArtId,
   builtinArtOf,
   hasDrawing,
   PIECE_NAMES,
@@ -13,6 +14,7 @@ import {
   type PieceArt,
   type PieceDesign,
   type PieceSetDesigns,
+  type PieceSounds,
   type PieceType,
   type Side,
   stickersOf,
@@ -26,14 +28,16 @@ import {
 } from "@/components/doodle";
 import { FONTS, INK, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
-import { FOREST_NAMES } from "@/game/forest-set";
 import type { PaperCutout } from "@/game/paper3d";
+import { setIdsOf } from "@/game/sets";
+import { useCharacterSets } from "@/game/sets/use-sets";
 import { drawStickers } from "@/game/stickers";
 import { cn } from "@/lib/utils";
 import {
   type PieceSource,
   PieceSourceToggle,
-  StarterSetPicker,
+  SetGallery,
+  setName,
 } from "./piece-set-picker";
 
 /** Short names of the piece types (马, 帅/将…), for labels. */
@@ -73,7 +77,10 @@ export function usePaperCutout(
     let live = true;
     const load =
       art.kind === "builtin"
-        ? import("@/game/forest-set").then((m) => m.forestCutout(type, side))
+        ? Promise.all([import("@/game/sets"), import("@/game/sets/kit")]).then(
+            async ([{ loadSet }, { characterCutout }]) =>
+              characterCutout(await loadSet(art.id), type, side)
+          )
         : import("@/game/paper3d")
             .then(({ loadPaperArt }) => loadPaperArt(art.url))
             .then((a) => a.cutout);
@@ -172,7 +179,7 @@ const STATUS_BADGE: Record<
 > = {
   drawn: ["已完成 ✓", "green"],
   ai: ["AI 纸片", "purple"],
-  builtin: ["森林角色", "yellow"],
+  builtin: ["角色", "yellow"],
   classic: ["未绘制", "ghost"],
 };
 
@@ -188,7 +195,9 @@ export interface SetCardProps {
   /** 「+ 去绘制」 on an empty tile. */
   onDraw: (t: PieceType) => void;
   onPickSource: (t: PieceType, source: PieceSource) => void;
-  onPickSet: (pieces: PieceSetDesigns["pieces"]) => void;
+  /** Show a character set's character on piece `t` (mix & match). */
+  onPickCharacter: (t: PieceType, id: BuiltinArtId) => void;
+  onPickSet: (pieces: PieceSetDesigns["pieces"], sounds?: PieceSounds) => void;
 }
 
 export function SetCard({
@@ -201,8 +210,10 @@ export function SetCard({
   onSelect,
   onDraw,
   onPickSource,
+  onPickCharacter,
   onPickSet,
 }: SetCardProps) {
+  const defs = useCharacterSets(setIdsOf(designs));
   const status = PIECE_TYPES.map((t) =>
     pieceStatusOf(designs.pieces[t] ?? null)
   );
@@ -217,7 +228,7 @@ export function SetCard({
         <h2 className="font-hand text-4xl">我的套装</h2>
         <p className="text-lg" data-testid="set-progress">
           已完成 <b className="font-normal text-crayon-green-text">{own}</b>
-          {builtin > 0 && ` · 森林角色 ${builtin}`} · 未绘制 {classic}
+          {builtin > 0 && ` · 角色 ${builtin}`} · 未绘制 {classic}
         </p>
       </div>
       <DoodleProgress
@@ -238,9 +249,10 @@ export function SetCard({
           const selected = t === type;
           const n = stickersOf(d).length;
           const [badge, tone] = STATUS_BADGE[st];
+          const art = builtinArtOf(d);
           const sub =
-            st === "builtin"
-              ? FOREST_NAMES[t]
+            st === "builtin" && art
+              ? (defs[art.id]?.names[t] ?? setName(art.id))
               : st === "ai"
                 ? "AI 纸片"
                 : st === "drawn"
@@ -261,6 +273,7 @@ export function SetCard({
                 onClick={() => onSelect(t)}
                 aria-pressed={selected}
                 aria-label={`${pieceShortName(t)} · ${sub}`}
+                title={art ? `${setName(art.id)} · ${sub}` : undefined}
                 className="dd-focus relative flex w-full flex-col items-center rounded-lg"
               >
                 <Thumb
@@ -314,8 +327,11 @@ export function SetCard({
               )}
               <PieceSourceToggle
                 design={d}
+                type={t}
+                side={side}
                 hasAi={hasAiStash(t)}
                 onPick={(v) => onPickSource(t, v)}
+                onPickCharacter={(id) => onPickCharacter(t, id)}
               />
             </DoodleCard>
           );
@@ -330,7 +346,7 @@ export function SetCard({
       </div>
 
       <div className="mt-5">
-        <StarterSetPicker designs={designs} side={side} onPick={onPickSet} />
+        <SetGallery designs={designs} onPick={onPickSet} />
       </div>
 
       <div
