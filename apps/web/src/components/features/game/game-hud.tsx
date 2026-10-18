@@ -84,6 +84,7 @@ export function HudHeadline({
         "pointer-events-none text-center [text-shadow:0_0_6px_#f4efe3,0_0_12px_#f4efe3]",
         className
       )}
+      data-board-inset="top"
       data-testid="hud-headline"
     >
       <div className="whitespace-nowrap font-hand text-[28px] leading-tight text-ink lg:text-[40px]">

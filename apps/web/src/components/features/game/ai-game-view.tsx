@@ -47,6 +47,7 @@ import { getGuestIdentity } from "@/game/guest";
 import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { authClient } from "@/lib/auth-client";
+import { boardInset } from "./board-insets";
 import { BoardView } from "./board-view";
 import {
   capturesBy,
@@ -566,6 +567,8 @@ export function AiGameView() {
     <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
       <BoardView
         className="absolute inset-0"
+        game
+        hint={showHud && playing}
         onReady={onReady}
         onSquareClick={onSquareClick}
         orientation={human}
@@ -578,7 +581,10 @@ export function AiGameView() {
             sub={sub}
             title={headline}
           />
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4">
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
+            {...boardInset("left")}
+          >
             {c.top}
             {strip(false)}
             {lastInfo && import.meta.env.DEV && (
@@ -593,7 +599,10 @@ export function AiGameView() {
             </div>
             {c.bottom}
           </div>
-          <div className="pointer-events-auto absolute top-4 right-4 flex max-w-[300px] flex-wrap justify-end gap-1.5">
+          <div
+            className="pointer-events-auto absolute top-4 right-4 flex max-w-[300px] flex-wrap justify-end gap-1.5"
+            {...boardInset("top")}
+          >
             <DoodleButton render={<Link to="/" />} size="xs" tone="ghost">
               ← 大厅
             </DoodleButton>
@@ -623,7 +632,10 @@ export function AiGameView() {
 
       {showHud && c && !wide && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5"
+            {...boardInset("top")}
+          >
             <div className="flex items-start gap-2">
               {c.top}
               <div className="pt-1">
@@ -656,7 +668,10 @@ export function AiGameView() {
               />
             </div>
           )}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]">
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+            {...boardInset("bottom")}
+          >
             {c.bottom}
             <MobileDock actions={actions("xs")} moves={strip(true)} />
           </div>

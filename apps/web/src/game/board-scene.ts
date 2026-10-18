@@ -21,14 +21,34 @@ import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
 import { buildPieceFigure } from "./decor3d";
 import { idlePose } from "./piece-anim";
 import { disposeFigure, inkOutlineMaterial } from "./figure3d";
+import {
+  computeHome,
+  type Home,
+  loadNudge,
+  NUDGE_X,
+  NUDGE_Z,
+  sameInsets,
+  type SafeInsets,
+  saveNudge,
+  viewport,
+  ZERO_INSETS,
+} from "./view-framing";
 
 export type Designs = Record<Side, PieceSetDesigns | null>;
+export type { SafeInsets } from "./view-framing";
 
 export interface BoardSceneOptions {
   orientation?: Side;
   onSquareClick?: (square: Square) => void;
   /** Pause rendering when false (e.g. tab hidden). */
   interactive?: boolean;
+  /**
+   * Game screens: the player may nudge (pan) the board a little — right drag,
+   * Shift + drag, two fingers, arrow keys — and the nudge is remembered.
+   */
+  nudge?: boolean;
+  /** Screen areas covered by HUD panels (px); the board is framed in the rest. */
+  insets?: SafeInsets;
 }
 
 interface PieceView {
@@ -53,6 +73,8 @@ interface Tween {
   done: () => void;
 }
 
+/** Vertical field of view (degrees) of the area the board is framed in. */
+const FOV = 34;
 const PAPER_W = 26;
 const PAPER_H = 19;
 const PAPER_PX = 96;
@@ -119,13 +141,30 @@ export class BoardScene {
   private disposed = false;
   /** Figures lean back towards the camera (more when it looks down steeply). */
   private lean = -0.22;
+  private insets: SafeInsets = ZERO_INSETS;
+  private canNudge: boolean;
+  /** Auto-framed camera (no user rotation / zoom / nudge). */
+  private home: Home | null = null;
+  /** User's pan relative to home.target (world x / z). */
+  private nudge = new THREE.Vector2();
+  private saveTimer = 0;
+  private pointers = new Set<number>();
+  private clickPointer: number | null = null;
   onSquareClick?: (square: Square) => void;
+  /** Called while the player pans the board (e.g. to drop a hint). */
+  onNudge?: () => void;
 
   constructor(
     private container: HTMLElement,
     options: BoardSceneOptions = {}
   ) {
     this.onSquareClick = options.onSquareClick;
+    this.canNudge = !!options.nudge;
+    this.insets = options.insets ?? ZERO_INSETS;
+    if (this.canNudge) {
+      const saved = loadNudge();
+      this.nudge.set(saved.x, saved.z);
+    }
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -136,14 +175,33 @@ export class BoardScene {
     container.appendChild(this.renderer.domElement);
 
     this.scene.background = new THREE.Color(Art.INK.paper);
-    this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enablePan = false;
+    // Pan = the small "nudge": right drag, Shift/Ctrl + left drag, two-finger
+    // drag, arrow keys (when the canvas has focus). Clamped in clampNudge().
+    this.controls.enablePan = this.canNudge;
+    this.controls.screenSpacePanning = false; // keep the target on the paper
     this.controls.enableDamping = true;
     this.controls.minPolarAngle = 0.15;
     this.controls.maxPolarAngle = 1.2;
     this.controls.minDistance = 8;
     this.controls.maxDistance = 48;
+    this.controls.minAzimuthAngle = -0.9;
+    this.controls.maxAzimuthAngle = 0.9;
+    if (this.canNudge) {
+      const el = this.renderer.domElement;
+      el.tabIndex = 0;
+      el.style.outline = "none";
+      el.setAttribute("aria-label", "棋盘（方向键可以挪动视角）");
+      // Arrow keys move the board itself (← = board goes left).
+      this.controls.keys = {
+        LEFT: "ArrowRight",
+        UP: "ArrowDown",
+        RIGHT: "ArrowLeft",
+        BOTTOM: "ArrowUp",
+      };
+      this.controls.listenToKeyEvents(el);
+    }
 
     this.scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb8a98f, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -185,7 +243,8 @@ export class BoardScene {
     overlay.position.y = 0.008;
     this.world.add(overlay);
 
-    this.setOrientation(options.orientation ?? "r");
+    this.flip = options.orientation === "b" ? Math.PI : 0;
+    this.world.rotation.y = this.flip;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
     this.resize();
@@ -193,41 +252,71 @@ export class BoardScene {
     const el = this.renderer.domElement;
     el.addEventListener("pointerdown", this.onPointerDown);
     el.addEventListener("pointerup", this.onPointerUp);
+    el.addEventListener("pointercancel", this.onPointerCancel);
+    el.addEventListener("dblclick", this.onDoubleClick);
+    el.addEventListener("contextmenu", this.onContextMenu);
     this.raf = requestAnimationFrame(this.frame);
   }
 
   // ------------------------------------------------------------ public API
 
   setOrientation(side: Side) {
-    this.flip = side === "b" ? Math.PI : 0;
+    const flip = side === "b" ? Math.PI : 0;
+    if (flip === this.flip && this.home) return;
+    this.flip = flip;
     this.world.rotation.y = this.flip;
-    this.resetView();
+    // New side, fresh view (the player's nudge stays: it is screen-relative).
+    this.reframe(true);
   }
 
+  /** Screen areas covered by HUD panels; the board is framed in the rest. */
+  setSafeInsets(insets: SafeInsets) {
+    if (sameInsets(insets, this.insets)) return;
+    this.insets = { ...insets };
+    this.reframe(false);
+  }
+
+  /** Animated return to the auto-framed view; forgets the player's nudge. */
   resetView() {
-    const aspect =
-      this.container.clientWidth / Math.max(1, this.container.clientHeight);
-    if (aspect >= 1.2) {
-      this.camera.position.set(0, 10.2, 12.6);
-      this.controls.target.set(0, 0, 0.7);
-    } else {
-      // Narrow screens: look more top-down and back off until the board fits.
-      const polar = aspect < 0.8 ? 0.42 : 0.6;
-      const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
-      const hHalf = Math.atan(Math.tan(vHalf) * aspect);
-      const fitWidth = 9.7 / 2 / Math.tan(hHalf);
-      const fitDepth = (11.4 * Math.cos(polar)) / 2 / Math.tan(vHalf);
-      const d = Math.max(fitWidth, fitDepth);
-      this.camera.position.set(
-        0,
-        d * Math.cos(polar),
-        d * Math.sin(polar) + 0.3
-      );
-      this.controls.target.set(0, 0, 0.3);
+    if (!this.home) return;
+    this.nudge.set(0, 0);
+    if (this.canNudge) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = 0;
+      saveNudge({ x: 0, z: 0 });
     }
-    this.controls.minAzimuthAngle = -0.9;
-    this.controls.maxAzimuthAngle = 0.9;
-    this.controls.update();
+    this.flushDamping();
+    const home = this.home;
+    const fromTarget = this.controls.target.clone();
+    const from = new THREE.Spherical().setFromVector3(
+      this.camera.position.clone().sub(fromTarget)
+    );
+    const to = new THREE.Spherical(home.distance, home.polar, 0);
+    const epoch = ++this.viewEpoch;
+    this.resetting = true;
+    void this.tween(450, (t) => {
+      if (epoch !== this.viewEpoch || this.home !== home) return;
+      const e = ease(t);
+      this.controls.target.lerpVectors(fromTarget, home.target, e);
+      this.placeCamera(
+        THREE.MathUtils.lerp(from.radius, to.radius, e),
+        THREE.MathUtils.lerp(from.phi, to.phi, e),
+        THREE.MathUtils.lerp(from.theta, to.theta, e)
+      );
+    }).then(() => {
+      // Resolves after the last frame of the tween has been clamped.
+      if (epoch === this.viewEpoch) this.resetting = false;
+    });
+  }
+
+  /** Where a board point appears on screen (client px), e.g. for tests. */
+  squareToClient([x, y]: Square): [number, number] {
+    const p = this.world.localToWorld(toWorld(x, y)).project(this.camera);
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    return [
+      rect.left + ((p.x + 1) / 2) * rect.width,
+      rect.top + ((1 - p.y) / 2) * rect.height,
+    ];
   }
 
   setDesigns(designs: Designs) {
@@ -385,11 +474,18 @@ export class BoardScene {
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      saveNudge({ x: this.nudge.x, z: this.nudge.y });
+    }
     this.resizeObserver.disconnect();
     this.controls.dispose();
     const el = this.renderer.domElement;
     el.removeEventListener("pointerdown", this.onPointerDown);
     el.removeEventListener("pointerup", this.onPointerUp);
+    el.removeEventListener("pointercancel", this.onPointerCancel);
+    el.removeEventListener("dblclick", this.onDoubleClick);
+    el.removeEventListener("contextmenu", this.onContextMenu);
     for (const v of this.pieces.values()) if (v.figure) disposeFigure(v.figure);
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -765,34 +861,196 @@ export class BoardScene {
     this.renderer.setSize(w, h, false);
     this.renderer.domElement.style.width = `${w}px`;
     this.renderer.domElement.style.height = `${h}px`;
-    const bucket = (a: number) => (a < 0.8 ? 0 : a < 1.2 ? 1 : 2);
-    const before = bucket(this.camera.aspect);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    if (before !== bucket(this.camera.aspect)) this.resetView();
+    this.reframe(false);
   }
 
+  // ------------------------------------------------------------ framing
+
+  /** Bumped when a reframe/reset takes over the camera (stops a reset tween). */
+  private viewEpoch = 0;
+  /** A reset tween is moving the target: that is not the player panning. */
+  private resetting = false;
+
+  /**
+   * Re-fit the board into the area not covered by the HUD. Keeps the player's
+   * rotation / zoom / nudge unless `fresh` or the layout changed bucket
+   * (portrait ↔ landscape picks another camera tilt).
+   */
+  private reframe(fresh: boolean) {
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    if (!w || !h) return;
+    const vp = viewport(w, h, this.insets);
+    // Same pixels-per-radian as a camera that only sees the free area, with
+    // its optical centre moved to the middle of that area: perspective is
+    // unchanged and raycasting (projectionMatrixInverse) stays exact.
+    this.camera.aspect = w / h;
+    this.camera.fov = THREE.MathUtils.radToDeg(
+      2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * (h / vp.h))
+    );
+    this.camera.setViewOffset(w, h, vp.shiftX, vp.shiftY, w, h);
+    this.camera.updateProjectionMatrix();
+
+    const prev = this.home;
+    const home = computeHome(vp.w / vp.h, FOV, !this.canNudge);
+    let zoom = 1;
+    let dPolar = 0;
+    let theta = 0;
+    if (prev && !fresh && prev.bucket === home.bucket) {
+      const s = new THREE.Spherical().setFromVector3(
+        this.camera.position.clone().sub(this.controls.target)
+      );
+      zoom = s.radius / prev.distance;
+      dPolar = s.phi - prev.polar;
+      theta = s.theta;
+    }
+    this.viewEpoch++;
+    this.resetting = false;
+    this.flushDamping();
+    this.home = home;
+    this.controls.target.set(
+      home.target.x + this.nudge.x,
+      0,
+      home.target.z + this.nudge.y
+    );
+    this.placeCamera(home.distance * zoom, home.polar + dPolar, theta);
+    // Arrow keys move the board ~0.3 world units per press.
+    const worldPerPx =
+      (2 * home.distance * Math.tan(THREE.MathUtils.degToRad(FOV / 2))) / vp.h;
+    this.controls.keyPanSpeed = 0.3 / worldPerPx;
+  }
+
+  private placeCamera(radius: number, phi: number, theta: number) {
+    const c = this.controls;
+    const s = new THREE.Spherical(
+      THREE.MathUtils.clamp(radius, c.minDistance, c.maxDistance),
+      THREE.MathUtils.clamp(phi, c.minPolarAngle, c.maxPolarAngle),
+      THREE.MathUtils.clamp(theta, c.minAzimuthAngle, c.maxAzimuthAngle)
+    );
+    this.camera.position.setFromSpherical(s).add(c.target);
+    this.camera.lookAt(c.target);
+    c.update();
+  }
+
+  /** Drop leftover damped motion so it does not drift a freshly set view. */
+  private flushDamping() {
+    const c = this.controls;
+    c.enableDamping = false;
+    c.update();
+    c.enableDamping = true;
+  }
+
+  /** Keep the nudge within range of the auto-framed centre; remember it. */
+  private clampNudge() {
+    const home = this.home;
+    if (!home) return;
+    const t = this.controls.target;
+    const nx = THREE.MathUtils.clamp(t.x - home.target.x, -NUDGE_X, NUDGE_X);
+    const nz = THREE.MathUtils.clamp(t.z - home.target.z, -NUDGE_Z, NUDGE_Z);
+    const fix = new THREE.Vector3(
+      home.target.x + nx - t.x,
+      -t.y,
+      home.target.z + nz - t.z
+    );
+    if (fix.lengthSq() > 1e-12) {
+      t.add(fix);
+      this.camera.position.add(fix);
+    }
+    if (
+      Math.abs(nx - this.nudge.x) > 1e-4 ||
+      Math.abs(nz - this.nudge.y) > 1e-4
+    ) {
+      // Only panning (or a reset tween) moves the target; rotate and zoom
+      // orbit around it.
+      if (this.resetting) this.nudge.set(nx, nz);
+      else {
+        this.setNudge(nx, nz);
+        this.onNudge?.();
+      }
+    }
+  }
+
+  private setNudge(x: number, z: number) {
+    this.nudge.set(x, z);
+    if (!this.canNudge) return;
+    // Throttled (damping keeps nudging for a moment after the drag ends).
+    if (this.saveTimer) return;
+    this.saveTimer = window.setTimeout(() => {
+      this.saveTimer = 0;
+      saveNudge({ x: this.nudge.x, z: this.nudge.y });
+    }, 400);
+  }
+
+  // ------------------------------------------------------------ input
+
   private onPointerDown = (e: PointerEvent) => {
-    this.downAt = [e.clientX, e.clientY];
+    this.pointers.add(e.pointerId);
+    // A tap is one primary pointer without modifiers; a second finger, the
+    // right button or Shift (pan) never selects a square.
+    const tap =
+      this.pointers.size === 1 &&
+      e.button === 0 &&
+      !e.shiftKey &&
+      !e.ctrlKey &&
+      !e.metaKey;
+    this.clickPointer = tap ? e.pointerId : null;
+    this.downAt = tap ? [e.clientX, e.clientY] : null;
   };
 
   private onPointerUp = (e: PointerEvent) => {
-    if (
-      !this.downAt ||
-      Math.hypot(e.clientX - this.downAt[0], e.clientY - this.downAt[1]) > 6
-    )
+    this.pointers.delete(e.pointerId);
+    const down = this.downAt;
+    if (this.clickPointer !== e.pointerId) return;
+    this.clickPointer = null;
+    this.downAt = null;
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6)
       return;
     const sq = this.pick(e.clientX, e.clientY);
     if (sq) this.onSquareClick?.(sq);
   };
 
-  private pick(clientX: number, clientY: number): Square | null {
+  private onPointerCancel = (e: PointerEvent) => {
+    this.pointers.delete(e.pointerId);
+    if (this.clickPointer === e.pointerId) {
+      this.clickPointer = null;
+      this.downAt = null;
+    }
+  };
+
+  private onContextMenu = (e: Event) => e.preventDefault();
+
+  /** Double-click on the paper around the board: back to the framed view. */
+  private onDoubleClick = (e: MouseEvent) => {
+    if (e.button !== 0 || !this.canNudge) return;
+    if (this.onBoard(e.clientX, e.clientY)) return;
+    this.resetView();
+  };
+
+  private ndc(clientX: number, clientY: number) {
     const rect = this.renderer.domElement.getBoundingClientRect();
-    const ndc = new THREE.Vector2(
+    return new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1
     );
-    this.ray.setFromCamera(ndc, this.camera);
+  }
+
+  /** Is this screen point on the board (grid + labels) or on a piece? */
+  private onBoard(clientX: number, clientY: number) {
+    this.ray.setFromCamera(this.ndc(clientX, clientY), this.camera);
+    const targets: THREE.Object3D[] = [];
+    for (const v of this.pieces.values()) {
+      targets.push(v.base);
+      if (v.figure) targets.push(v.figure);
+    }
+    if (this.ray.intersectObjects(targets, true).length) return true;
+    const hp = this.ray.intersectObject(this.paper)[0];
+    if (!hp) return false;
+    const lp = this.world.worldToLocal(hp.point.clone());
+    return Math.abs(lp.x) <= 4.7 && Math.abs(lp.z) <= 5.5;
+  }
+
+  private pick(clientX: number, clientY: number): Square | null {
+    this.ray.setFromCamera(this.ndc(clientX, clientY), this.camera);
     const targets: THREE.Object3D[] = [];
     for (const v of this.pieces.values()) {
       if (v.sleeping) continue;
@@ -868,6 +1126,7 @@ export class BoardScene {
       }
     }
     this.controls.update();
+    this.clampNudge();
     this.renderer.render(this.scene, this.camera);
   };
 }

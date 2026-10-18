@@ -15,6 +15,7 @@ import type { BoardScene, Designs } from "@/game/board-scene";
 import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { remainingMs, useRoom } from "@/game/use-room";
+import { boardInset } from "./board-insets";
 import { BoardView } from "./board-view";
 import { ConnectionModeBadge } from "./connection-badge";
 import {
@@ -310,6 +311,8 @@ export function RoomView({ code }: { code: string }) {
     <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
       <BoardView
         className="absolute inset-0"
+        game
+        hint={showHud && playing}
         onReady={onReady}
         onSquareClick={onSquareClick}
         orientation={orientation}
@@ -322,7 +325,10 @@ export function RoomView({ code }: { code: string }) {
             sub={sub}
             title={headline}
           />
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4">
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
+            {...boardInset("left")}
+          >
             <PlayerHud {...playerProps(top)} />
             <MoveStrip
               className="max-h-[480px] min-h-[120px] flex-1"
@@ -334,7 +340,10 @@ export function RoomView({ code }: { code: string }) {
             </div>
             <PlayerHud className="mt-auto" {...playerProps(bottom)} />
           </div>
-          <div className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3">
+          <div
+            className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3"
+            {...boardInset("right")}
+          >
             <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
               <DoodleButton render={<Link to="/" />} size="xs" tone="ghost">
                 ← 大厅
@@ -347,7 +356,10 @@ export function RoomView({ code }: { code: string }) {
       )}
       {showHud && !wide && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5"
+            {...boardInset("top")}
+          >
             <div className="flex items-start gap-2">
               <PlayerHud
                 className="min-w-0 flex-1"
@@ -364,7 +376,10 @@ export function RoomView({ code }: { code: string }) {
             </div>
             <HudHeadline className="mt-1" sub={sub} title={headline} />
           </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]">
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+            {...boardInset("bottom")}
+          >
             <PlayerHud {...playerProps(bottom, true)} />
             <MobileDock
               actions={actions("xs")}
