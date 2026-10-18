@@ -1,7 +1,7 @@
 /**
  * Workshop bits for the built-in sets: the starting-set gallery (every
  * character set grouped by category, 线条套装, 经典棋子), the per-piece
- * source toggle (角色 / 自绘 / AI) and the per-piece character picker (mix
+ * source toggle (角色 / 自绘 / AI; 自绘 = the drawing as 纸片 or 彩色铁丝) and the per-piece character picker (mix
  * & match: an ocean 帅 with forest 兵…).
  */
 import {
@@ -10,6 +10,7 @@ import {
   type BuiltinArtId,
   type BuiltinSetId,
   builtinArtOf,
+  drawingDisplayOf,
   PIECE_NAMES,
   paperArtOf,
   type PieceDesign,
@@ -275,13 +276,20 @@ export function SetGallery({
   );
 }
 
-export type PieceSource = "builtin" | "wire" | "paper";
+/**
+ * What a piece shows: its built-in character, the own drawing as a paper
+ * cut-out (纸片, the default) or as 3D wire (彩色铁丝), or the AI picture.
+ * A piece without strokes shows the classic disc in either drawing style.
+ */
+export type PieceSource = "builtin" | "sketch" | "wire" | "paper";
 
-/** What a piece shows: its built-in character, the own drawing, or AI art. */
 export function pieceSourceOf(d: PieceDesign | null): PieceSource {
   if (builtinArtOf(d)) return "builtin";
-  return paperArtOf(d) ? "paper" : "wire";
+  return paperArtOf(d) ? "paper" : drawingDisplayOf(d);
 }
+
+/** 「自绘」 on a tile: back to the drawing, in the style it had. */
+export type PieceSourcePick = PieceSource | "drawing";
 
 /**
  * Every character set's character for one piece type (mix & match). Loads
@@ -350,26 +358,34 @@ export function PieceSourceToggle({
   side: Side;
   /** An AI picture is available (on the piece or set aside this session). */
   hasAi: boolean;
-  onPick: (source: PieceSource) => void;
+  onPick: (source: PieceSourcePick) => void;
   /** Show this character set's character for the piece. */
   onPickCharacter: (id: BuiltinArtId) => void;
 }) {
   const now = pieceSourceOf(design);
   const [open, setOpen] = useState(false);
   const builtin = builtinArtOf(design);
-  const options: [PieceSource, string, string][] = [
+  const drawn = now === "sketch" || now === "wire";
+  const options: [PieceSourcePick, string, string, boolean][] = [
     [
       "builtin",
       now === "builtin" ? "角色▾" : "角色",
       "内置套装的角色 · 再点一下换别的套装",
+      now === "builtin",
     ],
     [
-      "wire",
+      "drawing",
       "自绘",
-      design?.strokes.length ? "我画的线条" : "我画的线条（没画就用经典棋子）",
+      !design?.strokes.length
+        ? "我画的棋子（没画就用经典棋子）"
+        : now === "wire"
+          ? "我画的线稿 · 彩色铁丝（风格在「绘制」页切换）"
+          : "我画的线稿 · 纸片（风格在「绘制」页切换）",
+      drawn,
     ],
   ];
-  if (hasAi || aiArtOf(design)) options.push(["paper", "AI", "AI 纸片版"]);
+  if (hasAi || aiArtOf(design))
+    options.push(["paper", "AI", "AI 纸片版", now === "paper"]);
   const style = (on: boolean) =>
     on
       ? {
@@ -385,8 +401,7 @@ export function PieceSourceToggle({
       aria-label="显示方式"
       data-testid="display-toggle"
     >
-      {options.map(([v, short, label]) => {
-        const on = now === v;
+      {options.map(([v, short, label, on]) => {
         if (v === "builtin" && on)
           return (
             <Popover key={v} open={open} onOpenChange={setOpen}>

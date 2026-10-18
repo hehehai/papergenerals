@@ -4,8 +4,10 @@
  * when the piece has no drawing.
  */
 import {
+  drawingDisplayOf,
   hasDrawing,
   paperArtOf,
+  pieceLookOf,
   type PieceDesign,
   type PieceType,
   type Side,
@@ -28,6 +30,7 @@ import {
   type PaperAsset,
   paperFrame,
   peekPaperArt,
+  sketchPaperArt,
 } from "./paper3d";
 import { STICKER_SIZE, stickerCanvases, stickerColor } from "./stickers";
 
@@ -172,26 +175,45 @@ export interface PieceFigureOptions extends FigureOptions {
 }
 
 /**
- * The figure standing on a piece: the hand-drawn wire sculpture or — when
- * the piece is set to show a picture — the paper standee, plus stickers.
+ * The figure standing on a piece, plus stickers: the drawing cut out as a
+ * paper standee (纸片, the default for drawings), the 3D wire sculpture
+ * (彩色铁丝) or — when the piece is set to show a picture — its paper standee.
+ * A drawing's cut-out is made synchronously (cached per strokes + side).
  * Built-in characters are drawn synchronously on the client once their set's
  * chunk is loaded (callers preload with `ensureSetsLoaded`); an AI picture —
  * or a set that is not loaded yet — loads asynchronously, and until then (or
- * if it fails) the wire figure / classic disc stands in. Children added later inherit the
- * group's `userData.pid` (board picking).
+ * if it fails) the drawing / classic disc stands in. Children added later
+ * inherit the group's `userData.pid` (board picking).
  */
 export function buildPieceFigure(
   design: PieceDesign,
   side: Side,
   options: PieceFigureOptions = {}
 ): THREE.Group {
-  const art = paperArtOf(design);
-  if (!art) return buildWireFigure(design, side, options);
   const height = options.height ?? 1.2;
   const group = new THREE.Group();
   group.name = "piece-figure";
+  /** The drawing cut out as a paper standee (wire if that ever fails). */
+  const buildSketch = (into: THREE.Group) => {
+    try {
+      const asset = sketchPaperArt(design.strokes, side);
+      fillPaper(into, asset, design, side, height);
+      return into;
+    } catch (error) {
+      console.warn("[paper] drawing cut-out failed, showing wire", error);
+      return buildWireFigure(design, side, options);
+    }
+  };
+  if (pieceLookOf(design) === "sketch") return buildSketch(group);
+  const art = paperArtOf(design);
+  if (!art) return buildWireFigure(design, side, options);
+  // while the picture loads: the drawing in its own style
+  const buildFallback = () =>
+    !hasDrawing(design) || drawingDisplayOf(design) === "wire"
+      ? buildWireFigure(design, side, options)
+      : buildSketch(new THREE.Group());
   const builtin = art.kind === "builtin";
-  if (builtin && !options.type) return buildWireFigure(design, side, options);
+  if (builtin && !options.type) return buildFallback();
   // Built-in characters stand a little taller than a full-canvas drawing.
   const paperHeight = builtin ? height * BUILTIN_SCALE : height;
   const ready = builtin
@@ -201,7 +223,7 @@ export function buildPieceFigure(
     fillPaper(group, ready, design, side, paperHeight);
     return group;
   }
-  const fallback = buildWireFigure(design, side, options);
+  const fallback = buildFallback();
   group.add(fallback);
   const load = builtin
     ? loadBuiltinPaperArt(art, options.type!, side)
@@ -220,10 +242,7 @@ export function buildPieceFigure(
       options.onUpdate?.(group);
     })
     .catch((error: unknown) => {
-      console.warn(
-        "[paper] art failed to load, keeping the wire figure",
-        error
-      );
+      console.warn("[paper] art failed to load, keeping the drawing", error);
     });
   return group;
 }

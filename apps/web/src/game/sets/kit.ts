@@ -22,7 +22,7 @@ import type {
 import rough from "roughjs";
 import type { RoughCanvas } from "roughjs/bin/canvas";
 import type { Options } from "roughjs/bin/core";
-import type { PaperCutout } from "../paper3d";
+import type { PaperCutout } from "../cutout";
 
 // ---------------------------------------------------------------- palettes
 

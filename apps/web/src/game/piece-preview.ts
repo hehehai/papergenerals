@@ -1,4 +1,4 @@
-/** Small turntable that shows one piece (disc + 3D line figure + stickers). */
+/** Small turntable that shows one piece (disc + its figure + stickers). */
 import {
   type CaptureAnim,
   DEFAULT_PIECE_ANIM,
@@ -6,6 +6,7 @@ import {
   other,
   paperArtOf,
   PIECE_NAMES,
+  pieceLookOf,
   type PieceDesign,
   type PieceType,
   type Side,
@@ -15,6 +16,8 @@ import * as Art from "./art";
 import { playCaptureFx } from "./capture-fx";
 import { buildPieceFigure, buildStickers } from "./decor3d";
 import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
+import { hasSketchPaperArt } from "./paper3d";
+import { sketchKey } from "./sketch-cutout";
 import { idlePose } from "./piece-anim";
 
 interface Tween {
@@ -37,6 +40,10 @@ export class PiecePreview {
   private decor: THREE.Group | null = null;
   private faceKey = "";
   private wireKey = "";
+  /** Side + type the shown figure belongs to. */
+  private figureOf = "";
+  /** A drawing's new cut-out waits for the strokes to settle. */
+  private pendingPaper = 0;
   private side: Side = "r";
   private idle: IdleAnim = DEFAULT_PIECE_ANIM.idle;
   private sleeping = false;
@@ -118,20 +125,41 @@ export class PiecePreview {
       this.faceMat.map = tex;
       this.faceMat.needsUpdate = true;
     }
+    window.clearTimeout(this.pendingPaper);
+    const look = pieceLookOf(design);
     const art = paperArtOf(design);
-    this.paper = !!art;
-    if (art && design) {
+    this.paper = look === "paper" || look === "sketch";
+    if (this.paper && design) {
       // Paper standee: cheap to rebuild once its picture is cut out; it
       // carries its own stickers (placed on the picture's frame).
-      const src = art.kind === "builtin" ? `${art.id}|${type}` : art.url;
-      const key = `paper|${side}|${src}|${JSON.stringify(design.decor ?? null)}|${JSON.stringify(design.strokes)}`;
+      const src =
+        look === "sketch"
+          ? `sketch|${sketchKey(design.strokes, side)}`
+          : art!.kind === "builtin"
+            ? `${art!.id}|${type}|${JSON.stringify(design.strokes)}`
+            : `${art!.url}|${JSON.stringify(design.strokes)}`;
+      const key = `paper|${side}|${src}|${JSON.stringify(design.decor ?? null)}`;
       if (key === this.wireKey) return;
-      this.wireKey = key;
-      this.clearFigure();
-      this.wire = buildPieceFigure(design, side, { type, height: 1.2 });
-      this.holder.add(this.wire);
+      const build = () => {
+        this.wireKey = key;
+        this.figureOf = side + type;
+        this.clearFigure();
+        this.wire = buildPieceFigure(design, side, { type, height: 1.2 });
+        this.holder.add(this.wire);
+      };
+      // While drawing / erasing / undoing on the shown piece, cut the new
+      // drawing out once the strokes settle; the old cut-out stays meanwhile.
+      if (
+        look === "sketch" &&
+        this.wire &&
+        this.figureOf === side + type &&
+        !hasSketchPaperArt(design.strokes, side)
+      )
+        this.pendingPaper = window.setTimeout(build, 160);
+      else build();
       return;
     }
+    this.figureOf = side + type;
     // Rebuilding the wire tubes is the costly part: skip it while only the
     // stickers change (dragging, resizing…).
     const wireKey = side + JSON.stringify(design?.strokes ?? []);
@@ -229,6 +257,7 @@ export class PiecePreview {
 
   dispose() {
     cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.pendingPaper);
     this.observer.disconnect();
     if (this.wire) disposeFigure(this.wire);
     if (this.decor) disposeFigure(this.decor);

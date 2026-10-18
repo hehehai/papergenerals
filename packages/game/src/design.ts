@@ -162,8 +162,18 @@ export const pieceArtSchema = z.discriminatedUnion("kind", [
 ]);
 export type PieceArt = z.infer<typeof pieceArtSchema>;
 
-/** How a piece's figure is shown: 3D wire strokes or the paper standee. */
-export const PIECE_DISPLAYS = ["wire", "paper"] as const;
+/**
+ * How a piece's figure is shown (append new values, never rename one):
+ * - `"sketch"` 纸片: the drawing itself, cut out of paper like a sticker
+ *   (white border, ink edge) and stood up as a standee. Needs strokes.
+ * - `"wire"` 彩色铁丝: the strokes bent into a 3D colored-wire sculpture.
+ * - `"paper"`: the picture in `art` (built-in character or AI image) as a
+ *   paper standee. Needs `art`.
+ * Omitted = `"sketch"`: a drawing shows as a paper cut-out unless the player
+ * explicitly picked the wire style. `art` without `display: "paper"` is kept
+ * but not shown. Use `pieceLookOf` to know what is actually on screen.
+ */
+export const PIECE_DISPLAYS = ["wire", "paper", "sketch"] as const;
 export type PieceDisplay = (typeof PIECE_DISPLAYS)[number];
 
 /**
@@ -179,7 +189,7 @@ export const pieceDesignSchema = z
     strokes: z.array(strokeSchema).max(MAX_STROKES).default([]),
     decor: pieceDecorSchema.optional(),
     art: pieceArtSchema.optional(),
-    /** Omitted = "wire". "paper" needs `art`. */
+    /** Omitted = "sketch" (see PIECE_DISPLAYS). "paper" needs `art`. */
     display: z.enum(PIECE_DISPLAYS).optional(),
   })
   .refine(
@@ -314,6 +324,23 @@ export const hasDrawing = (d: PieceDesign | null | undefined) =>
   !!d && d.strokes.length > 0;
 export const stickersOf = (d: PieceDesign | null | undefined): Sticker[] =>
   d?.decor?.stickers ?? [];
+/**
+ * What a piece shows on the board: its `art` picture ("paper"), its drawing
+ * as a paper cut-out ("sketch", the default for drawings) or as 3D wire
+ * ("wire"), or nothing but the classic disc ("classic" — stickers may still
+ * stand on it).
+ */
+export type PieceLook = "paper" | "sketch" | "wire" | "classic";
+export function pieceLookOf(d: PieceDesign | null | undefined): PieceLook {
+  if (!d) return "classic";
+  if (d.display === "paper" && d.art) return "paper";
+  if (!hasDrawing(d)) return "classic";
+  return d.display === "wire" ? "wire" : "sketch";
+}
+/** The drawing style a piece is set to (when it shows its drawing). */
+export const drawingDisplayOf = (
+  d: PieceDesign | null | undefined
+): "sketch" | "wire" => (d?.display === "wire" ? "wire" : "sketch");
 /** The paper standee art to show, when the piece is set to display it. */
 export const paperArtOf = (
   d: PieceDesign | null | undefined
@@ -371,6 +398,8 @@ const design = (...strokes: Pts[]): PieceDesign => ({
   v: 1,
   style: "wire",
   strokes: strokes.map((pts) => ({ pts, color: "auto", width: 1 })),
+  // 线条套装 is the colored-wire showcase (drawings default to "sketch")
+  display: "wire",
 });
 
 const SAMPLE_PIECES: PieceSetDesigns["pieces"] = {
@@ -521,7 +550,7 @@ const SAMPLE_PIECES: PieceSetDesigns["pieces"] = {
   ),
 };
 
-/** 线条套装: the hand-drawn wire doodles (horse, soldier, chariot, cannon). */
+/** 线条套装: the hand-drawn doodles as 3D wire (horse, soldier, chariot, cannon). */
 export const SAMPLE_SET: PieceSetDesigns = {
   pieces: SAMPLE_PIECES,
   anim: { ...DEFAULT_PIECE_ANIM },

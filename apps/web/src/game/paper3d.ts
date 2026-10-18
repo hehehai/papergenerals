@@ -4,10 +4,23 @@
  * cut-out border, thin ink outline — and stood up on the piece disc as a thin
  * card with a paper back and a little folded stand.
  */
-import type { BuiltinPieceArt, PieceType, Side } from "@papergenerals/game";
+import type {
+  BuiltinPieceArt,
+  PieceType,
+  Side,
+  Stroke,
+} from "@papergenerals/game";
 import * as THREE from "three";
+import {
+  canvas,
+  CUT_INK,
+  cutoutLayers,
+  PAPER_BACK,
+  type PaperCutout,
+} from "./cutout";
 import { characterCutout } from "./sets/kit";
 import { getLoadedSet, loadSet } from "./sets";
+import { sketchCutout, sketchKey } from "./sketch-cutout";
 
 /** Working resolution of the cut-out (longest side of the source image). */
 const WORK = 512;
@@ -21,11 +34,6 @@ const SOFT = 80;
 /** Opaque blobs smaller than this many pixels (noise, JPEG specks) are dropped. */
 const MIN_BLOB = 24;
 
-const PAPER_WHITE = "#fffdf8";
-const PAPER_BACK = "#efe6d2";
-const PAPER_EDGE = "#cdbd9c";
-const INK = "#2b2420";
-
 /** World thickness of the card (gap between front and back). */
 export const CARD_THICKNESS = 0.02;
 /** Standee height limits (world units) — wire figures are ≤ 1.2 too. */
@@ -33,52 +41,9 @@ const MAX_H = 1.2;
 const MIN_H = 0.75;
 const MAX_W = 1.35;
 
-export interface PaperCutout {
-  /** Art + white border + ink outline, transparent around the shape. */
-  front: HTMLCanvasElement;
-  /** Mirrored plain paper back with the same outline. */
-  back: HTMLCanvasElement;
-  /** Flat silhouette in the card-edge colour (thickness layers). */
-  edge: HTMLCanvasElement;
-  /** Region of the source image the canvases cover (normalised, y up). */
-  region: { x0: number; x1: number; y0: number; y1: number };
-}
+export type { PaperCutout };
 
 // ---------------------------------------------------------------- 2D cut-out
-
-function canvas(w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
-  return c;
-}
-
-function silhouette(src: HTMLCanvasElement, color: string) {
-  const c = canvas(src.width, src.height);
-  const ctx = c.getContext("2d")!;
-  ctx.drawImage(src, 0, 0);
-  ctx.globalCompositeOperation = "source-in";
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, c.width, c.height);
-  return c;
-}
-
-/** Union of the shape shifted around discs of radius r (hand-cut wobble). */
-function dilate(
-  ctx: CanvasRenderingContext2D,
-  sil: HTMLCanvasElement,
-  r: number,
-  seed: number
-) {
-  const dirs = 28;
-  for (const k of [1, 0.75, 0.5, 0.25])
-    for (let i = 0; i < dirs; i++) {
-      const a = (i / dirs) * Math.PI * 2 + seed;
-      const rr = r * k * (1 + Math.sin(a * 3 + seed) * 0.07);
-      ctx.drawImage(sil, Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-  ctx.drawImage(sil, 0, 0);
-}
 
 /** Median colour of the image border = the background to remove. */
 function borderColor(d: Uint8ClampedArray, w: number, h: number) {
@@ -257,37 +222,12 @@ export function makeCutout(img: CanvasImageSource & { width: number }) {
   crop.getContext("2d")!.drawImage(art, -x0, -y0);
 
   const seed = (iw * 7 + ih * 13) % 97;
-  const front = canvas(cw, ch);
-  const fctx = front.getContext("2d")!;
-  dilate(fctx, silhouette(crop, INK), border + outline, seed);
-  dilate(fctx, silhouette(crop, PAPER_WHITE), border, seed);
-  fctx.drawImage(crop, 0, 0);
-
-  const back = canvas(cw, ch);
-  const bctx = back.getContext("2d")!;
-  bctx.translate(cw, 0);
-  bctx.scale(-1, 1);
-  dilate(bctx, silhouette(crop, INK), border + outline, seed);
-  dilate(bctx, silhouette(crop, PAPER_BACK), border, seed);
-  // faint pencil hatching on the back so it reads as paper
-  bctx.setTransform(1, 0, 0, 1, 0, 0);
-  bctx.globalCompositeOperation = "source-atop";
-  bctx.strokeStyle = "rgba(140,120,90,0.12)";
-  bctx.lineWidth = Math.max(1, size * 0.003);
-  for (let k = -ch; k < cw; k += Math.max(6, size * 0.018)) {
-    bctx.beginPath();
-    bctx.moveTo(k, ch);
-    bctx.lineTo(k + ch, 0);
-    bctx.stroke();
-  }
-
-  const edge = canvas(cw, ch);
-  dilate(
-    edge.getContext("2d")!,
-    silhouette(crop, PAPER_EDGE),
-    border + outline,
-    seed
-  );
+  const { front, back, edge } = cutoutLayers(crop, crop, {
+    border,
+    outline,
+    seed,
+    size,
+  });
 
   return {
     front,
@@ -389,6 +329,41 @@ export async function loadBuiltinPaperArt(
   return builtinPaperArt(art, type, side)!;
 }
 
+const sketches = new Map<string, PaperAsset>();
+/** Drawings change all the time in the workshop: keep the last few only. */
+const SKETCH_CACHE = 32;
+
+function disposeAsset(a: PaperAsset) {
+  for (const m of [a.front, a.back, a.edge, a.depth]) {
+    m.map?.dispose();
+    m.dispose();
+  }
+}
+
+/** Is a drawing's standee asset ready (no cut-out work to do)? */
+export const hasSketchPaperArt = (strokes: Stroke[], side: Side) =>
+  sketches.has(sketchKey(strokes, side));
+
+/**
+ * A drawing as a paper standee asset (纸片, `display: "sketch"`): cut out
+ * synchronously on the client, cached per strokes + side (the least recently
+ * used ones are disposed once there are many — three.js re-uploads a
+ * disposed texture if it is still shown somewhere).
+ */
+export function sketchPaperArt(strokes: Stroke[], side: Side): PaperAsset {
+  const key = sketchKey(strokes, side);
+  let asset = sketches.get(key);
+  if (asset) sketches.delete(key);
+  else asset = assetFromCutout(sketchCutout(strokes, side));
+  sketches.set(key, asset);
+  if (sketches.size > SKETCH_CACHE) {
+    const [oldKey, old] = sketches.entries().next().value!;
+    sketches.delete(oldKey);
+    disposeAsset(old);
+  }
+  return asset;
+}
+
 /** Already processed art (no flash of the fallback when rebuilding). */
 export function peekPaperArt(url: string) {
   return assets.get(url) ?? null;
@@ -423,6 +398,12 @@ export function paperFrame(asset: PaperAsset, height = MAX_H) {
   const { x0, x1, y0, y1 } = asset.cutout.region;
   const w = x1 - x0;
   const h = y1 - y0;
+  const fixed = asset.cutout.scale;
+  if (fixed) {
+    // sized by the cut-out itself (drawings), still within the limits
+    const k = Math.min(fixed, MAX_H / h, MAX_W / w) * (height / MAX_H);
+    return { cx: (x0 + x1) / 2, minY: y0 + 1 / WORK, k };
+  }
   let k = height;
   if (h * k < MIN_H * (height / MAX_H)) k = (MIN_H * (height / MAX_H)) / h;
   k = Math.min(k, height / h, (MAX_W * (height / MAX_H)) / w);
@@ -439,7 +420,7 @@ function standMat() {
   if (standMaterial) return standMaterial;
   const c = canvas(64, 128);
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = INK;
+  ctx.fillStyle = CUT_INK;
   ctx.beginPath();
   ctx.moveTo(14, 2);
   ctx.lineTo(50, 2);

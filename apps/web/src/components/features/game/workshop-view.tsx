@@ -4,6 +4,7 @@ import {
   type BuiltinArtId,
   builtinArtOf,
   compactDesign,
+  drawingDisplayOf,
   emptyPieceSet,
   MAX_POINTS_TOTAL,
   MAX_STICKERS,
@@ -14,6 +15,7 @@ import {
   type PieceArt,
   type PieceDesign,
   type PieceDisplay,
+  pieceLookOf,
   type PieceSetDesigns,
   type PieceType,
   SAMPLE_SET,
@@ -54,6 +56,7 @@ import { AiPolishPanel } from "./ai-polish-panel";
 import {
   mainSetIdOf,
   type PieceSource,
+  type PieceSourcePick,
   pieceSourceOf,
   setName,
 } from "./piece-set-picker";
@@ -61,6 +64,8 @@ import { DecorControls } from "./workshop-decor-panel";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
   drawCutout,
+  drawnLabel,
+  drawSketchCutout,
   pieceShortName,
   SetCard,
   usePaperCutout,
@@ -100,6 +105,7 @@ const CANVAS_BG = "#fffdf7";
 type Mode = "draw" | "decorate";
 
 const SOURCE_STYLE: Record<PieceSource, string> = {
+  sketch: "纸片风格",
   wire: "彩色铁丝风格",
   builtin: "内置角色纸片",
   paper: "AI 纸片立牌",
@@ -203,6 +209,7 @@ export function WorkshopView({
   const stickers = stickersOf(current);
   const paper = paperArtOf(current);
   const paperCut = usePaperCutout(paper, type, side);
+  const look = pieceLookOf(current);
   const sel = selected !== null ? (stickers[selected] ?? null) : null;
   const source = pieceSourceOf(current);
   const builtin = builtinArtOf(current);
@@ -229,8 +236,10 @@ export function WorkshopView({
       ctx.fillStyle = CANVAS_BG;
       ctx.fillRect(0, 0, W, W);
       const drawn = strokes.length > 0 || !!extra;
-      // Stickers on a paper piece are placed on its picture.
-      const onPaper = mode === "decorate" && !!paper;
+      // Stickers on a paper piece are placed on its picture (or on the
+      // drawing's paper cut-out).
+      const sketch = mode === "decorate" && look === "sketch";
+      const onPaper = mode === "decorate" && (!!paper || sketch);
       const classic = mode === "decorate" && !drawn && !onPaper;
       if (ghost && !classic && !onPaper) {
         // 模板描摹: the faint character and, where there is one, the sample
@@ -276,9 +285,11 @@ export function WorkshopView({
         ctx.stroke();
         ctx.restore();
       }
-      if (onPaper) {
+      if (onPaper && !sketch) {
         if (paperCut) drawCutout(ctx, paperCut, W);
-      } else
+      } else if (
+        !(sketch && current && drawSketchCutout(ctx, current, side, W))
+      )
         drawStrokes(
           ctx,
           {
@@ -306,7 +317,7 @@ export function WorkshopView({
     },
     // stickers/strokes derive from `current`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [current, ghost, side, type, mode, selected, paperCut]
+    [current, ghost, side, type, mode, selected, paperCut, look]
   );
 
   useEffect(() => {
@@ -381,7 +392,9 @@ export function WorkshopView({
       const s = next.strokes ?? prev?.strokes ?? [];
       const st = next.stickers ?? stickersOf(prev);
       const art = next.art === null ? undefined : (next.art ?? prev?.art);
-      const display = art ? (next.display ?? prev?.display) : undefined;
+      let display = next.display ?? prev?.display;
+      // no picture to show (any more): back to the drawing's own style
+      if (display === "paper" && !art) display = drawStash.current[forType];
       const pieces = { ...d.pieces };
       if (s.length || st.length || art)
         pieces[forType] = compactDesign({
@@ -390,7 +403,7 @@ export function WorkshopView({
           strokes: s,
           ...(st.length ? { decor: { stickers: st } } : {}),
           ...(art ? { art } : {}),
-          ...(display === "paper" ? { display } : {}),
+          ...(display ? { display } : {}),
         });
       else delete pieces[forType];
       return { ...d, pieces };
@@ -433,7 +446,24 @@ export function WorkshopView({
 
   /** AI pictures set aside this session while a piece shows its character. */
   const aiStash = useRef<Partial<Record<PieceType, AiPieceArt>>>({});
-  const pickSource = (t: PieceType, src: PieceSource) => {
+  /**
+   * The drawing style (纸片 / 彩色铁丝) of pieces that show a picture now,
+   * to go back to; missing = 纸片.
+   */
+  const drawStash = useRef<Partial<Record<PieceType, "sketch" | "wire">>>({});
+  /** Remember piece `t`'s drawing style before it shows a picture. */
+  const stashDrawing = (t: PieceType) => {
+    const d = designs.pieces[t] ?? null;
+    if (d?.display !== "paper") drawStash.current[t] = drawingDisplayOf(d);
+  };
+  /** The drawing style piece `t` goes back to. */
+  const drawingStyle = (t: PieceType) => {
+    const d = designs.pieces[t] ?? null;
+    return d?.display === "paper"
+      ? (drawStash.current[t] ?? "sketch")
+      : drawingDisplayOf(d);
+  };
+  const pickSource = (t: PieceType, src: PieceSourcePick) => {
     setType(t);
     const d = designs.pieces[t] ?? null;
     const ai = aiArtOf(d);
@@ -443,14 +473,21 @@ export function WorkshopView({
       pickCharacter(t, id);
     } else if (src === "paper") {
       const art = ai ?? aiStash.current[t];
-      if (art) updatePiece({ art, display: "paper" }, t);
-    } else updatePiece({ display: "wire" }, t);
+      if (!art) return;
+      stashDrawing(t);
+      updatePiece({ art, display: "paper" }, t);
+    } else {
+      const style = src === "drawing" ? drawingStyle(t) : src;
+      drawStash.current[t] = style;
+      updatePiece({ display: style }, t);
+    }
   };
   /** Show a character set's character on piece `t` (mix & match). */
   function pickCharacter(t: PieceType, id: BuiltinArtId) {
     setType(t);
     const ai = aiArtOf(designs.pieces[t] ?? null);
     if (ai) aiStash.current[t] = ai;
+    stashDrawing(t);
     updatePiece({ art: { kind: "builtin", id }, display: "paper" }, t);
   }
   /** 一键装扮: a theme's stickers on all 7 pieces (null = remove them all). */
@@ -575,7 +612,7 @@ export function WorkshopView({
     // Drawing on a piece that shows its character switches it to the drawing.
     editStrokes(
       [...strokes, s],
-      builtinArtOf(current) ? { display: "wire" } : undefined
+      builtinArtOf(current) ? { display: drawingStyle(type) } : undefined
     );
   };
 
@@ -897,13 +934,17 @@ export function WorkshopView({
                 </p>
               </div>
             </DoodleCard>
-            <StickyNote
-              tone="green"
-              rotate={4}
-              className="pointer-events-none absolute -right-5 bottom-12 hidden w-44 text-lg leading-snug sm:block"
-            >
-              提示：线条闭合越完整，3D 线稿越好看～
-            </StickyNote>
+            {(source === "sketch" || source === "wire") && (
+              <StickyNote
+                tone="green"
+                rotate={4}
+                className="pointer-events-none absolute -right-5 bottom-12 hidden w-44 text-lg leading-snug sm:block"
+              >
+                {source === "wire"
+                  ? "提示：线条闭合越完整，3D 线稿越好看～"
+                  : "提示：画完整一点，剪出来的纸片更好看～"}
+              </StickyNote>
+            )}
           </div>
 
           {/* colour / width / tracing */}
@@ -971,7 +1012,9 @@ export function WorkshopView({
                   onClick={() =>
                     editStrokes(
                       SAMPLE_SET.pieces[type]!.strokes,
-                      builtinArtOf(current) ? { display: "wire" } : undefined
+                      builtinArtOf(current)
+                        ? { display: drawingStyle(type) }
+                        : undefined
                     )
                   }
                 >
@@ -996,7 +1039,10 @@ export function WorkshopView({
                 <h2 className="font-hand text-[34px] leading-tight">
                   实时 3D 预览
                 </h2>
-                <span className="text-[15px] text-faint">
+                <span
+                  className="text-[15px] text-faint"
+                  data-testid="preview-style"
+                >
                   {SOURCE_STYLE[source]} · 拖动旋转
                 </span>
               </div>
@@ -1035,6 +1081,7 @@ export function WorkshopView({
                   value={source}
                   onValueChange={(v) => pickSource(type, v)}
                   options={[
+                    { value: "sketch", label: "纸片" },
                     { value: "wire", label: "彩色铁丝" },
                     { value: "builtin", label: "内置角色" },
                     {
@@ -1079,6 +1126,7 @@ export function WorkshopView({
                 design={current}
                 onClose={() => setAiOpen(false)}
                 onUse={(t, r) => {
+                  stashDrawing(t);
                   updatePiece(
                     {
                       art: { kind: "paper", url: r.url, aiId: r.id },
@@ -1142,7 +1190,7 @@ export function WorkshopView({
                   : source === "paper"
                     ? "AI 纸片"
                     : strokes.length
-                      ? "自绘"
+                      ? drawnLabel(current)
                       : "经典棋子"}{" "}
                 · 红方 / 黑方同款，自动换色
               </span>

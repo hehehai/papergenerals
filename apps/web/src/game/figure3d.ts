@@ -80,12 +80,14 @@ export function buildFigure(
     const last = s.pts[n - 1]!;
     const closed =
       n > 3 && Math.hypot(first[0] - last[0], first[1] - last[1]) < 0.04;
-    const layer = ((i % 3) - 1) * depth * 0.35;
+    // a little depth so it reads as a sculpture (kept small: more scatter
+    // turns a flat drawing into a tangle from the board's camera)
+    const layer = ((i % 3) - 1) * depth * 0.22;
     const pts = s.pts.map(([x, y], j) => {
       const t = j / (n - 1);
       const bulge = closed
-        ? Math.sin(t * Math.PI * 2) * depth * 0.5
-        : Math.sin(t * Math.PI) * depth * (i % 2 ? 0.6 : -0.6);
+        ? Math.sin(t * Math.PI * 2) * depth * 0.35
+        : Math.sin(t * Math.PI) * depth * (i % 2 ? 0.4 : -0.4);
       return new THREE.Vector3((x - cx) * k, (y - minY) * k, layer + bulge);
     });
     const clean = [pts[0]!];

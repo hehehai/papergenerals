@@ -7,12 +7,14 @@
 import {
   type BuiltinArtId,
   builtinArtOf,
+  drawingDisplayOf,
   hasDrawing,
   PIECE_NAMES,
   PIECE_TYPES,
   paperArtOf,
   type PieceArt,
   type PieceDesign,
+  pieceLookOf,
   type PieceSetDesigns,
   type PieceSounds,
   type PieceType,
@@ -28,13 +30,14 @@ import {
 } from "@/components/doodle";
 import { FONTS, INK, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
-import type { PaperCutout } from "@/game/paper3d";
+import type { PaperCutout } from "@/game/cutout";
 import { setIdsOf } from "@/game/sets";
 import { useCharacterSets } from "@/game/sets/use-sets";
+import { sketchCutout } from "@/game/sketch-cutout";
 import { drawStickers } from "@/game/stickers";
 import { cn } from "@/lib/utils";
 import {
-  type PieceSource,
+  type PieceSourcePick,
   PieceSourceToggle,
   SetGallery,
   setName,
@@ -54,6 +57,10 @@ export function pieceStatusOf(d: PieceDesign | null): PieceStatus {
   if (paperArtOf(d)?.kind === "paper") return "ai";
   return hasDrawing(d) ? "drawn" : "classic";
 }
+
+/** 「自绘纸片」 / 「自绘铁丝」: a drawn piece's label (its display style). */
+export const drawnLabel = (d: PieceDesign | null) =>
+  drawingDisplayOf(d) === "wire" ? "自绘铁丝" : "自绘纸片";
 
 /**
  * The 2D cut-out of a piece's picture: a built-in character (drawn on the
@@ -112,7 +119,29 @@ export function drawCutout(
   );
 }
 
-/** A piece as it looks now (drawing, picture or classic disc) + stickers. */
+/**
+ * Draw a drawing's paper cut-out (纸片) where it sits on the drawing canvas;
+ * false if it could not be cut out (then draw the strokes instead).
+ */
+export function drawSketchCutout(
+  ctx: CanvasRenderingContext2D,
+  design: PieceDesign,
+  side: Side,
+  size: number
+) {
+  try {
+    drawCutout(ctx, sketchCutout(design.strokes, side), size);
+    return true;
+  } catch (error) {
+    console.warn("[paper] drawing cut-out failed", error);
+    return false;
+  }
+}
+
+/**
+ * A piece as it looks now (paper cut-out of the drawing, wire strokes,
+ * picture or classic disc) + stickers.
+ */
 export function Thumb({
   design,
   side,
@@ -142,8 +171,15 @@ export function Thumb({
     ctx.fillRect(0, 0, S, S);
     ctx.restore();
     const stickers = stickersOf(design);
+    const sketched =
+      !paper &&
+      !!design &&
+      pieceLookOf(design) === "sketch" &&
+      drawSketchCutout(ctx, design, side, S);
     if (paper && cutout) drawCutout(ctx, cutout, S);
-    else if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
+    else if (sketched) {
+      // the drawing's paper cut-out is drawn
+    } else if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
     else if (stickers.length)
       drawClassicDisc(ctx, PIECE_NAMES[side][type], side, S);
     else {
@@ -194,7 +230,7 @@ export interface SetCardProps {
   onSelect: (t: PieceType) => void;
   /** 「+ 去绘制」 on an empty tile. */
   onDraw: (t: PieceType) => void;
-  onPickSource: (t: PieceType, source: PieceSource) => void;
+  onPickSource: (t: PieceType, source: PieceSourcePick) => void;
   /** Show a character set's character on piece `t` (mix & match). */
   onPickCharacter: (t: PieceType, id: BuiltinArtId) => void;
   onPickSet: (pieces: PieceSetDesigns["pieces"], sounds?: PieceSounds) => void;
@@ -256,7 +292,7 @@ export function SetCard({
               : st === "ai"
                 ? "AI 纸片"
                 : st === "drawn"
-                  ? "自绘"
+                  ? drawnLabel(d)
                   : "经典棋子";
           return (
             <DoodleCard

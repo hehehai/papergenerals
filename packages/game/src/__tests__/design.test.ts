@@ -9,11 +9,13 @@ import {
   compactDesign,
   DEFAULT_PIECE_ANIM,
   DEFAULT_SET,
+  drawingDisplayOf,
   FOREST_SET,
   MAX_STICKERS,
   normalizePieceSet,
   paperArtOf,
   pieceDesignSchema,
+  pieceLookOf,
   pieceSetDesignsSchema,
   SAMPLE_SET,
   SOUND_PRESETS,
@@ -127,10 +129,12 @@ describe("AI paper art", () => {
     expect(ok({ v: 1, art })).toBe(true);
   });
 
-  it("defaults to the wire display", () => {
+  it("keeps the art hidden without the paper display", () => {
     const d = pieceDesignSchema.parse({ ...legacyDesign, art });
     expect(d.display).toBeUndefined();
     expect(paperArtOf(d)).toBe(null);
+    // the drawing shows (as a paper cut-out by default)
+    expect(pieceLookOf(d)).toBe("sketch");
     expect(paperArtOf(pieceDesignSchema.parse(legacyDesign))).toBe(null);
     expect(paperArtOf(null)).toBe(null);
   });
@@ -180,6 +184,96 @@ describe("AI paper art", () => {
         pieces: { N: { ...d, art: { kind: "paper", url: "http://x/y.png" } } },
       })
     ).toBe(null);
+  });
+});
+
+describe("drawing display (纸片 / 彩色铁丝)", () => {
+  const ok = (d: unknown) => pieceDesignSchema.safeParse(d).success;
+  const art = { kind: "paper", url: "/media/ai/u/x.png" };
+
+  it("shows a drawing as a paper cut-out by default", () => {
+    const d = pieceDesignSchema.parse(legacyDesign);
+    expect(d.display).toBeUndefined();
+    expect(pieceLookOf(d)).toBe("sketch");
+    expect(drawingDisplayOf(d)).toBe("sketch");
+    expect(paperArtOf(d)).toBe(null);
+    expect(builtinArtOf(d)).toBe(null);
+  });
+
+  it("keeps an explicit wire display as wire", () => {
+    const d = pieceDesignSchema.parse({ ...legacyDesign, display: "wire" });
+    expect(pieceLookOf(d)).toBe("wire");
+    expect(drawingDisplayOf(d)).toBe("wire");
+    expect(compactDesign(d).display).toBe("wire");
+    const withArt = pieceDesignSchema.parse({
+      ...legacyDesign,
+      art,
+      display: "wire",
+    });
+    expect(pieceLookOf(withArt)).toBe("wire");
+    expect(paperArtOf(withArt)).toBe(null);
+  });
+
+  it("accepts the sketch display, with or without hidden art", () => {
+    expect(ok({ ...legacyDesign, display: "sketch" })).toBe(true);
+    const d = pieceDesignSchema.parse({
+      ...legacyDesign,
+      art,
+      display: "sketch",
+      decor: { stickers: [sticker()] },
+    });
+    expect(pieceLookOf(d)).toBe("sketch");
+    expect(paperArtOf(d)).toBe(null);
+    expect(aiArtOf(d)?.url).toBe(art.url);
+    expect(compactDesign(d).display).toBe("sketch");
+    const set = { pieces: { R: d } };
+    expect(normalizePieceSet(set)?.pieces.R?.display).toBe("sketch");
+    expect(
+      clientMessageSchema.safeParse({ t: "designs", designs: set }).success
+    ).toBe(true);
+  });
+
+  it("art shown as paper wins over the drawing", () => {
+    const d = pieceDesignSchema.parse({
+      ...legacyDesign,
+      art,
+      display: "paper",
+    });
+    expect(pieceLookOf(d)).toBe("paper");
+    // the drawing style to go back to
+    expect(drawingDisplayOf(d)).toBe("sketch");
+  });
+
+  it("without strokes there is nothing to cut out: the classic disc", () => {
+    const stickersOnly = { v: 1, decor: { stickers: [sticker()] } };
+    expect(pieceLookOf(pieceDesignSchema.parse(stickersOnly))).toBe("classic");
+    expect(
+      pieceLookOf(
+        pieceDesignSchema.parse({ ...stickersOnly, display: "sketch" })
+      )
+    ).toBe("classic");
+    expect(pieceLookOf(pieceDesignSchema.parse({ v: 1, art }))).toBe("classic");
+    expect(pieceLookOf(null)).toBe("classic");
+  });
+
+  it("old saved designs parse unchanged", () => {
+    expect(pieceDesignSchema.parse(legacyDesign)).toEqual({
+      ...legacyDesign,
+      strokes: [stroke],
+    });
+    expect(normalizePieceSet({ N: legacyDesign })?.pieces.N?.display).toBe(
+      undefined
+    );
+  });
+
+  it("still rejects unknown displays", () => {
+    expect(ok({ ...legacyDesign, display: "clay" })).toBe(false);
+    expect(ok({ ...legacyDesign, display: "" })).toBe(false);
+  });
+
+  it("线条套装 keeps its wire doodles", () => {
+    for (const d of Object.values(SAMPLE_SET.pieces))
+      expect(pieceLookOf(d)).toBe("wire");
   });
 });
 
