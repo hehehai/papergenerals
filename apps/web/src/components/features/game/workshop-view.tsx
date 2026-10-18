@@ -17,6 +17,8 @@ import {
   type PieceType,
   SAMPLE_SET,
   type Side,
+  type SoundPresetId,
+  soundPresetOf,
   type Sticker,
   STICKER_SCALE_MAX,
   STICKER_SCALE_MIN,
@@ -48,6 +50,7 @@ import { drawStickers, STICKER_SIZE, stickerThumbs } from "@/game/stickers";
 import { AiPolishPanel } from "./ai-polish-panel";
 import { type PieceSource, pieceSourceOf } from "./piece-set-picker";
 import { DecorControls } from "./workshop-decor-panel";
+import { PieceSoundControls } from "./workshop-sound-panel";
 import {
   drawCutout,
   pieceShortName,
@@ -448,6 +451,15 @@ export function WorkshopView({
 
   const setAnim = (patch: Partial<PieceSetDesigns["anim"]>) => {
     setDesigns((d) => ({ ...d, anim: { ...d.anim, ...patch } }));
+    touched();
+  };
+  const setSound = (preset: SoundPresetId) => {
+    setDesigns((d) => {
+      const sounds = { ...d.sounds };
+      if (preset === "default") delete sounds[type];
+      else sounds[type] = preset;
+      return { ...d, sounds: Object.keys(sounds).length ? sounds : undefined };
+    });
     touched();
   };
 
@@ -1117,6 +1129,14 @@ export function WorkshopView({
                 void preview.current?.playCapture(designs.anim.capture)
               }
               onSave={save}
+              extra={
+                <PieceSoundControls
+                  type={type}
+                  side={side}
+                  value={soundPresetOf(designs, type)}
+                  onPick={setSound}
+                />
+              }
             />
           </DoodleCard>
         </div>

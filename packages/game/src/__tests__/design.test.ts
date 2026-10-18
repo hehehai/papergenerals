@@ -14,6 +14,8 @@ import {
   pieceDesignSchema,
   pieceSetDesignsSchema,
   SAMPLE_SET,
+  SOUND_PRESETS,
+  soundPresetOf,
   type Sticker,
 } from "../design";
 import { clientMessageSchema } from "../protocol";
@@ -301,5 +303,56 @@ describe("piece sets", () => {
       if (r.success && r.data.t === "designs" && designs)
         expect(r.data.designs?.anim).toBeDefined();
     }
+  });
+});
+
+describe("piece voices", () => {
+  it("sets without sounds stay valid and use the default voice", () => {
+    const set = normalizePieceSet({ pieces: {}, anim: DEFAULT_PIECE_ANIM });
+    expect(set).not.toBe(null);
+    expect(set?.sounds).toBeUndefined();
+    expect(soundPresetOf(set, "N")).toBe("default");
+    expect(soundPresetOf(null, "K")).toBe("default");
+    // legacy flat record still migrates
+    expect(normalizePieceSet({ N: legacyDesign })?.sounds).toBeUndefined();
+  });
+
+  it("parses per-piece presets", () => {
+    const set = normalizePieceSet({
+      pieces: {},
+      sounds: { C: "spring", K: "bell", P: "mute" },
+    });
+    expect(set?.sounds).toEqual({ C: "spring", K: "bell", P: "mute" });
+    expect(soundPresetOf(set, "C")).toBe("spring");
+    expect(soundPresetOf(set, "N")).toBe("default");
+    for (const id of SOUND_PRESETS)
+      expect(
+        normalizePieceSet({ pieces: {}, sounds: { R: id } })?.sounds
+      ).toEqual({ R: id });
+  });
+
+  it("never lets a bad voice invalidate the set", () => {
+    // unknown preset (e.g. from a newer client) -> default
+    expect(
+      normalizePieceSet({ pieces: {}, sounds: { N: "kazoo", R: "drum" } })
+        ?.sounds
+    ).toEqual({ N: "default", R: "drum" });
+    // malformed -> voices dropped, set kept
+    for (const sounds of ["loud", [1], { Z: "drum" }, 42]) {
+      const set = normalizePieceSet({ pieces: { N: legacyDesign }, sounds });
+      expect(set).not.toBe(null);
+      expect(set?.sounds).toBeUndefined();
+      expect(set?.pieces.N?.strokes).toHaveLength(1);
+    }
+  });
+
+  it("travels through the room protocol", () => {
+    const r = clientMessageSchema.safeParse({
+      t: "designs",
+      designs: { ...SAMPLE_SET, sounds: { N: "whistle" } },
+    });
+    expect(r.success).toBe(true);
+    if (r.success && r.data.t === "designs")
+      expect(r.data.designs?.sounds).toEqual({ N: "whistle" });
   });
 });

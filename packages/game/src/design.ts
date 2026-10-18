@@ -166,6 +166,41 @@ export const pieceAnimSchema = z.object({
 });
 export type PieceAnim = z.infer<typeof pieceAnimSchema>;
 
+// ---------------------------------------------------------------- piece voices
+/**
+ * The little voice a piece makes when it moves (synthesized in the browser,
+ * no files). "default" = the piece type's own voice (owl hoo-hoo for 帅/将,
+ * bee bzz for 仕/士, …); every piece may pick any preset.
+ */
+export const SOUND_PRESETS = [
+  "default",
+  "spring",
+  "woodblock",
+  "whistle",
+  "drum",
+  "bubble",
+  "bell",
+  "mute",
+] as const;
+export type SoundPresetId = (typeof SOUND_PRESETS)[number];
+export type PieceSounds = Partial<Record<PieceType, SoundPresetId>>;
+
+/**
+ * Lenient on purpose: sets travel to opponents, and a preset id this client
+ * does not know (newer client) must not invalidate the whole set — it falls
+ * back to "default"; anything malformed drops the voices only.
+ */
+export const pieceSoundsSchema = z
+  .partialRecord(pieceTypeSchema, z.enum(SOUND_PRESETS).catch("default"))
+  .optional()
+  .catch(undefined);
+
+/** The preset a set gives one of its pieces. */
+export const soundPresetOf = (
+  set: { sounds?: PieceSounds } | null | undefined,
+  type: PieceType
+): SoundPresetId => set?.sounds?.[type] ?? "default";
+
 /**
  * Sets used to be a bare `{ [pieceType]: design }` record. They are now
  * `{ pieces, anim }`; the legacy shape (anything without a `pieces` key, e.g.
@@ -177,7 +212,8 @@ function migrateLegacySet(raw: unknown) {
     typeof raw === "object" &&
     !Array.isArray(raw) &&
     !("pieces" in raw) &&
-    !("anim" in raw)
+    !("anim" in raw) &&
+    !("sounds" in raw)
   )
     return { pieces: raw };
   return raw;
@@ -187,6 +223,8 @@ const pieceSetObjectSchema = z.object({
   /** Missing types use the classic piece. */
   pieces: z.partialRecord(pieceTypeSchema, pieceDesignSchema).default({}),
   anim: pieceAnimSchema.default({ ...DEFAULT_PIECE_ANIM }),
+  /** Optional per-piece voices; missing = "default". */
+  sounds: pieceSoundsSchema,
 });
 
 export const pieceSetDesignsSchema = z.preprocess(
@@ -197,6 +235,7 @@ export const pieceSetDesignsSchema = z.preprocess(
 export interface PieceSetDesigns {
   pieces: Partial<Record<PieceType, PieceDesign>>;
   anim: PieceAnim;
+  sounds?: PieceSounds;
 }
 
 /** Parse (and migrate) a stored / received set; null when invalid. */
