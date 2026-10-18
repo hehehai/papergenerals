@@ -302,6 +302,45 @@ const DEFAULT_VOICES: Record<PieceType, VoiceFn> = {
 
 // ---------------------------------------------------------------- shared presets
 
+/**
+ * 嗷呜: a soft sawtooth sliding up then down through a band-pass whose centre
+ * falls (a → o → u), with a little growl vibrato.
+ */
+function roar(v: Voice, cap: boolean) {
+  const { ctx } = v;
+  const t0 = v.t;
+  const dur = cap ? 0.5 : 0.4;
+  const f = 240 * v.p;
+  const osc = ctx.createOscillator();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(f, t0);
+  osc.frequency.exponentialRampToValueAtTime(f * (cap ? 1.75 : 1.5), t0 + 0.1);
+  osc.frequency.exponentialRampToValueAtTime(f * 0.95, t0 + dur);
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 24;
+  const depth = ctx.createGain();
+  depth.gain.value = f * 0.035;
+  lfo.connect(depth).connect(osc.frequency);
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 2.2;
+  bp.frequency.setValueAtTime(1300 * v.p, t0);
+  bp.frequency.exponentialRampToValueAtTime(950 * v.p, t0 + dur * 0.45);
+  bp.frequency.exponentialRampToValueAtTime(420 * v.p, t0 + dur);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, t0);
+  env.gain.exponentialRampToValueAtTime(0.42, t0 + 0.05);
+  env.gain.setValueAtTime(0.42, t0 + dur * 0.5);
+  env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(bp).connect(env).connect(v.out);
+  for (const o of [osc, lfo]) {
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  }
+  // a breathy edge
+  noise(v, { dur: dur * 0.6, gain: 0.03, f: 900, q: 1, attack: 0.04 });
+}
+
 const PRESETS: Record<Exclude<SoundPresetId, "default">, VoiceFn> = {
   /** 弹簧: boing. */
   spring: (v, cap) =>
@@ -464,6 +503,23 @@ const PRESETS: Record<Exclude<SoundPresetId, "default">, VoiceFn> = {
       boom(0.18, 0.28);
     } else boom(0, 0.28);
   },
+  /** 哔哔: little robot beeps (a happy three-note tune on capture). */
+  beep: (v, cap) => {
+    const notes = cap ? [988, 1319, 1760] : [1175, 880];
+    notes.forEach((f, i) =>
+      tone(v, {
+        type: "square",
+        f,
+        at: i * 0.095,
+        dur: 0.075,
+        gain: 0.2,
+        attack: 0.004,
+        lp: 2600,
+      })
+    );
+  },
+  /** 嗷呜: a tiny, cute dino roar ("a-o-wu", the mouth closing). */
+  roar: (v, cap) => roar(v, cap),
 };
 
 /** A cat's "meow": a nasal buzz gliding up then down, its vowel opening. */

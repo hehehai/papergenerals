@@ -36,6 +36,8 @@ export const SOUND_PRESET_LABELS: Record<SoundPresetId, [string, string]> = {
   dingdong: ["叮咚", "甜甜的两声门铃"],
   gong: ["小锣", "哐～ 鸣锣开道"],
   wardrum: ["战鼓", "咚！擂鼓出征"],
+  beep: ["哔哔", "小机器人哔哔叫"],
+  roar: ["嗷呜", "小恐龙奶声奶气地吼"],
 };
 
 export function PieceSoundControls({

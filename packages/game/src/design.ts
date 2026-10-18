@@ -102,6 +102,8 @@ export const BUILTIN_ART_IDS = [
   "sweets",
   "cats",
   "heroes",
+  "space",
+  "dinos",
 ] as const;
 export type BuiltinArtId = (typeof BUILTIN_ART_IDS)[number];
 export const builtinPieceArtSchema = z.object({
@@ -193,6 +195,8 @@ export const SOUND_PRESETS = [
   "dingdong",
   "gong",
   "wardrum",
+  "beep",
+  "roar",
 ] as const;
 export type SoundPresetId = (typeof SOUND_PRESETS)[number];
 export type PieceSounds = Partial<Record<PieceType, SoundPresetId>>;
