@@ -2,9 +2,10 @@ import {
   SUBSCRIPTION_PLAN_FEATURES,
   SubscriptionPlan,
   type SubscriptionPlanType,
+  site,
 } from "@papergenerals/common";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -47,6 +48,10 @@ const pricingSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/(app)/prices")({
+  // Paid plans are hidden for now: the site 404 (see site.billingEnabled).
+  beforeLoad: () => {
+    if (!site.billingEnabled) throw notFound();
+  },
   validateSearch: pricingSearchSchema,
   component: PricingPage,
   head: () => ({

@@ -1,4 +1,4 @@
-import { UserRole } from "@papergenerals/common";
+import { site, UserRole } from "@papergenerals/common";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { DoodleAvatar } from "@/components/doodle";
@@ -117,10 +117,12 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
             个人资料
           </DropdownMenuItem>
 
-          <DropdownMenuItem render={<Link to="/account/subscription" />}>
-            <span className="i-hugeicons-credit-card" />
-            订阅
-          </DropdownMenuItem>
+          {site.billingEnabled && (
+            <DropdownMenuItem render={<Link to="/account/subscription" />}>
+              <span className="i-hugeicons-credit-card" />
+              订阅
+            </DropdownMenuItem>
+          )}
 
           <DropdownMenuItem render={<Link to="/account/settings" />}>
             <span className="i-hugeicons-account-setting-03" />

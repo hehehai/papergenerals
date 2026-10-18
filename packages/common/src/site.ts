@@ -27,4 +27,19 @@ export const site = {
   githubUrl: "https://github.com/hehehai/papergenerals",
   ogImage: "https://papergenerals.com/images/og.jpg",
   icons: [{ rel: "icon", url: "/favicon.svg", type: "image/svg+xml" }],
+  /**
+   * Paid plans (会员 / 订阅 / 价格) are hidden while this is false: no price
+   * or upgrade links anywhere on the user site, no 订阅 tab under 我的账户,
+   * `/prices` and `/account/subscription` answer with the site 404, and the
+   * checkout / customer-portal endpoints (oRPC billing procedures and the
+   * Better Auth Polar `/checkout`, `/customer/*` routes) refuse politely.
+   * The code, the database columns, the Polar webhook and the admin panel
+   * (/panel) are untouched.
+   *
+   * To turn paid plans back on: set this to `true`, and configure Polar —
+   * `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET` and the four
+   * `POLAR_PRODUCT_*_ID` secrets in `.env` / `.env.production`, plus
+   * `POLAR_ENVIRONMENT` in `apps/web/wrangler.toml` (see docs/部署指南.md).
+   */
+  billingEnabled: false as boolean,
 };

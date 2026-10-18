@@ -1,3 +1,4 @@
+import { site } from "@papergenerals/common";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
@@ -26,7 +27,7 @@ const dashboardItems = [
   },
 ] as const;
 
-const accountItems = [
+const allAccountItems = [
   {
     to: "/account/profile",
     label: "个人资料",
@@ -46,6 +47,11 @@ const accountItems = [
     exact: false,
   },
 ] as const;
+
+// 订阅 only while paid plans are switched on (site.billingEnabled).
+const accountItems = allAccountItems.filter(
+  (item) => site.billingEnabled || item.to !== "/account/subscription"
+);
 
 const navigationItems = [...dashboardItems, ...accountItems];
 

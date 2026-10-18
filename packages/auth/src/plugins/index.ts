@@ -1,6 +1,7 @@
 import { UserRole } from "@papergenerals/common";
 import { admin } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { createBillingGatePlugin } from "./billing-gate";
 import { createCaptchaPlugin } from "./captcha";
 import { createEmailOtpPlugin } from "./email-otp";
 import { createMagicLinkPlugin } from "./magic-link";
@@ -12,6 +13,8 @@ export function createAuthPlugins() {
     createEmailOtpPlugin(),
     createMagicLinkPlugin(),
     createPolarPlugin(),
+    // Refuses checkout / customer portal while site.billingEnabled is false.
+    createBillingGatePlugin(),
     admin({
       defaultRole: UserRole.USER,
       adminRoles: [UserRole.ADMIN],

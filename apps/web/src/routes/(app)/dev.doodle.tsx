@@ -407,7 +407,7 @@ function StyleGuide() {
             审核中…
           </DoodleBadge>
           <DoodleBadge tone="ghost">未绘制</DoodleBadge>
-          <DoodleBadge tone="red">会员</DoodleBadge>
+          <DoodleBadge tone="red">新棋子</DoodleBadge>
         </div>
       </Section>
 
