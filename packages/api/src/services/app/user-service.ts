@@ -6,7 +6,7 @@ import {
   getPolarPlanByProductIdMap,
   getSnapshotFromSubscriptions,
 } from "@papergenerals/auth/subscription-snapshot";
-import type { SocialLink } from "@papergenerals/common";
+import { type SocialLink, site } from "@papergenerals/common";
 import { and, eq, isNull, ne } from "@papergenerals/db";
 import { account, session, user } from "@papergenerals/db/schema/auth";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
@@ -176,6 +176,15 @@ export async function getCurrentProfileService(
   };
 }
 
+/** Billing procedures refuse while paid plans are hidden (site.billingEnabled). */
+const BILLING_DISABLED_MESSAGE = "付费功能暂未开放";
+
+function assertBillingEnabled() {
+  if (!site.billingEnabled) {
+    throw new ORPCError("FORBIDDEN", { message: BILLING_DISABLED_MESSAGE });
+  }
+}
+
 async function getBillingUserOrThrow(db: ApiDb, userId: string) {
   const currentUser = await db.query.user.findFirst({
     where: eq(user.id, userId),
@@ -199,6 +208,7 @@ async function getBillingUserOrThrow(db: ApiDb, userId: string) {
 export async function ensureBillingCustomerService(
   context: ProtectedAppContext
 ): Promise<BillingCustomerSummary> {
+  assertBillingEnabled();
   const userId = context.session.user.id;
   const { db } = context;
   const currentUser = await getBillingUserOrThrow(db, userId);
@@ -228,6 +238,7 @@ export async function ensureBillingCustomerService(
 export async function syncBillingSnapshotService(
   context: ProtectedAppContext
 ): Promise<BillingSyncResult> {
+  assertBillingEnabled();
   const userId = context.session.user.id;
   const { db } = context;
   const currentUser = await getBillingUserOrThrow(db, userId);

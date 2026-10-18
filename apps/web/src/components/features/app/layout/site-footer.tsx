@@ -1,5 +1,6 @@
 import { site } from "@papergenerals/common";
 import { Link } from "@tanstack/react-router";
+import { Children } from "react";
 import {
   Flower,
   Grass,
@@ -45,9 +46,11 @@ export function SiteFooter() {
               <Link className={linkClassName} to="/about">
                 关于{site.nameZh}
               </Link>
-              <Link className={linkClassName} to="/prices">
-                会员与价格
-              </Link>
+              {site.billingEnabled && (
+                <Link className={linkClassName} to="/prices">
+                  会员与价格
+                </Link>
+              )}
               <Link className={linkClassName} to="/feedback">
                 意见反馈
               </Link>
@@ -95,11 +98,10 @@ function FooterColumn({
     <nav aria-label={title}>
       <p className="font-hand text-2xl text-ink">{title}</p>
       <ul className="mt-2 space-y-1.5">
-        {Array.isArray(children) ? (
-          children.map((child, index) => <li key={index}>{child}</li>)
-        ) : (
-          <li>{children}</li>
-        )}
+        {/* toArray drops links switched off with `cond && <Link>`. */}
+        {Children.toArray(children).map((child, index) => (
+          <li key={index}>{child}</li>
+        ))}
       </ul>
     </nav>
   );

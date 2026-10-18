@@ -71,6 +71,7 @@
 - 邮箱验证码 / 邮箱链接 / 密码 / Google / GitHub 登录，注册有 Cloudflare Turnstile 人机验证
 - 个人资料、账号安全、意见反馈
 - 管理后台：用户统计、用户管理（封禁 / 角色）、反馈处理
+- **付费会员默认隐藏**：会员 / 订阅 / 价格页（Polar 支付）的代码还在，但 `packages/common/src/site.ts` 的 `billingEnabled` 为 `false` 时用户端看不到任何入口，`/prices`、`/account/subscription` 显示 404；后台仍显示订阅信息。重新打开见 [部署指南 · 付费会员](docs/部署指南.md#410-付费会员默认隐藏)
 
 ---
 
@@ -134,7 +135,7 @@
 | AI        | Cloudflare Workers AI（FLUX.2 klein 4B）                         |
 | 账号      | Better Auth + Cloudflare Turnstile                               |
 | 邮件      | React Email + Resend                                             |
-| 支付      | Polar（可选）                                                    |
+| 支付      | Polar（可选，默认隐藏）                                          |
 | 部署      | Cloudflare Workers + Wrangler                                    |
 | 工程      | pnpm 10 monorepo、Vite+（Oxlint + Oxfmt）、tsgo、Vitest          |
 
@@ -219,7 +220,7 @@ pnpm run build                            # 生产构建
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否   | GitHub 登录                                                |
 | `AI_MOCK`                                          | 否   | 本地 `1`（不调模型），生产 `0`                             |
 | `VITE_CLOUD_FLARE_R2_URL`                          | 否   | R2 公开访问域名                                            |
-| `POLAR_*`                                          | 否   | Polar 会员支付                                             |
+| `POLAR_*`                                          | 否   | Polar 会员支付（付费默认隐藏，打开开关后才需要）           |
 
 脚本在本地调用注册接口时需带请求头 `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`（Turnstile 测试 token）。
 

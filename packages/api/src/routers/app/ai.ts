@@ -163,7 +163,7 @@ export const aiRouter = {
       const userId = context.session.user.id;
       const features = planFeatures(context.session.user.subscriptionPlan);
       if (input.quality === "fine" && !features.aiFineQuality)
-        throw new ORPCError("FORBIDDEN", { message: "精绘是会员功能" });
+        throw new ORPCError("FORBIDDEN", { message: "这个画质暂时用不了" });
       // Burst guard (the daily quota below is the real budget).
       if (!(await allowRate("RL_AI", `ai:${userId}`)))
         throw new ORPCError("TOO_MANY_REQUESTS", {

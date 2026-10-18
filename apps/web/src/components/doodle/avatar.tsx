@@ -83,7 +83,7 @@ export interface DoodleBadgeProps {
   children?: ReactNode;
 }
 
-/** Small hand-inked tag (已完成 ✓ / 审核中… / 会员). CSS only. */
+/** Small hand-inked tag (已完成 ✓ / 审核中… / 新棋子). CSS only. */
 export function DoodleBadge({
   tone = "plain",
   rotate,

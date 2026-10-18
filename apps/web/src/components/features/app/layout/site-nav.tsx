@@ -126,11 +126,13 @@ export function SiteMobileNav({ user }: { user: boolean }) {
                   onNavigate={close}
                 />
               ))}
-              <MobileLink
-                href="/prices"
-                label="会员与价格"
-                onNavigate={close}
-              />
+              {site.billingEnabled && (
+                <MobileLink
+                  href="/prices"
+                  label="会员与价格"
+                  onNavigate={close}
+                />
+              )}
             </MobileSection>
             {user ? (
               <MobileSection label="我的">

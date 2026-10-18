@@ -1,4 +1,4 @@
-import { UserRole } from "@papergenerals/common";
+import { site, UserRole } from "@papergenerals/common";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -41,7 +41,12 @@ function AccountDashboardPage() {
         <h2 className="sr-only" id="account-overview">
           总览
         </h2>
-        <div className="grid gap-6 pt-2 sm:grid-cols-3 sm:gap-5">
+        <div
+          className={cn(
+            "grid gap-6 pt-2 sm:gap-5",
+            site.billingEnabled ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          )}
+        >
           <Stat
             label="注册时间"
             rotate={-2}
@@ -54,12 +59,14 @@ function AccountDashboardPage() {
             tone={user?.emailVerified ? "green" : "pink"}
             value={user?.emailVerified ? "已验证 ✓" : "未验证"}
           />
-          <Stat
-            label="会员方案"
-            rotate={-1}
-            tone="blue"
-            value={getPlanLabel(user?.subscriptionPlan)}
-          />
+          {site.billingEnabled && (
+            <Stat
+              label="会员方案"
+              rotate={-1}
+              tone="blue"
+              value={getPlanLabel(user?.subscriptionPlan)}
+            />
+          )}
         </div>
       </section>
 

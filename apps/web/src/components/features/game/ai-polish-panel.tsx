@@ -1,3 +1,4 @@
+import { site } from "@papergenerals/common";
 import {
   PIECE_TYPE_LABELS,
   type PieceDesign,
@@ -186,7 +187,7 @@ export function AiPolishPanel({
         message: quotaOut
           ? getErrorMessage(error, "今天的 AI 润色次数用完啦，明天再来吧")
           : code === "FORBIDDEN"
-            ? getErrorMessage(error, "精绘是会员功能")
+            ? getErrorMessage(error, "这个画质暂时用不了")
             : getErrorMessage(error, "AI 画师走神了，请稍后再试"),
         upgrade: quotaOut || code === "FORBIDDEN",
       });
@@ -281,14 +282,23 @@ export function AiPolishPanel({
               {!strokes.length
                 ? "先在画布上画几笔，AI 才知道要画什么"
                 : noQuota
-                  ? "今天的次数不够了，明天再来或升级会员"
+                  ? site.billingEnabled
+                    ? "今天的次数不够了，明天再来或升级会员"
+                    : "今天的次数不够了，明天再来吧"
                   : `大约要 3–10 秒 · 消耗 ${cost} 次`}
             </span>
-            {noQuota && strokes.length > 0 && phase.kind !== "error" && (
-              <DoodleButton render={<Link to="/prices" />} size="xs" tone="red">
-                升级会员
-              </DoodleButton>
-            )}
+            {site.billingEnabled &&
+              noQuota &&
+              strokes.length > 0 &&
+              phase.kind !== "error" && (
+                <DoodleButton
+                  render={<Link to="/prices" />}
+                  size="xs"
+                  tone="red"
+                >
+                  升级会员
+                </DoodleButton>
+              )}
           </div>
           {hasArt && (
             <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-pencil">

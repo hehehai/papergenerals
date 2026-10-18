@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { site } from "@papergenerals/common";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { AccountPageHeader } from "@/components/features/app/account/settings-panel";
 import { SubscriptionTab } from "@/components/features/app/profile/subscription-tab";
 import { createPageMeta } from "@/lib/seo";
@@ -6,6 +7,10 @@ import { createPageMeta } from "@/lib/seo";
 const subscriptionMeta = createPageMeta({ title: "订阅", noIndex: true });
 
 export const Route = createFileRoute("/(app)/(user)/account/subscription")({
+  // Paid plans are hidden for now: the site 404 (see site.billingEnabled).
+  beforeLoad: () => {
+    if (!site.billingEnabled) throw notFound();
+  },
   component: AccountSubscriptionPage,
   head: () => ({ meta: subscriptionMeta.meta }),
 });

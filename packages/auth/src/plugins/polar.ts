@@ -2,6 +2,7 @@ import {
   getPolarPlanByProductIdMap,
   getSnapshotFromSubscriptions,
 } from "@papergenerals/auth/subscription-snapshot";
+import { site } from "@papergenerals/common";
 import { getEnvValue } from "@papergenerals/common/runtime-env";
 import { createDb, eq } from "@papergenerals/db";
 import { user } from "@papergenerals/db/schema/auth";
@@ -74,7 +75,8 @@ export function createPolarPlugin() {
     client: polarClient,
     // Without a token (e.g. local dev) signup must not depend on Polar;
     // billing customers are created lazily via ensureBillingCustomer.
-    createCustomerOnSignUp: Boolean(accessToken),
+    // Paid plans hidden (site.billingEnabled false): no Polar customer either.
+    createCustomerOnSignUp: Boolean(accessToken) && site.billingEnabled,
     use: [
       checkout({
         products: checkoutProducts,
