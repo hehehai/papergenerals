@@ -114,10 +114,7 @@ export function DecorControls({
   return (
     <>
       <Section title="一键装扮" note="7 种棋子一起换上，再逐个微调">
-        <div
-          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-          data-testid="decor-themes"
-        >
+        <div className="flex flex-wrap gap-2 pb-1" data-testid="decor-themes">
           {DECOR_THEMES.map((t) => (
             <button
               key={t.id}
@@ -160,7 +157,7 @@ export function DecorControls({
         note={`已贴 ${stickers.length}/${MAX_STICKERS} · 先点贴纸，再点画布放上去；拖动摆放，滚轮缩放`}
       >
         <div
-          className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1"
+          className="mb-2 grid grid-cols-3 gap-1.5 pb-1 sm:flex sm:flex-wrap"
           role="tablist"
           aria-label="贴纸分类"
           data-testid="sticker-tabs"
@@ -175,7 +172,7 @@ export function DecorControls({
                 aria-selected={on}
                 data-category={c.id}
                 onClick={() => setTab(c.id)}
-                className="dd-focus relative isolate shrink-0 px-3 py-0.5 font-hand text-lg whitespace-nowrap transition-transform hover:-rotate-2"
+                className="dd-focus relative isolate shrink-0 px-2 py-0.5 font-hand text-lg whitespace-nowrap transition-transform hover:-rotate-2 sm:px-3"
               >
                 <RoughBox
                   shape="pill"

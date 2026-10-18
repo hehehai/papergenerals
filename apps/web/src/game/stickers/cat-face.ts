@@ -9,6 +9,7 @@ import {
   smooth,
   tapered,
 } from "./kit";
+import { moreFace } from "./more-face";
 
 export default defineCategory({
   id: "face",
@@ -94,5 +95,6 @@ export default defineCategory({
         ]);
       },
     },
+    ...moreFace,
   },
 });

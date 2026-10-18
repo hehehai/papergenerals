@@ -12,6 +12,7 @@ import {
   tapered,
   type Pt,
 } from "./kit";
+import { moreAccessory } from "./more-accessory";
 
 export default defineCategory({
   id: "accessory",
@@ -113,5 +114,6 @@ export default defineCategory({
           );
       },
     },
+    ...moreAccessory,
   },
 });
