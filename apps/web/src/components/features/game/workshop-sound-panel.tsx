@@ -32,6 +32,8 @@ export const SOUND_PRESET_LABELS: Record<SoundPresetId, [string, string]> = {
   bubble: ["啵啵", "冒两个泡泡"],
   bell: ["铃铛", "叮～"],
   mute: ["静音", "这个棋子不出声"],
+  beep: ["哔哔", "小机器人哔哔叫"],
+  roar: ["嗷呜", "小恐龙奶声奶气地吼"],
 };
 
 export function PieceSoundControls({
