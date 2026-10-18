@@ -55,7 +55,7 @@
   - 另有线条套装（会转的 3D 线条）和经典棋子
 - **自己画棋子**：随手画线稿，默认「剪」成带白边的纸片立在棋子上，和内置角色一个样子；也可以换成会转的 3D 彩铅「铁丝」。底座永远保留汉字，对手一眼认得是什么棋
 - **装饰**：50+ 张手绘贴纸，分头饰 / 脸部 / 配饰 / 自然 / 节日 / 特效六类；「一键装扮」11 个主题（绅士、花园、春节、圣诞、生日派对、海盗、万圣节、中秋、酷酷、学霸、萌萌）给 7 种棋子一起换装，可选待机动画（呼吸 / 摇摆 / 跳跳）和吃子动画（墨迹涂掉 / 纸团飞走 / 橡皮擦除）
-- **AI 线稿润色**：把线稿交给 Cloudflare Workers AI（FLUX.2 klein）重画成彩铅 / 蜡笔 / 钢笔淡彩插画，自动抠图做成纸片立牌；每人每天 3 次，全站每日上限保证不超免费额度
+- **AI 线稿润色**：把线稿交给 aihubmix 上的 doubao-seedream-5.0-flash 重画成彩铅 / 蜡笔 / 钢笔淡彩卡通插画（1024² JPEG，约 10–20 秒），浏览器自动抠图做成纸片立牌；每人每天 7 次（北京时间），同一时间只能有一张在画，全站每日上限 `AI_DAILY_GLOBAL_CAP` 控制费用
 - 套装保存到账号，对局时**对手能看到你画的棋子**；也可以切换「只看经典棋子」
 
 ### 🔊 声音
@@ -132,7 +132,7 @@
 | 实时对战  | Cloudflare Durable Objects（SQLite 后端，WebSocket Hibernation） |
 | 数据库    | Cloudflare D1 + Drizzle ORM                                      |
 | 存储      | Cloudflare R2                                                    |
-| AI        | Cloudflare Workers AI（FLUX.2 klein 4B）                         |
+| AI        | aihubmix · doubao-seedream-5.0-flash（图生图）                   |
 | 账号      | Better Auth + Cloudflare Turnstile                               |
 | 邮件      | React Email + Resend                                             |
 | 支付      | Polar（可选，默认隐藏）                                          |
@@ -154,7 +154,7 @@
                                    · 结束时写 D1 `games`（战绩）；等人时同步 D1 `open_rooms`（房间列表）
 
 浏览器 ── oRPC app.game.* ── createRoom / openRooms / me（战绩）/ pieceSet.get|save
-浏览器 ── oRPC app.ai.*   ── Workers AI 重画线稿 → R2 → GET /media/ai/…
+浏览器 ── oRPC app.ai.*   ── aihubmix doubao 重画线稿 → R2 → GET /media/ai/…
 浏览器 ── /ai ── engine.worker.ts（浏览器内引擎，无服务器开销）
 ```
 
@@ -178,7 +178,7 @@ pnpm run dev:web                                   # 自动应用本地 D1 迁�
 
 可选：`pnpm run db:seed` 写入演示用户和反馈（管理员 `admin@papergenerals.com` / `password123`）。
 
-本地没有 Workers AI 凭据，模板里默认 `AI_MOCK="1"`，AI 润色会原样返回线稿用于联调。
+模板里默认 `AI_MOCK="1"`：AI 润色不调模型，约 1.5 秒后原样返回线稿用于联调（额度、并发限制照常生效）。想在本地真实调用，在 `.env` 里填 `AIHUBMIX_API_KEY` 并把 `AI_MOCK` 设为 `0`（按张计费）。
 
 ### 常用命令
 
@@ -210,17 +210,18 @@ pnpm run build                            # 生产构建
 - 只有 `VITE_` 开头的变量会暴露给浏览器，**机密不要用 `VITE_` 开头**。
 - 非机密配置（站点地址 `CORS_ORIGIN` / `BETTER_AUTH_URL`、`POLAR_ENVIRONMENT`、`AI_DAILY_GLOBAL_CAP`）在 [`apps/web/wrangler.toml`](apps/web/wrangler.toml) 的 `[vars]` 里。
 
-| 变量                                               | 必填 | 说明                                                       |
-| -------------------------------------------------- | ---- | ---------------------------------------------------------- |
-| `NODE_ENV`                                         | 是   | 本地 `development`，生产 `production`                      |
-| `BETTER_AUTH_SECRET`                               | 是   | 会话签名密钥                                               |
-| `EMAIL_USER` / `RESEND_API_KEY`                    | 生产 | 发验证码、登录链接邮件；本地留空时验证码打印在终端         |
-| `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | 生产 | 注册人机验证，两个要么都设要么都空；本地留空自动用测试密钥 |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否   | Google 登录                                                |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否   | GitHub 登录                                                |
-| `AI_MOCK`                                          | 否   | 本地 `1`（不调模型），生产 `0`                             |
-| `VITE_CLOUD_FLARE_R2_URL`                          | 否   | R2 公开访问域名                                            |
-| `POLAR_*`                                          | 否   | Polar 会员支付（付费默认隐藏，打开开关后才需要）           |
+| 变量                                               | 必填 | 说明                                                         |
+| -------------------------------------------------- | ---- | ------------------------------------------------------------ |
+| `NODE_ENV`                                         | 是   | 本地 `development`，生产 `production`                        |
+| `BETTER_AUTH_SECRET`                               | 是   | 会话签名密钥                                                 |
+| `EMAIL_USER` / `RESEND_API_KEY`                    | 生产 | 发验证码、登录链接邮件；本地留空时验证码打印在终端           |
+| `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | 生产 | 注册人机验证，两个要么都设要么都空；本地留空自动用测试密钥   |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否   | Google 登录                                                  |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否   | GitHub 登录                                                  |
+| `AIHUBMIX_API_KEY`                                 | 生产 | AI 润色（aihubmix 密钥，按张计费）；本地可空，配合 `AI_MOCK` |
+| `AI_MOCK`                                          | 否   | 本地 `1`（不调模型），生产 `0`                               |
+| `VITE_CLOUD_FLARE_R2_URL`                          | 否   | R2 公开访问域名                                              |
+| `POLAR_*`                                          | 否   | Polar 会员支付（付费默认隐藏，打开开关后才需要）             |
 
 脚本在本地调用注册接口时需带请求头 `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`（Turnstile 测试 token）。
 
