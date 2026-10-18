@@ -36,6 +36,8 @@ export interface SetEntry {
 export const CHARACTER_SETS: Record<BuiltinArtId, SetEntry> = {
   forest: { name: "森林套装", hint: "彩铅小动物", category: "动物", load: async () => ({ default: forest }) },
   ocean: { name: "海洋派对", hint: "海里的朋友们", category: "动物", load: () => import("./ocean") },
+  sweets: { name: "甜品铺", hint: "甜甜的点心们", category: "美食", load: () => import("./sweets") },
+  cats: { name: "喵喵军团", hint: "穿上戏服的猫咪", category: "动物", load: () => import("./cats") },
 };
 
 /** Set ids in gallery order (= `BUILTIN_ART_IDS` order). */

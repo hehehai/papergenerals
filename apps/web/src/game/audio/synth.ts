@@ -368,7 +368,68 @@ const PRESETS: Record<Exclude<SoundPresetId, "default">, VoiceFn> = {
     if (cap) ding(0.11, 1568);
   },
   mute: () => {},
+  /** 喵: a little "mi-aow" (two on capture). */
+  meow: (v, cap) => {
+    if (cap) {
+      meow(v, 0, 0.22, 1.12);
+      meow(v, 0.24, 0.28, 1.3);
+    } else meow(v, 0, 0.38, 1);
+  },
+  /** 叮咚: soft two-note chime (a rising three on capture). */
+  dingdong: (v, cap) => {
+    const note = (at: number, f: number, dur: number) => {
+      tone(v, { f, at, dur, gain: 0.2, attack: 0.004 });
+      tone(v, { f: f * 2, at, dur: dur * 0.5, gain: 0.04, attack: 0.004 });
+      tone(v, {
+        type: "triangle",
+        f: f / 2,
+        at,
+        dur: dur * 0.6,
+        gain: 0.05,
+        lp: 900,
+      });
+    };
+    if (cap)
+      [784, 988, 1175].forEach((f, i) =>
+        note(i * 0.1, f, i === 2 ? 0.32 : 0.16)
+      );
+    else {
+      note(0, 988, 0.24);
+      note(0.2, 784, 0.32);
+    }
+  },
 };
+
+/** A cat's "meow": a nasal buzz gliding up then down, its vowel opening. */
+function meow(v: Voice, at: number, dur: number, k: number) {
+  const { ctx } = v;
+  const t0 = v.t + at;
+  const t1 = t0 + dur;
+  const f = 560 * k * v.p;
+  const osc = ctx.createOscillator();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(f * 0.8, t0);
+  osc.frequency.exponentialRampToValueAtTime(f * 1.25, t0 + dur * 0.35);
+  osc.frequency.exponentialRampToValueAtTime(f * 0.78, t1);
+  // "m-i" → "a-ow": the formant rises then falls
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 2.2;
+  bp.frequency.setValueAtTime(900 * v.p, t0);
+  bp.frequency.exponentialRampToValueAtTime(2000 * v.p, t0 + dur * 0.35);
+  bp.frequency.exponentialRampToValueAtTime(800 * v.p, t1);
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 3200;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, t0);
+  env.gain.exponentialRampToValueAtTime(0.38, t0 + 0.04);
+  env.gain.setValueAtTime(0.38, t0 + dur * 0.55);
+  env.gain.exponentialRampToValueAtTime(0.0001, t1);
+  osc.connect(bp).connect(lp).connect(env).connect(v.out);
+  osc.start(t0);
+  osc.stop(t1 + 0.02);
+}
 
 /** Black is pitched ~2 semitones lower, plus a hair of randomness. */
 export const sidePitch = (side: Side, jitter = true) =>
