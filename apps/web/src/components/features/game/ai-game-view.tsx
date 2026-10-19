@@ -10,10 +10,12 @@ import {
   DEFAULT_SET,
   DEFAULT_VARIANT,
   type PieceType,
+  type PromotionPieceType,
   ROBOT_AVATAR,
   type Side,
   type Square,
   sameSquare,
+  type Variant,
   variantOf,
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
@@ -61,6 +63,7 @@ import { GameVariantProvider } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
 import { getGuestIdentity } from "@/game/guest";
 import { replay } from "@/game/replay";
+import { checkSquare, ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { authClient } from "@/lib/auth-client";
 import { useLocalizedPath } from "@/lib/i18n";
@@ -83,6 +86,8 @@ import {
   useWideLayout,
 } from "./game-hud";
 import { PieceCharacter } from "./piece-character";
+import { PromotionPicker } from "./promotion-picker";
+import { VariantCards } from "./variant-ui";
 import { ResultPanel, type ResultPlayer, verdictFor } from "./result-panel";
 import { SoundButton } from "./sound-settings";
 
@@ -172,9 +177,11 @@ export function AiGameView() {
   const [resultPeek, setResultPeek] = useState(false);
   const wide = useWideLayout();
 
+  // Incremental: committing a move plays one move, not the whole game.
+  const cache = useMemo(() => new ReplayCache(), []);
   const replayed = useMemo(
-    () => replay(game?.moves ?? [], variant),
-    [game?.moves, variant]
+    () => cache.get(game?.moves ?? [], variant),
+    [cache, game?.moves, variant]
   );
   const turn = replayed.game.turn;
   const human: Side = game?.human ?? "r";
@@ -215,15 +222,21 @@ export function AiGameView() {
     if (!scene) return;
     const s = gameRef.current;
     const moves = s?.moves ?? [];
-    const { game: g, lost } = replay(moves, variantOf(s));
+    // The page is switching games: the new scene syncs when it is ready.
+    if (s && scene.variant !== variantOf(s)) return;
+    const { game: g, lost } = cache.get(
+      moves,
+      s ? variantOf(s) : scene.variant
+    );
     scene.setPosition(g.board, lost);
     scene.clearTrails();
+    scene.setCheck(checkSquare(g));
     const last = moves[moves.length - 1];
     if (last)
       scene.markLastMove(last.from, last.to, moves.length % 2 ? "r" : "b");
     scene.setSelection(null);
     selectedRef.current = null;
-  }, []);
+  }, [cache]);
 
   const onReady = useCallback(
     (scene: BoardScene) => {
@@ -251,11 +264,19 @@ export function AiGameView() {
     (move: Move): boolean => {
       const s = gameRef.current;
       if (!s || s.ended) return false;
-      const { game: g } = replay(s.moves, variantOf(s));
-      if (g.over) return false;
-      const mover = g.turn;
-      const res = g.play(move, mover);
-      if (!res.ok) return false;
+      const variant = variantOf(s);
+      const { game: before } = cache.get(s.moves, variant);
+      if (before.over) return false;
+      const mover = before.turn;
+      const stored: Move = {
+        from: [move.from[0], move.from[1]],
+        to: [move.to[0], move.to[1]],
+        ...(move.promotion && { promotion: move.promotion }),
+      };
+      const next = [...s.moves, stored];
+      // An illegal move is not played: the cache stays at s.moves.
+      const { game: g, records } = cache.get(next, variant);
+      if (records.length !== next.length) return false;
       const now = Date.now();
       let clocks = s.clocks;
       if (clocks && s.timeControl)
@@ -267,30 +288,28 @@ export function AiGameView() {
         };
       setGame({
         ...s,
-        moves: [
-          ...s.moves,
-          {
-            from: [move.from[0], move.from[1]],
-            to: [move.to[0], move.to[1]],
-            ...(move.promotion && { promotion: move.promotion }),
-          },
-        ],
+        moves: next,
         clocks,
         turnStartedAt: now,
       });
       selectedRef.current = null;
       const scene = sceneRef.current;
       const piece = movingPieceOf(g);
-      animating.current = animating.current.then(() => {
+      // Chess: the board after the move (castling rook, en passant,
+      // promotion) and the king to ring; boards are replaced, not mutated.
+      const board = variant === "chess" ? g.board : undefined;
+      const check = checkSquare(g);
+      animating.current = animating.current.then(async () => {
         const land =
           piece && moveSounds(piece, voiceOf(piece.side, piece.type));
-        return scene
-          ? scene.playMove(move.from, move.to, land ?? undefined)
-          : land?.();
+        if (!scene) return land?.();
+        scene.setCheck(null);
+        await scene.playMove(move.from, move.to, land ?? undefined, board);
+        scene.setCheck(check);
       });
       return true;
     },
-    [setGame, voiceOf]
+    [setGame, voiceOf, cache]
   );
 
   // Computer's turn: ask the worker, wait for animations, play.
@@ -336,6 +355,12 @@ export function AiGameView() {
   }, [computerToMove, moves, level, computer, engine, commitMove, flash]);
 
   // ------------------------------------------------------------ input
+  // Chess: a pawn move to the last rank waits for 后 / 车 / 象 / 马.
+  const [promo, setPromo] = useState<{
+    from: Square;
+    to: Square;
+    ply: number;
+  } | null>(null);
   const select = (
     scene: BoardScene,
     sq: Square | null,
@@ -349,7 +374,7 @@ export function AiGameView() {
       const s = gameRef.current;
       const scene = sceneRef.current;
       if (!s || !scene || setupOpen) return;
-      const { game: g } = replay(s.moves, variantOf(s));
+      const { game: g } = cache.get(s.moves, variantOf(s));
       if (g.over || s.ended) return;
       const piece = g.board[sq[1]]![sq[0]];
       if (g.turn !== s.human) {
@@ -361,6 +386,10 @@ export function AiGameView() {
       }
       const sel = selectedRef.current;
       if (sel && g.legalTargets(sel).some((t) => sameSquare(t, sq))) {
+        if (g.needsPromotion(sel, sq)) {
+          setPromo({ from: sel, to: sq, ply: s.moves.length });
+          return;
+        }
         select(scene, null);
         commitMove({ from: [sel[0], sel[1]], to: [sq[0], sq[1]] });
         return;
@@ -377,7 +406,27 @@ export function AiGameView() {
       select(scene, null);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [commitMove, setupOpen, human]
+    [commitMove, setupOpen, human, cache]
+  );
+
+  const pickPromotion = useCallback(
+    (type: PromotionPieceType | null) => {
+      const p = promo;
+      setPromo(null);
+      const scene = sceneRef.current;
+      if (scene) {
+        selectedRef.current = null;
+        scene.setSelection(null);
+      }
+      const s = gameRef.current;
+      if (!p || !type || !s || s.moves.length !== p.ply) return;
+      commitMove({ from: p.from, to: p.to, promotion: type });
+    },
+    [promo, commitMove]
+  );
+  const cancelPromotion = useCallback(
+    () => pickPromotion(null),
+    [pickPromotion]
   );
 
   // ------------------------------------------------------------ actions
@@ -395,6 +444,7 @@ export function AiGameView() {
     if (i < 0) return;
     engine.cancel();
     setHinting(false);
+    setPromo(null);
     setGame({
       ...s,
       moves: s.moves.slice(0, i),
@@ -493,10 +543,17 @@ export function AiGameView() {
     const left = aiRemainingMs(s, turn, turn, true);
     if (left !== null && left <= 0) {
       engine.cancel();
+      setPromo(null);
+      // The variant decides (chess: a bare king can't win → draw), like rooms.
+      const { game: g } = replay(s.moves, variantOf(s));
+      g.timeout(turn);
       setGame({
         ...s,
         clocks: settledClocks(s),
-        ended: { result: other(turn), reason: "timeout" },
+        ended: {
+          result: g.result ?? other(turn),
+          reason: g.reason ?? "timeout",
+        },
       });
     }
   });
@@ -523,7 +580,7 @@ export function AiGameView() {
       click: onSquareClick,
       state: () => {
         const s = gameRef.current;
-        const r = replay(s?.moves ?? [], variantOf(s));
+        const r = cache.get(s?.moves ?? [], variantOf(s));
         return {
           ...s,
           turn: r.game.turn,
@@ -535,7 +592,7 @@ export function AiGameView() {
       scene: () => sceneRef.current,
       engine: () => ({ busy: engine.busy }),
     };
-  }, [onSquareClick, engine]);
+  }, [onSquareClick, engine, cache]);
 
   // ------------------------------------------------------------ render
   const top: Side = computer;
@@ -554,11 +611,18 @@ export function AiGameView() {
           move: words.toMove(turn),
         })
       : t.headline.thinking({ move: words.toMove(turn) });
-  const sub = t.headline.sub({
-    round: words.round(roundOf(records.length)),
-    level: levelLabel,
-    clock: tcText,
-  });
+  const variantTag =
+    variant === "chess" ? `${words.variantName(variant)} · ` : "";
+  const sub = (
+    <>
+      {variantTag}
+      {t.headline.sub({
+        round: words.round(roundOf(records.length)),
+        level: levelLabel,
+        clock: tcText,
+      })}
+    </>
+  );
 
   const cards = (compact: boolean) =>
     game
@@ -800,6 +864,14 @@ export function AiGameView() {
             {toast && <HudToast key={toast.id} text={toast.text} />}
           </>
         )}
+        {promo && playing && (
+          <PromotionPicker
+            compact={!wide}
+            onCancel={cancelPromotion}
+            onPick={pickPromotion}
+            side={human}
+          />
+        )}
 
         {game && over && !setupOpen && outcome && (
           <AiResult
@@ -919,7 +991,11 @@ function AiResult({
         </>
       }
       lastPiece={lastPiece}
-      modeText={c.mode({ level, clock: tc }).value}
+      modeText={
+        (variantOf(game) === "chess"
+          ? `${words.variantName("chess")} · `
+          : "") + c.mode({ level, clock: tc }).value
+      }
       onPeekChange={onPeekChange}
       peek={peek}
       primary={
@@ -1003,6 +1079,7 @@ function SetupPage({
   onStart: (s: AiSettings) => void;
   onResume: () => void;
 }) {
+  const [variant, setVariant] = useState<Variant>(initial.variant);
   const [level, setLevel] = useState(initial.level);
   const [side, setSide] = useState<SideChoice>(initial.side);
   const [tcIndex, setTcIndex] = useState(() =>
@@ -1018,11 +1095,12 @@ function SetupPage({
   );
   const mySide: Side | null = side === "random" ? null : side;
   const { setup: c, computer } = useIntlayer("ai-game");
-  const words = useGameWords();
+  const words = useGameWords(variant);
   const levelText = useLevelText();
+  const sides = variant === "chess" ? c.sidesChess : c.sides;
   const sideOptions = [
-    { value: "r" as const, label: c.sides.r.value },
-    { value: "b" as const, label: c.sides.b.value },
+    { value: "r" as const, label: sides.r.value },
+    { value: "b" as const, label: sides.b.value },
     { value: "random" as const, label: c.sides.random.value },
   ];
   return (
@@ -1087,6 +1165,13 @@ function SetupPage({
                 {c.computerAs({ level: levelText[level].label })}
               </span>
             </div>
+          </div>
+
+          <h2 className="mt-4 font-hand text-[24px] text-ink-soft">
+            {c.variant}
+          </h2>
+          <div className="mt-2">
+            <VariantCards onValueChange={setVariant} value={variant} />
           </div>
 
           <h2 className="mt-4 font-hand text-[24px] text-ink-soft">
@@ -1170,7 +1255,7 @@ function SetupPage({
               className="min-w-[220px] flex-1"
               onClick={() =>
                 onStart({
-                  variant: initial.variant,
+                  variant,
                   level,
                   side,
                   timeControl: AI_TIME_CONTROLS[tcIndex]!.value,

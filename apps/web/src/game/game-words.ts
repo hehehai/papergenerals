@@ -4,11 +4,13 @@
  * reasons from the viewer's point of view, verdict titles.
  *
  * Per variant (`useGameWords(variant)`): moves are written by the variant's
- * rules (`moveText`, SAN for chess); chess end reasons (将死, 逼和, 子力不足,
- * 五十回合) are here. Other chess words (白方, piece names) come with the
- * chess pages (phase ⑤): add them to the dictionary and branch here.
+ * rules (`moveText`, SAN for chess, without loading the rules); chess
+ * says 白方 / White where xiangqi says 红方 / Red, has its own piece names
+ * (王 后 车 象 马 兵 / King Queen…) and end reasons (将死, 逼和, 子力不足,
+ * 五十回合).
  */
 import {
+  type ChessPieceType,
   type EndReason,
   type MoveRecord,
   moveText,
@@ -43,6 +45,8 @@ export interface GameWords {
   reason: (reason: EndReason | null, verdict: Verdict) => string;
   /** 你赢了！ / You won! */
   verdict: (verdict: Verdict) => string;
+  /** 中国象棋 / 国际象棋 (any variant, not just this screen's). */
+  variantName: (variant: Variant) => string;
 }
 
 /**
@@ -56,16 +60,33 @@ export function useGameWords(given?: Variant): GameWords {
   const { locale } = useLocale();
   return useMemo(() => {
     const en = locale === "en";
-    const side = (s: Side) => (s === "r" ? c.side.r.value : c.side.b.value);
-    const pieces: Record<XiangqiPieceType, string> = {
-      K: c.piece.K.value,
-      A: c.piece.A.value,
-      B: c.piece.B.value,
-      N: c.piece.N.value,
-      R: c.piece.R.value,
-      C: c.piece.C.value,
-      P: c.piece.P.value,
-    };
+    const chess = variant === "chess";
+    const sides = chess ? c.chess.side : c.side;
+    const side = (s: Side) => (s === "r" ? sides.r.value : sides.b.value);
+    const pieces: Partial<Record<XiangqiPieceType | ChessPieceType, string>> =
+      chess
+        ? {
+            K: c.chess.piece.K.value,
+            Q: c.chess.piece.Q.value,
+            R: c.chess.piece.R.value,
+            B: c.chess.piece.B.value,
+            N: c.chess.piece.N.value,
+            P: c.chess.piece.P.value,
+          }
+        : {
+            K: c.piece.K.value,
+            A: c.piece.A.value,
+            B: c.piece.B.value,
+            N: c.piece.N.value,
+            R: c.piece.R.value,
+            C: c.piece.C.value,
+            P: c.piece.P.value,
+          };
+    const toMove = chess ? c.chess.toMove : c.toMove;
+    const resigned = chess ? c.chess.sideResigned : c.sideResigned;
+    const timedOut = chess ? c.chess.sideTimeout : c.sideTimeout;
+    const left = chess ? c.chess.sideLeft : c.sideLeft;
+    const sideVerdict = chess ? c.chess.verdict : c.verdict;
     const neutral: Record<EndReason, string> = {
       checkmate: c.reason.checkmate.value,
       stalemate: c.reason.stalemate.value,
@@ -92,7 +113,7 @@ export function useGameWords(given?: Variant): GameWords {
       abandon: c.lost.abandon.value,
       perpetual_check: c.lost.perpetual_check.value,
     };
-    if (variant === "chess") {
+    if (chess) {
       neutral.checkmate = c.chessReason.checkmate.value;
       neutral.stalemate = c.chessReason.stalemate.value;
       won.checkmate = c.chessReason.wonCheckmate.value;
@@ -102,13 +123,13 @@ export function useGameWords(given?: Variant): GameWords {
       win: c.verdict.win.value,
       lose: c.verdict.lose.value,
       draw: c.verdict.draw.value,
-      r: c.verdict.r.value,
-      b: c.verdict.b.value,
+      r: sideVerdict.r.value,
+      b: sideVerdict.b.value,
     };
     const words: GameWords = {
       locale: en ? "en" : "zh",
       side,
-      toMove: (s) => (s === "r" ? c.toMove.r.value : c.toMove.b.value),
+      toMove: (s) => (s === "r" ? toMove.r.value : toMove.b.value),
       tc: (tc) => {
         if (!tc) return c.noClock.value;
         const m = Math.round(tc.initialMs / 60_000);
@@ -117,20 +138,25 @@ export function useGameWords(given?: Variant): GameWords {
       },
       round: (n) => c.round({ n }).value,
       move: (record) => moveText(variant, record, en ? "en" : "zh"),
-      piece: (type) => pieces[type as XiangqiPieceType] ?? type,
+      piece: (type) => pieces[type] ?? type,
       reason: (reason, verdict) => {
         if (!reason) return c.reason.unknown.value;
+        // Chess: the clock ran out against a bare king.
+        if (chess && reason === "timeout" && verdict === "draw")
+          return c.chessReason.timeoutDraw.value;
         if (verdict === "r" || verdict === "b") {
           const loser: Side = verdict === "r" ? "b" : "r";
-          if (reason === "resign") return c.sideResigned[loser].value;
-          if (reason === "timeout") return c.sideTimeout[loser].value;
-          if (reason === "abandon") return c.sideLeft[loser].value;
+          if (reason === "resign") return resigned[loser].value;
+          if (reason === "timeout") return timedOut[loser].value;
+          if (reason === "abandon") return left[loser].value;
         }
         if (verdict === "win" && won[reason]) return won[reason];
         if (verdict === "lose" && lost[reason]) return lost[reason];
         return neutral[reason];
       },
       verdict: (v) => titles[v],
+      variantName: (v) =>
+        v === "chess" ? c.variant.chess.value : c.variant.xiangqi.value,
     };
     return words;
   }, [c, locale, variant]);

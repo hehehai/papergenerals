@@ -58,12 +58,64 @@ const gameWordsContent = {
       abandon: t({ zh: "对手离开", en: "Opponent left" }),
       unknown: t({ zh: "对局结束", en: "Game over" }),
     },
+    /** 棋种 names (room list, room settings, 人机 setup, records). */
+    variant: {
+      xiangqi: t({ zh: "中国象棋", en: "Xiangqi" }),
+      chess: t({ zh: "国际象棋", en: "Chess" }),
+    },
+    /** A longer name for pickers: what the game is. */
+    variantHint: {
+      xiangqi: t({ zh: "楚河汉界，帅仕相马车炮兵", en: "Chinese chess" }),
+      chess: t({
+        zh: "王后车象马兵，8×8 方格",
+        en: "Kings, queens and 8×8 squares",
+      }),
+    },
+    /** Chess words where xiangqi says 红方 (the `"r"` seat is White in chess). */
+    chess: {
+      side: {
+        r: t({ zh: "白方", en: "White" }),
+        b: t({ zh: "黑方", en: "Black" }),
+      },
+      toMove: {
+        r: t({ zh: "白方走棋", en: "White to move" }),
+        b: t({ zh: "黑方走棋", en: "Black to move" }),
+      },
+      verdict: {
+        r: t({ zh: "白方胜", en: "White wins" }),
+        b: t({ zh: "黑方胜", en: "Black wins" }),
+      },
+      sideResigned: {
+        r: t({ zh: "白方认输", en: "White resigned" }),
+        b: t({ zh: "黑方认输", en: "Black resigned" }),
+      },
+      sideTimeout: {
+        r: t({ zh: "白方超时", en: "White ran out of time" }),
+        b: t({ zh: "黑方超时", en: "Black ran out of time" }),
+      },
+      sideLeft: {
+        r: t({ zh: "白方离开了对局", en: "White left the game" }),
+        b: t({ zh: "黑方离开了对局", en: "Black left the game" }),
+      },
+      piece: {
+        K: t({ zh: "王", en: "King" }),
+        Q: t({ zh: "后", en: "Queen" }),
+        R: t({ zh: "车", en: "Rook" }),
+        B: t({ zh: "象", en: "Bishop" }),
+        N: t({ zh: "马", en: "Knight" }),
+        P: t({ zh: "兵", en: "Pawn" }),
+      },
+    },
     /** Chess names for the reasons both games share (将死, 逼和 is a draw). */
     chessReason: {
       checkmate: t({ zh: "将死", en: "Checkmate" }),
       stalemate: t({ zh: "逼和", en: "Stalemate" }),
       wonCheckmate: t({ zh: "将死对方！", en: "Checkmate!" }),
       lostCheckmate: t({ zh: "被将死", en: "Checkmated" }),
+      timeoutDraw: t({
+        zh: "超时，但对方只剩王，判和",
+        en: "Out of time, but a bare king can’t win: draw",
+      }),
     },
     /** A spectator's view: who resigned / ran out of time / left. */
     sideResigned: {

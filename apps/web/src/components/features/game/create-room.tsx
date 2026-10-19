@@ -1,4 +1,8 @@
-import { type RoomSettings, TIME_CONTROLS } from "@papergenerals/game";
+import {
+  type RoomSettings,
+  TIME_CONTROLS,
+  type Variant,
+} from "@papergenerals/game";
 import { useMutation } from "@tanstack/react-query";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { useId, useState } from "react";
@@ -13,6 +17,7 @@ import { getGuestIdentity } from "@/game/guest";
 import { client } from "@/lib/orpc";
 import { OptionRow, OptionsPopover } from "./match-options";
 import { PieceCharacter } from "./piece-character";
+import { loadLastVariant, saveLastVariant, VariantChips } from "./variant-ui";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
 
@@ -31,12 +36,20 @@ export function CreateRoomButton() {
   const [allowCustom, setAllowCustom] = useState(true);
   const [hostSide, setHostSide] = useState<RoomSettings["hostSide"]>("r");
   const [listed, setListed] = useState(true);
+  // 棋种: the last one picked here (localStorage; xiangqi the first time).
+  // Read when the popover opens (it is not rendered on the server).
+  const [variant, setVariant] = useState<Variant>("xiangqi");
+  const pickVariant = (v: Variant) => {
+    setVariant(v);
+    saveLastVariant(v);
+  };
 
   const create = useMutation({
     mutationFn: async () => {
       const guest = getGuestIdentity();
       return client.app.game.createRoom({
         settings: {
+          variant,
           timeControl: time === "none" ? null : TIME_CONTROLS[time],
           allowCustomPieces: allowCustom,
           hostSide,
@@ -50,7 +63,7 @@ export function CreateRoomButton() {
   });
 
   return (
-    <Popover>
+    <Popover onOpenChange={(open) => open && setVariant(loadLastVariant())}>
       <PopoverTrigger
         render={
           <DoodleButton
@@ -68,6 +81,13 @@ export function CreateRoomButton() {
         {c.button}
       </PopoverTrigger>
       <OptionsPopover aside={c.aside} data-testid="create-room" title={c.title}>
+        <OptionRow id={`${ids}-variant`} label={c.variant}>
+          <VariantChips
+            aria-labelledby={`${ids}-variant`}
+            onValueChange={pickVariant}
+            value={variant}
+          />
+        </OptionRow>
         <OptionRow id={`${ids}-time`} label={c.time}>
           <DoodleSegmented
             aria-labelledby={`${ids}-time`}
@@ -86,7 +106,10 @@ export function CreateRoomButton() {
             className="gap-1.5"
             onValueChange={setHostSide}
             options={[
-              { value: "r", label: c.red.value },
+              {
+                value: "r",
+                label: (variant === "chess" ? c.white : c.red).value,
+              },
               { value: "b", label: c.black.value },
               { value: "random", label: c.random.value },
             ]}

@@ -79,7 +79,8 @@ const sameMove = (a: MoveRecord, b: MoveRecord | undefined) =>
   a.from[0] === b.from[0] &&
   a.from[1] === b.from[1] &&
   a.to[0] === b.to[0] &&
-  a.to[1] === b.to[1];
+  a.to[1] === b.to[1] &&
+  a.promotion === b.promotion;
 
 /**
  * Something to tell the player (shown as a HUD toast, translated by code in

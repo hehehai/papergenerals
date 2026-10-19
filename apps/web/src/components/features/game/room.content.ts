@@ -57,6 +57,18 @@ const roomContent = {
           en: "I opened room XQ-{{code}} on Paper Generals — tap to sit across from me:",
         })
       ),
+      inviteChess: insert(
+        t({
+          zh: "我在纸上谈兵开了一局国际象棋 XQ-{{code}}，点开就能坐到我对面：",
+          en: "I opened a chess room XQ-{{code}} on Paper Generals — tap to sit across from me:",
+        })
+      ),
+      watchChess: insert(
+        t({
+          zh: "来纸上谈兵看我下国际象棋 · 房间 XQ-{{code}}",
+          en: "Come watch my chess game on Paper Generals · room XQ-{{code}}",
+        })
+      ),
       resultTitle: t({ zh: "纸上谈兵", en: "Paper Generals" }),
       won: insert(
         t({
@@ -196,6 +208,12 @@ const roomContent = {
       qrCaption: insert(
         t({ zh: "纸上谈兵 · XQ-{{code}}", en: "Paper Generals · XQ-{{code}}" })
       ),
+      qrCaptionChess: insert(
+        t({
+          zh: "纸上谈兵 · 国际象棋 · XQ-{{code}}",
+          en: "Paper Generals · Chess · XQ-{{code}}",
+        })
+      ),
       qrFile: insert(
         t({
           zh: "纸上谈兵-XQ-{{code}}.png",
@@ -214,6 +232,7 @@ const roomContent = {
       away: t({ zh: "暂时离开了…", en: "Stepped away…" }),
     },
     settings: {
+      variant: t({ zh: "棋种", en: "Game" }),
       clock: t({ zh: "计时", en: "Clock" }),
       noClock: t({ zh: "不限时", en: "No clock" }),
       who: t({ zh: "谁能进来", en: "Who can join" }),
@@ -232,6 +251,7 @@ const roomContent = {
       notAllowed: t({ zh: "不允许", en: "Not allowed" }),
       side: t({ zh: "执子", en: "Host plays" }),
       red: t({ zh: "红方先手", en: "Red (moves first)" }),
+      white: t({ zh: "白方先手", en: "White (moves first)" }),
       black: t({ zh: "黑方", en: "Black" }),
       random: t({ zh: "随机", en: "Random" }),
       fixed: t({

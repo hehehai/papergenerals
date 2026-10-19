@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from "intlayer";
+import { type Dictionary, insert, plural, t } from "intlayer";
 
 const accountOverviewContent = {
   key: "account-overview-page",
@@ -23,6 +23,27 @@ const accountOverviewContent = {
     unverified: t({ zh: "未验证", en: "Not verified" }),
     plan: t({ zh: "会员方案", en: "Plan" }),
     account: t({ zh: "账号", en: "Account" }),
+    records: {
+      title: t({ zh: "我的战绩", en: "My record" }),
+      line: insert(
+        t({
+          zh: "{{wins}} 胜 · {{losses}} 负 · {{draws}} 和",
+          en: "{{wins}} W · {{losses}} L · {{draws}} D",
+        })
+      ),
+      total: t({
+        zh: plural({ one: "共 {{count}} 局", other: "共 {{count}} 局" }),
+        en: plural({ one: "{{count}} game", other: "{{count}} games" }),
+      }),
+      none: t({ zh: "还没下过，去开一盘吧", en: "No games yet — go play one" }),
+      loading: t({ zh: "读取中…", en: "Loading…" }),
+      recent: t({ zh: "最近几局", en: "Recent games" }),
+      vs: insert(t({ zh: "对 {{name}}", en: "vs {{name}}" })),
+      win: t({ zh: "胜", en: "Won" }),
+      lose: t({ zh: "负", en: "Lost" }),
+      draw: t({ zh: "和", en: "Draw" }),
+      plies: insert(t({ zh: "{{count}} 步", en: "{{count}} moves" })),
+    },
     editProfile: t({ zh: "编辑个人资料", en: "Edit profile" }),
     editProfileHint: t({
       zh: "修改昵称、头像和个人资料。",

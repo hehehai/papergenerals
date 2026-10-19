@@ -40,6 +40,7 @@ const gameHudContent = {
       line1: t({ zh: "被将军时", en: "When you’re in check," }),
       line2: t({ zh: "只有能解将的", en: "only moves that" }),
       line3: t({ zh: "走法会亮起哦", en: "save your General light up" }),
+      line3Chess: t({ zh: "走法会亮起哦", en: "save your King light up" }),
     },
     drawOffer: {
       title: t({ zh: "对方提议和棋", en: "Your opponent offers a draw" }),

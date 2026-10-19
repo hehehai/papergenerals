@@ -1,19 +1,25 @@
-import type { AvatarConfig, Side } from "@papergenerals/game";
+import type { AvatarConfig, Side, Variant } from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { orpc } from "@/lib/orpc";
 import {
   DoodleBadge,
   DoodleButton,
+  DoodleSegmented,
   Pencil,
   PgAvatar,
 } from "@/components/doodle";
+import { useGameWords } from "@/game/game-words";
 import { PieceCharacter } from "./piece-character";
+import { VariantBadge, VariantIcon } from "./variant-ui";
 
 /** One public room waiting for an opponent (房间列表). */
 export interface OpenRoom {
   code: string;
+  /** 棋种 (rows from before variants: xiangqi). */
+  variant?: Variant;
   hostName: string;
   /** The host's 手绘组合头像 (missing in sample rows: fixed one of the code). */
   hostAvatar?: AvatarConfig | null;
@@ -22,6 +28,18 @@ export interface OpenRoom {
   allowCustomPieces: boolean;
   /** The side the joining player gets. */
   openSide?: Side;
+}
+
+const FILTER_KEY = "pg-room-filter";
+
+function loadFilter(): "all" | Variant {
+  if (typeof window === "undefined") return "all";
+  try {
+    const v = localStorage.getItem(FILTER_KEY);
+    return v === "xiangqi" || v === "chess" ? v : "all";
+  } catch {
+    return "all";
+  }
 }
 
 /** A row: host, 计时, custom-pieces mark and 「加入」. */
@@ -38,12 +56,17 @@ export function OpenRoomRow({ room }: { room: OpenRoom }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-lg leading-tight">{room.hostName}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+          <VariantBadge variant={room.variant ?? "xiangqi"} />
           <DoodleBadge tone="blue">
             {room.timeControl ? `⏱ ${room.timeControl}` : c.noLimit}
           </DoodleBadge>
           {room.openSide && (
             <DoodleBadge tone={room.openSide === "r" ? "red" : "blue"}>
-              {room.openSide === "r" ? c.youPlayRed : c.youPlayBlack}
+              {room.openSide === "b"
+                ? c.youPlayBlack
+                : room.variant === "chess"
+                  ? c.youPlayWhite
+                  : c.youPlayRed}
             </DoodleBadge>
           )}
           {room.allowCustomPieces && (
@@ -82,7 +105,59 @@ export function OpenRoomsList() {
     refetchOnWindowFocus: true,
     staleTime: 10_000,
   });
-  const rooms: OpenRoom[] = query.data ?? [];
+  const all: OpenRoom[] = query.data ?? [];
+  const words = useGameWords();
+  // 按棋种筛选 (remembered on this device).
+  // No room data during SSR / hydration (client query), so reading the
+  // saved filter right away renders the same as the server.
+  const [filter, setFilter] = useState<"all" | Variant>(loadFilter);
+  const pick = (v: "all" | Variant) => {
+    setFilter(v);
+    try {
+      localStorage.setItem(FILTER_KEY, v);
+    } catch {
+      // storage disabled
+    }
+  };
+  const rooms =
+    filter === "all"
+      ? all
+      : all.filter((r) => (r.variant ?? "xiangqi") === filter);
+  // Only worth filtering when both games are waiting.
+  const mixed = new Set(all.map((r) => r.variant ?? "xiangqi")).size > 1;
+  const filterRow =
+    mixed || filter !== "all" ? (
+      <DoodleSegmented
+        aria-label={c.filter.value}
+        className="mt-2 gap-1.5"
+        onValueChange={pick}
+        options={[
+          { value: "all" as const, label: c.all.value },
+          ...(["xiangqi", "chess"] as const).map((v) => ({
+            value: v,
+            label: (
+              <span className="inline-flex items-center gap-1">
+                <VariantIcon variant={v} />
+                {words.variantName(v)}
+              </span>
+            ),
+          })),
+        ]}
+        size="sm"
+        tone="purple"
+        value={filter}
+      />
+    ) : null;
+
+  if (all.length > 0 && rooms.length === 0)
+    return (
+      <>
+        {filterRow}
+        <p className="px-4 py-6 text-center font-hand text-2xl text-pencil">
+          {c.emptyVariant}
+        </p>
+      </>
+    );
 
   if (rooms.length === 0)
     return (
@@ -102,13 +177,16 @@ export function OpenRoomsList() {
     );
 
   return (
-    <ul
-      className="grid gap-x-8 divide-y divide-dashed divide-[rgb(47_43_58/0.18)] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3 [&>li]:border-[rgb(47_43_58/0.18)] [&>li]:border-dashed md:[&>li]:border-b"
-      data-testid="open-rooms"
-    >
-      {rooms.map((r) => (
-        <OpenRoomRow key={r.code} room={r} />
-      ))}
-    </ul>
+    <>
+      {filterRow}
+      <ul
+        className="grid gap-x-8 divide-y divide-dashed divide-[rgb(47_43_58/0.18)] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3 [&>li]:border-[rgb(47_43_58/0.18)] [&>li]:border-dashed md:[&>li]:border-b"
+        data-testid="open-rooms"
+      >
+        {rooms.map((r) => (
+          <OpenRoomRow key={r.code} room={r} />
+        ))}
+      </ul>
+    </>
   );
 }

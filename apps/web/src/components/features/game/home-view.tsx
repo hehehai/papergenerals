@@ -75,8 +75,13 @@ export function HomeView({ user }: { user: HomeUser | null }) {
   const { locale } = useLocale();
   const signedIn = Boolean(user);
 
-  const me = useQuery({
-    ...orpc.app.game.me.queryOptions(),
+  // 战绩 per 棋种.
+  const meXiangqi = useQuery({
+    ...orpc.app.game.me.queryOptions({ input: { variant: "xiangqi" } }),
+    enabled: signedIn,
+  });
+  const meChess = useQuery({
+    ...orpc.app.game.me.queryOptions({ input: { variant: "chess" } }),
     enabled: signedIn,
   });
 
@@ -186,7 +191,11 @@ export function HomeView({ user }: { user: HomeUser | null }) {
           </nav>
 
           {user ? (
-            <PlayerCard className="mt-6" name={user.name} stats={me.data} />
+            <PlayerCard
+              className="mt-6"
+              name={user.name}
+              stats={{ xiangqi: meXiangqi.data, chess: meChess.data }}
+            />
           ) : (
             <GuestCard className="mt-6" />
           )}
