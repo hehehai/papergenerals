@@ -171,6 +171,7 @@
 ```
 
 - `packages/game`：与平台无关的核心 —— 规则、记谱、对局状态、引擎、房间协议、棋子设计数据（含单元测试）
+- **棋种（variant）**：规则、对局、记谱、引擎、协议、存档和 3D 棋盘几何都按棋种分派（`Variant = "xiangqi" | "chess"`，现在只实现了中国象棋）：服务端和页面只用 `createGame(variant)` / `VariantGame`、`engineSearch(variant, …)`、`boardGeometry(variant)`；房间设置、`games` / `open_rooms` 记录棋种，没有棋种的旧数据都当中国象棋。一套棋子两种棋共用（帅↔王、车、马、相↔象、兵）。怎么加一种棋见 [docs/棋种开发.md](docs/棋种开发.md)
 - `apps/web/src/game-server`：依赖 Cloudflare 的部分 —— 房间 DO、路由、身份、媒体
 - `apps/web/src/game`：浏览器端渲染 —— 3D 棋盘、线稿转 3D、纸片立牌、森林套装、贴纸、动画、房间连接
 
@@ -268,7 +269,7 @@ papergenerals/
 │   ├── src/game-server/         # GameRoom Durable Object、路由、身份、媒体
 │   └── wrangler.toml            # Cloudflare 绑定配置
 ├── packages/
-│   ├── game/                    # 规则、引擎、协议、棋子设计（平台无关，含测试）
+│   ├── game/                    # 棋种（variant.ts）、规则与引擎（xiangqi/，chess/ 待加）、协议、棋子设计（平台无关，含测试）
 │   ├── api/                     # oRPC 路由
 │   ├── auth/                    # Better Auth 配置
 │   ├── db/                      # Drizzle schema 与迁移
@@ -290,6 +291,7 @@ papergenerals/
 | [docs/套装与贴纸开发.md](docs/套装与贴纸开发.md)                                     | 新增角色套装 / 贴纸 / 一键装扮的约定与预览页          |
 | [docs/多语言开发.md](docs/多语言开发.md)                                             | 中英双语：怎么加文案、命名、检查漏翻、哪些地方只中文  |
 | [docs/规划-国际象棋与双语.md](docs/规划-国际象棋与双语.md)                           | 中英双语 + 国际象棋的规划（6 个阶段）                 |
+| [docs/棋种开发.md](docs/棋种开发.md)                                                 | 棋种抽象（规则、协议、存档、棋盘几何）与怎么加一种棋  |
 | [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 已完成：AI 润色换 doubao、隐藏付费、手绘组合头像      |
 | [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                          |
 | [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                        |
