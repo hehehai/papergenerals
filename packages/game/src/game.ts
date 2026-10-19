@@ -12,6 +12,7 @@ import {
   type PieceType,
   positionKey,
   type Side,
+  wxfNotation,
 } from "./rules";
 
 export type GameResult = Side | "draw";
@@ -28,7 +29,14 @@ export type EndReason =
   | "abandon";
 
 export interface MoveRecord extends Move {
+  /** Chinese notation (炮二平五), shown on Chinese pages. */
   notation: string;
+  /**
+   * WXF notation (C2.5), shown on English pages. Clients show the records of
+   * their own replay of the move list (`replay()`), so records received
+   * from an older server without it are never displayed.
+   */
+  wxf: string;
   captured: PieceType | null;
   check: boolean;
 }
@@ -79,6 +87,7 @@ export class XiangqiGame {
       return { ok: false, error: "illegal" };
 
     const text = notation(this.board, move);
+    const wxf = wxfNotation(this.board, move);
     const { board, captured } = applyMove(this.board, move);
     this.board = board;
     this.turn = other(side);
@@ -87,6 +96,7 @@ export class XiangqiGame {
       from: [move.from[0], move.from[1]],
       to: [move.to[0], move.to[1]],
       notation: text,
+      wxf,
       captured: captured?.type ?? null,
       check,
     };
@@ -154,15 +164,3 @@ export class XiangqiGame {
     return at(this.board, [x, y])?.side ?? null;
   }
 }
-
-export const END_REASON_LABELS: Record<EndReason, string> = {
-  checkmate: "绝杀",
-  stalemate: "困毙",
-  resign: "认输",
-  timeout: "超时",
-  repetition: "重复局面判和",
-  perpetual_check: "长将判负",
-  move_limit: "六十回合无吃子判和",
-  agreement: "协议和棋",
-  abandon: "对手离开",
-};

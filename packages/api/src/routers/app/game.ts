@@ -16,11 +16,11 @@ import {
   roomSettingsSchema,
   type RoomSettings,
 } from "@papergenerals/game";
-import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../../index";
 import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
+import { appError } from "../../lib/errors";
 
 interface RoomIdentity {
   id: string;
@@ -84,15 +84,16 @@ export const gameRouter = {
             }
           : null;
       if (!host)
-        throw new ORPCError("BAD_REQUEST", { message: "缺少身份信息" });
+        throw appError("BAD_REQUEST", "missing_identity", "缺少身份信息");
       const rateKey = sessionUser
         ? `room:user:${sessionUser.id}`
         : `room:ip:${context.ip}`;
       if (!(await allowRate("RL_ROOM", rateKey)))
-        throw new ORPCError("TOO_MANY_REQUESTS", {
-          message: "开房间太频繁啦，歇一分钟再来吧",
-          data: { reason: "rate_limited" },
-        });
+        throw appError(
+          "TOO_MANY_REQUESTS",
+          "room_rate_limited",
+          "开房间太频繁啦，歇一分钟再来吧"
+        );
 
       for (let attempt = 0; attempt < 6; attempt++) {
         const code = randomRoomCode(attempt < 3 ? 4 : 5);
@@ -107,7 +108,11 @@ export const gameRouter = {
             throw error;
         }
       }
-      throw new ORPCError("CONFLICT", { message: "房间号用完啦，请重试" });
+      throw appError(
+        "CONFLICT",
+        "room_codes_exhausted",
+        "房间号用完啦，请重试"
+      );
     }),
 
   /** Public room list: rooms waiting for an opponent (newest first). */

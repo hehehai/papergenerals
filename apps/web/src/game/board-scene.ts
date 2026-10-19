@@ -17,6 +17,7 @@ import {
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as Art from "./art";
+import { CANVAS_FONTS, type CanvasLocale } from "./canvas-fonts";
 import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
 import { buildPieceFigure } from "./decor3d";
 import { ensureSetsLoaded, missingSetIds, setIdsOf } from "./sets";
@@ -50,7 +51,25 @@ export interface BoardSceneOptions {
   nudge?: boolean;
   /** Screen areas covered by HUD panels (px); the board is framed in the rest. */
   insets?: SafeInsets;
+  /** Page language of the words drawn on the paper (default zh). */
+  locale?: CanvasLocale;
+  /** Words written on the paper around the board, in that language. */
+  labels?: PaperLabels;
+  /** Accessible name of the board (game screens). */
+  ariaLabel?: string;
 }
+
+/** Handwriting on the notebook page next to the board. */
+export interface PaperLabels {
+  /** 纸上谈兵 / Paper Generals */
+  title: string;
+  /** 马走日，象走田 */
+  motto: string;
+  /** 红方先行 → */
+  redFirst: string;
+}
+
+const NO_LABELS: PaperLabels = { title: "", motto: "", redFirst: "" };
 
 interface PieceView {
   id: number;
@@ -156,6 +175,9 @@ export class BoardScene {
   /** Called while the player pans the board (e.g. to drop a hint). */
   onNudge?: () => void;
 
+  private locale: CanvasLocale;
+  private labels: PaperLabels;
+
   constructor(
     private container: HTMLElement,
     options: BoardSceneOptions = {}
@@ -163,6 +185,8 @@ export class BoardScene {
     this.onSquareClick = options.onSquareClick;
     this.canNudge = !!options.nudge;
     this.insets = options.insets ?? ZERO_INSETS;
+    this.locale = options.locale ?? "zh";
+    this.labels = options.labels ?? NO_LABELS;
     if (this.canNudge) {
       const saved = loadNudge();
       this.nudge.set(saved.x, saved.z);
@@ -194,7 +218,7 @@ export class BoardScene {
       const el = this.renderer.domElement;
       el.tabIndex = 0;
       el.style.outline = "none";
-      el.setAttribute("aria-label", "棋盘（方向键可以挪动视角）");
+      if (options.ariaLabel) el.setAttribute("aria-label", options.ariaLabel);
       // Arrow keys move the board itself (← = board goes left).
       this.controls.keys = {
         LEFT: "ArrowRight",
@@ -570,7 +594,7 @@ export class BoardScene {
     const H = (z: number) => c.height / 2 + z * PAPER_PX;
     ctx.fillStyle = "rgba(255,253,246,0.75)";
     ctx.fillRect(W(-4.6), H(-5.1), PAPER_PX * 9.2, PAPER_PX * 10.2);
-    Art.drawBoard(ctx, W(-4), H(-4.5), PAPER_PX);
+    Art.drawBoard(ctx, W(-4), H(-4.5), PAPER_PX, this.locale);
     Art.doodleSun(ctx, W(-8.3), H(-6.2), 95 * s);
     Art.doodleCloud(ctx, W(-9.2), H(-3.2), 70 * s);
     Art.doodleCloud(ctx, W(8.2), H(-6.6), 60 * s, "#6b84c9");
@@ -600,19 +624,23 @@ export class BoardScene {
       ]),
       { color: "#8a7a6a", width: 2.2 }
     );
-    Art.scrawl(ctx, "纸上谈兵", W(-8.5), H(-0.6), {
-      size: 72 * s,
-      font: Art.FONTS.brush,
+    const fonts = CANVAS_FONTS[this.locale];
+    const en = this.locale === "en";
+    Art.scrawl(ctx, this.labels.title, W(-8.5), H(-0.6), {
+      size: (en ? 64 : 72) * s,
+      font: fonts.brush,
       color: "#2b2420",
       rot: -0.08,
     });
-    Art.scrawl(ctx, "马走日，象走田", W(-8.4), H(0.4), {
-      size: 44 * s,
+    Art.scrawl(ctx, this.labels.motto, W(-8.4), H(0.4), {
+      size: (en ? 50 : 44) * s,
+      font: fonts.hand,
       color: "#9a8a7a",
       rot: -0.05,
     });
-    Art.scrawl(ctx, "红方先行 →", W(-7.6), H(7.4), {
-      size: 56 * s,
+    Art.scrawl(ctx, this.labels.redFirst, W(-7.6), H(7.4), {
+      size: (en ? 62 : 56) * s,
+      font: fonts.hand,
       color: Art.INK.r,
       rot: 0.05,
     });

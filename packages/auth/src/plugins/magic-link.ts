@@ -1,14 +1,15 @@
-import { site } from "@papergenerals/common";
 import { isDevelopment } from "@papergenerals/common/runtime-env";
 import { createDb } from "@papergenerals/db";
 import { user } from "@papergenerals/db/schema/auth";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { eq } from "drizzle-orm";
 import { getAppBaseUrl } from "../env";
+import { requestLocale } from "../locale";
 
 export function createMagicLinkPlugin() {
   return magicLink({
-    async sendMagicLink({ email, url }) {
+    async sendMagicLink({ email, url }, ctx) {
+      const locale = requestLocale(ctx?.request ?? ctx);
       try {
         const db = createDb();
         const existingUser = await db.query.user.findFirst({
@@ -29,16 +30,18 @@ export function createMagicLinkPlugin() {
 
         // Lazy load email dependencies to reduce initial bundle size
         const { sendEmail } = await import("@papergenerals/email");
-        const { MagicLinkEmail } =
+        const { EMAIL_TEXT, MagicLinkEmail } =
           await import("@papergenerals/email/templates/auth");
 
         await sendEmail({
           to: email,
-          subject: `${site.nameZh}｜登录链接`,
+          subject: EMAIL_TEXT[locale].subjects.magicLink,
+          fromName: EMAIL_TEXT[locale].brand,
           renderData: MagicLinkEmail({
             name: existingUser?.name || name,
             verifyUrl: url,
             baseUrl: getAppBaseUrl(),
+            locale,
           }),
         });
       } catch (err) {

@@ -8,38 +8,68 @@ import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import type { AppErrorCode, AppErrorData } from "@papergenerals/common";
+import { getIntlayer } from "intlayer";
 import { toast } from "sonner";
+import type { AppLocale } from "@/lib/i18n";
+import type appErrorsContent from "./errors.content";
 
-const ERROR_CODE_MESSAGES: Record<string, string> = {
-  BAD_REQUEST: "请求有误，请检查后重试",
-  UNAUTHORIZED: "请先登录",
-  FORBIDDEN: "没有权限执行此操作",
-  NOT_FOUND: "内容不存在或已被删除",
-  CONFLICT: "数据有冲突，请刷新后重试",
-  TOO_MANY_REQUESTS: "操作太频繁了，请稍后再试",
-  INTERNAL_SERVER_ERROR: "服务器开小差了，请稍后再试",
-};
+// Every APP_ERROR_CODES entry needs a message in errors.content.ts: a missing
+// one is a type error here (naming the code).
+type UntranslatedCode = Exclude<
+  AppErrorCode,
+  keyof (typeof appErrorsContent)["content"]["codes"]
+>;
+const allCodesTranslated: [UntranslatedCode] extends [never]
+  ? true
+  : UntranslatedCode = true;
+void allCodesTranslated;
+
+/** Language of the page being shown (outside React: from `<html lang>`). */
+export function pageLocale(): AppLocale {
+  if (typeof document === "undefined") return "zh";
+  return document.documentElement.lang.startsWith("en") ? "en" : "zh";
+}
+
+const hasCjk = (text: string) => /[\u3400-\u9fff]/.test(text);
 
 /**
- * Turn an oRPC / fetch error into a Chinese message. Messages that are
- * already Chinese (thrown by our routers) are shown as-is.
+ * Turn an oRPC / fetch error into a message in the page's language
+ * (dictionary: lib/errors.content.ts).
+ *
+ * Priority: our error code (`data.code`, see APP_ERROR_CODES) → (Chinese
+ * pages only) a Chinese message / zod issue from the server → the oRPC
+ * status code → network failure → `fallback` → a generic message.
  */
 export function getErrorMessage(
   error: unknown,
-  fallback = "操作失败，请稍后再试"
+  fallback?: string,
+  locale: AppLocale = pageLocale()
 ) {
+  const c = getIntlayer("app-errors", locale);
   const { code, message, data } = (error ?? {}) as {
     code?: string;
     message?: string;
-    data?: { issues?: Array<{ message?: string }> };
+    data?: Partial<AppErrorData> & { issues?: Array<{ message?: string }> };
   };
-  if (message && /[㐀-鿿]/.test(message)) return message;
-  // oRPC input validation errors carry the zod issues (Chinese messages)
-  const issueMessage = data?.issues?.[0]?.message;
-  if (issueMessage && /[㐀-鿿]/.test(issueMessage)) return issueMessage;
-  if (code && ERROR_CODE_MESSAGES[code]) return ERROR_CODE_MESSAGES[code];
-  if (message === "Failed to fetch") return "网络连接失败，请检查网络后重试";
-  return fallback;
+  const appCode = data?.code;
+  if (appCode === "ai_quota")
+    return String(c.codes.ai_quota({ limit: data?.limit ?? 7 }));
+  if (appCode && appCode in c.codes) {
+    // Runtime error codes: the one dynamic lookup (like lib/auth-errors.ts).
+    const text = (c.codes as Record<string, unknown>)[appCode];
+    if (typeof text === "string") return text;
+  }
+  if (locale === "zh") {
+    if (message && hasCjk(message)) return message;
+    // oRPC input validation errors carry the zod issues (Chinese messages)
+    const issueMessage = data?.issues?.[0]?.message;
+    if (issueMessage && hasCjk(issueMessage)) return issueMessage;
+  }
+  if (code && code in c.http)
+    return String((c.http as Record<string, unknown>)[code]);
+  if (message === "Failed to fetch") return c.network;
+  return fallback ?? c.fallback;
 }
 
 /**
@@ -57,9 +87,10 @@ export function createQueryClient() {
     },
     queryCache: new QueryCache({
       onError: (error) => {
-        toast.error(getErrorMessage(error, "加载失败，请稍后再试"), {
+        const c = getIntlayer("app-errors", pageLocale());
+        toast.error(getErrorMessage(error, c.loadFailed), {
           action: {
-            label: "重试",
+            label: c.retry,
             onClick: () => {
               queryClient.invalidateQueries();
             },

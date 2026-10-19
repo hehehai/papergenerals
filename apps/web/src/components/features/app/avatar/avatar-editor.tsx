@@ -20,48 +20,40 @@ import {
   serializeAvatar,
 } from "@papergenerals/game";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton, PgAvatar, RoughBox } from "@/components/doodle";
 import { DoodleRange, Swatch } from "@/components/features/game/workshop-ui";
 import { preloadAvatarRenderer } from "@/game/avatar/use-avatar-url";
-import {
-  AVATAR_FURS,
-  BASE_LABELS,
-  BG_LABELS,
-  COLOR_LABELS,
-  EXPR_LABELS,
-} from "@/game/avatar/meta";
+import { useAvatarText } from "@/game/avatar/avatar-text";
+import { AVATAR_FURS } from "@/game/avatar/meta";
 import {
   STICKER_CATEGORIES,
+  STICKER_COLORS,
   STICKER_INFO,
   stickerCanvases,
   stickerCategoryOf,
   stickerIdsOf,
   stickerThumbs,
 } from "@/game/stickers";
+import { useStickerText } from "@/game/stickers/sticker-text";
 import { cn } from "@/lib/utils";
 
-/** Sticker tints on avatars (undefined = the sticker's own colour). */
-const AVATAR_STICKER_COLORS: [Sticker["color"], string][] = [
-  [undefined, "原色"],
-  ["#e03131", "红"],
-  ["#f06595", "粉"],
-  ["#f2b705", "金"],
-  ["#37b24d", "绿"],
-  ["#339af0", "天蓝"],
-  ["#5f3dc4", "紫"],
-  ["#2b2420", "墨"],
-];
+/**
+ * Sticker tints on avatars (undefined = the sticker's own colour): the
+ * workshop's swatches without 阵营色 (avatars have no side).
+ */
+const AVATAR_STICKER_COLORS = STICKER_COLORS.filter(([c]) => c !== "auto");
 
 /** Preset spots (0..1, y up) — handier than dragging on a phone. */
-const SPOTS: { id: string; label: string; x: number; y: number }[] = [
-  { id: "top", label: "头顶", x: 0.5, y: AVATAR_ANCHORS.top[1] + 0.04 },
-  { id: "tl", label: "左上", x: 0.24, y: 0.78 },
-  { id: "tr", label: "右上", x: 0.76, y: 0.78 },
-  { id: "face", label: "脸上", x: 0.5, y: AVATAR_ANCHORS.eyes[1] },
-  { id: "chest", label: "胸前", x: 0.5, y: 0.2 },
-  { id: "bl", label: "左下", x: 0.2, y: 0.2 },
-  { id: "br", label: "右下", x: 0.8, y: 0.2 },
-];
+const SPOTS = [
+  { id: "top", x: 0.5, y: AVATAR_ANCHORS.top[1] + 0.04 },
+  { id: "tl", x: 0.24, y: 0.78 },
+  { id: "tr", x: 0.76, y: 0.78 },
+  { id: "face", x: 0.5, y: AVATAR_ANCHORS.eyes[1] },
+  { id: "chest", x: 0.5, y: 0.2 },
+  { id: "bl", x: 0.2, y: 0.2 },
+  { id: "br", x: 0.8, y: 0.2 },
+] as const;
 
 /** Where a new sticker goes, by its category. */
 function placeNew(id: StickerId, taken: Sticker[]): Sticker {
@@ -97,7 +89,7 @@ function Row({
   note,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   note?: ReactNode;
   children: ReactNode;
 }) {
@@ -188,6 +180,7 @@ function Preview({
   onMove: (i: number, x: number, y: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const stickerText = useStickerText();
   const bare = useMemo(
     () => ({ ...config, stickers: [] }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -212,7 +205,7 @@ function Preview({
         const w = 0.3 * s.scale * size;
         return (
           <img
-            alt={STICKER_INFO[s.id].label}
+            alt={stickerText.sticker(s.id)}
             className={cn(
               "absolute cursor-grab active:cursor-grabbing",
               selected === i &&
@@ -269,6 +262,9 @@ export interface AvatarEditorProps {
 export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
   const [draft, setDraft] = useState<AvatarConfig>(saved);
   const [sel, setSel] = useState<number | null>(null);
+  const c = useIntlayer("avatar-editor");
+  const names = useAvatarText();
+  const stickerText = useStickerText();
   const [tab, setTab] = useState(STICKER_CATEGORIES[0].id);
   const [mounted, setMounted] = useState(false);
   const [wide, setWide] = useState(true);
@@ -354,9 +350,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
           <PgAvatar config={draft} size={wide ? 240 : 200} />
         )}
         <p className="text-center font-hand text-lg text-pencil leading-snug">
-          {draft.stickers.length
-            ? "拖动贴纸摆位置，点一下选中它"
-            : "从下面挑角色、表情、背景，再贴几张贴纸"}
+          {draft.stickers.length ? c.hintStickers : c.hintEmpty}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           <DoodleButton
@@ -368,7 +362,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
             size="sm"
             tone="yellow"
           >
-            🎲 随机一个
+            {c.random}
           </DoodleButton>
           <DoodleButton
             data-testid="avatar-reset"
@@ -380,7 +374,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
             size="sm"
             tone="ghost"
           >
-            恢复
+            {c.reset}
           </DoodleButton>
           <DoodleButton
             data-testid="avatar-save"
@@ -389,19 +383,19 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
             size="sm"
             tone="green"
           >
-            {saving ? "保存中…" : dirty ? "保存" : "已保存 ✓"}
+            {saving ? c.saving : dirty ? c.save : c.saved}
           </DoodleButton>
         </div>
       </div>
 
       {/* choices */}
       <div className="min-w-0">
-        <Row title="角色" note={`${AVATAR_BASES.length} 个`}>
+        <Row title={c.base} note={c.baseCount({ n: AVATAR_BASES.length })}>
           <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
             {AVATAR_BASES.map((base) => (
               <Choice
                 key={base}
-                label={BASE_LABELS[base]}
+                label={names.base(base)}
                 onClick={() => set({ base })}
                 selected={draft.base === base}
                 testId={`base-${base}`}
@@ -412,12 +406,12 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
           </div>
         </Row>
 
-        <Row title="表情">
+        <Row title={c.expr}>
           <div className="grid grid-cols-6 gap-1">
             {AVATAR_EXPRS.map((expr) => (
               <Choice
                 key={expr}
-                label={EXPR_LABELS[expr]}
+                label={names.expr(expr)}
                 onClick={() => set({ expr })}
                 selected={draft.expr === expr}
                 testId={`expr-${expr}`}
@@ -428,12 +422,12 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
           </div>
         </Row>
 
-        <Row title="背景">
+        <Row title={c.bg}>
           <div className="grid grid-cols-6 gap-1">
             {AVATAR_BGS.map((bg) => (
               <Choice
                 key={bg}
-                label={BG_LABELS[bg]}
+                label={names.bg(bg)}
                 onClick={() => set({ bg })}
                 selected={draft.bg === bg}
                 testId={`bg-${bg}`}
@@ -444,10 +438,10 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
           </div>
         </Row>
 
-        <Row title="配色" note="角色的主色">
+        <Row title={c.color} note={c.colorNote}>
           <div className="grid grid-cols-7 gap-1">
             <Choice
-              label="原色"
+              label={c.original.value}
               onClick={() => set({ color: undefined })}
               selected={!draft.color}
               testId="color-none"
@@ -460,7 +454,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
             {AVATAR_COLORS.map((color) => (
               <Choice
                 key={color}
-                label={COLOR_LABELS[color]}
+                label={names.color(color)}
                 onClick={() => set({ color })}
                 selected={draft.color === color}
                 testId={`color-${color}`}
@@ -472,23 +466,31 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
         </Row>
 
         <Row
-          title="贴纸"
-          note={`已贴 ${draft.stickers.length}/${MAX_AVATAR_STICKERS}${full ? " · 贴满了，先删掉一张" : " · 点一张贴上去"}`}
+          title={c.stickers}
+          note={
+            <>
+              {c.stickersNote({
+                n: draft.stickers.length,
+                max: MAX_AVATAR_STICKERS,
+              })}
+              {full ? c.stickersFull : c.stickersAdd}
+            </>
+          }
         >
           <div
-            aria-label="贴纸分类"
+            aria-label={c.stickerTabs.value}
             className="mb-2 grid grid-cols-3 gap-1.5 pb-1 sm:flex sm:flex-wrap"
             role="tablist"
           >
-            {STICKER_CATEGORIES.map((c) => {
-              const on = c.id === cat.id;
+            {STICKER_CATEGORIES.map((g) => {
+              const on = g.id === cat.id;
               return (
                 <button
                   aria-selected={on}
                   className="dd-focus relative isolate shrink-0 px-2 py-0.5 font-hand text-lg whitespace-nowrap transition-transform hover:-rotate-2 sm:px-3"
-                  data-category={c.id}
-                  key={c.id}
-                  onClick={() => setTab(c.id)}
+                  data-category={g.id}
+                  key={g.id}
+                  onClick={() => setTab(g.id)}
                   role="tab"
                   type="button"
                 >
@@ -498,25 +500,25 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                     stroke={on ? "#e0572e" : "#9a93a0"}
                     strokeWidth={on ? 2 : 1.3}
                   />
-                  {c.label}
+                  {stickerText.category(g.id)}
                 </button>
               );
             })}
           </div>
           <div
-            aria-label={cat.label}
+            aria-label={stickerText.category(cat.id)}
             className="grid grid-cols-6 gap-1.5 sm:grid-cols-9"
             role="tabpanel"
           >
             {stickerIdsOf(cat).map((id) => (
               <button
-                aria-label={STICKER_INFO[id].label}
+                aria-label={stickerText.sticker(id)}
                 className="dd-focus relative isolate flex aspect-square items-center justify-center p-1 transition-transform hover:-rotate-3 disabled:cursor-not-allowed disabled:opacity-40"
                 data-sticker={id}
                 disabled={full}
                 key={id}
                 onClick={() => addSticker(id)}
-                title={STICKER_INFO[id].label}
+                title={stickerText.sticker(id)}
                 type="button"
               >
                 <RoughBox
@@ -539,7 +541,9 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
 
           {draft.stickers.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="font-cute text-[15px] text-pencil">已贴：</span>
+              <span className="font-cute text-[15px] text-pencil">
+                {c.placed}
+              </span>
               {draft.stickers.map((s, i) => (
                 <button
                   aria-pressed={sel === i}
@@ -557,7 +561,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                   {thumbs && (
                     <img alt="" className="size-6" src={thumbs[s.id]} />
                   )}
-                  {STICKER_INFO[s.id].label}
+                  {stickerText.sticker(s.id)}
                 </button>
               ))}
             </div>
@@ -569,7 +573,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
               data-testid="sticker-controls"
             >
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-cute text-[15px]">位置</span>
+                <span className="mr-1 font-cute text-[15px]">{c.position}</span>
                 {SPOTS.map((p) => (
                   <DoodleButton
                     key={p.id}
@@ -577,23 +581,23 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                     size="xs"
                     tone="ghost"
                   >
-                    {p.label}
+                    {c.spots[p.id]}
                   </DoodleButton>
                 ))}
               </div>
               <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 font-cute text-[15px]">
-                <span>大小</span>
+                <span>{c.size}</span>
                 <DoodleRange
-                  aria-label="大小"
+                  aria-label={c.size.value}
                   max={STICKER_SCALE_MAX}
                   min={STICKER_SCALE_MIN}
                   onChange={(v) => patchSticker(sel, { scale: r3(v) })}
                   step={0.05}
                   value={selected.scale}
                 />
-                <span>旋转</span>
+                <span>{c.rotate}</span>
                 <DoodleRange
-                  aria-label="旋转"
+                  aria-label={c.rotate.value}
                   max={180}
                   min={-180}
                   onChange={(v) =>
@@ -604,17 +608,17 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                 />
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-cute text-[15px]">颜色</span>
-                {AVATAR_STICKER_COLORS.map(([c, label]) => (
+                <span className="mr-1 font-cute text-[15px]">{c.tint}</span>
+                {AVATAR_STICKER_COLORS.map(([col, name]) => (
                   <Swatch
-                    color={c ?? "#fffdf6"}
-                    key={c ?? "own"}
-                    label={label}
-                    onClick={() => patchSticker(sel, { color: c })}
-                    selected={selected.color === c}
+                    color={col ?? "#fffdf6"}
+                    key={col ?? "own"}
+                    label={stickerText.color(name)}
+                    onClick={() => patchSticker(sel, { color: col })}
+                    selected={selected.color === col}
                   >
-                    {c === undefined ? (
-                      <span className="text-ink">原</span>
+                    {col === undefined ? (
+                      <span className="text-ink">{c.originalMark}</span>
                     ) : null}
                   </Swatch>
                 ))}
@@ -624,7 +628,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                 size="xs"
                 tone="pink"
               >
-                撕掉这张
+                {c.remove}
               </DoodleButton>
             </div>
           )}

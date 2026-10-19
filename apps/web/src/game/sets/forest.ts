@@ -420,15 +420,6 @@ const elephant: Body = (pen, p) => {
 
 export default defineSet({
   id: "forest",
-  names: {
-    K: "猫头鹰王",
-    A: "蜜蜂卫士",
-    B: "小象",
-    N: "小马",
-    R: "小木车",
-    C: "小火炮",
-    P: "蘑菇兵",
-  },
   bodies: {
     K: owl,
     A: bee,

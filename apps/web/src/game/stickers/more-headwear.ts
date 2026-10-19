@@ -33,7 +33,6 @@ const band = () =>
 
 export const moreHeadwear = {
   partyhat: {
-    label: "派对帽",
     color: "#f06595",
     draw(ctx, c) {
       const cone = smooth(
@@ -72,7 +71,6 @@ export const moreHeadwear = {
     },
   },
   santahat: {
-    label: "圣诞帽",
     color: "#e03131",
     draw(ctx, c) {
       const hat = smooth([
@@ -102,7 +100,6 @@ export const moreHeadwear = {
     },
   },
   piratehat: {
-    label: "海盗帽",
     color: "#343a40",
     draw(ctx, c) {
       const hat = smooth([
@@ -158,7 +155,6 @@ export const moreHeadwear = {
     },
   },
   chefhat: {
-    label: "厨师帽",
     color: "#e9ecef",
     draw(ctx, c) {
       const top = smooth([
@@ -217,7 +213,6 @@ export const moreHeadwear = {
     },
   },
   bunnyears: {
-    label: "兔耳",
     color: "#e9ecef",
     draw(ctx, c) {
       const ear = (cx: number, a: number) =>
@@ -257,7 +252,6 @@ export const moreHeadwear = {
     },
   },
   catears: {
-    label: "猫耳",
     color: "#f08c00",
     draw(ctx, c) {
       const ear: Pt[] = smooth(
@@ -292,7 +286,6 @@ export const moreHeadwear = {
     },
   },
   halo: {
-    label: "光环",
     color: "#fcc419",
     draw(ctx, c) {
       const ring = ellipse(0, 4, 34, 11, 40);
@@ -325,7 +318,6 @@ export const moreHeadwear = {
     },
   },
   strawhat: {
-    label: "草帽",
     color: "#f2c46d",
     draw(ctx, c) {
       blob(ctx, ellipse(0, 12, 45, 14, 36), c, { angle: -0.3, wash: 0.6 });
@@ -368,7 +360,6 @@ export const moreHeadwear = {
     },
   },
   gradcap: {
-    label: "学士帽",
     color: "#343a40",
     draw(ctx, c) {
       const base = smooth(

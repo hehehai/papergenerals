@@ -13,10 +13,8 @@ import { moreFace } from "./more-face";
 
 export default defineCategory({
   id: "face",
-  label: "脸部",
   stickers: {
     glasses: {
-      label: "眼镜",
       color: "#2b2420",
       draw(ctx, c) {
         for (const x of [-20, 20]) {
@@ -65,7 +63,6 @@ export default defineCategory({
       },
     },
     moustache: {
-      label: "胡子",
       color: "#5c3a21",
       draw(ctx, c) {
         const half = tapered(

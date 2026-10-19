@@ -1,14 +1,16 @@
-import { site } from "@papergenerals/common";
 import { isDevelopment } from "@papergenerals/common/runtime-env";
 import { createDb } from "@papergenerals/db";
 import { user } from "@papergenerals/db/schema/auth";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { eq } from "drizzle-orm";
 import { getAppBaseUrl } from "../env";
+import { localizedPagePath, requestLocale } from "../locale";
 
 export function createEmailOtpPlugin() {
   return emailOTP({
-    async sendVerificationOTP({ email, otp, type }) {
+    async sendVerificationOTP({ email, otp, type }, ctx) {
+      // The language of the page that asked for the code.
+      const locale = requestLocale(ctx?.request ?? ctx);
       try {
         const db = createDb();
 
@@ -41,41 +43,46 @@ export function createEmailOtpPlugin() {
             email,
             otp,
             type,
+            locale,
           });
         }
 
         // Lazy load email dependencies to reduce initial bundle size
         const { sendEmail } = await import("@papergenerals/email");
-        const { ResetPasswordEmail, VerificationEmail } =
+        const { EMAIL_TEXT, ResetPasswordEmail, VerificationEmail } =
           await import("@papergenerals/email/templates/auth");
+        const text = EMAIL_TEXT[locale];
 
         if (isPasswordReset) {
           // Password reset email
-          const verifyUrl = `${getAppBaseUrl()}/reset-password?email=${encodeURIComponent(email)}&token=${otp}`;
+          const verifyUrl = `${getAppBaseUrl()}${localizedPagePath("/reset-password", locale)}?email=${encodeURIComponent(email)}&token=${otp}`;
 
           await sendEmail({
             to: email,
-            subject: `${site.nameZh}｜重置密码`,
+            subject: text.subjects.reset,
+            fromName: text.brand,
             renderData: ResetPasswordEmail({
               name: userName,
               verifyUrl,
               verifyCode: otp,
               baseUrl: getAppBaseUrl(),
+              locale,
             }),
           });
         } else {
           // Verification email (sign-in, sign-up, email-verification)
-          const sendTitle = existingUser ? "登录" : "注册";
-          const verifyUrl = `${getAppBaseUrl()}/verify-email?email=${encodeURIComponent(email)}&token=${otp}`;
+          const verifyUrl = `${getAppBaseUrl()}${localizedPagePath("/verify-email", locale)}?email=${encodeURIComponent(email)}&token=${otp}`;
 
           await sendEmail({
             to: email,
-            subject: `${site.nameZh}${sendTitle}｜验证你的邮箱`,
+            subject: existingUser ? text.subjects.signIn : text.subjects.signUp,
+            fromName: text.brand,
             renderData: VerificationEmail({
               name: userName,
               verifyUrl,
               verifyCode: otp,
               baseUrl: getAppBaseUrl(),
+              locale,
             }),
           });
         }

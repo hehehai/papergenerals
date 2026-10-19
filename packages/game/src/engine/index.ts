@@ -34,6 +34,7 @@ export {
 
 export type EngineLevel = "novice" | "normal" | "expert" | "master";
 
+/** `label` / `blurb` are Chinese, for scripts (selfplay); pages use the `ai-game` dictionary. */
 export interface EngineLevelConfig {
   label: string;
   blurb: string;

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
 import { MediaUpload } from "./media-upload";
+import { useIntlayer } from "react-intlayer";
 
 type MediaType = "image" | "video";
 type AspectRatio = "og" | "cover" | "mobile";
@@ -44,6 +45,7 @@ function MediaCarouselHeader({
   onAdd: () => void;
   addLabel?: string;
 }) {
+  const { media: text } = useIntlayer("ui-common");
   const { scrollPrev, scrollNext, canScrollPrev, canScrollNext } =
     useCarousel();
   const labelContent =
@@ -63,7 +65,7 @@ function MediaCarouselHeader({
       </div>
       <div className="flex items-center gap-2">
         <Button
-          aria-label="上一项"
+          aria-label={text.prev.value}
           disabled={disabled || !canScrollPrev}
           onClick={scrollPrev}
           size="icon-sm"
@@ -73,7 +75,7 @@ function MediaCarouselHeader({
           <span className="i-hugeicons-arrow-left-01 size-4" />
         </Button>
         <Button
-          aria-label="下一项"
+          aria-label={text.next.value}
           disabled={disabled || !canScrollNext}
           onClick={scrollNext}
           size="icon-sm"
@@ -90,7 +92,7 @@ function MediaCarouselHeader({
           variant="default"
         >
           <span className="i-hugeicons-add-01 size-4" />
-          <span>{addLabel ?? "添加"}</span>
+          <span>{addLabel ?? text.add}</span>
         </Button>
       </div>
     </div>
@@ -104,15 +106,16 @@ function MediaCarouselRemoveButton({
   disabled: boolean;
   onConfirm: () => void;
 }) {
+  const { media: text } = useIntlayer("ui-common");
   return (
     <Button
-      aria-label="移除"
+      aria-label={text.remove.value}
       disabled={disabled}
       onClick={() => {
         confirmDialog.openWithPayload({
-          title: "确定移除吗？",
-          description: "这一项将从列表中移除。",
-          confirmText: "移除",
+          title: text.removeTitle.value,
+          description: text.removeDescription.value,
+          confirmText: text.remove.value,
           variant: "destructive",
           onConfirm,
         });
@@ -133,10 +136,11 @@ function MediaCarouselEmptyState({
   canAdd: boolean;
   onAdd: () => void;
 }) {
+  const { media: text } = useIntlayer("ui-common");
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/30 p-6 text-center">
       <div className="text-pretty text-muted-foreground text-sm">
-        还没有添加任何内容，点下方按钮添加吧。
+        {text.empty}
       </div>
       <Button
         disabled={!canAdd}
@@ -146,7 +150,7 @@ function MediaCarouselEmptyState({
         variant="outline"
       >
         <span className="i-hugeicons-add-01 size-4" />
-        <span>添加</span>
+        <span>{text.add}</span>
       </Button>
     </div>
   );

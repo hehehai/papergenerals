@@ -1,6 +1,6 @@
 import { type Dictionary, t } from "intlayer";
 
-/** Route meta + loading line; the workshop itself is translated in phase 2. */
+/** Route meta, loading line, saved set name; the workshop: components/features/game/workshop.content.ts. */
 const workshopPageContent = {
   key: "workshop-page",
   content: {
@@ -12,6 +12,8 @@ const workshopPageContent = {
       }),
     },
     loading: t({ zh: "翻出你的套装…", en: "Digging out your set…" }),
+    /** Name the set is saved under (account). */
+    setName: t({ zh: "我的套装", en: "My set" }),
   },
 } satisfies Dictionary;
 

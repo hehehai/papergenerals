@@ -12,9 +12,11 @@ import {
   type Move,
   type PieceSetDesigns,
   type PlayerInfo,
+  QUICK_CHAT_FALLBACK,
   ROOM_PING,
   ROOM_POLL_TIMEOUT_MS,
   ROOM_PONG,
+  type RoomErrorCode,
   type RoomPollResponse,
   type RoomSettings,
   type RoomState,
@@ -185,7 +187,10 @@ export class GameRoom extends DurableObject<Env> {
 
     if (!this.data) {
       if (action === "send")
-        return Response.json({ error: "房间不存在" }, { status: 404 });
+        return Response.json(
+          { error: "房间不存在", code: "room_not_found" },
+          { status: 404 }
+        );
       // Opening an unknown code creates a private friendly room hosted by the visitor.
       this.data = this.fresh(
         code,
@@ -267,7 +272,7 @@ export class GameRoom extends DurableObject<Env> {
     const poller = this.pollers.get(identity.id);
     if (!poller)
       return Response.json(
-        { error: "请先进入房间（GET /state）" },
+        { error: "请先进入房间（GET /state）", code: "not_joined" },
         { status: 409 }
       );
     poller.lastSeen = Date.now();
@@ -414,19 +419,31 @@ export class GameRoom extends DurableObject<Env> {
         this.broadcastState();
         return;
       }
-      case "chat": {
+      case "chat":
+      case "quick": {
         if (!this.allowChat(identity.id))
           return this.reject(
             conn,
             "rate_limited",
             "说话太快啦，歇一会儿再发吧"
           );
-        const line: ChatLine = {
-          from: side,
-          name: identity.name,
-          text: msg.text,
-          at: Date.now(),
-        };
+        // Quick phrases travel as ids (each client shows its own language);
+        // `text` keeps the Chinese for clients from before.
+        const line: ChatLine =
+          msg.t === "quick"
+            ? {
+                from: side,
+                name: identity.name,
+                text: QUICK_CHAT_FALLBACK[msg.id],
+                quick: msg.id,
+                at: Date.now(),
+              }
+            : {
+                from: side,
+                name: identity.name,
+                text: msg.text,
+                at: Date.now(),
+              };
         d.chat = [...d.chat, line].slice(-CHAT_HISTORY);
         await this.save();
         this.broadcast({ t: "chat", line });
@@ -842,7 +859,7 @@ export class GameRoom extends DurableObject<Env> {
 
   private reject(
     conn: Conn,
-    code: string,
+    code: RoomErrorCode,
     message: string,
     identity?: Identity
   ) {

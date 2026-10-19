@@ -16,10 +16,8 @@ import { moreAccessory } from "./more-accessory";
 
 export default defineCategory({
   id: "accessory",
-  label: "配饰",
   stickers: {
     bow: {
-      label: "蝴蝶结",
       color: "#e03131",
       draw(ctx, c) {
         const loop = smooth([
@@ -58,7 +56,6 @@ export default defineCategory({
       },
     },
     scarf: {
-      label: "围巾",
       color: "#339af0",
       draw(ctx, c) {
         const wrap = smooth([

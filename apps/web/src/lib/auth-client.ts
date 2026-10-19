@@ -9,6 +9,18 @@ import {
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
+  fetchOptions: {
+    // Account emails (codes, links) go out in the page's language
+    // (packages/auth src/locale.ts).
+    onRequest(context) {
+      if (typeof document !== "undefined")
+        context.headers.set(
+          "x-pg-locale",
+          document.documentElement.lang.startsWith("en") ? "en" : "zh"
+        );
+      return context;
+    },
+  },
   plugins: [
     emailOTPClient(),
     magicLinkClient(),

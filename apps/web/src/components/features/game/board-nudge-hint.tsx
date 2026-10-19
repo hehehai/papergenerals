@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { StickyNote } from "@/components/doodle";
 import { cn } from "@/lib/utils";
+import { useIntlayer } from "react-intlayer";
 
 const SEEN_KEY = "pg-board-nudge-hint";
 const SHOW_AFTER_MS = 1500;
@@ -62,6 +63,7 @@ export function BoardNudgeHint({
   style?: CSSProperties;
 }) {
   const [touch] = useState(coarse);
+  const { nudge: c } = useIntlayer("board");
   return (
     <div
       className={cn("pointer-events-none absolute z-10", className)}
@@ -76,16 +78,14 @@ export function BoardNudgeHint({
       >
         <div className="leading-tight">
           <div className="whitespace-nowrap text-[20px]">
-            {touch ? "两指拖动可以挪棋盘" : "右键拖动可以挪棋盘"}
+            {touch ? c.touch : c.mouse}
           </div>
           <div className="mt-0.5 whitespace-nowrap font-cute text-[13px] text-pencil">
-            {touch
-              ? "点「◎ 视角」放回原位"
-              : "Shift + 拖动也行 · 双击空白处放回原位"}
+            {touch ? c.resetTouch : c.resetMouse}
           </div>
         </div>
         <button
-          aria-label="知道了"
+          aria-label={c.gotIt.value}
           className="-mt-0.5 px-1 font-cute text-[18px] leading-none text-pencil hover:text-ink"
           onClick={onDismiss}
           type="button"

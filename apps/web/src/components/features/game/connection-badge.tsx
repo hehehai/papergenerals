@@ -1,3 +1,4 @@
+import { useIntlayer } from "react-intlayer";
 import type { RoomTransport } from "@/game/use-room";
 
 /**
@@ -9,14 +10,15 @@ export function ConnectionModeBadge({
 }: {
   transport: RoomTransport;
 }) {
+  const { compat: c } = useIntlayer("board");
   if (transport !== "polling") return null;
   return (
     <span
       className="pg-hand ml-2 inline-block shrink-0 rounded-md bg-white/70 px-2 py-0.5 text-sm text-[var(--pg-muted)]"
-      title="这个网络连不上实时通道（WebSocket），已自动改用普通请求同步棋局。对局不受影响，只是会慢一两秒。"
+      title={c.title.value}
       data-testid="compat-mode"
     >
-      兼容模式
+      {c.label}
     </span>
   );
 }

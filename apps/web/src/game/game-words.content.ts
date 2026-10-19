@@ -1,0 +1,92 @@
+import { type Dictionary, insert, t } from "intlayer";
+
+/**
+ * Words every game screen uses (rooms, 人机, replay, result): sides, clocks,
+ * end reasons, verdicts, piece names (game/game-words.ts `useGameWords`).
+ */
+const gameWordsContent = {
+  key: "game-words",
+  content: {
+    side: {
+      r: t({ zh: "红方", en: "Red" }),
+      b: t({ zh: "黑方", en: "Black" }),
+    },
+    toMove: {
+      r: t({ zh: "红方走棋", en: "Red to move" }),
+      b: t({ zh: "黑方走棋", en: "Black to move" }),
+    },
+    noClock: t({ zh: "不限时", en: "No clock" }),
+    minutes: insert(t({ zh: "{{m}} 分钟", en: "{{m}} min" })),
+    round: insert(t({ zh: "第 {{n}} 回合", en: "Round {{n}}" })),
+    /** Names of the pieces (tooltips, hints); the pieces themselves keep their 汉字. */
+    piece: {
+      K: t({ zh: "帅/将", en: "General" }),
+      A: t({ zh: "仕/士", en: "Advisor" }),
+      B: t({ zh: "相/象", en: "Elephant" }),
+      N: t({ zh: "马", en: "Horse" }),
+      R: t({ zh: "车", en: "Chariot" }),
+      C: t({ zh: "炮", en: "Cannon" }),
+      P: t({ zh: "兵/卒", en: "Soldier" }),
+    },
+    /** Neutral end reasons (spectators / draws). */
+    reason: {
+      checkmate: t({ zh: "绝杀", en: "Checkmate" }),
+      stalemate: t({ zh: "困毙", en: "No moves left" }),
+      resign: t({ zh: "认输", en: "Resigned" }),
+      timeout: t({ zh: "超时", en: "Out of time" }),
+      repetition: t({
+        zh: "重复局面判和",
+        en: "Draw by repetition",
+      }),
+      perpetual_check: t({
+        zh: "长将判负",
+        en: "Lost by perpetual check",
+      }),
+      move_limit: t({
+        zh: "六十回合无吃子判和",
+        en: "Draw: 60 moves without a capture",
+      }),
+      agreement: t({ zh: "协议和棋", en: "Draw by agreement" }),
+      abandon: t({ zh: "对手离开", en: "Opponent left" }),
+      unknown: t({ zh: "对局结束", en: "Game over" }),
+    },
+    /** A spectator's view: who resigned / ran out of time / left. */
+    sideResigned: {
+      r: t({ zh: "红方认输", en: "Red resigned" }),
+      b: t({ zh: "黑方认输", en: "Black resigned" }),
+    },
+    sideTimeout: {
+      r: t({ zh: "红方超时", en: "Red ran out of time" }),
+      b: t({ zh: "黑方超时", en: "Black ran out of time" }),
+    },
+    sideLeft: {
+      r: t({ zh: "红方离开了对局", en: "Red left the game" }),
+      b: t({ zh: "黑方离开了对局", en: "Black left the game" }),
+    },
+    won: {
+      resign: t({ zh: "对方认输", en: "Your opponent resigned" }),
+      timeout: t({ zh: "对方超时", en: "Your opponent ran out of time" }),
+      checkmate: t({ zh: "绝杀！", en: "Checkmate!" }),
+      perpetual_check: t({
+        zh: "对方长将判负",
+        en: "Your opponent lost by perpetual check",
+      }),
+    },
+    lost: {
+      resign: t({ zh: "你认输了", en: "You resigned" }),
+      timeout: t({ zh: "你超时了", en: "You ran out of time" }),
+      checkmate: t({ zh: "被绝杀", en: "Checkmated" }),
+      abandon: t({ zh: "你离开了对局", en: "You left the game" }),
+      perpetual_check: t({ zh: "长将判负", en: "Lost by perpetual check" }),
+    },
+    verdict: {
+      win: t({ zh: "你赢了！", en: "You won!" }),
+      lose: t({ zh: "你输了", en: "You lost" }),
+      draw: t({ zh: "和棋", en: "Draw" }),
+      r: t({ zh: "红方胜", en: "Red wins" }),
+      b: t({ zh: "黑方胜", en: "Black wins" }),
+    },
+  },
+} satisfies Dictionary;
+
+export default gameWordsContent;

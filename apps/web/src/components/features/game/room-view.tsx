@@ -1,5 +1,4 @@
 import {
-  END_REASON_LABELS,
   legalMoves,
   type PlayerInfo,
   type RoomState,
@@ -10,6 +9,7 @@ import {
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleButton } from "@/components/doodle";
 import {
   moveSounds,
@@ -22,9 +22,10 @@ import {
   useVoicePreset,
 } from "@/game/audio";
 import type { BoardScene, Designs } from "@/game/board-scene";
+import { useGameWords } from "@/game/game-words";
 import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
-import { remainingMs, useRoom } from "@/game/use-room";
+import { type RoomNotice, remainingMs, useRoom } from "@/game/use-room";
 import { boardInset } from "./board-insets";
 import { BoardView } from "./board-view";
 import { ConnectionModeBadge } from "./connection-badge";
@@ -42,13 +43,11 @@ import {
   PencilWiggle,
   PlayerHud,
   roundOf,
-  SIDE_LABEL,
-  tcLabel,
   useFirstCheckHint,
   useToast,
   useWideLayout,
 } from "./game-hud";
-import { ResultPanel, reasonTextFor, verdictFor } from "./result-panel";
+import { ResultPanel, verdictFor } from "./result-panel";
 import { RoomWaiting } from "./room-waiting";
 import { shareOrCopy, useFlag, useRoomLink } from "./share";
 import { SoundButton } from "./sound-settings";
@@ -60,6 +59,9 @@ export function RoomView({ code }: { code: string }) {
   const sceneRef = useRef<BoardScene | null>(null);
   const [classicOnly, setClassicOnly] = useState(false);
   const [toast, showToast] = useToast();
+  const c = useIntlayer("room");
+  const words = useGameWords();
+  const noticeText = useNoticeText();
   const animating = useRef<Promise<void>>(Promise.resolve());
 
   const mySide = state?.you.side ?? null;
@@ -146,7 +148,7 @@ export function RoomView({ code }: { code: string }) {
   );
 
   useEffect(() => {
-    if (room.notice) showToast(room.notice.text);
+    if (room.notice) showToast(noticeText(room.notice));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.notice]);
 
@@ -242,8 +244,8 @@ export function RoomView({ code }: { code: string }) {
     return (
       <div className="paper-grid grid h-dvh place-items-center font-hand text-3xl text-ink-soft">
         {room.status === "reconnecting"
-          ? "连接断开，正在重连…"
-          : "正在进入房间…"}
+          ? c.loading.reconnecting
+          : c.loading.entering}
       </div>
     );
   }
@@ -252,20 +254,20 @@ export function RoomView({ code }: { code: string }) {
   const bottom: Side = orientation;
   const caps = capturesBy(records);
   const offline = room.status !== "open";
-  const tc = tcLabel(state.settings.timeControl);
+  const tc = words.tc(state.settings.timeControl);
 
   const headline =
     state.status === "ended"
-      ? "对局结束"
+      ? c.headline.over
       : turn === mySide
-        ? `轮到你了 · ${SIDE_LABEL[turn]}走棋`
+        ? c.headline.yourTurn({ move: words.toMove(turn) })
         : mySide
-          ? `等对手走 · ${SIDE_LABEL[turn]}走棋`
-          : `${SIDE_LABEL[turn]}走棋`;
+          ? c.headline.waitFoe({ move: words.toMove(turn) })
+          : words.toMove(turn);
   const sub = (
     <>
-      第 {roundOf(records.length)} 回合 · {tc}
-      {mySide ? "" : " · 观战中"}
+      {words.round(roundOf(records.length))} · {tc}
+      {mySide ? "" : c.headline.watching}
       <ConnectionModeBadge transport={room.transport} />
     </>
   );
@@ -276,25 +278,25 @@ export function RoomView({ code }: { code: string }) {
     return {
       side,
       compact,
-      name: p?.name ?? "空位",
+      name: p?.name ?? c.player.empty.value,
       avatar: p?.avatar ?? null,
       avatarSeed: p?.id ?? null,
       you: mySide === side,
-      meta: playerMeta(p),
+      meta: p ? (p.guest ? c.player.guest : null) : c.player.waitingSeat,
       clock: remainingMs(state, side, room.clockOffset),
       active,
       captured: caps[side],
       status:
         mySide === side && offline ? (
-          "重连中…"
+          c.player.reconnecting
         ) : p && !p.connected ? (
-          <span className="text-faint">离线</span>
+          <span className="text-faint">{c.player.offline}</span>
         ) : active ? (
           mySide === side ? (
-            "该你了"
+            c.player.yourTurn
           ) : (
             <>
-              <PencilWiggle /> 思考中…
+              <PencilWiggle /> {c.player.thinking}
             </>
           )
         ) : null,
@@ -310,14 +312,16 @@ export function RoomView({ code }: { code: string }) {
           onClick={() => room.send({ t: "draw_offer" })}
           size={size}
         >
-          {drawPending ? "已提和…" : "求和"}
+          {drawPending ? c.actions.drawOffered : c.actions.offerDraw}
         </DoodleButton>
         <DoodleButton
-          onClick={() => confirm("确定认输吗？") && room.send({ t: "resign" })}
+          onClick={() =>
+            confirm(c.actions.confirmResign.value) && room.send({ t: "resign" })
+          }
           size={size}
           tone="red"
         >
-          认输
+          {c.actions.resign}
         </DoodleButton>
       </>
     ) : null;
@@ -330,7 +334,7 @@ export function RoomView({ code }: { code: string }) {
         onClick={() => sceneRef.current?.resetView()}
         size={size}
       >
-        ◎ 视角
+        {c.actions.view}
       </DoodleButton>
       <DoodleButton
         block={block}
@@ -338,7 +342,7 @@ export function RoomView({ code }: { code: string }) {
         size={size}
         tone={classicOnly ? "green" : "plain"}
       >
-        {classicOnly ? "✓ 只看经典棋子" : "只看经典棋子"}
+        {classicOnly ? c.actions.classicOn : c.actions.classicOff}
       </DoodleButton>
     </>
   );
@@ -350,6 +354,7 @@ export function RoomView({ code }: { code: string }) {
       className={bare ? "flex-1" : "max-h-[600px] min-h-0 flex-1"}
       lines={room.chat}
       mySide={mySide}
+      onQuick={(id) => room.send({ t: "quick", id })}
       onSend={(text) => room.send({ t: "chat", text })}
       spectators={state.spectators}
     />
@@ -401,7 +406,7 @@ export function RoomView({ code }: { code: string }) {
                 size="xs"
                 tone="ghost"
               >
-                ← 大厅
+                {c.actions.lobby}
               </DoodleButton>
               {tools("xs")}
               <SoundButton />
@@ -429,7 +434,7 @@ export function RoomView({ code }: { code: string }) {
                     render={<LocalizedLink to="/" />}
                     size="xs"
                   >
-                    ← 回大厅
+                    {c.actions.backToLobby}
                   </DoodleButton>
                   {tools("xs", true)}
                 </MoreMenu>
@@ -495,9 +500,23 @@ function resultPlayer(p: PlayerInfo | null, you: boolean) {
   return p ? { name: p.name, avatar: p.avatar, seed: p.id, you } : null;
 }
 
-function playerMeta(p: PlayerInfo | null) {
-  if (!p) return "等待入座";
-  return p.guest ? "游客" : null;
+/** HUD toast text of a room notice, in the page's language. */
+function useNoticeText() {
+  const { notices } = useIntlayer("room");
+  const { locale } = useLocale();
+  return useCallback(
+    (notice: RoomNotice) => {
+      // Notice codes come from the server at runtime: dynamic lookup.
+      const known = (notices as Record<string, { value: string } | undefined>)[
+        notice.code
+      ];
+      if (known) return known.value;
+      // Unknown code: the server's Chinese message, on Chinese pages only.
+      if (notice.text && locale !== "en") return notice.text;
+      return notices.unknown.value;
+    },
+    [notices, locale]
+  );
 }
 
 function InviteButton({
@@ -511,13 +530,14 @@ function InviteButton({
 }) {
   const link = useRoomLink(code);
   const [copied, flag] = useFlag();
+  const c = useIntlayer("room");
   return (
     <DoodleButton
       block={block}
       onClick={async () => {
         const r = await shareOrCopy({
-          title: "来纸上谈兵杀一盘",
-          text: `来纸上谈兵看我下棋 · 房间 XQ-${code}`,
+          title: c.share.title.value,
+          text: c.share.watch({ code }).value,
           url: link,
         });
         if (r === "copied") flag();
@@ -525,7 +545,7 @@ function InviteButton({
       size={size}
       tone="yellow"
     >
-      {copied ? "已复制 ✓" : "⇪ 邀请"}
+      {copied ? c.actions.copied : c.actions.invite}
     </DoodleButton>
   );
 }
@@ -556,6 +576,8 @@ function RoomResult({
   onPeekChange: (peek: boolean) => void;
 }) {
   const link = useRoomLink(state.code);
+  const c = useIntlayer("room");
+  const words = useGameWords();
   const me = state.you.side;
   const result = state.result ?? "draw";
   const verdict = verdictFor(result, me);
@@ -566,15 +588,17 @@ function RoomResult({
     ? (game.board[last.to[1]]?.[last.to[0]] ?? null)
     : null;
   const foe = me ? other(me) : null;
-  const opponentName = foe ? (state.players[foe]?.name ?? "对手") : "";
+  const opponentName = foe
+    ? (state.players[foe]?.name ?? c.result.opponent.value)
+    : "";
   const shareText =
     verdict === "win"
-      ? `我在纸上谈兵赢了 ${opponentName} 一局！`
+      ? c.share.won({ name: opponentName }).value
       : verdict === "lose"
-        ? `我在纸上谈兵和 ${opponentName} 杀了一盘，下次一定赢回来！`
+        ? c.share.lost({ name: opponentName }).value
         : verdict === "draw"
-          ? "我在纸上谈兵下了一盘和棋～"
-          : "来纸上谈兵看这盘棋～";
+          ? c.share.drew.value
+          : c.share.watched.value;
   return (
     <ResultPanel
       durationMs={roomDuration(state)}
@@ -585,14 +609,14 @@ function RoomResult({
       lastPiece={
         lastPiece ? { type: lastPiece.type, side: lastPiece.side } : null
       }
-      modeText={tcLabel(state.settings.timeControl)}
+      modeText={words.tc(state.settings.timeControl)}
       onPeekChange={onPeekChange}
       peek={peek}
       note={
         me && foe && state.rematch[foe] && !state.rematch[me]
-          ? `${opponentName} 想再来一局… ✉`
+          ? c.result.wantsRematch({ name: opponentName })
           : me && state.rematch[me]
-            ? `已邀请 ${opponentName} 再来一局，等回复…`
+            ? c.result.invitedRematch({ name: opponentName })
             : null
       }
       primary={
@@ -604,17 +628,17 @@ function RoomResult({
             tone="red"
           >
             {state.rematch[me]
-              ? "等对方同意…"
+              ? c.result.waiting
               : foe && state.rematch[foe]
-                ? "对方想再来！接受"
-                : "再来一局"}
+                ? c.result.accept
+                : c.result.rematch}
           </DoodleButton>
         ) : null
       }
       reason={state.reason}
-      reasonText={reasonTextFor(state.reason, verdict, END_REASON_LABELS)}
+      reasonText={words.reason(state.reason, verdict)}
       records={game.moves}
-      share={{ title: "纸上谈兵", text: shareText, url: link }}
+      share={{ title: c.share.resultTitle.value, text: shareText, url: link }}
       verdict={verdict}
       viewer={me}
       winner={winner}

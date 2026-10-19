@@ -96,10 +96,8 @@ function fuChar(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
 
 export default defineCategory({
   id: "festival",
-  label: "节日",
   stickers: {
     lantern: {
-      label: "灯笼",
       color: "#e03131",
       draw(ctx, c) {
         // hanging loop + tassel
@@ -166,7 +164,6 @@ export default defineCategory({
       },
     },
     hongbao: {
-      label: "红包",
       color: "#e03131",
       draw(ctx, c) {
         const env = rot(rrect(-27, -38, 27, 38, 5), 0.12);
@@ -220,7 +217,6 @@ export default defineCategory({
       },
     },
     fu: {
-      label: "福字",
       color: "#e03131",
       draw(ctx, c) {
         const d: Pt[] = [
@@ -245,7 +241,6 @@ export default defineCategory({
       },
     },
     firecracker: {
-      label: "鞭炮",
       color: "#e03131",
       draw(ctx, c) {
         const a = 0.42;
@@ -308,7 +303,6 @@ export default defineCategory({
       },
     },
     mooncake: {
-      label: "月饼",
       color: "#e8a24a",
       draw(ctx, c) {
         blob(ctx, puff(0, 2, 38, 36, 12, 0.12), c, { wash: 0.6 });
@@ -352,7 +346,6 @@ export default defineCategory({
       },
     },
     pumpkin: {
-      label: "南瓜灯",
       color: "#f76707",
       draw(ctx, c) {
         blob(
@@ -417,7 +410,6 @@ export default defineCategory({
       },
     },
     snowman: {
-      label: "雪人",
       color: "#e03131",
       draw(ctx, c) {
         const SNOW = "#d0ebff";
@@ -477,7 +469,6 @@ export default defineCategory({
       },
     },
     giftbox: {
-      label: "礼物",
       color: "#e64980",
       draw(ctx, c) {
         blob(ctx, rrect(-30, -6, 30, 38, 3), c, { wash: 0.6 });
@@ -510,7 +501,6 @@ export default defineCategory({
       },
     },
     cake: {
-      label: "蛋糕",
       color: "#f783ac",
       draw(ctx, c) {
         blob(ctx, ellipse(0, 34, 42, 7, 30), "#ced4da", { wash: 0.5 });

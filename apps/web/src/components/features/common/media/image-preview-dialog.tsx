@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { imagePreviewDialog } from "@/stores/handlers";
+import { useIntlayer } from "react-intlayer";
 
 const filenameSanitizeRegex = /[^a-z0-9\u4e00-\u9fff]+/g;
 const filenameExtensionRegex = /(\.[a-z0-9]+)$/i;
@@ -56,8 +57,9 @@ function ImagePreviewContent({
   const contentRef = useRef<HTMLDivElement>(null);
   const { download } = useFileDownload();
   const src = images[currentIndex] ?? images[0];
-  const title = payload.title ?? "图片预览";
-  const alt = payload.alt ?? "预览图片";
+  const { imagePreview: text, close } = useIntlayer("ui-common");
+  const title = payload.title ?? text.title.value;
+  const alt = payload.alt ?? text.alt.value;
   const filenameBase =
     payload.filename ??
     `${title.toLowerCase().replace(filenameSanitizeRegex, "-")}.jpg`;
@@ -88,7 +90,7 @@ function ImagePreviewContent({
                 <TooltipTrigger
                   render={
                     <Button
-                      aria-label="上一张"
+                      aria-label={text.prev.value}
                       disabled={currentIndex === 0}
                       onClick={() =>
                         setCurrentIndex((prev) => Math.max(prev - 1, 0))
@@ -100,13 +102,13 @@ function ImagePreviewContent({
                     </Button>
                   }
                 />
-                <TooltipContent>上一张</TooltipContent>
+                <TooltipContent>{text.prev}</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger
                   render={
                     <Button
-                      aria-label="下一张"
+                      aria-label={text.next.value}
                       disabled={currentIndex === images.length - 1}
                       onClick={() =>
                         setCurrentIndex((prev) =>
@@ -120,7 +122,7 @@ function ImagePreviewContent({
                     </Button>
                   }
                 />
-                <TooltipContent>下一张</TooltipContent>
+                <TooltipContent>{text.next}</TooltipContent>
               </Tooltip>
             </>
           )}
@@ -128,7 +130,7 @@ function ImagePreviewContent({
             <TooltipTrigger
               render={
                 <Button
-                  aria-label="下载图片"
+                  aria-label={text.download.value}
                   onClick={() => download({ url: src, filename })}
                   size="icon-xs"
                   variant="ghost"
@@ -137,13 +139,13 @@ function ImagePreviewContent({
                 </Button>
               }
             />
-            <TooltipContent>下载</TooltipContent>
+            <TooltipContent>{text.downloadShort}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  aria-label="切换全屏"
+                  aria-label={text.fullscreen.value}
                   onClick={handleFullscreen}
                   size="icon-xs"
                   variant="ghost"
@@ -152,21 +154,25 @@ function ImagePreviewContent({
                 </Button>
               }
             />
-            <TooltipContent>全屏</TooltipContent>
+            <TooltipContent>{text.fullscreenShort}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
               render={
                 <DialogClose
                   render={
-                    <Button aria-label="关闭" size="icon-xs" variant="ghost" />
+                    <Button
+                      aria-label={close.value}
+                      size="icon-xs"
+                      variant="ghost"
+                    />
                   }
                 >
                   <span className="i-hugeicons-cancel-01 size-4" />
                 </DialogClose>
               }
             />
-            <TooltipContent>关闭</TooltipContent>
+            <TooltipContent>{close}</TooltipContent>
           </Tooltip>
         </div>
       </DialogHeader>

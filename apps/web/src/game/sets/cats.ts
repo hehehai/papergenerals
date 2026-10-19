@@ -824,15 +824,6 @@ const kitten: Body = (pen, p) =>
 
 export default defineSet({
   id: "cats",
-  names: {
-    K: "猫大王",
-    A: "三花猫",
-    B: "胖橘",
-    N: "木马骑手",
-    R: "纸箱车",
-    C: "毛线球炮手",
-    P: "小奶猫",
-  },
   bodies: {
     K: king,
     A: calico,

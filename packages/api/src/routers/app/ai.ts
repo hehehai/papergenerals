@@ -19,7 +19,6 @@ import {
   type Side,
   startOfChinaDay,
 } from "@papergenerals/game";
-import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 import { protectedProcedure } from "../../index";
 import {
@@ -31,6 +30,7 @@ import {
 import { allOrNothing, mockFailingSides } from "../../lib/ai-sides";
 import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
+import { appError } from "../../lib/errors";
 
 /** Max decoded input size (the panel sends 512×512 PNGs). */
 const MAX_INPUT_BYTES = 400 * 1024;
@@ -41,12 +41,12 @@ function decodeDataUrl(dataUrl: string) {
   const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(
     dataUrl
   );
-  if (!match) throw new ORPCError("BAD_REQUEST", { message: "图片格式不对" });
+  if (!match) throw appError("BAD_REQUEST", "ai_bad_image", "图片格式不对");
   const bytes = base64ToBytes(match[2]!);
   if (bytes.length > MAX_INPUT_BYTES)
-    throw new ORPCError("BAD_REQUEST", { message: "图片太大了" });
+    throw appError("BAD_REQUEST", "ai_image_too_large", "图片太大了");
   const type = sniffImageType(bytes);
-  if (!type) throw new ORPCError("BAD_REQUEST", { message: "图片格式不对" });
+  if (!type) throw appError("BAD_REQUEST", "ai_bad_image", "图片格式不对");
   return { bytes, type };
 }
 
@@ -139,20 +139,20 @@ async function reserve(
 function blockedError(block: AiPolishBlock, limit: number) {
   switch (block) {
     case "busy":
-      return new ORPCError("CONFLICT", {
-        message: "上一张还在画呢，等它画完再来～",
-        data: { reason: "busy" },
-      });
+      return appError("CONFLICT", "ai_busy", "上一张还在画呢，等它画完再来～");
     case "quota":
-      return new ORPCError("TOO_MANY_REQUESTS", {
-        message: `今天的 AI 润色次数用完啦（每天 ${limit} 次），明天再来～`,
-        data: { reason: "quota" },
-      });
+      return appError(
+        "TOO_MANY_REQUESTS",
+        "ai_quota",
+        `今天的 AI 润色次数用完啦（每天 ${limit} 次），明天再来～`,
+        { limit }
+      );
     case "global":
-      return new ORPCError("TOO_MANY_REQUESTS", {
-        message: "今天全站的 AI 润色名额用完啦，明天再来～",
-        data: { reason: "global_cap" },
-      });
+      return appError(
+        "TOO_MANY_REQUESTS",
+        "ai_global_cap",
+        "今天全站的 AI 润色名额用完啦，明天再来～"
+      );
   }
 }
 
@@ -208,16 +208,19 @@ export const aiRouter = {
       const apiKey = getEnvValue("AIHUBMIX_API_KEY").trim();
       if (!mock && !apiKey) {
         console.error("[AI] AIHUBMIX_API_KEY is not set (and AI_MOCK != 1)");
-        throw new ORPCError("SERVICE_UNAVAILABLE", {
-          message: "AI 润色暂时用不了，请稍后再试",
-        });
+        throw appError(
+          "SERVICE_UNAVAILABLE",
+          "ai_unavailable",
+          "AI 润色暂时用不了，请稍后再试"
+        );
       }
       // Burst guard (the daily quota below is the real budget).
       if (!(await allowRate("RL_AI", `ai:${userId}`)))
-        throw new ORPCError("TOO_MANY_REQUESTS", {
-          message: "AI 画师忙不过来啦，请一分钟后再试",
-          data: { reason: "rate_limited" },
-        });
+        throw appError(
+          "TOO_MANY_REQUESTS",
+          "ai_rate_limited",
+          "AI 画师忙不过来啦，请一分钟后再试"
+        );
 
       const sources: Partial<Record<Side, ReturnType<typeof decodeDataUrl>>> = {
         r: decodeDataUrl(input.image),
@@ -310,9 +313,7 @@ export const aiRouter = {
             : "unknown";
         console.error(`[AI] polish ${id} failed: ${reason}`);
         await finish({ status: "failed", error: reason }).catch(() => {});
-        throw new ORPCError("INTERNAL_SERVER_ERROR", {
-          message: FAILED_MESSAGE,
-        });
+        throw appError("INTERNAL_SERVER_ERROR", "ai_failed", FAILED_MESSAGE);
       }
 
       // result_key is the red picture; the black one is next to it (`<id>-b.*`).

@@ -1000,15 +1000,6 @@ const soldier: Body = (pen, p) => {
 
 export default defineSet({
   id: "heroes",
-  names: {
-    K: "大将军",
-    A: "谋士",
-    B: "文官",
-    N: "战马",
-    R: "战车",
-    C: "投石机",
-    P: "小兵",
-  },
   bodies: {
     K: general,
     A: strategist,

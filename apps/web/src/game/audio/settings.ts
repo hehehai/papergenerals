@@ -30,12 +30,6 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
   classicVoices: false,
 });
 
-export const BUS_LABELS: Record<AudioBus, string> = {
-  sfx: "音效",
-  voice: "棋子语音",
-  music: "背景音乐",
-};
-
 const KEY = "pg-audio-v1";
 
 const clamp01 = (n: unknown, fallback: number) =>

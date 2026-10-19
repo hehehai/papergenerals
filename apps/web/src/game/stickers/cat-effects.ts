@@ -34,10 +34,8 @@ function zed(cx: number, cy: number, s: number): Pt[] {
 
 export default defineCategory({
   id: "effects",
-  label: "特效",
   stickers: {
     sparkle: {
-      label: "闪光",
       color: "#fcc419",
       draw(ctx, c) {
         blob(ctx, sparkle(-8, 6, 38), c, { wash: 0.6 });
@@ -54,7 +52,6 @@ export default defineCategory({
       },
     },
     zzz: {
-      label: "睡觉zzz",
       color: "#4dabf7",
       draw(ctx, c) {
         blob(ctx, zed(-26, 26, 9), c, { wash: 0.7, line: 1.6 });
@@ -63,7 +60,6 @@ export default defineCategory({
       },
     },
     question: {
-      label: "问号",
       color: "#4c6ef5",
       draw(ctx, c) {
         const hook = tapered(
@@ -104,7 +100,6 @@ export default defineCategory({
       },
     },
     exclaim: {
-      label: "感叹号",
       color: "#f03e3e",
       draw(ctx, c) {
         const bar = smooth(
@@ -151,7 +146,6 @@ export default defineCategory({
       },
     },
     note: {
-      label: "音符",
       color: "#1c7ed6",
       draw(ctx, c) {
         // stems + beam
@@ -210,7 +204,6 @@ export default defineCategory({
       },
     },
     sweat: {
-      label: "汗滴",
       color: "#74c0fc",
       draw(ctx, c) {
         const drop = rot(
@@ -253,7 +246,6 @@ export default defineCategory({
       },
     },
     haha: {
-      label: "哈！",
       color: "#fff3bf",
       draw(ctx, c) {
         const bubble = smooth(
@@ -337,7 +329,6 @@ export default defineCategory({
       },
     },
     flame: {
-      label: "小火苗",
       color: "#ff922b",
       draw(ctx, c) {
         const outer = smooth([
@@ -377,7 +368,6 @@ export default defineCategory({
       },
     },
     rainbow: {
-      label: "彩虹",
       color: "#f03e3e",
       draw(ctx, c) {
         const cols = [c, "#ff922b", "#fcc419", "#51cf66", "#4dabf7"];

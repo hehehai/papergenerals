@@ -20,7 +20,8 @@ import {
   SAMPLE_SET,
   type Side,
 } from "@papergenerals/game";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { RoughBox } from "@/components/doodle";
 import {
   Popover,
@@ -36,25 +37,44 @@ import {
   loadSet,
   SET_CATEGORIES,
 } from "@/game/sets";
-import { useCharacterSets } from "@/game/sets/use-sets";
+import { usePieceSetText } from "@/game/sets/set-text";
 import { cn } from "@/lib/utils";
 import { PieceCharacter } from "./piece-character";
 
 /** Gallery group of 线条套装 / 经典棋子. */
-const PLAIN_CATEGORY = "简约";
+const PLAIN_CATEGORY = "plain";
 
-/** Display data of every starting set, in gallery order. */
-export const STARTER_SETS = BUILTIN_SETS.map((s) => ({
+/** Every starting set with its gallery group, in gallery order. */
+const STARTER_SETS = BUILTIN_SETS.map((s) => ({
   ...s,
-  ...(isCharacterSetId(s.id)
-    ? CHARACTER_SETS[s.id]
-    : s.id === "lines"
-      ? { name: "线条套装", hint: "会转的 3D 线条", category: PLAIN_CATEGORY }
-      : { name: "经典棋子", hint: "朴素的木头棋子", category: PLAIN_CATEGORY }),
+  category: isCharacterSetId(s.id)
+    ? CHARACTER_SETS[s.id].category
+    : PLAIN_CATEGORY,
 }));
 
-/** Display name of a character set (「森林套装」). */
-export const setName = (id: BuiltinArtId) => CHARACTER_SETS[id]?.name ?? id;
+/** Starting sets with their names in the page's language. */
+function useStarterSets() {
+  const names = usePieceSetText();
+  const { gallery: c } = useIntlayer("workshop");
+  return useMemo(
+    () =>
+      STARTER_SETS.map((s) => ({
+        ...s,
+        ...(isCharacterSetId(s.id)
+          ? { name: names.setName(s.id), hint: names.setHint(s.id) }
+          : s.id === "lines"
+            ? { name: c.lines.value, hint: c.linesHint.value }
+            : { name: c.classic.value, hint: c.classicHint.value }),
+        categoryName:
+          s.category === PLAIN_CATEGORY
+            ? c.plain.value
+            : names.category(
+                s.category as Parameters<typeof names.category>[0]
+              ),
+      })),
+    [names, c]
+  );
+}
 
 /** Which built-in set the designs are exactly (pieces only), if any. */
 export function builtinSetIdOf(designs: PieceSetDesigns): BuiltinSetId | null {
@@ -131,13 +151,15 @@ function Chip({
   on,
   onClick,
   children,
+  ...rest
 }: {
   on: boolean;
   onClick: () => void;
   children: React.ReactNode;
-}) {
+} & Record<`data-${string}`, string>) {
   return (
     <button
+      {...rest}
       type="button"
       aria-pressed={on}
       onClick={onClick}
@@ -170,22 +192,28 @@ export function SetGallery({
   onPick: (pieces: PieceSetDesigns["pieces"], sounds?: PieceSounds) => void;
 }) {
   const current = builtinSetIdOf(designs);
-  const [filter, setFilter] = useState<string>("全部");
-  const categories = [
-    ...SET_CATEGORIES.filter((c) => STARTER_SETS.some((s) => s.category === c)),
+  const { gallery: c } = useIntlayer("workshop");
+  const names = usePieceSetText();
+  const starters = useStarterSets();
+  const [filter, setFilter] = useState<string>("all");
+  const categories: string[] = [
+    ...SET_CATEGORIES.filter((cat) =>
+      STARTER_SETS.some((s) => s.category === cat)
+    ),
     PLAIN_CATEGORY,
   ];
-  const shown = STARTER_SETS.filter(
-    (s) => filter === "全部" || s.category === filter
+  const categoryName = (cat: string) =>
+    cat === "all"
+      ? c.all.value
+      : cat === PLAIN_CATEGORY
+        ? c.plain.value
+        : names.category(cat as (typeof SET_CATEGORIES)[number]);
+  const shown = starters.filter(
+    (s) => filter === "all" || s.category === filter
   );
-  const pick = async (s: (typeof STARTER_SETS)[number]) => {
+  const pick = async (s: (typeof starters)[number]) => {
     if (current === s.id) return;
-    if (
-      current === null &&
-      !window.confirm(
-        `换成「${s.name}」会替换现在的 7 种棋子（自绘、贴纸、AI 图的选择都会换掉），确定吗？`
-      )
-    )
+    if (current === null && !window.confirm(c.confirm({ set: s.name }).value))
       return;
     const sounds = isCharacterSetId(s.id)
       ? await loadSet(s.id).then(
@@ -198,18 +226,21 @@ export function SetGallery({
   return (
     <div data-testid="starter-sets">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h3 className="font-hand text-2xl text-ink-soft">套装画廊</h3>
-        <span className="text-[15px] text-faint">
-          点一套换上 · 也可以在上面每种棋子的「角色▾」里混搭
-        </span>
+        <h3 className="font-hand text-2xl text-ink-soft">{c.title}</h3>
+        <span className="text-[15px] text-faint">{c.note}</span>
       </div>
       <div
         className="-mx-1 mt-1.5 flex gap-1.5 overflow-x-auto px-1 pb-1"
         data-testid="set-filters"
       >
-        {["全部", ...categories].map((c) => (
-          <Chip key={c} on={filter === c} onClick={() => setFilter(c)}>
-            {c}
+        {["all", ...categories].map((cat) => (
+          <Chip
+            data-category={cat}
+            key={cat}
+            on={filter === cat}
+            onClick={() => setFilter(cat)}
+          >
+            {categoryName(cat)}
           </Chip>
         ))}
       </div>
@@ -265,7 +296,7 @@ export function SetGallery({
                   {on ? " ✓" : ""}
                 </span>
                 <span className="block truncate text-[13px] leading-4 text-pencil">
-                  {s.category} · {s.hint}
+                  {s.categoryName} · {s.hint}
                 </span>
               </span>
             </button>
@@ -306,19 +337,19 @@ export function CharacterPicker({
   value: BuiltinArtId | null;
   onPick: (id: BuiltinArtId) => void;
 }) {
-  const defs = useCharacterSets(CHARACTER_SET_IDS);
+  const names = usePieceSetText();
   return (
     <div className="grid grid-cols-3 gap-1.5" data-testid="character-picker">
       {CHARACTER_SET_IDS.map((id) => {
         const on = value === id;
-        const name = defs[id]?.names[type];
+        const name = names.character(id, type);
         return (
           <button
             key={id}
             type="button"
             aria-pressed={on}
             data-set={id}
-            title={`${setName(id)} · ${name ?? ""}`}
+            title={`${names.setName(id)} · ${name}`}
             onClick={() => onPick(id)}
             className={cn(
               "dd-focus relative isolate flex min-w-0 flex-col items-center px-1 pt-1 pb-0.5 transition-transform hover:-rotate-2"
@@ -332,10 +363,10 @@ export function CharacterPicker({
             />
             <PieceCharacter type={type} side={side} size={56} set={id} />
             <span className="w-full truncate text-center text-[13px] leading-4">
-              {name ?? "…"}
+              {name}
             </span>
             <span className="w-full truncate text-center text-[11px] leading-3 text-faint">
-              {setName(id)}
+              {names.setName(id)}
             </span>
           </button>
         );
@@ -366,26 +397,27 @@ export function PieceSourceToggle({
   const [open, setOpen] = useState(false);
   const builtin = builtinArtOf(design);
   const drawn = now === "sketch" || now === "wire";
+  const { source: c } = useIntlayer("workshop");
   const options: [PieceSourcePick, string, string, boolean][] = [
     [
       "builtin",
-      now === "builtin" ? "角色▾" : "角色",
-      "内置套装的角色 · 再点一下换别的套装",
+      now === "builtin" ? c.builtinOpen.value : c.builtin.value,
+      c.builtinHint.value,
       now === "builtin",
     ],
     [
       "drawing",
-      "自绘",
+      c.drawing.value,
       !design?.strokes.length
-        ? "我画的棋子（没画就用经典棋子）"
+        ? c.drawingEmpty.value
         : now === "wire"
-          ? "我画的线稿 · 彩色铁丝（风格在「绘制」页切换）"
-          : "我画的线稿 · 纸片（风格在「绘制」页切换）",
+          ? c.drawingWire.value
+          : c.drawingPaper.value,
       drawn,
     ],
   ];
   if (hasAi || aiArtOf(design))
-    options.push(["paper", "AI", "AI 纸片版", now === "paper"]);
+    options.push(["paper", c.ai.value, c.aiHint.value, now === "paper"]);
   const style = (on: boolean) =>
     on
       ? {
@@ -398,7 +430,7 @@ export function PieceSourceToggle({
   return (
     <fieldset
       className="mt-1.5 flex items-center gap-0.5 rounded-[10px_4px_9px_5px/5px_9px_4px_10px] border-[1.5px] border-ink-soft/70 bg-paper-white p-0.5 text-sm leading-5 whitespace-nowrap"
-      aria-label="显示方式"
+      aria-label={c.label.value}
       data-testid="display-toggle"
     >
       {options.map(([v, short, label, on]) => {
@@ -410,7 +442,7 @@ export function PieceSourceToggle({
                   <button
                     type="button"
                     aria-pressed
-                    aria-label={`${short} · 换别的套装的角色`}
+                    aria-label={c.pickOther({ label: short }).value}
                     data-display={v}
                     className="dd-focus rounded-md px-1.5 transition-colors"
                     title={label}
@@ -425,7 +457,7 @@ export function PieceSourceToggle({
                 data-testid="character-popover"
               >
                 <p className="font-hand text-2xl leading-none">
-                  换角色 ·{" "}
+                  {c.swap}{" "}
                   <span
                     className="font-brush"
                     style={{ color: sideColor(side) }}

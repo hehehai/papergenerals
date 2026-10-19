@@ -17,7 +17,6 @@ import {
 
 export const moreFace = {
   sunglasses: {
-    label: "墨镜",
     color: "#2b2420",
     draw(ctx, c) {
       const lens = smooth([
@@ -80,7 +79,6 @@ export const moreFace = {
     },
   },
   monocle: {
-    label: "单片眼镜",
     color: "#f2b705",
     draw(ctx, c) {
       flat(ctx, ellipse(-8, -8, 22, 22, 30), "#d0ebff", 0.5);
@@ -123,7 +121,6 @@ export const moreFace = {
     },
   },
   blush: {
-    label: "腮红",
     color: "#ff8fab",
     draw(ctx, c) {
       blob(ctx, ellipse(0, 0, 36, 20, 30), c, { wash: 0.55, line: 1.4 });
@@ -147,7 +144,6 @@ export const moreFace = {
     },
   },
   eyepatch: {
-    label: "眼罩",
     color: "#2b2420",
     draw(ctx, c) {
       const strap = tapered(
@@ -200,7 +196,6 @@ export const moreFace = {
     },
   },
   grin: {
-    label: "大笑嘴",
     color: "#c92a2a",
     draw(ctx, c) {
       const mouth = smooth(
@@ -278,7 +273,6 @@ export const moreFace = {
     },
   },
   tongue: {
-    label: "吐舌头",
     color: "#f783ac",
     draw(ctx, c) {
       const tongue = smooth(
@@ -339,7 +333,6 @@ export const moreFace = {
     },
   },
   lips: {
-    label: "红唇",
     color: "#e03131",
     draw(ctx, c) {
       const upper = smooth(

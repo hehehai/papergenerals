@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useAdminUpload, usePublicUpload, useUpload } from "@/hooks/use-upload";
 import { getErrorMessage } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { useIntlayer } from "react-intlayer";
 
 interface ImageUploadProps {
   value?: string | null;
@@ -56,11 +57,12 @@ export function ImageUpload({
         return useAdminUpload;
     }
   };
+  const { upload: text } = useIntlayer("ui-common");
   const useUploadHook = getUploadHook();
   const { upload, isUploading } = useUploadHook({
     onSuccess: (result) => onChange(result.url),
     onError: (error) => {
-      toast.error(getErrorMessage(error, "上传失败，请稍后再试"));
+      toast.error(getErrorMessage(error, text.failedRetry.value));
     },
   });
 
@@ -105,7 +107,7 @@ export function ImageUpload({
       }
       return (
         <img
-          alt="已上传的图片"
+          alt={text.uploaded.value}
           className={cn("object-cover", sizeClass, "rounded-lg")}
           src={image}
         />

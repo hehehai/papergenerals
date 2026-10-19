@@ -11,6 +11,7 @@ import {
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { type ReactNode, useMemo, useState } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
 import { encode } from "uqr";
 import {
   Cloud,
@@ -32,8 +33,10 @@ import {
   Underline,
   Whale,
 } from "@/components/doodle";
+import { canvasFont } from "@/game/canvas-fonts";
+import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
-import { SIDE_INK, SIDE_LABEL, tcLabel } from "./game-hud";
+import { SIDE_INK } from "./game-hud";
 import { PieceCharacter, pieceCharacterUrl } from "./piece-character";
 import {
   canWebShare,
@@ -50,9 +53,11 @@ export function RoomWaiting({ state }: { state: RoomState }) {
   // Client-only route (ssr: false), so the browser can be asked right away.
   const [wechat] = useState(isWeChat);
   const [webShare] = useState(canWebShare);
+  const { share, waiting: c } = useIntlayer("room");
+  const { locale } = useLocale();
   const shareData = {
-    title: "来纸上谈兵杀一盘",
-    text: `我在纸上谈兵开了房间 XQ-${state.code}，点开就能坐到我对面：`,
+    title: share.title.value,
+    text: share.invite({ code: state.code }).value,
     url: link,
   };
   const [copied, flagCopied] = useFlag();
@@ -83,24 +88,22 @@ export function RoomWaiting({ state }: { state: RoomState }) {
             className="font-hand text-[22px] text-ink-soft hover:text-ink"
             to="/"
           >
-            ← 返回大厅
+            {c.back}
           </LocalizedLink>
           <h1 className="font-brush text-[42px] leading-tight text-ink lg:text-[60px]">
             <Underline color="#3c4fae" seed={2}>
-              {seated ? "创建房间" : "等待开局"}
+              {seated ? c.titleHost : c.titleGuest}
             </Underline>
           </h1>
           <p className="font-hand text-[20px] text-faint lg:text-[24px]">
-            {seated
-              ? "把链接发给朋友，坐下就能开杀"
-              : "棋局还没开始，先坐下看看"}
+            {seated ? c.subHost : c.subGuest}
           </p>
         </header>
 
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-[100px]">
           {/* left: code, QR, link, share */}
           <DoodleCard className="px-5 pt-5 pb-6 lg:px-8 lg:pt-7" seed="share">
-            <div className="font-hand text-[24px] text-ink-soft">房间号</div>
+            <div className="font-hand text-[24px] text-ink-soft">{c.code}</div>
             <div
               className="relative isolate mt-1 inline-block px-5 py-1"
               data-testid="room-code"
@@ -117,32 +120,32 @@ export function RoomWaiting({ state }: { state: RoomState }) {
               </span>
             </div>
             <p className="mt-1 font-hand text-[18px] text-faint">
-              朋友在首页输入房间号也能进来
+              {c.codeHint}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
               <QrCode
                 className="w-[168px] lg:w-[184px]"
-                label={`XQ-${state.code}`}
+                label={c.qrLabel({ code: `XQ-${state.code}` }).value}
                 text={link}
               />
               <div className="font-hand text-[24px] leading-[1.6] text-ink-soft">
-                手机扫一扫
+                {c.scan1}
                 <br />
-                直接坐到
+                {c.scan2}
                 <br />
-                对面的位置 ↙
+                {c.scan3}
                 <div className="font-hand text-[18px] text-faint">
-                  （不用下载 App）
+                  {c.noApp}
                 </div>
               </div>
             </div>
 
             <DoodleInput
-              aria-label="房间链接"
+              aria-label={c.linkLabel.value}
               end={
                 <DoodleButton onClick={copy} size="sm" tone="yellow">
-                  {copied ? "已复制 ✓" : "复制"}
+                  {copied ? c.copied : c.copy}
                 </DoodleButton>
               }
               frameClassName="mt-5"
@@ -157,21 +160,27 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                 {webShare && (
                   <RoundAction
                     icon={<ShareIcon />}
-                    label="系统分享"
+                    label={c.systemShare.value}
                     onClick={invite}
                     tone="green"
                   />
                 )}
                 <RoundAction
                   icon={<LinkIcon />}
-                  label={copied ? "已复制 ✓" : "复制链接"}
+                  label={copied ? c.copied.value : c.copyLink.value}
                   onClick={copy}
                   tone="yellow"
                 />
                 <RoundAction
                   icon={<DownloadIcon />}
-                  label="保存二维码"
-                  onClick={() => void saveQrPng(link, state.code)}
+                  label={c.saveQr.value}
+                  onClick={() =>
+                    void saveQrPng(link, {
+                      caption: c.qrCaption({ code: state.code }).value,
+                      file: c.qrFile({ code: state.code }).value,
+                      locale,
+                    })
+                  }
                   tone="blue"
                 />
               </div>
@@ -179,11 +188,11 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                 className="ml-auto w-fit max-w-[250px] font-hand text-[20px] leading-snug text-[#3a3020]"
                 rotate={-3}
               >
-                对手一进房间，
+                {c.autoStart1}
                 <br />
-                棋局就自动开始，
+                {c.autoStart2}
                 <br />
-                不用再点开始 ✈
+                {c.autoStart3}
               </StickyNote>
             </div>
           </DoodleCard>
@@ -192,12 +201,12 @@ export function RoomWaiting({ state }: { state: RoomState }) {
           <DoodleCard className="px-5 pt-5 pb-6 lg:px-8 lg:pt-7" seed="seats">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-hand text-[30px] text-ink">
-                等待对手
+                {c.waitingFoe}
                 <span className="pg-wiggle inline-block">…</span>
               </h2>
               {state.spectators > 0 && (
                 <span className="font-cute text-[15px] text-faint">
-                  {state.spectators} 人在围观
+                  {c.spectators({ count: state.spectators })}
                 </span>
               )}
             </div>
@@ -211,7 +220,7 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                 you={seated === first}
               />
               <span className="font-brush text-[44px] text-ink lg:text-[64px]">
-                对
+                {c.versus}
               </span>
               <Seat
                 invited={invited}
@@ -226,10 +235,10 @@ export function RoomWaiting({ state }: { state: RoomState }) {
 
             <div className="mt-6 flex flex-wrap gap-4">
               <DoodleButton render={<LocalizedLink to="/" />} size="md">
-                {seated ? "取消房间" : "回大厅"}
+                {seated ? c.cancel : c.lobby}
               </DoodleButton>
               <DoodleButton className="min-w-0 flex-1" disabled size="md">
-                开始对局（等待对手）
+                {c.start}
               </DoodleButton>
             </div>
           </DoodleCard>
@@ -249,7 +258,7 @@ export function RoomWaiting({ state }: { state: RoomState }) {
             rotate={2}
             tape={false}
           >
-            点右上角 ··· 发送给朋友
+            {c.wechat}
           </StickyNote>
         </div>
       )}
@@ -272,6 +281,8 @@ function Seat({
   onInvite: () => void;
   invited: boolean;
 }) {
+  const { seat: c } = useIntlayer("room");
+  const words = useGameWords();
   if (!player)
     return (
       <DoodleCard
@@ -282,17 +293,17 @@ function Seat({
       >
         <WigglePencil />
         <div className="mt-3 font-hand text-[22px] text-ink-soft lg:text-[24px]">
-          等待对手加入…
+          {c.waiting}
         </div>
         <div className="font-cute text-[15px] text-faint">
-          {SIDE_LABEL[side]} · 空位
+          {c.empty({ side: words.side(side) })}
         </div>
         <button
           className="mt-2 font-hand text-[20px] text-crayon-blue hover:underline"
           onClick={onInvite}
           type="button"
         >
-          {invited ? "链接已复制 ✓" : "+ 邀请好友"}
+          {invited ? c.linkCopied : c.invite}
         </button>
       </DoodleCard>
     );
@@ -334,11 +345,11 @@ function Seat({
       </span>
       <div className="mt-2 max-w-full truncate font-cute text-[19px] text-ink lg:text-[22px]">
         {player.name}
-        {you && "（我）"}
+        {you && c.me}
       </div>
       <div className="font-cute text-[14px] text-pencil lg:text-[15px]">
-        <span style={{ color: SIDE_INK[side] }}>{SIDE_LABEL[side]}</span>
-        {player.guest ? " · 游客" : ""}
+        <span style={{ color: SIDE_INK[side] }}>{words.side(side)}</span>
+        {player.guest ? c.guest : ""}
       </div>
       <div
         className={cn(
@@ -346,7 +357,7 @@ function Seat({
           player.connected ? "text-crayon-green-text" : "text-faint"
         )}
       >
-        {player.connected ? "✓ 已准备" : "暂时离开了…"}
+        {player.connected ? c.ready : c.away}
       </div>
     </DoodleCard>
   );
@@ -468,10 +479,12 @@ function SettingRow({
 
 function Settings({ state }: { state: RoomState }) {
   const s = state.settings;
-  const tcValue = s.timeControl ? tcLabel(s.timeControl) : "none";
-  const tcOptions = [
+  const { settings: c } = useIntlayer("room");
+  const words = useGameWords();
+  const tcValue = s.timeControl ? words.tc(s.timeControl) : "none";
+  const tcOptions: { value: string; label: ReactNode }[] = [
     ...Object.keys(TIME_CONTROLS).map((k) => ({ value: k, label: k })),
-    { value: "none", label: "不限时" },
+    { value: "none", label: c.noClock },
   ];
   // New optional setting; rooms created before it existed are listed.
   const listed = (s as { listed?: boolean }).listed !== false;
@@ -479,46 +492,40 @@ function Settings({ state }: { state: RoomState }) {
     tcOptions.push({ value: tcValue, label: tcValue });
   return (
     <div className="mt-6 space-y-3.5" data-testid="room-settings">
-      <SettingRow label="计时">
+      <SettingRow label={c.clock.value}>
         <StaticChips options={tcOptions} value={tcValue} />
       </SettingRow>
-      <SettingRow label="谁能进来">
+      <SettingRow label={c.who.value}>
         <StaticChips
           options={[
-            { value: "listed", label: "已公开到房间列表" },
-            { value: "invite", label: "仅限邀请" },
+            { value: "listed", label: c.listed },
+            { value: "invite", label: c.invite },
           ]}
           value={listed ? "listed" : "invite"}
           variant="chip"
         />
       </SettingRow>
-      <SettingRow label="自定义棋子">
+      <SettingRow label={c.custom.value}>
         <DoodleToggle
           checked={s.allowCustomPieces}
           disabled
-          hint={
-            s.allowCustomPieces
-              ? "双方都能用自己画的棋子"
-              : "本局双方都用经典棋子"
-          }
-          label={s.allowCustomPieces ? "允许" : "不允许"}
+          hint={s.allowCustomPieces ? c.customOn : c.customOff}
+          label={s.allowCustomPieces ? c.allowed : c.notAllowed}
           onCheckedChange={() => {}}
           size="sm"
         />
       </SettingRow>
-      <SettingRow label="执子">
+      <SettingRow label={c.side.value}>
         <StaticChips
           options={[
-            { value: "r", label: "红方先手" },
-            { value: "b", label: "黑方" },
-            { value: "random", label: "随机" },
+            { value: "r", label: c.red },
+            { value: "b", label: c.black },
+            { value: "random", label: c.random },
           ]}
           value={s.hostSide}
         />
       </SettingRow>
-      <p className="font-hand text-[16px] text-faint">
-        房间设置在创建时就定好了
-      </p>
+      <p className="font-hand text-[16px] text-faint">{c.fixed}</p>
     </div>
   );
 }
@@ -665,7 +672,7 @@ export function QrCode({
     >
       <RoughBox bg="#fff" stroke="#2f2b3a" strokeWidth={2.2} />
       <svg
-        aria-label={`${label} 房间二维码`}
+        aria-label={label}
         className="size-full"
         role="img"
         shapeRendering="crispEdges"
@@ -682,7 +689,10 @@ export function QrCode({
 }
 
 /** Download the QR code as a PNG with the room code under it. */
-async function saveQrPng(text: string, code: string) {
+async function saveQrPng(
+  text: string,
+  { caption, file, locale }: { caption: string; file: string; locale: string }
+) {
   const qr = qrMatrix(text);
   const scale = 16;
   const margin = 4 * scale;
@@ -724,16 +734,16 @@ async function saveQrPng(text: string, code: string) {
     // no logo, the code still scans
   }
   ctx.fillStyle = "#c8401f";
-  ctx.font = '44px "ZCOOL KuaiLe", sans-serif';
+  ctx.font = await canvasFont("cute", 44, locale);
   ctx.textAlign = "center";
-  ctx.fillText(`纸上谈兵 · XQ-${code}`, w / 2, w + 40);
+  ctx.fillText(caption, w / 2, w + 40);
   const blob = await new Promise<Blob | null>((r) =>
     canvas.toBlob(r, "image/png")
   );
   if (!blob) return;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `纸上谈兵-XQ-${code}.png`;
+  a.download = file;
   document.body.appendChild(a);
   a.click();
   a.remove();

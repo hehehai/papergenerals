@@ -9,9 +9,12 @@ import {
   type MoveRecord,
   PIECE_NAMES,
   type PieceType,
+  QUICK_CHAT_IDS,
+  type QuickChatId,
   type Side,
 } from "@papergenerals/game";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   PgAvatar,
   DoodleButton,
@@ -23,21 +26,12 @@ import {
   Underline,
 } from "@/components/doodle";
 import { Pen } from "@/components/doodle/lib/pen";
+import { useGameWords } from "@/game/game-words";
 import { formatClock } from "@/game/replay";
 import { cn } from "@/lib/utils";
 
-export const SIDE_LABEL: Record<Side, string> = { r: "红方", b: "黑方" };
 /** Ink colors of the two sides on paper (mockup 03). */
 export const SIDE_INK: Record<Side, string> = { r: "#b8401f", b: "#2a3488" };
-
-export function tcLabel(
-  tc: { initialMs: number; incrementMs: number } | null | undefined
-) {
-  if (!tc) return "不限时";
-  const m = Math.round(tc.initialMs / 60_000);
-  const s = Math.round(tc.incrementMs / 1000);
-  return s ? `${m}+${s}` : `${m} 分钟`;
-}
 
 /** Pieces each side has captured (red's list holds black pieces). */
 export function capturesBy(records: readonly MoveRecord[]) {
@@ -126,6 +120,7 @@ export function PieceToken({
   side: Side;
   size?: number;
 }) {
+  const words = useGameWords();
   return (
     <span
       className="inline-grid shrink-0 place-items-center rounded-full font-cute leading-none"
@@ -137,7 +132,7 @@ export function PieceToken({
         background: side === "r" ? "#fff3e8" : "#eef0fb",
         border: `1.5px solid ${SIDE_INK[side]}`,
       }}
-      title={PIECE_NAMES[side][type]}
+      title={`${PIECE_NAMES[side][type]} · ${words.piece(type)}`}
     >
       {PIECE_NAMES[side][type]}
     </span>
@@ -182,6 +177,8 @@ export function PlayerHud({
 }: PlayerHudProps) {
   const low = clock !== null && active && clock < 30_000;
   const foe: Side = side === "r" ? "b" : "r";
+  const { player: c } = useIntlayer("game-hud");
+  const words = useGameWords();
   return (
     <DoodleCard
       className={cn(
@@ -215,14 +212,14 @@ export function PlayerHud({
               <span
                 className="ml-1 shrink-0 self-center rounded-[6px_3px_6px_3px] border-[1.5px] px-1 text-[13px] leading-[18px]"
                 style={{ borderColor: SIDE_INK[side], color: SIDE_INK[side] }}
-                title="这是你"
+                title={c.youTitle.value}
               >
-                我
+                {c.you}
               </span>
             )}
           </div>
           <div className="truncate font-cute text-[14px] text-pencil">
-            <span style={{ color: SIDE_INK[side] }}>{SIDE_LABEL[side]}</span>
+            <span style={{ color: SIDE_INK[side] }}>{words.side(side)}</span>
             {meta ? <> · {meta}</> : null}
           </div>
         </div>
@@ -246,7 +243,7 @@ export function PlayerHud({
           compact ? "mt-0.5 min-h-5" : "mt-1.5 min-h-6"
         )}
       >
-        <span className="shrink-0">吃子</span>
+        <span className="shrink-0">{c.captured}</span>
         <span className="flex min-w-0 flex-wrap gap-0.5">
           {captured.length === 0 ? (
             <span className="text-faint">—</span>
@@ -317,6 +314,8 @@ export function MoveStrip({
   title?: boolean;
 }) {
   const ref = useRef<HTMLOListElement>(null);
+  const { moves: c } = useIntlayer("game-hud");
+  const words = useGameWords();
   useEffect(() => {
     ref.current?.scrollTo({ top: ref.current.scrollHeight });
   }, [records.length]);
@@ -333,7 +332,7 @@ export function MoveStrip({
     const side: Side = i % 2 === 0 ? "r" : "b";
     const text = (
       <span className="whitespace-nowrap" style={{ color: SIDE_INK[side] }}>
-        {m.notation}
+        {words.move(m)}
       </span>
     );
     return i === last ? (
@@ -370,14 +369,14 @@ export function MoveStrip({
       <div className="paper-torn flex min-h-0 flex-1 flex-col px-4 pt-5 pb-3">
         {title && (
           <h3 className="font-hand text-[26px] leading-[30px] text-ink">
-            棋谱
+            {c.title}
           </h3>
         )}
         <ol
           className="min-h-0 flex-1 overflow-y-auto font-hand text-[19px] leading-[30px] [scrollbar-width:thin]"
           ref={ref}
         >
-          {rows.length ? rows : <li className="text-faint">还没有落子</li>}
+          {rows.length ? rows : <li className="text-faint">{c.empty}</li>}
         </ol>
       </div>
     </div>
@@ -386,18 +385,26 @@ export function MoveStrip({
 
 // ---------------------------------------------------------------- chat
 
-export const QUICK_CHAT = [
-  "你好！",
-  "好棋！",
-  "快点吧～",
-  "再来一局？",
-  "哈哈",
-];
+/** Quick phrases in the page's language, by id. */
+export function useQuickChat(): Record<QuickChatId, string> {
+  const { quick } = useIntlayer("game-hud").chat;
+  return useMemo(
+    () => ({
+      hello: quick.hello.value,
+      nice_move: quick.nice_move.value,
+      hurry: quick.hurry.value,
+      rematch: quick.rematch.value,
+      haha: quick.haha.value,
+    }),
+    [quick]
+  );
+}
 
 export function ChatPanel({
   lines,
   mySide,
   onSend,
+  onQuick,
   canChat,
   spectators,
   className,
@@ -406,6 +413,8 @@ export function ChatPanel({
   lines: readonly ChatLine[];
   mySide: Side | null;
   onSend: (text: string) => void;
+  /** Send a quick phrase by id (shown in each player's language). */
+  onQuick: (id: QuickChatId) => void;
   canChat: boolean;
   spectators: number;
   className?: string;
@@ -414,6 +423,8 @@ export function ChatPanel({
 }) {
   const [text, setText] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+  const { chat: c } = useIntlayer("game-hud");
+  const quick = useQuickChat();
   useEffect(() => {
     ref.current?.scrollTo({ top: ref.current.scrollHeight });
   }, [lines.length]);
@@ -422,11 +433,11 @@ export function ChatPanel({
       {!bare && (
         <div className="flex items-baseline gap-3 px-1">
           <Underline className="font-cute text-[19px] text-ink" single>
-            聊天
+            {c.title}
           </Underline>
           {spectators > 0 && (
             <span className="font-cute text-[15px] text-faint">
-              观战 ({spectators})
+              {c.spectators({ count: spectators })}
             </span>
           )}
         </div>
@@ -437,7 +448,7 @@ export function ChatPanel({
         ref={ref}
       >
         {lines.length === 0 && (
-          <p className="font-hand text-[18px] text-faint">打个招呼吧～</p>
+          <p className="font-hand text-[18px] text-faint">{c.empty}</p>
         )}
         {lines.map((l) => {
           const mine = l.from !== null && l.from === mySide;
@@ -459,7 +470,7 @@ export function ChatPanel({
               {!mine && (l.from === null || mySide === null) && (
                 <span className="px-1 font-cute text-[13px] text-faint">
                   {l.name}
-                  {l.from === null && " · 观战"}
+                  {l.from === null && c.spectatorTag}
                 </span>
               )}
               <div className="relative isolate px-3 py-1.5 font-hand text-[19px] leading-snug break-all text-ink">
@@ -469,23 +480,24 @@ export function ChatPanel({
                   stroke={tint.stroke}
                   strokeWidth={1.5}
                 />
-                {l.text}
+                {l.quick ? (quick[l.quick] ?? l.text) : l.text}
               </div>
             </div>
           );
         })}
       </div>
       <div className="flex flex-wrap gap-1.5 px-1 pb-2">
-        {QUICK_CHAT.map((q) => (
+        {QUICK_CHAT_IDS.map((id) => (
           <button
             className="relative isolate px-2 py-0.5 font-cute text-[15px] text-ink hover:-rotate-1 disabled:opacity-50"
+            data-quick={id}
             disabled={!canChat}
-            key={q}
-            onClick={() => onSend(q)}
+            key={id}
+            onClick={() => onQuick(id)}
             type="button"
           >
             <RoughBox bg="#fff" radius={10} strokeWidth={1.3} />
-            {q}
+            {quick[id]}
           </button>
         ))}
       </div>
@@ -498,15 +510,15 @@ export function ChatPanel({
         }}
       >
         <DoodleInput
-          aria-label="聊天内容"
+          aria-label={c.label.value}
           end={
             <DoodleButton disabled={!canChat} size="xs" type="submit">
-              发送
+              {c.send}
             </DoodleButton>
           }
           maxLength={60}
           onChange={(e) => setText(e.target.value)}
-          placeholder="说点什么… ✎"
+          placeholder={c.placeholder.value}
           size="sm"
           value={text}
         />
@@ -578,6 +590,7 @@ export function CheckNote({
   at: "top" | "bottom";
   compact?: boolean;
 }) {
+  const { check } = useIntlayer("game-hud");
   return (
     <div
       className={cn(
@@ -608,7 +621,7 @@ export function CheckNote({
         rotate={-5}
         tone="pink"
       >
-        将军!
+        {check}
       </StickyNote>
     </div>
   );
@@ -643,6 +656,7 @@ export function useFirstCheckHint(inCheck: boolean) {
 }
 
 export function CheckHintNote({ compact }: { compact?: boolean }) {
+  const { checkHint: c } = useIntlayer("game-hud");
   return (
     <StickyNote
       className={cn(
@@ -656,11 +670,11 @@ export function CheckHintNote({ compact }: { compact?: boolean }) {
       tape={false}
       tone="blue"
     >
-      被将军时
+      {c.line1}
       <br />
-      只有能解将的
+      {c.line2}
       <br />
-      走法会亮起哦
+      {c.line3}
     </StickyNote>
   );
 }
@@ -672,6 +686,7 @@ export function DrawOfferNote({
   onAnswer: (accept: boolean) => void;
   className?: string;
 }) {
+  const { drawOffer: c } = useIntlayer("game-hud");
   return (
     <StickyNote
       className={cn(
@@ -681,14 +696,14 @@ export function DrawOfferNote({
       data-testid="draw-offer"
       rotate={-2}
     >
-      对方提议和棋
-      <p className="font-cute text-[15px] text-pencil">同意的话这局就算和棋</p>
+      {c.title}
+      <p className="font-cute text-[15px] text-pencil">{c.hint}</p>
       <div className="mt-2 flex justify-center gap-2">
         <DoodleButton onClick={() => onAnswer(true)} size="sm" tone="green">
-          同意
+          {c.accept}
         </DoodleButton>
         <DoodleButton onClick={() => onAnswer(false)} size="sm">
-          拒绝
+          {c.decline}
         </DoodleButton>
       </div>
     </StickyNote>
@@ -756,6 +771,7 @@ export function MobileDock({
 }) {
   const [open, setOpen] = useState<SheetTab | null>(null);
   const [seen, setSeen] = useState(0);
+  const { dock: c } = useIntlayer("game-hud");
   const unread = open === "chat" ? 0 : Math.max(0, chatCount - seen);
   const show = (tab: SheetTab | null) => {
     // Lines read while the chat tab was open count as seen.
@@ -775,7 +791,7 @@ export function MobileDock({
           size="xs"
           tone={open === "moves" ? "yellow" : "plain"}
         >
-          棋谱
+          {c.moves}
         </DoodleButton>
         {chat && (
           <DoodleButton
@@ -783,7 +799,7 @@ export function MobileDock({
             size="xs"
             tone={open === "chat" ? "yellow" : "plain"}
           >
-            聊天
+            {c.chat}
             {unread > 0 && (
               <span className="ml-1 inline-grid size-4 place-items-center rounded-full bg-crayon-red text-[11px] text-white">
                 {unread > 9 ? "9+" : unread}
@@ -807,7 +823,7 @@ export function MobileDock({
                 type="button"
               >
                 <Underline hidden={open !== "moves"} single>
-                  棋谱
+                  {c.moves}
                 </Underline>
               </button>
               {chat && (
@@ -817,12 +833,12 @@ export function MobileDock({
                   type="button"
                 >
                   <Underline hidden={open !== "chat"} single>
-                    聊天
+                    {c.chat}
                   </Underline>
                 </button>
               )}
               <button
-                aria-label="收起"
+                aria-label={c.close.value}
                 className="ml-auto px-2 font-cute text-[22px] text-pencil"
                 onClick={() => show(null)}
                 type="button"
@@ -843,11 +859,12 @@ export function MobileDock({
 /** 「⋯」 menu for the mobile top bar (视角 / 只看经典棋子 / 邀请…). */
 export function MoreMenu({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { dock: c } = useIntlayer("game-hud");
   return (
     <div className="pointer-events-auto relative">
       <DoodleButton
         aria-expanded={open}
-        aria-label="更多"
+        aria-label={c.more.value}
         onClick={() => setOpen((v) => !v)}
         size="xs"
       >

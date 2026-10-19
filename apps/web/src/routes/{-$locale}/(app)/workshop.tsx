@@ -43,7 +43,7 @@ function WorkshopComponent() {
         signedIn
           ? async (designs) => {
               await client.app.game.pieceSet.save({
-                name: "我的套装",
+                name: c.setName.value,
                 designs,
               });
               await remote.refetch();

@@ -400,14 +400,12 @@ export interface CharacterAnchors {
 
 /**
  * A built-in character set (套装). One file per set in `game/sets/`, default
- * export, registered in `game/sets/index.ts`. Display meta (name, hint,
- * category) lives in the registry so it is known before the set's chunk
- * loads.
+ * export, registered in `game/sets/index.ts`. Display names (set, hint,
+ * characters) live in `sets.content.ts` so they are known before the set's
+ * chunk loads, in the page's language.
  */
 export interface CharacterSetDef {
   id: BuiltinArtId;
-  /** 角色名 per piece type, e.g. 帅/将 = 章鱼船长. */
-  names: Record<PieceType, string>;
   bodies: Record<PieceType, Body>;
   /** Custom side palettes (default `PAL`); red vs blue must stay obvious. */
   palette?: (side: Side) => Pal;

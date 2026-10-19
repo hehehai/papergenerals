@@ -1,0 +1,42 @@
+/**
+ * Codes of user-facing API errors. Procedures throw
+ * `ORPCError(status, { message: <Chinese fallback>, data: { code, ... } })`
+ * (`appError` in @papergenerals/api); the web app shows `data.code` in the
+ * page's language (apps/web/src/lib/errors.content.ts) and only falls back to
+ * the Chinese message on Chinese pages. See docs/多语言开发.md.
+ */
+export const APP_ERROR_CODES = [
+  // rooms
+  "missing_identity",
+  "room_rate_limited",
+  "room_codes_exhausted",
+  // feedback
+  "feedback_not_found",
+  "feedback_locked",
+  // AI polish
+  "ai_bad_image",
+  "ai_image_too_large",
+  "ai_busy",
+  "ai_quota",
+  "ai_global_cap",
+  "ai_unavailable",
+  "ai_rate_limited",
+  "ai_failed",
+  // account
+  "user_not_found",
+  "avatar_invalid",
+  "session_current",
+  "session_not_found",
+  "password_already_set",
+  "billing_disabled",
+  "billing_needs_email",
+] as const;
+
+export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
+
+/** `data` of an app error (extra fields fill the translated message). */
+export interface AppErrorData {
+  code: AppErrorCode;
+  /** ai_quota: polishes per day. */
+  limit?: number;
+}

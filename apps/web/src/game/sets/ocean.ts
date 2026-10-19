@@ -533,15 +533,6 @@ const clownfish: Body = (pen, p) => {
 
 export default defineSet({
   id: "ocean",
-  names: {
-    K: "章鱼船长",
-    A: "水母",
-    B: "海龟",
-    N: "海马",
-    R: "螃蟹",
-    C: "河豚",
-    P: "小丑鱼",
-  },
   bodies: {
     K: octopus,
     A: jellyfish,

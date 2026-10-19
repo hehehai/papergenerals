@@ -6,8 +6,9 @@
  * workshop picker each); see docs/套装与贴纸开发.md.
  *
  * Adding stickers: new entries in a category file + the ids appended to
- * `STICKER_IDS` (packages/game/src/design.ts). A new category: a new
- * `cat-<id>.ts` + one line in `STICKER_CATEGORIES` below.
+ * `STICKER_IDS` (packages/game/src/design.ts) + their names in
+ * ./stickers.content.ts. A new category: a new `cat-<id>.ts` + one line in
+ * `STICKER_CATEGORIES` below + its tab name in ./stickers.content.ts.
  */
 import {
   type Side,
@@ -52,9 +53,8 @@ export const STICKERS = Object.assign(
   ...STICKER_CATEGORIES.map((c) => c.stickers as Record<string, StickerDef>)
 ) as Record<StickerId, StickerDef>;
 
-/** Label + default colour per sticker. */
-export const STICKER_INFO: Record<StickerId, { label: string; color: string }> =
-  STICKERS;
+/** Default colour per sticker (names: stickers.content.ts). */
+export const STICKER_INFO: Record<StickerId, { color: string }> = STICKERS;
 
 /** The sticker ids of a category, in its file's order. */
 export const stickerIdsOf = (c: AnyStickerCategory) =>
@@ -64,18 +64,22 @@ export const stickerIdsOf = (c: AnyStickerCategory) =>
 export const stickerCategoryOf = (id: StickerId): AnyStickerCategory =>
   STICKER_CATEGORIES.find((c) => id in c.stickers)!;
 
-/** Tint choices for stickers (undefined = the sticker's own colour). */
-export const STICKER_COLORS: [Sticker["color"], string][] = [
-  [undefined, "原色"],
-  ["auto", "阵营色"],
-  ["#e03131", "红"],
-  ["#f06595", "粉"],
-  ["#f2b705", "金"],
-  ["#37b24d", "绿"],
-  ["#339af0", "天蓝"],
-  ["#5f3dc4", "紫"],
-  ["#2b2420", "墨"],
-];
+/**
+ * Tint choices for stickers (undefined = the sticker's own colour), with the
+ * key of their name in stickers.content.ts `colors`.
+ */
+export const STICKER_COLORS = [
+  [undefined, "original"],
+  ["auto", "auto"],
+  ["#e03131", "red"],
+  ["#f06595", "pink"],
+  ["#f2b705", "gold"],
+  ["#37b24d", "green"],
+  ["#339af0", "sky"],
+  ["#5f3dc4", "purple"],
+  ["#2b2420", "ink"],
+] as const satisfies readonly [Sticker["color"], string][];
+export type StickerColorName = (typeof STICKER_COLORS)[number][1];
 
 /** Texture size (px) of one sticker; the art lives in a 100-unit box. */
 export const STICKER_PX = 256;

@@ -43,6 +43,30 @@ export function randomRoomCode(length = 4) {
   ).join("");
 }
 
+// ---------------------------------------------------------------- quick chat
+/**
+ * 快捷聊天 phrases. Clients send only the id (`{ t: "quick", id }`) and
+ * every player shows it in their own language; the server adds the Chinese
+ * text to the chat line for clients from before quick ids existed.
+ */
+export const QUICK_CHAT_IDS = [
+  "hello",
+  "nice_move",
+  "hurry",
+  "rematch",
+  "haha",
+] as const;
+export type QuickChatId = (typeof QUICK_CHAT_IDS)[number];
+
+/** Chinese text of each phrase (fallback `text` of quick chat lines). */
+export const QUICK_CHAT_FALLBACK: Record<QuickChatId, string> = {
+  hello: "你好！",
+  nice_move: "好棋！",
+  hurry: "快点吧～",
+  rematch: "再来一局？",
+  haha: "哈哈",
+};
+
 // ---------------------------------------------------------------- client → server
 const square = z.tuple([
   z.number().int().min(0).max(8),
@@ -61,6 +85,8 @@ export const clientMessageSchema = z.discriminatedUnion("t", [
   z.object({ t: z.literal("draw_answer"), accept: z.boolean() }),
   z.object({ t: z.literal("rematch") }),
   z.object({ t: z.literal("chat"), text: z.string().trim().min(1).max(60) }),
+  /** A 快捷聊天 phrase by id (shown in each player's language). */
+  z.object({ t: z.literal("quick"), id: z.enum(QUICK_CHAT_IDS) }),
   z.object({
     t: z.literal("designs"),
     designs: pieceSetDesignsSchema.nullable(),
@@ -113,9 +139,39 @@ export interface RoomState {
 export interface ChatLine {
   from: Side | null;
   name: string;
+  /** What was typed; for quick phrases the Chinese text (older clients). */
   text: string;
+  /** Set for 快捷聊天: clients show the phrase in their own language. */
+  quick?: QuickChatId;
   at: number;
 }
+
+/**
+ * `code` of the room's `error` messages. Clients translate the code; the
+ * Chinese `message` stays as a fallback for older clients / unknown codes.
+ * (`notice` carries free text; `game_over` / `not_your_turn` / `illegal`
+ * are the MoveError of a rejected move.)
+ */
+export type RoomErrorCode =
+  | "bad_message"
+  | "not_playing"
+  | "stale"
+  | "game_over"
+  | "not_your_turn"
+  | "illegal"
+  | "rate_limited"
+  | "custom_disabled"
+  | "notice";
+
+/**
+ * `code` of the JSON errors of the room HTTP endpoints (`{ error, code }`,
+ * polling fallback): `error` is the Chinese fallback.
+ */
+export type RoomHttpErrorCode =
+  | "room_not_found"
+  | "not_joined"
+  | "too_large"
+  | "no_identity";
 
 export type ServerMessage =
   | { t: "state"; state: RoomState }
@@ -140,7 +196,7 @@ export type ServerMessage =
       spectators: number;
     }
   | { t: "designs"; side: Side; designs: PieceSetDesigns | null }
-  | { t: "error"; code: string; message: string }
+  | { t: "error"; code: RoomErrorCode; message: string }
   | { t: "pong"; at?: number; serverTime?: number };
 
 /**

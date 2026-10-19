@@ -608,15 +608,6 @@ const gummy: Body = (pen, p) => {
 
 export default defineSet({
   id: "sweets",
-  names: {
-    K: "草莓蛋糕国王",
-    A: "冰淇淋",
-    B: "布丁",
-    N: "姜饼小马",
-    R: "巧克力小车",
-    C: "爆米花机",
-    P: "软糖小熊",
-  },
   bodies: {
     K: cake,
     A: icecream,

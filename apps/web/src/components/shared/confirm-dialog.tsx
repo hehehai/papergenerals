@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
+import { useIntlayer } from "react-intlayer";
 
 interface ConfirmDialogPayload {
   title: string;
@@ -28,6 +29,7 @@ export const confirmDialog =
 export function ConfirmDialog() {
   const [isLoading, setIsLoading] = useState(false);
 
+  const { confirm: text } = useIntlayer("ui-common");
   const handleConfirm = async (payload: ConfirmDialogPayload) => {
     setIsLoading(true);
     try {
@@ -51,7 +53,7 @@ export function ConfirmDialog() {
             </AlertDialogHeader>
             <AlertDialogFooter className="py-2.5">
               <AlertDialogCancel disabled={isLoading}>
-                {payload.cancelText ?? "取消"}
+                {payload.cancelText ?? text.cancel}
               </AlertDialogCancel>
               <AlertDialogAction
                 disabled={isLoading}
@@ -63,9 +65,9 @@ export function ConfirmDialog() {
               >
                 {isLoading
                   ? payload.variant === "destructive"
-                    ? "删除中…"
-                    : "处理中…"
-                  : (payload.confirmText ?? "确认")}
+                    ? text.deleting
+                    : text.working
+                  : (payload.confirmText ?? text.ok)}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

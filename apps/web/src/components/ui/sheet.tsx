@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useIntlayer } from "react-intlayer";
 
 function Sheet<Payload = unknown>({
   ...props
@@ -75,7 +76,9 @@ function SheetContent({
             }
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-            <span className="sr-only">关闭</span>
+            <span className="sr-only">
+              <CloseLabel />
+            </span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>
@@ -136,3 +139,8 @@ export {
   SheetTitle,
   SheetDescription,
 };
+
+/** 「关闭」 in the page's language. */
+function CloseLabel() {
+  return useIntlayer("ui-common").close;
+}

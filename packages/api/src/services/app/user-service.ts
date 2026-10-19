@@ -15,7 +15,6 @@ import {
   parseAvatar,
   serializeAvatar,
 } from "@papergenerals/game";
-import { ORPCError } from "@orpc/server";
 import type {
   ApiDb,
   AppContext,
@@ -23,6 +22,7 @@ import type {
 } from "../../lib/context-types";
 import { generateId, hashPassword } from "../../lib/utils";
 import { buildProfileUpdateData } from "./user-shared";
+import { appError } from "../../lib/errors";
 
 type PublicProfileOutput = {
   user: {
@@ -126,7 +126,7 @@ export async function getPublicProfileService(
   });
 
   if (!profile) {
-    throw new ORPCError("NOT_FOUND", { message: "找不到该用户" });
+    throw appError("NOT_FOUND", "user_not_found", "找不到该用户");
   }
 
   return { user: profile };
@@ -190,7 +190,7 @@ const BILLING_DISABLED_MESSAGE = "付费功能暂未开放";
 
 function assertBillingEnabled() {
   if (!site.billingEnabled) {
-    throw new ORPCError("FORBIDDEN", { message: BILLING_DISABLED_MESSAGE });
+    throw appError("FORBIDDEN", "billing_disabled", BILLING_DISABLED_MESSAGE);
   }
 }
 
@@ -206,9 +206,7 @@ async function getBillingUserOrThrow(db: ApiDb, userId: string) {
   });
 
   if (!currentUser?.email) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "订阅需要先绑定邮箱",
-    });
+    throw appError("BAD_REQUEST", "billing_needs_email", "订阅需要先绑定邮箱");
   }
 
   return currentUser;
@@ -346,7 +344,7 @@ export async function updateAvatarService(
   const text = serializeAvatar(input);
   const avatar = parseAvatar(text);
   if (!avatar) {
-    throw new ORPCError("BAD_REQUEST", { message: "头像数据不对，请重试" });
+    throw appError("BAD_REQUEST", "avatar_invalid", "头像数据不对，请重试");
   }
   await context.db
     .update(user)
@@ -409,9 +407,11 @@ export async function revokeSessionService(
   const { db } = context;
 
   if (input.sessionId === currentSessionId) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "不能退出当前正在使用的设备",
-    });
+    throw appError(
+      "BAD_REQUEST",
+      "session_current",
+      "不能退出当前正在使用的设备"
+    );
   }
 
   const result = await db
@@ -426,9 +426,11 @@ export async function revokeSessionService(
     .returning({ id: session.id });
 
   if (result.length === 0) {
-    throw new ORPCError("NOT_FOUND", {
-      message: "该登录设备不存在或已退出",
-    });
+    throw appError(
+      "NOT_FOUND",
+      "session_not_found",
+      "该登录设备不存在或已退出"
+    );
   }
 
   return { success: true };
@@ -464,9 +466,11 @@ export async function setPasswordService(
   });
 
   if (existingCredential) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "你已经设置过密码了，请使用「修改密码」",
-    });
+    throw appError(
+      "BAD_REQUEST",
+      "password_already_set",
+      "你已经设置过密码了，请使用「修改密码」"
+    );
   }
 
   const hashedPassword = await hashPassword(input.newPassword);

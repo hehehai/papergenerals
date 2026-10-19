@@ -18,6 +18,8 @@ interface SendEmailOptions {
   subject: string;
   renderData: ReactElement<any, string | JSXElementConstructor<any>>;
   renderOptions?: import("@react-email/render").Options;
+  /** Sender name (default: the Chinese site name). */
+  fromName?: string;
 }
 
 export async function sendEmail({
@@ -25,12 +27,13 @@ export async function sendEmail({
   subject,
   renderData,
   renderOptions,
+  fromName = site.nameZh,
 }: SendEmailOptions) {
   try {
     const { render } = await import("@react-email/render");
     const resend = await getResendClient();
     const emailHtml = await render(renderData, renderOptions);
-    const from = `${site.nameZh} <${getRequiredEnv("EMAIL_USER")}>`;
+    const from = `${fromName} <${getRequiredEnv("EMAIL_USER")}>`;
 
     const status = await resend.emails.send({
       from,

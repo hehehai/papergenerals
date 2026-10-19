@@ -13,10 +13,8 @@ import { moreHeadwear } from "./more-headwear";
 
 export default defineCategory({
   id: "headwear",
-  label: "头饰",
   stickers: {
     tophat: {
-      label: "礼帽",
       color: "#5f3dc4",
       draw(ctx, c) {
         const crown = smooth([
@@ -63,7 +61,6 @@ export default defineCategory({
       },
     },
     crown: {
-      label: "皇冠",
       color: "#f2b705",
       draw(ctx, c) {
         const body: Pt[] = [
