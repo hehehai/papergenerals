@@ -5,9 +5,9 @@ import {
 } from "@papergenerals/common";
 import { and, eq, isNull } from "@papergenerals/db";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
-import { ORPCError } from "@orpc/server";
 import { protectedProcedure } from "../../index";
 import { generateId } from "../../lib/utils";
+import { appError } from "../../lib/errors";
 
 function sanitizeSnapshots(snapshots?: string[]) {
   return (snapshots ?? []).slice(0, 3);
@@ -62,13 +62,19 @@ export const feedbackRouter = {
       });
 
       if (!existing) {
-        throw new ORPCError("NOT_FOUND", { message: "反馈不存在或已被删除" });
+        throw appError(
+          "NOT_FOUND",
+          "feedback_not_found",
+          "反馈不存在或已被删除"
+        );
       }
 
       if (existing.status !== "PENDING") {
-        throw new ORPCError("FORBIDDEN", {
-          message: "只有待处理的反馈可以修改",
-        });
+        throw appError(
+          "FORBIDDEN",
+          "feedback_locked",
+          "只有待处理的反馈可以修改"
+        );
       }
 
       const updates: Partial<typeof feedbacks.$inferInsert> = {};
@@ -114,7 +120,11 @@ export const feedbackRouter = {
       });
 
       if (!existing) {
-        throw new ORPCError("NOT_FOUND", { message: "反馈不存在或已被删除" });
+        throw appError(
+          "NOT_FOUND",
+          "feedback_not_found",
+          "反馈不存在或已被删除"
+        );
       }
 
       const [deleted] = await db
