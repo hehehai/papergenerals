@@ -38,6 +38,8 @@ import { Route as Char123LocaleChar125appuserFeedbackRouteImport } from './route
 import { Route as Char123LocaleChar125appDevAvatarsRouteImport } from './routes/{-$locale}/(app)/dev.avatars'
 import { Route as Char123LocaleChar125appDevDoodleRouteImport } from './routes/{-$locale}/(app)/dev.doodle'
 import { Route as Char123LocaleChar125appDevSetsRouteImport } from './routes/{-$locale}/(app)/dev.sets'
+import { Route as Char123LocaleChar125appLearnIndexRouteImport } from './routes/{-$locale}/(app)/learn/index'
+import { Route as Char123LocaleChar125appLearnVariantRouteImport } from './routes/{-$locale}/(app)/learn/$variant'
 import { Route as Char123LocaleChar125appuserAccountIndexRouteImport } from './routes/{-$locale}/(app)/(user)/account/index'
 import { Route as Char123LocaleChar125appuserAccountAvatarRouteImport } from './routes/{-$locale}/(app)/(user)/account/avatar'
 import { Route as Char123LocaleChar125appuserAccountProfileRouteImport } from './routes/{-$locale}/(app)/(user)/account/profile'
@@ -208,6 +210,18 @@ const Char123LocaleChar125appDevSetsRoute =
     path: '/dev/sets',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appLearnIndexRoute =
+  Char123LocaleChar125appLearnIndexRouteImport.update({
+    id: '/learn/',
+    path: '/learn/',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appLearnVariantRoute =
+  Char123LocaleChar125appLearnVariantRouteImport.update({
+    id: '/learn/$variant',
+    path: '/learn/$variant',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appuserAccountIndexRoute =
   Char123LocaleChar125appuserAccountIndexRouteImport.update({
     id: '/',
@@ -267,6 +281,8 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
   '/{-$locale}/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
+  '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/learn/': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
@@ -298,6 +314,8 @@ export interface FileRoutesByTo {
   '/{-$locale}/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
   '/{-$locale}/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
+  '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/learn': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
@@ -335,6 +353,8 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
   '/{-$locale}/(app)/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
   '/{-$locale}/(app)/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
+  '/{-$locale}/(app)/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/(app)/learn/': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/(app)/(user)/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/(app)/(user)/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/(app)/(user)/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
@@ -371,6 +391,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/dev/avatars'
     | '/{-$locale}/dev/doodle'
     | '/{-$locale}/dev/sets'
+    | '/{-$locale}/learn/$variant'
+    | '/{-$locale}/learn/'
     | '/{-$locale}/account/avatar'
     | '/{-$locale}/account/profile'
     | '/{-$locale}/account/settings'
@@ -402,6 +424,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/dev/avatars'
     | '/{-$locale}/dev/doodle'
     | '/{-$locale}/dev/sets'
+    | '/{-$locale}/learn/$variant'
+    | '/{-$locale}/learn'
     | '/{-$locale}/account/avatar'
     | '/{-$locale}/account/profile'
     | '/{-$locale}/account/settings'
@@ -438,6 +462,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/dev/avatars'
     | '/{-$locale}/(app)/dev/doodle'
     | '/{-$locale}/(app)/dev/sets'
+    | '/{-$locale}/(app)/learn/$variant'
+    | '/{-$locale}/(app)/learn/'
     | '/{-$locale}/(app)/(user)/account/avatar'
     | '/{-$locale}/(app)/(user)/account/profile'
     | '/{-$locale}/(app)/(user)/account/settings'
@@ -658,6 +684,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appDevSetsRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/learn/': {
+      id: '/{-$locale}/(app)/learn/'
+      path: '/learn'
+      fullPath: '/{-$locale}/learn/'
+      preLoaderRoute: typeof Char123LocaleChar125appLearnIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/learn/$variant': {
+      id: '/{-$locale}/(app)/learn/$variant'
+      path: '/learn/$variant'
+      fullPath: '/{-$locale}/learn/$variant'
+      preLoaderRoute: typeof Char123LocaleChar125appLearnVariantRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/(user)/account/': {
       id: '/{-$locale}/(app)/(user)/account/'
       path: '/'
@@ -735,6 +775,8 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appDevAvatarsRoute: typeof Char123LocaleChar125appDevAvatarsRoute
   Char123LocaleChar125appDevDoodleRoute: typeof Char123LocaleChar125appDevDoodleRoute
   Char123LocaleChar125appDevSetsRoute: typeof Char123LocaleChar125appDevSetsRoute
+  Char123LocaleChar125appLearnVariantRoute: typeof Char123LocaleChar125appLearnVariantRoute
+  Char123LocaleChar125appLearnIndexRoute: typeof Char123LocaleChar125appLearnIndexRoute
 }
 
 const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRouteChildren =
@@ -754,6 +796,10 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appDevDoodleRoute:
       Char123LocaleChar125appDevDoodleRoute,
     Char123LocaleChar125appDevSetsRoute: Char123LocaleChar125appDevSetsRoute,
+    Char123LocaleChar125appLearnVariantRoute:
+      Char123LocaleChar125appLearnVariantRoute,
+    Char123LocaleChar125appLearnIndexRoute:
+      Char123LocaleChar125appLearnIndexRoute,
   }
 
 const Char123LocaleChar125appRouteRouteWithChildren =

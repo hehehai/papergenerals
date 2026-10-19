@@ -26,7 +26,14 @@ import { SiteWordmark } from "./site-wordmark";
 
 type NavHref = Extract<
   LocalizedTo,
-  "/" | "/ai" | "/workshop" | "/about" | "/prices" | "/account" | "/feedback"
+  | "/"
+  | "/ai"
+  | "/learn"
+  | "/workshop"
+  | "/about"
+  | "/prices"
+  | "/account"
+  | "/feedback"
 >;
 
 function useMainLinks(): Array<{ href: NavHref; label: string }> {
@@ -34,6 +41,7 @@ function useMainLinks(): Array<{ href: NavHref; label: string }> {
   return [
     { href: "/", label: nav.play.value },
     { href: "/ai", label: nav.ai.value },
+    { href: "/learn", label: nav.learn.value },
     { href: "/workshop", label: nav.workshop.value },
     { href: "/about", label: nav.about.value },
   ];

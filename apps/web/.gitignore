@@ -63,3 +63,6 @@ dev-dist
 
 # Intlayer (generated dictionaries / types, rebuilt by vite and `intlayer build`)
 .intlayer
+
+# 新手教程配音: generated mp3 files (scripts/tutorial-audio.mjs); the manifest is committed
+/.tutorial-audio

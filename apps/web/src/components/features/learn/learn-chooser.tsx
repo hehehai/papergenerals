@@ -1,0 +1,153 @@
+/**
+ * /learn: pick a game to learn. Each course card shows the progress kept on
+ * this device; a game without lessons yet says 「即将上线」.
+ */
+import { VARIANTS, type Variant } from "@papergenerals/game";
+import { useEffect, useState } from "react";
+import { useIntlayer } from "react-intlayer";
+import {
+  DoodleBadge,
+  DoodleButton,
+  DoodleCard,
+  Grass,
+  StarGarland,
+  Underline,
+  Whale,
+} from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
+import { useGameWords } from "@/game/game-words";
+import { COURSES } from "@/game/learn/courses";
+import { type LessonProgress, loadProgress } from "@/game/learn/progress";
+import { VariantIcon } from "../game/variant-ui";
+import { TeacherAvatar, useTeacherNames } from "./teachers";
+
+export function LearnChooser() {
+  const { chooser: c } = useIntlayer("learn");
+  const names = useTeacherNames();
+  return (
+    <div className="container mx-auto max-w-5xl px-4 pt-8 pb-16 sm:pt-12">
+      <div className="relative">
+        <StarGarland className="pointer-events-none absolute -top-6 right-0 w-56 opacity-80 max-sm:hidden" />
+        <h1 className="font-brush text-[44px] leading-tight text-ink sm:text-[60px]">
+          <Underline color="#e0572e">{c.title}</Underline>
+        </h1>
+        <div className="mt-4 flex items-center gap-3">
+          <TeacherAvatar size={64} who="a" />
+          <TeacherAvatar size={64} who="b" />
+          <p className="max-w-xl font-read text-[17px] leading-relaxed text-ink-soft">
+            {c.subtitle}
+            <span className="sr-only">
+              {names.a} · {names.b}
+            </span>
+          </p>
+        </div>
+      </div>
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        {VARIANTS.map((v) => (
+          <CourseCard key={v} variant={v} />
+        ))}
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+        <LocalizedLink
+          className="dd-focus font-hand text-[22px] text-crayon-blue underline decoration-dashed underline-offset-4"
+          to="/ai"
+        >
+          {c.playInstead}
+        </LocalizedLink>
+        <div aria-hidden className="flex items-end gap-3">
+          <Grass className="w-10" />
+          <Whale animate="bob" className="w-28" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CourseCard({ variant }: { variant: Variant }) {
+  const { chooser: c } = useIntlayer("learn");
+  const words = useGameWords();
+  const entry = COURSES[variant];
+  const [progress, setProgress] = useState<LessonProgress | null>(null);
+  useEffect(() => {
+    if (entry)
+      setProgress(
+        loadProgress(
+          variant,
+          entry.course.steps.map((s) => s.id)
+        )
+      );
+  }, [entry, variant]);
+  const total = entry?.course.steps.length ?? 0;
+  const resumeIndex =
+    entry && progress?.step
+      ? entry.course.steps.findIndex((s) => s.id === progress.step)
+      : -1;
+  return (
+    <DoodleCard
+      className="flex flex-col gap-4 p-6"
+      data-testid="learn-course"
+      data-variant={variant}
+      rotate={variant === "chess" ? 0.6 : -0.6}
+      tape
+      tone={entry ? "white" : "paper"}
+    >
+      <div className="flex items-center gap-3">
+        <VariantIcon className="text-[46px]" variant={variant} />
+        <h2 className="font-brush text-[34px] leading-none text-ink">
+          {words.variantName(variant)}
+        </h2>
+        {!entry && (
+          <DoodleBadge className="ml-auto" tone="yellow">
+            {c.soon}
+          </DoodleBadge>
+        )}
+        {progress?.graduated && (
+          <DoodleBadge className="ml-auto" tone="green">
+            {c.graduated}
+          </DoodleBadge>
+        )}
+      </div>
+      <p className="font-read text-[16px] leading-relaxed text-ink-soft">
+        {variant === "chess" ? c.chessBlurb : c.xiangqiBlurb}
+      </p>
+      {entry && (
+        <>
+          <p className="font-hand text-[19px] text-pencil">
+            {c.steps({ count: total })}
+            {progress && progress.done.length > 0 && (
+              <>
+                {" · "}
+                {c.progress({ done: progress.done.length, total })}
+              </>
+            )}
+          </p>
+          <DoodleButton
+            block
+            data-testid="learn-start"
+            render={
+              <LocalizedLink
+                params={{ variant }}
+                search={
+                  progress?.graduated
+                    ? { step: entry.course.steps[0]!.id }
+                    : resumeIndex > 0
+                      ? { step: progress!.step }
+                      : {}
+                }
+                to="/learn/$variant"
+              />
+            }
+            size="lg"
+            tone="red"
+          >
+            {progress?.graduated
+              ? c.again
+              : resumeIndex > 0
+                ? c.resume({ n: resumeIndex + 1 })
+                : c.start}
+          </DoodleButton>
+        </>
+      )}
+    </DoodleCard>
+  );
+}

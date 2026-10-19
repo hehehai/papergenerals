@@ -9,6 +9,7 @@ const soundSettingsContent = {
       sfx: t({ zh: "音效", en: "Sound effects" }),
       voice: t({ zh: "棋子语音", en: "Piece voices" }),
       music: t({ zh: "背景音乐", en: "Music" }),
+      tutor: t({ zh: "教程配音", en: "Lesson voices" }),
     },
     busHint: {
       sfx: t({
@@ -20,6 +21,10 @@ const soundSettingsContent = {
         en: "Little noises pieces make as they move",
       }),
       music: t({ zh: "对局时的轻音乐", en: "Soft music while you play" }),
+      tutor: t({
+        zh: "新手教程里小老师讲解的声音",
+        en: "The little teachers in the lessons",
+      }),
     },
     volumeOf: insert(t({ zh: "{{bus}}音量", en: "{{bus}} volume" })),
     classicVoices: t({ zh: "棋子用经典声音", en: "Classic piece sounds" }),

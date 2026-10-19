@@ -19,6 +19,8 @@ export interface EngineRequest {
   /** Game moves from the initial position (keeps repetition history). */
   moves: Move[];
   options: EngineSearchOptions;
+  /** Start from this position instead (lessons). */
+  fen?: string;
 }
 
 export type EngineResponse =
@@ -55,7 +57,7 @@ export class EngineClient {
     variant: Variant,
     moves: readonly Move[],
     options: EngineSearchOptions,
-    { timeoutMs }: { timeoutMs?: number } = {}
+    { timeoutMs, fen }: { timeoutMs?: number; fen?: string } = {}
   ): Promise<EngineSearchResult> {
     this.cancel();
     const request: EngineRequest = {
@@ -67,6 +69,7 @@ export class EngineClient {
         ...(m.promotion && { promotion: m.promotion }),
       })),
       options,
+      ...(fen && { fen }),
     };
     const budget =
       options.timeMs ?? ENGINE_LEVELS[options.level ?? "normal"].timeMs;
@@ -143,10 +146,15 @@ export class EngineClient {
     try {
       const { engineSearch } = await import("@papergenerals/game/engine/index");
       const level = ENGINE_LEVELS[request.options.level ?? "normal"];
-      const result = engineSearch(request.variant, request.moves, {
-        ...request.options,
-        timeMs: Math.min(request.options.timeMs ?? level.timeMs, 1200),
-      });
+      const result = engineSearch(
+        request.variant,
+        request.moves,
+        {
+          ...request.options,
+          timeMs: Math.min(request.options.timeMs ?? level.timeMs, 1200),
+        },
+        request.fen
+      );
       this.settle({ id: request.id, ok: true, result });
     } catch (error) {
       this.settle({

@@ -15,6 +15,7 @@ const siteLayoutContent = {
     nav: {
       play: t({ zh: "对局", en: "Play" }),
       ai: t({ zh: "人机对战", en: "vs Computer" }),
+      learn: t({ zh: "学下棋", en: "Learn" }),
       workshop: t({ zh: "棋子工坊", en: "Workshop" }),
       about: t({ zh: "关于", en: "About" }),
       pricing: t({ zh: "会员与价格", en: "Plans & pricing" }),

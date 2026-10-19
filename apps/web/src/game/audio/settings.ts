@@ -3,8 +3,14 @@
  * A tiny external store so every 🔊 popover / settings page stays in sync.
  */
 
-export type AudioBus = "sfx" | "voice" | "music";
-export const AUDIO_BUSES: readonly AudioBus[] = ["sfx", "voice", "music"];
+/** 教程配音 `tutor`: the little teachers of the lessons (新手教程). */
+export type AudioBus = "sfx" | "voice" | "music" | "tutor";
+export const AUDIO_BUSES: readonly AudioBus[] = [
+  "sfx",
+  "voice",
+  "music",
+  "tutor",
+];
 
 export interface BusSetting {
   on: boolean;
@@ -18,6 +24,8 @@ export interface AudioSettings {
   sfx: BusSetting;
   voice: BusSetting;
   music: BusSetting;
+  /** 教程配音 (played by the lesson page, not the Web Audio engine). */
+  tutor: BusSetting;
   /** 「棋子用经典声音」: ignore other players' custom piece voices. */
   classicVoices: boolean;
 }
@@ -27,6 +35,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
   sfx: { on: true, volume: 0.7 },
   voice: { on: true, volume: 0.7 },
   music: { on: true, volume: 0.25 },
+  tutor: { on: true, volume: 0.9 },
   classicVoices: false,
 });
 
@@ -55,6 +64,7 @@ export function sanitizeAudioSettings(raw: unknown): AudioSettings {
     sfx: sanitizeBus(r.sfx, d.sfx),
     voice: sanitizeBus(r.voice, d.voice),
     music: sanitizeBus(r.music, d.music),
+    tutor: sanitizeBus(r.tutor, d.tutor),
     classicVoices:
       typeof r.classicVoices === "boolean" ? r.classicVoices : d.classicVoices,
   };
