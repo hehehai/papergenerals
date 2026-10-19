@@ -1,4 +1,3 @@
-import { site } from "@papergenerals/common";
 import {
   Body,
   Container,
@@ -12,8 +11,10 @@ import {
   Tailwind,
   Text,
 } from "react-email";
+import { EMAIL_TEXT, type EmailLocale } from "./strings";
 
 interface BaseLayoutProps {
+  locale?: EmailLocale;
   previewText: string;
   baseUrl: string;
   footerText: string;
@@ -21,12 +22,13 @@ interface BaseLayoutProps {
 }
 
 export const BaseLayout = ({
+  locale = "zh",
   previewText,
   baseUrl,
   footerText,
   children,
 }: BaseLayoutProps) => (
-  <Html lang="zh-CN">
+  <Html lang={EMAIL_TEXT[locale].htmlLang}>
     <Head />
     <Preview>{previewText}</Preview>
     <Tailwind>
@@ -34,7 +36,7 @@ export const BaseLayout = ({
         <Container className="mx-auto my-10 max-w-125 py-8 text-[#1C1C1C] text-[14px]">
           <Section className="mt-8">
             <Img
-              alt={site.nameZh}
+              alt={EMAIL_TEXT[locale].brand}
               className="mx-auto my-0"
               height="70"
               src={`${baseUrl}/images/logo.png`}
@@ -47,11 +49,11 @@ export const BaseLayout = ({
             {footerText}
             <Link
               className="text-blue-600 no-underline"
-              href={`${baseUrl}/about`}
+              href={`${baseUrl}${locale === "en" ? "/en" : ""}/about`}
             >
-              帮助页面
+              {EMAIL_TEXT[locale].help}
             </Link>
-            。
+            {EMAIL_TEXT[locale].helpEnd}
           </Text>
         </Container>
       </Body>

@@ -1,4 +1,3 @@
-import { site } from "@papergenerals/common";
 import {
   getEnvValue,
   getRuntimeEnv,
@@ -12,6 +11,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
 import { getAppBaseUrl } from "./env";
+import { requestLocale } from "./locale";
 import { createAuthPlugins } from "./plugins";
 
 type AuthEnvKey =
@@ -50,7 +50,8 @@ export function createAuth() {
     },
 
     emailVerification: {
-      sendVerificationEmail: async ({ user, url, token }) => {
+      sendVerificationEmail: async ({ user, url, token }, request) => {
+        const locale = requestLocale(request);
         const [name = user.email] = user.email.split("@");
         const userName = user.name || name;
 
@@ -63,17 +64,19 @@ export function createAuth() {
         }
 
         const { sendEmail } = await import("@papergenerals/email");
-        const { VerificationEmail } =
+        const { EMAIL_TEXT, VerificationEmail } =
           await import("@papergenerals/email/templates/auth");
 
         await sendEmail({
           to: user.email,
-          subject: `${site.nameZh}｜验证你的邮箱`,
+          subject: EMAIL_TEXT[locale].subjects.verify,
+          fromName: EMAIL_TEXT[locale].brand,
           renderData: VerificationEmail({
             name: userName,
             verifyUrl: url,
             verifyCode: token,
             baseUrl: getAppBaseUrl(),
+            locale,
           }),
         });
       },
