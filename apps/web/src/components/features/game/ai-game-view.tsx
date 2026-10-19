@@ -105,6 +105,7 @@ import { PromotionPicker } from "./promotion-picker";
 import { VariantCards, VariantIcon } from "./variant-ui";
 import { ResultPanel, type ResultPlayer, verdictFor } from "./result-panel";
 import { SoundButton } from "./sound-settings";
+import { testHooks } from "@/lib/test-hooks";
 
 /** The computer never answers faster than this (feels less robotic). */
 const MIN_THINK_MS = 450;
@@ -674,7 +675,7 @@ export function AiGameView() {
   );
   // Test hook (dev only): click a board square without raycasting.
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
+    if (!testHooks()) return;
     (window as unknown as { __pg?: unknown }).__pg = {
       click: onSquareClick,
       state: () => {

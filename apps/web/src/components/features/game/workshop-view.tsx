@@ -104,6 +104,7 @@ import {
   Swatch,
   ToolButton,
 } from "./workshop-ui";
+import { testHooks } from "@/lib/test-hooks";
 
 /** Pen colours, with the key of their name in workshop.content.ts `colors`. */
 const COLORS = [
@@ -553,7 +554,7 @@ function WorkshopEditor({
     void import("@/game/piece-preview").then(({ PiecePreview }) => {
       if (disposed || !previewHost) return;
       preview.current = new PiecePreview(previewHost);
-      if (import.meta.env.DEV)
+      if (testHooks())
         (window as unknown as { __pgPreview?: PiecePreview }).__pgPreview =
           preview.current;
       const now = latest.current;
