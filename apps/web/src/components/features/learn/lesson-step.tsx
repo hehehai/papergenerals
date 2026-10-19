@@ -16,7 +16,14 @@ import {
   legalMovesOf,
   type VariantGame,
 } from "@papergenerals/game";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleToggle, StickyNote } from "@/components/doodle";
@@ -32,6 +39,7 @@ import {
   stepGame,
   whyIllegal,
 } from "@/game/learn/judge";
+import type { Narrator } from "@/game/learn/narrator";
 import type { Line } from "@/game/learn/text";
 import type { LessonStep as Step, PracticeStep } from "@/game/learn/types";
 import { authClient } from "@/lib/auth-client";
@@ -668,7 +676,8 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
           <TeacherLine
             key={line.key}
             line={line}
-            progress={narr.key === line.key ? narr.progress : null}
+            narrator={ctx.narrator}
+            speaking={narr.key === line.key}
           />
         ))}
       </ol>
@@ -677,7 +686,8 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
         <ul data-testid="lesson-feedback" data-tone={feedback.tone}>
           <TeacherLine
             line={feedback.line}
-            progress={narr.key === feedback.line.key ? narr.progress : null}
+            narrator={ctx.narrator}
+            speaking={narr.key === feedback.line.key}
             tone={feedback.tone}
           />
         </ul>
@@ -855,24 +865,33 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
 /** A teacher's speech bubble; the part already spoken is highlighted. */
 function TeacherLine({
   line,
-  progress,
+  narrator,
+  speaking,
   tone,
 }: {
   line: Line;
-  progress: number | null;
+  narrator: Narrator;
+  /** This line is the one being spoken. */
+  speaking: boolean;
   tone?: "bad" | "good";
 }) {
   const names = useTeacherNames();
-  const speaking = progress !== null;
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
     if (speaking)
       ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [speaking]);
   // Subtitles: the part already spoken is marked (by characters, as the
-  // voice goes).
+  // voice goes). Only this line re-renders, when one more character is said.
   const chars = Array.from(line.text);
-  const said = speaking ? Math.round(chars.length * (progress ?? 0)) : 0;
+  const said = useSyncExternalStore(
+    narrator.subscribe,
+    () =>
+      speaking && narrator.state.key === line.key
+        ? Math.round(chars.length * narrator.state.progress)
+        : 0,
+    () => 0
+  );
   return (
     <li
       className={cn(

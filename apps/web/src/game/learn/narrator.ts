@@ -32,12 +32,16 @@ const IDLE: NarratorState = {
 /** Pause between two lines (ms). */
 const GAP_MS = 260;
 
+/** The state without `progress`: changes once per line, not every frame. */
+export type NarratorLine = Omit<NarratorState, "progress">;
+
 export class Narrator {
   private audio: HTMLAudioElement | null = null;
   private token = 0;
   private raf = 0;
   private volume = 1;
   state: NarratorState = IDLE;
+  private line: NarratorLine = IDLE;
   private listeners = new Set<() => void>();
 
   subscribe = (fn: () => void) => {
@@ -47,8 +51,27 @@ export class Narrator {
 
   getState = () => this.state;
 
+  /**
+   * Which line plays (stable while only `progress` moves): subscribe to
+   * this for anything but the subtitles' highlight, so a page doesn't
+   * re-render every display frame while a line is spoken.
+   */
+  getLine = () => this.line;
+
   private set(patch: Partial<NarratorState>) {
-    this.state = { ...this.state, ...patch };
+    const next = { ...this.state, ...patch };
+    this.state = next;
+    const l = this.line;
+    if (
+      l.playing !== next.playing ||
+      l.key !== next.key ||
+      l.blocked !== next.blocked
+    )
+      this.line = {
+        playing: next.playing,
+        key: next.key,
+        blocked: next.blocked,
+      };
     for (const fn of this.listeners) fn();
   }
 

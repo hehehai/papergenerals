@@ -33,7 +33,7 @@ import { busGain } from "@/game/audio/settings";
 import type { BoardScene } from "@/game/board-scene";
 import { GameVariantProvider } from "@/game/game-variant";
 import { COURSES, type CourseEntry, lineUrl } from "@/game/learn/courses";
-import { Narrator, type NarratorState } from "@/game/learn/narrator";
+import { Narrator, type NarratorLine } from "@/game/learn/narrator";
 import {
   clearProgress,
   DEFAULT_PREFS,
@@ -103,10 +103,9 @@ function NotAvailable() {
   );
 }
 
-const IDLE_NARRATION: NarratorState = {
+const IDLE_NARRATION: NarratorLine = {
   playing: false,
   key: null,
-  progress: 0,
   blocked: false,
 };
 
@@ -124,7 +123,9 @@ export interface LessonContext {
   sceneVersion: number;
   /** The step's handler for clicks on the board. */
   setBoardClick: (fn: ((sq: Square) => void) | null) => void;
-  narration: NarratorState;
+  /** Which line plays (not how far: TeacherLine follows `narrator` for that). */
+  narration: NarratorLine;
+  narrator: Narrator;
   /** Speak these lines now (stops what was playing). */
   speak: (lines: Line[]) => void;
   /** A step opened: speak its lines if auto-play is on and allowed. */
@@ -239,7 +240,7 @@ function LessonView({
   useEffect(() => () => narrator.dispose(), [narrator]);
   const narration = useSyncExternalStore(
     narrator.subscribe,
-    narrator.getState,
+    narrator.getLine,
     () => IDLE_NARRATION
   );
   const settings = useAudioSettings();
@@ -359,6 +360,7 @@ function LessonView({
     sceneVersion,
     setBoardClick,
     narration,
+    narrator,
     speak,
     intro,
     stopSpeech,
