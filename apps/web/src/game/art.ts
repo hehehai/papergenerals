@@ -4,7 +4,7 @@
  * doodles.
  */
 import { type ChessPieceType, SIDE_INK, type Side } from "@papergenerals/game";
-import { CANVAS_FONTS, type CanvasLocale } from "./canvas-fonts";
+import { CANVAS_FONTS, type CanvasLocale, withoutExt } from "./canvas-fonts";
 import { CHESS_GLYPHS, glyphHollow } from "./chess-glyphs";
 
 /** Chinese faces: piece characters and Chinese pages (see canvas-fonts.ts). */
@@ -878,20 +878,23 @@ export function pieceSide(side: Side, size = 256): HTMLCanvasElement {
  */
 export async function loadGameFonts(locale: CanvasLocale = "zh", words = "") {
   if (typeof document === "undefined" || !document.fonts) return;
+  const zh = locale !== "en";
+  // Never the "<Face> Ext" fallbacks (see withoutExt); on English pages the
+  // Chinese faces only for the 汉字 / digits they draw (piece names, the
+  // river, file numbers, zzz), so only their small glyph files load.
+  const load = (stack: string, text: string) =>
+    document.fonts.load(`40px ${withoutExt(stack)}`, text);
   const loads = [
-    document.fonts.load(`40px ${FONTS.brush}`, PRELOAD_GLYPHS + words),
-    document.fonts.load(`40px ${FONTS.hand}`, CN_FILES + words),
-    document.fonts.load(`40px ${FONTS.cute}`, "123456789abcdefghz"),
+    load(FONTS.brush, PRELOAD_GLYPHS + (zh ? words : "")),
+    load(FONTS.hand, CN_FILES + (zh ? words : "")),
+    load(FONTS.cute, zh ? "123456789abcdefghz" : "123456789z"),
   ];
-  if (locale === "en") {
+  if (!zh) {
     const en = CANVAS_FONTS.en;
     loads.push(
-      document.fonts.load(`40px ${en.brush}`, "Paper Generals"),
-      document.fonts.load(
-        `40px ${en.hand}`,
-        "river Horses Red White moves first " + words
-      ),
-      document.fonts.load(`40px ${en.cute}`, "123456789abcdefghz")
+      load(en.brush, "Paper Generals"),
+      load(en.hand, "river Horses Red White moves first " + words),
+      load(en.cute, "123456789abcdefghz")
     );
   }
   await Promise.all(loads).catch(() => undefined);

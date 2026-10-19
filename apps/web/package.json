@@ -16,9 +16,11 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --env development --local --persist-to .wrangler/state",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote --env development",
     "db:migrate:production": "wrangler d1 migrations apply DB --remote",
-    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs && node scripts/fonts.mjs --check",
     "test": "vp test run",
-    "tutorial:audio": "node scripts/tutorial-audio.mjs"
+    "tutorial:audio": "node scripts/tutorial-audio.mjs",
+    "fonts": "node scripts/fonts.mjs",
+    "fonts:check": "node scripts/fonts.mjs --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -106,6 +108,7 @@
     "drizzle-orm": "catalog:",
     "jsdom": "^30.1.2",
     "nitro": "3.0.260903-beta",
+    "subset-font": "^2.9.0",
     "vite": "^8.3.4",
     "wrangler": "^4.149.0"
   }
