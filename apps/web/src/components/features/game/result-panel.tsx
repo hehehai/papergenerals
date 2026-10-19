@@ -10,7 +10,7 @@ import {
   type PieceType,
   type Side,
 } from "@papergenerals/game";
-import { Link } from "@tanstack/react-router";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { type ReactNode, useMemo } from "react";
 import {
   DoodleButton,
@@ -198,7 +198,11 @@ function ResultSheet({
           >
             {shared ? "链接已复制 ✓" : "分享对局"}
           </DoodleButton>
-          <DoodleButton render={<Link to="/" />} size="lg" tone="green">
+          <DoodleButton
+            render={<LocalizedLink to="/" />}
+            size="lg"
+            tone="green"
+          >
             回大厅
           </DoodleButton>
           {note && (

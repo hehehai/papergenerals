@@ -1,72 +1,94 @@
 import { z } from "zod";
-import { emailSchema, passwordSchema, simplePasswordSchema } from "./common";
+import {
+  makeEmailSchema,
+  makePasswordSchema,
+  makeSimplePasswordSchema,
+  type ValidationMessages,
+  zhValidationMessages,
+} from "./common";
+
+/** All account-form schemas with messages in one language. */
+export function makeAuthSchemas(m: ValidationMessages) {
+  const email = makeEmailSchema(m);
+  const password = makePasswordSchema(m);
+
+  // Sign in with email (magic link)
+  const signInEmailSchema = z.object({ email });
+
+  // Sign in with email and password
+  const signInPasswordSchema = z.object({
+    email,
+    password: makeSimplePasswordSchema(m),
+  });
+
+  // Sign in with email OTP
+  const signInOtpSchema = z.object({ email, otp: z.string() });
+
+  // Sign up
+  const signUpSchema = z
+    .object({
+      name: z.string().trim().min(1, m.nameRequired).max(20, m.nameTooLong),
+      email,
+      password,
+      passwordConfirmation: z.string().min(1, m.passwordConfirmRequired),
+      image: z.string().nullable(),
+    })
+    .refine((data) => data.password === data.passwordConfirmation, {
+      message: m.passwordMismatch,
+      path: ["passwordConfirmation"],
+    });
+
+  // Forgot password / Reset password email
+  const forgotPasswordSchema = z.object({ email });
+
+  // Reset password / Set new password
+  const resetPasswordSchema = z
+    .object({
+      password,
+      passwordConfirmation: z.string().min(1, m.passwordConfirmRequired),
+    })
+    .refine((data) => data.password === data.passwordConfirmation, {
+      message: m.passwordMismatch,
+      path: ["passwordConfirmation"],
+    });
+
+  return {
+    signInEmailSchema,
+    signInPasswordSchema,
+    signInOtpSchema,
+    signUpSchema,
+    forgotPasswordSchema,
+    resetPasswordSchema,
+  };
+}
+
+const zh = makeAuthSchemas(zhValidationMessages);
 
 // Legacy: User auth schema for old UserAuthForm component
 export const userAuthSchema = z.object({
-  email: emailSchema,
+  email: makeEmailSchema(zhValidationMessages),
 });
 
-// Sign in with email (magic link)
-export const signInEmailSchema = z.object({
-  email: emailSchema,
-});
-
+export const signInEmailSchema = zh.signInEmailSchema;
 export type SignInEmailFormData = z.infer<typeof signInEmailSchema>;
 
-// Sign in with email and password
-export const signInPasswordSchema = z.object({
-  email: emailSchema,
-  password: simplePasswordSchema,
-});
-
+export const signInPasswordSchema = zh.signInPasswordSchema;
 export type SignInPasswordFormData = z.infer<typeof signInPasswordSchema>;
 
-// Sign in with email OTP
-export const signInOtpSchema = z.object({
-  email: emailSchema,
-  otp: z.string(),
-});
-
+export const signInOtpSchema = zh.signInOtpSchema;
 export type SignInOtpFormData = z.infer<typeof signInOtpSchema>;
 
-// Sign up
-export const signUpSchema = z
-  .object({
-    name: z.string().trim().min(1, "请填写昵称").max(20, "昵称最多 20 个字"),
-    email: emailSchema,
-    password: passwordSchema,
-    passwordConfirmation: z.string().min(1, "请再次输入密码"),
-    image: z.string().nullable(),
-  })
-  .refine((data) => data.password === data.passwordConfirmation, {
-    message: "两次输入的密码不一致",
-    path: ["passwordConfirmation"],
-  });
-
+export const signUpSchema = zh.signUpSchema;
 export type SignUpFormData = z.infer<typeof signUpSchema>;
 
-// Forgot password / Reset password email
-export const forgotPasswordSchema = z.object({
-  email: emailSchema,
-});
-
+export const forgotPasswordSchema = zh.forgotPasswordSchema;
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
 // Alias for forgot-password-email component
 export const resetPasswordEmailSchema = forgotPasswordSchema;
 export type ResetPasswordEmailFormData = ForgotPasswordFormData;
 
-// Reset password / Set new password
-export const resetPasswordSchema = z
-  .object({
-    password: passwordSchema,
-    passwordConfirmation: z.string().min(1, "请再次输入密码"),
-  })
-  .refine((data) => data.password === data.passwordConfirmation, {
-    message: "两次输入的密码不一致",
-    path: ["passwordConfirmation"],
-  });
-
+export const resetPasswordSchema = zh.resetPasswordSchema;
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
 // Alias for forgot-password-set component

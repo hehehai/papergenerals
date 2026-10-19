@@ -1,10 +1,9 @@
-import {
-  type ResetPasswordEmailFormData,
-  resetPasswordEmailSchema,
-} from "@papergenerals/common";
+import type { ResetPasswordEmailFormData } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
+import { useIntlayer } from "react-intlayer";
 import { DoodleInput } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
+import { useAuthSchemas } from "@/lib/validation";
 
 interface ForgotPasswordEmailProps {
   onSubmit: (data: ResetPasswordEmailFormData) => void;
@@ -15,9 +14,11 @@ export const ForgotPasswordEmail = ({
   onSubmit,
   children,
 }: ForgotPasswordEmailProps) => {
+  const { fields } = useIntlayer("auth");
+  const schemas = useAuthSchemas();
   const form = useForm({
     validators: {
-      onSubmit: resetPasswordEmailSchema,
+      onSubmit: schemas.forgotPasswordSchema,
     },
     defaultValues: {
       email: "",
@@ -44,7 +45,7 @@ export const ForgotPasswordEmail = ({
               errors={field.state.meta.errors}
               htmlFor="forgot-email"
               invalid={isInvalid}
-              label="邮箱"
+              label={fields.email}
             >
               <DoodleInput
                 aria-invalid={isInvalid}

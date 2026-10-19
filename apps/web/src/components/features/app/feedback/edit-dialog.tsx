@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleInput, DoodleTextarea } from "@/components/doodle";
 import {
   PaperLabel,
@@ -26,6 +27,8 @@ export function EditFeedbackDialog({
   open,
   onOpenChange,
 }: EditFeedbackDialogProps) {
+  const c = useIntlayer("feedback");
+  const { form: f, errors: e } = c;
   const actions = useFeedbackActions();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -52,26 +55,26 @@ export function EditFeedbackDialog({
     const nextErrors: Record<string, string> = {};
 
     if (!title.trim()) {
-      nextErrors.title = "请填写标题";
+      nextErrors.title = e.titleRequired.value;
     } else if (title.length > 200) {
-      nextErrors.title = "标题不能超过 200 个字符";
+      nextErrors.title = e.titleTooLong.value;
     }
 
     if (!content.trim()) {
-      nextErrors.content = "请填写内容";
+      nextErrors.content = e.contentRequired.value;
     } else if (content.length > 2000) {
-      nextErrors.content = "内容不能超过 2000 个字符";
+      nextErrors.content = e.contentTooLong.value;
     }
 
     const cleanSnapshots = snapshots.filter((value) => value.trim());
     if (cleanSnapshots.length > 3) {
-      nextErrors.snapshots = "最多只能添加 3 张截图";
+      nextErrors.snapshots = e.tooManyScreenshots.value;
     }
     cleanSnapshots.forEach((url, index) => {
       try {
         new URL(url);
       } catch {
-        nextErrors[`snapshot-${index}`] = "链接格式不正确";
+        nextErrors[`snapshot-${index}`] = e.badUrl.value;
       }
     });
 
@@ -100,18 +103,16 @@ export function EditFeedbackDialog({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>编辑反馈</DialogTitle>
+          <DialogTitle>{f.editTitle}</DialogTitle>
           <DialogDescription>
-            {isPending
-              ? "反馈还在处理中，可以随时修改。"
-              : "这条反馈已有回复，修改后回复仍会保留。"}
+            {isPending ? f.editPending : f.editReplied}
           </DialogDescription>
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="flex flex-col gap-1.5">
             <PaperLabel htmlFor="feedback-title">
-              标题{" "}
+              {f.title}{" "}
               <span aria-hidden="true" className="text-crayon-red">
                 *
               </span>
@@ -127,7 +128,7 @@ export function EditFeedbackDialog({
 
           <div className="flex flex-col gap-1.5">
             <PaperLabel htmlFor="feedback-content">
-              内容{" "}
+              {f.content}{" "}
               <span aria-hidden="true" className="text-crayon-red">
                 *
               </span>
@@ -143,12 +144,12 @@ export function EditFeedbackDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <PaperLabel>截图（选填）</PaperLabel>
+            <PaperLabel>{f.screenshots}</PaperLabel>
             <div className="flex flex-col gap-1.5">
               {snapshots.map((value, index) => (
                 <div className="flex items-center gap-2" key={index}>
                   <DoodleInput
-                    aria-label={`截图 ${index + 1} 链接`}
+                    aria-label={f.screenshotUrl({ n: index + 1 }).value}
                     frameClassName="min-w-0 flex-1"
                     onChange={(event) => {
                       const next = [...snapshots];
@@ -160,7 +161,7 @@ export function EditFeedbackDialog({
                   />
                   {snapshots.length > 1 && (
                     <DoodleButton
-                      aria-label={`删除截图 ${index + 1}`}
+                      aria-label={f.removeScreenshot({ n: index + 1 }).value}
                       onClick={() => {
                         setSnapshots((prev) =>
                           prev.filter((_, i) => i !== index)
@@ -169,7 +170,7 @@ export function EditFeedbackDialog({
                       size="sm"
                       tone="ghost"
                     >
-                      删除
+                      {c.delete}
                     </DoodleButton>
                   )}
                 </div>
@@ -181,7 +182,7 @@ export function EditFeedbackDialog({
               if (!errors[errorKey]) return null;
               return (
                 <PencilError key={errorKey}>
-                  截图 {index + 1}：{errors[errorKey]}
+                  {f.screenshotError({ n: index + 1, error: errors[errorKey] })}
                 </PencilError>
               );
             })}
@@ -190,7 +191,7 @@ export function EditFeedbackDialog({
                 onClick={() => setSnapshots((prev) => [...prev, ""])}
                 size="sm"
               >
-                添加截图
+                {f.addScreenshot}
               </DoodleButton>
             )}
           </div>
@@ -201,7 +202,7 @@ export function EditFeedbackDialog({
               size="sm"
               tone="ghost"
             >
-              取消
+              {f.cancel}
             </DoodleButton>
             <DoodleButton
               loading={actions.update.isPending}
@@ -209,7 +210,7 @@ export function EditFeedbackDialog({
               tone="red"
               type="submit"
             >
-              {actions.update.isPending ? "保存中…" : "保存修改"}
+              {actions.update.isPending ? f.saving : f.save}
             </DoodleButton>
           </DialogFooter>
         </form>

@@ -4,7 +4,7 @@ User-agent: *
 # Allow all public pages
 Allow: /
 
-# Disallow auth and user pages
+# Disallow auth and user pages (Chinese, and English under /en)
 Disallow: /signin
 Disallow: /signup
 Disallow: /login
@@ -12,6 +12,15 @@ Disallow: /forget-password
 Disallow: /reset-password
 Disallow: /verify-email
 Disallow: /feedback
+Disallow: /account
+Disallow: /en/signin
+Disallow: /en/signup
+Disallow: /en/login
+Disallow: /en/forget-password
+Disallow: /en/reset-password
+Disallow: /en/verify-email
+Disallow: /en/feedback
+Disallow: /en/account
 
 # Disallow admin panel
 Disallow: /panel

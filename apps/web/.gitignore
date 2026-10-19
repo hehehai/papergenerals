@@ -60,3 +60,6 @@ dev-dist
 !.dev.vars.example
 
 .open-next
+
+# Intlayer (generated dictionaries / types, rebuilt by vite and `intlayer build`)
+.intlayer

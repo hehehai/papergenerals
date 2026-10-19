@@ -137,6 +137,7 @@
 | 前端      | React 19、TanStack Start（SSR）、TanStack Router、TanStack Query |
 | 3D / 手绘 | Three.js、rough.js、Canvas 程序化纹理                            |
 | 样式      | Tailwind CSS v4、shadcn/ui（base-nova）、自研 doodle 组件        |
+| 多语言    | Intlayer（中文默认，English 走 `/en`）                           |
 | 接口      | oRPC（端到端类型安全）                                           |
 | 实时对战  | Cloudflare Durable Objects（SQLite 后端，WebSocket Hibernation） |
 | 数据库    | Cloudflare D1 + Drizzle ORM                                      |
@@ -196,7 +197,7 @@ pnpm run dev:web                          # 启动 web（:3020）
 pnpm --filter @papergenerals/game test    # 规则 / 引擎 / 棋子设计测试
 pnpm --filter @papergenerals/game selfplay # 引擎自对弈强度测试
 pnpm run check-types                      # 类型检查（tsgo）
-pnpm run check                            # lint + 格式检查（先 pnpm run format）
+pnpm run check                            # lint + 格式检查 + 漏翻检查（先 pnpm run format）
 pnpm run db:generate                      # 由 Drizzle schema 生成迁移
 pnpm run db:migrate                       # 应用迁移到本地 D1
 pnpm run cf-typegen                       # 生成 Cloudflare 绑定类型
@@ -256,7 +257,9 @@ pnpm run deploy                                           # 构建 + 上传密�
 ```
 papergenerals/
 ├── apps/web/                    # 全栈应用（TanStack Start on Workers）
-│   ├── src/routes/              # (app) 首页 / 工坊 / 账号… · (auth) 登录注册 · (admin) 后台 · r.$code 房间 · ai 人机
+│   ├── src/routes/              # {-$locale}/：(app) 首页 / 工坊 / 账号… · (auth) 登录注册 · r.$code 房间 · ai 人机（中文无前缀，英文 /en）；(admin) 后台只中文
+│   ├── src/locale-routing.ts    # 语言判断与重定向（Worker 入口里跑）；文案在各组件旁的 *.content.ts
+│   ├── intlayer.config.ts       # Intlayer 配置（zh 默认 / en）
 │   ├── src/components/doodle/   # 手绘设计系统
 │   ├── src/components/features/ # 页面组件（game/ 对局与工坊，app/ 账号，panel/ 后台）
 │   ├── src/game/                # 3D 棋盘、棋子渲染、房间客户端、引擎 Worker
@@ -283,6 +286,8 @@ papergenerals/
 | [docs/进展报告.md](docs/进展报告.md)                                                 | 开发进展记录                                          |
 | [docs/音频授权.md](docs/音频授权.md)                                                 | 音效来源（Kenney CC0）与合成声音说明                  |
 | [docs/套装与贴纸开发.md](docs/套装与贴纸开发.md)                                     | 新增角色套装 / 贴纸 / 一键装扮的约定与预览页          |
+| [docs/多语言开发.md](docs/多语言开发.md)                                             | 中英双语：怎么加文案、命名、检查漏翻、哪些地方只中文  |
+| [docs/规划-国际象棋与双语.md](docs/规划-国际象棋与双语.md)                           | 中英双语 + 国际象棋的规划（6 个阶段）                 |
 | [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 已完成：AI 润色换 doubao、隐藏付费、手绘组合头像      |
 | [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                          |
 | [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                        |

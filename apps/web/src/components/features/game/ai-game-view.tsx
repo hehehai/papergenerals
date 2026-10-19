@@ -17,7 +17,7 @@ import {
   type Square,
   sameSquare,
 } from "@papergenerals/game";
-import { Link } from "@tanstack/react-router";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Cloud,
@@ -656,7 +656,11 @@ export function AiGameView() {
             className="pointer-events-auto absolute top-4 right-4 flex max-w-[300px] flex-wrap justify-end gap-1.5"
             {...boardInset("top")}
           >
-            <DoodleButton render={<Link to="/" />} size="xs" tone="ghost">
+            <DoodleButton
+              render={<LocalizedLink to="/" />}
+              size="xs"
+              tone="ghost"
+            >
               ← 大厅
             </DoodleButton>
             <div className="relative">
@@ -695,7 +699,11 @@ export function AiGameView() {
               <div className="flex flex-col gap-1.5 pt-1">
                 <SoundButton />
                 <MoreMenu>
-                  <DoodleButton block render={<Link to="/" />} size="xs">
+                  <DoodleButton
+                    block
+                    render={<LocalizedLink to="/" />}
+                    size="xs"
+                  >
                     ← 回大厅
                   </DoodleButton>
                   <DoodleButton
@@ -982,12 +990,12 @@ function SetupPage({
       />
       <div className="relative mx-auto max-w-[960px] px-4 pt-4 pb-10 lg:pt-10">
         <header className="flex flex-wrap items-center gap-x-8 gap-y-1">
-          <Link
+          <LocalizedLink
             className="font-hand text-[22px] text-ink-soft hover:text-ink"
             to="/"
           >
             ← 返回大厅
-          </Link>
+          </LocalizedLink>
           <h1 className="font-brush text-[42px] leading-tight text-ink lg:text-[60px]">
             <Underline color="#3c4fae" seed={4}>
               人机对战
@@ -1122,7 +1130,7 @@ function SetupPage({
                 继续刚才那局
               </DoodleButton>
             )}
-            <DoodleButton render={<Link to="/" />} size="md">
+            <DoodleButton render={<LocalizedLink to="/" />} size="md">
               回大厅
             </DoodleButton>
           </div>

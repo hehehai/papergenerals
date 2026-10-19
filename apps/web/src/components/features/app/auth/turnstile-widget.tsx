@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
 import { loadTurnstile, turnstileSiteKey } from "@/lib/turnstile";
 
 export interface TurnstileHandle {
@@ -15,7 +16,7 @@ interface TurnstileWidgetProps {
 }
 
 /**
- * Cloudflare Turnstile in managed mode, Simplified Chinese. With
+ * Cloudflare Turnstile in managed mode, in the page's language. With
  * `interaction-only` it stays invisible unless Cloudflare needs the visitor
  * to click; the token arrives through `onToken`. Renders nothing when no
  * site key is configured.
@@ -25,6 +26,8 @@ export function TurnstileWidget({
   onToken,
   ref,
 }: TurnstileWidgetProps) {
+  const { signUp } = useIntlayer("auth");
+  const { locale } = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);
@@ -47,7 +50,7 @@ export function TurnstileWidget({
         widget.current = api.render(box.current, {
           sitekey: turnstileSiteKey!,
           action,
-          language: "zh-cn",
+          language: locale === "en" ? "en" : "zh-cn",
           theme: "light",
           size: "flexible",
           appearance: "interaction-only",
@@ -73,16 +76,14 @@ export function TurnstileWidget({
       if (widget.current) window.turnstile?.remove(widget.current);
       widget.current = null;
     };
-  }, [action]);
+  }, [action, locale]);
 
   if (!turnstileSiteKey) return null;
   return (
     <div data-testid="turnstile">
       <div ref={box} />
       {failed && (
-        <p className="text-destructive text-xs">
-          人机验证加载失败，请检查网络后刷新页面
-        </p>
+        <p className="text-destructive text-xs">{signUp.robotLoadFailed}</p>
       )}
     </div>
   );

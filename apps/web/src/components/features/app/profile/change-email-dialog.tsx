@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import {
   DoodleButton,
@@ -16,7 +17,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
+import { useLocalizedPath } from "@/lib/i18n";
 import { changeEmailDialog } from "@/stores/handlers";
 
 export function ChangeEmailDialog() {
@@ -28,13 +30,16 @@ export function ChangeEmailDialog() {
 }
 
 function ChangeEmailContent() {
+  const c = useIntlayer("account-profile");
+  const { authError, thrownError } = useAuthErrors();
+  const localizedPath = useLocalizedPath();
   const [newEmail, setNewEmail] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
 
   const handleSendVerification = async () => {
     if (!newEmail) {
-      toast.error("请输入新邮箱");
+      toast.error(c.changeEmail.enterEmail.value);
       return;
     }
 
@@ -42,17 +47,17 @@ function ChangeEmailContent() {
     try {
       const { error } = await authClient.changeEmail({
         newEmail,
-        callbackURL: "/",
+        callbackURL: localizedPath("/"),
       });
 
       if (error) {
-        toast.error(getAuthErrorMessage(error, "验证邮件发送失败，请稍后再试"));
+        toast.error(authError(error, c.verifyMailFailed.value));
       } else {
         setEmailSent(true);
-        toast.success("验证邮件已发送到新邮箱");
+        toast.success(c.changeEmail.sent.value);
       }
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "验证邮件发送失败，请稍后再试"));
+      toast.error(thrownError(err, c.verifyMailFailed.value));
     } finally {
       setIsSending(false);
     }
@@ -68,10 +73,11 @@ function ChangeEmailContent() {
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>查收邮件</DialogTitle>
+          <DialogTitle>{c.checkMail}</DialogTitle>
           <DialogDescription>
-            验证链接已发送至 <strong>{newEmail}</strong>
-            ，点击邮件中的链接即可完成邮箱修改。
+            {c.changeEmail.sentDescription({
+              email: <strong key="email">{newEmail}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-center py-4">
@@ -81,12 +87,12 @@ function ChangeEmailContent() {
             tone="blue"
           >
             <PaperPlane className="w-12" />
-            去邮箱看看吧
+            {c.goCheckMail}
           </StickyNote>
         </div>
         <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
           <DoodleButton onClick={handleClose} size="sm" tone="ghost">
-            关闭
+            {c.close}
           </DoodleButton>
         </DialogFooter>
       </DialogContent>
@@ -96,18 +102,16 @@ function ChangeEmailContent() {
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>修改邮箱</DialogTitle>
-        <DialogDescription>
-          输入新的邮箱地址，我们会发送一封验证邮件来确认修改。
-        </DialogDescription>
+        <DialogTitle>{c.changeEmail.title}</DialogTitle>
+        <DialogDescription>{c.changeEmail.description}</DialogDescription>
       </DialogHeader>
       <div className="space-y-4 py-4">
-        <PaperField htmlFor="new-email" label="新邮箱">
+        <PaperField htmlFor="new-email" label={c.changeEmail.newEmail}>
           <DoodleInput
             autoComplete="email"
             id="new-email"
             onChange={(e) => setNewEmail(e.target.value)}
-            placeholder="输入新邮箱"
+            placeholder={c.changeEmail.placeholder.value}
             type="email"
             value={newEmail}
           />
@@ -115,7 +119,7 @@ function ChangeEmailContent() {
       </div>
       <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
         <DoodleButton onClick={handleClose} size="sm" tone="ghost">
-          取消
+          {c.cancel}
         </DoodleButton>
         <DoodleButton
           disabled={!newEmail || isSending}
@@ -123,7 +127,7 @@ function ChangeEmailContent() {
           size="sm"
           tone="red"
         >
-          {isSending ? "发送中…" : "发送验证邮件"}
+          {isSending ? c.sending : c.sendVerification}
         </DoodleButton>
       </DialogFooter>
     </DialogContent>

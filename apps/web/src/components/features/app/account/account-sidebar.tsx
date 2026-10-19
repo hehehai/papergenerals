@@ -1,13 +1,17 @@
 import { site } from "@papergenerals/common";
 import { parseAvatar } from "@papergenerals/game";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
+import { getPathWithoutLocale } from "intlayer";
+import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
   DoodleCard,
   Highlight,
   PgAvatar,
 } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
 import { authQueryOptions } from "@/lib/queries";
@@ -16,13 +20,13 @@ import { cn } from "@/lib/utils";
 const dashboardItems = [
   {
     to: "/account",
-    label: "总览",
+    labelKey: "overview",
     icon: "i-hugeicons-home-01",
     exact: true,
   },
   {
     to: "/feedback",
-    label: "意见反馈",
+    labelKey: "feedback",
     icon: "i-hugeicons-chat-feedback-01",
     exact: false,
   },
@@ -31,25 +35,25 @@ const dashboardItems = [
 const allAccountItems = [
   {
     to: "/account/profile",
-    label: "个人资料",
+    labelKey: "profile",
     icon: "i-hugeicons-user-account",
     exact: false,
   },
   {
     to: "/account/avatar",
-    label: "头像",
+    labelKey: "avatar",
     icon: "i-hugeicons-paint-brush-04",
     exact: false,
   },
   {
     to: "/account/subscription",
-    label: "订阅",
+    labelKey: "subscription",
     icon: "i-hugeicons-credit-card",
     exact: false,
   },
   {
     to: "/account/settings",
-    label: "设置",
+    labelKey: "settings",
     icon: "i-hugeicons-settings-01",
     exact: false,
   },
@@ -64,21 +68,34 @@ const navigationItems = [...dashboardItems, ...accountItems];
 
 type NavItem = (typeof navigationItems)[number];
 
+/** Item labels (static field reads, so the dictionary can be purged). */
+function useNavLabels(): Record<NavItem["labelKey"], React.ReactNode> {
+  const c = useIntlayer("account-sidebar");
+  return {
+    overview: c.overview,
+    feedback: c.feedback,
+    profile: c.profile,
+    avatar: c.avatar,
+    subscription: c.subscription,
+    settings: c.settings,
+  };
+}
+
 export function AccountSidebar() {
+  const c = useIntlayer("account-sidebar");
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
   const { data: user } = useSuspenseQuery(authQueryOptions());
   const { data: profile } = useQuery(orpc.app.user.getProfile.queryOptions());
   const displayUser = {
     ...user,
-    name: profile?.name ?? user?.name ?? "棋友",
+    name: profile?.name ?? user?.name ?? c.fallbackName.value,
     email: profile?.email ?? user?.email ?? "",
     avatar: profile?.avatar ?? parseAvatar(user?.avatar),
   };
+  const path = getPathWithoutLocale(location.pathname);
   const isActive = (item: NavItem) =>
-    item.exact
-      ? location.pathname === item.to
-      : location.pathname.startsWith(item.to);
+    item.exact ? path === item.to : path.startsWith(item.to);
 
   const signOut = async () => {
     await authClient.signOut();
@@ -89,13 +106,13 @@ export function AccountSidebar() {
     <aside className="min-w-0 space-y-5">
       <DoodleCard className="px-5 pt-7 pb-5" rotate={-0.8} tape tone="white">
         <div className="flex items-center gap-4 lg:flex-col lg:text-center">
-          <Link
-            aria-label="换头像"
+          <LocalizedLink
+            aria-label={c.changeAvatar.value}
             className="dd-focus shrink-0 rounded-full transition-transform hover:-rotate-3"
             to="/account/avatar"
           >
             <PgAvatar config={displayUser.avatar} seed={user?.id} size={84} />
-          </Link>
+          </LocalizedLink>
           <div className="min-w-0 lg:w-full">
             <p className="truncate font-hand text-[1.75rem] text-ink leading-tight">
               {displayUser.name}
@@ -112,13 +129,13 @@ export function AccountSidebar() {
           size="sm"
           tone="ghost"
         >
-          退出登录
+          {c.signOut}
         </DoodleButton>
       </DoodleCard>
 
       {/* Mobile / tablet: one scrollable row of chips. */}
       <nav
-        aria-label="我的账户"
+        aria-label={c.myAccount.value}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
       >
         {navigationItems.map((item) => (
@@ -128,8 +145,16 @@ export function AccountSidebar() {
 
       {/* Desktop: notebook index. */}
       <div className="hidden px-1 lg:block">
-        <NavGroup items={dashboardItems} isActive={isActive} title="我的空间" />
-        <NavGroup items={accountItems} isActive={isActive} title="账号" />
+        <NavGroup
+          isActive={isActive}
+          items={dashboardItems}
+          title={c.mySpace.value}
+        />
+        <NavGroup
+          isActive={isActive}
+          items={accountItems}
+          title={c.accountGroup.value}
+        />
       </div>
     </aside>
   );
@@ -144,6 +169,7 @@ function NavGroup({
   items: readonly NavItem[];
   isActive: (item: NavItem) => boolean;
 }) {
+  const label = useNavLabels();
   return (
     <div className="mb-5">
       <p className="mb-1.5 px-2 font-hand text-faint text-xl">{title}</p>
@@ -151,7 +177,7 @@ function NavGroup({
         {items.map((item) => {
           const active = isActive(item);
           return (
-            <Link
+            <LocalizedLink
               aria-current={active ? "page" : undefined}
               className={cn(
                 "dd-focus flex items-center gap-2.5 px-2 py-2 font-cute text-[1.0625rem] transition-colors",
@@ -161,8 +187,12 @@ function NavGroup({
               to={item.to}
             >
               <span className={cn(item.icon, "size-[1.1rem] shrink-0")} />
-              {active ? <Highlight>{item.label}</Highlight> : item.label}
-            </Link>
+              {active ? (
+                <Highlight>{label[item.labelKey]}</Highlight>
+              ) : (
+                label[item.labelKey]
+              )}
+            </LocalizedLink>
           );
         })}
       </nav>
@@ -171,8 +201,9 @@ function NavGroup({
 }
 
 function NavChip({ item, active }: { item: NavItem; active: boolean }) {
+  const label = useNavLabels();
   return (
-    <Link
+    <LocalizedLink
       aria-current={active ? "page" : undefined}
       className={cn(
         "dd-focus inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-2 px-3 py-1.5 font-cute text-base transition-colors",
@@ -184,7 +215,7 @@ function NavChip({ item, active }: { item: NavItem; active: boolean }) {
       to={item.to}
     >
       <span className={cn(item.icon, "size-4")} />
-      {item.label}
-    </Link>
+      {label[item.labelKey]}
+    </LocalizedLink>
   );
 }

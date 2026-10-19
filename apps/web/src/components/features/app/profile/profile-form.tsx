@@ -1,37 +1,47 @@
 import type { SocialLink } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Link } from "@tanstack/react-router";
 import {
   DoodleButton,
   DoodleInput,
   DoodleTextarea,
   PgAvatar,
 } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useMyAvatar } from "@/game/avatar/use-my-avatar";
 import { PaperField } from "@/components/features/common/form/paper-field";
 import { client, orpc } from "@/lib/orpc";
 import {
+  makeSocialLinkFormItemSchema,
   normalizeSocialLinks,
-  socialLinkFormItemSchema,
 } from "./profile-social-links";
 import { SocialLinksField } from "./social-links-field";
 
-const profileFormSchema = z.object({
-  name: z.string().min(1, "请填写昵称"),
-  image: z.string().nullable(),
-  bio: z.string().max(500, "个人简介不能超过 500 个字符"),
-  socialLinks: z
-    .array(socialLinkFormItemSchema)
-    .max(4, "最多添加 4 个社交链接")
-    .refine(
-      (links) =>
-        new Set(links.map((link) => link.platform)).size === links.length,
-      "每个平台只能添加一个链接"
-    ),
-});
+const makeProfileFormSchema = (m: {
+  nameRequired: string;
+  bioTooLong: string;
+  tooManyLinks: string;
+  duplicatePlatform: string;
+  linkRequired: string;
+  linkInvalid: string;
+}) =>
+  z.object({
+    name: z.string().min(1, m.nameRequired),
+    image: z.string().nullable(),
+    bio: z.string().max(500, m.bioTooLong),
+    socialLinks: z
+      .array(makeSocialLinkFormItemSchema(m))
+      .max(4, m.tooManyLinks)
+      .refine(
+        (links) =>
+          new Set(links.map((link) => link.platform)).size === links.length,
+        m.duplicatePlatform
+      ),
+  });
 
 interface ProfileFormProps {
   profile: {
@@ -43,6 +53,20 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ profile }: ProfileFormProps) {
+  const { profile: c } = useIntlayer("account-profile");
+  const e = c.errors;
+  const profileFormSchema = useMemo(
+    () =>
+      makeProfileFormSchema({
+        nameRequired: e.nameRequired.value,
+        bioTooLong: e.bioTooLong.value,
+        tooManyLinks: e.tooManyLinks.value,
+        duplicatePlatform: e.duplicatePlatform.value,
+        linkRequired: e.linkRequired.value,
+        linkInvalid: e.linkInvalid.value,
+      }),
+    [e]
+  );
   const queryClient = useQueryClient();
   const { avatar } = useMyAvatar();
   const normalizedProfileSocialLinks = normalizeSocialLinks(
@@ -57,7 +81,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       socialLinks?: SocialLink[];
     }) => client.app.user.updateProfile(data),
     onSuccess: () => {
-      toast.success("个人资料已更新");
+      toast.success(c.saved.value);
       queryClient.invalidateQueries({
         queryKey: orpc.app.user.getProfile.key(),
       });
@@ -119,14 +143,14 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         <PgAvatar config={avatar} size={88} />
         <div className="space-y-1.5">
           <p className="font-hand text-xl text-pencil leading-snug">
-            对手看到的手绘头像
+            {c.avatarNote}
           </p>
           <DoodleButton
-            render={<Link to="/account/avatar" />}
+            render={<LocalizedLink to="/account/avatar" />}
             size="sm"
             tone="yellow"
           >
-            换头像
+            {c.changeAvatar}
           </DoodleButton>
         </div>
       </div>
@@ -140,7 +164,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               errors={field.state.meta.errors}
               htmlFor="name"
               invalid={isInvalid}
-              label="昵称"
+              label={c.nickname}
             >
               <DoodleInput
                 aria-invalid={isInvalid}
@@ -149,7 +173,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="输入你的昵称"
+                placeholder={c.nicknamePlaceholder.value}
                 value={field.state.value}
               />
             </PaperField>
@@ -164,10 +188,10 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           return (
             <PaperField
               errors={field.state.meta.errors}
-              hint="最多 500 字"
+              hint={c.bioHint}
               htmlFor="bio"
               invalid={isInvalid}
-              label="个人简介"
+              label={c.bio}
             >
               <DoodleTextarea
                 aria-invalid={isInvalid}
@@ -177,7 +201,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="介绍一下自己吧"
+                placeholder={c.bioPlaceholder.value}
                 rows={3}
                 value={field.state.value}
               />
@@ -210,7 +234,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       </div>
 
       <DoodleButton loading={isPending} tone="green" type="submit">
-        {isPending ? "保存中…" : "保存修改"}
+        {isPending ? c.saving : c.save}
       </DoodleButton>
     </form>
   );

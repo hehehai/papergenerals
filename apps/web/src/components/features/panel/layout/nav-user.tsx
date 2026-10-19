@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import React, { useCallback } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,7 +28,7 @@ export interface NavUserProps {
 }
 
 export function NavUser({ initialUser }: NavUserProps) {
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
   const { isMobile } = useSidebar();
   const { data: session } = authClient.useSession();
 

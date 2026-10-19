@@ -1,7 +1,8 @@
 import { type RoomSettings, TIME_CONTROLS } from "@papergenerals/game";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { useId, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
   DoodleSegmented,
@@ -15,16 +16,16 @@ import { PieceCharacter } from "./piece-character";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
 
-const TIME_OPTIONS: { value: TimeKey; label: string }[] = [
-  { value: "5+3", label: "5+3" },
-  { value: "10+5", label: "10+5" },
-  { value: "15+10", label: "15+10" },
-  { value: "none", label: "不限时" },
-];
-
 /** Home page 「创建房间」: menu button + options popover → /r/CODE. */
 export function CreateRoomButton() {
-  const navigate = useNavigate();
+  const { create: c } = useIntlayer("home");
+  const timeOptions: { value: TimeKey; label: string }[] = [
+    { value: "5+3", label: "5+3" },
+    { value: "10+5", label: "10+5" },
+    { value: "15+10", label: "15+10" },
+    { value: "none", label: c.noLimit.value },
+  ];
+  const navigate = useLocalizedNavigate();
   const ids = useId();
   const [time, setTime] = useState<TimeKey>("10+5");
   const [allowCustom, setAllowCustom] = useState(true);
@@ -55,7 +56,7 @@ export function CreateRoomButton() {
           <DoodleButton
             align="start"
             block
-            hint="邀请好友"
+            hint={c.hint}
             icon={<PieceCharacter side="r" size={56} type="R" />}
             className="min-h-[4.5rem] max-sm:[&_.dd-btn-hint]:hidden"
             seed="home-create"
@@ -64,34 +65,30 @@ export function CreateRoomButton() {
           />
         }
       >
-        创建房间
+        {c.button}
       </PopoverTrigger>
-      <OptionsPopover
-        aside="开好房间，把链接发给朋友"
-        data-testid="create-room"
-        title="创建房间"
-      >
-        <OptionRow id={`${ids}-time`} label="计时">
+      <OptionsPopover aside={c.aside} data-testid="create-room" title={c.title}>
+        <OptionRow id={`${ids}-time`} label={c.time}>
           <DoodleSegmented
             aria-labelledby={`${ids}-time`}
             className="gap-1.5"
             onValueChange={setTime}
-            options={TIME_OPTIONS}
+            options={timeOptions}
             size="sm"
             tone="red"
             value={time}
             variant="circle"
           />
         </OptionRow>
-        <OptionRow id={`${ids}-side`} label="执子">
+        <OptionRow id={`${ids}-side`} label={c.side}>
           <DoodleSegmented
             aria-labelledby={`${ids}-side`}
             className="gap-1.5"
             onValueChange={setHostSide}
             options={[
-              { value: "r", label: "红方先手" },
-              { value: "b", label: "黑方" },
-              { value: "random", label: "随机" },
+              { value: "r", label: c.red.value },
+              { value: "b", label: c.black.value },
+              { value: "random", label: c.random.value },
             ]}
             outlined={false}
             size="sm"
@@ -102,14 +99,14 @@ export function CreateRoomButton() {
         </OptionRow>
         <DoodleToggle
           checked={allowCustom}
-          hint="关掉则都用经典"
-          label="允许自绘棋子"
+          hint={c.customHint}
+          label={c.custom}
           onCheckedChange={setAllowCustom}
         />
         <DoodleToggle
           checked={listed}
-          hint={listed ? "陌生人也能加入" : "仅凭链接进入"}
-          label="公开到房间列表"
+          hint={listed ? c.listedOn : c.listedOff}
+          label={c.listed}
           onCheckedChange={setListed}
         />
         <DoodleButton
@@ -120,7 +117,7 @@ export function CreateRoomButton() {
           size="lg"
           tone="yellow"
         >
-          {create.isPending ? "正在铺纸…" : "创建房间并邀请朋友"}
+          {create.isPending ? c.going : c.go}
         </DoodleButton>
         {create.error && (
           <p className="font-hand text-crayon-red text-lg" role="alert">

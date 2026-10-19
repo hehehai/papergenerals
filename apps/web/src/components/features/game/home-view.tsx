@@ -1,7 +1,7 @@
 import { DEFAULT_SET } from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
 import {
   Cloud,
   DoodleButton,
@@ -19,6 +19,7 @@ import {
   Sun,
   Whale,
 } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import type { BoardScene } from "@/game/board-scene";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,8 @@ export interface HomeUser {
 }
 
 export function HomeView({ user }: { user: HomeUser | null }) {
+  const c = useIntlayer("home");
+  const { locale } = useLocale();
   const signedIn = Boolean(user);
 
   const me = useQuery({
@@ -126,35 +129,46 @@ export function HomeView({ user }: { user: HomeUser | null }) {
       >
         {/* left: title, menu, player card */}
         <section className="min-w-0 lg:row-span-2 xl:row-span-1">
-          <h1 className="whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] text-ink leading-none tracking-[0.04em]">
-            纸上<span className="text-crayon-red">谈</span>兵
-          </h1>
+          {locale === "en" ? (
+            <h1 className="font-brush text-[clamp(3.6rem,16vw,5.6rem)] text-ink leading-[0.86]">
+              Paper
+              <br />
+              <span className="text-crayon-red">G</span>enerals
+            </h1>
+          ) : (
+            <h1 className="whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] text-ink leading-none tracking-[0.04em]">
+              纸上<span className="text-crayon-red">谈</span>兵
+            </h1>
+          )}
           <TitleSwoosh />
           <p className="mt-1 font-hand text-[1.75rem] text-ink-soft leading-tight sm:text-[2rem]">
-            在笔记本上，和朋友杀一盘
+            {c.tagline}
           </p>
 
-          <nav aria-label="开始下棋" className="mt-6 flex flex-col gap-3.5">
+          <nav
+            aria-label={c.startPlaying.value}
+            className="mt-6 flex flex-col gap-3.5"
+          >
             <CreateRoomButton />
             <JoinRoomButton />
             <DoodleButton
               align="start"
               block
               className="min-h-[4.5rem] max-sm:[&_.dd-btn-hint]:hidden"
-              hint="和电脑练练"
+              hint={c.menu.aiHint}
               icon={<PieceCharacter side="b" size={56} type="K" />}
-              render={<Link to="/ai" />}
+              render={<LocalizedLink to="/ai" />}
               seed="home-ai"
               size="xl"
               tone="purple"
             >
-              人机对战
+              {c.menu.ai}
             </DoodleButton>
             <DoodleButton
               align="start"
               block
               className="min-h-[4.5rem] max-sm:[&_.dd-btn-hint]:hidden"
-              hint="画你的棋子"
+              hint={c.menu.workshopHint}
               icon={
                 <Pencil
                   className="w-full -rotate-40"
@@ -162,12 +176,12 @@ export function HomeView({ user }: { user: HomeUser | null }) {
                   style={{ height: "auto" }}
                 />
               }
-              render={<Link to="/workshop" />}
+              render={<LocalizedLink to="/workshop" />}
               seed="home-workshop"
               size="xl"
               tone="green"
             >
-              棋子工坊
+              {c.menu.workshop}
             </DoodleButton>
           </nav>
 
@@ -180,7 +194,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
 
         {/* middle: the demo board */}
         <section
-          aria-label="对局演示"
+          aria-label={c.demo.value}
           className="relative flex min-w-0 flex-col max-lg:order-last max-lg:mt-4 lg:pt-36"
         >
           <BoardDecor />
@@ -240,11 +254,9 @@ export function HomeView({ user }: { user: HomeUser | null }) {
                 className="font-hand text-[1.875rem] leading-tight sm:text-[2.25rem]"
                 id="open-rooms-title"
               >
-                房间列表 · 等人来下
+                {c.rooms.title}
               </h2>
-              <p className="font-hand text-faint text-lg">
-                开房间时勾上「公开到房间列表」，就会出现在这里
-              </p>
+              <p className="font-hand text-faint text-lg">{c.rooms.hint}</p>
             </div>
             <OpenRoomsList />
           </DoodleCard>

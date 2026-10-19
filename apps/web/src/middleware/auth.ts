@@ -28,7 +28,8 @@ export const authInterceptor = createMiddleware().server(
     });
 
     if (!session?.user) {
-      throw redirect({ to: "/signin" });
+      // Server middleware has no route params: the Chinese sign-in page.
+      throw redirect({ to: "/{-$locale}/signin", params: {} });
     }
 
     return next({
@@ -44,7 +45,8 @@ export const adminInterceptor = createMiddleware().server(
     });
 
     if (!session?.user) {
-      throw redirect({ to: "/signin" });
+      // Server middleware has no route params: the Chinese sign-in page.
+      throw redirect({ to: "/{-$locale}/signin", params: {} });
     }
 
     if (session.user.role !== UserRole.ADMIN) {

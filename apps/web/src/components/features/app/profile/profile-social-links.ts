@@ -15,7 +15,8 @@ export const SOCIAL_PLATFORM_OPTIONS: Array<{
   placeholder: string;
 }> = [
   { value: "x", label: "X", placeholder: "https://x.com/username" },
-  { value: "website", label: "个人网站", placeholder: "https://your-site.com" },
+  // "website" is named in the page's language by social-links-field.tsx.
+  { value: "website", label: "Website", placeholder: "https://your-site.com" },
   {
     value: "facebook",
     label: "Facebook",
@@ -29,18 +30,26 @@ export const SOCIAL_PLATFORM_OPTIONS: Array<{
 ];
 
 export const socialPlatformSchema = z.enum(SOCIAL_PLATFORMS);
-export const socialLinkFormItemSchema = z.object({
-  platform: socialPlatformSchema,
-  url: z
-    .string()
-    .trim()
-    .min(1, "请填写链接")
-    .refine((value) => z.url().safeParse(value).success, {
-      message: "链接格式不正确",
-    }),
-});
 
-export type SocialLinkFormItem = z.infer<typeof socialLinkFormItemSchema>;
+/** One social link row; messages in the page's language. */
+export const makeSocialLinkFormItemSchema = (m: {
+  linkRequired: string;
+  linkInvalid: string;
+}) =>
+  z.object({
+    platform: socialPlatformSchema,
+    url: z
+      .string()
+      .trim()
+      .min(1, m.linkRequired)
+      .refine((value) => z.url().safeParse(value).success, {
+        message: m.linkInvalid,
+      }),
+  });
+
+export type SocialLinkFormItem = z.infer<
+  ReturnType<typeof makeSocialLinkFormItemSchema>
+>;
 
 export function normalizeSocialLinks(socialLinks: SocialLink[] = []) {
   return SOCIAL_PLATFORM_OPTIONS.map((option) => {

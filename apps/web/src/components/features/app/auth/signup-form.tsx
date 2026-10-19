@@ -1,7 +1,9 @@
-import { type SignUpFormData, signUpSchema } from "@papergenerals/common";
+import type { SignUpFormData } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
+import { useIntlayer } from "react-intlayer";
 import { DoodleInput } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
+import { useAuthSchemas } from "@/lib/validation";
 
 interface SignupFormProps {
   onSubmit: (data: SignUpFormData) => void;
@@ -9,9 +11,11 @@ interface SignupFormProps {
 }
 
 export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
+  const { fields: f, signUp } = useIntlayer("auth");
+  const schemas = useAuthSchemas();
   const form = useForm({
     validators: {
-      onSubmit: signUpSchema,
+      onSubmit: schemas.signUpSchema,
     },
     defaultValues: {
       name: "",
@@ -37,7 +41,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
         className="-rotate-1 font-hand text-lg text-pencil leading-snug"
         data-testid="signup-avatar-note"
       >
-        🎨 注册后会随机送你一个手绘头像，随时可以在「换头像」里改
+        {signUp.avatarNote}
       </p>
 
       <form.Field name="name">
@@ -49,7 +53,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
               errors={field.state.meta.errors}
               htmlFor="signup-name"
               invalid={isInvalid}
-              label="昵称"
+              label={f.nickname}
             >
               <DoodleInput
                 aria-invalid={isInvalid}
@@ -58,7 +62,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="对局时对手看到的名字"
+                placeholder={f.nicknamePlaceholder.value}
                 value={field.state.value}
               />
             </PaperField>
@@ -76,7 +80,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
               errors={field.state.meta.errors}
               htmlFor="signup-email"
               invalid={isInvalid}
-              label="邮箱"
+              label={f.email}
             >
               <DoodleInput
                 aria-invalid={isInvalid}
@@ -102,9 +106,9 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
             <PaperField
               errors={field.state.meta.errors}
               htmlFor="signup-password"
-              hint="8 位以上，含大小写字母和数字"
+              hint={f.passwordHint}
               invalid={isInvalid}
-              label="密码"
+              label={f.password}
             >
               <DoodleInput
                 aria-invalid={isInvalid}
@@ -113,7 +117,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="设置一个密码"
+                placeholder={f.newPassword.value}
                 type="password"
                 value={field.state.value}
               />
@@ -131,7 +135,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
               errors={field.state.meta.errors}
               htmlFor="signup-password-confirm"
               invalid={isInvalid}
-              label="确认密码"
+              label={f.confirmPassword}
             >
               <DoodleInput
                 aria-invalid={isInvalid}
@@ -140,7 +144,7 @@ export const SignupForm = ({ onSubmit, children }: SignupFormProps) => {
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="再次输入密码"
+                placeholder={f.confirmPlaceholder.value}
                 type="password"
                 value={field.state.value}
               />

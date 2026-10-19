@@ -19,7 +19,8 @@ export const Route = createFileRoute("/(admin)/panel")({
     const data = await context.queryClient.ensureQueryData(authQueryOptions());
 
     if (!data) {
-      throw redirect({ to: "/signin" });
+      // /panel is Chinese-only: the sign-in page without a prefix.
+      throw redirect({ to: "/{-$locale}/signin", params: {} });
     }
 
     if (data.role !== UserRole.ADMIN) {

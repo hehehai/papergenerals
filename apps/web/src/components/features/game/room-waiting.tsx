@@ -9,7 +9,7 @@ import {
   type Side,
   TIME_CONTROLS,
 } from "@papergenerals/game";
-import { Link } from "@tanstack/react-router";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { type ReactNode, useMemo, useState } from "react";
 import { encode } from "uqr";
 import {
@@ -79,12 +79,12 @@ export function RoomWaiting({ state }: { state: RoomState }) {
       <div className="relative mx-auto max-w-[1360px] px-4 pt-4 pb-10 lg:px-14 lg:pt-10">
         {/* header */}
         <header className="flex flex-wrap items-center gap-x-8 gap-y-1">
-          <Link
+          <LocalizedLink
             className="font-hand text-[22px] text-ink-soft hover:text-ink"
             to="/"
           >
             ← 返回大厅
-          </Link>
+          </LocalizedLink>
           <h1 className="font-brush text-[42px] leading-tight text-ink lg:text-[60px]">
             <Underline color="#3c4fae" seed={2}>
               {seated ? "创建房间" : "等待开局"}
@@ -225,7 +225,7 @@ export function RoomWaiting({ state }: { state: RoomState }) {
             <Settings state={state} />
 
             <div className="mt-6 flex flex-wrap gap-4">
-              <DoodleButton render={<Link to="/" />} size="md">
+              <DoodleButton render={<LocalizedLink to="/" />} size="md">
                 {seated ? "取消房间" : "回大厅"}
               </DoodleButton>
               <DoodleButton className="min-w-0 flex-1" disabled size="md">

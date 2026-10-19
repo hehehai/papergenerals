@@ -9,7 +9,7 @@ export function SettingsPanel({
   description,
   className,
 }: {
-  title: string;
+  title: ReactNode;
   description?: ReactNode;
   className?: string;
   children: ReactNode;

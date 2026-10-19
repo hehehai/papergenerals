@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { type DoodleButtonSize, DoodleButton } from "@/components/doodle";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
+import { useLocalizedPath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface SigninThirdAuthProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -15,6 +17,9 @@ export const SigninThirdAuth = ({
   size = "lg",
   ...props
 }: SigninThirdAuthProps) => {
+  const { social } = useIntlayer("auth");
+  const { authError, thrownError } = useAuthErrors();
+  const localizedPath = useLocalizedPath();
   const [githubPending, setGithubPending] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
 
@@ -25,15 +30,19 @@ export const SigninThirdAuth = ({
     try {
       const { error } = await authClient.signIn.social({
         provider: "github",
-        callbackURL: "/",
+        callbackURL: localizedPath("/"),
       });
       if (error) {
-        toast.error(getAuthErrorMessage(error, "GitHub 登录失败，请稍后再试"));
+        toast.error(
+          authError(error, social.failed({ provider: "GitHub" }).value)
+        );
         setGithubPending(false);
       }
       // Don't reset pending on success - user will be redirected
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "GitHub 登录失败，请稍后再试"));
+      toast.error(
+        thrownError(err, social.failed({ provider: "GitHub" }).value)
+      );
       setGithubPending(false);
     }
   };
@@ -43,15 +52,19 @@ export const SigninThirdAuth = ({
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: localizedPath("/"),
       });
       if (error) {
-        toast.error(getAuthErrorMessage(error, "Google 登录失败，请稍后再试"));
+        toast.error(
+          authError(error, social.failed({ provider: "Google" }).value)
+        );
         setGooglePending(false);
       }
       // Don't reset pending on success - user will be redirected
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "Google 登录失败，请稍后再试"));
+      toast.error(
+        thrownError(err, social.failed({ provider: "Google" }).value)
+      );
       setGooglePending(false);
     }
   };
@@ -68,7 +81,7 @@ export const SigninThirdAuth = ({
         size={size}
         tone="plain"
       >
-        Google 登录
+        {social.google}
       </DoodleButton>
       <DoodleButton
         align="start"
@@ -80,7 +93,7 @@ export const SigninThirdAuth = ({
         size={size}
         tone="purple"
       >
-        GitHub 登录
+        {social.github}
       </DoodleButton>
     </div>
   );

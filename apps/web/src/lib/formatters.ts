@@ -33,16 +33,28 @@ function toValidDate(value: DateInput): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** e.g. 2026年10月17日 14:05 */
-export function formatDateTime(value?: DateInput, fallback = ""): string {
+/** e.g. 2026年10月17日 14:05 (en: Oct 17, 2026, 14:05) */
+export function formatDateTime(
+  value?: DateInput,
+  fallback = "",
+  locale: string = "zh"
+): string {
   const date = toValidDate(value);
   if (!date) return fallback;
-  return format(date, "yyyy年M月d日 HH:mm", { locale: zhCN });
+  return locale === "en"
+    ? format(date, "MMM d, yyyy, HH:mm")
+    : format(date, "yyyy年M月d日 HH:mm", { locale: zhCN });
 }
 
-/** e.g. 2026年10月17日 */
-export function formatDate(value?: DateInput, fallback = ""): string {
+/** e.g. 2026年10月17日 (en: Oct 17, 2026) */
+export function formatDate(
+  value?: DateInput,
+  fallback = "",
+  locale: string = "zh"
+): string {
   const date = toValidDate(value);
   if (!date) return fallback;
-  return format(date, "yyyy年M月d日", { locale: zhCN });
+  return locale === "en"
+    ? format(date, "MMM d, yyyy")
+    : format(date, "yyyy年M月d日", { locale: zhCN });
 }

@@ -1,6 +1,7 @@
 import type { AvatarConfig, Side } from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { useIntlayer } from "react-intlayer";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { orpc } from "@/lib/orpc";
 import {
   DoodleBadge,
@@ -25,6 +26,7 @@ export interface OpenRoom {
 
 /** A row: host, 计时, custom-pieces mark and 「加入」. */
 export function OpenRoomRow({ room }: { room: OpenRoom }) {
+  const { rooms: c } = useIntlayer("home");
   return (
     <li className="flex items-center gap-3 py-2.5">
       <PgAvatar
@@ -37,31 +39,31 @@ export function OpenRoomRow({ room }: { room: OpenRoom }) {
         <div className="truncate text-lg leading-tight">{room.hostName}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
           <DoodleBadge tone="blue">
-            {room.timeControl ? `⏱ ${room.timeControl}` : "不限时"}
+            {room.timeControl ? `⏱ ${room.timeControl}` : c.noLimit}
           </DoodleBadge>
           {room.openSide && (
             <DoodleBadge tone={room.openSide === "r" ? "red" : "blue"}>
-              你执{room.openSide === "r" ? "红" : "黑"}
+              {room.openSide === "r" ? c.youPlayRed : c.youPlayBlack}
             </DoodleBadge>
           )}
           {room.allowCustomPieces && (
-            <span className="inline-flex items-center" title="允许自绘棋子">
+            <span className="inline-flex items-center" title={c.custom.value}>
               <Pencil
                 className="w-7 -rotate-30"
                 color="green"
-                title="允许自绘棋子"
+                title={c.custom.value}
               />
             </span>
           )}
         </div>
       </div>
       <DoodleButton
-        render={<Link params={{ code: room.code }} to="/r/$code" />}
+        render={<LocalizedLink params={{ code: room.code }} to="/r/$code" />}
         seed={`open-room-${room.code}`}
         size="sm"
         tone="green"
       >
-        加入
+        {c.join}
       </DoodleButton>
     </li>
   );
@@ -73,6 +75,7 @@ export function OpenRoomRow({ room }: { room: OpenRoom }) {
  * the tab is visible — cheap, and rooms rarely wait long.
  */
 export function OpenRoomsList() {
+  const { rooms: c } = useIntlayer("home");
   const query = useQuery({
     ...orpc.app.game.openRooms.queryOptions(),
     refetchInterval: 30_000,
@@ -94,9 +97,7 @@ export function OpenRoomsList() {
           </span>
           <PieceCharacter className="opacity-40" side="b" size={60} type="P" />
         </div>
-        <p className="font-hand text-2xl text-pencil">
-          暂时没有等人的房间，自己开一个吧
-        </p>
+        <p className="font-hand text-2xl text-pencil">{c.empty}</p>
       </div>
     );
 

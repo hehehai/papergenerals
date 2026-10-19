@@ -1,0 +1,59 @@
+import { type Dictionary, insert, t } from "intlayer";
+
+/**
+ * Header, nav (desktop + phone sheet), user menu and footer: one dictionary,
+ * they always render together.
+ */
+const siteLayoutContent = {
+  key: "site-layout",
+  content: {
+    siteName: t({ zh: "纸上谈兵", en: "Paper Generals" }),
+    description: t({
+      zh: "画在笔记本上的中国象棋——亲手画棋子，发个链接就能和朋友对弈。",
+      en: "Chinese chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
+    }),
+    nav: {
+      play: t({ zh: "对局", en: "Play" }),
+      ai: t({ zh: "人机对战", en: "vs Computer" }),
+      workshop: t({ zh: "棋子工坊", en: "Workshop" }),
+      about: t({ zh: "关于", en: "About" }),
+      pricing: t({ zh: "会员与价格", en: "Plans & pricing" }),
+      account: t({ zh: "我的账户", en: "My account" }),
+      feedback: t({ zh: "意见反馈", en: "Feedback" }),
+    },
+    signIn: t({ zh: "登录", en: "Log in" }),
+    signUp: t({ zh: "免费注册", en: "Sign up" }),
+    mainNav: t({ zh: "主导航", en: "Main navigation" }),
+    mobile: {
+      open: t({ zh: "打开导航", en: "Open menu" }),
+      nav: t({ zh: "移动端导航", en: "Menu" }),
+      start: t({ zh: "开始", en: "Let’s play" }),
+      mine: t({ zh: "我的", en: "Me" }),
+      language: t({ zh: "语言", en: "Language" }),
+    },
+    userMenu: {
+      label: insert(
+        t({ zh: "{{name}} 的账户菜单", en: "Account menu for {{name}}" })
+      ),
+      admin: t({ zh: "管理后台", en: "Admin panel" }),
+      account: t({ zh: "我的账户", en: "My account" }),
+      profile: t({ zh: "个人资料", en: "Profile" }),
+      avatar: t({ zh: "换头像", en: "Change avatar" }),
+      subscription: t({ zh: "订阅", en: "Subscription" }),
+      settings: t({ zh: "设置", en: "Settings" }),
+      feedback: t({ zh: "意见反馈", en: "Feedback" }),
+      signOut: t({ zh: "退出登录", en: "Log out" }),
+    },
+    footer: {
+      start: t({ zh: "开始", en: "Start" }),
+      about: t({ zh: "关于", en: "About" }),
+      aboutSite: t({ zh: "关于纸上谈兵", en: "About Paper Generals" }),
+      motto: t({
+        zh: "落子无悔，纸上谈兵。",
+        en: "No take-backs — it’s all on paper.",
+      }),
+    },
+  },
+} satisfies Dictionary;
+
+export default siteLayoutContent;

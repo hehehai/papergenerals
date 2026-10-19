@@ -50,10 +50,25 @@
   --dd-font-cute: "ZCOOL KuaiLe", "Long Cang", "Google Sans Flex", sans-serif;
   --dd-font-read: "Google Sans Flex", system-ui, sans-serif;
 
+  /* (English pages swap the handwriting fonts: :root:lang(en) below.) */
+
   /* wobbly CSS radius for things that are not rough.js-drawn */
   --dd-wobble: 14px 6px 12px 5px / 6px 12px 5px 14px;
   --dd-shadow:
     3px 5px 0 rgb(47 43 58 / 0.12), 2px 8px 18px rgb(80 60 30 / 0.12);
+}
+
+/*
+ * English pages (<html lang="en">): English handwriting first, the Chinese
+ * fonts stay behind them for CJK glyphs (piece names, the 纸上谈兵 logo).
+ * brush 马善政 → Caveat Brush · hand 龙藏体 → Caveat · cute 站酷快乐体 →
+ * Patrick Hand (UI text; long text keeps font-read).
+ */
+:root:lang(en) {
+  --dd-font-brush: "Caveat Brush", "Ma Shan Zheng", "Long Cang", serif;
+  --dd-font-hand: "Caveat", "Long Cang", "Ma Shan Zheng", cursive;
+  --dd-font-cute:
+    "Patrick Hand", "ZCOOL KuaiLe", "Google Sans Flex", sans-serif;
 }
 
 @theme inline {

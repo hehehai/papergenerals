@@ -1,5 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { z } from "zod";
 import { DoodleButton, DoodleInput } from "@/components/doodle";
@@ -15,15 +17,20 @@ import {
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
 import { setPasswordDialog } from "@/stores/handlers";
 
-const setPasswordSchema = z
-  .object({
-    newPassword: z.string().min(8, "密码至少需要 8 位"),
-    confirmPassword: z.string().min(1, "请再次输入密码"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "两次输入的密码不一致",
-    path: ["confirmPassword"],
-  });
+const makeSetPasswordSchema = (m: {
+  tooShort: string;
+  confirmRequired: string;
+  mismatch: string;
+}) =>
+  z
+    .object({
+      newPassword: z.string().min(8, m.tooShort),
+      confirmPassword: z.string().min(1, m.confirmRequired),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: m.mismatch,
+      path: ["confirmPassword"],
+    });
 
 export function SetPasswordDialog() {
   return (
@@ -36,20 +43,30 @@ export function SetPasswordDialog() {
 }
 
 function SetPasswordContent() {
+  const { password: c, cancel } = useIntlayer("account-profile");
+  const setPasswordSchema = useMemo(
+    () =>
+      makeSetPasswordSchema({
+        tooShort: c.errors.tooShort.value,
+        confirmRequired: c.errors.confirmRequiredSet.value,
+        mismatch: c.errors.mismatch.value,
+      }),
+    [c]
+  );
   const queryClient = useQueryClient();
 
   const setPasswordMutation = useMutation({
     mutationFn: (data: { newPassword: string }) =>
       client.app.user.setPassword(data),
     onSuccess: () => {
-      toast.success("密码设置成功");
+      toast.success(c.setDone.value);
       queryClient.invalidateQueries({
         queryKey: orpc.app.user.getProfile.key(),
       });
       setPasswordDialog.close();
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error, "设置密码失败，请稍后再试"));
+      toast.error(getErrorMessage(error, c.setFailed.value));
     },
   });
 
@@ -76,10 +93,8 @@ function SetPasswordContent() {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>设置密码</DialogTitle>
-        <DialogDescription>
-          设置密码后，就可以用「邮箱 + 密码」登录了。
-        </DialogDescription>
+        <DialogTitle>{c.setTitle}</DialogTitle>
+        <DialogDescription>{c.setDescription}</DialogDescription>
       </DialogHeader>
       <form
         className="space-y-4 py-4"
@@ -97,7 +112,7 @@ function SetPasswordContent() {
                 errors={field.state.meta.errors}
                 htmlFor="new-password"
                 invalid={isInvalid}
-                label="新密码"
+                label={c.new}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -106,7 +121,7 @@ function SetPasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="输入新密码（至少 8 位）"
+                  placeholder={c.newPlaceholder.value}
                   type="password"
                   value={field.state.value}
                 />
@@ -124,7 +139,7 @@ function SetPasswordContent() {
                 errors={field.state.meta.errors}
                 htmlFor="confirm-password"
                 invalid={isInvalid}
-                label="确认密码"
+                label={c.confirm}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -133,7 +148,7 @@ function SetPasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="再次输入新密码"
+                  placeholder={c.confirmPlaceholder.value}
                   type="password"
                   value={field.state.value}
                 />
@@ -144,7 +159,7 @@ function SetPasswordContent() {
 
         <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
           <DoodleButton onClick={handleClose} size="sm" tone="ghost">
-            取消
+            {cancel}
           </DoodleButton>
           <DoodleButton
             disabled={form.state.isSubmitting}
@@ -152,7 +167,7 @@ function SetPasswordContent() {
             tone="red"
             type="submit"
           >
-            {form.state.isSubmitting ? "设置中…" : "设置密码"}
+            {form.state.isSubmitting ? c.setting : c.set}
           </DoodleButton>
         </DialogFooter>
       </form>

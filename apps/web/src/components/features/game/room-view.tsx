@@ -8,7 +8,7 @@ import {
   sameSquare,
   other,
 } from "@papergenerals/game";
-import { Link } from "@tanstack/react-router";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DoodleButton } from "@/components/doodle";
 import {
@@ -396,7 +396,11 @@ export function RoomView({ code }: { code: string }) {
             {...boardInset("right")}
           >
             <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
-              <DoodleButton render={<Link to="/" />} size="xs" tone="ghost">
+              <DoodleButton
+                render={<LocalizedLink to="/" />}
+                size="xs"
+                tone="ghost"
+              >
                 ← 大厅
               </DoodleButton>
               {tools("xs")}
@@ -420,7 +424,11 @@ export function RoomView({ code }: { code: string }) {
               <div className="flex flex-col gap-1.5 pt-1">
                 <SoundButton />
                 <MoreMenu>
-                  <DoodleButton block render={<Link to="/" />} size="xs">
+                  <DoodleButton
+                    block
+                    render={<LocalizedLink to="/" />}
+                    size="xs"
+                  >
                     ← 回大厅
                   </DoodleButton>
                   {tools("xs", true)}

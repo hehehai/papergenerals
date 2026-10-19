@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import type * as React from "react";
 import Logo from "@/components/shared/logo";
 import {
@@ -48,13 +48,13 @@ export function AppSidebar({
             <SidebarMenuButton
               className="[&_svg]:size-9"
               render={
-                <Link to="/">
+                <LocalizedLink to="/">
                   <Logo />
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">纸上谈兵</span>
                     <span className="truncate text-xs">管理后台</span>
                   </div>
-                </Link>
+                </LocalizedLink>
               }
               size="lg"
             />
