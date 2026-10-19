@@ -3,6 +3,7 @@ import {
   type ClientMessage,
   type MoveRecord,
   normalizePieceSet,
+  publicPieceSet,
   type PieceSetDesigns,
   type PromotionPieceType,
   ROOM_PING,
@@ -179,7 +180,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
         designsRef.current !== null
       ) {
         publishedFor.current = key;
-        send({ t: "designs", designs: designsRef.current });
+        send({ t: "designs", designs: publicPieceSet(designsRef.current) });
       }
     };
 
@@ -553,7 +554,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
       state.settings.allowCustomPieces &&
       status === "open"
     )
-      send({ t: "designs", designs: myDesigns });
+      send({ t: "designs", designs: publicPieceSet(myDesigns) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myDesigns]);
 

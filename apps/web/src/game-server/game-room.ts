@@ -3,6 +3,7 @@ import { openRooms } from "@papergenerals/db/schema/rooms";
 import { games } from "@papergenerals/db/schema/game";
 import {
   avatarOf,
+  publicPieceSet,
   type ChatLine,
   type ClientMessage,
   type Clocks,
@@ -474,9 +475,9 @@ export class GameRoom extends DurableObject<Env> {
         if (!side) return;
         if (!d.settings.allowCustomPieces)
           return this.reject(conn, "custom_disabled", "这个房间只允许经典棋子");
-        d.designs[side] = msg.designs;
+        d.designs[side] = publicPieceSet(msg.designs);
         await this.save();
-        this.broadcast({ t: "designs", side, designs: msg.designs });
+        this.broadcast({ t: "designs", side, designs: d.designs[side] });
         return;
     }
   }

@@ -17,7 +17,6 @@ import {
   movingPieceOf,
   playCue,
   resultCue,
-  useClockTick,
   useCueOnChange,
   useGameAudio,
   useVoicePreset,
@@ -264,13 +263,6 @@ export function RoomView({ code }: { code: string }) {
     };
   }, [onSquareClick]);
 
-  // ------------------------------------------------------------ clocks
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => tick((n) => n + 1), 250);
-    return () => clearInterval(t);
-  }, []);
-
   const records = replayed.game.moves;
   const last = records[records.length - 1];
   const playing = state?.status === "playing";
@@ -289,11 +281,6 @@ export function RoomView({ code }: { code: string }) {
     state ? (lastChat ? `${lastChat.at}|${lastChat.name}` : null) : undefined,
     "chat"
   );
-  useClockTick(
-    state && mySide ? remainingMs(state, mySide, room.clockOffset) : null,
-    playing && turn === mySide
-  );
-
   if (!state) {
     return (
       <div className="paper-grid grid h-dvh place-items-center font-hand text-3xl text-ink-soft">
@@ -342,6 +329,10 @@ export function RoomView({ code }: { code: string }) {
       you: mySide === side,
       meta: p ? (p.guest ? c.player.guest : null) : c.player.waitingSeat,
       clock: remainingMs(state, side, room.clockOffset),
+      clockBase:
+        active && state.clocks?.since != null ? state.clocks[side] : undefined,
+      clockStartedAt: active ? state.clocks?.since : null,
+      clockOffset: room.clockOffset,
       active,
       captured: caps[side],
       status:

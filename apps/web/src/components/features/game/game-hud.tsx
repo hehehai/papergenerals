@@ -30,7 +30,9 @@ import { useGameVariant, usePieceLabel } from "@/game/game-variant";
 import { ChessGlyphIcon } from "./chess-glyph-icon";
 import { useGameWords } from "@/game/game-words";
 import { formatClock } from "@/game/replay";
+import { useClockTick } from "@/game/audio";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 /** Ink colors of the two sides on paper (mockup 03). */
 export const SIDE_INK: Record<Side, string> = { r: "#b8401f", b: "#2a3488" };
@@ -49,18 +51,7 @@ export const roundOf = (plies: number) => Math.floor(plies / 2) + 1;
 
 /** Desktop HUD layout (side columns) from the `lg` breakpoint up. */
 export function useWideLayout() {
-  const query = "(min-width: 1024px)";
-  const [wide, setWide] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(query).matches
-  );
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const on = () => setWide(mql.matches);
-    on();
-    mql.addEventListener("change", on);
-    return () => mql.removeEventListener("change", on);
-  }, []);
-  return wide;
+  return useMediaQuery("(min-width: 1024px)");
 }
 
 // ---------------------------------------------------------------- headline
@@ -164,6 +155,10 @@ export interface PlayerHudProps {
   /** After 红方 ·  — e.g. 「墨客 · 1602」 or 「游客」. */
   meta?: ReactNode;
   clock: number | null;
+  /** Clock source while its active turn is running. */
+  clockBase?: number;
+  clockStartedAt?: number | null;
+  clockOffset?: number;
   active: boolean;
   /** Pieces this player has captured. */
   captured: PieceType[];
@@ -181,13 +176,15 @@ export function PlayerHud({
   avatarSeed,
   meta,
   clock,
+  clockBase,
+  clockStartedAt,
+  clockOffset = 0,
   active,
   captured,
   status,
   compact,
   className,
 }: PlayerHudProps) {
-  const low = clock !== null && active && clock < 30_000;
   const foe: Side = side === "r" ? "b" : "r";
   const { player: c } = useIntlayer("game-hud");
   const words = useGameWords();
@@ -235,19 +232,16 @@ export function PlayerHud({
             {meta ? <> · {meta}</> : null}
           </div>
         </div>
-        {clock !== null && (
-          <div
-            className={cn(
-              "shrink-0 font-cute tabular-nums",
-              compact ? "text-[22px]" : "text-[24px]",
-              low && "animate-pulse"
-            )}
-            data-testid={`clock-${side}`}
-            style={{ color: low ? "#d0302a" : SIDE_INK[side] }}
-          >
-            {formatClock(clock)}
-          </div>
-        )}
+        <ClockDisplay
+          active={active}
+          base={clockBase}
+          clock={clock}
+          compact={compact}
+          offset={clockOffset}
+          side={side}
+          startedAt={clockStartedAt}
+          you={you ?? false}
+        />
       </div>
       <div
         className={cn(
@@ -280,6 +274,67 @@ export function PlayerHud({
         )}
       </div>
     </DoodleCard>
+  );
+}
+
+function ClockDisplay({
+  active,
+  base,
+  clock,
+  compact,
+  offset,
+  side,
+  startedAt,
+  you,
+}: {
+  active: boolean;
+  base?: number;
+  clock: number | null;
+  compact?: boolean;
+  offset: number;
+  side: Side;
+  startedAt?: number | null;
+  you: boolean;
+}) {
+  const [tick, setTick] = useState<{
+    now: number;
+    startedAt: number;
+  } | null>(null);
+  const ticking = active && base !== undefined && startedAt != null;
+  useEffect(() => {
+    if (!ticking || base === undefined || startedAt == null) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const now = Date.now();
+      const left = base - (now + offset - startedAt);
+      setTick({ now, startedAt });
+      if (left <= 0) return;
+      timer = setTimeout(schedule, Math.max(1, Math.ceil(left % 1000 || 1000)));
+    };
+    timer = setTimeout(schedule, 0);
+    return () => clearTimeout(timer);
+  }, [base, offset, startedAt, ticking]);
+
+  const now = tick && tick.startedAt === startedAt ? tick.now : null;
+  const current =
+    ticking && base !== undefined && startedAt != null && now !== null
+      ? Math.max(0, base - (now + offset - startedAt))
+      : clock;
+  useClockTick(current, ticking && you);
+  if (current === null) return null;
+  const low = active && current < 30_000;
+  return (
+    <div
+      className={cn(
+        "shrink-0 font-cute tabular-nums",
+        compact ? "text-[22px]" : "text-[24px]",
+        low && "animate-pulse"
+      )}
+      data-testid={`clock-${side}`}
+      style={{ color: low ? "#d0302a" : SIDE_INK[side] }}
+    >
+      {formatClock(current)}
+    </div>
   );
 }
 

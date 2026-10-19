@@ -407,11 +407,25 @@ function Sketching({ startedAt }: { startedAt: number }) {
   const { waitLines: w, elapsed } = useIntlayer("ai-polish");
   const lines = [w.a, w.b, w.c, w.d];
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(t);
-  }, []);
-  const secs = Math.max(0, Math.floor((now - startedAt) / 1000));
-  const line = lines[Math.floor((now - startedAt) / 1900) % lines.length];
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const elapsed = Date.now() - startedAt;
+      const untilSecond = 1000 - (elapsed % 1000);
+      const untilLine = 1900 - (elapsed % 1900);
+      timer = setTimeout(
+        () => {
+          setNow(Date.now());
+          schedule();
+        },
+        Math.max(1, Math.ceil(Math.min(untilSecond, untilLine)))
+      );
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [startedAt]);
+  const elapsedMs = now - startedAt;
+  const secs = Math.max(0, Math.floor(elapsedMs / 1000));
+  const line = lines[Math.floor(elapsedMs / 1900) % lines.length];
   return (
     <div
       className="mt-3 flex flex-col items-center gap-1"

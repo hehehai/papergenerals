@@ -28,6 +28,9 @@ import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
 import { buildPieceFigure } from "./decor3d";
 import { ensureSetsLoaded, missingSetIds, setIdsOf } from "./sets";
 import { idlePose } from "./piece-anim";
+import { SceneLoop } from "./scene-loop";
+import { TweenQueue } from "./tween-queue";
+import { disposeScene } from "./dispose-scene";
 import { disposeFigure, inkOutlineMaterial } from "./figure3d";
 import {
   computeHome,
@@ -78,6 +81,9 @@ export interface PaperLabels {
 }
 
 const NO_LABELS: PaperLabels = { title: "", motto: "", redFirst: "" };
+const MAX_RENDER_PIXEL_RATIO = 1.5;
+const MAX_GAME_RENDER_PIXEL_RATIO = 1.25;
+const SHADOW_MAP_SIZE = 1024;
 
 interface PieceView {
   id: number;
@@ -92,13 +98,6 @@ interface PieceView {
   phase: number;
   liftTarget: number;
   sleeping: boolean;
-}
-
-interface Tween {
-  t0: number;
-  dur: number;
-  fn: (t: number) => void;
-  done: () => void;
 }
 
 /** Vertical field of view (degrees) of the area the board is framed in. */
@@ -173,10 +172,11 @@ export class BoardScene {
   private pendingDesigns: Designs | null = null;
   /** Bumped on every snap (setPosition) so running capture effects stop. */
   private epoch = 0;
-  private tweens: Tween[] = [];
+  private tweens = new TweenQueue();
   private flip = 0;
-  private raf = 0;
+  private loop: SceneLoop;
   private lastBoil = 0;
+  private idleRenderFrame = false;
   private timer = new THREE.Timer();
   private faceTextures = new Map<string, THREE.CanvasTexture>();
   private sideTextures = new Map<Side, THREE.CanvasTexture>();
@@ -223,7 +223,14 @@ export class BoardScene {
       this.nudge.set(saved.x, saved.z);
     }
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Paper strokes stay crisp at 1.5x; a higher backing resolution costs
+    // substantial fill-rate on Retina displays for very little visible gain.
+    this.renderer.setPixelRatio(
+      Math.min(
+        window.devicePixelRatio,
+        this.canNudge ? MAX_GAME_RENDER_PIXEL_RATIO : MAX_RENDER_PIXEL_RATIO
+      )
+    );
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.localClippingEnabled = true;
@@ -264,7 +271,7 @@ export class BoardScene {
     const sun = new THREE.DirectionalLight(0xffffff, 1.8);
     sun.position.set(-5, 12, 6);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
     Object.assign(sun.shadow.camera, {
       left: -9,
       right: 9,
@@ -310,7 +317,7 @@ export class BoardScene {
     el.addEventListener("pointercancel", this.onPointerCancel);
     el.addEventListener("dblclick", this.onDoubleClick);
     el.addEventListener("contextmenu", this.onContextMenu);
-    this.raf = requestAnimationFrame(this.frame);
+    this.loop = new SceneLoop(container, this.frame);
   }
 
   // ------------------------------------------------------------ public API
@@ -333,7 +340,7 @@ export class BoardScene {
     this.labels = labels;
     // Stop running moves / capture effects: their pieces are gone.
     this.epoch++;
-    for (const tw of this.tweens.splice(0)) tw.done();
+    this.tweens.clear();
     for (const v of this.pieces.values()) this.removePiece(v);
     this.pieces.clear();
     this.board = null;
@@ -738,7 +745,8 @@ export class BoardScene {
 
   dispose() {
     this.disposed = true;
-    cancelAnimationFrame(this.raf);
+    this.loop.dispose();
+    this.tweens.clear();
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
       saveNudge({ x: this.nudge.x, z: this.nudge.y });
@@ -751,11 +759,11 @@ export class BoardScene {
     el.removeEventListener("pointercancel", this.onPointerCancel);
     el.removeEventListener("dblclick", this.onDoubleClick);
     el.removeEventListener("contextmenu", this.onContextMenu);
-    for (const v of this.pieces.values()) if (v.figure) disposeFigure(v.figure);
-    this.scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh) m.geometry.dispose();
-    });
+    for (const v of this.pieces.values()) this.removePiece(v);
+    this.pieces.clear();
+    this.baseGeo.dispose();
+    this.outlineGeo.dispose();
+    disposeScene(this.scene);
     for (const t of this.faceTextures.values()) t.dispose();
     for (const t of this.sideTextures.values()) t.dispose();
     this.ovTex.dispose();
@@ -1174,9 +1182,7 @@ export class BoardScene {
   }
 
   private tween(dur: number, fn: (t: number) => void) {
-    return new Promise<void>((done) =>
-      this.tweens.push({ t0: performance.now(), dur, fn, done })
-    );
+    return this.tweens.add(dur, fn);
   }
 
   private resize() {
@@ -1429,18 +1435,18 @@ export class BoardScene {
 
   private frame = (now: number) => {
     if (this.disposed) return;
-    this.raf = requestAnimationFrame(this.frame);
     this.timer.update(now);
-    const t = this.timer.getElapsed();
-    for (let i = this.tweens.length - 1; i >= 0; i--) {
-      const tw = this.tweens[i]!;
-      const k = Math.min(1, (now - tw.t0) / tw.dur);
-      tw.fn(k);
-      if (k >= 1) {
-        this.tweens.splice(i, 1);
-        tw.done();
-      }
+    this.tweens.advance(now);
+    const controlsChanged = this.controls.update();
+    this.clampNudge();
+    // Full-screen game scenes are GPU-bound. Keep timers, tweens and camera
+    // damping on every RAF, but update/render idle poses at half rate. Camera
+    // interaction and piece tweens stay at the display refresh rate.
+    if (this.canNudge && !controlsChanged && this.tweens.size === 0) {
+      this.idleRenderFrame = !this.idleRenderFrame;
+      if (this.idleRenderFrame) return;
     }
+    const t = this.timer.getElapsed();
     const boilTick = now - this.lastBoil > 125;
     if (boilTick) {
       this.lastBoil = now;
@@ -1476,8 +1482,6 @@ export class BoardScene {
           v.figure.scale.setScalar(1 + (Math.random() - 0.5) * 0.02);
       }
     }
-    this.controls.update();
-    this.clampNudge();
     this.renderer.render(this.scene, this.camera);
   };
 }

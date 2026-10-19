@@ -1,3 +1,15 @@
+import { WorkshopImages } from "./workshop-images";
+import {
+  collageKey,
+  renderCollageArt,
+  prepareCollage,
+  drawCollageImages,
+  hitImage,
+  imageHeight,
+} from "@/game/image-layers";
+import { saveCollages } from "@/game/save-collages";
+import { pruneImageBlobs } from "@/game/image-assets";
+import type { ImageLayer, PieceCollage } from "@papergenerals/game";
 import {
   aiArtOf,
   type AiPieceArt,
@@ -6,6 +18,7 @@ import {
   compactDesign,
   drawingDisplayOf,
   emptyPieceSet,
+  MAX_SET_MASK_POINTS,
   MAX_POINTS_TOTAL,
   MAX_STICKERS,
   MAX_STROKES,
@@ -155,8 +168,8 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 interface History {
   type: SetPieceType;
-  past: Stroke[][];
-  future: Stroke[][];
+  past: (PieceDesign | null)[];
+  future: (PieceDesign | null)[];
 }
 
 /**
@@ -208,6 +221,19 @@ function WorkshopEditor({
   const [ghost, setGhost] = useState(true);
   const [armed, setArmed] = useState<StickerId | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [imageEditing, setImageEditing] = useState(false);
+  const imageDrag = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const gesture = useRef(false);
+  const gestureRecorded = useRef(false);
+  const beginGesture = () => {
+    gesture.current = true;
+    gestureRecorded.current = false;
+  };
+  const endGesture = () => {
+    gesture.current = false;
+    gestureRecorded.current = false;
+  };
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState<"idle" | "saving" | "saved" | "error">(
     "idle"
@@ -237,6 +263,7 @@ function WorkshopEditor({
   );
   const [fontsReady, setFontsReady] = useState(false);
   const c = useIntlayer("workshop");
+  const imageText = useIntlayer("workshop-images");
   const { locale } = useLocale();
   const setText = usePieceSetText();
   const stickerText = useStickerText();
@@ -257,7 +284,83 @@ function WorkshopEditor({
     void loadGameFonts(toCanvasLocale(locale)).then(() => setFontsReady(true));
   }, [locale]);
 
+  const designsLive = useRef(designs);
+  designsLive.current = designs;
   const current: PieceDesign | null = designs.pieces[type] ?? null;
+  const imageLayers = current?.collage?.images ?? [];
+  const selectedLayer = imageLayers.find((i) => i.id === selectedImage);
+  const planesKey = JSON.stringify([
+    type,
+    side,
+    current?.collage?.base,
+    current?.collage?.images.map((layer) => [
+      layer.id,
+      layer.source,
+      layer.mask,
+    ]),
+  ]);
+  const [planes, setPlanes] = useState<{
+    key: string;
+    base: HTMLCanvasElement;
+    images: HTMLCanvasElement[];
+  } | null>(null);
+  useEffect(() => {
+    if (!current?.collage) return;
+    let live = true;
+    prepareCollage(current, type, side)
+      .then((p) => {
+        if (live) setPlanes({ key: planesKey, ...p });
+      })
+      .catch(() => {
+        if (live) setWarning(imageText.error.value);
+      });
+    return () => {
+      live = false;
+    };
+    // Strokes are drawn synchronously over these image planes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planesKey]);
+  const collageRevision = JSON.stringify(
+    Object.entries(designs.pieces)
+      .filter(([, d]) => d?.collage)
+      .map(([t, d]) => collageKey(d!, t as SetPieceType))
+  );
+  useEffect(() => {
+    let live = true;
+    const timer = window.setTimeout(() => {
+      for (const [slot, design] of Object.entries(designs.pieces)) {
+        if (!design?.collage) continue;
+        const t = slot as SetPieceType,
+          key = collageKey(design, t);
+        renderCollageArt(design, t)
+          .then((art) => {
+            if (!live) return;
+            setDesigns((d) => {
+              const now = d.pieces[t];
+              if (
+                !now?.collage ||
+                collageKey(now, t) !== key ||
+                JSON.stringify(now.art) === JSON.stringify(art)
+              )
+                return d;
+              return {
+                ...d,
+                pieces: { ...d.pieces, [t]: { ...now, art, display: "paper" } },
+              };
+            });
+          })
+          .catch(() => {
+            if (live) setWarning(imageText.error.value);
+          });
+      }
+    }, 160);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+    // Derived render URLs are not edits and do not enter undo history.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collageRevision]);
   const strokes = current?.strokes ?? [];
   const stickers = stickersOf(current);
   const paper = paperArtOf(current);
@@ -273,6 +376,9 @@ function WorkshopEditor({
 
   useEffect(() => {
     setSelected(null);
+    setSelectedImage(null);
+    setImageEditing(false);
+    endGesture();
     setArmed(null);
     setWarning(null);
   }, [type, mode]);
@@ -285,7 +391,7 @@ function WorkshopEditor({
       const W = cv.width;
       ctx.fillStyle = CANVAS_BG;
       ctx.fillRect(0, 0, W, W);
-      const drawn = strokes.length > 0 || !!extra;
+      const drawn = strokes.length > 0 || !!extra || !!current?.collage;
       // Stickers on a paper piece are placed on its picture (or on the
       // drawing's paper cut-out).
       const sketch = mode === "decorate" && look === "sketch";
@@ -340,7 +446,19 @@ function WorkshopEditor({
         ctx.stroke();
         ctx.restore();
       }
-      if (onPaper && !sketch) {
+      if (current?.collage) {
+        if (planes?.key === planesKey) {
+          ctx.drawImage(planes.base, 0, 0, W, W);
+          drawCollageImages(ctx, current, planes, W, false);
+          drawStrokes(
+            ctx,
+            { ...current, strokes: [...strokes, ...(extra ? [extra] : [])] },
+            side,
+            W
+          );
+          drawCollageImages(ctx, current, planes, W, true);
+        }
+      } else if (onPaper && !sketch) {
         if (paperCut) drawCutout(ctx, paperCut, W);
       } else if (
         !(sketch && current && drawSketchCutout(ctx, current, side, W))
@@ -356,8 +474,21 @@ function WorkshopEditor({
           W
         );
       drawStickers(ctx, stickers, side, W, {
-        alpha: mode === "draw" ? 0.35 : 1,
+        alpha: mode === "draw" && !current?.collage ? 0.35 : 1,
       });
+      if (selectedLayer) {
+        const l = selectedLayer,
+          w = l.width * W,
+          h = imageHeight(l) * W;
+        ctx.save();
+        ctx.translate(l.x * W, (1 - l.y) * W);
+        ctx.rotate(-l.rot);
+        ctx.strokeStyle = INK.b;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 6]);
+        ctx.strokeRect(-w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
       if (mode === "decorate" && sel) {
         const w = STICKER_SIZE * sel.scale * W * 0.86;
         ctx.save();
@@ -372,7 +503,20 @@ function WorkshopEditor({
     },
     // stickers/strokes derive from `current`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [current, ghost, side, type, mode, selected, paperCut, look, variant]
+    [
+      current,
+      ghost,
+      side,
+      type,
+      mode,
+      selected,
+      paperCut,
+      look,
+      variant,
+      selectedLayer,
+      planes,
+      planesKey,
+    ]
   );
 
   useEffect(() => {
@@ -445,68 +589,142 @@ function WorkshopEditor({
       stickers?: Sticker[];
       art?: PieceArt | null;
       display?: PieceDisplay;
+      collage?: PieceCollage | null;
     },
     forType: SetPieceType = type
   ) => {
-    setDesigns((d) => {
-      const prev = d.pieces[forType];
-      const s = next.strokes ?? prev?.strokes ?? [];
-      const st = next.stickers ?? stickersOf(prev);
-      const art = next.art === null ? undefined : (next.art ?? prev?.art);
-      let display = next.display ?? prev?.display;
-      // no picture to show (any more): back to the drawing's own style
-      if (display === "paper" && !art) display = drawStash.current[forType];
-      const pieces = { ...d.pieces };
-      if (s.length || st.length || art)
-        pieces[forType] = compactDesign({
-          v: 1,
-          style: "wire",
-          strokes: s,
-          ...(st.length ? { decor: { stickers: st } } : {}),
-          ...(art ? { art } : {}),
-          ...(display ? { display } : {}),
-        });
-      else delete pieces[forType];
-      // No queen any more: the classic queen on purpose (not an old set).
-      const { classicQueen: _, ...rest } = d;
-      return pieces.Q
-        ? { ...rest, pieces }
-        : { ...rest, pieces, classicQueen: true };
-    });
+    const d = designsLive.current,
+      prev = d.pieces[forType] ?? null;
+    const s = next.strokes ?? prev?.strokes ?? [],
+      st = next.stickers ?? stickersOf(prev);
+    const art = next.art === null ? undefined : (next.art ?? prev?.art);
+    let collage =
+      next.collage === null ? undefined : (next.collage ?? prev?.collage);
+    if (collage && next.art && next.art.kind !== "custom")
+      collage = { ...collage, base: next.art };
+    let display = collage
+      ? ("paper" as const)
+      : (next.display ?? prev?.display);
+    if (display === "paper" && !art && !collage)
+      display = drawStash.current[forType];
+    const value =
+      s.length || st.length || art || collage
+        ? compactDesign({
+            v: 1,
+            style: "wire",
+            strokes: s,
+            ...(st.length ? { decor: { stickers: st } } : {}),
+            ...(art ? { art } : {}),
+            ...(display ? { display } : {}),
+            ...(collage ? { collage } : {}),
+          })
+        : null;
+    if (JSON.stringify(value) === JSON.stringify(prev)) return;
+    if (forType === type && (!gesture.current || !gestureRecorded.current)) {
+      setHistory((h) => ({
+        type,
+        past: [...(h.type === type ? h.past : []).slice(-49), prev],
+        future: [],
+      }));
+      if (gesture.current) gestureRecorded.current = true;
+    }
+    const pieces = { ...d.pieces };
+    if (value) pieces[forType] = value;
+    else delete pieces[forType];
+    const { classicQueen: _, ...rest } = d;
+    const result = pieces.Q
+      ? { ...rest, pieces }
+      : { ...rest, pieces, classicQueen: true as const };
+    designsLive.current = result;
+    setDesigns(result);
     touched();
   };
-
-  // ------------------------------------------------------------ stroke history
-  /** Replace the current piece's strokes, remembering the old ones for 撤销. */
-  const editStrokes = (next: Stroke[], extra?: { display?: PieceDisplay }) => {
-    setHistory({
-      type,
-      past: [...hist.past.slice(-49), strokes],
-      future: [],
-    });
+  const editStrokes = (next: Stroke[], extra?: { display?: PieceDisplay }) =>
     updatePiece({ strokes: next, ...extra });
-  };
-  // Without history (e.g. after a reload) 撤销 removes the last stroke.
   const canUndo = hist.past.length > 0 || strokes.length > 0;
+  const restorePiece = (value: PieceDesign | null) => {
+    endGesture();
+    const d = designsLive.current,
+      pieces = { ...d.pieces };
+    if (value) pieces[type] = value;
+    else delete pieces[type];
+    const result = { ...d, pieces, classicQueen: !pieces.Q || undefined };
+    designsLive.current = result;
+    setDesigns(result);
+    touched();
+    setSelected(null);
+    setSelectedImage(null);
+  };
   const undo = () => {
-    if (!canUndo) return;
-    const prev = hist.past.at(-1) ?? strokes.slice(0, -1);
+    if (!canUndo || imageEditing) return;
+    const previous = hist.past.length
+      ? hist.past.at(-1)!
+      : current
+        ? { ...current, strokes: strokes.slice(0, -1) }
+        : null;
     setHistory({
       type,
       past: hist.past.slice(0, -1),
-      future: [...hist.future, strokes],
+      future: [...hist.future, current],
     });
-    updatePiece({ strokes: prev });
+    restorePiece(previous);
   };
   const redo = () => {
-    const next = hist.future.at(-1);
-    if (!next) return;
+    if (!hist.future.length || imageEditing) return;
     setHistory({
       type,
-      past: [...hist.past, strokes],
+      past: [...hist.past, current],
       future: hist.future.slice(0, -1),
     });
-    updatePiece({ strokes: next });
+    restorePiece(hist.future.at(-1)!);
+  };
+  const selectType = (t: SetPieceType) => {
+    if (imageEditing) {
+      setWarning(imageText.finishEditing.value);
+      return;
+    }
+    setType(t);
+  };
+  const setImages = (images: ImageLayer[]) => {
+    const d = designsLive.current.pieces[type];
+    const otherPoints = Object.entries(designsLive.current.pieces).reduce(
+      (sum, [slot, design]) =>
+        slot === type
+          ? sum
+          : sum +
+            (design?.collage?.images.reduce(
+              (points, layer) =>
+                points +
+                layer.mask.reduce((n, stroke) => n + stroke.pts.length, 0),
+              0
+            ) ?? 0),
+      0
+    );
+    const nextPoints = images.reduce(
+      (sum, layer) =>
+        sum + layer.mask.reduce((n, stroke) => n + stroke.pts.length, 0),
+      0
+    );
+    if (otherPoints + nextPoints > MAX_SET_MASK_POINTS) {
+      setWarning(imageText.setComplex.value);
+      return false;
+    }
+    if (!images.length) {
+      updatePiece({
+        collage: null,
+        art: d?.collage?.base ?? null,
+        display: d?.collage?.base ? "paper" : "sketch",
+      });
+      return true;
+    }
+    const base =
+      d?.collage?.base ??
+      (d?.display === "paper" && d.art?.kind !== "custom" ? d.art : undefined);
+    updatePiece({
+      collage: { images, ...(base ? { base } : {}) },
+      display: "paper",
+    });
+    return true;
   };
 
   /** AI pictures set aside this session while a piece shows its character. */
@@ -531,8 +749,19 @@ function WorkshopEditor({
       : drawingDisplayOf(d);
   };
   const pickSource = (t: SetPieceType, src: PieceSourcePick) => {
+    if (imageEditing) {
+      setWarning(imageText.finishEditing.value);
+      return;
+    }
     setType(t);
     const d = designs.pieces[t] ?? null;
+    if (
+      d?.collage &&
+      (src === "wire" || src === "sketch" || src === "drawing")
+    ) {
+      setWarning(imageText.paperOnly.value);
+      return;
+    }
     const ai = aiArtOf(d);
     if (src === "builtin") {
       // the piece's own (hidden) character, else the set's main one
@@ -551,6 +780,10 @@ function WorkshopEditor({
   };
   /** Show a character set's character on piece `t` (mix & match). */
   function pickCharacter(t: SetPieceType, id: BuiltinArtId) {
+    if (imageEditing) {
+      setWarning(imageText.finishEditing.value);
+      return;
+    }
     setType(t);
     const ai = aiArtOf(designs.pieces[t] ?? null);
     if (ai) aiStash.current[t] = ai;
@@ -632,19 +865,27 @@ function WorkshopEditor({
     for (let i = er.base.length - 1; i >= 0; i--) {
       const s = er.base[i]!;
       if (er.gone.has(s) || !hitStroke(s, p, 0.025)) continue;
-      if (!er.gone.size)
-        setHistory({
-          type,
-          past: [...hist.past.slice(-49), er.base],
-          future: [],
-        });
       er.gone.add(s);
       updatePiece({ strokes: er.base.filter((x) => !er.gone.has(x)) });
       return;
     }
   };
   const onDrawDown = (e: React.PointerEvent) => {
+    if (imageEditing || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const p = toNorm(e);
+    const selected = selectedLayer;
+    if (selected && hitImage(selected, p[0], p[1])) {
+      beginGesture();
+      imageDrag.current = {
+        id: selected.id,
+        dx: selected.x - p[0],
+        dy: selected.y - p[1],
+      };
+      canvasRef.current?.setPointerCapture(e.pointerId);
+      return;
+    }
     if (tool === "eraser") {
+      beginGesture();
       canvasRef.current?.setPointerCapture(e.pointerId);
       erasing.current = { base: strokes, gone: new Set() };
       eraseAt(toNorm(e));
@@ -657,6 +898,22 @@ function WorkshopEditor({
     drawing.current = { pts: [toNorm(e)], color, width };
   };
   const onDrawMove = (e: React.PointerEvent) => {
+    const image = imageDrag.current;
+    if (image) {
+      const p = toNorm(e);
+      setImages(
+        imageLayers.map((layer) =>
+          layer.id === image.id
+            ? {
+                ...layer,
+                x: clamp01(p[0] + image.dx),
+                y: clamp01(p[1] + image.dy),
+              }
+            : layer
+        )
+      );
+      return;
+    }
     if (erasing.current) return eraseAt(toNorm(e));
     const s = drawing.current;
     if (!s) return;
@@ -675,7 +932,13 @@ function WorkshopEditor({
     }
   };
   const onDrawUp = () => {
+    if (imageDrag.current) {
+      imageDrag.current = null;
+      endGesture();
+      return;
+    }
     erasing.current = null;
+    endGesture();
     const s = drawing.current;
     drawing.current = null;
     if (!s) return;
@@ -690,12 +953,15 @@ function WorkshopEditor({
 
   // ------------------------------------------------------------ decorate mode
   const onDecorDown = (e: React.PointerEvent) => {
+    if (imageEditing || (e.pointerType === "mouse" && e.button !== 0)) return;
     const p = toNorm(e);
+    beginGesture();
     // An armed sticker is placed even on top of another one.
     if (!armed)
       for (let i = stickers.length - 1; i >= 0; i--)
         if (hitSticker(stickers[i]!, p)) {
           setSelected(i);
+          setSelectedImage(null);
           dragging.current = {
             index: i,
             dx: stickers[i]!.x - p[0],
@@ -704,7 +970,27 @@ function WorkshopEditor({
           canvasRef.current?.setPointerCapture(e.pointerId);
           return;
         }
+    if (!armed) {
+      const ordered = [
+        ...imageLayers.filter((l) => !l.aboveInk),
+        ...imageLayers.filter((l) => l.aboveInk),
+      ];
+      for (const layer of ordered.reverse())
+        if (hitImage(layer, p[0], p[1])) {
+          setSelectedImage(layer.id);
+          setSelected(null);
+          imageDrag.current = {
+            id: layer.id,
+            dx: layer.x - p[0],
+            dy: layer.y - p[1],
+          };
+          canvasRef.current?.setPointerCapture(e.pointerId);
+          return;
+        }
+      setSelectedImage(null);
+    }
     if (armed) {
+      setSelectedImage(null);
       if (stickers.length >= MAX_STICKERS)
         return setWarning(c.canvas.maxStickers({ max: MAX_STICKERS }).value);
       const s: Sticker = {
@@ -725,6 +1011,18 @@ function WorkshopEditor({
     setSelected(null);
   };
   const onDecorMove = (e: React.PointerEvent) => {
+    const image = imageDrag.current;
+    if (image) {
+      const p = toNorm(e);
+      setImages(
+        imageLayers.map((l) =>
+          l.id === image.id
+            ? { ...l, x: clamp01(p[0] + image.dx), y: clamp01(p[1] + image.dy) }
+            : l
+        )
+      );
+      return;
+    }
     const d = dragging.current;
     if (!d) return;
     const p = toNorm(e);
@@ -736,6 +1034,8 @@ function WorkshopEditor({
     setStickers(stickers.map((t, i) => (i === d.index ? { ...t, x, y } : t)));
   };
   const onDecorUp = () => {
+    endGesture();
+    imageDrag.current = null;
     dragging.current = null;
   };
 
@@ -778,13 +1078,49 @@ function WorkshopEditor({
   }, [mode, selected]);
 
   const save = async () => {
-    saveLocalDesigns(designs);
-    setDirty(false);
-    if (!onSaveRemote) return setSaving("saved");
+    if (imageEditing || saving === "saving") return;
+    const snapshot = designsLive.current;
     setSaving("saving");
     try {
-      await onSaveRemote(designs);
-      setSaving("saved");
+      const finished = await saveCollages(snapshot, signedIn);
+      if (onSaveRemote) await onSaveRemote(finished);
+      saveLocalDesigns(finished);
+      const keep = new Set<string>();
+      for (const design of [
+        ...Object.values(finished.pieces),
+        ...Object.values(designsLive.current.pieces),
+      ]) {
+        if (design?.collage)
+          for (const layer of design.collage.images) keep.add(layer.source);
+        if (design?.art?.kind === "custom") {
+          for (const url of [design.art.url, design.art.urlB]) {
+            const id = /\/media\/custom\/([a-f0-9]{64})\.png$/.exec(url)?.[1];
+            if (id) keep.add(id);
+          }
+        }
+      }
+      void pruneImageBlobs(keep).catch(() => undefined);
+      // Edits made while uploading must remain dirty and must not be overwritten.
+      const unchanged =
+        Object.entries(snapshot.pieces).every(([t, d]) => {
+          const now = designsLive.current.pieces[t as SetPieceType];
+          return (
+            JSON.stringify({ ...d, art: d?.collage ? undefined : d?.art }) ===
+            JSON.stringify({ ...now, art: now?.collage ? undefined : now?.art })
+          );
+        }) &&
+        Object.keys(snapshot.pieces).length ===
+          Object.keys(designsLive.current.pieces).length &&
+        JSON.stringify(snapshot.anim) ===
+          JSON.stringify(designsLive.current.anim) &&
+        JSON.stringify(snapshot.sounds) ===
+          JSON.stringify(designsLive.current.sounds);
+      if (unchanged) {
+        designsLive.current = finished;
+        setDesigns(finished);
+        setDirty(false);
+        setSaving("saved");
+      } else setSaving("idle");
     } catch {
       setSaving("error");
     }
@@ -822,9 +1158,11 @@ function WorkshopEditor({
   const sideColorCss = sideColor(side);
   const canvasCursor =
     mode === "draw"
-      ? tool === "eraser"
-        ? ERASER_CURSOR
-        : pencilCursor(color === "auto" ? sideColorCss : color)
+      ? selectedLayer
+        ? "move"
+        : tool === "eraser"
+          ? ERASER_CURSOR
+          : pencilCursor(color === "auto" ? sideColorCss : color)
       : armed
         ? "copy"
         : dragging.current
@@ -850,8 +1188,9 @@ function WorkshopEditor({
     />
   );
 
-  const canvasNote =
-    source === "builtin" && builtin
+  const canvasNote = current?.collage
+    ? imageText.paperOnly
+    : source === "builtin" && builtin
       ? c.canvas.builtinNote({
           set: setText.setName(builtin.id),
           character: characterName ?? "",
@@ -869,7 +1208,13 @@ function WorkshopEditor({
   return (
     <DoodleTabs
       value={mode}
-      onValueChange={(v) => setMode(v as Mode)}
+      onValueChange={(v) => {
+        if (imageEditing) {
+          setWarning(imageText.finishEditing.value);
+          return;
+        }
+        setMode(v as Mode);
+      }}
       className="relative mx-auto max-w-[1400px] px-4 pt-4 pb-10 md:px-8"
     >
       {/* ------------------------------------------------ header */}
@@ -889,7 +1234,13 @@ function WorkshopEditor({
           <VariantChips
             aria-label={c.variant.aria.value}
             value={variant}
-            onValueChange={onVariant}
+            onValueChange={(v) => {
+              if (imageEditing) {
+                setWarning(imageText.finishEditing.value);
+                return;
+              }
+              onVariant(v);
+            }}
           />
           <span
             className="hidden font-hand text-base text-faint xl:inline"
@@ -913,6 +1264,7 @@ function WorkshopEditor({
             size="sm"
             tone="green"
             loading={saving === "saving"}
+            disabled={imageEditing}
             onClick={save}
           >
             {c.save.button}
@@ -938,7 +1290,7 @@ function WorkshopEditor({
           outlined={false}
           size="sm"
           value={type}
-          onValueChange={setType}
+          onValueChange={selectType}
           className="gap-0.5"
           options={slots.map((t) => ({
             value: t,
@@ -1138,6 +1490,26 @@ function WorkshopEditor({
             </div>
           </div>
 
+          <DoodleCard
+            tone="white"
+            className="p-4 sm:p-5 lg:col-start-2 lg:row-start-3"
+          >
+            <WorkshopImages
+              key={type}
+              images={imageLayers}
+              selected={selectedImage}
+              onSelect={(id) => {
+                setSelectedImage(id);
+                setSelected(null);
+                setArmed(null);
+              }}
+              onChange={setImages}
+              onGestureStart={beginGesture}
+              onGestureEnd={endGesture}
+              onEditing={setImageEditing}
+            />
+          </DoodleCard>
+
           {/* 3D preview + AI polish sheet */}
           <div className="relative lg:col-start-3 lg:row-start-1">
             <DoodleCard
@@ -1268,25 +1640,36 @@ function WorkshopEditor({
             ready={fontsReady}
             signedIn={signedIn}
             hasAiStash={(t) => !!aiStash.current[t]}
-            onSelect={setType}
+            onSelect={selectType}
             onDraw={(t) => {
+              if (imageEditing) {
+                setWarning(imageText.finishEditing.value);
+                return;
+              }
               setType(t);
               setMode("draw");
             }}
             onPickSource={pickSource}
             onPickCharacter={pickCharacter}
             onPickSet={(pieces, sounds) => {
+              if (imageEditing) {
+                setWarning(imageText.finishEditing.value);
+                return;
+              }
               // a character set brings its suggested voices (or none)
-              setDesigns(({ classicQueen: _, ...d }) => ({
-                ...d,
+              const { pieces: _oldPieces, ...rest } = designsLive.current;
+              const next = {
+                ...rest,
                 pieces,
                 sounds:
                   sounds === undefined
-                    ? d.sounds
+                    ? designsLive.current.sounds
                     : Object.keys(sounds).length
                       ? sounds
                       : undefined,
-              }));
+              };
+              designsLive.current = next;
+              setDesigns(next);
               setHistory({ type, past: [], future: [] });
               touched();
             }}
@@ -1324,10 +1707,31 @@ function WorkshopEditor({
               </div>
             </div>
             {warningLine}
+            <div className="mt-2 flex gap-2">
+              <DoodleButton
+                size="sm"
+                tone="ghost"
+                disabled={!canUndo || imageEditing}
+                onClick={undo}
+              >
+                {imageText.undo}
+              </DoodleButton>
+              <DoodleButton
+                size="sm"
+                tone="ghost"
+                disabled={!hist.future.length || imageEditing}
+                onClick={redo}
+              >
+                {imageText.redo}
+              </DoodleButton>
+            </div>
             <DecorControls
               stickers={stickers}
               armed={armed}
-              onArm={setArmed}
+              onArm={(id) => {
+                setArmed(id);
+                setSelectedImage(null);
+              }}
               thumbs={thumbs}
               selected={sel}
               onPatch={patchSelected}

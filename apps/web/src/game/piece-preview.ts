@@ -20,14 +20,10 @@ import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
 import { hasSketchPaperArt } from "./paper3d";
 import { sketchKey } from "./sketch-cutout";
 import { idlePose } from "./piece-anim";
+import { SceneLoop } from "./scene-loop";
+import { TweenQueue } from "./tween-queue";
+import { disposeScene } from "./dispose-scene";
 import { chessTypeOf, slotChar } from "./piece-names";
-
-interface Tween {
-  t0: number;
-  dur: number;
-  fn: (t: number) => void;
-  done: () => void;
-}
 
 export class PiecePreview {
   private renderer: THREE.WebGLRenderer;
@@ -53,8 +49,8 @@ export class PiecePreview {
   private paper = false;
   private spin = 0;
   private demo: Promise<void> | null = null;
-  private tweens: Tween[] = [];
-  private raf = 0;
+  private tweens = new TweenQueue();
+  private loop: SceneLoop;
   private dragX: number | null = null;
   private pausedUntil = 0;
   private observer: ResizeObserver;
@@ -63,7 +59,6 @@ export class PiecePreview {
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
-      preserveDrawingBuffer: true,
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.localClippingEnabled = true;
@@ -112,7 +107,7 @@ export class PiecePreview {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(container);
     this.resize();
-    this.raf = requestAnimationFrame(this.frame);
+    this.loop = new SceneLoop(container, this.frame);
   }
 
   /**
@@ -271,19 +266,19 @@ export class PiecePreview {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf);
+    this.loop.dispose();
+    this.tweens.clear();
     window.clearTimeout(this.pendingPaper);
     this.observer.disconnect();
-    if (this.wire) disposeFigure(this.wire);
-    if (this.decor) disposeFigure(this.decor);
+    this.clearFigure();
+    this.faceMat.map?.dispose();
+    disposeScene(this.scene);
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
 
   private tween(dur: number, fn: (t: number) => void) {
-    return new Promise<void>((done) =>
-      this.tweens.push({ t0: performance.now(), dur, fn, done })
-    );
+    return this.tweens.add(dur, fn);
   }
 
   private resize() {
@@ -296,16 +291,7 @@ export class PiecePreview {
   }
 
   private frame = (now: number) => {
-    this.raf = requestAnimationFrame(this.frame);
-    for (let i = this.tweens.length - 1; i >= 0; i--) {
-      const tw = this.tweens[i]!;
-      const k = Math.min(1, (now - tw.t0) / tw.dur);
-      tw.fn(k);
-      if (k >= 1) {
-        this.tweens.splice(i, 1);
-        tw.done();
-      }
-    }
+    this.tweens.advance(now);
     if (now > this.pausedUntil) {
       this.spin += 0.012;
       if (this.paper) {

@@ -32,6 +32,7 @@ export const inkOutlineMaterial = new THREE.MeshBasicMaterial({
   color: 0x2b2420,
   side: THREE.BackSide,
 });
+inkOutlineMaterial.userData.shared = true;
 
 export interface FigureOptions {
   /** World height that the full drawing canvas (0..1) maps to. */

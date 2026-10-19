@@ -240,6 +240,80 @@
     border-radius: var(--dd-wobble);
   }
 
+  /* Paper-and-pencil range input shared by workshop controls. */
+  .dd-range {
+    height: 1.5rem;
+    cursor: pointer;
+    appearance: none;
+    background: transparent;
+    touch-action: pan-y;
+  }
+  .dd-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border: 1px solid rgb(74 69 88 / 22%);
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      var(--dd-red-fill) var(--pct),
+      var(--dd-paper-2) var(--pct)
+    );
+    box-shadow: inset 0 1px 1px rgb(47 43 58 / 10%);
+  }
+  .dd-range::-webkit-slider-thumb {
+    width: 19px;
+    height: 19px;
+    margin-top: -7px;
+    appearance: none;
+    border: 2px solid var(--dd-red-line);
+    border-radius: 45% 55% 50% 47%;
+    background: repeating-linear-gradient(
+      -41deg,
+      var(--dd-red-fill) 0 2px,
+      var(--dd-red-light) 2px 4px
+    );
+    box-shadow:
+      0 2px 0 var(--dd-red-line),
+      0 0 0 2px var(--dd-white);
+    transition: transform 120ms ease-out;
+  }
+  .dd-range:hover::-webkit-slider-thumb {
+    transform: scale(1.08) rotate(-4deg);
+  }
+  .dd-range:active::-webkit-slider-thumb {
+    transform: scale(0.96);
+  }
+  .dd-range::-moz-range-track {
+    height: 6px;
+    border: 1px solid rgb(74 69 88 / 22%);
+    border-radius: 9999px;
+    background: var(--dd-paper-2);
+    box-shadow: inset 0 1px 1px rgb(47 43 58 / 10%);
+  }
+  .dd-range::-moz-range-progress {
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--dd-red-fill);
+  }
+  .dd-range::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--dd-red-line);
+    border-radius: 45% 55% 50% 47%;
+    background: repeating-linear-gradient(
+      -41deg,
+      var(--dd-red-fill) 0 2px,
+      var(--dd-red-light) 2px 4px
+    );
+    box-shadow:
+      0 2px 0 var(--dd-red-line),
+      0 0 0 2px var(--dd-white);
+    transition: transform 120ms ease-out;
+  }
+  .dd-range:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   /* ------------------------------------------------------------------ */
   /* Button                                                             */
   /* ------------------------------------------------------------------ */
@@ -631,7 +705,9 @@
     }
     .dd-btn,
     .dd-chip,
-    .dd-toggle-knob {
+    .dd-toggle-knob,
+    .dd-range::-webkit-slider-thumb,
+    .dd-range::-moz-range-thumb {
       transition: none;
     }
     .dd-btn:not([data-disabled]):hover,
@@ -696,6 +772,55 @@
 
   font-family: var(--dd-font-cute);
   color: var(--dd-ink);
+}
+
+/* Paper-and-ink cursors are image assets, so pointer movement adds no JS work. */
+@media (pointer: fine) {
+  .pg-paper-theme {
+    cursor:
+      url("/cursors/paper-pencil.svg") 3 3,
+      auto;
+  }
+
+  .pg-paper-theme
+    :is(
+      a[href],
+      button:not(:disabled):not([aria-disabled="true"]),
+      input[type="button"],
+      input[type="submit"],
+      input[type="reset"],
+      input[type="checkbox"],
+      input[type="radio"],
+      select,
+      label[for],
+      summary,
+      [role="button"]:not([aria-disabled="true"]),
+      [role="link"]:not([aria-disabled="true"]),
+      [role="tab"]:not([aria-disabled="true"]),
+      [role="menuitem"]:not([aria-disabled="true"]),
+      [role="option"]:not([aria-disabled="true"])
+    ) {
+    cursor:
+      url("/cursors/paper-tap.svg") 10 4,
+      pointer;
+  }
+
+  .pg-paper-theme
+    :is(
+      input:not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+          [type="checkbox"]
+        ):not([type="radio"]),
+      textarea,
+      [contenteditable="true"],
+      [role="textbox"]
+    ) {
+    cursor: text;
+  }
+
+  .pg-paper-theme
+    :is(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+    cursor: not-allowed;
+  }
 }
 
 /* shadcn overlays on paper pages: paper sheet, ink border, wobbly corners */

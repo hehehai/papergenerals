@@ -96,6 +96,8 @@ export interface HomeDemoOptions {
 export interface HomeDemo {
   /** Switch to this game now (the chips under the board). */
   show(variant: Variant): void;
+  /** Stop advancing the demo while its board is offscreen or the tab is hidden. */
+  setPaused(paused: boolean): void;
   stop(): void;
   /** How long the page takes to turn (ms; screenshots slow it down). */
   turnMs: number;
@@ -122,7 +124,15 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
   /** The game on the board now / asked for with show(). */
   let current: Variant = scene.variant;
   let wanted: Variant | null = null;
+  let paused = false;
   let wake: (() => void) | null = null;
+  let resume: (() => void) | null = null;
+  const waitUntilActive = async () => {
+    while (paused && !stopped)
+      await new Promise<void>((resolve) => {
+        resume = resolve;
+      });
+  };
   const sleep = (ms: number) =>
     new Promise<void>((resolve) => {
       const done = () => {
@@ -154,6 +164,7 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
       opts.locale,
       labels.title + labels.motto + labels.redFirst
     );
+    await waitUntilActive();
     if (stopped) return;
     // Nobody would see the page turn (scrolled away, tab in the background).
     const r = (cover.parentElement ?? cover).getBoundingClientRect();
@@ -180,7 +191,7 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
     opts.onVariant(variant);
     // Let the scene draw (and upload its textures) before the page moves.
     await frames(2);
-    await turnPage(ctx, snap, demo.turnMs, () => stopped);
+    await turnPage(ctx, snap, demo.turnMs, () => stopped || paused);
     cover.hidden = true;
     demo.switches++;
   };
@@ -188,6 +199,7 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
   const run = async (first: Variant) => {
     let variant = first;
     for (;;) {
+      await waitUntilActive();
       if (stopped) return;
       if (scene.variant !== variant) await switchTo(variant);
       else {
@@ -196,11 +208,18 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
       }
       if (stopped) return;
       for (const m of gameOf(variant).moves) {
+        await waitUntilActive();
+        if (stopped) return;
         await sleep(MOVE_GAP);
+        await waitUntilActive();
         if (interrupted()) break;
         await scene.playMove(m.from, m.to, undefined, m.after);
       }
-      if (!interrupted()) await sleep(END_PAUSE);
+      if (!interrupted()) {
+        await waitUntilActive();
+        await sleep(END_PAUSE);
+      }
+      await waitUntilActive();
       if (wanted) {
         variant = wanted;
         wanted = null;
@@ -217,9 +236,19 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
       wanted = variant;
       wake?.();
     },
+    setPaused(value) {
+      if (stopped || paused === value) return;
+      paused = value;
+      if (paused) wake?.();
+      else {
+        resume?.();
+        resume = null;
+      }
+    },
     stop() {
       stopped = true;
       wake?.();
+      resume?.();
       cover.hidden = true;
     },
   };

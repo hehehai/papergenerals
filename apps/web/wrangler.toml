@@ -45,6 +45,12 @@ name = "RL_ROOM"
 namespace_id = "41002"
 simple = { limit = 10, period = 60 }
 
+# Workshop images: enough uploads for a full set save, with a bounded burst.
+[[ratelimits]]
+name = "RL_WORKSHOP"
+namespace_id = "41003"
+simple = { limit = 70, period = 60 }
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GameRoom"]
@@ -79,6 +85,11 @@ simple = { limit = 4, period = 60 }
 name = "RL_ROOM"
 namespace_id = "43002"
 simple = { limit = 10, period = 60 }
+
+[[env.development.ratelimits]]
+name = "RL_WORKSHOP"
+namespace_id = "43003"
+simple = { limit = 70, period = 60 }
 
 # AI polish calls aihubmix over HTTPS (no binding). To try it locally, put
 # AIHUBMIX_API_KEY in apps/web/.env and set AI_MOCK="0".

@@ -156,7 +156,7 @@ export const aiPieceArtSchema = z.object({
 export type AiPieceArt = z.infer<typeof aiPieceArtSchema>;
 
 /** The picture an AI art shows on one side (old single-picture art: `url`). */
-export const aiArtUrlOf = (art: AiPieceArt, side: Side) =>
+export const aiArtUrlOf = (art: AiPieceArt | CustomPieceArt, side: Side) =>
   side === "b" && art.urlB ? art.urlB : art.url;
 
 /**
@@ -182,10 +182,66 @@ export const builtinPieceArtSchema = z.object({
 });
 export type BuiltinPieceArt = z.infer<typeof builtinPieceArtSchema>;
 
+/** Public, immutable renders. Original uploads never use this route. */
+export const CUSTOM_MEDIA_URL_RE = /^\/media\/custom\/[a-f0-9]{64}\.png$/;
+export const customPieceArtSchema = z.object({
+  kind: z.literal("custom"),
+  url: z.string().regex(CUSTOM_MEDIA_URL_RE),
+  urlB: z.string().regex(CUSTOM_MEDIA_URL_RE),
+});
+export type CustomPieceArt = z.infer<typeof customPieceArtSchema>;
+export const MAX_IMAGE_LAYERS = 6;
+export const MAX_MASK_POINTS = 12000;
+export const MAX_SET_MASK_POINTS = 24000;
+const unit = z.number().min(0).max(1);
+export const imageMaskStrokeSchema = z.object({
+  mode: z.enum(["erase", "restore"]),
+  // Image-local coordinates, y down; unaffected by placement transforms.
+  pts: z
+    .array(z.tuple([unit, unit]))
+    .min(1)
+    .max(1000),
+  radius: z.number().min(0.002).max(0.25),
+});
+export const imageLayerSchema = z
+  .object({
+    id: z.string().uuid(),
+    source: z.string().regex(/^[a-f0-9]{64}$/),
+    name: z.string().max(100),
+    aspect: z.number().min(0.01).max(100),
+    x: unit,
+    y: unit,
+    width: z.number().min(0.05).max(2),
+    rot: z
+      .number()
+      .min(-Math.PI * 2)
+      .max(Math.PI * 2),
+    aboveInk: z.boolean().default(false),
+    crop: z
+      .object({ x: unit, y: unit, w: unit.min(0.01), h: unit.min(0.01) })
+      .refine((c) => c.x + c.w <= 1.000001 && c.y + c.h <= 1.000001),
+    mask: z.array(imageMaskStrokeSchema).max(300).default([]),
+  })
+  .refine(
+    (l) => l.mask.reduce((n, s) => n + s.pts.length, 0) <= MAX_MASK_POINTS
+  );
+export type ImageLayer = z.infer<typeof imageLayerSchema>;
+export type ImageMaskStroke = z.infer<typeof imageMaskStrokeSchema>;
+export const collageSchema = z
+  .object({
+    images: z.array(imageLayerSchema).min(1).max(MAX_IMAGE_LAYERS),
+    base: z
+      .discriminatedUnion("kind", [aiPieceArtSchema, builtinPieceArtSchema])
+      .optional(),
+  })
+  .refine((c) => new Set(c.images.map((l) => l.id)).size === c.images.length);
+export type PieceCollage = z.infer<typeof collageSchema>;
+
 /** The picture a piece can stand up as a paper standee. */
 export const pieceArtSchema = z.discriminatedUnion("kind", [
   aiPieceArtSchema,
   builtinPieceArtSchema,
+  customPieceArtSchema,
 ]);
 export type PieceArt = z.infer<typeof pieceArtSchema>;
 
@@ -194,8 +250,8 @@ export type PieceArt = z.infer<typeof pieceArtSchema>;
  * - `"sketch"` 纸片: the drawing itself, cut out of paper like a sticker
  *   (white border, ink edge) and stood up as a standee. Needs strokes.
  * - `"wire"` 彩色铁丝: the strokes bent into a 3D colored-wire sculpture.
- * - `"paper"`: the picture in `art` (built-in character or AI image) as a
- *   paper standee. Needs `art`.
+ * - `"paper"`: the picture in `art` (built-in, AI or custom render) as a
+ *   paper standee. Editable custom art may temporarily use its collage draft.
  * Omitted = `"sketch"`: a drawing shows as a paper cut-out unless the player
  * explicitly picked the wire style. `art` without `display: "paper"` is kept
  * but not shown. Use `pieceLookOf` to know what is actually on screen.
@@ -216,6 +272,8 @@ export const pieceDesignSchema = z
     strokes: z.array(strokeSchema).max(MAX_STROKES).default([]),
     decor: pieceDecorSchema.optional(),
     art: pieceArtSchema.optional(),
+    /** Private editable source; stripped before any room message. */
+    collage: collageSchema.optional(),
     /** Omitted = "sketch" (see PIECE_DISPLAYS). "paper" needs `art`. */
     display: z.enum(PIECE_DISPLAYS).optional(),
   })
@@ -225,10 +283,13 @@ export const pieceDesignSchema = z
   )
   .refine(
     (d) =>
-      d.strokes.length > 0 || (d.decor?.stickers.length ?? 0) > 0 || !!d.art,
+      d.strokes.length > 0 ||
+      (d.decor?.stickers.length ?? 0) > 0 ||
+      !!d.art ||
+      !!d.collage,
     { message: "Empty design" }
   )
-  .refine((d) => d.display !== "paper" || !!d.art, {
+  .refine((d) => d.display !== "paper" || !!d.art || !!d.collage, {
     message: "Paper display needs art",
   });
 
@@ -352,15 +413,37 @@ function migrateLegacySet(raw: unknown) {
   return raw;
 }
 
-const pieceSetObjectSchema = z.object({
-  /** Missing types use the classic piece (the queen: see `withDerivedQueen`). */
-  pieces: z.partialRecord(pieceTypeSchema, pieceDesignSchema).default({}),
-  anim: pieceAnimSchema.default({ ...DEFAULT_PIECE_ANIM }),
-  /** Optional per-piece voices; missing = "default". */
-  sounds: pieceSoundsSchema,
-  /** The player chose the classic queen (no Q on purpose, not an old set). */
-  classicQueen: z.literal(true).optional().catch(undefined),
-});
+const pieceSetObjectSchema = z
+  .object({
+    /** Missing types use the classic piece (the queen: see `withDerivedQueen`). */
+    pieces: z.partialRecord(pieceTypeSchema, pieceDesignSchema).default({}),
+    anim: pieceAnimSchema.default({ ...DEFAULT_PIECE_ANIM }),
+    /** Optional per-piece voices; missing = "default". */
+    sounds: pieceSoundsSchema,
+    /** The player chose the classic queen (no Q on purpose, not an old set). */
+    classicQueen: z.literal(true).optional().catch(undefined),
+  })
+  .superRefine((set, ctx) => {
+    let points = 0;
+    for (const [slot, design] of Object.entries(set.pieces)) {
+      const n =
+        design?.collage?.images.reduce(
+          (sum, image) =>
+            sum +
+            image.mask.reduce((count, stroke) => count + stroke.pts.length, 0),
+          0
+        ) ?? 0;
+      points += n;
+      if (points > MAX_SET_MASK_POINTS) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["pieces", slot, "collage"],
+          message: "Too many image edits in piece set",
+        });
+        break;
+      }
+    }
+  });
 
 export const pieceSetDesignsSchema = z
   .preprocess(migrateLegacySet, pieceSetObjectSchema)
@@ -502,6 +585,28 @@ export function compactDesign(design: PieceDesign): PieceDesign {
       pts: s.pts.map(([x, y]) => [r(x), r(y)] as [number, number]),
     })),
   };
+  if (design.collage)
+    out.collage = {
+      ...design.collage,
+      images: design.collage.images.map((image) => ({
+        ...image,
+        x: r(image.x),
+        y: r(image.y),
+        width: r(image.width),
+        rot: r(image.rot),
+        crop: {
+          x: r(image.crop.x),
+          y: r(image.crop.y),
+          w: r(image.crop.w),
+          h: r(image.crop.h),
+        },
+        mask: image.mask.map((stroke) => ({
+          ...stroke,
+          radius: r(stroke.radius),
+          pts: stroke.pts.map(([x, y]) => [r(x), r(y)] as [number, number]),
+        })),
+      })),
+    };
   if (design.decor)
     out.decor = {
       stickers: design.decor.stickers.map((s) => ({
@@ -787,3 +892,21 @@ export const BUILTIN_SETS: readonly {
   { id: "classic", set: CLASSIC_SET },
 ];
 export type BuiltinSetId = BuiltinArtId | "lines" | "classic";
+
+/** Only the finished picture is shared; erased original pixels stay private. */
+export function publicPieceSet(
+  designs: PieceSetDesigns | null
+): PieceSetDesigns | null {
+  if (!designs) return null;
+  return {
+    ...designs,
+    pieces: Object.fromEntries(
+      Object.entries(designs.pieces)
+        .filter(([, d]) => !d?.collage || d.art?.kind === "custom")
+        .map(([type, d]) => {
+          const { collage: _private, ...publicDesign } = d!;
+          return [type, publicDesign];
+        })
+    ),
+  };
+}
