@@ -11,11 +11,17 @@ export const getRouter = () => {
   const router = createRouter({
     routeTree,
     scrollRestoration: true,
+    // Hovering / touching a link loads the next page's code (and runs its
+    // loaders) before the click: navigation is near-instant.
+    defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     context: { orpc, queryClient },
     defaultPendingMs: 5000,
+    // Also what the server sends for `ssr: false` pages (工坊, 新手课, 人机,
+    // 房间): it holds a screen's height, so the footer doesn't sit under the
+    // header and jump away when the page renders (layout shift).
     defaultPendingComponent: () => (
-      <div className="flex h-full w-full items-center justify-center">
+      <div className="flex min-h-[calc(100svh-4rem)] w-full items-center justify-center">
         <Loader />
       </div>
     ),
