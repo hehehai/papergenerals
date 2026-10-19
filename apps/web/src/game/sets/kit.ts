@@ -494,10 +494,18 @@ const PAPER_BACK = "#efe6d2";
 const PAPER_EDGE = "#cdbd9c";
 const CUT_INK = "#2b2420";
 
-function canvas(w: number, h: number) {
+/**
+ * A drawing canvas. `cpu`: CPU-backed, for canvases that are read back
+ * (bounding box, PNG for 2D pictures) — reading a GPU canvas waits for
+ * whatever WebGL work is queued in the GPU process (seconds while the
+ * board's shaders compile at start-up). The 3D cut-outs stay on the GPU
+ * (much faster to draw rough.js hachures on).
+ */
+function canvas(w: number, h: number, cpu = false) {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
   c.height = Math.max(1, Math.round(h));
+  if (cpu) c.getContext("2d", { willReadFrequently: true });
   return c;
 }
 
@@ -513,12 +521,18 @@ function render(
   grow = 0,
   color = "#000",
   /** CPU-backed canvas: it gets scanned with getImageData. */
-  readback = false
+  readback = false,
+  /** Canvas px per mockup unit. */
+  scale = PX
 ) {
   const box = def.box ?? DEFAULT_BOX;
-  const c = canvas((box.x1 - box.x0) * PX, (box.y1 - box.y0) * PX);
-  const ctx = c.getContext("2d", { willReadFrequently: readback })!;
-  ctx.setTransform(PX, 0, 0, PX, -box.x0 * PX, -box.y0 * PX);
+  const c = canvas(
+    (box.x1 - box.x0) * scale,
+    (box.y1 - box.y0) * scale,
+    readback
+  );
+  const ctx = c.getContext("2d")!;
+  ctx.setTransform(scale, 0, 0, scale, -box.x0 * scale, -box.y0 * scale);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.fillStyle = color;
@@ -534,29 +548,44 @@ function render(
   return c;
 }
 
-/** Bounding box of the opaque pixels (px). */
+/**
+ * Bounding box of the opaque pixels (px). Scans inwards from each edge and
+ * stops at the first opaque row / column, reading whole pixels as 32-bit
+ * words: only the empty margins are visited, not every pixel.
+ */
 function opaqueBox(c: HTMLCanvasElement) {
   const ctx = c.getContext("2d", { willReadFrequently: true })!;
-  const { data } = ctx.getImageData(0, 0, c.width, c.height);
-  let minX = c.width;
-  let minY = c.height;
-  let maxX = -1;
-  let maxY = -1;
-  for (let y = 0; y < c.height; y++)
-    for (let x = 0; x < c.width; x++)
-      if (data[(y * c.width + x) * 4 + 3]! > 8) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-  return maxX < 0
-    ? { x: 0, y: 0, w: c.width, h: c.height }
-    : { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  const { width: w, height: h } = c;
+  const { data } = ctx.getImageData(0, 0, w, h);
+  const px = new Uint32Array(data.buffer, data.byteOffset, w * h);
+  // RGBA bytes read little-endian: alpha is the top byte.
+  const solid = (i: number) => px[i]! >>> 24 > 8;
+  const rowHas = (y: number) => {
+    for (let i = y * w, end = i + w; i < end; i++) if (solid(i)) return true;
+    return false;
+  };
+  let minY = 0;
+  while (minY < h && !rowHas(minY)) minY++;
+  if (minY === h) return { x: 0, y: 0, w, h };
+  let maxY = h - 1;
+  while (maxY > minY && !rowHas(maxY)) maxY--;
+  const colHas = (x: number) => {
+    for (let y = minY; y <= maxY; y++) if (solid(y * w + x)) return true;
+    return false;
+  };
+  let minX = 0;
+  while (minX < w && !colHas(minX)) minX++;
+  let maxX = w - 1;
+  while (maxX > minX && !colHas(maxX)) maxX--;
+  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
 
-function crop(src: HTMLCanvasElement, b: ReturnType<typeof opaqueBox>) {
-  const c = canvas(b.w, b.h);
+function crop(
+  src: HTMLCanvasElement,
+  b: ReturnType<typeof opaqueBox>,
+  cpu = false
+) {
+  const c = canvas(b.w, b.h, cpu);
   c.getContext("2d")!.drawImage(src, -b.x, -b.y);
   return c;
 }
@@ -656,18 +685,70 @@ export function characterCutout(
   return out;
 }
 
+/**
+ * The cut-out's front alone, drawn small on CPU canvases for a 2D picture:
+ * at ≥ 4× the `px` it is shown at (sharp after the final downscale), then
+ * fitted to `px` on its longer side.
+ */
+function characterPicture(
+  def: CharacterSetDef,
+  type: SetPieceType,
+  side: Side,
+  px: number
+) {
+  const box = def.box ?? DEFAULT_BOX;
+  const scale = Math.min(
+    PX,
+    (4 * px) / Math.max(box.x1 - box.x0, box.y1 - box.y0)
+  );
+  const draw = (mode: "art" | "sil", grow = 0, color = "#000") =>
+    render(def, type, side, mode, grow, color, true, scale);
+  const outer = draw("sil", 2 * (BORDER + OUTLINE), CUT_INK);
+  const inner = draw("sil", 2 * BORDER, PAPER_WHITE);
+  const art = draw("art");
+  const pad = 2;
+  const b0 = opaqueBox(outer);
+  const b = {
+    x: Math.max(0, b0.x - pad),
+    y: Math.max(0, b0.y - pad),
+    w: Math.min(outer.width, b0.w + 2 * pad),
+    h: Math.min(outer.height, b0.h + 2 * pad),
+  };
+  const front = crop(outer, b, true);
+  const fctx = front.getContext("2d")!;
+  fctx.drawImage(crop(inner, b, true), 0, 0);
+  fctx.drawImage(crop(art, b, true), 0, 0);
+  const k = Math.min(1, px / Math.max(front.width, front.height));
+  if (k === 1) return front;
+  const out = canvas(front.width * k, front.height * k, true);
+  const octx = out.getContext("2d")!;
+  octx.imageSmoothingQuality = "high";
+  octx.drawImage(front, 0, 0, out.width, out.height);
+  return out;
+}
+
 const urls = new Map<string, string>();
 
-/** PNG data URL of the character cut-out (2D illustrations). Browser only. */
+/**
+ * PNG data URL of the character cut-out (2D illustrations). Browser only.
+ * `px`: the largest side of the picture in device pixels — a 56 px icon is
+ * drawn small on the CPU (no GPU readback, nothing big to encode) instead
+ * of encoding the ~600 px 3D cut-out.
+ */
 export function characterUrl(
   def: CharacterSetDef,
   type: SetPieceType,
-  side: Side
+  side: Side,
+  px?: number
 ): string {
-  const key = `${def.id}|${type}|${side}`;
+  const key = `${def.id}|${type}|${side}|${px ?? 0}`;
   let u = urls.get(key);
   if (!u) {
-    u = characterCutout(def, type, side).front.toDataURL("image/png");
+    u = (
+      px
+        ? characterPicture(def, type, side, px)
+        : characterCutout(def, type, side).front
+    ).toDataURL("image/png");
     urls.set(key, u);
   }
   return u;

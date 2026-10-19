@@ -38,7 +38,7 @@ import { canvasFont } from "@/game/canvas-fonts";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
 import { SIDE_INK } from "./game-hud";
-import { PieceCharacter, pieceCharacterUrl } from "./piece-character";
+import { PieceCharacter, pieceCharacterCanvas } from "./piece-character";
 import {
   canWebShare,
   copyText,
@@ -751,10 +751,7 @@ async function saveQrPng(
   );
   // Horse in the middle (the QR uses level Q, so a small logo is safe).
   try {
-    const url = await pieceCharacterUrl("N", "r");
-    const img = new Image();
-    img.src = url;
-    await img.decode();
+    const img = await pieceCharacterCanvas("N", "r");
     const box = Math.round(qrPx * 0.19);
     const bx = margin + (qrPx - box) / 2;
     ctx.fillStyle = "#ffffff";

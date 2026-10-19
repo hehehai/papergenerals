@@ -27,10 +27,12 @@ export interface PaperCutout {
   scale?: number;
 }
 
+/** A CPU-backed canvas: cut-outs are scanned and read back (see sets/kit.ts `canvas`). */
 export function canvas(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
   c.height = Math.max(1, Math.round(h));
+  c.getContext("2d", { willReadFrequently: true });
   return c;
 }
 

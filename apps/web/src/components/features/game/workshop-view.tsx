@@ -71,7 +71,9 @@ import type { PiecePreview } from "@/game/piece-preview";
 import { usePieceSetText } from "@/game/sets/set-text";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { toCanvasLocale } from "@/game/canvas-fonts";
-import { drawStickers, STICKER_SIZE, stickerThumbs } from "@/game/stickers";
+import { drawStickers, STICKER_SIZE } from "@/game/stickers";
+import { useStickerThumbs } from "@/game/stickers/use-sticker-thumbs";
+import { useAfterLoad } from "@/hooks/use-after-load";
 import { applyTheme, type DecorTheme } from "@/game/stickers/themes";
 import { AiPolishPanel } from "./ai-polish-panel";
 import {
@@ -214,6 +216,7 @@ function WorkshopEditor({
   const chess = variant === "chess";
   const [designs, setDesigns] = useState<PieceSetDesigns>(emptyPieceSet);
   const [mode, setMode] = useState<Mode>("draw");
+  const afterLoad = useAfterLoad();
   const [type, setType] = useState<SetPieceType>("N");
   const [side, setSide] = useState<Side>("r");
   const [color, setColor] = useState<Stroke["color"]>("auto");
@@ -1136,7 +1139,12 @@ function WorkshopEditor({
       );
   };
 
-  const thumbs = typeof document !== "undefined" ? stickerThumbs() : null;
+  // Palette thumbnails: drawn a few at a time once the page is up (or the
+  // decorate tab opens), the placed stickers first.
+  const thumbOf = useStickerThumbs(
+    stickers.map((s) => s.id),
+    afterLoad || mode === "decorate"
+  );
   const label = pieceLabel(type);
   const sourceStyle: Record<PieceSource, string> = {
     sketch: c.preview.sourceSketch.value,
@@ -1733,7 +1741,7 @@ function WorkshopEditor({
                 setArmed(id);
                 setSelectedImage(null);
               }}
-              thumbs={thumbs}
+              thumbOf={thumbOf}
               selected={sel}
               onPatch={patchSelected}
               onRemove={removeSelected}

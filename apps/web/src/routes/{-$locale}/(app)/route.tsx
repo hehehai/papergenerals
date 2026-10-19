@@ -13,6 +13,7 @@ import {
   LazyVerifyEmailDialog,
 } from "@/components/shared/lazy-dialogs";
 import { getUser } from "@/functions/get-user";
+import { useAfterLoad } from "@/hooks/use-after-load";
 
 export const Route = createFileRoute("/{-$locale}/(app)")({
   // Same locale gate as {-$locale} (see lib/locale-params.ts).
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/{-$locale}/(app)")({
 
 function RouteComponent() {
   const { session } = Route.useRouteContext();
+  const dialogs = useAfterLoad();
 
   return (
     <div className="grid min-h-svh grid-rows-[auto_1fr_auto]">
@@ -35,15 +37,19 @@ function RouteComponent() {
         <Outlet />
       </main>
       <SiteFooter />
-      <Suspense fallback={null}>
-        <LazyChangeEmailDialog />
-        <LazyVerifyEmailDialog />
-        <LazySetPasswordDialog />
-        <LazyChangePasswordDialog />
-        <LazyConfirmDialog />
-        <LazyFeedbackDialog />
-        <LazyImagePreviewDialog />
-      </Suspense>
+      {/* Opened from account / feedback pages only: their chunks load once
+          the page is up instead of with it. */}
+      {dialogs && (
+        <Suspense fallback={null}>
+          <LazyChangeEmailDialog />
+          <LazyVerifyEmailDialog />
+          <LazySetPasswordDialog />
+          <LazyChangePasswordDialog />
+          <LazyConfirmDialog />
+          <LazyFeedbackDialog />
+          <LazyImagePreviewDialog />
+        </Suspense>
+      )}
     </div>
   );
 }
