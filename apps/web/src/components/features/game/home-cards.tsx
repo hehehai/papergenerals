@@ -1,3 +1,4 @@
+import { VARIANTS, type Variant } from "@papergenerals/game";
 import { useEffect, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
@@ -11,17 +12,22 @@ import {
 } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useMyAvatar } from "@/game/avatar/use-my-avatar";
+import { useGameWords } from "@/game/game-words";
 import { getGuestIdentity, setGuestName } from "@/game/guest";
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { useLocalizedPath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { VariantIcon } from "./variant-ui";
 
 export interface MyStats {
   wins: number;
   losses: number;
   draws: number;
 }
+
+/** 战绩 per 棋种 (`app.game.me({ variant })`); undefined while loading. */
+export type MyStatsByVariant = Record<Variant, MyStats | undefined>;
 
 /** Bottom-left player card (mockup 01): avatar, name and 战绩. */
 export function PlayerCard({
@@ -30,12 +36,16 @@ export function PlayerCard({
   className,
 }: {
   name: string;
-  /** From `app.game.me`; undefined while loading. */
-  stats: MyStats | undefined;
+  /** From `app.game.me({ variant })`, per variant. */
+  stats: MyStatsByVariant;
   className?: string;
 }) {
   const { player: c } = useIntlayer("home");
-  const total = stats ? stats.wins + stats.losses + stats.draws : 0;
+  const words = useGameWords();
+  const loaded = VARIANTS.every((v) => stats[v]);
+  const totalOf = (s: MyStats | undefined) =>
+    s ? s.wins + s.losses + s.draws : 0;
+  const total = VARIANTS.reduce((n, v) => n + totalOf(stats[v]), 0);
   const { avatar } = useMyAvatar();
   return (
     <DoodleCard
@@ -65,15 +75,44 @@ export function PlayerCard({
               {c.changeAvatarLink}
             </LocalizedLink>
           </div>
-          {stats ? (
+          {loaded ? (
             total > 0 ? (
-              <div className="text-lg leading-snug">
-                <span className="text-crayon-red">{stats.wins}</span> {c.wins} ·{" "}
-                <span className="text-crayon-blue">{stats.losses}</span>{" "}
-                {c.losses} · {stats.draws} {c.draws}
-                <span className="ml-2 font-hand text-base text-faint">
-                  {c.total(total)}
-                </span>
+              <div className="text-lg leading-snug" data-testid="player-stats">
+                {VARIANTS.map((v) => {
+                  const st = stats[v]!;
+                  const n = totalOf(st);
+                  return (
+                    <div
+                      className="flex flex-wrap items-baseline gap-x-1.5"
+                      data-variant={v}
+                      key={v}
+                    >
+                      <span className="inline-flex items-center gap-1 self-center font-hand text-base text-pencil">
+                        <VariantIcon variant={v} />
+                        {words.variantName(v)}
+                      </span>
+                      {n > 0 ? (
+                        <>
+                          <span>
+                            <span className="text-crayon-red">{st.wins}</span>{" "}
+                            {c.wins} ·{" "}
+                            <span className="text-crayon-blue">
+                              {st.losses}
+                            </span>{" "}
+                            {c.losses} · {st.draws} {c.draws}
+                          </span>
+                          <span className="font-hand text-base text-faint">
+                            {c.total(n)}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="font-hand text-base text-faint">
+                          {c.none}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <div className="font-hand text-lg text-pencil">{c.noGames}</div>

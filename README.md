@@ -1,12 +1,12 @@
 # 纸上谈兵 · Paper Generals
 
-> 画在笔记本上的中国象棋 —— 亲手画棋子，发个链接就能和朋友对弈。
+> 画在笔记本上的中国象棋和国际象棋 —— 亲手画棋子，发个链接就能和朋友对弈。
 >
-> Chinese chess, doodled on notebook paper — draw your own pieces and play friends with a link.
+> Xiangqi and chess, doodled on notebook paper — draw your own pieces and play friends with a link.
 
 ![纸上谈兵首页](docs/screenshots/home.jpg)
 
-纸上谈兵是一个手绘风格的 3D 中国象棋网页游戏：棋盘画在方格笔记本上，棋子是彩铅画的卡通角色，以「纸片立牌」的样子站在棋盘上；走子会跳一下、留下虚线墨迹，吃子时棋子被涂掉、飞到场边「睡觉」。玩家可以在「棋子工坊」里画自己的棋子、贴贴纸、用 AI 把线稿润色成插画，然后用自己的一套和朋友对战。
+纸上谈兵是一个手绘风格的 3D 象棋网页游戏，**中国象棋和国际象棋**都能下：棋盘画在方格笔记本上，棋子是彩铅画的卡通角色，以「纸片立牌」的样子站在棋盘上；走子会跳一下、留下虚线墨迹，吃子时棋子被涂掉、飞到场边「睡觉」。玩家可以在「棋子工坊」里画自己的棋子、贴贴纸、用 AI 把线稿润色成插画，然后用自己的一套和朋友对战。
 
 整个应用跑在 **Cloudflare Workers** 上（每个房间一个 Durable Object），按「初期零成本、人多再扩容」设计。
 
@@ -31,6 +31,14 @@
 
 > 全站中英双语（中文默认，English 走 `/en`）：页面、对局、工坊、提示、错误信息、账号邮件都有两种语言；英文界面里象棋棋子保留汉字。见 [docs/多语言开发.md](docs/多语言开发.md)。
 
+### ♟️ 两种棋
+
+- **中国象棋**和**国际象棋**：建房、人机对战时选棋种（记住上次的选择），房间列表、等待页、邀请文案、战绩都标出棋种
+- 国际象棋：8×8 方格笔记本棋盘（深色格是铅笔排线，坐标 a–h / 1–8 手写），白方在下、执黑时整页纸转过来；规则用 chess.js（王车易位、吃过路兵、升变、将死 / 逼和、子力不足、三次重复、五十回合），记谱用国际通用的 SAN（Nf3、O-O、exd8=Q+）
+- 一套棋子两种棋共用：帅→王、相→象，车 / 马 / 兵不变（「后」下一阶段每套补画，现在用经典棋子）；经典棋子是纸片圆片上的手绘剪影，白方空心、黑方实心
+- 走子动画：王车易位时王和车一起跳、吃过路兵时旁边那格的兵被涂掉、升变时兵跳起来转一圈变成新棋子；被将军的王脚下画红圈；兵到底线弹出小面板选 后 / 车 / 象 / 马
+- 界面按棋种叫「红方 / 黑方」或「白方 / 黑方」；开发约定见 [docs/棋种开发.md](docs/棋种开发.md)
+
 ### 🎲 两人对局
 
 - **三种方式凑一局**：分享房间链接 / 二维码、输入房间号、首页的「**房间列表 · 等人来下**」一键加入（建房时默认公开，可关闭）
@@ -43,7 +51,7 @@
 
 ### 🤖 人机对战
 
-- 自研引擎（MIT，非 GPL），四档难度：新手 / 普通 / 高手 / 大师
+- 自研引擎（MIT，非 GPL；中国象棋、国际象棋各一个，国际象棋不用 Stockfish），四档难度：新手 / 普通 / 高手 / 大师
 - 在浏览器的 Web Worker 里计算，**不占服务器资源**；支持提示、悔棋、刷新续玩
 
 ### 🎨 棋子工坊
@@ -89,6 +97,16 @@
 | ![工坊绘制](docs/screenshots/workshop-draw.jpg) | ![工坊装饰](docs/screenshots/workshop-decorate.jpg) |
 | **人机对战**                                    | **登录**                                            |
 | ![人机对战](docs/screenshots/ai-setup.jpg)      | ![登录](docs/screenshots/signin.jpg)                |
+
+**国际象棋**（开局 · 经典棋子 · 执黑视角 · 升变选子 · 王车易位 · 将死结算；更多见 [docs/screenshots/chess/](docs/screenshots/chess/)）
+
+| 开局（角色棋子）                                            | 开局（经典棋子）                                          |
+| ----------------------------------------------------------- | --------------------------------------------------------- |
+| ![国际象棋开局](docs/screenshots/chess/open-chars-d-zh.jpg) | ![经典棋子](docs/screenshots/chess/open-classic-d-zh.jpg) |
+| **升变选子**                                                | **将死结算**                                              |
+| ![升变选子](docs/screenshots/chess/promo-picker-d-zh.jpg)   | ![将死](docs/screenshots/chess/result-mate-d-zh.jpg)      |
+| **建房选棋种**                                              | **人机设置选棋种**                                        |
+| ![建房](docs/screenshots/chess/create-room-d-zh.jpg)        | ![人机设置](docs/screenshots/chess/ai-setup-d-en.jpg)     |
 
 **房间列表 · 等人来下**
 
@@ -171,7 +189,7 @@
 ```
 
 - `packages/game`：与平台无关的核心 —— 规则、记谱、对局状态、引擎、房间协议、棋子设计数据（含单元测试）
-- **棋种（variant）**：规则、对局、记谱、引擎、协议、存档和 3D 棋盘几何都按棋种分派（`Variant = "xiangqi" | "chess"`，现在只实现了中国象棋）：服务端和页面只用 `createGame(variant)` / `VariantGame`、`engineSearch(variant, …)`、`boardGeometry(variant)`；房间设置、`games` / `open_rooms` 记录棋种，没有棋种的旧数据都当中国象棋。一套棋子两种棋共用（帅↔王、车、马、相↔象、兵）。怎么加一种棋见 [docs/棋种开发.md](docs/棋种开发.md)
+- **棋种（variant）**：规则、对局、记谱、引擎、协议、存档和 3D 棋盘几何都按棋种分派（`Variant = "xiangqi" | "chess"`，两种都已实现）：服务端和页面只用 `createGame(variant)` / `VariantGame`、`engineSearch(variant, …)`、`boardGeometry(variant)`；房间设置、`games` / `open_rooms` 记录棋种，没有棋种的旧数据都当中国象棋。一套棋子两种棋共用（帅↔王、车、马、相↔象、兵）。怎么加一种棋见 [docs/棋种开发.md](docs/棋种开发.md)
 - `apps/web/src/game-server`：依赖 Cloudflare 的部分 —— 房间 DO、路由、身份、媒体
 - `apps/web/src/game`：浏览器端渲染 —— 3D 棋盘、线稿转 3D、纸片立牌、森林套装、贴纸、动画、房间连接
 
@@ -282,19 +300,19 @@ papergenerals/
 
 ## 文档
 
-| 文档                                                                                 | 内容                                                  |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| [docs/design/方案分析.md](docs/design/方案分析.md)                                   | 可行性分析、技术选型、路线图、风险                    |
-| [docs/部署指南.md](docs/部署指南.md)                                                 | Cloudflare 部署步骤、免费额度测算、国内访问、扩容清单 |
-| [docs/进展报告.md](docs/进展报告.md)                                                 | 开发进展记录                                          |
-| [docs/音频授权.md](docs/音频授权.md)                                                 | 音效来源（Kenney CC0）与合成声音说明                  |
-| [docs/套装与贴纸开发.md](docs/套装与贴纸开发.md)                                     | 新增角色套装 / 贴纸 / 一键装扮的约定与预览页          |
-| [docs/多语言开发.md](docs/多语言开发.md)                                             | 中英双语：怎么加文案、命名、检查漏翻、哪些地方只中文  |
-| [docs/规划-国际象棋与双语.md](docs/规划-国际象棋与双语.md)                           | 中英双语 + 国际象棋的规划（6 个阶段）                 |
-| [docs/棋种开发.md](docs/棋种开发.md)                                                 | 棋种抽象（规则、协议、存档、棋盘几何）与怎么加一种棋  |
-| [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 已完成：AI 润色换 doubao、隐藏付费、手绘组合头像      |
-| [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                          |
-| [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                        |
+| 文档                                                                                 | 内容                                                                               |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [docs/design/方案分析.md](docs/design/方案分析.md)                                   | 可行性分析、技术选型、路线图、风险                                                 |
+| [docs/部署指南.md](docs/部署指南.md)                                                 | Cloudflare 部署步骤、免费额度测算、国内访问、扩容清单                              |
+| [docs/进展报告.md](docs/进展报告.md)                                                 | 开发进展记录                                                                       |
+| [docs/音频授权.md](docs/音频授权.md)                                                 | 音效来源（Kenney CC0）与合成声音说明                                               |
+| [docs/套装与贴纸开发.md](docs/套装与贴纸开发.md)                                     | 新增角色套装 / 贴纸 / 一键装扮的约定与预览页                                       |
+| [docs/多语言开发.md](docs/多语言开发.md)                                             | 中英双语：怎么加文案、命名、检查漏翻、哪些地方只中文                               |
+| [docs/规划-国际象棋与双语.md](docs/规划-国际象棋与双语.md)                           | 中英双语 + 国际象棋的规划（6 个阶段）                                              |
+| [docs/棋种开发.md](docs/棋种开发.md)                                                 | 棋种抽象（规则、协议、存档、棋盘几何）、国际象棋的规则 / 电脑 / 界面与怎么加一种棋 |
+| [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 已完成：AI 润色换 doubao、隐藏付费、手绘组合头像                                   |
+| [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                                                       |
+| [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                                                     |
 
 ## License
 

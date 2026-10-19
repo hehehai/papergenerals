@@ -14,12 +14,8 @@ import {
   variantOf,
   VARIANTS,
 } from "../variant";
-import {
-  createGame,
-  gameFromMoves,
-  moveText,
-  variantRules,
-} from "../variant-rules";
+import { moveText, pieceLabel } from "../move-text";
+import { createGame, gameFromMoves, variantRules } from "../variant-rules";
 import {
   decodeStoredMove,
   decodeStoredMoves,
@@ -262,6 +258,9 @@ describe("variant rules", () => {
     expect(moveText("xiangqi", record, "en")).toBe("C2.5");
     expect(variantRules("xiangqi").pieceLabel("r", "K")).toBe("帅");
     expect(variantRules("xiangqi").pieceLabel("b", "P")).toBe("卒");
+    // The light helpers (no rules loaded) say the same.
+    expect(pieceLabel("xiangqi", "r", "K")).toBe("帅");
+    expect(pieceLabel("xiangqi", "b", "A")).toBe("士");
   });
 
   it("reject a promotion in xiangqi", () => {

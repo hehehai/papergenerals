@@ -8,6 +8,7 @@ import {
   type RoomState,
   type Side,
   TIME_CONTROLS,
+  variantOf,
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { type ReactNode, useMemo, useState } from "react";
@@ -46,6 +47,7 @@ import {
   useFlag,
   useRoomLink,
 } from "./share";
+import { VariantBadge } from "./variant-ui";
 
 export function RoomWaiting({ state }: { state: RoomState }) {
   const link = useRoomLink(state.code);
@@ -55,9 +57,11 @@ export function RoomWaiting({ state }: { state: RoomState }) {
   const [webShare] = useState(canWebShare);
   const { share, waiting: c } = useIntlayer("room");
   const { locale } = useLocale();
+  const chess = variantOf(state.settings) === "chess";
   const shareData = {
     title: share.title.value,
-    text: share.invite({ code: state.code }).value,
+    text: (chess ? share.inviteChess : share.invite)({ code: state.code })
+      .value,
     url: link,
   };
   const [copied, flagCopied] = useFlag();
@@ -119,7 +123,11 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                 XQ-{state.code}
               </span>
             </div>
-            <p className="mt-1 font-hand text-[18px] text-faint">
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-hand text-[18px] text-faint">
+              <VariantBadge
+                className="text-[16px]"
+                variant={variantOf(state.settings)}
+              />
               {c.codeHint}
             </p>
 
@@ -176,7 +184,9 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                   label={c.saveQr.value}
                   onClick={() =>
                     void saveQrPng(link, {
-                      caption: c.qrCaption({ code: state.code }).value,
+                      caption: (chess ? c.qrCaptionChess : c.qrCaption)({
+                        code: state.code,
+                      }).value,
                       file: c.qrFile({ code: state.code }).value,
                       locale,
                     })
@@ -490,8 +500,14 @@ function Settings({ state }: { state: RoomState }) {
   const listed = (s as { listed?: boolean }).listed !== false;
   if (!tcOptions.some((o) => o.value === tcValue))
     tcOptions.push({ value: tcValue, label: tcValue });
+  const variant = variantOf(s);
   return (
     <div className="mt-6 space-y-3.5" data-testid="room-settings">
+      <SettingRow label={c.variant.value}>
+        <span data-testid="room-variant">
+          <VariantBadge className="text-[16px]" variant={variant} />
+        </span>
+      </SettingRow>
       <SettingRow label={c.clock.value}>
         <StaticChips options={tcOptions} value={tcValue} />
       </SettingRow>
@@ -518,7 +534,7 @@ function Settings({ state }: { state: RoomState }) {
       <SettingRow label={c.side.value}>
         <StaticChips
           options={[
-            { value: "r", label: c.red },
+            { value: "r", label: variant === "chess" ? c.white : c.red },
             { value: "b", label: c.black },
             { value: "random", label: c.random },
           ]}

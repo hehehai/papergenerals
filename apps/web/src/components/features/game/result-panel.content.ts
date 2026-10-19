@@ -46,14 +46,14 @@ const resultPanelContent = {
       ),
       capturesBoth: insert(
         t({
-          zh: "吃子：红方 {{r}} · 黑方 {{b}}",
-          en: "Captures: Red {{r}} · Black {{b}}",
+          zh: "吃子：{{rs}} {{r}} · {{bs}} {{b}}",
+          en: "Captures: {{rs}} {{r}} · {{bs}} {{b}}",
         })
       ),
       checksBoth: insert(
         t({
-          zh: "将军：红方 {{r}} 次 · 黑方 {{b}} 次",
-          en: "Checks: Red {{r}} · Black {{b}}",
+          zh: "将军：{{rs}} {{r}} 次 · {{bs}} {{b}} 次",
+          en: "Checks: {{rs}} {{r}} · {{bs}} {{b}}",
         })
       ),
     },

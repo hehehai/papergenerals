@@ -126,15 +126,77 @@ const XIANGQI_GEOMETRY: BoardGeometry = (() => {
   };
 })();
 
-const GEOMETRY: Partial<Record<Variant, BoardGeometry>> = {
+/**
+ * 国际象棋: 8 × 8 squares, pieces in the middle of the squares (a1 =
+ * `[0, 0]` at White's bottom left), coordinates around the edge.
+ */
+const CHESS_GEOMETRY: BoardGeometry = (() => {
+  const { files, ranks, placement } = variantInfo("chess");
+  return {
+    variant: "chess",
+    files,
+    ranks,
+    placement,
+    toWorld: (x, y) => new THREE.Vector3(x - 3.5, 0, 3.5 - y),
+    squareAt: (wx, wz) => {
+      const x = Math.floor(wx + 4);
+      const y = Math.floor(4 - wz);
+      if (x < 0 || x > files - 1 || y < 0 || y > ranks - 1) return null;
+      return [x, y];
+    },
+    bounds: { halfW: 4.75, halfD: 4.75 },
+    backing: [-4.75, -4.75, 9.5, 9.5],
+    draw: (ctx, ox, oy, px, locale) =>
+      Art.drawChessBoard(ctx, ox, oy, px, locale),
+    overlay: { w: 10, h: 10 },
+    trayPos: (side, i) => {
+      const col = Math.floor(i / 8);
+      const row = i % 8;
+      return side === "r"
+        ? new THREE.Vector3(-5.6 - col * 0.95, 0, 3.4 - row * 0.95)
+        : new THREE.Vector3(5.6 + col * 0.95, 0, -3.4 + row * 0.95);
+    },
+    frame: {
+      board: v3([
+        [-4.75, 0, -4.75],
+        [4.75, 0, -4.75],
+        [-4.75, 0, 4.75],
+        [4.75, 0, 4.75],
+        [-3.5, 1.45, -3.5],
+        [3.5, 1.45, -3.5],
+        [0, 1.45, -3.5],
+        [-3.5, 1.45, 3.5],
+        [3.5, 1.45, 3.5],
+      ]),
+      demo: v3([
+        [-4.1, 0, -3.6],
+        [4.1, 0, -3.6],
+        [-4.1, 0, 4.1],
+        [4.1, 0, 4.1],
+        [-3.5, 1.45, -3.5],
+        [3.5, 1.45, -3.5],
+        [0, 1.45, -3.5],
+      ]),
+      trays: v3([
+        [-6.1, 0, 3.8],
+        [-6.1, 0, -3.3],
+        [6.1, 0, -3.8],
+        [6.1, 0, 3.3],
+      ]),
+    },
+  };
+})();
+
+const GEOMETRY: Record<Variant, BoardGeometry> = {
   xiangqi: XIANGQI_GEOMETRY,
+  chess: CHESS_GEOMETRY,
 };
 
-/** The board geometry of a variant (chess: phase ⑤). */
+/** The board geometry of a variant. */
 export function boardGeometry(
   variant: Variant = DEFAULT_VARIANT
 ): BoardGeometry {
-  const geometry = GEOMETRY[variant];
+  const geometry = GEOMETRY[variant] as BoardGeometry | undefined;
   if (!geometry) throw new Error(`No board geometry for variant: ${variant}`);
   return geometry;
 }

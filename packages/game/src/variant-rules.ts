@@ -5,11 +5,10 @@
  */
 import type { Move, PieceType, Side } from "./board";
 import type { MoveRecord, VariantGame } from "./game";
+import type { NotationLocale } from "./move-text";
 import { DEFAULT_VARIANT, type Variant, type VariantInfo } from "./variant";
 import { CHESS_RULES } from "./chess/index";
 import { XIANGQI_RULES } from "./xiangqi/index";
-
-export type NotationLocale = "zh" | "en";
 
 export interface VariantRules {
   info: VariantInfo;
@@ -50,10 +49,3 @@ export function gameFromMoves(
   }
   return game;
 }
-
-/** A move as written on a page in this language. */
-export const moveText = (
-  variant: Variant,
-  record: MoveRecord,
-  locale: NotationLocale
-) => variantRules(variant).moveText(record, locale);

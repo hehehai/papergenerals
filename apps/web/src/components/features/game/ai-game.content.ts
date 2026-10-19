@@ -162,11 +162,16 @@ const aiGameContent = {
       ),
       versus: t({ zh: "对", en: "vs" }),
       level: t({ zh: "难度", en: "Level" }),
+      variant: t({ zh: "下什么棋", en: "Game" }),
       side: t({ zh: "执子", en: "Your side" }),
       sides: {
         r: t({ zh: "执红先手", en: "Red, first" }),
         b: t({ zh: "执黑后手", en: "Black, second" }),
         random: t({ zh: "随机", en: "Random" }),
+      },
+      sidesChess: {
+        r: t({ zh: "执白先手", en: "White, first" }),
+        b: t({ zh: "执黑后手", en: "Black, second" }),
       },
       clock: t({ zh: "计时", en: "Clock" }),
       start: t({ zh: "开局！", en: "Let’s play!" }),

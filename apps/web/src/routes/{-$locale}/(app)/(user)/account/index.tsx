@@ -1,5 +1,6 @@
 import { site, UserRole } from "@papergenerals/common";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { VARIANTS, type Variant } from "@papergenerals/game";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getIntlayerAsync } from "intlayer";
 import type { ReactNode } from "react";
@@ -11,8 +12,11 @@ import {
   StickyNote,
 } from "@/components/doodle";
 import { AccountPageHeader } from "@/components/features/app/account/settings-panel";
+import { VariantIcon } from "@/components/features/game/variant-ui";
+import { useGameWords } from "@/game/game-words";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { formatDate } from "@/lib/formatters";
+import { orpc } from "@/lib/orpc";
 import { toLocale } from "@/lib/i18n";
 import { authQueryOptions } from "@/lib/queries";
 import { createPageMeta, metaOf } from "@/lib/seo";
@@ -84,6 +88,23 @@ function AccountDashboardPage() {
         </div>
       </section>
 
+      <section aria-labelledby="account-records">
+        <h2
+          className="mb-3 font-hand text-[1.75rem] text-ink"
+          id="account-records"
+        >
+          {c.records.title}
+        </h2>
+        <div
+          className="grid gap-5 sm:grid-cols-2"
+          data-testid="account-records"
+        >
+          {VARIANTS.map((v) => (
+            <VariantRecord key={v} variant={v} />
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="account-links">
         <h2
           className="mb-3 font-hand text-[1.75rem] text-ink"
@@ -101,6 +122,82 @@ function AccountDashboardPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** 战绩 of one 棋种: wins / losses / draws and the last few games. */
+function VariantRecord({ variant }: { variant: Variant }) {
+  const { records: c } = useIntlayer("account-overview-page");
+  const { locale } = useLocale();
+  const words = useGameWords(variant);
+  const me = useQuery(orpc.app.game.me.queryOptions({ input: { variant } }));
+  const d = me.data;
+  const total = d ? d.games : 0;
+  return (
+    <DoodleCard
+      className="px-5 pt-4 pb-4"
+      data-variant={variant}
+      rotate={variant === "chess" ? 0.6 : -0.6}
+      tone="white"
+    >
+      <h3 className="flex items-center gap-2 font-cute text-[1.35rem] text-ink">
+        <VariantIcon variant={variant} />
+        {words.variantName(variant)}
+      </h3>
+      {!d ? (
+        <p className="mt-2 font-hand text-faint text-lg">{c.loading}</p>
+      ) : total === 0 ? (
+        <p className="mt-2 font-hand text-lg text-pencil">{c.none}</p>
+      ) : (
+        <>
+          <p className="mt-1 font-cute text-[1.5rem] text-ink tabular-nums">
+            {c.line({ wins: d.wins, losses: d.losses, draws: d.draws })}
+            <span className="ml-2 font-hand text-base text-faint">
+              {c.total(total)}
+            </span>
+          </p>
+          <p className="mt-2 font-hand text-base text-faint">{c.recent}</p>
+          <ul className="mt-1 space-y-1 font-cute text-[0.95rem] text-ink-soft">
+            {d.recent.slice(0, 4).map((g) => {
+              const outcome =
+                g.result === "draw"
+                  ? "draw"
+                  : g.result === g.side
+                    ? "win"
+                    : "lose";
+              return (
+                <li
+                  className="flex flex-wrap items-baseline gap-x-2"
+                  key={g.id}
+                >
+                  <span
+                    className={cn(
+                      "font-hand text-lg",
+                      outcome === "win"
+                        ? "text-crayon-red"
+                        : outcome === "lose"
+                          ? "text-crayon-blue"
+                          : "text-pencil"
+                    )}
+                  >
+                    {outcome === "win"
+                      ? c.win
+                      : outcome === "lose"
+                        ? c.lose
+                        : c.draw}
+                  </span>
+                  <span>{c.vs({ name: g.opponent ?? "—" })}</span>
+                  <span className="text-faint">
+                    {words.side(g.side)} · {c.plies({ count: g.plyCount })} ·{" "}
+                    {formatDate(g.endedAt, "—", locale)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </DoodleCard>
   );
 }
 

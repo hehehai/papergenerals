@@ -346,6 +346,7 @@ function Summary({
   extra?: string[];
 }) {
   const { stats: c } = useIntlayer("result-panel");
+  const words = useGameWords();
   const stats = useMemo(() => {
     const caps = capturesBy(records);
     const checks = { r: 0, b: 0 };
@@ -381,11 +382,20 @@ function Summary({
         <>
           <Item>
             {c.capturesBoth({
+              rs: words.side("r"),
+              bs: words.side("b"),
               r: stats.caps.r.length,
               b: stats.caps.b.length,
             })}
           </Item>
-          <Item>{c.checksBoth({ r: stats.checks.r, b: stats.checks.b })}</Item>
+          <Item>
+            {c.checksBoth({
+              rs: words.side("r"),
+              bs: words.side("b"),
+              r: stats.checks.r,
+              b: stats.checks.b,
+            })}
+          </Item>
         </>
       )}
       {extra?.map((t) => (

@@ -6,6 +6,7 @@
 import {
   type AvatarConfig,
   type ChatLine,
+  type ChessPieceType,
   type MoveRecord,
   type PieceType,
   QUICK_CHAT_IDS,
@@ -25,7 +26,8 @@ import {
   Underline,
 } from "@/components/doodle";
 import { Pen } from "@/components/doodle/lib/pen";
-import { usePieceLabel } from "@/game/game-variant";
+import { useGameVariant, usePieceLabel } from "@/game/game-variant";
+import { ChessGlyphIcon } from "./chess-glyph-icon";
 import { useGameWords } from "@/game/game-words";
 import { formatClock } from "@/game/replay";
 import { cn } from "@/lib/utils";
@@ -122,6 +124,7 @@ export function PieceToken({
 }) {
   const words = useGameWords();
   const label = usePieceLabel()(side, type);
+  const chess = useGameVariant() === "chess";
   return (
     <span
       className="inline-grid shrink-0 place-items-center rounded-full font-cute leading-none"
@@ -133,9 +136,17 @@ export function PieceToken({
         background: side === "r" ? "#fff3e8" : "#eef0fb",
         border: `1.5px solid ${SIDE_INK[side]}`,
       }}
-      title={`${label} · ${words.piece(type)}`}
+      title={chess ? words.piece(type) : `${label} · ${words.piece(type)}`}
     >
-      {label}
+      {chess ? (
+        <ChessGlyphIcon
+          className="size-[82%]"
+          side={side}
+          type={type as ChessPieceType}
+        />
+      ) : (
+        label
+      )}
     </span>
   );
 }
@@ -658,6 +669,7 @@ export function useFirstCheckHint(inCheck: boolean) {
 
 export function CheckHintNote({ compact }: { compact?: boolean }) {
   const { checkHint: c } = useIntlayer("game-hud");
+  const chess = useGameVariant() === "chess";
   return (
     <StickyNote
       className={cn(
@@ -675,7 +687,7 @@ export function CheckHintNote({ compact }: { compact?: boolean }) {
       <br />
       {c.line2}
       <br />
-      {c.line3}
+      {chess ? c.line3Chess : c.line3}
     </StickyNote>
   );
 }
