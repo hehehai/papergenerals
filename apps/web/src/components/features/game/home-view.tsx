@@ -244,6 +244,16 @@ export function HomeView({ user }: { user: HomeUser | null }) {
           ) : (
             <GuestCard className="mt-6" />
           )}
+          <LocalizedLink
+            className="dd-focus group mt-4 flex items-center gap-2 font-hand text-[1.35rem] text-ink-soft hover:text-ink"
+            data-testid="home-learn"
+            to="/learn"
+          >
+            <span aria-hidden>🎓</span>
+            <span className="underline decoration-crayon-red decoration-dashed underline-offset-4">
+              {c.learnLink}
+            </span>
+          </LocalizedLink>
         </section>
 
         {/* middle: the demo board */}

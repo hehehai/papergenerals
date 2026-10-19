@@ -1,0 +1,37 @@
+/**
+ * The lesson courses by game. A course = steps (logic) + a dictionary
+ * (words, `learn-<variant>`) + an audio manifest (audio/<variant>.json).
+ * 国际象棋 (T2) adds `chess` here.
+ */
+import type { Variant } from "@papergenerals/game";
+import type { Course } from "./types";
+import type { AudioManifest, LessonLocale } from "./voices";
+import { XIANGQI_COURSE } from "./xiangqi-course";
+
+export interface CourseEntry {
+  course: Course;
+  /** The course's audio manifest (a lazy chunk). */
+  manifest: () => Promise<AudioManifest>;
+}
+
+export const COURSES: Partial<Record<Variant, CourseEntry>> = {
+  xiangqi: {
+    course: XIANGQI_COURSE,
+    manifest: () =>
+      import("./audio/xiangqi.json").then((m) => m.default as AudioManifest),
+  },
+};
+
+/** Games that have lessons. */
+export const hasCourse = (v: Variant) => !!COURSES[v];
+
+/** URL of a line's recording, or null when it has none. */
+export function lineUrl(
+  manifest: AudioManifest | null,
+  course: string,
+  locale: LessonLocale,
+  key: string
+): string | null {
+  const file = manifest?.lines[locale]?.[key]?.file;
+  return file ? `/media/tutorial/${course}/${locale}/${file}` : null;
+}

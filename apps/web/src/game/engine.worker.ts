@@ -16,9 +16,9 @@ interface WorkerScope {
 const scope = self as unknown as WorkerScope;
 
 scope.addEventListener("message", (event) => {
-  const { id, variant, moves, options } = event.data;
+  const { id, variant, moves, options, fen } = event.data;
   try {
-    const result = engineSearch(variant, moves, options);
+    const result = engineSearch(variant, moves, options, fen);
     scope.postMessage({ id, ok: true, result });
   } catch (error) {
     scope.postMessage({

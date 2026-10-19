@@ -7,6 +7,10 @@ import { type Dictionary, insert, plural, t } from "intlayer";
 const homeContent = {
   key: "home",
   content: {
+    learnLink: t({
+      zh: "不会下棋？跟小老师一步一步学 →",
+      en: "New to the game? Learn step by step →",
+    }),
     tagline: t({
       zh: "在笔记本上，和朋友杀一盘",
       en: "Grab a notebook, beat a friend",

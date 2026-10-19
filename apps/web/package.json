@@ -17,7 +17,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote --env development",
     "db:migrate:production": "wrangler d1 migrations apply DB --remote",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "test": "vp test run"
+    "test": "vp test run",
+    "tutorial:audio": "node scripts/tutorial-audio.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

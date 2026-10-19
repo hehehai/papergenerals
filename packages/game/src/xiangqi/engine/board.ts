@@ -161,9 +161,12 @@ export class EnginePosition {
     return pos;
   }
 
-  /** Replay a game from the initial position (keeps repetition history). */
-  static fromMoves(moves: readonly Move[]): EnginePosition {
-    const pos = EnginePosition.initial();
+  /**
+   * Replay a game from the initial position, or from `fen` (keeps
+   * repetition history).
+   */
+  static fromMoves(moves: readonly Move[], fen?: string): EnginePosition {
+    const pos = fen ? EnginePosition.fromFen(fen) : EnginePosition.initial();
     for (const m of moves) {
       const code = moveOf(sqOf(m.from[0], m.from[1]), sqOf(m.to[0], m.to[1]));
       if (!pos.isLegal(code) || !pos.make(code))

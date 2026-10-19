@@ -216,6 +216,10 @@ const aiGameContent = {
       versus: t({ zh: "对", en: "vs" }),
       level: t({ zh: "难度", en: "Level" }),
       variant: t({ zh: "下什么棋", en: "Game" }),
+      learnLink: t({
+        zh: "不会下？先学规则 →",
+        en: "New to it? Learn the rules →",
+      }),
       side: t({ zh: "执子", en: "Your side" }),
       sides: {
         r: t({ zh: "执红先手", en: "Red, first" }),

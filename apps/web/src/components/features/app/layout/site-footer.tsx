@@ -48,6 +48,9 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/ai">
                 {c.nav.ai}
               </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/learn">
+                {c.nav.learn}
+              </LocalizedLink>
               <LocalizedLink className={linkClassName} to="/workshop">
                 {c.nav.workshop}
               </LocalizedLink>

@@ -80,6 +80,37 @@ export interface PaperLabels {
   redFirst: string;
 }
 
+/** Pencil colours of lesson marks. */
+export type BoardMarkColor = "red" | "blue" | "green" | "orange" | "pencil";
+
+/**
+ * Teaching marks drawn on the paper (新手教程): squares are board squares
+ * (`board[y][x]`). `glow` points pulse gently (targets to move to).
+ */
+export type BoardMark =
+  | { kind: "glow"; at: readonly Square[] }
+  | { kind: "ring"; at: readonly Square[]; color?: BoardMarkColor }
+  | { kind: "cross"; at: readonly Square[] }
+  | { kind: "dots"; at: readonly Square[]; color?: BoardMarkColor }
+  | {
+      kind: "arrow";
+      from: Square;
+      to: Square;
+      color?: BoardMarkColor;
+      /** Bend the arrow (horse jumps): the corner square it passes. */
+      via?: Square;
+    }
+  /** A shaded area from one corner square to the other (palace, river…). */
+  | { kind: "zone"; from: Square; to: Square; color?: BoardMarkColor };
+
+const MARK_COLORS: Record<BoardMarkColor, string> = {
+  red: "#e03131",
+  blue: "#3b5bdb",
+  green: "#2f9e44",
+  orange: "#f08c00",
+  pencil: "#5c5470",
+};
+
 const NO_LABELS: PaperLabels = { title: "", motto: "", redFirst: "" };
 const MAX_RENDER_PIXEL_RATIO = 1.5;
 const MAX_GAME_RENDER_PIXEL_RATIO = 1.25;
@@ -155,6 +186,15 @@ export class BoardScene {
   private hintCtx: CanvasRenderingContext2D;
   /** Chess: the ring around a king in check. */
   private checkCanvas: HTMLCanvasElement;
+  /** Lesson marks (rings, arrows, zones). */
+  private markCanvas: HTMLCanvasElement;
+  private markCtx: CanvasRenderingContext2D;
+  /** Pulsing lesson targets: their own plane, its opacity breathes. */
+  private pulseCanvas: HTMLCanvasElement;
+  private pulseCtx: CanvasRenderingContext2D;
+  private pulseTex: THREE.CanvasTexture;
+  private pulseMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private pulsing = false;
   private checkCtx: CanvasRenderingContext2D;
   private ovCanvas: HTMLCanvasElement;
   private ovCtx: CanvasRenderingContext2D;
@@ -292,6 +332,10 @@ export class BoardScene {
     this.hintCanvas = mk();
     this.checkCanvas = mk();
     this.checkCtx = this.checkCanvas.getContext("2d")!;
+    this.markCanvas = mk();
+    this.markCtx = this.markCanvas.getContext("2d")!;
+    this.pulseCanvas = mk();
+    this.pulseCtx = this.pulseCanvas.getContext("2d")!;
     this.ovCtx = this.ovCanvas.getContext("2d")!;
     this.trailCtx = this.trailCanvas.getContext("2d")!;
     this.hintCtx = this.hintCanvas.getContext("2d")!;
@@ -304,6 +348,19 @@ export class BoardScene {
     this.ovMesh.rotation.x = -Math.PI / 2;
     this.ovMesh.position.y = 0.008;
     this.world.add(this.ovMesh);
+    this.pulseTex = this.canvasTexture(this.pulseCanvas);
+    this.pulseMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(ov.w, ov.h),
+      new THREE.MeshBasicMaterial({
+        map: this.pulseTex,
+        transparent: true,
+        depthWrite: false,
+      })
+    );
+    this.pulseMesh.rotation.x = -Math.PI / 2;
+    this.pulseMesh.position.y = 0.006;
+    this.pulseMesh.visible = false;
+    this.world.add(this.pulseMesh);
 
     this.flip = options.orientation === "b" ? Math.PI : 0;
     this.world.rotation.y = this.flip;
@@ -356,6 +413,13 @@ export class BoardScene {
     this.ovMesh.material.map = this.ovTex;
     this.ovMesh.geometry.dispose();
     this.ovMesh.geometry = new THREE.PlaneGeometry(ov.w, ov.h);
+    this.pulseTex.dispose();
+    this.pulseTex = this.canvasTexture(this.pulseCanvas);
+    this.pulseMesh.material.map = this.pulseTex;
+    this.pulseMesh.geometry.dispose();
+    this.pulseMesh.geometry = new THREE.PlaneGeometry(ov.w, ov.h);
+    this.pulseMesh.visible = false;
+    this.pulsing = false;
     this.composeOverlay();
     this.reframe(true);
   }
@@ -589,6 +653,169 @@ export class BoardScene {
   }
 
   /**
+   * Lesson marks (新手教程): rings, crosses, arrows, shaded areas and
+   * pulsing target points. Replaces the previous marks; [] clears them.
+   */
+  setMarks(marks: readonly BoardMark[]) {
+    wipe(this.markCtx);
+    wipe(this.pulseCtx);
+    // Overlay px between two neighbouring squares.
+    const [ax0, ay0] = this.ovPoint(0, 0);
+    const [ax1, ay1] = this.ovPoint(1, 0);
+    const cell = Math.hypot(ax1 - ax0, ay1 - ay0);
+    let pulse = false;
+    Art.setSeed(marks.length * 97 + 13);
+    for (const m of marks) {
+      const color = MARK_COLORS[("color" in m && m.color) || "orange"];
+      switch (m.kind) {
+        case "glow":
+          for (const [x, y] of m.at) {
+            const [cx, cy] = this.ovPoint(x, y);
+            const g = this.pulseCtx.createRadialGradient(
+              cx,
+              cy,
+              cell * 0.05,
+              cx,
+              cy,
+              cell * 0.48
+            );
+            g.addColorStop(0, "rgba(255,212,59,0.95)");
+            g.addColorStop(0.6, "rgba(255,192,40,0.55)");
+            g.addColorStop(1, "rgba(255,192,40,0)");
+            this.pulseCtx.fillStyle = g;
+            this.pulseCtx.beginPath();
+            this.pulseCtx.arc(cx, cy, cell * 0.48, 0, Math.PI * 2);
+            this.pulseCtx.fill();
+            Art.pencilCircle(this.pulseCtx, cx, cy, cell * 0.36, {
+              color: "#f08c00",
+              width: 5,
+              alpha: 0.95,
+            });
+            pulse = true;
+          }
+          break;
+        case "ring":
+          for (const [x, y] of m.at) {
+            const [cx, cy] = this.ovPoint(x, y);
+            Art.pencilCircle(this.markCtx, cx, cy, cell * 0.52, {
+              color,
+              width: 6,
+              alpha: 0.9,
+            });
+          }
+          break;
+        case "cross":
+          for (const [x, y] of m.at) {
+            const [cx, cy] = this.ovPoint(x, y);
+            const r = cell * 0.3;
+            for (const [dx, dy] of [
+              [1, 1],
+              [1, -1],
+            ] as const)
+              Art.pencil(
+                this.markCtx,
+                [
+                  [cx - r * dx, cy - r * dy],
+                  [cx + r * dx, cy + r * dy],
+                ],
+                { color: MARK_COLORS.red, width: 8, alpha: 0.9 }
+              );
+          }
+          break;
+        case "dots":
+          for (const [x, y] of m.at) {
+            const [cx, cy] = this.ovPoint(x, y);
+            this.markCtx.save();
+            this.markCtx.fillStyle = MARK_COLORS[m.color ?? "green"];
+            this.markCtx.globalAlpha = 0.75;
+            this.markCtx.beginPath();
+            this.markCtx.arc(cx, cy, cell * 0.13, 0, Math.PI * 2);
+            this.markCtx.fill();
+            this.markCtx.restore();
+          }
+          break;
+        case "arrow":
+          this.drawArrow(m.from, m.to, m.via, color, cell);
+          break;
+        case "zone": {
+          const [ax, ay] = this.ovPoint(m.from[0], m.from[1]);
+          const [bx, by] = this.ovPoint(m.to[0], m.to[1]);
+          const pad = cell * 0.42;
+          const x0 = Math.min(ax, bx) - pad;
+          const x1 = Math.max(ax, bx) + pad;
+          const y0 = Math.min(ay, by) - pad;
+          const y1 = Math.max(ay, by) + pad;
+          Art.hatch(
+            this.markCtx,
+            (c) => c.rect(x0, y0, x1 - x0, y1 - y0),
+            [x0, y0, x1, y1],
+            { color, spacing: 14, width: 3, alpha: 0.28 }
+          );
+          Art.pencil(
+            this.markCtx,
+            [
+              [x0, y0],
+              [x1, y0],
+              [x1, y1],
+              [x0, y1],
+              [x0, y0],
+            ],
+            { color, width: 4, alpha: 0.75 }
+          );
+          break;
+        }
+      }
+    }
+    this.pulsing = pulse;
+    this.pulseMesh.visible = pulse;
+    this.pulseTex.needsUpdate = true;
+    this.composeOverlay();
+  }
+
+  /** A pencil arrow between two squares (bent through `via`). */
+  private drawArrow(
+    from: Square,
+    to: Square,
+    via: Square | undefined,
+    color: string,
+    cell: number
+  ) {
+    const a = this.ovPoint(from[0], from[1]);
+    const b = this.ovPoint(to[0], to[1]);
+    const pts: [number, number][] = [a];
+    if (via) pts.push(this.ovPoint(via[0], via[1]));
+    pts.push(b);
+    // Start and stop a little off the pieces' centres.
+    const trim = (p: [number, number], q: [number, number], d: number) => {
+      const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      return [
+        p[0] + ((q[0] - p[0]) / l) * d,
+        p[1] + ((q[1] - p[1]) / l) * d,
+      ] as [number, number];
+    };
+    pts[0] = trim(pts[0]!, pts[1]!, cell * 0.3);
+    const n = pts.length;
+    pts[n - 1] = trim(pts[n - 1]!, pts[n - 2]!, cell * 0.22);
+    Art.pencil(this.markCtx, pts, { color, width: 7, alpha: 0.85 });
+    const [tx, ty] = pts[n - 1]!;
+    const [sx, sy] = pts[n - 2]!;
+    const ang = Math.atan2(ty - sy, tx - sx);
+    const head = cell * 0.26;
+    for (const side of [-1, 1])
+      Art.pencil(
+        this.markCtx,
+        [
+          [
+            tx - Math.cos(ang + side * 0.5) * head,
+            ty - Math.sin(ang + side * 0.5) * head,
+          ],
+          [tx, ty],
+        ],
+        { color, width: 7, alpha: 0.85 }
+      );
+  }
+
+  /**
    * Animate a move on the scene's own board copy. `onLand` (optional) fires
    * when the hopping piece touches down (used for the landing sound).
    *
@@ -767,6 +994,7 @@ export class BoardScene {
     for (const t of this.faceTextures.values()) t.dispose();
     for (const t of this.sideTextures.values()) t.dispose();
     this.ovTex.dispose();
+    this.pulseTex.dispose();
     this.paperTex.dispose();
     this.renderer.dispose();
     el.remove();
@@ -908,6 +1136,8 @@ export class BoardScene {
       this.trailCanvas,
       this.hintCanvas,
       this.checkCanvas,
+      this.markCanvas,
+      this.pulseCanvas,
     ]) {
       c.width = w * OV_PX;
       c.height = h * OV_PX;
@@ -915,7 +1145,11 @@ export class BoardScene {
   }
 
   private overlayTexture() {
-    const t = new THREE.CanvasTexture(this.ovCanvas);
+    return this.canvasTexture(this.ovCanvas);
+  }
+
+  private canvasTexture(canvas: HTMLCanvasElement) {
+    const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
@@ -958,7 +1192,11 @@ export class BoardScene {
 
   private ensurePiece(id: number, side: Side, type: PieceType): PieceView {
     const existing = this.pieces.get(id);
-    if (existing) {
+    if (existing && existing.side !== side) {
+      // Another position (lessons) gave the id to a piece of the other side.
+      this.removePiece(existing);
+      this.pieces.delete(id);
+    } else if (existing) {
       // A promoted pawn keeps its id (resync after a promotion).
       if (existing.type !== type) this.setPieceType(existing, type);
       return existing;
@@ -1075,6 +1313,7 @@ export class BoardScene {
 
   private composeOverlay() {
     wipe(this.ovCtx);
+    this.ovCtx.drawImage(this.markCanvas, 0, 0);
     this.ovCtx.drawImage(this.trailCanvas, 0, 0);
     this.ovCtx.drawImage(this.checkCanvas, 0, 0);
     this.ovCtx.drawImage(this.hintCanvas, 0, 0);
@@ -1447,6 +1686,8 @@ export class BoardScene {
       if (this.idleRenderFrame) return;
     }
     const t = this.timer.getElapsed();
+    if (this.pulsing)
+      this.pulseMesh.material.opacity = 0.5 + 0.5 * Math.sin(t * 4.2) ** 2;
     const boilTick = now - this.lastBoil > 125;
     if (boilTick) {
       this.lastBoil = now;

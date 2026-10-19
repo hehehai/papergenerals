@@ -20,11 +20,17 @@ import { DoodleRange } from "./workshop-ui";
 /** Bus names and hints (static field reads). */
 function useBusText(bus: AudioBus) {
   const c = useIntlayer("sound-settings");
-  const label = { sfx: c.bus.sfx, voice: c.bus.voice, music: c.bus.music }[bus];
+  const label = {
+    sfx: c.bus.sfx,
+    voice: c.bus.voice,
+    music: c.bus.music,
+    tutor: c.bus.tutor,
+  }[bus];
   const hint = {
     sfx: c.busHint.sfx,
     voice: c.busHint.voice,
     music: c.busHint.music,
+    tutor: c.busHint.tutor,
   }[bus];
   return { label, hint, volumeOf: c.volumeOf };
 }
