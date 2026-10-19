@@ -160,6 +160,11 @@ export class BoardScene {
   private ovCanvas: HTMLCanvasElement;
   private ovCtx: CanvasRenderingContext2D;
   private ovTex: THREE.CanvasTexture;
+  /** The plane the overlay canvas is shown on (sized to the variant's board). */
+  private ovMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  /** The notebook page (redrawn in place when the variant changes). */
+  private paperCanvas!: HTMLCanvasElement;
+  private paperTex!: THREE.CanvasTexture;
   private pieces = new Map<number, PieceView>();
   private board: Board | null = null;
   private lost: Record<Side, number[]> = { r: [], b: [] };
@@ -274,12 +279,7 @@ export class BoardScene {
 
     this.buildPaper();
     const ov = this.geo.overlay;
-    const mk = () => {
-      const c = document.createElement("canvas");
-      c.width = ov.w * OV_PX;
-      c.height = ov.h * OV_PX;
-      return c;
-    };
+    const mk = () => document.createElement("canvas");
     this.ovCanvas = mk();
     this.trailCanvas = mk();
     this.hintCanvas = mk();
@@ -288,15 +288,15 @@ export class BoardScene {
     this.ovCtx = this.ovCanvas.getContext("2d")!;
     this.trailCtx = this.trailCanvas.getContext("2d")!;
     this.hintCtx = this.hintCanvas.getContext("2d")!;
-    this.ovTex = new THREE.CanvasTexture(this.ovCanvas);
-    this.ovTex.colorSpace = THREE.SRGBColorSpace;
-    const overlay = new THREE.Mesh(
+    this.sizeOverlay();
+    this.ovTex = this.overlayTexture();
+    this.ovMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(ov.w, ov.h),
       this.boilMaterial(this.ovTex, { transparent: true, depthWrite: false })
     );
-    overlay.rotation.x = -Math.PI / 2;
-    overlay.position.y = 0.008;
-    this.world.add(overlay);
+    this.ovMesh.rotation.x = -Math.PI / 2;
+    this.ovMesh.position.y = 0.008;
+    this.world.add(this.ovMesh);
 
     this.flip = options.orientation === "b" ? Math.PI : 0;
     this.world.rotation.y = this.flip;
@@ -318,6 +318,67 @@ export class BoardScene {
   /** The variant this scene draws. */
   get variant(): Variant {
     return this.geo.variant;
+  }
+
+  /**
+   * Switch the board to another variant in place (the home page's demo
+   * alternates games): the renderer, lights, shadows, camera controls,
+   * figure assets and textures stay; the pieces go, the paper is redrawn
+   * with `labels` (their glyphs should be loaded, see loadGameFonts) and the
+   * camera re-frames. Follow with setPosition() for the new board.
+   */
+  setVariant(variant: Variant, labels: PaperLabels = this.labels) {
+    if (variant === this.geo.variant && labels === this.labels) return;
+    this.geo = boardGeometry(variant);
+    this.labels = labels;
+    // Stop running moves / capture effects: their pieces are gone.
+    this.epoch++;
+    for (const tw of this.tweens.splice(0)) tw.done();
+    for (const v of this.pieces.values()) this.removePiece(v);
+    this.pieces.clear();
+    this.board = null;
+    this.lost = { r: [], b: [] };
+    this.targets = [];
+    this.drawPaper();
+    this.paperTex.needsUpdate = true;
+    // The overlay (trails, hints, check ring) is sized to the board.
+    const ov = this.geo.overlay;
+    this.sizeOverlay();
+    this.ovTex.dispose();
+    this.ovTex = this.overlayTexture();
+    this.ovMesh.material.map = this.ovTex;
+    this.ovMesh.geometry.dispose();
+    this.ovMesh.geometry = new THREE.PlaneGeometry(ov.w, ov.h);
+    this.composeOverlay();
+    this.reframe(true);
+  }
+
+  /** Live WebGL objects and pieces (tests: leaks across variant switches). */
+  stats() {
+    const { memory, programs } = this.renderer.info;
+    return {
+      geometries: memory.geometries,
+      textures: memory.textures,
+      programs: programs?.length ?? 0,
+      pieces: this.pieces.size,
+      objects: this.scene.children.length + this.world.children.length,
+    };
+  }
+
+  /**
+   * A still copy of what the board shows now (CSS px of the canvas, drawn
+   * at the canvas resolution), e.g. to turn the page over it while the scene
+   * changes underneath.
+   */
+  snapshot(): HTMLCanvasElement {
+    const src = this.renderer.domElement;
+    // Render now: the drawing buffer is only readable in the same task.
+    this.renderer.render(this.scene, this.camera);
+    const c = document.createElement("canvas");
+    c.width = src.width;
+    c.height = src.height;
+    c.getContext("2d")!.drawImage(src, 0, 0);
+    return c;
   }
 
   setOrientation(side: Side) {
@@ -449,8 +510,7 @@ export class BoardScene {
       });
     for (const [id, v] of this.pieces)
       if (!seen.has(id)) {
-        this.world.remove(v.root);
-        if (v.figure) disposeFigure(v.figure);
+        this.removePiece(v);
         this.pieces.delete(id);
       }
   }
@@ -699,6 +759,7 @@ export class BoardScene {
     for (const t of this.faceTextures.values()) t.dispose();
     for (const t of this.sideTextures.values()) t.dispose();
     this.ovTex.dispose();
+    this.paperTex.dispose();
     this.renderer.dispose();
     el.remove();
   }
@@ -727,7 +788,33 @@ export class BoardScene {
     const c = document.createElement("canvas");
     c.width = PAPER_W * PAPER_PX;
     c.height = PAPER_H * PAPER_PX;
+    this.paperCanvas = c;
+    this.drawPaper();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    this.paperTex = tex;
+    this.paper = new THREE.Mesh(
+      new THREE.PlaneGeometry(PAPER_W, PAPER_H),
+      this.boilMaterial(tex)
+    );
+    this.paper.rotation.x = -Math.PI / 2;
+    this.world.add(this.paper);
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(PAPER_W, PAPER_H),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.004;
+    shadow.receiveShadow = true;
+    this.world.add(shadow);
+  }
+
+  /** Draw the notebook page: grain, lines, doodles, the board and the words. */
+  private drawPaper() {
+    const c = this.paperCanvas;
     const ctx = c.getContext("2d")!;
+    wipe(ctx);
     Art.setSeed(11);
     Art.paperGrain(ctx, c.width, c.height);
     const s = PAPER_PX / 128;
@@ -803,28 +890,39 @@ export class BoardScene {
       color: Art.INK.r,
       rot: 0.05,
     });
+  }
 
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    this.paper = new THREE.Mesh(
-      new THREE.PlaneGeometry(PAPER_W, PAPER_H),
-      this.boilMaterial(tex)
-    );
-    this.paper.rotation.x = -Math.PI / 2;
-    this.world.add(this.paper);
-    const shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(PAPER_W, PAPER_H),
-      new THREE.ShadowMaterial({ opacity: 0.16 })
-    );
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.004;
-    shadow.receiveShadow = true;
-    this.world.add(shadow);
+  /** Size the overlay canvases to the board (this clears them). */
+  private sizeOverlay() {
+    const { w, h } = this.geo.overlay;
+    for (const c of [
+      this.ovCanvas,
+      this.trailCanvas,
+      this.hintCanvas,
+      this.checkCanvas,
+    ]) {
+      c.width = w * OV_PX;
+      c.height = h * OV_PX;
+    }
+  }
+
+  private overlayTexture() {
+    const t = new THREE.CanvasTexture(this.ovCanvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  /** Take a piece off the scene and free what is its own. */
+  private removePiece(v: PieceView) {
+    this.world.remove(v.root);
+    if (v.figure) disposeFigure(v.figure);
+    // Its materials (the textures and geometries are shared).
+    for (const m of v.base.material as THREE.Material[]) m.dispose();
   }
 
   private faceTexture(side: Side, type: PieceType) {
-    const key = side + type;
+    // Per variant: 帅 and the chess king are both "K" (a bounded cache).
+    const key = side + type + this.geo.variant;
     let t = this.faceTextures.get(key);
     if (!t) {
       Art.setSeed(key.charCodeAt(0) * 31 + key.charCodeAt(1));
