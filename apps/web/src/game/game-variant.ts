@@ -9,7 +9,7 @@ import {
   type PieceType,
   type Side,
   type Variant,
-  variantRules,
+  pieceLabel,
 } from "@papergenerals/game";
 import { createContext, useContext } from "react";
 
@@ -21,5 +21,6 @@ export const useGameVariant = () => useContext(GameVariantContext);
 
 /** What a classic piece of this game shows (帅 / 将 …). */
 export function usePieceLabel(): (side: Side, type: PieceType) => string {
-  return variantRules(useGameVariant()).pieceLabel;
+  const variant = useGameVariant();
+  return (side, type) => pieceLabel(variant, side, type);
 }

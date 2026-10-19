@@ -1,6 +1,7 @@
 export * from "./board";
 export * from "./variant";
 export * from "./variant-rules";
+export * from "./move-text";
 export * from "./design";
 export * from "./game";
 export * from "./protocol";

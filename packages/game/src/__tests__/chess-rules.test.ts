@@ -19,12 +19,8 @@ import {
   type StoredMove,
 } from "../stored-moves";
 import { variantInfo } from "../variant";
-import {
-  createGame,
-  gameFromMoves,
-  moveText,
-  variantRules,
-} from "../variant-rules";
+import { moveText, pieceLabel } from "../move-text";
+import { createGame, gameFromMoves, variantRules } from "../variant-rules";
 
 /** "e2e4" / "e7e8q" → Move. */
 function mv(uci: string): Move {
@@ -490,6 +486,7 @@ describe("chess through the variant interface", () => {
     expect(moveText("chess", record, "en")).toBe("Nf3");
     expect(CHESS_RULES.pieceLabel("r", "Q")).toBe("♛︎");
     expect(CHESS_RULES.pieceLabel("b", "N")).toBe("♞︎");
+    expect(pieceLabel("chess", "r", "K")).toBe("\u265A\ufe0e");
   });
 
   it("replays move lists (illegal → throws) and xiangqi still never promotes", () => {
