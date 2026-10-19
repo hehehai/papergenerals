@@ -6,7 +6,8 @@
  * (feather fan, 纶巾 headscarf) · 相/象 文官 (乌纱帽 with its wide wings,
  * holding open bamboo slips) · 马 战马 (saddle, saddle cloth, tassels) ·
  * 车 wooden war chariot with a banner · 炮 投石机 (the original 砲 was a
- * stone thrower) · 兵/卒 小兵 (spear with a tassel, round shield, helmet).
+ * stone thrower) · 兵/卒 小兵 (spear with a tassel, round shield, helmet) ·
+ * 后 (chess queen) 巾帼女将 (翎子 feathers, pompoms, battle skirt).
  * Armour, robes, banners and trappings take the side colour (a deeper
  * 朱红 / 靛蓝 than the default palette), so red vs blue reads at a glance.
  */
@@ -998,6 +999,140 @@ const soldier: Body = (pen, p) => {
   face(pen, 0, -42.5, 0.86);
 };
 
+// ---------------------------------------------------------------- 后
+
+/** Pheasant-tail feathers (翎子): long, barred brown, curling outwards. */
+const PLUME = { fill: "#b07a3a", light: "#f3d9a8", line: "#6a4418" };
+
+/** 后 (chess queen) — 巾帼女将: two long 翎子 on her helmet, battle skirt. */
+const heroine: Body = (pen, p) => {
+  // 翎子: two long feathers arching up and out from the helmet
+  for (const s of [-1, 1]) {
+    const pts: [number, number][] = [
+      [s * 5, -68],
+      [s * 9, -79],
+      [s * 17, -88],
+      [s * 28, -92.5],
+      [s * 38, -91],
+      [s * 44, -85],
+    ];
+    blob(pen, taper(pts, 3.4, 1.1), {
+      fill: PLUME.fill,
+      light: PLUME.light,
+      stroke: PLUME.line,
+      sw: 1.1,
+      gap: 1.6,
+    });
+  }
+  // long battle skirt (战裙) with a cape behind
+  blob(
+    pen,
+    "M-12,-30 C-19,-24 -24,-12 -25.5,-3 Q-19.5,0 -14,-3 Q-7,0 0,-3 Q7,0 14,-3 Q19.5,0 25.5,-3 C24,-12 19,-24 12,-30 Z",
+    { fill: p.dark, light: p.main, stroke: p.line, sw: 1.9, gap: 2.8 }
+  );
+  const skirt =
+    "M-13,-14 C-16,-9 -18,-5 -19,-1 Q0,2.5 19,-1 C18,-5 16,-9 13,-14 Q0,-11 -13,-14 Z";
+  blob(pen, skirt, side(p, 1.8));
+  clipped(pen, skirt, () => {
+    for (let x = -15; x <= 15; x += 5)
+      plain(pen, `M${x * 0.75},-12 L${x},0`, p.dark, 1.1);
+    blob(pen, "M-22,-4 Q0,0 22,-4 L22,3 L-22,3 Z", gold(0, 2));
+  });
+  // armour bodice
+  const torso =
+    "M-11,-31 C-13,-25 -14,-18 -13,-13 Q0,-10 13,-13 C14,-18 13,-25 11,-31 Q0,-28 -11,-31 Z";
+  blob(pen, torso, side(p, 1.9));
+  clipped(pen, torso, () => {
+    for (const y of [-26, -21])
+      for (let x = -12; x <= 12; x += 4.4)
+        plain(
+          pen,
+          `M${x - 2.2},${y} Q${x},${y + 2.6} ${x + 2.2},${y}`,
+          p.dark,
+          1
+        );
+  });
+  blob(
+    pen,
+    "M-14,-16 Q0,-12.5 14,-16 L14,-12.5 Q0,-9 -14,-12.5 Z",
+    gold(1.2, 2)
+  );
+  blob(pen, E(0, -23, 3.8, 3.8), gold(1.2, 1.8));
+  // arms on the hips
+  for (const s of [-1, 1]) {
+    sleeve(
+      pen,
+      p,
+      [
+        [s * 11, -29],
+        [s * 17, -22],
+        [s * 14, -15],
+      ],
+      6.4,
+      5.2
+    );
+    hand(pen, s * 13, -14, 3.1);
+    blob(pen, E(s * 11.5, -29.5, 5.6, 4), {
+      fill: p.dark,
+      light: p.main,
+      stroke: p.line,
+      sw: 1.4,
+      gap: 2.2,
+    });
+  }
+  head(pen, 0, -47, 18.5, 17);
+  // long side locks framing the face
+  for (const s of [-1, 1])
+    blob(
+      pen,
+      taper(
+        [
+          [s * 16.5, -54],
+          [s * 19.5, -44],
+          [s * 18.5, -35],
+          [s * 20.5, -27],
+        ],
+        5.4,
+        3
+      ),
+      { fill: HAIR.fill, light: HAIR.light, stroke: HAIR.line, sw: 1.2, gap: 2 }
+    );
+  // fringe
+  blob(
+    pen,
+    "M-18,-47 C-18,-61 18,-61 18,-47 Q14,-53 8,-50 Q4,-55 0,-50.5 Q-4,-55 -8,-50 Q-14,-53 -18,-47 Z",
+    { fill: HAIR.fill, light: HAIR.light, stroke: HAIR.line, sw: 1.3, gap: 2 }
+  );
+  // helmet: a little phoenix crown — side-colour cap, gold band, pompoms
+  blob(
+    pen,
+    "M-16,-56 C-16,-66 -8,-71 0,-71 C8,-71 16,-66 16,-56 Q0,-60 -16,-56 Z",
+    side(p, 1.8)
+  );
+  blob(
+    pen,
+    "M-17.5,-57.5 Q0,-62 17.5,-57.5 L17.5,-53.5 Q0,-58 -17.5,-53.5 Z",
+    gold(1.2, 1.8)
+  );
+  for (const [x, y, r] of [
+    [-11, -64, 3],
+    [11, -64, 3],
+    [0, -72.5, 3.6],
+  ] as const)
+    blob(pen, E(x, y, r, r), {
+      fill: p.dark,
+      light: p.main,
+      stroke: p.line,
+      sw: 1.2,
+      gap: 1.6,
+    });
+  dot(pen, 0, -60, 1.6, 1.6, "#d6343e");
+  // face: lashes, blush
+  face(pen, 0, -42.5, 0.86);
+  for (const s of [-1, 1])
+    plain(pen, `M${s * 8.4},-44.4 L${s * 10.8},-45.4`, INK, 1.1);
+};
+
 export default defineSet({
   id: "heroes",
   bodies: {
@@ -1008,11 +1143,12 @@ export default defineSet({
     R: chariot,
     C: catapult,
     P: soldier,
+    Q: heroine,
   },
   palette,
   // 擂鼓 for the general, a 叮 of inspiration for the strategist, 鸣锣开道 for
   // the official; horse / chariot / catapult / soldier keep their own voices.
-  sounds: { K: "wardrum", A: "bell", B: "gong" },
+  sounds: { K: "wardrum", A: "bell", B: "gong", Q: "gong" },
   anchors: {
     K: {
       top: [0, -72],
@@ -1062,6 +1198,13 @@ export default defineSet({
       mouth: [0, -36.5],
       neck: [0, -29],
       head: 40,
+    },
+    Q: {
+      top: [0, -70],
+      eyes: [0, -42.5],
+      mouth: [0, -37],
+      neck: [0, -29],
+      head: 38,
     },
   },
 });

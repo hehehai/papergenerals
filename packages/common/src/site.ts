@@ -4,9 +4,13 @@ export const site = {
   nameZh: "纸上谈兵",
   siteName: "Paper Generals",
   description:
-    "Chinese chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
-  descriptionZh: "画在笔记本上的中国象棋——亲手画棋子，发个链接就能和朋友对弈。",
-  tagline: ["Chinese chess, doodled on notebook paper", "纸上谈兵，落子无悔"],
+    "Chinese chess and chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
+  descriptionZh:
+    "画在笔记本上的中国象棋和国际象棋——亲手画棋子，发个链接就能和朋友对弈。",
+  tagline: [
+    "Chinese chess and chess, doodled on notebook paper",
+    "纸上谈兵，落子无悔",
+  ],
   keywords: [
     "Paper Generals",
     "纸上谈兵",
@@ -16,6 +20,8 @@ export const site = {
     "象棋",
     "online xiangqi",
     "在线象棋",
+    "chess",
+    "国际象棋",
     "play with friends",
     "custom chess pieces",
     "hand-drawn",

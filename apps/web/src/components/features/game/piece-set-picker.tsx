@@ -11,7 +11,6 @@ import {
   type BuiltinSetId,
   builtinArtOf,
   drawingDisplayOf,
-  PIECE_NAMES,
   paperArtOf,
   type PieceDesign,
   type PieceSetDesigns,
@@ -28,8 +27,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { FONTS, INK, sideColor } from "@/game/art";
-import { drawStrokes } from "@/game/draw-strokes";
+import { INK, sideColor } from "@/game/art";
+import { drawSlotMark, drawStrokes } from "@/game/draw-strokes";
+import { useGameVariant } from "@/game/game-variant";
 import {
   CHARACTER_SET_IDS,
   CHARACTER_SETS,
@@ -40,6 +40,7 @@ import {
 import { usePieceSetText } from "@/game/sets/set-text";
 import { cn } from "@/lib/utils";
 import { PieceCharacter } from "./piece-character";
+import { SlotMark } from "./slot-mark";
 
 /** Gallery group of 线条套装 / 经典棋子. */
 const PLAIN_CATEGORY = "plain";
@@ -102,14 +103,22 @@ export function mainSetIdOf(designs: PieceSetDesigns): BuiltinArtId {
 /** Three little 2D pieces for the non-character sets' cards. */
 function PlainThumb({ id }: { id: "lines" | "classic" }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const variant = useGameVariant();
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
     const ctx = cv.getContext("2d")!;
     const S = cv.height;
     ctx.clearRect(0, 0, cv.width, cv.height);
+    const chess = variant === "chess";
     const types: SetPieceType[] =
-      id === "lines" ? ["N", "R", "C"] : ["K", "N", "P"];
+      id === "lines"
+        ? chess
+          ? ["N", "R", "Q"]
+          : ["N", "R", "C"]
+        : chess
+          ? ["K", "Q", "N"]
+          : ["K", "N", "P"];
     types.forEach((t, i) => {
       ctx.save();
       ctx.translate(i * S, 0);
@@ -123,15 +132,21 @@ function PlainThumb({ id }: { id: "lines" | "classic" }) {
         ctx.arc(S / 2, S / 2, S * 0.36, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = INK.rDeep;
-        ctx.font = `${S * 0.4}px ${FONTS.brush}`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(PIECE_NAMES.r[t], S / 2, S / 2 + S * 0.03);
+        drawSlotMark(
+          ctx,
+          variant,
+          t,
+          "r",
+          S / 2,
+          S / 2 + S * 0.03,
+          S * 0.4,
+          chess ? "#fffaf0" : INK.rDeep,
+          chess ? INK.rDeep : undefined
+        );
       }
       ctx.restore();
     });
-  }, [id]);
+  }, [id, variant]);
   return (
     <canvas
       ref={ref}
@@ -143,8 +158,11 @@ function PlainThumb({ id }: { id: "lines" | "classic" }) {
   );
 }
 
-/** Pieces shown on a gallery card. */
-const CARD_PIECES: SetPieceType[] = ["K", "N", "P"];
+/** Pieces shown on a gallery card, per game (chess shows its queen). */
+const CARD_PIECES: Record<"xiangqi" | "chess", SetPieceType[]> = {
+  xiangqi: ["K", "N", "P"],
+  chess: ["K", "Q", "N"],
+};
 
 /** A hand-drawn filter chip. */
 function Chip({
@@ -195,6 +213,7 @@ export function SetGallery({
   const { gallery: c } = useIntlayer("workshop");
   const names = usePieceSetText();
   const starters = useStarterSets();
+  const variant = useGameVariant();
   const [filter, setFilter] = useState<string>("all");
   const categories: string[] = [
     ...SET_CATEGORIES.filter((cat) =>
@@ -276,7 +295,7 @@ export function SetGallery({
               )}
               <span className="flex h-12 items-end justify-center">
                 {isCharacterSetId(s.id) ? (
-                  CARD_PIECES.map((t) => (
+                  CARD_PIECES[variant].map((t) => (
                     <PieceCharacter
                       key={t}
                       type={t}
@@ -458,12 +477,11 @@ export function PieceSourceToggle({
               >
                 <p className="font-hand text-2xl leading-none">
                   {c.swap}{" "}
-                  <span
-                    className="font-brush"
+                  <SlotMark
+                    type={type}
+                    side={side}
                     style={{ color: sideColor(side) }}
-                  >
-                    {PIECE_NAMES[side][type]}
-                  </span>
+                  />
                 </p>
                 <CharacterPicker
                   type={type}

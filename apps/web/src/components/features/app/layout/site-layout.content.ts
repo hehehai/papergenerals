@@ -9,8 +9,8 @@ const siteLayoutContent = {
   content: {
     siteName: t({ zh: "纸上谈兵", en: "Paper Generals" }),
     description: t({
-      zh: "画在笔记本上的中国象棋——亲手画棋子，发个链接就能和朋友对弈。",
-      en: "Chinese chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
+      zh: "画在笔记本上的中国象棋和国际象棋——亲手画棋子，发个链接就能和朋友对弈。",
+      en: "Chinese chess and chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
     }),
     nav: {
       play: t({ zh: "对局", en: "Play" }),

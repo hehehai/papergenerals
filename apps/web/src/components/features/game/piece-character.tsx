@@ -1,6 +1,7 @@
 import type { BuiltinArtId, SetPieceType, Side } from "@papergenerals/game";
-import { PIECE_NAMES } from "@papergenerals/game";
 import { useEffect, useState } from "react";
+import { useGameWords } from "@/game/game-words";
+import { slotChar } from "@/game/piece-names";
 
 /**
  * PNG data URL of a built-in character (paper cut-out with its white
@@ -25,7 +26,7 @@ export interface PieceCharacterProps {
   /** Box size in CSS px (the character is fitted in, standing on the bottom). */
   size?: number;
   className?: string;
-  /** Accessible label; defaults to the piece's character (帅, 卒…). */
+  /** Accessible label; defaults to the piece's character (帅, 卒, 后…). */
   label?: string;
   /** Which built-in character set (default 森林套装). */
   set?: BuiltinArtId;
@@ -45,6 +46,7 @@ export function PieceCharacter({
   set = "forest",
 }: PieceCharacterProps) {
   const [src, setSrc] = useState<string | null>(null);
+  const chessWords = useGameWords("chess");
   useEffect(() => {
     let live = true;
     void pieceCharacterUrl(type, side, set).then((u) => live && setSrc(u));
@@ -62,7 +64,10 @@ export function PieceCharacter({
       {src && (
         <img
           src={src}
-          alt={label ?? PIECE_NAMES[side][type]}
+          alt={
+            label ??
+            (type === "Q" ? chessWords.piece("Q") : slotChar(type, side))
+          }
           draggable={false}
           className="max-h-full max-w-full object-contain"
         />

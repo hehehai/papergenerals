@@ -65,6 +65,11 @@ export const AI_PIECE_PROMPTS: Record<
     subject: "a little soldier (the 兵 piece of Chinese chess)",
     details: "a small helmet or cap",
   },
+  Q: {
+    subject: "a queen (the queen piece of chess)",
+    details:
+      "a tall jeweled crown or tiara and a long flowing gown or royal cape",
+  },
 };
 
 /**

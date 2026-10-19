@@ -1,7 +1,8 @@
 /**
  * 我的套装 card of the workshop's 装饰 & 套装 tab (mockup 05): progress line,
- * the 7 piece tiles with their status and 角色 / 自绘 / AI switch, the
- * built-in set picker and the black-side preview row. Also the 2D piece
+ * the piece tiles of the workshop's game (xiangqi 7, chess 6 — the 5 shared
+ * ones are the same designs) with their status and 角色 / 自绘 / AI switch,
+ * the built-in set picker and the black-side preview row. Also the 2D piece
  * thumbnail shared with the rest of the workshop.
  */
 import {
@@ -9,8 +10,6 @@ import {
   builtinArtOf,
   drawingDisplayOf,
   hasDrawing,
-  PIECE_NAMES,
-  SET_PIECE_TYPES,
   aiArtUrlOf,
   paperArtOf,
   type PieceArt,
@@ -19,6 +18,7 @@ import {
   type PieceSetDesigns,
   type PieceSounds,
   type SetPieceType,
+  setPieceTypesOf,
   type Side,
   stickersOf,
 } from "@papergenerals/game";
@@ -30,10 +30,16 @@ import {
   DoodleProgress,
   StickyNote,
 } from "@/components/doodle";
-import { FONTS, INK, sideColor } from "@/game/art";
-import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
+import { INK, sideColor } from "@/game/art";
+import {
+  drawClassicPiece,
+  drawSlotMark,
+  drawStrokes,
+} from "@/game/draw-strokes";
 import type { PaperCutout } from "@/game/cutout";
+import { useGameVariant } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
+import { slotChar, slotShortName } from "@/game/piece-names";
 import { usePieceSetText } from "@/game/sets/set-text";
 import { sketchCutout } from "@/game/sketch-cutout";
 import { drawStickers } from "@/game/stickers";
@@ -43,12 +49,7 @@ import {
   PieceSourceToggle,
   SetGallery,
 } from "./piece-set-picker";
-
-/** Short names of the piece types (马, 帅/将…), for labels. */
-export const pieceShortName = (t: SetPieceType) =>
-  PIECE_NAMES.r[t] === PIECE_NAMES.b[t]
-    ? PIECE_NAMES.r[t]
-    : `${PIECE_NAMES.r[t]}/${PIECE_NAMES.b[t]}`;
+import { SlotMark } from "./slot-mark";
 
 /** What a tile shows as its status. */
 export type PieceStatus = "drawn" | "ai" | "builtin" | "classic";
@@ -60,17 +61,21 @@ export function pieceStatusOf(d: PieceDesign | null): PieceStatus {
 }
 
 /**
- * A piece type for labels in the page's language: 「马」「帅/将」 on Chinese
- * pages, "Horse (马)" on English ones.
+ * A piece type for labels in the page's language and the current game
+ * (`GameVariantProvider`): 「马」「帅/将」 on Chinese pages, "Horse (马)" on
+ * English ones; chess 「王」「后」 / "King", "Queen".
  */
 export function usePieceLabel() {
   const words = useGameWords();
+  const variant = useGameVariant();
   return useCallback(
     (t: SetPieceType) =>
-      words.locale === "en"
-        ? `${words.piece(t)} (${PIECE_NAMES.r[t]})`
-        : pieceShortName(t),
-    [words]
+      variant === "chess"
+        ? words.piece(t)
+        : words.locale === "en"
+          ? `${words.piece(t)} (${slotChar(t, "r")})`
+          : slotShortName(t),
+    [words, variant]
   );
 }
 
@@ -181,6 +186,7 @@ export function Thumb({
   faint?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const variant = useGameVariant();
   const paper = paperArtOf(design);
   const cutout = usePaperCutout(paper, type, side);
   useEffect(() => {
@@ -202,8 +208,7 @@ export function Thumb({
     else if (sketched) {
       // the drawing's paper cut-out is drawn
     } else if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
-    else if (stickers.length)
-      drawClassicDisc(ctx, PIECE_NAMES[side][type], side, S);
+    else if (stickers.length) drawClassicPiece(ctx, variant, type, side, S);
     else {
       ctx.save();
       ctx.strokeStyle = faint ? "#b8b2bc" : sideColor(side);
@@ -212,15 +217,20 @@ export function Thumb({
       ctx.beginPath();
       ctx.arc(S / 2, S / 2, S * 0.38, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = faint ? "#c9c4cc" : side === "r" ? INK.rDeep : INK.bDeep;
-      ctx.font = `${S * 0.45}px ${FONTS.brush}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(PIECE_NAMES[side][type], S / 2, S / 2 + S * 0.03);
       ctx.restore();
+      drawSlotMark(
+        ctx,
+        variant,
+        type,
+        side,
+        S / 2,
+        S / 2 + S * 0.03,
+        S * 0.45,
+        faint ? "#c9c4cc" : side === "r" ? INK.rDeep : INK.bDeep
+      );
     }
     drawStickers(ctx, stickers, side, S);
-  }, [design, side, type, ready, paper, cutout, faint]);
+  }, [design, side, type, ready, paper, cutout, faint, variant]);
   return (
     <canvas
       ref={ref}
@@ -270,15 +280,16 @@ export function SetCard({
   const names = usePieceSetText();
   const drawnLabel = useDrawnLabel();
   const pieceLabel = usePieceLabel();
+  const variant = useGameVariant();
+  const chess = variant === "chess";
+  const slots = setPieceTypesOf(variant);
   const badges: Record<PieceStatus, string> = {
     drawn: c.status.drawn.value,
     ai: c.status.ai.value,
     builtin: c.status.builtin.value,
     classic: c.status.classic.value,
   };
-  const status = SET_PIECE_TYPES.map((t) =>
-    pieceStatusOf(designs.pieces[t] ?? null)
-  );
+  const status = slots.map((t) => pieceStatusOf(designs.pieces[t] ?? null));
   const count = (s: PieceStatus) => status.filter((x) => x === s).length;
   const own = count("drawn") + count("ai");
   const builtin = count("builtin");
@@ -297,16 +308,16 @@ export function SetCard({
       <DoodleProgress
         className="mt-2"
         value={own}
-        max={7}
+        max={slots.length}
         bonus={builtin}
         bonusColor="#f0c040"
         color="#7fae5a"
         height={20}
-        label={c.progress({ n: own }).value}
+        label={c.progress({ n: own, total: slots.length }).value}
       />
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {SET_PIECE_TYPES.map((t, i) => {
+        {slots.map((t, i) => {
           const d = designs.pieces[t] ?? null;
           const st = status[i]!;
           const selected = t === type;
@@ -349,14 +360,14 @@ export function SetCard({
                   className="mt-3 size-24 sm:size-[104px]"
                 />
                 <span className="mt-0.5 text-base whitespace-nowrap">
-                  <span
-                    className="font-brush text-xl"
+                  <SlotMark
+                    type={t}
+                    side={side}
+                    className="text-xl"
                     style={{
                       color: st === "classic" ? "#9a93a0" : sideColor(side),
                     }}
-                  >
-                    {PIECE_NAMES[side][t]}
-                  </span>
+                  />
                   {" · "}
                   <span className={st === "classic" ? "text-faint" : ""}>
                     {sub}
@@ -404,7 +415,7 @@ export function SetCard({
           rotate={-3}
           className="col-span-2 self-center text-base leading-snug sm:col-span-1"
         >
-          {c.tip}
+          {chess ? c.tipChess : c.tip}
           {!signedIn && c.tipSignIn}
         </StickyNote>
       </div>
@@ -420,14 +431,15 @@ export function SetCard({
         <span className="shrink-0 font-hand text-xl text-ink-soft">
           {c.blackRow}
         </span>
-        {SET_PIECE_TYPES.map((t) => {
+        {slots.map((t) => {
           const d = designs.pieces[t] ?? null;
+          const name = chess ? pieceLabel(t) : slotChar(t, "b");
           return (
             <button
               key={t}
               type="button"
-              title={PIECE_NAMES.b[t]}
-              aria-label={c.blackPiece({ piece: PIECE_NAMES.b[t] }).value}
+              title={name}
+              aria-label={c.blackPiece({ piece: name }).value}
               onClick={() => onSelect(t)}
               className={cn(
                 "dd-focus shrink-0 rounded-lg transition-transform hover:-rotate-3",
@@ -447,9 +459,10 @@ export function SetCard({
         })}
       </div>
       <p className="mt-3 text-[15px] text-pencil">
-        {c.footer1} <span className="text-crayon-red-line">{c.vermilion}</span>{" "}
-        / <span className="text-crayon-blue-line">{c.indigo}</span>
-        {c.footer2}
+        {chess ? c.footer1Chess : c.footer1}{" "}
+        <span className="text-crayon-red-line">{c.vermilion}</span> /{" "}
+        <span className="text-crayon-blue-line">{c.indigo}</span>
+        {chess ? c.footer2Chess : c.footer2}
       </p>
     </DoodleCard>
   );

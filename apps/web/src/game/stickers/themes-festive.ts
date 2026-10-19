@@ -48,6 +48,7 @@ const SIZE: Record<SetPieceType, number> = {
   R: 0.92,
   C: 0.92,
   P: 0.84,
+  Q: 1.04,
 };
 
 /** A prop held beside the body at chest height (`lift` in head widths). */
@@ -93,7 +94,7 @@ const fitDown = (at: PieceAnchors, w: number, drop: number) =>
 
 const PARTY = ["#f06595", "#4dabf7", "#fcc419", "#51cf66", "#cc5de8"];
 const BALLOON = ["#f03e3e", "#4dabf7", "#fcc419", "#cc5de8", "#51cf66"];
-const idx = (t: SetPieceType) => "KABNRCP".indexOf(t);
+const idx = (t: SetPieceType) => "KABNRCPQ".indexOf(t);
 
 export const FESTIVE_THEMES: DecorTheme[] = [
   {
@@ -131,6 +132,11 @@ export const FESTIVE_THEMES: DecorTheme[] = [
             prop("lantern", at, h * 0.75, 1, 0.1),
             prop("hongbao", at, h * 0.6, -1, 0, { rot: 0.15 }),
           ];
+        case "Q":
+          return [
+            prop("lantern", at, h * 0.62, -1, 0.06),
+            mark("sparkle", at, h * 0.45, 1, { color: "#fcc419" }),
+          ];
         default:
           return [prop("hongbao", at, h * 0.7, 1, 0, { rot: -0.12 })];
       }
@@ -163,6 +169,8 @@ export const FESTIVE_THEMES: DecorTheme[] = [
           return [hat, mark("star", at, h * 0.45, -1)];
         case "N":
           return [hat, mark("sparkle", at, h * 0.45, -1)];
+        case "Q":
+          return [hat, mark("star", at, h * 0.42, 1, { color: "#fcc419" })];
         default:
           return [hat];
       }
@@ -188,7 +196,8 @@ export const FESTIVE_THEMES: DecorTheme[] = [
           return [hat, prop("cake", at, h * 0.66, -1, -0.12), balloon(1, 0.72)];
         case "A":
         case "B":
-          return [hat, balloon(type === "A" ? 1 : -1, 0.7)];
+        case "Q":
+          return [hat, balloon(type === "B" ? -1 : 1, 0.7)];
         case "R":
           return [hat, prop("giftbox", at, h * 0.65, 1, -0.05)];
         case "C":
@@ -227,6 +236,8 @@ export const FESTIVE_THEMES: DecorTheme[] = [
           return [hat, sword(0.75)];
         case "N":
           return [patch, sword(0.75)];
+        case "Q":
+          return [hat, sword(0.75)];
         default:
           return [
             patch,
@@ -267,6 +278,8 @@ export const FESTIVE_THEMES: DecorTheme[] = [
           return [pumpkin(0.66, 1)];
         case "C":
           return [pumpkin(0.62, -1), wisp(1)];
+        case "Q":
+          return [ears, pumpkin(0.6, -1)];
         default:
           return [ears];
       }
@@ -298,6 +311,9 @@ export const FESTIVE_THEMES: DecorTheme[] = [
           return [cake(0.7, type === "B" ? -1 : 1)];
         case "N":
           return [ears(0.9), cake(0.6, 1)];
+        case "Q":
+          // 嫦娥 and her rabbit's ears, with a lantern
+          return [ears(0.85), lantern(0.68, 1)];
         default:
           return [ears(0.85)];
       }
@@ -316,6 +332,7 @@ export const FESTIVE_THEMES: DecorTheme[] = [
           return [shades, chain(0.8), mark("sparkle", at, h * 0.5, 1)];
         case "A":
         case "R":
+        case "Q":
           return [shades, chain(0.65)];
         case "C":
           return [shades, mark("flame", at, h * 0.45, -1)];
@@ -345,6 +362,7 @@ export const FESTIVE_THEMES: DecorTheme[] = [
             pin("medal", at.neck, fitDown(at, h * 0.55, 66), [0, -26]),
           ];
         case "A":
+        case "Q":
           return [specs, book(0.8, 1)];
         case "B":
           return [cap, specs];

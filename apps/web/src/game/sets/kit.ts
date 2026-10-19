@@ -313,6 +313,34 @@ export function blobFill(pen: Pen, d: string, fill: string) {
   pen.ctx.restore();
 }
 
+// ---------------------------------------------------------------- queens
+
+/**
+ * A little gold tiara (the queens' mark, 后): base centre at (x, y), about
+ * 2w wide and 1.25w tall, three points tipped with pearls and a red gem.
+ * `gem` changes the jewel's colour.
+ */
+export function tiara(
+  pen: Pen,
+  x: number,
+  y: number,
+  w: number,
+  gem = "#d6343e"
+) {
+  blob(
+    pen,
+    `M${x - w},${y} L${x - w * 1.05},${y - w * 0.75} L${x - w * 0.5},${y - w * 0.45} L${x},${y - w * 1.25} L${x + w * 0.5},${y - w * 0.45} L${x + w * 1.05},${y - w * 0.75} L${x + w},${y} Q${x},${y + w * 0.25} ${x - w},${y} Z`,
+    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.4, gap: 1.8 }
+  );
+  for (const [dx, dy] of [
+    [-1.05, -0.75],
+    [0, -1.25],
+    [1.05, -0.75],
+  ] as const)
+    dot(pen, x + dx * w, y + dy * w - 1.2, 1.7, 1.7, WHITE, 1, true);
+  dot(pen, x, y - w * 0.35, 1.6, 1.6, gem);
+}
+
 // ---------------------------------------------------------------- faces
 
 export type Mood = "happy" | "smug" | "joy";

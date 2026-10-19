@@ -1,7 +1,6 @@
 import {
   type BuiltinArtId,
   builtinDesign,
-  PIECE_NAMES,
   SET_PIECE_TYPES,
   type PieceDesign,
   type SetPieceType,
@@ -15,6 +14,7 @@ import { DoodleCard, DoodleSegmented, Underline } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/piece-character";
 import { Thumb } from "@/components/features/game/workshop-set-card";
 import { loadGameFonts, sideColor } from "@/game/art";
+import { slotChar } from "@/game/piece-names";
 import { CHARACTER_SET_IDS, CHARACTER_SETS } from "@/game/sets";
 import { usePieceSetText } from "@/game/sets/set-text";
 import { useCharacterSets } from "@/game/sets/use-sets";
@@ -31,7 +31,8 @@ import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
  * Unlisted preview of every built-in character set (14 characters, both
  * sides, at workshop and at board size), every sticker by category and every
  * 一键装扮 theme — for set / sticker authors (docs/套装与贴纸开发.md).
- * `?set=ocean` shows one set only, `?only=sets|stickers|themes` one section.
+ * `?set=ocean` shows one set only, `?only=sets|queens|stickers|themes` one
+ * section (queens: every set's 后 next to its king, both sides).
  */
 export const Route = createFileRoute("/{-$locale}/(app)/dev/sets")({
   // Internal preview page: only available in development builds.
@@ -89,7 +90,7 @@ function SetSheet({ id }: { id: BuiltinArtId }) {
       {(["r", "b"] as Side[]).map((side) => (
         <div
           key={side}
-          className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-7"
+          className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-8"
         >
           {SET_PIECE_TYPES.map((t) => (
             <figure key={t} className="flex flex-col items-center">
@@ -99,7 +100,7 @@ function SetSheet({ id }: { id: BuiltinArtId }) {
                   className="font-brush text-xl font-normal"
                   style={{ color: sideColor(side) }}
                 >
-                  {PIECE_NAMES[side][t]}
+                  {slotChar(t, side)}
                 </b>{" "}
                 {names.character(id, t)}
               </figcaption>
@@ -127,10 +128,43 @@ function SetSheet({ id }: { id: BuiltinArtId }) {
         <p className="mt-2 text-sm text-faint">
           建议声音：
           {Object.entries(def.sounds)
-            .map(([t, v]) => `${PIECE_NAMES.r[t as SetPieceType]}=${v}`)
+            .map(([t, v]) => `${slotChar(t as SetPieceType, "r")}=${v}`)
             .join(" · ")}
         </p>
       )}
+    </DoodleCard>
+  );
+}
+
+/** A set's queen (后) on both sides, between its kings, big and small. */
+function QueenCard({ id }: { id: BuiltinArtId }) {
+  useCharacterSets([id]);
+  const names = usePieceSetText();
+  return (
+    <DoodleCard className="p-3" data-queen={id}>
+      <h3 className="font-hand text-2xl">
+        {names.setName(id)} ·{" "}
+        <span className="text-ink-soft">{names.character(id, "Q")}</span>
+      </h3>
+      <div className="flex items-end justify-center gap-1">
+        <PieceCharacter type="K" side="r" size={76} set={id} />
+        <PieceCharacter type="Q" side="r" size={150} set={id} />
+        <PieceCharacter type="Q" side="b" size={150} set={id} />
+        <PieceCharacter type="K" side="b" size={76} set={id} />
+      </div>
+      <div className="mt-2 flex justify-center gap-0.5 rounded-lg bg-[#efe3c8] p-1">
+        {(["r", "b"] as Side[]).flatMap((side) =>
+          (["K", "Q", "N", "P"] as const).map((t) => (
+            <PieceCharacter
+              key={side + t}
+              type={t}
+              side={side}
+              size={40}
+              set={id}
+            />
+          ))
+        )}
+      </div>
     </DoodleCard>
   );
 }
@@ -251,11 +285,24 @@ function SetsPreview() {
       {show("sets") && (
         <Section
           title="角色套装"
-          note={`${CHARACTER_SET_IDS.length} 套 · 每套 7 个角色 × 红 / 黑两方`}
+          note={`${CHARACTER_SET_IDS.length} 套 · 每套 8 个角色（含国际象棋的后）× 红 / 黑两方`}
         >
           <div className="space-y-6">
             {ids.map((id) => (
               <SetSheet key={id} id={id} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {show("queens") && (
+        <Section
+          title="后（国际象棋）"
+          note="每套的后 · 旁边是同套的王 · 红 / 蓝两方"
+        >
+          <div className="grid gap-4 md:grid-cols-2" data-testid="queens">
+            {ids.map((id) => (
+              <QueenCard key={id} id={id} />
             ))}
           </div>
         </Section>

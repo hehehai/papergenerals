@@ -140,6 +140,17 @@ export const DECOR_THEMES: DecorTheme[] = [
           placed("tophat", at.top, at.head * 0.9, { dy: 0.3 }),
           placed("moustache", at.mouth, at.head * 0.65),
         ];
+      // the lady of the party: a bow on her head and pearls
+      if (type === "Q")
+        return [
+          placed("bow", at.top, at.head * 0.55, {
+            dx: 0.5,
+            dy: 0.15,
+            rot: -0.2,
+            color: "#2b2420",
+          }),
+          placed("necklace", at.neck, at.head * 0.6),
+        ];
       return [placed("bow", at.neck, at.head * 0.6, { color: "#2b2420" })];
     },
   },
@@ -147,7 +158,7 @@ export const DECOR_THEMES: DecorTheme[] = [
     id: "garden",
     emoji: "🌷",
     apply: (type, at) => {
-      const i = "KABNRCP".indexOf(type);
+      const i = "KABNRCPQ".indexOf(type);
       const color = FLOWER_COLORS[i % FLOWER_COLORS.length];
       if (type === "P" || type === "B")
         return [

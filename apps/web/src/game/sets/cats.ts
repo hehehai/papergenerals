@@ -3,7 +3,8 @@
  * 帅/将 cat king in a cape and crown · 仕/士 calico cat with a fan ·
  * 相/象 round ginger cat in a sweater · 马 cat on a rocking horse ·
  * 车 cat peeking out of a cardboard-box car · 炮 cat launching yarn balls ·
- * 兵/卒 kitten waving a little flag.
+ * 兵/卒 kitten waving a little flag · 后 (chess queen) cream cat queen in a
+ * ruffled gown.
  * The cats keep their natural fur; the side colour (orange / ballpoint
  * blue) is on what they wear or ride — cape, robe, sweater, rocking horse,
  * box, yarn, flag — and that is always the biggest colour area.
@@ -23,6 +24,7 @@ import {
   type Pen,
   plain,
   taper,
+  tiara,
   WHITE,
   WOOD,
   YEL,
@@ -822,6 +824,80 @@ const kitten: Body = (pen, p) =>
     });
   });
 
+// ---------------------------------------------------------------- 后
+
+/** 后 (chess queen) — cream cat queen in a ruffled gown, tiara and pearls. */
+const queen: Body = (pen, p) => {
+  tail(
+    pen,
+    [
+      [-22, -8],
+      [-32, -12],
+      [-35, -22],
+      [-31, -30],
+    ],
+    BISQUE,
+    7.5
+  );
+  // the gown: a wide bell skirt with a wavy hem
+  const gown =
+    "M-9,-44 C-14,-36 -22,-22 -31,-6 Q-26,-1 -21,-4 Q-16,1 -10,-3 Q-5,2 0,-3 Q5,2 10,-3 Q16,1 21,-4 Q26,-1 31,-6 C22,-22 14,-36 9,-44 Z";
+  blob(pen, gown, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  clipped(pen, gown, () => {
+    // ruffle band and a front panel of lace
+    blob(
+      pen,
+      "M-34,-17 Q-28,-12 -22,-16 Q-16,-11 -10,-15 Q-4,-10 2,-14 Q8,-10 14,-15 Q20,-11 26,-16 Q31,-12 36,-17 L36,-10 Q0,-6 -36,-10 Z",
+      { fill: p.dark, light: p.main, gap: 2.2 }
+    );
+    blob(pen, "M-4,-40 L4,-40 L9,0 L-9,0 Z", {
+      light: WHITE,
+      fill: p.light,
+      gap: 3,
+    });
+    for (const y of [-34, -26, -18, -10]) dot(pen, 0, y, 1.6, 1.6, YEL.fill);
+    for (const s of [-1, 1])
+      plain(pen, `M${s * 12},-32 Q${s * 18},-18 ${s * 22},-6`, p.dark, 1.3);
+  });
+  blob(pen, gown, { stroke: p.line, sw: 2.1 });
+  // puffed sleeves and paws folded in front, holding a rose
+  for (const s of [-1, 1])
+    blob(pen, E(s * 11, -41, 6.5, 5.5), {
+      fill: p.main,
+      light: p.light,
+      stroke: p.line,
+      sw: 1.6,
+      gap: 2.4,
+    });
+  paw(pen, -5, -30, BISQUE, 3.8);
+  paw(pen, 5, -30, BISQUE, 3.8);
+  blob(pen, E(0, -33.5, 3.4, 3), {
+    fill: "#d6343e",
+    light: "#f6a6ae",
+    stroke: "#8f2330",
+    sw: 1.1,
+    gap: 1.6,
+  });
+  plain(pen, "M-1.6,-34 Q0,-35.8 1.6,-33.6", "#8f2330", 0.9);
+  // pearl necklace
+  for (let i = -3; i <= 3; i++)
+    dot(pen, i * 2.6, -43.2 + Math.abs(i) * -0.5 + 1.5, 1.35, 1.35, WHITE);
+  // cream cat with dark ears (ragdoll)
+  catHead(pen, 0, -56, 18.5, 13.5, BISQUE, {
+    earL: CARDBOARD,
+    earR: CARDBOARD,
+  });
+  // lashes: the queen's eyes
+  for (const s of [-1, 1])
+    plain(
+      pen,
+      `M${s * 9.6},-58.6 L${s * 11.6},-60.4 M${s * 10.2},-57.2 L${s * 12.4},-58.2`,
+      INK,
+      0.9
+    );
+  tiara(pen, 0, -69.5, 8);
+};
+
 export default defineSet({
   id: "cats",
   bodies: {
@@ -832,6 +908,7 @@ export default defineSet({
     R: boxcar,
     C: launcher,
     P: kitten,
+    Q: queen,
   },
   sounds: {
     K: "meow",
@@ -841,6 +918,7 @@ export default defineSet({
     R: "drum",
     C: "spring",
     P: "meow",
+    Q: "meow",
   },
   anchors: {
     K: {
@@ -891,6 +969,13 @@ export default defineSet({
       mouth: [-8, -40],
       neck: [-8, -30],
       head: 36,
+    },
+    Q: {
+      top: [0, -70],
+      eyes: [0, -56],
+      mouth: [0, -50],
+      neck: [0, -43],
+      head: 38,
     },
   },
 });

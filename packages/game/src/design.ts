@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { PieceType, Side, XiangqiPieceType } from "./board";
-import { PIECE_TYPES } from "./xiangqi/rules";
+import type { PieceType, Side } from "./board";
+import { type Variant, variantInfo } from "./variant";
 
 /**
  * A user-drawn piece is stored as vector strokes (not pixels): small, easy to
@@ -239,17 +239,35 @@ export type PieceDesign = z.infer<typeof pieceDesignSchema>;
  * The pieces a set can draw (workshop slots, the keys of
  * `PieceSetDesigns.pieces`). One set serves both games: chess pieces use
  * the slot of their xiangqi counterpart (K 帅 ↔ king, R 车 ↔ rook, N 马 ↔
- * knight, B 相 ↔ bishop, P 兵 ↔ pawn — see board.ts), so these are the 7
- * xiangqi letters for now; the queen ("Q", chess only) joins in phase ⑥.
+ * knight, B 相 ↔ bishop, P 兵 ↔ pawn — see board.ts); A 仕 and C 炮 are
+ * xiangqi only and Q (the queen) chess only. Sets saved before the queen
+ * existed have no Q: see `withDerivedQueen`.
  */
-export type SetPieceType = XiangqiPieceType;
-export const SET_PIECE_TYPES: readonly SetPieceType[] = PIECE_TYPES;
+export type SetPieceType = "K" | "A" | "B" | "N" | "R" | "C" | "P" | "Q";
+export const SET_PIECE_TYPES: readonly SetPieceType[] = [
+  "K",
+  "A",
+  "B",
+  "N",
+  "R",
+  "C",
+  "P",
+  "Q",
+];
 
-/** The set slot showing a board piece; null for a piece no slot draws yet (the queen). */
+/** The set slot showing a board piece (every piece letter has one). */
 export const setPieceTypeOf = (type: PieceType): SetPieceType | null =>
   (SET_PIECE_TYPES as readonly PieceType[]).includes(type)
     ? (type as SetPieceType)
     : null;
+
+/**
+ * The set slots a game uses, in its display order: xiangqi K A B N R C P
+ * (帅仕相马车炮兵), chess K Q R B N P (王后车象马兵). The five shared slots are
+ * the same designs in both games.
+ */
+export const setPieceTypesOf = (variant: Variant): readonly SetPieceType[] =>
+  variantInfo(variant).pieceTypes.flatMap((t) => setPieceTypeOf(t) ?? []);
 
 export const pieceTypeSchema = z.enum(
   SET_PIECE_TYPES as [SetPieceType, ...SetPieceType[]]
@@ -335,22 +353,83 @@ function migrateLegacySet(raw: unknown) {
 }
 
 const pieceSetObjectSchema = z.object({
-  /** Missing types use the classic piece. */
+  /** Missing types use the classic piece (the queen: see `withDerivedQueen`). */
   pieces: z.partialRecord(pieceTypeSchema, pieceDesignSchema).default({}),
   anim: pieceAnimSchema.default({ ...DEFAULT_PIECE_ANIM }),
   /** Optional per-piece voices; missing = "default". */
   sounds: pieceSoundsSchema,
+  /** The player chose the classic queen (no Q on purpose, not an old set). */
+  classicQueen: z.literal(true).optional().catch(undefined),
 });
 
-export const pieceSetDesignsSchema = z.preprocess(
-  migrateLegacySet,
-  pieceSetObjectSchema
-);
+export const pieceSetDesignsSchema = z
+  .preprocess(migrateLegacySet, pieceSetObjectSchema)
+  .transform((set) => withDerivedQueen(set));
 
 export interface PieceSetDesigns {
   pieces: Partial<Record<SetPieceType, PieceDesign>>;
   anim: PieceAnim;
   sounds?: PieceSounds;
+  /**
+   * Set when the set has no queen on purpose (the player picked the classic
+   * queen in the workshop). Without it, a set with no Q is one saved before
+   * the queen existed and gets one derived (`derivedQueen`).
+   */
+  classicQueen?: true;
+}
+
+/**
+ * The queen of a set saved before the queen slot existed (phase ⑥): sets
+ * built on a built-in character set get that set's queen — the set its king
+ * shows, else the set most of its pieces show (at least half of them); an
+ * untouched 线条套装 gets the sample queen doodle. Hand-drawn, AI and classic
+ * sets keep the classic queen (null). Never applies when the set has a Q or
+ * `classicQueen`.
+ */
+export function derivedQueen(
+  set: Pick<PieceSetDesigns, "pieces" | "classicQueen">
+): PieceDesign | null {
+  if (set.pieces.Q || set.classicQueen) return null;
+  if (isSampleSet(set.pieces)) return SAMPLE_PIECES.Q ?? null;
+  const builtinOf = (d: PieceDesign | undefined) =>
+    d?.display === "paper" && d.art?.kind === "builtin" ? d.art.id : null;
+  const king = builtinOf(set.pieces.K);
+  if (king) return builtinDesign(king);
+  const designs = Object.values(set.pieces).filter((d) => !!d);
+  const counts = new Map<BuiltinArtId, number>();
+  for (const d of designs) {
+    const id = builtinOf(d);
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  let best: BuiltinArtId | null = null;
+  let n = 0;
+  for (const [id, c] of counts)
+    if (c > n) {
+      best = id;
+      n = c;
+    }
+  return best && n * 2 >= designs.length ? builtinDesign(best) : null;
+}
+
+/** An old 线条套装: nothing but the sample doodles (as shipped). */
+function isSampleSet(pieces: PieceSetDesigns["pieces"]) {
+  const entries = Object.entries(pieces);
+  const key = (d: PieceDesign | undefined) =>
+    d ? JSON.stringify(compactDesign(d)) : "";
+  return (
+    entries.length > 0 &&
+    entries.every(
+      ([t, d]) =>
+        !!SAMPLE_PIECES[t as SetPieceType] &&
+        key(d) === key(SAMPLE_PIECES[t as SetPieceType])
+    )
+  );
+}
+
+/** The set with its derived queen filled in (unchanged when none). */
+export function withDerivedQueen<T extends PieceSetDesigns>(set: T): T {
+  const queen = derivedQueen(set);
+  return queen ? { ...set, pieces: { ...set.pieces, Q: queen } } : set;
 }
 
 /** Parse (and migrate) a stored / received set; null when invalid. */
@@ -367,11 +446,12 @@ export const emptyPieceSet = (): PieceSetDesigns => ({
 
 /** The design a set gives a board piece (null: the classic disc). */
 export const designOf = (
-  set: PieceSetDesigns | null | undefined,
+  set: Pick<PieceSetDesigns, "pieces" | "classicQueen"> | null | undefined,
   type: PieceType
 ): PieceDesign | null => {
   const slot = setPieceTypeOf(type);
-  return (slot && set?.pieces[slot]) || null;
+  if (!slot || !set) return null;
+  return set.pieces[slot] || (slot === "Q" ? derivedQueen(set) : null);
 };
 
 /** True when the design has a hand-drawn figure (not just stickers). */
@@ -603,9 +683,59 @@ const SAMPLE_PIECES: PieceSetDesigns["pieces"] = {
     arc(0.9, 0.84, 0.04, 0, 6.3, 8),
     arc(0.84, 0.92, 0.03, 0, 6.3, 8)
   ),
+  // the chess queen: crown, round face, a long gown and a sceptre
+  Q: design(
+    [
+      [0.44, 0.5],
+      [0.3, 0.24],
+      [0.36, 0.21],
+      [0.43, 0.24],
+      [0.5, 0.21],
+      [0.57, 0.24],
+      [0.64, 0.21],
+      [0.7, 0.24],
+      [0.56, 0.5],
+      [0.44, 0.5],
+    ],
+    arc(0.5, 0.6, 0.1, -Math.PI / 2, Math.PI * 1.5, 20),
+    [
+      [0.41, 0.69],
+      [0.39, 0.82],
+      [0.45, 0.75],
+      [0.5, 0.86],
+      [0.55, 0.75],
+      [0.61, 0.82],
+      [0.59, 0.69],
+    ],
+    arc(0.46, 0.61, 0.015, 0, 6.3, 6),
+    arc(0.54, 0.61, 0.015, 0, 6.3, 6),
+    [
+      [0.47, 0.56],
+      [0.5, 0.545],
+      [0.53, 0.56],
+    ],
+    [
+      [0.44, 0.46],
+      [0.36, 0.4],
+      [0.34, 0.33],
+    ],
+    [
+      [0.56, 0.46],
+      [0.64, 0.44],
+      [0.68, 0.48],
+    ],
+    [
+      [0.69, 0.26],
+      [0.69, 0.62],
+    ],
+    arc(0.69, 0.66, 0.035, 0, 6.3, 10)
+  ),
 };
 
-/** 线条套装: the hand-drawn doodles as 3D wire (horse, soldier, chariot, cannon). */
+/**
+ * 线条套装: the hand-drawn doodles as 3D wire (horse, soldier, chariot,
+ * cannon, and the chess queen).
+ */
 export const SAMPLE_SET: PieceSetDesigns = {
   pieces: SAMPLE_PIECES,
   anim: { ...DEFAULT_PIECE_ANIM },
@@ -620,7 +750,7 @@ export const builtinDesign = (id: BuiltinArtId = "forest"): PieceDesign => ({
   display: "paper",
 });
 
-/** A built-in character set: all 7 pieces show that set's characters. */
+/** A built-in character set: all 8 pieces show that set's characters. */
 export const builtinSet = (id: BuiltinArtId): PieceSetDesigns => ({
   pieces: Object.fromEntries(
     SET_PIECE_TYPES.map((t) => [t, builtinDesign(id)])

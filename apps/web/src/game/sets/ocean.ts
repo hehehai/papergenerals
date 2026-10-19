@@ -1,7 +1,8 @@
 /**
  * 海洋派对 — friends from the sea, in the forest set's colored-pencil look:
  * 帅/将 octopus captain · 仕/士 jellyfish · 相/象 sea turtle · 马 seahorse ·
- * 车 crab with big claws · 炮 puffed-up pufferfish · 兵/卒 clownfish.
+ * 车 crab with big claws · 炮 puffed-up pufferfish · 兵/卒 clownfish ·
+ * 后 (chess queen) mermaid queen with a trident.
  * Every animal's main body takes the side colour (orange / ballpoint blue),
  * so red vs blue reads at a glance on the board.
  */
@@ -22,6 +23,7 @@ import {
   type Pen,
   plain,
   taper,
+  tiara,
   WHITE,
   YEL,
 } from "./kit";
@@ -531,6 +533,175 @@ const clownfish: Body = (pen, p) => {
   });
 };
 
+// ---------------------------------------------------------------- 后
+
+const SKIN = { fill: "#efc09c", light: "#fdeadb", line: "#9a5e3c" };
+const SHELL = { fill: "#f08c9c", light: "#fde0e4", line: "#a8485a" };
+
+/** 后 (chess queen) — mermaid queen with a tiara and a gold trident. */
+const mermaid: Body = (pen, p) => {
+  // long hair behind (side colour, darker)
+  blob(
+    pen,
+    "M-14,-60 C-16,-75 16,-75 14,-60 C19,-49 19,-37 16,-29 L9,-35 L-9,-35 L-16,-29 C-19,-37 -19,-49 -14,-60 Z",
+    { fill: p.dark, light: p.main, stroke: p.line, sw: 1.8, gap: 2.4 }
+  );
+  // the trident, held up on the left
+  line(
+    pen,
+    [
+      [-25, -2],
+      [-25, -64],
+    ],
+    { stroke: YEL.line, sw: 2.6 }
+  );
+  blob(pen, "M-32,-74 L-32,-66 Q-25,-61 -18,-66 L-18,-74", {
+    stroke: YEL.line,
+    sw: 2.4,
+  });
+  for (const x of [-32, -25, -18])
+    blob(
+      pen,
+      `M${x - 2.6},${x === -25 ? -76 : -73} L${x},${x === -25 ? -83 : -79} L${x + 2.6},${x === -25 ? -76 : -73} Z`,
+      {
+        fill: YEL.fill,
+        light: YEL.light,
+        stroke: YEL.line,
+        sw: 1.2,
+        gap: 1.6,
+      }
+    );
+  line(
+    pen,
+    [
+      [-25, -66],
+      [-25, -77],
+    ],
+    { stroke: YEL.line, sw: 2.4 }
+  );
+  // the tail: from the waist down, curling to a fin on the right
+  const tail = taper(
+    [
+      [0, -33],
+      [1, -22],
+      [-2, -12],
+      [4, -6],
+      [16, -6],
+      [26, -11],
+      [31, -18],
+    ],
+    21,
+    6
+  );
+  blob(pen, tail, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  clipped(pen, tail, () => {
+    for (const [x, y] of [
+      [-6, -28],
+      [2, -28],
+      [-8, -20],
+      [0, -20],
+      [8, -20],
+      [-4, -12],
+      [4, -12],
+      [12, -10],
+      [20, -10],
+    ] as const)
+      plain(
+        pen,
+        `M${x - 3.5},${y - 1} Q${x},${y + 3} ${x + 3.5},${y - 1}`,
+        p.dark,
+        1.2
+      );
+  });
+  // tail fin
+  blob(
+    pen,
+    "M30,-17 C27,-27 32,-34 40,-35 C37,-29 36,-24 33,-19 C38,-23 45,-23 48,-19 C42,-16 36,-15 30,-17 Z",
+    { fill: p.dark, light: p.main, stroke: p.line, sw: 1.7, gap: 2.2 }
+  );
+  plain(pen, "M33,-20 L38,-31 M34,-19 L44,-20", p.line, 1);
+  // torso
+  blob(pen, "M-9,-46 C-11,-41 -11,-36 -11,-31 L11,-31 C11,-36 11,-41 9,-46 Z", {
+    fill: SKIN.fill,
+    light: SKIN.light,
+    stroke: SKIN.line,
+    sw: 1.5,
+    gap: 5.5,
+  });
+  // frilly fin belt where the tail starts
+  blob(
+    pen,
+    "M-12,-34 Q-8,-28 -4,-32 Q0,-27 4,-32 Q8,-28 12,-34 Q0,-31 -12,-34 Z",
+    { fill: p.dark, light: p.main, stroke: p.line, sw: 1.4, gap: 2 }
+  );
+  // shell top
+  for (const sx of [-4.6, 4.6]) {
+    blob(pen, E(sx, -40, 4.4, 3.6), {
+      fill: SHELL.fill,
+      light: SHELL.light,
+      stroke: SHELL.line,
+      sw: 1.1,
+      gap: 1.8,
+    });
+  }
+  // arms: one up to the trident, one resting on the tail
+  blob(
+    pen,
+    taper(
+      [
+        [-8, -44],
+        [-16, -42],
+        [-23, -46],
+      ],
+      5,
+      4.2
+    ),
+    {
+      fill: SKIN.fill,
+      light: SKIN.light,
+      stroke: SKIN.line,
+      sw: 1.3,
+      gap: 5.5,
+    }
+  );
+  dot(pen, -24.5, -46, 3, 3, SKIN.light, 1, true);
+  blob(
+    pen,
+    taper(
+      [
+        [8, -44],
+        [13, -37],
+        [12, -30],
+      ],
+      5,
+      4.2
+    ),
+    {
+      fill: SKIN.fill,
+      light: SKIN.light,
+      stroke: SKIN.line,
+      sw: 1.3,
+      gap: 5.5,
+    }
+  );
+  // head
+  blob(pen, E(0, -57, 11.5, 12), {
+    fill: SKIN.fill,
+    light: SKIN.light,
+    stroke: SKIN.line,
+    sw: 1.7,
+    gap: 6,
+  });
+  // fringe
+  blob(
+    pen,
+    "M-12.5,-58 C-12,-71 12,-71 12.5,-58 Q8,-63 3,-61 Q0,-65 -3,-61 Q-8,-63 -12.5,-58 Z",
+    { fill: p.dark, light: p.main, stroke: p.line, sw: 1.5, gap: 2.2 }
+  );
+  face(pen, 0, -54, 0.62);
+  tiara(pen, 0, -67.5, 7);
+};
+
 export default defineSet({
   id: "ocean",
   bodies: {
@@ -541,6 +712,7 @@ export default defineSet({
     R: crab,
     C: puffer,
     P: clownfish,
+    Q: mermaid,
   },
   sounds: {
     K: "bubble",
@@ -550,6 +722,7 @@ export default defineSet({
     R: "woodblock",
     C: "spring",
     P: "bubble",
+    Q: "bell",
   },
   anchors: {
     K: {
@@ -600,6 +773,13 @@ export default defineSet({
       mouth: [24, -38],
       neck: [10, -30],
       head: 34,
+    },
+    Q: {
+      top: [0, -69],
+      eyes: [0, -54],
+      mouth: [0, -50],
+      neck: [0, -44],
+      head: 24,
     },
   },
 });

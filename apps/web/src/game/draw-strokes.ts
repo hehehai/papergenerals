@@ -1,9 +1,13 @@
 import {
   type PieceDesign,
+  type SetPieceType,
   type Side,
   strokeColorOf,
+  type Variant,
 } from "@papergenerals/game";
-import { FONTS, pencil, pieceFace, sideColor } from "./art";
+import { chessPieceFace, FONTS, pencil, pieceFace, sideColor } from "./art";
+import { chessGlyphSvgPaths } from "./chess-glyphs";
+import { chessTypeOf, slotChar } from "./piece-names";
 
 /**
  * Where the top of the classic disc sits on the drawing canvas (y up) for
@@ -22,10 +26,93 @@ function cachedFace(char: string, side: Side) {
   return c;
 }
 
+/** A chess disc's face (the piece's silhouette), cached per side + type. */
+function cachedChessFace(type: SetPieceType, side: Side) {
+  const key = `chess|${side}${type}`;
+  let c = faces.get(key);
+  if (!c) {
+    c = chessPieceFace(chessTypeOf(type) ?? "P", side, 256);
+    faces.set(key, c);
+  }
+  return c;
+}
+
+/**
+ * A slot's classic disc in a game: the 汉字 (xiangqi; 后 for the queen) or
+ * the chess silhouette (chess). See `drawClassicDisc`.
+ */
+export function drawClassicPiece(
+  ctx: CanvasRenderingContext2D,
+  variant: Variant,
+  type: SetPieceType,
+  side: Side,
+  size: number
+) {
+  if (variant === "chess" && chessTypeOf(type))
+    drawDisc(ctx, cachedChessFace(type, side), side, size);
+  else drawClassicDisc(ctx, slotChar(type, side), side, size);
+}
+
+/**
+ * A slot's mark drawn flat in one colour, centred on (cx, cy), about `size`
+ * tall: the 汉字 in the brush font (xiangqi) or the chess silhouette (chess,
+ * filled; `outline` adds its inner lines in `outline`). For faint tracing
+ * guides and small tokens.
+ */
+export function drawSlotMark(
+  ctx: CanvasRenderingContext2D,
+  variant: Variant,
+  type: SetPieceType,
+  side: Side,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string,
+  outline?: string
+) {
+  const chess = variant === "chess" ? chessTypeOf(type) : null;
+  ctx.save();
+  if (chess) {
+    const { fill, lines } = chessGlyphSvgPaths(chess);
+    const k = (size * 1.15) / 100;
+    ctx.translate(cx - 50 * k, cy - 50 * k);
+    ctx.scale(k, k);
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(fill));
+    if (outline) {
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
+      ctx.stroke(new Path2D(fill));
+      if (lines) {
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.stroke(new Path2D(lines));
+      }
+    }
+  } else {
+    ctx.fillStyle = color;
+    ctx.font = `${size}px ${FONTS.brush}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(slotChar(type, side), cx, cy);
+  }
+  ctx.restore();
+}
+
 /** The classic disc seen slightly from above, standing at CLASSIC_DISC_TOP. */
 export function drawClassicDisc(
   ctx: CanvasRenderingContext2D,
   char: string,
+  side: Side,
+  size: number
+) {
+  drawDisc(ctx, cachedFace(char, side), side, size);
+}
+
+function drawDisc(
+  ctx: CanvasRenderingContext2D,
+  face: HTMLCanvasElement,
   side: Side,
   size: number
 ) {
@@ -58,7 +145,7 @@ export function drawClassicDisc(
   ctx.beginPath();
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.clip();
-  ctx.drawImage(cachedFace(char, side), cx - rx, cy - ry, rx * 2, ry * 2);
+  ctx.drawImage(face, cx - rx, cy - ry, rx * 2, ry * 2);
   ctx.restore();
   const outline = (y: number, a0: number, a1: number) =>
     Array.from({ length: 25 }, (_, i): [number, number] => {

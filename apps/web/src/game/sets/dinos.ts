@@ -3,7 +3,8 @@
  * 帅/将 crowned T. rex with tiny arms · 仕/士 pterosaur · 相/象 triceratops ·
  * 马 velociraptor running · 车 ankylosaurus with a tail club (a little tank) ·
  * 炮 baby dragon puffing a tiny flame and smoke rings · 兵/卒 baby dino
- * peeking out of its egg. Every dino's body takes the side colour (orange /
+ * peeking out of its egg · 后 (chess queen) brachiosaurus queen with pearls
+ * and a tiara. Every dino's body takes the side colour (orange /
  * ballpoint blue) with a lighter belly, so red vs blue reads at a glance.
  */
 import {
@@ -22,6 +23,7 @@ import {
   type Pen,
   plain,
   taper,
+  tiara,
   WHITE,
   YEL,
 } from "./kit";
@@ -664,6 +666,80 @@ const egg: Body = (pen, p) => {
   });
 };
 
+// ---------------------------------------------------------------- 后
+
+/** 后 (chess queen) — brachiosaurus queen: long neck, pearls and a tiara. */
+const brachio: Body = (pen, p) =>
+  group(pen, 5, 0, 0, () => {
+    // tail
+    side(
+      pen,
+      p,
+      taper(
+        [
+          [-20, -26],
+          [-32, -18],
+          [-42, -10],
+          [-48, -7],
+        ],
+        14,
+        3.5
+      )
+    );
+    // back legs, body, front legs
+    leg(pen, p, -18, -18, 9, true);
+    leg(pen, p, 4, -18, 9, true);
+    const body =
+      "M-26,-26 C-27,-38 -14,-44 -2,-43 C10,-42 17,-35 16,-24 C15,-16 6,-13 -6,-13 C-18,-13 -25,-17 -26,-26 Z";
+    side(pen, p, body, { sw: 2 });
+    belly(pen, body, E(-4, -12, 18, 8), p);
+    for (const [x, y, r] of [
+      [-16, -33, 2.6],
+      [-6, -37, 2.2],
+      [-19, -24, 1.8],
+      [3, -31, 2],
+    ] as const)
+      dot(pen, x, y, r, r * 0.8, p.dark, 0.55);
+    leg(pen, p, -12, -16, 9.5, false);
+    leg(pen, p, 9, -17, 9.5, false);
+    // the long neck
+    const neck = taper(
+      [
+        [5, -34],
+        [11, -45],
+        [14, -54],
+        [16, -62],
+      ],
+      16,
+      12
+    );
+    side(pen, p, neck, { sw: 2 });
+    clipped(pen, neck, () => {
+      blob(pen, "M14,-34 Q20,-48 21,-64 L30,-64 L30,-34 Z", {
+        light: CREAM.light,
+        fill: CREAM.fill,
+        gap: 4.2,
+      });
+    });
+    side(pen, p, neck, { sw: 2 });
+    // pearl necklace with a red gem
+    for (let i = 0; i < 6; i++)
+      dot(pen, 6.5 + i * 2.6, -49 + i * 1.1, 1.6, 1.6, WHITE);
+    dot(pen, 13.6, -45.2, 2, 2.3, "#d6343e");
+    // big round head, looking at you
+    const head =
+      "M4,-70 C4,-80 12,-84 19,-84 C28,-84 34,-78 33,-70 C32,-62 25,-59 18,-59 C10,-59 4,-63 4,-70 Z";
+    side(pen, p, head, { sw: 1.9 });
+    for (const dx of [-5, 5]) {
+      dot(pen, 18.5 + dx, -71, 2.6, 3.2, INK);
+      dot(pen, 19.4 + dx, -72.3, 0.95, 0.95, "#fff");
+    }
+    for (const dx of [-10, 10]) dot(pen, 18.5 + dx, -66, 3, 1.9, BLUSH, 0.6);
+    plain(pen, "M16,-66.4 Q18.5,-63.6 21,-66.4", INK, 1.4);
+    for (const dx of [-3, 3]) dot(pen, 18.5 + dx, -78.5, 0.9, 0.7, p.line);
+    tiara(pen, 18.5, -83, 7.5);
+  });
+
 export default defineSet({
   id: "dinos",
   bodies: {
@@ -674,6 +750,7 @@ export default defineSet({
     R: ankylo,
     C: dragon,
     P: egg,
+    Q: brachio,
   },
   sounds: {
     K: "roar",
@@ -683,6 +760,7 @@ export default defineSet({
     R: "drum",
     C: "roar",
     P: "bubble",
+    Q: "roar",
   },
   anchors: {
     K: {
@@ -733,6 +811,13 @@ export default defineSet({
       mouth: [0, -42],
       neck: [0, -30],
       head: 42,
+    },
+    Q: {
+      top: [23.5, -84],
+      eyes: [23.5, -71],
+      mouth: [23.5, -66],
+      neck: [17, -50],
+      head: 29,
     },
   },
 });

@@ -3,7 +3,8 @@
  * colored-pencil look: 帅/将 alien king (big eyes, antennae, little cape) ·
  * 仕/士 astronaut with a shiny visor · 相/象 Saturn with a ring and a face ·
  * 马 rocket with a flame · 车 flying saucer with a tractor beam · 炮 laser
- * cannon shooting a sparkly star · 兵/卒 little robot with an antenna.
+ * cannon shooting a sparkly star · 兵/卒 little robot with an antenna ·
+ * 后 (chess queen) moon queen in a starry gown with a star wand.
  * Skin, suits, hulls and the planet take the side colour (orange / ballpoint
  * blue), so red vs blue reads at a glance on the board.
  */
@@ -685,6 +686,122 @@ const robot: Body = (pen, p) => {
   face(pen, 0, -56, 0.78);
 };
 
+// ---------------------------------------------------------------- 后
+
+/** 后 (chess queen) — moon queen: alien in a starry gown, crescent crown, star wand. */
+const moonQueen: Body = (pen, p) => {
+  // star wand held up on the right (behind the arm)
+  line(
+    pen,
+    [
+      [19, -24],
+      [27, -60],
+    ],
+    { stroke: YEL.line, sw: 2.2 }
+  );
+  blob(pen, star(28, -66, 8.5, 0.5, 0.15), {
+    fill: BEAM.fill,
+    light: BEAM.light,
+    stroke: BEAM.line,
+    sw: 1.4,
+    gap: 1.8,
+  });
+  // the gown: long and flared, starry
+  const gown =
+    "M-10,-40 C-15,-30 -23,-15 -29,-2 Q-15,2 0,0.5 Q15,2 29,-2 C23,-15 15,-30 10,-40 Z";
+  blob(pen, gown, {
+    fill: p.dark,
+    light: p.main,
+    stroke: p.line,
+    sw: 2,
+    gap: 2.8,
+  });
+  clipped(pen, gown, () => {
+    blob(pen, "M-32,-8 Q0,-3 32,-8 L32,4 L-32,4 Z", {
+      fill: p.line,
+      light: p.dark,
+      gap: 2,
+    });
+    plain(pen, "M-32,-8 Q0,-3 32,-8", YEL.fill, 2);
+    for (const [x, y, r] of [
+      [-12, -16, 2.6],
+      [8, -24, 2.2],
+      [14, -12, 2.6],
+      [-3, -30, 1.8],
+      [-17, -26, 1.6],
+    ] as const)
+      blob(pen, sparkle(x, y, r), { light: WHITE });
+  });
+  blob(pen, gown, { stroke: p.line, sw: 2 });
+  // arms: one on the waist, one up to the wand
+  for (const pts of [
+    [
+      [-10, -36],
+      [-17, -30],
+      [-14, -22],
+    ],
+    [
+      [10, -36],
+      [16, -32],
+      [20, -26],
+    ],
+  ] as [number, number][][])
+    blob(pen, taper(pts, 5.4, 4.6), {
+      fill: p.main,
+      light: p.light,
+      stroke: p.line,
+      sw: 1.4,
+      gap: 2.4,
+    });
+  // gold ruff collar
+  blob(
+    pen,
+    "M-16,-42 Q-14,-36 -9,-38 Q-5,-34 0,-37 Q5,-34 9,-38 Q14,-36 16,-42 Q0,-45 -16,-42 Z",
+    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.3, gap: 2.2 }
+  );
+  // antennae with star tips
+  for (const s of [-1, 1]) {
+    blob(pen, `M${s * 7},-66 Q${s * 9},-75 ${s * 16},-78`, {
+      stroke: p.line,
+      sw: 2.2,
+      rough: 0.6,
+    });
+    blob(pen, star(s * 17, -79, 4.4, 0.5), {
+      fill: YEL.fill,
+      light: YEL.light,
+      stroke: YEL.line,
+      sw: 1.1,
+      gap: 1.6,
+    });
+  }
+  // head (a little smaller than the king's)
+  const head =
+    "M-21,-56 C-22,-68 -11,-73 0,-73 C11,-73 22,-68 21,-56 C20,-46 10,-39 0,-38.5 C-10,-39 -20,-46 -21,-56 Z";
+  blob(pen, head, { fill: p.main, light: p.light, stroke: p.line, sw: 2 });
+  // crescent-moon crown
+  blob(
+    pen,
+    "M-11,-73 C-12,-84 -4,-90 4,-89 C-1,-86 -4,-81 -2.5,-76 C-1,-72 4,-71 9,-73.5 C5,-70 -6,-69 -11,-73 Z",
+    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.4, gap: 1.8 }
+  );
+  dot(pen, 5, -79, 1.6, 1.6, WHITE, 1, true);
+  // big eyes with lashes
+  for (const s of [-1, 1])
+    group(pen, s * 8, -57, s * 0.32, () => {
+      dot(pen, 0, 0, 4.6, 6.2, INK);
+      dot(pen, s * 1.2, -2.6, 1.8, 2, "#fff");
+      dot(pen, -s * 1.3, 2.6, 0.9, 0.9, "#fff");
+      plain(
+        pen,
+        `M${s * 3.6},${-4.6} L${s * 6},${-6.4} M${s * 4.6},${-2.6} L${s * 7},${-3.6}`,
+        INK,
+        1
+      );
+    });
+  for (const s of [-1, 1]) dot(pen, s * 14, -47.5, 3.4, 2.2, BLUSH, 0.6);
+  plain(pen, "M-3.4,-46 Q0,-42.8 3.4,-46", INK, 1.5);
+};
+
 export default defineSet({
   id: "space",
   bodies: {
@@ -695,6 +812,7 @@ export default defineSet({
     R: ufo,
     C: laser,
     P: robot,
+    Q: moonQueen,
   },
   sounds: {
     K: "beep",
@@ -704,6 +822,7 @@ export default defineSet({
     R: "beep",
     C: "spring",
     P: "beep",
+    Q: "bell",
   },
   anchors: {
     K: {
@@ -754,6 +873,13 @@ export default defineSet({
       mouth: [0, -51],
       neck: [0, -38],
       head: 40,
+    },
+    Q: {
+      top: [0, -73],
+      eyes: [0, -57],
+      mouth: [0, -46],
+      neck: [0, -40],
+      head: 42,
     },
   },
 });

@@ -2,7 +2,8 @@
  * 森林套装 — the colored-pencil cartoon characters from the design mockups
  * (docs/design/mockups/doodles.js): 帅/将 crowned owl · 仕/士 bee guard ·
  * 相/象 little elephant · 马 little horse · 车 little cart · 炮 little
- * cannon · 兵/卒 mushroom soldier. The default set (loaded eagerly).
+ * cannon · 兵/卒 mushroom soldier · 后 (chess queen) peacock queen. The
+ * default set (loaded eagerly).
  */
 import {
   type Body,
@@ -19,7 +20,9 @@ import {
   line,
   plain,
   STEEL,
+  tiara,
   BLUSH,
+  WHITE,
   WOOD,
   YEL,
 } from "./kit";
@@ -418,6 +421,134 @@ const elephant: Body = (pen, p) => {
   face(pen, 0, -41, 0.95);
 };
 
+/** 后 (chess queen) — peacock queen: tail fanned out behind, tiara and crest. */
+const peacock: Body = (pen, p) => {
+  // the fanned tail: scalloped half-disc of side-coloured feathers
+  const cx = 0;
+  const cy = -30;
+  const R = 44;
+  const n = 9;
+  const a0 = Math.PI + 0.32;
+  const a1 = Math.PI * 2 - 0.32;
+  const at = (a: number, r: number): [number, number] => [
+    cx + Math.cos(a) * r,
+    cy + Math.sin(a) * r * 1.02,
+  ];
+  const f = (v: number) => v.toFixed(2);
+  let fan = `M0,-12 L${at(a0, R - 4)
+    .map(f)
+    .join(",")}`;
+  for (let i = 0; i < n; i++) {
+    const a = a0 + ((a1 - a0) * (i + 0.5)) / n;
+    const b = a0 + ((a1 - a0) * (i + 1)) / n;
+    const [qx, qy] = at(a, R + 7);
+    const [ex, ey] = at(b, R - 4);
+    fan += ` Q${f(qx)},${f(qy)} ${f(ex)},${f(ey)}`;
+  }
+  fan += " Z";
+  blob(pen, fan, {
+    fill: p.main,
+    light: p.light,
+    stroke: p.line,
+    sw: 2,
+    gap: 4.8,
+    fw: 0.8,
+  });
+  clipped(pen, fan, () => {
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + ((a1 - a0) * i) / n;
+      const [x, y] = at(a, R - 4);
+      plain(pen, `M0,-20 L${f(x)},${f(y)}`, p.main, 1.2);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = a0 + ((a1 - a0) * (i + 0.5)) / n;
+      const [x, y] = at(a, R - 4);
+      dot(pen, x, y, 4.6, 5.4, YEL.fill);
+      dot(pen, x, y, 3.2, 3.9, LEAF.fill);
+      dot(pen, x, y + 0.4, 1.9, 2.3, p.line);
+    }
+  });
+  blob(pen, fan, { stroke: p.line, sw: 2 });
+  // feet
+  for (const s of [-1, 1])
+    blob(
+      pen,
+      `M${s * 9},0 L${s * 6},-6 M${s * 6},-1 L${s * 6},-6 M${s * 3},0 L${s * 6},-6`,
+      {
+        stroke: YEL.line,
+        sw: 1.6,
+      }
+    );
+  // body
+  const body =
+    "M-15,-3 C-21,-19 -14,-37 -7,-47 L7,-47 C14,-37 21,-19 15,-3 Q0,1 -15,-3 Z";
+  blob(pen, body, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  // cream breast with feather ticks
+  blob(pen, E(0, -21, 9.5, 14), {
+    light: "#fdf2e0",
+    stroke: p.line,
+    sw: 1.2,
+    rough: 0.7,
+  });
+  for (const [x, y] of [
+    [-3.5, -26],
+    [3.5, -24],
+    [0, -17],
+    [-4, -12],
+    [4.5, -13],
+  ] as const)
+    plain(
+      pen,
+      `M${x - 2.2},${y - 1.2} L${x},${y + 1} L${x + 2.2},${y - 1.2}`,
+      p.main,
+      1.2
+    );
+  // folded wings
+  for (const s of [-1, 1])
+    blob(pen, `M${s * 10},-40 Q${s * 19},-26 ${s * 13},-9`, {
+      stroke: p.line,
+      sw: 1.8,
+    });
+  // pearl necklace
+  for (let i = -3; i <= 3; i++)
+    dot(pen, i * 2.4, -44.4 - Math.abs(i) * 0.6 + 1.6, 1.3, 1.3, WHITE);
+  // crest behind the tiara: three gold-tipped feathers
+  for (const [x, y] of [
+    [-6, -82],
+    [0, -86],
+    [6, -82],
+  ] as const) {
+    blob(pen, `M0,-67 Q${x * 0.4},${(y - 66) / 2} ${x},${y}`, {
+      stroke: p.line,
+      sw: 1.3,
+    });
+    dot(pen, x, y, 2.4, 2.8, p.main, 1, true);
+    dot(pen, x, y, 1.2, 1.4, YEL.fill);
+  }
+  // head
+  blob(pen, E(0, -57, 13.5, 12.5), {
+    fill: p.main,
+    light: p.light,
+    stroke: p.line,
+    sw: 1.9,
+  });
+  // white eye patches
+  for (const s of [-1, 1]) blob(pen, E(s * 5.6, -58, 5, 4.2), { light: WHITE });
+  for (const s of [-1, 1]) {
+    dot(pen, s * 5.6, -58, 2.5, 3, INK);
+    dot(pen, s * 5.6 + 0.9, -59.3, 0.95, 0.95, "#fff");
+  }
+  for (const s of [-1, 1]) dot(pen, s * 9.4, -53, 2.8, 1.7, BLUSH, 0.65);
+  blob(pen, "M-2.6,-54 L2.6,-54 L0,-49.5 Z", {
+    fill: YEL.fill,
+    light: YEL.light,
+    stroke: YEL.line,
+    sw: 1.1,
+    gap: 1.6,
+  });
+  tiara(pen, 0, -67.5, 7);
+};
+
 export default defineSet({
   id: "forest",
   bodies: {
@@ -428,6 +559,7 @@ export default defineSet({
     R: cart,
     C: cannon,
     P: mushroom,
+    Q: peacock,
   },
   anchors: {
     K: {
@@ -478,6 +610,13 @@ export default defineSet({
       mouth: [0, -15],
       neck: [0, -9],
       head: 46,
+    },
+    Q: {
+      top: [0, -67],
+      eyes: [0, -58],
+      mouth: [0, -51],
+      neck: [0, -44],
+      head: 27,
     },
   },
 });

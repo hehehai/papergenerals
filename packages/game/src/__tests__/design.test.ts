@@ -26,6 +26,11 @@ import {
   soundPresetOf,
   type Sticker,
   strokeColorOf,
+  derivedQueen,
+  designOf,
+  SET_PIECE_TYPES,
+  setPieceTypeOf,
+  setPieceTypesOf,
 } from "../design";
 import { clientMessageSchema } from "../protocol";
 
@@ -395,7 +400,7 @@ describe("built-in character art", () => {
   it("FOREST_SET is the default and uses the characters everywhere", () => {
     expect(DEFAULT_SET).toBe(FOREST_SET);
     expect(Object.keys(FOREST_SET.pieces).sort()).toEqual(
-      ["A", "B", "C", "K", "N", "P", "R"].sort()
+      ["A", "B", "C", "K", "N", "P", "Q", "R"].sort()
     );
     for (const d of Object.values(FOREST_SET.pieces))
       expect(builtinArtOf(d)).toEqual(forest);
@@ -421,10 +426,10 @@ describe("built-in character art", () => {
     }
   });
 
-  it("builds a built-in set from all 7 pieces of one character set", () => {
+  it("builds a built-in set from all 8 pieces of one character set", () => {
     const ocean = builtinSet("ocean");
     expect(Object.keys(ocean.pieces).sort()).toEqual(
-      ["A", "B", "C", "K", "N", "P", "R"].sort()
+      ["A", "B", "C", "K", "N", "P", "Q", "R"].sort()
     );
     for (const d of Object.values(ocean.pieces))
       expect(builtinArtOf(d)).toEqual({ kind: "builtin", id: "ocean" });
@@ -600,5 +605,138 @@ describe("sticker ids", () => {
       stickerSchema.safeParse({ id: "nope", x: 0.5, y: 0.5, scale: 1, rot: 0 })
         .success
     ).toBe(false);
+  });
+});
+
+describe("the queen slot (后, phase ⑥)", () => {
+  /** A set as saved before the queen existed: the 7 xiangqi slots. */
+  const old = (id: (typeof BUILTIN_ART_IDS)[number]) => {
+    const { Q: _q, ...pieces } = builtinSet(id).pieces;
+    return { pieces, anim: { ...DEFAULT_PIECE_ANIM } };
+  };
+
+  it("has 8 slots; each game uses its own", () => {
+    expect(SET_PIECE_TYPES).toEqual(["K", "A", "B", "N", "R", "C", "P", "Q"]);
+    expect(setPieceTypeOf("Q")).toBe("Q");
+    expect(setPieceTypesOf("xiangqi")).toEqual([
+      "K",
+      "A",
+      "B",
+      "N",
+      "R",
+      "C",
+      "P",
+    ]);
+    expect(setPieceTypesOf("chess")).toEqual(["K", "Q", "R", "B", "N", "P"]);
+  });
+
+  it("built-in sets carry their queen", () => {
+    for (const id of BUILTIN_ART_IDS)
+      expect(builtinSet(id).pieces.Q).toEqual(builtinDesign(id));
+    expect(designOf(FOREST_SET, "Q")).toBe(FOREST_SET.pieces.Q);
+  });
+
+  it("old character sets get their set's queen", () => {
+    for (const id of BUILTIN_ART_IDS) {
+      const set = old(id);
+      expect(set.pieces).not.toHaveProperty("Q");
+      // parsing (account, rooms, local storage) fills it in…
+      expect(normalizePieceSet(set)?.pieces.Q).toEqual(builtinDesign(id));
+      expect(normalizePieceSet(set)).toEqual(builtinSet(id));
+      // …and the board finds it on an unparsed set too
+      expect(designOf(set, "Q")).toEqual(builtinDesign(id));
+    }
+    // the legacy bare-record shape too
+    const { Q: _q, ...bare } = builtinSet("cats").pieces;
+    expect(normalizePieceSet(bare)?.pieces.Q).toEqual(builtinDesign("cats"));
+  });
+
+  it("follows the king, else most of the pieces", () => {
+    const mixed = {
+      pieces: {
+        ...old("forest").pieces,
+        K: builtinDesign("ocean"),
+      },
+    };
+    expect(derivedQueen(mixed)).toEqual(builtinDesign("ocean"));
+    // drawn king, mostly dinos
+    const drawnKing = {
+      pieces: {
+        ...old("dinos").pieces,
+        K: { ...legacyDesign, strokes: [stroke] } as never,
+      },
+    };
+    expect(derivedQueen(drawnKing)).toEqual(builtinDesign("dinos"));
+    // drawn king and one character among drawings: classic queen
+    const drawn = {
+      pieces: {
+        K: legacyDesign as never,
+        N: legacyDesign as never,
+        R: legacyDesign as never,
+        P: builtinDesign("space"),
+      },
+    };
+    expect(derivedQueen(drawn)).toBeNull();
+    expect(designOf(drawn, "Q")).toBeNull();
+  });
+
+  it("keeps the classic queen for drawn, AI, classic and empty sets", () => {
+    expect(normalizePieceSet({ N: legacyDesign })?.pieces.Q).toBeUndefined();
+    expect(normalizePieceSet({ pieces: {} })?.pieces).toEqual({});
+    expect(derivedQueen({ pieces: {} })).toBeNull();
+    const ai = {
+      kind: "paper" as const,
+      url: "/media/ai/u1/a.png",
+      urlB: "/media/ai/u1/b.png",
+    };
+    expect(
+      normalizePieceSet({
+        pieces: { K: { ...legacyDesign, art: ai, display: "paper" } },
+      })?.pieces.Q
+    ).toBeUndefined();
+  });
+
+  it("an old 线条套装 gets the sample queen doodle", () => {
+    const { Q, ...pieces } = SAMPLE_SET.pieces;
+    expect(Q?.strokes.length).toBeGreaterThan(0);
+    expect(normalizePieceSet({ pieces })?.pieces.Q).toEqual(Q);
+    expect(normalizePieceSet(SAMPLE_SET)).toEqual(SAMPLE_SET);
+    // not when a doodle was changed
+    const changed = { ...pieces, N: { ...pieces.N!, strokes: [stroke] } };
+    expect(normalizePieceSet({ pieces: changed })?.pieces.Q).toBeUndefined();
+  });
+
+  it("a queen picked classic on purpose stays classic", () => {
+    const set = { ...old("forest"), classicQueen: true as const };
+    const parsed = normalizePieceSet(set);
+    expect(parsed?.pieces.Q).toBeUndefined();
+    expect(parsed?.classicQueen).toBe(true);
+    expect(designOf(set, "Q")).toBeNull();
+    // a set with a queen ignores the flag; junk values are dropped
+    expect(
+      normalizePieceSet({ ...FOREST_SET, classicQueen: true })?.pieces.Q
+    ).toEqual(builtinDesign("forest"));
+    expect(
+      normalizePieceSet({ ...old("forest"), classicQueen: "yes" })?.pieces.Q
+    ).toEqual(builtinDesign("forest"));
+  });
+
+  it("queens travel in rooms and keep their voice", () => {
+    const set = {
+      ...FOREST_SET,
+      sounds: { Q: "bell" as const },
+    };
+    const r = clientMessageSchema.safeParse({ t: "designs", designs: set });
+    expect(r.success).toBe(true);
+    expect(soundPresetOf(set, "Q")).toBe("bell");
+    expect(soundPresetOf(FOREST_SET, "Q")).toBe("default");
+    // an old set arriving in a room gets its queen
+    const r2 = clientMessageSchema.safeParse({
+      t: "designs",
+      designs: old("heroes"),
+    });
+    expect(
+      r2.success && r2.data.t === "designs" && r2.data.designs?.pieces.Q
+    ).toEqual(builtinDesign("heroes"));
   });
 });

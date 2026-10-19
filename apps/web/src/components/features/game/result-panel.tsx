@@ -22,6 +22,7 @@ import {
   StickyNote,
   Underline,
 } from "@/components/doodle";
+import { useGameVariant } from "@/game/game-variant";
 import { useGameWords, type Verdict } from "@/game/game-words";
 import { capturesBy, SIDE_INK, useWideLayout } from "./game-hud";
 import { PieceCharacter } from "./piece-character";
@@ -232,6 +233,7 @@ function Characters({
   lastPiece: ResultPanelProps["lastPiece"];
 }) {
   const wide = useWideLayout();
+  const chess = useGameVariant() === "chess";
   if (!winner)
     return (
       <div className="flex items-end" aria-hidden>
@@ -249,10 +251,12 @@ function Characters({
         />
       </div>
     );
+  // The winner's last piece stands beside the king (a queen that mated, a
+  // pawn promoted to a queen…); in chess the queen otherwise.
   const sidekick =
-    lastPiece && lastPiece.side === winner && lastPiece.type !== "K"
+    (lastPiece && lastPiece.side === winner && lastPiece.type !== "K"
       ? setPieceTypeOf(lastPiece.type)
-      : null;
+      : null) ?? (chess ? "Q" : null);
   return (
     <div className="relative flex items-end" aria-hidden>
       <span className="inline-block -rotate-3 lg:hidden">

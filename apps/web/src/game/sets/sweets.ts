@@ -2,7 +2,8 @@
  * 甜品铺 — sweets from a little pastry shop, in the forest set's
  * colored-pencil look: 帅/将 strawberry-cake king · 仕/士 ice-cream cone ·
  * 相/象 caramel pudding · 马 iced gingerbread pony · 车 chocolate car on
- * biscuit wheels · 炮 popcorn machine · 兵/卒 gummy bear.
+ * biscuit wheels · 炮 popcorn machine · 兵/卒 gummy bear · 后 (chess queen)
+ * cupcake queen.
  * Each sweet is strawberry red (red side) or blueberry blue (black side):
  * sponge, scoops, pudding, icing, candy shell, gummy — so the side reads at
  * a glance; cream, biscuit and chocolate are only trims.
@@ -18,11 +19,13 @@ import {
   group,
   INK,
   LEAF,
+  line,
   type Pal,
   type Pen,
   plain,
   sidePalette,
   taper,
+  tiara,
   WHITE,
   YEL,
 } from "./kit";
@@ -606,6 +609,78 @@ const gummy: Body = (pen, p) => {
   for (const dx of [-13, 13]) dot(pen, dx, -45.5, 3.6, 2.2, "#f07a8a", 0.65);
 };
 
+// ---------------------------------------------------------------- 后
+
+/** 后 (chess queen) — cupcake queen: swirl of frosting, tiara, lollipop sceptre. */
+const cupcake: Body = (pen, p, side) => {
+  // lollipop sceptre (behind, on the right)
+  line(
+    pen,
+    [
+      [25, -3],
+      [28, -46],
+    ],
+    { stroke: "#efe6d2", sw: 2.6 }
+  );
+  const pop = E(28.5, -52, 8, 8);
+  blob(pen, pop, { light: WHITE, fill: YEL.light, stroke: p.line, sw: 1.5 });
+  plain(
+    pen,
+    "M28.5,-52 m-1,0 a1.5,1.5 0 1 1 3,0 a3,3 0 1 1 -6,0 a4.6,4.6 0 1 1 9.2,0 a6.2,6.2 0 1 1 -12.4,0",
+    p.main,
+    1.8
+  );
+  // paper wrapper with pleats
+  const cup = "M-22,-31 L22,-31 L16,-1 Q0,2 -16,-1 Z";
+  blob(pen, cup, { light: p.light, fill: p.main, gap: 7, fw: 0.7 });
+  clipped(pen, cup, () => {
+    for (let x = -21; x <= 21; x += 6)
+      plain(pen, `M${x},-32 L${x * 0.72},0`, p.main, 1.3);
+  });
+  blob(pen, cup, { stroke: p.line, sw: 2 });
+  // frosting swirl: three tiers, side colour
+  const tier = (y: number, w: number, h: number) =>
+    `M${-w},${y} C${-w - 3},${y - h * 0.8} ${-w * 0.4},${y - h * 1.15} 0,${y - h} C${w * 0.4},${y - h * 1.15} ${w + 3},${y - h * 0.8} ${w},${y} Q0,${y + 4} ${-w},${y} Z`;
+  for (const [y, w, h] of [
+    [-29, 25, 14],
+    [-40, 18.5, 12],
+    [-50, 11.5, 11],
+  ] as const) {
+    blob(pen, tier(y, w, h), {
+      fill: p.main,
+      light: p.light,
+      stroke: p.line,
+      sw: 1.9,
+    });
+    plain(
+      pen,
+      `M${-w * 0.7},${y - h * 0.5} Q0,${y - h * 0.15} ${w * 0.7},${y - h * 0.65}`,
+      p.dark,
+      1.2
+    );
+  }
+  // sprinkles
+  for (const [x, y, a, c] of [
+    [-15, -37, 0.6, YEL.fill],
+    [12, -36, -0.5, "#7fc8a9"],
+    [-6, -47, -0.7, WHITE],
+    [8, -48, 0.8, YEL.fill],
+    [-2, -56, 0.3, "#7fc8a9"],
+    [19, -31.5, 1.1, WHITE],
+  ] as const)
+    plain(
+      pen,
+      `M${x - Math.cos(a) * 1.8},${y - Math.sin(a) * 1.8} L${x + Math.cos(a) * 1.8},${y + Math.sin(a) * 1.8}`,
+      c,
+      1.6
+    );
+  // sugar pearls along the wrapper's rim
+  for (let x = -19; x <= 19; x += 4.75) dot(pen, x, -29.5, 1.5, 1.5, WHITE);
+  face(pen, 0, -18, 0.9);
+  // tiara on the tip, with the side's fruit as its jewel
+  tiara(pen, 0, -60, 8.5, side === "r" ? STRAW.fill : BLUEB.fill);
+};
+
 export default defineSet({
   id: "sweets",
   bodies: {
@@ -616,6 +691,7 @@ export default defineSet({
     R: car,
     C: popper,
     P: gummy,
+    Q: cupcake,
   },
   palette: PALETTE,
   sounds: {
@@ -626,6 +702,7 @@ export default defineSet({
     R: "drum",
     C: "bubble",
     P: "spring",
+    Q: "dingdong",
   },
   anchors: {
     K: {
@@ -676,6 +753,13 @@ export default defineSet({
       mouth: [0, -43],
       neck: [0, -35],
       head: 40,
+    },
+    Q: {
+      top: [0, -60],
+      eyes: [0, -18],
+      mouth: [0, -13],
+      neck: [0, -30],
+      head: 36,
     },
   },
 });

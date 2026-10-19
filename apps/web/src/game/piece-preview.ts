@@ -6,11 +6,11 @@ import {
   other,
   aiArtUrlOf,
   paperArtOf,
-  PIECE_NAMES,
   pieceLookOf,
   type PieceDesign,
   type SetPieceType,
   type Side,
+  type Variant,
 } from "@papergenerals/game";
 import * as THREE from "three";
 import * as Art from "./art";
@@ -20,6 +20,7 @@ import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
 import { hasSketchPaperArt } from "./paper3d";
 import { sketchKey } from "./sketch-cutout";
 import { idlePose } from "./piece-anim";
+import { chessTypeOf, slotChar } from "./piece-names";
 
 interface Tween {
   t0: number;
@@ -114,13 +115,26 @@ export class PiecePreview {
     this.raf = requestAnimationFrame(this.frame);
   }
 
-  show(type: SetPieceType, side: Side, design: PieceDesign | null) {
+  /**
+   * Show a slot's design on its disc; `variant` picks the disc's face (the
+   * 汉字 in xiangqi, the silhouette in chess).
+   */
+  show(
+    type: SetPieceType,
+    side: Side,
+    design: PieceDesign | null,
+    variant: Variant = "xiangqi"
+  ) {
     this.side = side;
-    if (this.faceKey !== side + type) {
-      this.faceKey = side + type;
+    const chess = variant === "chess" ? chessTypeOf(type) : null;
+    const faceKey = `${variant}|${side}${type}`;
+    if (this.faceKey !== faceKey) {
+      this.faceKey = faceKey;
       this.faceMat.map?.dispose();
       const tex = new THREE.CanvasTexture(
-        Art.pieceFace(PIECE_NAMES[side][type], side)
+        chess
+          ? Art.chessPieceFace(chess, side)
+          : Art.pieceFace(slotChar(type, side), side)
       );
       tex.colorSpace = THREE.SRGBColorSpace;
       this.faceMat.map = tex;
