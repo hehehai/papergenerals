@@ -46,9 +46,24 @@ const gameWordsContent = {
         zh: "六十回合无吃子判和",
         en: "Draw: 60 moves without a capture",
       }),
+      fifty_moves: t({
+        zh: "五十回合无吃子无兵动判和",
+        en: "Draw by the fifty-move rule",
+      }),
+      insufficient_material: t({
+        zh: "子力不足判和",
+        en: "Draw: insufficient material",
+      }),
       agreement: t({ zh: "协议和棋", en: "Draw by agreement" }),
       abandon: t({ zh: "对手离开", en: "Opponent left" }),
       unknown: t({ zh: "对局结束", en: "Game over" }),
+    },
+    /** Chess names for the reasons both games share (将死, 逼和 is a draw). */
+    chessReason: {
+      checkmate: t({ zh: "将死", en: "Checkmate" }),
+      stalemate: t({ zh: "逼和", en: "Stalemate" }),
+      wonCheckmate: t({ zh: "将死对方！", en: "Checkmate!" }),
+      lostCheckmate: t({ zh: "被将死", en: "Checkmated" }),
     },
     /** A spectator's view: who resigned / ran out of time / left. */
     sideResigned: {

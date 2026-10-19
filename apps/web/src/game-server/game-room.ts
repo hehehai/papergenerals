@@ -677,7 +677,9 @@ export class GameRoom extends DurableObject<Env> {
     if (flag) {
       d.clocks![flag] = 0;
       d.clocks!.since = now;
-      return this.end(other(flag), "timeout");
+      // The variant decides (chess: out of time against a bare king draws).
+      this.game.timeout(flag);
+      return this.end(this.game.result ?? other(flag), "timeout");
     }
     for (const side of ["r", "b"] as const) {
       const deadline = d.awayDeadline[side];

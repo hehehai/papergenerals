@@ -35,8 +35,8 @@ export interface VariantInfo {
   /** No legal move without being in check: xiangqi 困毙 loses, chess stalemate draws. */
   stalemate: "loss" | "draw";
   /**
-   * Implemented: rooms and 人机 accept it. Chess stays false until its rules
-   * land (phase ④); the protocol rejects rooms of unplayable variants.
+   * Implemented: rooms and 人机 accept it (the protocol rejects rooms of
+   * unplayable variants). Both are playable since phase ④.
    */
   playable: boolean;
 }
@@ -66,9 +66,15 @@ const VARIANT_INFO: Record<Variant, VariantInfo> = {
     placement: "square",
     pieceTypes: ["K", "Q", "R", "B", "N", "P"],
     promotion: true,
-    endReasons: ["checkmate", "stalemate", "repetition", "move_limit"],
+    endReasons: [
+      "checkmate",
+      "stalemate",
+      "insufficient_material",
+      "repetition",
+      "fifty_moves",
+    ],
     stalemate: "draw",
-    playable: false,
+    playable: true,
   },
 };
 

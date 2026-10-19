@@ -144,6 +144,11 @@ export class XiangqiGame implements VariantGame {
     return legalMoves(this.board, from[0], from[1]);
   }
 
+  /** Nothing promotes in xiangqi. */
+  needsPromotion(_from: Square, _to: Square): boolean {
+    return false;
+  }
+
   /** Who moves a piece on this square (helper for UIs). */
   ownerAt(x: number, y: number): Side | null {
     return at(this.board, [x, y])?.side ?? null;
