@@ -307,7 +307,30 @@ export function positionKey(board: Board, turn: Side): string {
 // ---------------------------------------------------------------- notation
 const CN_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
 
-/** Chinese move notation, e.g. 炮二平五 / 马8进7 / 前车进一. */
+/**
+ * Rows (y) of the pieces of the same side and type as the one on `from`
+ * standing on its file, frontmost first (from that side's point of view).
+ */
+function tandemRows(board: Board, from: Square, piece: Piece): number[] {
+  const rows: number[] = [];
+  for (let y = 0; y < 10; y++) {
+    const q = board[y]![from[0]];
+    if (q && q.side === piece.side && q.type === piece.type) rows.push(y);
+  }
+  return piece.side === "r"
+    ? rows.sort((a, b) => b - a)
+    : rows.sort((a, b) => a - b);
+}
+
+/** Pieces that move along a line: their vertical moves count steps, not files. */
+const STRAIGHT: ReadonlySet<PieceType> = new Set(["K", "R", "C", "P"]);
+
+/**
+ * Chinese move notation, e.g. 炮二平五 / 马8进7 / 前车进一. Red writes
+ * numbers in Chinese, Black in digits; files count from each player's right.
+ * Two alike pieces on a file are 前 / 后; three soldiers 前 / 中 / 后, four
+ * or five 前 / 二 / 三 / 四 / 五.
+ */
 export function notation(board: Board, { from, to }: Move): string {
   const piece = at(board, from);
   if (!piece) return "?";
@@ -315,23 +338,55 @@ export function notation(board: Board, { from, to }: Move): string {
   const fileNo = (x: number) => (red ? 9 - x : x + 1);
   const num = (n: number) => (red ? CN_NUM[n - 1]! : String(n));
   const name = PIECE_NAMES[piece.side][piece.type];
-  const sameFile: number[] = [];
-  for (let y = 0; y < 10; y++) {
-    const q = board[y]![from[0]];
-    if (q && q.side === piece.side && q.type === piece.type) sameFile.push(y);
-  }
+  const rows = tandemRows(board, from, piece);
+  const index = rows.indexOf(from[1]);
   let head = name + num(fileNo(from[0]));
-  if (sameFile.length === 2) {
-    const front = red ? Math.max(...sameFile) : Math.min(...sameFile);
-    head = (from[1] === front ? "前" : "后") + name;
-  }
+  if (rows.length === 2) head = (index === 0 ? "前" : "后") + name;
+  else if (rows.length === 3) head = ["前", "中", "后"][index]! + name;
+  else if (rows.length > 3) head = (index === 0 ? "前" : CN_NUM[index]!) + name;
   const dy = (to[1] - from[1]) * (red ? 1 : -1);
   if (dy === 0) return `${head}平${num(fileNo(to[0]))}`;
   const action = dy > 0 ? "进" : "退";
-  const straight =
-    piece.type === "K" ||
-    piece.type === "R" ||
-    piece.type === "C" ||
-    piece.type === "P";
-  return head + action + (straight ? num(Math.abs(dy)) : num(fileNo(to[0])));
+  return (
+    head +
+    action +
+    (STRAIGHT.has(piece.type) ? num(Math.abs(dy)) : num(fileNo(to[0])))
+  );
+}
+
+/** WXF piece letters: King, Advisor, Elephant, Horse, Rook (chariot), Cannon, Pawn. */
+export const WXF_LETTERS: Record<PieceType, string> = {
+  K: "K",
+  A: "A",
+  B: "E",
+  N: "H",
+  R: "R",
+  C: "C",
+  P: "P",
+};
+
+/**
+ * WXF (World Xiangqi Federation) notation, used on English pages:
+ * [piece][file][+ forward | - backward | . sideways][file or steps],
+ * e.g. C2.5 (炮二平五), H8+7 (马8进7), R9+1 (车九进一).
+ * Files count 1–9 from each player's right, like the Chinese notation.
+ * Two alike pieces on one file: + (front) / - (rear) instead of the file
+ * (R+.5 = 前车平五, H-+7 = 后马进七). Three to five soldiers on one file are
+ * numbered from the front and the number replaces the letter (25.4 = 中兵五平四).
+ */
+export function wxfNotation(board: Board, { from, to }: Move): string {
+  const piece = at(board, from);
+  if (!piece) return "?";
+  const red = piece.side === "r";
+  const fileNo = (x: number) => (red ? 9 - x : x + 1);
+  const letter = WXF_LETTERS[piece.type];
+  const rows = tandemRows(board, from, piece);
+  const index = rows.indexOf(from[1]);
+  let head = `${letter}${fileNo(from[0])}`;
+  if (rows.length === 2) head = letter + (index === 0 ? "+" : "-");
+  else if (rows.length > 2) head = `${index + 1}${fileNo(from[0])}`;
+  const dy = (to[1] - from[1]) * (red ? 1 : -1);
+  if (dy === 0) return `${head}.${fileNo(to[0])}`;
+  const op = dy > 0 ? "+" : "-";
+  return head + op + (STRAIGHT.has(piece.type) ? Math.abs(dy) : fileNo(to[0]));
 }

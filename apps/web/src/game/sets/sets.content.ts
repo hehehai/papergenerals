@@ -1,0 +1,115 @@
+import { type Dictionary, t } from "intlayer";
+
+/**
+ * Names of the built-in character sets (套装): gallery categories, set
+ * name / hint, and each set's character per piece type (帅/将 = 章鱼船长).
+ * Keyed by id (CHARACTER_SETS in ./index.ts); read via `usePieceSetText()`
+ * (./set-text.ts). A new set needs an entry here too.
+ */
+const pieceSetsContent = {
+  key: "piece-sets",
+  content: {
+    categories: {
+      animals: t({ zh: "动物", en: "Animals" }),
+      food: t({ zh: "美食", en: "Treats" }),
+      fantasy: t({ zh: "奇幻", en: "Fantasy" }),
+      ancient: t({ zh: "古风", en: "Ancient China" }),
+      daily: t({ zh: "日常", en: "Everyday" }),
+    },
+    sets: {
+      forest: {
+        name: t({ zh: "森林套装", en: "Forest Friends" }),
+        hint: t({ zh: "彩铅小动物", en: "Colored-pencil critters" }),
+        characters: {
+          K: t({ zh: "猫头鹰王", en: "Owl King" }),
+          A: t({ zh: "蜜蜂卫士", en: "Bee Guard" }),
+          B: t({ zh: "小象", en: "Little Elephant" }),
+          N: t({ zh: "小马", en: "Pony" }),
+          R: t({ zh: "小木车", en: "Wooden Cart" }),
+          C: t({ zh: "小火炮", en: "Little Cannon" }),
+          P: t({ zh: "蘑菇兵", en: "Mushroom Soldier" }),
+        },
+      },
+      ocean: {
+        name: t({ zh: "海洋派对", en: "Ocean Party" }),
+        hint: t({ zh: "海里的朋友们", en: "Friends from the sea" }),
+        characters: {
+          K: t({ zh: "章鱼船长", en: "Captain Octopus" }),
+          A: t({ zh: "水母", en: "Jellyfish" }),
+          B: t({ zh: "海龟", en: "Sea Turtle" }),
+          N: t({ zh: "海马", en: "Seahorse" }),
+          R: t({ zh: "螃蟹", en: "Crab" }),
+          C: t({ zh: "河豚", en: "Pufferfish" }),
+          P: t({ zh: "小丑鱼", en: "Clownfish" }),
+        },
+      },
+      sweets: {
+        name: t({ zh: "甜品铺", en: "Sweet Shop" }),
+        hint: t({ zh: "甜甜的点心们", en: "Sugary snacks" }),
+        characters: {
+          K: t({ zh: "草莓蛋糕国王", en: "Strawberry Cake King" }),
+          A: t({ zh: "冰淇淋", en: "Ice Cream" }),
+          B: t({ zh: "布丁", en: "Pudding" }),
+          N: t({ zh: "姜饼小马", en: "Gingerbread Pony" }),
+          R: t({ zh: "巧克力小车", en: "Chocolate Car" }),
+          C: t({ zh: "爆米花机", en: "Popcorn Machine" }),
+          P: t({ zh: "软糖小熊", en: "Gummy Bear" }),
+        },
+      },
+      cats: {
+        name: t({ zh: "喵喵军团", en: "Meow Squad" }),
+        hint: t({ zh: "穿上戏服的猫咪", en: "Cats in costumes" }),
+        characters: {
+          K: t({ zh: "猫大王", en: "King Cat" }),
+          A: t({ zh: "三花猫", en: "Calico Cat" }),
+          B: t({ zh: "胖橘", en: "Chubby Ginger" }),
+          N: t({ zh: "木马骑手", en: "Rocking-Horse Rider" }),
+          R: t({ zh: "纸箱车", en: "Cardboard-Box Car" }),
+          C: t({ zh: "毛线球炮手", en: "Yarn-Ball Gunner" }),
+          P: t({ zh: "小奶猫", en: "Kitten" }),
+        },
+      },
+      heroes: {
+        name: t({ zh: "古风小将", en: "Little Warriors" }),
+        hint: t({ zh: "Q 版古代小军团", en: "A tiny army from old China" }),
+        characters: {
+          K: t({ zh: "大将军", en: "Grand General" }),
+          A: t({ zh: "谋士", en: "Strategist" }),
+          B: t({ zh: "文官", en: "Minister" }),
+          N: t({ zh: "战马", en: "Warhorse" }),
+          R: t({ zh: "战车", en: "War Chariot" }),
+          C: t({ zh: "投石机", en: "Catapult" }),
+          P: t({ zh: "小兵", en: "Little Soldier" }),
+        },
+      },
+      space: {
+        name: t({ zh: "太空探险", en: "Space Adventure" }),
+        hint: t({ zh: "银河里的小伙伴", en: "Pals from the galaxy" }),
+        characters: {
+          K: t({ zh: "外星大王", en: "Alien King" }),
+          A: t({ zh: "宇航员", en: "Astronaut" }),
+          B: t({ zh: "土星", en: "Saturn" }),
+          N: t({ zh: "火箭", en: "Rocket" }),
+          R: t({ zh: "飞碟", en: "Flying Saucer" }),
+          C: t({ zh: "激光炮", en: "Laser Cannon" }),
+          P: t({ zh: "小机器人", en: "Little Robot" }),
+        },
+      },
+      dinos: {
+        name: t({ zh: "恐龙乐园", en: "Dino Park" }),
+        hint: t({ zh: "侏罗纪的萌龙", en: "Cute Jurassic dinos" }),
+        characters: {
+          K: t({ zh: "霸王龙", en: "T. rex" }),
+          A: t({ zh: "翼龙", en: "Pterosaur" }),
+          B: t({ zh: "三角龙", en: "Triceratops" }),
+          N: t({ zh: "迅猛龙", en: "Velociraptor" }),
+          R: t({ zh: "甲龙", en: "Ankylosaurus" }),
+          C: t({ zh: "喷火小龙", en: "Fire-Puff Dragon" }),
+          P: t({ zh: "恐龙蛋宝宝", en: "Baby Dino Egg" }),
+        },
+      },
+    },
+  },
+} satisfies Dictionary;
+
+export default pieceSetsContent;

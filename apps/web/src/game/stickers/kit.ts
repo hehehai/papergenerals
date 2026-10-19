@@ -13,10 +13,8 @@ export { hatch, pencil, pencilCircle };
 
 export const INK = "#2b2420";
 
-/** One sticker: its name, default colour and drawing. */
+/** One sticker: default colour and drawing (names: stickers.content.ts). */
 export interface StickerDef {
-  /** 「礼帽」 */
-  label: string;
   /** Default tint (the 「原色」 swatch), "#rrggbb". */
   color: string;
   /** Draw in the 100-unit box with main colour `c` (the tint). */
@@ -25,10 +23,8 @@ export interface StickerDef {
 
 /** A tab of the sticker picker: one file per category (`cat-<id>.ts`). */
 export interface StickerCategory<K extends StickerId = StickerId> {
-  /** "headwear" */
+  /** "headwear" (also the key of its tab name in stickers.content.ts) */
   id: string;
-  /** 「头饰」 */
-  label: string;
   stickers: Record<K, StickerDef>;
 }
 

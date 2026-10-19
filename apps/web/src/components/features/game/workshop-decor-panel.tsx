@@ -15,36 +15,25 @@ import {
   type StickerId,
 } from "@papergenerals/game";
 import { type ReactNode, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleSegmented, RoughBox } from "@/components/doodle";
 import { INK } from "@/game/art";
 import {
   STICKER_CATEGORIES,
   STICKER_COLORS,
-  STICKER_INFO,
   stickerCategoryOf,
   stickerIdsOf,
 } from "@/game/stickers";
+import { useStickerText } from "@/game/stickers/sticker-text";
 import { DECOR_THEMES, type DecorTheme } from "@/game/stickers/themes";
 import { CaptureIcon, DoodleRange, Swatch } from "./workshop-ui";
-
-const IDLE_LABELS: Record<IdleAnim, [string, string]> = {
-  breathe: ["呼吸 ◌", "鼓起来又瘪下去"],
-  sway: ["摇摆 ≈", "左右晃悠"],
-  bounce: ["跳跳 ⌒", "原地蹦蹦跳"],
-  still: ["不动 ·", "站得笔直"],
-};
-const CAPTURE_LABELS: Record<CaptureAnim, [string, string]> = {
-  scribble: ["墨迹涂掉", "一团墨线划掉，转着圈飞走"],
-  crumple: ["纸团飞走", "揉成纸团，扔到一边"],
-  eraser: ["橡皮擦除", "橡皮从上往下擦掉"],
-};
 
 function Section({
   title,
   note,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   note?: ReactNode;
   children: ReactNode;
 }) {
@@ -102,6 +91,22 @@ export function DecorControls({
   extra,
 }: DecorControlsProps) {
   const [tab, setTab] = useState(STICKER_CATEGORIES[0].id);
+  const { decor: c, colors } = useIntlayer("workshop");
+  const text = useStickerText();
+  const idleLabels: Record<IdleAnim, [string, string]> = {
+    breathe: [c.idleAnims.breathe.value, c.idleAnims.breatheHint.value],
+    sway: [c.idleAnims.sway.value, c.idleAnims.swayHint.value],
+    bounce: [c.idleAnims.bounce.value, c.idleAnims.bounceHint.value],
+    still: [c.idleAnims.still.value, c.idleAnims.stillHint.value],
+  };
+  const captureLabels: Record<CaptureAnim, [string, string]> = {
+    scribble: [
+      c.captureAnims.scribble.value,
+      c.captureAnims.scribbleHint.value,
+    ],
+    crumple: [c.captureAnims.crumple.value, c.captureAnims.crumpleHint.value],
+    eraser: [c.captureAnims.eraser.value, c.captureAnims.eraserHint.value],
+  };
   // selecting a sticker on the canvas shows its tab
   const selTab = sel ? stickerCategoryOf(sel.id).id : null;
   const [lastSel, setLastSel] = useState<string | null>(null);
@@ -113,7 +118,7 @@ export function DecorControls({
     STICKER_CATEGORIES.find((c) => c.id === tab) ?? STICKER_CATEGORIES[0];
   return (
     <>
-      <Section title="一键装扮" note="7 种棋子一起换上，再逐个微调">
+      <Section title={c.themes} note={c.themesNote}>
         <div className="flex flex-wrap gap-2 pb-1" data-testid="decor-themes">
           {DECOR_THEMES.map((t) => (
             <button
@@ -132,7 +137,7 @@ export function DecorControls({
                 strokeWidth={1.6}
               />
               {t.emoji ? `${t.emoji} ` : ""}
-              {t.name}
+              {text.theme(t.id)}
             </button>
           ))}
           <button
@@ -147,31 +152,31 @@ export function DecorControls({
               stroke="#9a93a0"
               strokeWidth={1.3}
             />
-            ✕ 清除装饰
+            {c.clearThemes}
           </button>
         </div>
       </Section>
 
       <Section
-        title="贴纸"
-        note={`已贴 ${stickers.length}/${MAX_STICKERS} · 先点贴纸，再点画布放上去；拖动摆放，滚轮缩放`}
+        title={c.stickers}
+        note={c.stickersNote({ n: stickers.length, max: MAX_STICKERS })}
       >
         <div
           className="mb-2 grid grid-cols-3 gap-1.5 pb-1 sm:flex sm:flex-wrap"
           role="tablist"
-          aria-label="贴纸分类"
+          aria-label={c.stickerTabs.value}
           data-testid="sticker-tabs"
         >
-          {STICKER_CATEGORIES.map((c) => {
-            const on = c.id === cat.id;
+          {STICKER_CATEGORIES.map((g) => {
+            const on = g.id === cat.id;
             return (
               <button
-                key={c.id}
+                key={g.id}
                 type="button"
                 role="tab"
                 aria-selected={on}
-                data-category={c.id}
-                onClick={() => setTab(c.id)}
+                data-category={g.id}
+                onClick={() => setTab(g.id)}
                 className="dd-focus relative isolate shrink-0 px-2 py-0.5 font-hand text-lg whitespace-nowrap transition-transform hover:-rotate-2 sm:px-3"
               >
                 <RoughBox
@@ -180,9 +185,9 @@ export function DecorControls({
                   stroke={on ? "#e0572e" : "#9a93a0"}
                   strokeWidth={on ? 2 : 1.3}
                 />
-                {c.label}
+                {text.category(g.id)}
                 <small className="ml-1 font-cute text-xs text-faint">
-                  {stickerIdsOf(c).length}
+                  {stickerIdsOf(g).length}
                 </small>
               </button>
             );
@@ -191,7 +196,7 @@ export function DecorControls({
         <div
           className="grid grid-cols-5 gap-2 sm:grid-cols-8"
           role="tabpanel"
-          aria-label={cat.label}
+          aria-label={text.category(cat.id)}
         >
           {stickerIdsOf(cat).map((id) => {
             const on = armed === id;
@@ -199,8 +204,8 @@ export function DecorControls({
               <button
                 key={id}
                 type="button"
-                title={STICKER_INFO[id].label}
-                aria-label={STICKER_INFO[id].label}
+                title={text.sticker(id)}
+                aria-label={text.sticker(id)}
                 aria-pressed={on}
                 data-sticker={id}
                 onClick={() => onArm(on ? null : id)}
@@ -227,51 +232,49 @@ export function DecorControls({
       </Section>
 
       <Section
-        title="颜色"
+        title={c.color}
         note={
-          sel
-            ? `点缀色 · 选中的「${STICKER_INFO[sel.id].label}」`
-            : "先点画布上的贴纸选中它，再换颜色"
+          sel ? c.colorSelected({ sticker: text.sticker(sel.id) }) : c.colorHint
         }
       >
         <div className="flex flex-wrap items-center gap-1.5">
-          {STICKER_COLORS.map(([c, label]) => (
+          {STICKER_COLORS.map(([col, name]) => (
             <Swatch
-              key={c ?? "own"}
-              label={label}
+              key={col ?? "own"}
+              label={text.color(name)}
               disabled={!sel}
-              selected={!!sel && sel.color === c}
-              onClick={() => onPatch({ color: c })}
+              selected={!!sel && sel.color === col}
+              onClick={() => onPatch({ color: col })}
               color={
-                c === undefined
+                col === undefined
                   ? "#fffdf6"
-                  : c === "auto"
+                  : col === "auto"
                     ? `linear-gradient(90deg, ${INK.r} 50%, ${INK.b} 50%)`
-                    : c
+                    : col
               }
             >
-              {c === undefined ? (
-                <span className="text-ink">原</span>
-              ) : c === "auto" ? (
-                "阵"
+              {col === undefined ? (
+                <span className="text-ink">{colors.originalMark}</span>
+              ) : col === "auto" ? (
+                colors.autoMark
               ) : null}
             </Swatch>
           ))}
         </div>
         {sel && (
           <div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-base">
-            <span>大小</span>
+            <span>{c.size}</span>
             <DoodleRange
-              aria-label="大小"
+              aria-label={c.size.value}
               min={STICKER_SCALE_MIN}
               max={STICKER_SCALE_MAX}
               step={0.05}
               value={sel.scale}
               onChange={(v) => onPatch({ scale: v })}
             />
-            <span>旋转</span>
+            <span>{c.rotate}</span>
             <DoodleRange
-              aria-label="旋转"
+              aria-label={c.rotate.value}
               min={-180}
               max={180}
               step={5}
@@ -283,31 +286,31 @@ export function DecorControls({
         <div className="mt-2 flex flex-wrap gap-2">
           {sel && (
             <DoodleButton size="xs" tone="pink" onClick={onRemove}>
-              删除这张（Delete）
+              {c.remove}
             </DoodleButton>
           )}
           {stickers.length > 0 && (
             <DoodleButton size="xs" tone="ghost" onClick={onClear}>
-              撕掉全部贴纸
+              {c.clear}
             </DoodleButton>
           )}
         </div>
       </Section>
 
-      <Section title="待机动画" note="整套棋子一起">
+      <Section title={c.idle} note={c.idleNote}>
         <DoodleSegmented
-          aria-label="待机动画"
+          aria-label={c.idle.value}
           tone="red"
           value={idle}
           onValueChange={onIdle}
           options={IDLE_ANIMS.map((a) => ({
             value: a,
-            label: <span title={IDLE_LABELS[a][1]}>{IDLE_LABELS[a][0]}</span>,
+            label: <span title={idleLabels[a][1]}>{idleLabels[a][0]}</span>,
           }))}
         />
       </Section>
 
-      <Section title="吃子动画" note="你的棋子吃掉对手时的演出">
+      <Section title={c.capture} note={c.captureNote}>
         <div
           className="grid grid-cols-3 gap-2 sm:gap-3"
           data-testid="anim-panel"
@@ -320,7 +323,7 @@ export function DecorControls({
                 type="button"
                 data-capture={a}
                 aria-pressed={on}
-                title={CAPTURE_LABELS[a][1]}
+                title={captureLabels[a][1]}
                 className="dd-focus relative isolate flex flex-col items-center px-1 pt-1 pb-1.5 text-base transition-transform hover:-rotate-1"
                 onClick={() => onCapture(a)}
               >
@@ -332,7 +335,7 @@ export function DecorControls({
                 />
                 <CaptureIcon kind={a} />
                 <span className="whitespace-nowrap">
-                  {CAPTURE_LABELS[a][0]}
+                  {captureLabels[a][0]}
                   {on ? " ✓" : ""}
                 </span>
               </button>
@@ -345,10 +348,10 @@ export function DecorControls({
 
       <div className="mt-5 flex flex-wrap justify-end gap-3">
         <DoodleButton size="sm" onClick={onPreviewCapture}>
-          ▶ 预览吃子动画
+          {c.previewCapture}
         </DoodleButton>
         <DoodleButton size="sm" tone="green" onClick={onSave}>
-          保存装饰
+          {c.save}
         </DoodleButton>
       </div>
     </>

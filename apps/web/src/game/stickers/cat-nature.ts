@@ -14,10 +14,8 @@ import {
 
 export default defineCategory({
   id: "nature",
-  label: "自然",
   stickers: {
     flower: {
-      label: "小花",
       color: "#f06595",
       draw(ctx, c) {
         blob(
@@ -47,7 +45,6 @@ export default defineCategory({
       },
     },
     sprout: {
-      label: "小草",
       color: "#37b24d",
       draw(ctx, c) {
         blob(ctx, ellipse(0, 34, 24, 7, 22), "#a0703c", { angle: 0.2 });
@@ -109,7 +106,6 @@ export default defineCategory({
       },
     },
     star: {
-      label: "星星",
       color: "#fab005",
       draw(ctx, c) {
         const pts: Pt[] = [];
@@ -127,7 +123,6 @@ export default defineCategory({
       },
     },
     heart: {
-      label: "爱心",
       color: "#f03e3e",
       draw(ctx, c) {
         const pts = Array.from({ length: 41 }, (_, i): Pt => {

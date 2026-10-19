@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { imagePreviewDialog } from "@/stores/handlers";
+import { useIntlayer } from "react-intlayer";
 
 const isVideoUrl = (url: string) =>
   url.endsWith(".mp4") || url.endsWith(".webm");
@@ -21,17 +22,22 @@ export function MediaGrid({
   media,
   columns = 3,
   className,
-  emptyText = "暂无内容",
-  previewTitle = "预览",
-  previewAlt = "图片",
+  emptyText,
+  previewTitle,
+  previewAlt,
   previewFilename,
   previewMode = "button",
 }: MediaGridProps) {
+  const { media: text, upload } = useIntlayer("ui-common");
   const items = media ?? [];
   const imageItems = items.filter((url) => !isVideoUrl(url));
 
   if (items.length === 0) {
-    return <p className="text-muted-foreground text-sm">{emptyText}</p>;
+    return (
+      <p className="text-muted-foreground text-sm">
+        {emptyText ?? text.emptyGrid}
+      </p>
+    );
   }
 
   const handlePreview = (index: number) => {
@@ -41,8 +47,8 @@ export function MediaGrid({
     imagePreviewDialog.openWithPayload({
       images: imageItems,
       index: imageIndex,
-      title: previewTitle,
-      alt: previewAlt,
+      title: previewTitle ?? upload.preview.value,
+      alt: previewAlt ?? text.picture.value,
       filename: previewFilename,
     });
   };
@@ -76,7 +82,7 @@ export function MediaGrid({
               type="button"
             >
               <img
-                alt={`${previewAlt} ${index + 1}`}
+                alt={`${previewAlt ?? text.picture.value} ${index + 1}`}
                 className="h-full w-full object-cover"
                 loading="lazy"
                 src={url}
@@ -91,14 +97,14 @@ export function MediaGrid({
             key={url}
           >
             <img
-              alt={`${previewAlt} ${index + 1}`}
+              alt={`${previewAlt ?? text.picture.value} ${index + 1}`}
               className="h-full w-full rounded-xl object-cover"
               loading="lazy"
               src={url}
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100">
               <Button
-                aria-label="预览"
+                aria-label={upload.preview.value}
                 onClick={() => handlePreview(index)}
                 size="icon-sm"
                 type="button"

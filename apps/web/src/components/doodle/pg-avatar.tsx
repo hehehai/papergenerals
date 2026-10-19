@@ -6,6 +6,7 @@ import {
 import { useMemo } from "react";
 import { useAvatarUrl } from "@/game/avatar/use-avatar-url";
 import { cn } from "@/lib/utils";
+import { useIntlayer } from "react-intlayer";
 
 export interface PgAvatarProps {
   /** Saved avatar (object or JSON text); invalid / missing → `seed`. */
@@ -42,6 +43,7 @@ export function PgAvatar({
     [raw, seed]
   );
   const url = useAvatarUrl(resolved, size);
+  const c = useIntlayer("pg-avatar");
   return (
     <span
       className={cn(
@@ -50,7 +52,7 @@ export function PgAvatar({
       )}
       data-avatar={resolved ? `${resolved.base}-${resolved.expr}` : undefined}
       role={name ? "img" : undefined}
-      aria-label={name ? `${name}的头像` : undefined}
+      aria-label={name ? c.of({ name }).value : undefined}
       aria-hidden={name ? undefined : true}
       style={{ width: size, height: size }}
     >

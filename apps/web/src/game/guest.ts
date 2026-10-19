@@ -3,32 +3,11 @@ import {
   type PieceSetDesigns,
   DEFAULT_SET,
 } from "@papergenerals/game";
+import { getIntlayer } from "intlayer";
 
 const GUEST_ID_KEY = "pg-guest-id";
 const GUEST_NAME_KEY = "pg-guest-name";
 const DESIGNS_KEY = "pg-designs";
-
-const NAMES = [
-  "纸飞机",
-  "小铅笔",
-  "橡皮擦",
-  "墨水瓶",
-  "蜡笔头",
-  "便利贴",
-  "回形针",
-  "卷笔刀",
-];
-/** Same stationery, for guests who first arrive on an English page. */
-const NAMES_EN = [
-  "PaperPlane",
-  "Pencil",
-  "Eraser",
-  "InkPot",
-  "Crayon",
-  "StickyNote",
-  "PaperClip",
-  "Sharpener",
-];
 
 export function getGuestIdentity(): { id: string; name: string } {
   let id = localStorage.getItem(GUEST_ID_KEY);
@@ -39,9 +18,10 @@ export function getGuestIdentity(): { id: string; name: string } {
   let name = localStorage.getItem(GUEST_NAME_KEY);
   if (!name) {
     // Picked once, in the language of the page the guest first plays on.
-    const names = document.documentElement.lang.startsWith("en")
-      ? NAMES_EN
-      : NAMES;
+    const { names } = getIntlayer(
+      "guest-names",
+      document.documentElement.lang.startsWith("en") ? "en" : "zh"
+    );
     name = `${names[Math.floor(Math.random() * names.length)]}${Math.floor(Math.random() * 90 + 10)}`;
     localStorage.setItem(GUEST_NAME_KEY, name);
   }

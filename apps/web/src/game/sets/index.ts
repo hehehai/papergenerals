@@ -6,9 +6,10 @@
  * default and is bundled eagerly, so it is always available synchronously.
  *
  * Adding a set (docs/套装与贴纸开发.md):
- *   1. `sets/<id>.ts` with `export default defineSet({ id, names, bodies })`
+ *   1. `sets/<id>.ts` with `export default defineSet({ id, bodies })`
  *   2. one entry in `CHARACTER_SETS` below
- *   3. `<id>` appended to `BUILTIN_ART_IDS` in packages/game/src/design.ts
+ *   3. its name, hint and character names in ./sets.content.ts
+ *   4. `<id>` appended to `BUILTIN_ART_IDS` in packages/game/src/design.ts
  */
 import {
   BUILTIN_ART_IDS,
@@ -18,15 +19,24 @@ import {
 import forest from "./forest";
 import type { CharacterSetDef } from "./kit";
 
-/** Gallery groups, in display order. Add one when a theme needs it. */
-export const SET_CATEGORIES = ["动物", "美食", "奇幻", "古风", "日常"] as const;
+/**
+ * Gallery groups, in display order. Add one when a theme needs it (its name
+ * goes into ./sets.content.ts `categories`).
+ */
+export const SET_CATEGORIES = [
+  "animals",
+  "food",
+  "fantasy",
+  "ancient",
+  "daily",
+] as const;
 export type SetCategory = (typeof SET_CATEGORIES)[number];
 
+/**
+ * Registry entry. The set's name (「海洋派对」), its one-line hint and its
+ * characters' names are in ./sets.content.ts (both languages).
+ */
 export interface SetEntry {
-  /** 「海洋派对」 */
-  name: string;
-  /** One short line under the name: 「海里的朋友们」 */
-  hint: string;
   category: SetCategory;
   /** `() => import("./<id>")` — the set's own chunk. */
   load: () => Promise<{ default: CharacterSetDef }>;
@@ -34,13 +44,13 @@ export interface SetEntry {
 
 // prettier-ignore
 export const CHARACTER_SETS: Record<BuiltinArtId, SetEntry> = {
-  forest: { name: "森林套装", hint: "彩铅小动物", category: "动物", load: async () => ({ default: forest }) },
-  ocean: { name: "海洋派对", hint: "海里的朋友们", category: "动物", load: () => import("./ocean") },
-  sweets: { name: "甜品铺", hint: "甜甜的点心们", category: "美食", load: () => import("./sweets") },
-  cats: { name: "喵喵军团", hint: "穿上戏服的猫咪", category: "动物", load: () => import("./cats") },
-  heroes: { name: "古风小将", hint: "Q 版古代小军团", category: "古风", load: () => import("./heroes") },
-  space: { name: "太空探险", hint: "银河里的小伙伴", category: "奇幻", load: () => import("./space") },
-  dinos: { name: "恐龙乐园", hint: "侏罗纪的萌龙", category: "动物", load: () => import("./dinos") },
+  forest: { category: "animals", load: async () => ({ default: forest }) },
+  ocean: { category: "animals", load: () => import("./ocean") },
+  sweets: { category: "food", load: () => import("./sweets") },
+  cats: { category: "animals", load: () => import("./cats") },
+  heroes: { category: "ancient", load: () => import("./heroes") },
+  space: { category: "fantasy", load: () => import("./space") },
+  dinos: { category: "animals", load: () => import("./dinos") },
 };
 
 /** Set ids in gallery order (= `BUILTIN_ART_IDS` order). */

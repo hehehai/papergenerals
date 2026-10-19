@@ -15,7 +15,6 @@ export {
   AUDIO_BUSES,
   type AudioBus,
   type AudioSettings,
-  BUS_LABELS,
   DEFAULT_AUDIO_SETTINGS,
   setAudioSettings,
   setBus,

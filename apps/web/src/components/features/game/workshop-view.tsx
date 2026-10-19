@@ -30,6 +30,7 @@ import {
   type Stroke,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
 import {
   DoodleButton,
   DoodleCard,
@@ -48,8 +49,9 @@ import { FONTS, INK, loadGameFonts, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/guest";
 import type { PiecePreview } from "@/game/piece-preview";
-import { setIdsOf } from "@/game/sets";
-import { useCharacterSets } from "@/game/sets/use-sets";
+import { usePieceSetText } from "@/game/sets/set-text";
+import { useStickerText } from "@/game/stickers/sticker-text";
+import { toCanvasLocale } from "@/game/canvas-fonts";
 import { drawStickers, STICKER_SIZE, stickerThumbs } from "@/game/stickers";
 import { applyTheme, type DecorTheme } from "@/game/stickers/themes";
 import { AiPolishPanel } from "./ai-polish-panel";
@@ -58,17 +60,16 @@ import {
   type PieceSource,
   type PieceSourcePick,
   pieceSourceOf,
-  setName,
 } from "./piece-set-picker";
 import { DecorControls } from "./workshop-decor-panel";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
   drawCutout,
-  drawnLabel,
   drawSketchCutout,
-  pieceShortName,
   SetCard,
+  useDrawnLabel,
   usePaperCutout,
+  usePieceLabel,
 } from "./workshop-set-card";
 import {
   DoodleRange,
@@ -79,22 +80,23 @@ import {
   ToolButton,
 } from "./workshop-ui";
 
-const COLORS: [Stroke["color"], string][] = [
-  ["auto", "阵营色"],
-  ["#e03131", "红"],
-  ["#f08c00", "橙"],
-  ["#f2c200", "黄"],
-  ["#2f9e44", "绿"],
-  ["#1c7ed6", "蓝"],
-  ["#7048e8", "紫"],
-  ["#8d5a2b", "棕"],
-  ["#2b2420", "墨"],
-];
-/** Pen tools = stroke width presets. */
+/** Pen colours, with the key of their name in workshop.content.ts `colors`. */
+const COLORS = [
+  ["auto", "auto"],
+  ["#e03131", "red"],
+  ["#f08c00", "orange"],
+  ["#f2c200", "yellow"],
+  ["#2f9e44", "green"],
+  ["#1c7ed6", "blue"],
+  ["#7048e8", "purple"],
+  ["#8d5a2b", "brown"],
+  ["#2b2420", "ink"],
+] as const satisfies readonly [Stroke["color"], string][];
+/** Pen tools = stroke width presets (names: workshop.content.ts `tools`). */
 const PENS = [
-  { id: "pencil", label: "铅笔", width: 0.7, hint: "细细的铅笔线" },
-  { id: "marker", label: "马克笔", width: 1.6, hint: "粗粗的马克笔" },
-  { id: "crayon", label: "彩铅", width: 1, hint: "中等粗细的彩铅" },
+  { id: "pencil", width: 0.7 },
+  { id: "marker", width: 1.6 },
+  { id: "crayon", width: 1 },
 ] as const;
 type Tool = (typeof PENS)[number]["id"] | "eraser";
 const WIDTH_MIN = 0.4;
@@ -103,13 +105,6 @@ const CANVAS_PX = 840;
 const CANVAS_BG = "#fffdf7";
 
 type Mode = "draw" | "decorate";
-
-const SOURCE_STYLE: Record<PieceSource, string> = {
-  sketch: "纸片风格",
-  wire: "彩色铁丝风格",
-  builtin: "内置角色纸片",
-  paper: "AI 纸片立牌",
-};
 
 export interface WorkshopViewProps {
   /** Persist to the account (signed-in users). Local storage is always updated. */
@@ -195,14 +190,20 @@ export function WorkshopView({
     null
   );
   const [fontsReady, setFontsReady] = useState(false);
+  const c = useIntlayer("workshop");
+  const { locale } = useLocale();
+  const setText = usePieceSetText();
+  const stickerText = useStickerText();
+  const drawnLabel = useDrawnLabel();
+  const pieceLabel = usePieceLabel();
 
   useEffect(() => {
     setDesigns(remoteDesigns ?? loadLocalDesigns());
   }, [remoteDesigns]);
 
   useEffect(() => {
-    void loadGameFonts().then(() => setFontsReady(true));
-  }, []);
+    void loadGameFonts(toCanvasLocale(locale)).then(() => setFontsReady(true));
+  }, [locale]);
 
   const current: PieceDesign | null = designs.pieces[type] ?? null;
   const strokes = current?.strokes ?? [];
@@ -213,11 +214,8 @@ export function WorkshopView({
   const sel = selected !== null ? (stickers[selected] ?? null) : null;
   const source = pieceSourceOf(current);
   const builtin = builtinArtOf(current);
-  const setDefs = useCharacterSets(setIdsOf(designs));
-  /** 「海洋派对 · 章鱼船长」 for the current piece's character. */
-  const characterName = builtin
-    ? (setDefs[builtin.id]?.names[type] ?? setName(builtin.id))
-    : null;
+  /** 「章鱼船长」: the current piece's character. */
+  const characterName = builtin ? setText.character(builtin.id, type) : null;
   const hist: History =
     history.type === type ? history : { type, past: [], future: [] };
 
@@ -500,8 +498,11 @@ export function WorkshopView({
       placed > 0 &&
       !window.confirm(
         theme
-          ? `「${theme.name}」会换掉 7 种棋子上已经贴的 ${placed} 张贴纸，确定吗？`
-          : `撕掉 7 种棋子上的全部 ${placed} 张贴纸，确定吗？`
+          ? c.decor.confirmTheme({
+              theme: stickerText.theme(theme.id),
+              count: placed,
+            }).value
+          : c.decor.confirmClear({ count: placed }).value
       )
     )
       return;
@@ -578,9 +579,8 @@ export function WorkshopView({
       return;
     }
     if (strokes.length >= MAX_STROKES)
-      return setWarning(`最多 ${MAX_STROKES} 笔`);
-    if (pointsUsed >= MAX_POINTS_TOTAL)
-      return setWarning("这只棋子已经画得够满啦");
+      return setWarning(c.canvas.maxStrokes({ max: MAX_STROKES }).value);
+    if (pointsUsed >= MAX_POINTS_TOTAL) return setWarning(c.canvas.full.value);
     canvasRef.current?.setPointerCapture(e.pointerId);
     drawing.current = { pts: [toNorm(e)], color, width };
   };
@@ -634,7 +634,7 @@ export function WorkshopView({
         }
     if (armed) {
       if (stickers.length >= MAX_STICKERS)
-        return setWarning(`每个棋子最多 ${MAX_STICKERS} 张贴纸`);
+        return setWarning(c.canvas.maxStickers({ max: MAX_STICKERS }).value);
       const s: Sticker = {
         id: armed,
         x: clamp01(p[0]),
@@ -728,18 +728,24 @@ export function WorkshopView({
   };
 
   const thumbs = typeof document !== "undefined" ? stickerThumbs() : null;
-  const label = pieceShortName(type);
+  const label = pieceLabel(type);
+  const sourceStyle: Record<PieceSource, string> = {
+    sketch: c.preview.sourceSketch.value,
+    wire: c.preview.sourceWire.value,
+    builtin: c.preview.sourceBuiltin.value,
+    paper: c.preview.sourcePaper.value,
+  };
   const saveStatus =
     saving === "saving"
-      ? "保存中…"
+      ? c.save.saving
       : saving === "saved"
         ? signedIn
-          ? "已保存到账号 ✓"
-          : "已保存到本机 ✓"
+          ? c.save.savedAccount
+          : c.save.savedLocal
         : saving === "error"
-          ? "保存失败，请重试"
+          ? c.save.failed
           : dirty
-            ? "有未保存的修改"
+            ? c.save.dirty
             : "";
   const sideColorCss = sideColor(side);
   const canvasCursor =
@@ -764,16 +770,23 @@ export function WorkshopView({
       onPointerMove={mode === "draw" ? onDrawMove : onDecorMove}
       onPointerUp={mode === "draw" ? onDrawUp : onDecorUp}
       onPointerCancel={mode === "draw" ? onDrawUp : onDecorUp}
-      aria-label={mode === "draw" ? `画布：画一只${label}` : `给${label}贴贴纸`}
+      aria-label={
+        mode === "draw"
+          ? c.canvas.drawAria({ piece: label }).value
+          : c.canvas.decorAria({ piece: label }).value
+      }
     />
   );
 
   const canvasNote =
     source === "builtin" && builtin
-      ? `现在是${setName(builtin.id)}的「${characterName}」，画一笔就换成你画的`
+      ? c.canvas.builtinNote({
+          set: setText.setName(builtin.id),
+          character: characterName ?? "",
+        })
       : source === "paper"
-        ? "现在显示 AI 纸片版 · 改了线稿可以再润色一张"
-        : `画布 · 一笔一笔画出你的${PIECE_NAMES[side][type]}`;
+        ? c.canvas.paperNote
+        : c.canvas.drawNote({ piece: label });
 
   const warningLine = warning && (
     <p className="font-hand text-lg text-crayon-red" aria-live="polite">
@@ -789,10 +802,10 @@ export function WorkshopView({
     >
       {/* ------------------------------------------------ header */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h1 className="font-brush text-5xl leading-none">棋子工坊</h1>
-        <DoodleTabsList aria-label="工坊模式">
-          <DoodleTab value="draw">✎ 绘制</DoodleTab>
-          <DoodleTab value="decorate">✿ 装饰 & 套装</DoodleTab>
+        <h1 className="font-brush text-5xl leading-none">{c.title}</h1>
+        <DoodleTabsList aria-label={c.modes.value}>
+          <DoodleTab value="draw">{c.modeDraw}</DoodleTab>
+          <DoodleTab value="decorate">{c.modeDecorate}</DoodleTab>
         </DoodleTabsList>
         {mode === "decorate" && (
           <StarGarland className="pointer-events-none hidden w-[380px] xl:block" />
@@ -811,7 +824,7 @@ export function WorkshopView({
             loading={saving === "saving"}
             onClick={save}
           >
-            保存我的套装
+            {c.save.button}
           </DoodleButton>
         </div>
       </div>
@@ -819,16 +832,14 @@ export function WorkshopView({
       {/* breadcrumb + shared piece / side choice */}
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <p className="font-hand text-[22px] text-pencil" data-testid="crumb">
-          我的套装 ›{" "}
+          {c.crumb}{" "}
           <b className="font-normal" style={{ color: sideColorCss }}>
             {label}
           </b>
-          <span className="hidden sm:inline">
-            （红方 / 黑方共用造型，自动换色）
-          </span>
+          <span className="hidden sm:inline">{c.crumbNote}</span>
         </p>
         <DoodleSegmented
-          aria-label="选择棋子"
+          aria-label={c.pickPiece.value}
           variant="circle"
           tone={side === "r" ? "red" : "blue"}
           outlined={false}
@@ -841,7 +852,7 @@ export function WorkshopView({
             label: (
               <span
                 className="font-brush text-2xl leading-none"
-                title={pieceShortName(t)}
+                title={pieceLabel(t)}
                 data-piece-chip={t}
               >
                 {PIECE_NAMES[side][t]}
@@ -850,15 +861,15 @@ export function WorkshopView({
           }))}
         />
         <DoodleSegmented
-          aria-label="预览阵营"
+          aria-label={c.previewSide.value}
           size="sm"
           tone={side === "r" ? "red" : "blue"}
           value={side}
           onValueChange={setSide}
           className="ml-auto"
           options={[
-            { value: "r", label: "红方看看" },
-            { value: "b", label: "黑方看看" },
+            { value: "r", label: c.redLook.value },
+            { value: "b", label: c.blackLook.value },
           ]}
         />
       </div>
@@ -870,14 +881,20 @@ export function WorkshopView({
           <DoodleCard
             className="flex items-center justify-between overflow-x-auto px-1.5 py-2 lg:col-start-1 lg:row-start-1 lg:flex-col lg:gap-2 lg:overflow-visible lg:px-2 lg:py-3"
             role="toolbar"
-            aria-label="画笔工具"
+            aria-label={c.tools.label.value}
           >
             {PENS.map((p) => (
               <ToolButton
                 key={p.id}
                 kind={p.id}
-                label={p.label}
-                title={p.hint}
+                label={c.tools[p.id].value}
+                title={
+                  p.id === "pencil"
+                    ? c.tools.pencilHint.value
+                    : p.id === "marker"
+                      ? c.tools.markerHint.value
+                      : c.tools.crayonHint.value
+                }
                 active={tool === p.id}
                 onClick={() => {
                   setTool(p.id);
@@ -887,8 +904,8 @@ export function WorkshopView({
             ))}
             <ToolButton
               kind="eraser"
-              label="橡皮"
-              title="点一下线条就擦掉它"
+              label={c.tools.eraser.value}
+              title={c.tools.eraserHint.value}
               active={tool === "eraser"}
               onClick={() => setTool("eraser")}
             />
@@ -898,20 +915,20 @@ export function WorkshopView({
             />
             <ToolButton
               kind="undo"
-              label="撤销"
+              label={c.tools.undo.value}
               disabled={!canUndo}
               onClick={undo}
             />
             <ToolButton
               kind="redo"
-              label="重做"
+              label={c.tools.redo.value}
               disabled={!hist.future.length}
               onClick={redo}
             />
             <ToolButton
               kind="clear"
-              label="清空"
-              title="清空线条（没画就用经典棋子）"
+              label={c.tools.clear.value}
+              title={c.tools.clearHint.value}
               disabled={!strokes.length}
               onClick={() => editStrokes([])}
             />
@@ -929,8 +946,8 @@ export function WorkshopView({
                   className="pointer-events-none absolute right-3 bottom-2 text-sm text-faint"
                   data-testid="stroke-count"
                 >
-                  笔画 {strokes.length}/{MAX_STROKES}
-                  {dirty ? " · 还没保存" : ""}
+                  {c.canvas.strokes({ n: strokes.length, max: MAX_STROKES })}
+                  {dirty ? c.canvas.unsaved : ""}
                 </p>
               </div>
             </DoodleCard>
@@ -940,9 +957,7 @@ export function WorkshopView({
                 rotate={4}
                 className="pointer-events-none absolute -right-5 bottom-12 hidden w-44 text-lg leading-snug sm:block"
               >
-                {source === "wire"
-                  ? "提示：线条闭合越完整，3D 线稿越好看～"
-                  : "提示：画完整一点，剪出来的纸片更好看～"}
+                {source === "wire" ? c.canvas.tipWire : c.canvas.tipSketch}
               </StickyNote>
             )}
           </div>
@@ -952,33 +967,33 @@ export function WorkshopView({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <div className="flex flex-wrap items-center gap-1">
                 <span className="mr-1 font-hand text-[22px] text-ink-soft">
-                  颜色
+                  {c.canvas.color}
                 </span>
-                {COLORS.map(([c, name]) => (
+                {COLORS.map(([col, name]) => (
                   <Swatch
-                    key={c}
-                    label={name}
-                    selected={color === c}
+                    key={col}
+                    label={c.colors[name].value}
+                    selected={color === col}
                     color={
-                      c === "auto"
+                      col === "auto"
                         ? `linear-gradient(90deg, ${INK.r} 50%, ${INK.b} 50%)`
-                        : c
+                        : col
                     }
                     onClick={() => {
-                      setColor(c);
+                      setColor(col);
                       if (tool === "eraser") setTool("crayon");
                     }}
                   >
-                    {c === "auto" ? "阵" : null}
+                    {col === "auto" ? c.colors.autoMark : null}
                   </Swatch>
                 ))}
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-hand text-[22px] text-ink-soft">
-                  线宽
+                  {c.canvas.width}
                 </span>
                 <DoodleRange
-                  aria-label="线宽"
+                  aria-label={c.canvas.width.value}
                   className="w-28"
                   min={WIDTH_MIN}
                   max={WIDTH_MAX}
@@ -995,13 +1010,11 @@ export function WorkshopView({
                 size="sm"
                 label={
                   <span className="font-hand text-[22px] whitespace-nowrap">
-                    模板描摹
+                    {c.canvas.trace}
                   </span>
                 }
                 hint={
-                  <span className="hidden sm:inline">
-                    （显示淡淡的参考轮廓，照着描就行）
-                  </span>
+                  <span className="hidden sm:inline">{c.canvas.traceHint}</span>
                 }
               />
               {SAMPLE_SET.pieces[type] && (
@@ -1018,7 +1031,7 @@ export function WorkshopView({
                     )
                   }
                 >
-                  用示例线稿
+                  {c.canvas.sample}
                 </DoodleButton>
               )}
             </div>
@@ -1037,13 +1050,14 @@ export function WorkshopView({
             >
               <div className="flex flex-wrap items-baseline gap-x-3">
                 <h2 className="font-hand text-[34px] leading-tight">
-                  实时 3D 预览
+                  {c.preview.title}
                 </h2>
                 <span
                   className="text-[15px] text-faint"
                   data-testid="preview-style"
                 >
-                  {SOURCE_STYLE[source]} · 拖动旋转
+                  {sourceStyle[source]}
+                  {c.preview.drag}
                 </span>
               </div>
               <div className="relative min-h-0 flex-1">
@@ -1068,25 +1082,25 @@ export function WorkshopView({
                 />
               </div>
               <p className="text-center font-hand text-xl text-pencil">
-                ↻ 360° 旋转
+                {c.preview.spin}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-hand text-[22px] text-ink-soft">
-                  风格
+                  {c.preview.style}
                 </span>
                 <DoodleSegmented
-                  aria-label="显示风格"
+                  aria-label={c.preview.styleAria.value}
                   size="sm"
                   tone="red"
                   value={source}
                   onValueChange={(v) => pickSource(type, v)}
                   options={[
-                    { value: "sketch", label: "纸片" },
-                    { value: "wire", label: "彩色铁丝" },
-                    { value: "builtin", label: "内置角色" },
+                    { value: "sketch", label: c.preview.sketch.value },
+                    { value: "wire", label: c.preview.wire.value },
+                    { value: "builtin", label: c.preview.builtin.value },
                     {
                       value: "paper",
-                      label: "AI 纸片",
+                      label: c.preview.paper.value,
                       disabled: !hasAi(type),
                     },
                   ]}
@@ -1104,10 +1118,10 @@ export function WorkshopView({
               aria-expanded={aiOpen}
               data-testid="ai-open"
             >
-              {aiOpen ? "收起 AI 润色" : "✦ AI 润色"}
+              {aiOpen ? c.ai.close : c.ai.open}
             </DoodleButton>
             <DoodleButton tone="green" className="flex-1" onClick={save}>
-              保存到我的棋子
+              {c.save.toMyPieces}
             </DoodleButton>
           </div>
 
@@ -1184,7 +1198,7 @@ export function WorkshopView({
           <DoodleCard className="p-4 sm:p-6" data-testid="decor-panel">
             <div className="flex flex-wrap items-baseline gap-x-3">
               <h2 className="font-hand text-4xl">
-                装饰：
+                {c.decor.title}
                 <span className="font-brush" style={{ color: sideColorCss }}>
                   {PIECE_NAMES[side][type]}
                 </span>
@@ -1193,11 +1207,11 @@ export function WorkshopView({
                 {source === "builtin"
                   ? characterName
                   : source === "paper"
-                    ? "AI 纸片"
+                    ? c.decor.aiPaper
                     : strokes.length
                       ? drawnLabel(current)
-                      : "经典棋子"}{" "}
-                · 红方 / 黑方同款，自动换色
+                      : c.decor.classic}
+                {c.decor.sameLook}
               </span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
@@ -1207,7 +1221,7 @@ export function WorkshopView({
               <div className="relative isolate">
                 <div ref={previewSlot} className="absolute inset-0" />
                 <span className="pointer-events-none absolute bottom-0 left-0 hidden w-full text-center font-hand text-lg text-faint sm:block">
-                  ↻ 拖动旋转 · 看看动画
+                  {c.preview.decorSpin}
                 </span>
               </div>
             </div>

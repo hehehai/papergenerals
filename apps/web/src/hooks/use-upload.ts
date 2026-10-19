@@ -25,7 +25,7 @@ export function usePublicUpload(options: UseUploadOptions = {}) {
       options.onSuccess?.(result);
       return result;
     } catch (err) {
-      const error = err instanceof Error ? err : new Error("上传失败");
+      const error = err instanceof Error ? err : new Error("Upload failed");
       setError(error);
       options.onError?.(error);
       return null;
@@ -55,7 +55,7 @@ export function useUpload(options: UseUploadOptions = {}) {
       options.onSuccess?.(result);
       return result;
     } catch (err) {
-      const error = err instanceof Error ? err : new Error("上传失败");
+      const error = err instanceof Error ? err : new Error("Upload failed");
       setError(error);
       options.onError?.(error);
       return null;
@@ -85,7 +85,7 @@ export function useAdminUpload(options: UseUploadOptions = {}) {
       options.onSuccess?.(result);
       return result;
     } catch (err) {
-      const error = err instanceof Error ? err : new Error("上传失败");
+      const error = err instanceof Error ? err : new Error("Upload failed");
       setError(error);
       options.onError?.(error);
       return null;

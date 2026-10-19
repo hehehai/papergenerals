@@ -42,7 +42,10 @@ export async function handleRoomRequest(
       return new Response("Method not allowed", { status: 405 });
     const length = Number(request.headers.get("content-length") ?? 0);
     if (length > MAX_SEND_BYTES)
-      return Response.json({ error: "消息太大了" }, { status: 413 });
+      return Response.json(
+        { error: "消息太大了", code: "too_large" },
+        { status: 413 }
+      );
   }
 
   const identity = await resolveIdentity(request, url);
@@ -50,7 +53,7 @@ export async function handleRoomRequest(
     return action === "ws"
       ? new Response("Missing identity", { status: 401 })
       : Response.json(
-          { error: "身份信息丢失了，请刷新页面再试" },
+          { error: "身份信息丢失了，请刷新页面再试", code: "no_identity" },
           { status: 401 }
         );
 

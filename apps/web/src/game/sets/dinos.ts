@@ -666,15 +666,6 @@ const egg: Body = (pen, p) => {
 
 export default defineSet({
   id: "dinos",
-  names: {
-    K: "霸王龙",
-    A: "翼龙",
-    B: "三角龙",
-    N: "迅猛龙",
-    R: "甲龙",
-    C: "喷火小龙",
-    P: "恐龙蛋宝宝",
-  },
   bodies: {
     K: trex,
     A: ptero,

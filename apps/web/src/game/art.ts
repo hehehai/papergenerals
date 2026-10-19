@@ -3,12 +3,10 @@
  * notebook paper, the xiangqi board and little doodles.
  */
 import { SIDE_INK, type Side } from "@papergenerals/game";
+import { CANVAS_FONTS, type CanvasLocale } from "./canvas-fonts";
 
-export const FONTS = {
-  brush: '"Ma Shan Zheng"',
-  hand: '"Long Cang"',
-  cute: '"ZCOOL KuaiLe"',
-} as const;
+/** Chinese faces: piece characters and Chinese pages (see canvas-fonts.ts). */
+export const FONTS = CANVAS_FONTS.zh;
 
 export const INK = {
   r: SIDE_INK.r,
@@ -413,7 +411,23 @@ export function doodleMountains(ctx: Ctx, x: number, y: number, s: number) {
 
 // ---------------------------------------------------------------- board
 /** Draw the xiangqi board. (ox, oy) = pixel of intersection x=0,y=9; px = pixels per cell. */
-export function drawBoard(ctx: Ctx, ox: number, oy: number, px: number) {
+// Chinese drawn on every board (decoration, like the piece characters).
+const RIVER = ["楚 河", "漢 界"] as const; // i18n-keep: 楚河 漢界 stays on English boards
+const CN_FILES = "九八七六五四三二一"; // i18n-keep: Red's file numbers on Chinese pages
+const PRELOAD_GLYPHS = "帅仕相马车炮兵将士象卒楚河漢界纸上谈兵"; // i18n-keep: glyphs to preload
+
+/**
+ * The xiangqi board. English pages keep 楚河 漢界 as decoration with a small
+ * "river" under it, and number Red's files 9…1 in digits (WXF notation)
+ * instead of 九…一.
+ */
+export function drawBoard(
+  ctx: Ctx,
+  ox: number,
+  oy: number,
+  px: number,
+  locale: CanvasLocale = "zh"
+) {
   const P = (x: number, y: number): Pt => [ox + x * px, oy + (9 - y) * px];
   const line: PencilOptions = {
     color: "#4a4038",
@@ -523,22 +537,32 @@ export function drawBoard(ctx: Ctx, ox: number, oy: number, px: number) {
         );
     }
   }
-  scrawl(ctx, "楚 河", ox + 2 * px, oy + 4.5 * px, {
+  scrawl(ctx, RIVER[0], ox + 2 * px, oy + 4.5 * px, {
     size: px * 0.55,
     font: FONTS.brush,
     color: "#3d4f7a",
     rot: -0.03,
   });
-  scrawl(ctx, "漢 界", ox + 6 * px, oy + 4.5 * px, {
+  scrawl(ctx, RIVER[1], ox + 6 * px, oy + 4.5 * px, {
     size: px * 0.55,
     font: FONTS.brush,
     color: "#8a3b1f",
     rot: 0.03,
   });
+  const en = locale === "en";
+  if (en)
+    scrawl(ctx, "~ river ~", ox + 4 * px, oy + 4.5 * px, {
+      size: px * 0.42,
+      font: CANVAS_FONTS.en.hand,
+      color: "#5d6f96",
+      rot: -0.02,
+      alpha: 0.85,
+    });
   for (let x = 0; x <= 8; x++) {
-    scrawl(ctx, "九八七六五四三二一"[x]!, P(x, 0)[0], B + px * 0.38, {
+    scrawl(ctx, en ? String(9 - x) : CN_FILES[x]!, P(x, 0)[0], B + px * 0.38, {
       size: px * 0.3,
       color: INK.r,
+      font: en ? CANVAS_FONTS.en.cute : FONTS.hand,
     });
     scrawl(ctx, String(x + 1), P(x, 9)[0], T - px * 0.36, {
       size: px * 0.3,
@@ -614,14 +638,20 @@ export function pieceSide(side: Side, size = 256): HTMLCanvasElement {
   return c;
 }
 
-export async function loadGameFonts() {
+export async function loadGameFonts(locale: CanvasLocale = "zh") {
   if (typeof document === "undefined" || !document.fonts) return;
-  await Promise.all([
-    document.fonts.load(
-      `40px ${FONTS.brush}`,
-      "帅仕相马车炮兵将士象卒楚河漢界"
-    ),
-    document.fonts.load(`40px ${FONTS.hand}`, "九八七六五四三二一"),
+  const loads = [
+    document.fonts.load(`40px ${FONTS.brush}`, PRELOAD_GLYPHS),
+    document.fonts.load(`40px ${FONTS.hand}`, CN_FILES),
     document.fonts.load(`40px ${FONTS.cute}`, "123456789z"),
-  ]).catch(() => undefined);
+  ];
+  if (locale === "en") {
+    const en = CANVAS_FONTS.en;
+    loads.push(
+      document.fonts.load(`40px ${en.brush}`, "Paper Generals"),
+      document.fonts.load(`40px ${en.hand}`, "river Horses Red moves first"),
+      document.fonts.load(`40px ${en.cute}`, "123456789z")
+    );
+  }
+  await Promise.all(loads).catch(() => undefined);
 }

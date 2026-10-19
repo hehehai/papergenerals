@@ -33,6 +33,10 @@ function toValidDate(value: DateInput): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+// Chinese date patterns (the English ones are inline below).
+const ZH_DATE = "yyyy年M月d日"; // i18n-keep: date-fns pattern for Chinese pages
+const ZH_DATE_TIME = `${ZH_DATE} HH:mm`;
+
 /** e.g. 2026年10月17日 14:05 (en: Oct 17, 2026, 14:05) */
 export function formatDateTime(
   value?: DateInput,
@@ -43,7 +47,7 @@ export function formatDateTime(
   if (!date) return fallback;
   return locale === "en"
     ? format(date, "MMM d, yyyy, HH:mm")
-    : format(date, "yyyy年M月d日 HH:mm", { locale: zhCN });
+    : format(date, ZH_DATE_TIME, { locale: zhCN });
 }
 
 /** e.g. 2026年10月17日 (en: Oct 17, 2026) */
@@ -56,5 +60,5 @@ export function formatDate(
   if (!date) return fallback;
   return locale === "en"
     ? format(date, "MMM d, yyyy")
-    : format(date, "yyyy年M月d日", { locale: zhCN });
+    : format(date, ZH_DATE, { locale: zhCN });
 }

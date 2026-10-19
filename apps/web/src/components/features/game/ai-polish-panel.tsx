@@ -8,7 +8,8 @@ import {
 } from "@papergenerals/game";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
   DoodleCard,
@@ -18,31 +19,39 @@ import {
 } from "@/components/doodle";
 import { sideColor } from "@/game/art";
 import { drawStrokes } from "@/game/draw-strokes";
+import { useGameWords } from "@/game/game-words";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
 
-const STYLES: [AiPolishStyle, string, string][] = [
-  ["pencil", "彩铅", "软软的彩色铅笔，看得见笔触"],
-  ["crayon", "蜡笔", "粗粗的蜡笔，颜色鲜亮"],
-  ["ink", "钢笔淡彩", "圆珠笔线条 + 淡淡水彩"],
-];
+const STYLES: AiPolishStyle[] = ["pencil", "crayon", "ink"];
 
-/** Default subject for the hint, per piece type. */
-export const PIECE_SUBJECTS: Record<PieceType, string> = {
-  K: "小将军",
-  A: "小卫士",
-  B: "小象",
-  N: "小马",
-  R: "小车",
-  C: "小火炮",
-  P: "小兵",
-};
+/** Default subject for the hint per piece type, in the page's language. */
+function usePieceSubjects(): Record<PieceType, string> {
+  const { subjects: s } = useIntlayer("ai-polish");
+  return useMemo(
+    () => ({
+      K: s.K.value,
+      A: s.A.value,
+      B: s.B.value,
+      N: s.N.value,
+      R: s.R.value,
+      C: s.C.value,
+      P: s.P.value,
+    }),
+    [s]
+  );
+}
 
-const WAIT_LINES = [
-  "AI 画师正在描线…",
-  "削一削彩铅…",
-  "一点一点涂上颜色…",
-  "沿着边边剪下来…",
-];
+/**
+ * The piece in a sentence: 「帅/将」 on Chinese pages, "General (帅/将)" on
+ * English ones.
+ */
+function usePieceName() {
+  const words = useGameWords();
+  return (type: PieceType) =>
+    words.locale === "en"
+      ? `${words.piece(type)} (${PIECE_TYPE_LABELS[type]})`
+      : PIECE_TYPE_LABELS[type];
+}
 
 const INPUT_PX = 512;
 
@@ -112,8 +121,11 @@ export function AiPolishPanel({
     // Another tab's polish is running: look again until it is done.
     refetchInterval: (q) => (q.state.data?.busy ? 5000 : false),
   });
+  const c = useIntlayer("ai-polish");
+  const subjects = usePieceSubjects();
+  const pieceName = usePieceName();
   const [style, setStyle] = useState<AiPolishStyle>("pencil");
-  const [hint, setHint] = useState(PIECE_SUBJECTS[type]);
+  const [hint, setHint] = useState<string>(subjects[type]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const busy = useRef(false);
   // Another piece selected: its own default subject; a finished result or
@@ -121,7 +133,7 @@ export function AiPolishPanel({
   const [hintFor, setHintFor] = useState(type);
   if (hintFor !== type) {
     setHintFor(type);
-    setHint(PIECE_SUBJECTS[type]);
+    setHint(subjects[type]);
     if (phase.kind !== "generating") setPhase({ kind: "idle" });
   }
 
@@ -129,17 +141,14 @@ export function AiPolishPanel({
     return (
       <PanelFrame onClose={onClose}>
         <PanelTitle />
-        <p className="mt-2 font-read text-base leading-relaxed">
-          AI
-          画师会照着你的线稿，重新画成一张彩铅插画，剪下来立在棋子上，像纸片手办一样。
-        </p>
+        <p className="mt-2 font-read text-base leading-relaxed">{c.intro}</p>
         <DoodleButton
           render={<LocalizedLink to="/signin" />}
           tone="purple"
           className="mt-4"
           data-testid="ai-login"
         >
-          登录后可用 AI 润色 →
+          {c.login}
         </DoodleButton>
       </PanelFrame>
     );
@@ -209,21 +218,20 @@ export function AiPolishPanel({
         },
       });
     } catch (error) {
+      // Known refusals carry a code (data.code) that getErrorMessage
+      // translates; these fallbacks cover anything else.
       const code = (error as { code?: string; status?: number } | null)?.code;
       const status = (error as { status?: number } | null)?.status;
-      // A burst rate limit (try again in a minute) is not the daily quota.
-      const rateLimited =
-        (error as { data?: { reason?: string } } | null)?.data?.reason ===
-        "rate_limited";
-      const quotaOut =
-        !rateLimited && (code === "TOO_MANY_REQUESTS" || status === 429);
       setPhase({
         kind: "error",
-        message: quotaOut
-          ? getErrorMessage(error, "今天的 AI 润色次数用完啦，明天再来吧")
-          : code === "CONFLICT"
-            ? getErrorMessage(error, "上一张还在画呢，等它画完再来～")
-            : getErrorMessage(error, "AI 画师走神了，请稍后再试"),
+        message: getErrorMessage(
+          error,
+          code === "TOO_MANY_REQUESTS" || status === 429
+            ? c.errors.quota.value
+            : code === "CONFLICT"
+              ? c.errors.busy.value
+              : c.errors.failed.value
+        ),
       });
       void quota.refetch();
     } finally {
@@ -237,12 +245,12 @@ export function AiPolishPanel({
         <PanelTitle />
         <span className="font-hand text-lg text-pencil" data-testid="ai-quota">
           {remaining === undefined
-            ? "查看今天的次数…"
+            ? c.quota.loading
             : remaining > 0
-              ? `今天还能润色 ${remaining} 次（每天 ${limit} 次）`
+              ? c.quota.left({ remaining, limit: limit ?? remaining })
               : quota.data?.globalExhausted
-                ? "今天全站名额用完啦"
-                : "今天的次数用完啦"}
+                ? c.quota.globalOut
+                : c.quota.out}
         </span>
       </div>
 
@@ -264,29 +272,40 @@ export function AiPolishPanel({
       ) : (
         <>
           <p className="mt-1 text-base text-pencil">
-            照着你的线稿重新画成插画，红方、黑方各画一张，剪下来立在「
-            {PIECE_TYPE_LABELS[type]}」的底座上。
+            {c.explain({ piece: pieceName(type) })}
           </p>
-          <Row label="画风">
+          <Row label={c.style.value}>
             <DoodleSegmented
-              aria-label="画风"
+              aria-label={c.style.value}
               size="sm"
               tone="purple"
               value={style}
               onValueChange={setStyle}
-              options={STYLES.map(([s, label, title]) => ({
+              options={STYLES.map((s) => ({
                 value: s,
-                label: <span title={title}>{label}</span>,
+                label: (
+                  <span
+                    title={
+                      s === "pencil"
+                        ? c.styles.pencilHint.value
+                        : s === "crayon"
+                          ? c.styles.crayonHint.value
+                          : c.styles.inkHint.value
+                    }
+                  >
+                    {c.styles[s]}
+                  </span>
+                ),
               }))}
             />
           </Row>
-          <Row label="画的是">
+          <Row label={c.subject.value}>
             <DoodleInput
               size="sm"
               frameClassName="min-w-0 flex-1"
               value={hint}
               maxLength={AI_POLISH_HINT_MAX}
-              placeholder={PIECE_SUBJECTS[type]}
+              placeholder={subjects[type]}
               onChange={(e) => setHint(e.target.value)}
               data-testid="ai-hint"
             />
@@ -311,26 +330,23 @@ export function AiPolishPanel({
               disabled={!strokes.length || noQuota || generating || otherBusy}
               onClick={generate}
             >
-              ✦ 开始润色
+              {c.start}
             </DoodleButton>
             <span className="font-hand text-lg text-pencil">
               {!strokes.length
-                ? "先在画布上画几笔，AI 才知道要画什么"
+                ? c.needStrokes
                 : noQuota
-                  ? "今天的次数不够了，明天再来吧"
+                  ? c.noQuota
                   : otherBusy
-                    ? "上一张还在画呢，等它画完再来～"
-                    : `大约要 10–20 秒 · 消耗 ${cost} 次`}
+                    ? c.busy
+                    : c.eta({ cost })}
             </span>
           </div>
           {hasArt && (
             <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-pencil">
-              <span>
-                这只棋子已经有一张 AI
-                纸片图了，可以在「风格」或套装的棋子格里切换角色 / 自绘 / AI。
-              </span>
+              <span>{c.hasArt}</span>
               <DoodleButton size="xs" tone="ghost" onClick={onRemoveArt}>
-                删掉 AI 图
+                {c.removeArt}
               </DoodleButton>
             </div>
           )}
@@ -348,6 +364,7 @@ function PanelFrame({
   onClose?: () => void;
   children: ReactNode;
 }) {
+  const { close } = useIntlayer("ai-polish");
   return (
     <DoodleCard
       tone="white"
@@ -359,7 +376,7 @@ function PanelFrame({
       {onClose && (
         <button
           type="button"
-          aria-label="收起 AI 润色"
+          aria-label={close.value}
           onClick={onClose}
           className="dd-focus absolute top-3 right-3 z-10 grid size-8 place-items-center rounded-full font-hand text-2xl text-pencil hover:rotate-12 hover:text-ink"
         >
@@ -383,25 +400,25 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function PanelTitle() {
+  const { title, subtitle } = useIntlayer("ai-polish");
   return (
     <h3 className="font-hand text-[32px] leading-tight">
-      ✦ AI 润色
-      <span className="ml-2 font-cute text-[15px] text-faint">
-        线稿 → 纸片立牌
-      </span>
+      {title}
+      <span className="ml-2 font-cute text-[15px] text-faint">{subtitle}</span>
     </h3>
   );
 }
 
 function Sketching({ startedAt }: { startedAt: number }) {
   const [now, setNow] = useState(() => Date.now());
+  const { waitLines: w, elapsed } = useIntlayer("ai-polish");
+  const lines = [w.a, w.b, w.c, w.d];
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
   const secs = Math.max(0, Math.floor((now - startedAt) / 1000));
-  const line =
-    WAIT_LINES[Math.floor((now - startedAt) / 1900) % WAIT_LINES.length];
+  const line = lines[Math.floor((now - startedAt) / 1900) % lines.length];
   return (
     <div
       className="mt-3 flex flex-col items-center gap-1"
@@ -467,9 +484,7 @@ function Sketching({ startedAt }: { startedAt: number }) {
         </div>
       </div>
       <p className="font-hand text-2xl">{line}</p>
-      <p className="text-[15px] text-faint">
-        已经画了 {secs} 秒，一般 10–20 秒就好
-      </p>
+      <p className="text-[15px] text-faint">{elapsed({ secs })}</p>
     </div>
   );
 }
@@ -492,6 +507,8 @@ function ResultCard({
   onRetry: () => void;
   onDismiss: () => void;
 }) {
+  const { result: c } = useIntlayer("ai-polish");
+  const pieceName = usePieceName();
   const pictures: {
     side: Side;
     label: string;
@@ -500,7 +517,7 @@ function ResultCard({
   }[] = [
     {
       side: "r",
-      label: "红方",
+      label: c.red.value,
       src: result.cutout ?? result.url,
       rotate: -1.5,
     },
@@ -508,7 +525,7 @@ function ResultCard({
   if (result.urlB)
     pictures.push({
       side: "b",
-      label: "黑方",
+      label: c.black.value,
       src: result.cutoutB ?? result.urlB,
       rotate: 1.2,
     });
@@ -539,7 +556,7 @@ function ResultCard({
             >
               <img
                 src={p.src}
-                alt={`AI 润色结果 · ${p.label}`}
+                alt={c.alt({ side: p.label }).value}
                 className="mx-auto aspect-square w-full object-contain drop-shadow-[2px_4px_3px_rgba(43,36,32,0.25)]"
                 draggable={false}
               />
@@ -556,10 +573,7 @@ function ResultCard({
         ))}
       </div>
       <p className="mt-3 text-center font-hand text-xl text-pencil">
-        「{PIECE_TYPE_LABELS[result.type]}」剪好啦！用上它，
-        {pair
-          ? "红方、黑方的棋子就会变成各自的纸片立牌。"
-          : "棋子就会变成这张纸片立牌。"}
+        {(pair ? c.donePair : c.doneOne)({ piece: pieceName(result.type) })}
       </p>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         <DoodleButton
@@ -568,17 +582,17 @@ function ResultCard({
           data-testid="ai-use"
           onClick={onUse}
         >
-          用这张
+          {c.use}
         </DoodleButton>
         <DoodleButton
           size="sm"
           tone="purple"
           data-testid="ai-retry"
           disabled={!canRetry}
-          title={`再画一对（红黑各一张），消耗 ${cost} 次`}
+          title={c.retryHint({ cost }).value}
           onClick={onRetry}
         >
-          再来一张
+          {c.retry}
         </DoodleButton>
         <DoodleButton
           size="sm"
@@ -586,7 +600,7 @@ function ResultCard({
           data-testid="ai-dismiss"
           onClick={onDismiss}
         >
-          不用了
+          {c.dismiss}
         </DoodleButton>
       </div>
     </div>

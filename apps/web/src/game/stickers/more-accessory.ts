@@ -15,7 +15,6 @@ import {
 
 export const moreAccessory = {
   bowtie: {
-    label: "领结",
     color: "#1c7ed6",
     draw(ctx, c) {
       const wing = smooth([
@@ -60,7 +59,6 @@ export const moreAccessory = {
     },
   },
   necklace: {
-    label: "项链",
     color: "#f2b705",
     draw(ctx, c) {
       const curve = smooth(
@@ -119,7 +117,6 @@ export const moreAccessory = {
     },
   },
   cape: {
-    label: "披风",
     color: "#5f3dc4",
     draw(ctx, c) {
       const cloak = smooth(
@@ -185,7 +182,6 @@ export const moreAccessory = {
     },
   },
   sword: {
-    label: "宝剑",
     color: "#f2b705",
     draw(ctx, c) {
       const a = 0.75;
@@ -234,7 +230,6 @@ export const moreAccessory = {
     },
   },
   shield: {
-    label: "盾牌",
     color: "#1c7ed6",
     draw(ctx, c) {
       const outline = smooth(
@@ -284,7 +279,6 @@ export const moreAccessory = {
     },
   },
   wand: {
-    label: "魔法棒",
     color: "#fcc419",
     draw(ctx, c) {
       const stick = rot(rrect(-3.5, -6, 3.5, 56, 3.5), 0.6);
@@ -320,7 +314,6 @@ export const moreAccessory = {
     },
   },
   balloon: {
-    label: "气球",
     color: "#f03e3e",
     draw(ctx, c) {
       pencil(
@@ -378,7 +371,6 @@ export const moreAccessory = {
     },
   },
   medal: {
-    label: "奖牌",
     color: "#f2b705",
     draw(ctx, c) {
       const strapL: Pt[] = [
@@ -412,7 +404,6 @@ export const moreAccessory = {
     },
   },
   book: {
-    label: "书本",
     color: "#1c7ed6",
     draw(ctx, c) {
       const cover = smooth(

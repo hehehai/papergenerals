@@ -687,15 +687,6 @@ const robot: Body = (pen, p) => {
 
 export default defineSet({
   id: "space",
-  names: {
-    K: "外星大王",
-    A: "宇航员",
-    B: "土星",
-    N: "火箭",
-    R: "飞碟",
-    C: "激光炮",
-    P: "小机器人",
-  },
   bodies: {
     K: alien,
     A: astronaut,

@@ -8,6 +8,7 @@ import useEmblaCarousel, {
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useIntlayer } from "react-intlayer";
 
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
@@ -51,6 +52,7 @@ function Carousel({
   children,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const text = useIntlayer("ui-common");
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
@@ -119,7 +121,7 @@ function Carousel({
       }}
     >
       <div
-        aria-roledescription="轮播"
+        aria-roledescription={text.carousel.value}
         className={cn("relative", className)}
         data-slot="carousel"
         onKeyDownCapture={handleKeyDown}
@@ -154,11 +156,12 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
+  const text = useIntlayer("ui-common");
   const { orientation } = useCarousel();
 
   return (
     <div
-      aria-roledescription="幻灯片"
+      aria-roledescription={text.slide.value}
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation === "horizontal" ? "pl-4" : "pt-4",
@@ -177,6 +180,7 @@ function CarouselPrevious({
   size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
+  const text = useIntlayer("ui-common");
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
   return (
@@ -196,7 +200,7 @@ function CarouselPrevious({
       {...props}
     >
       <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
-      <span className="sr-only">上一张</span>
+      <span className="sr-only">{text.prevSlide}</span>
     </Button>
   );
 }
@@ -207,6 +211,7 @@ function CarouselNext({
   size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
+  const text = useIntlayer("ui-common");
   const { orientation, scrollNext, canScrollNext } = useCarousel();
 
   return (
@@ -226,7 +231,7 @@ function CarouselNext({
       {...props}
     >
       <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
-      <span className="sr-only">下一张</span>
+      <span className="sr-only">{text.nextSlide}</span>
     </Button>
   );
 }

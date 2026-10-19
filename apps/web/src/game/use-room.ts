@@ -7,6 +7,8 @@ import {
   ROOM_PING,
   ROOM_POLL_INTERVAL_MS,
   ROOM_PONG,
+  type RoomErrorCode,
+  type RoomHttpErrorCode,
   type RoomPollResponse,
   type RoomState,
   type ServerMessage,
@@ -78,6 +80,22 @@ const sameMove = (a: MoveRecord, b: MoveRecord | undefined) =>
   a.to[0] === b.to[0] &&
   a.to[1] === b.to[1];
 
+/**
+ * Something to tell the player (shown as a HUD toast, translated by code in
+ * room-view.tsx). `text` is the server's Chinese message, a fallback for
+ * codes the page doesn't know.
+ */
+export interface RoomNotice {
+  id: number;
+  code:
+    | RoomErrorCode
+    | RoomHttpErrorCode
+    | "draw_declined"
+    | "network"
+    | "unknown";
+  text?: string;
+}
+
 const chatKey = (l: ChatLine) => `${l.at}|${l.name}|${l.text}`;
 
 /**
@@ -90,9 +108,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [transport, setTransport] = useState<RoomTransport>("websocket");
   const [chat, setChat] = useState<ChatLine[]>([]);
-  const [notice, setNotice] = useState<{ id: number; text: string } | null>(
-    null
-  );
+  const [notice, setNotice] = useState<RoomNotice | null>(null);
   const [clockOffset, setClockOffset] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
   const modeRef = useRef<RoomTransport>("websocket");
@@ -325,20 +341,21 @@ export function useRoom(code: string, { myDesigns }: Options) {
             }
             const body = (await res.json().catch(() => null)) as
               | (RoomPollResponse & { error?: undefined })
-              | { error: string; state?: undefined }
+              | { error: string; code?: RoomHttpErrorCode; state?: undefined }
               | null;
             if (body?.state) applyPoll(body);
             else if (body?.error)
-              setNotice({ id: Date.now(), text: body.error });
+              setNotice({
+                id: Date.now(),
+                code: body.code ?? "unknown",
+                text: body.error,
+              });
             // Acting (e.g. asking for a rematch) resumes paused polling.
             endedAt = null;
             changedAt = Date.now();
             if (!pollTimer && !polling) schedulePoll();
           } catch {
-            setNotice({
-              id: Date.now(),
-              text: "网络不太稳，刚才的操作没发出去",
-            });
+            setNotice({ id: Date.now(), code: "network" });
           }
           return;
         }
@@ -406,7 +423,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
           !next.drawOffer &&
           next.status === "playing"
         )
-          setNotice({ id: Date.now(), text: "对方拒绝了和棋" });
+          setNotice({ id: Date.now(), code: "draw_declined" });
       }
       publishDesigns(next);
     };
@@ -464,7 +481,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
           break;
         case "draw_declined":
           setState((s) => s && { ...s, drawOffer: null });
-          setNotice({ id: Date.now(), text: "对方拒绝了和棋" });
+          setNotice({ id: Date.now(), code: "draw_declined" });
           break;
         case "designs":
           setState(
@@ -486,7 +503,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
           break;
         case "error":
           if (msg.code !== "stale")
-            setNotice({ id: Date.now(), text: msg.message });
+            setNotice({ id: Date.now(), code: msg.code, text: msg.message });
           break;
         case "pong":
           // Reply to an explicit {t:"ping", at} (keep-alives get ROOM_PONG).

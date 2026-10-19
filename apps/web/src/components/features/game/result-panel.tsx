@@ -12,6 +12,7 @@ import {
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { type ReactNode, useMemo } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
   DoodleCard,
@@ -20,11 +21,12 @@ import {
   StickyNote,
   Underline,
 } from "@/components/doodle";
-import { capturesBy, SIDE_INK, SIDE_LABEL, useWideLayout } from "./game-hud";
+import { useGameWords, type Verdict } from "@/game/game-words";
+import { capturesBy, SIDE_INK, useWideLayout } from "./game-hud";
 import { PieceCharacter } from "./piece-character";
 import { shareOrCopy, useFlag } from "./share";
 
-export type Verdict = "win" | "lose" | "draw" | "r" | "b";
+export type { Verdict };
 
 export interface ResultPanelProps {
   verdict: Verdict;
@@ -66,14 +68,6 @@ export interface ResultPlayer {
   you?: boolean;
 }
 
-const TITLE: Record<Verdict, string> = {
-  win: "你赢了！",
-  lose: "你输了",
-  draw: "和棋",
-  r: "红方胜",
-  b: "黑方胜",
-};
-
 export function formatDuration(ms: number) {
   const s = Math.round(ms / 1000);
   const h = Math.floor(s / 3600);
@@ -83,6 +77,8 @@ export function formatDuration(ms: number) {
 }
 
 export function ResultPanel(props: ResultPanelProps) {
+  const c = useIntlayer("result-panel");
+  const words = useGameWords();
   if (props.peek)
     return (
       <div className="pointer-events-none absolute inset-x-0 bottom-[132px] z-30 flex justify-center lg:bottom-6">
@@ -92,7 +88,7 @@ export function ResultPanel(props: ResultPanelProps) {
           size="sm"
           tone="yellow"
         >
-          {TITLE[props.verdict]} · 回到成绩单
+          {c.backToResult({ verdict: words.verdict(props.verdict) })}
         </DoodleButton>
       </div>
     );
@@ -119,6 +115,8 @@ function ResultSheet({
   onPeekChange,
 }: ResultPanelProps) {
   const [shared, flagShared] = useFlag(2000);
+  const c = useIntlayer("result-panel");
+  const words = useGameWords();
   const color =
     verdict === "win"
       ? "#d9532c"
@@ -145,13 +143,14 @@ function ResultSheet({
               style={{ color }}
             >
               <Underline color={color} seed={5}>
-                {TITLE[verdict]}
+                {words.verdict(verdict)}
               </Underline>
             </h2>
             <p className="mt-5 font-cute text-[16px] text-ink-soft lg:text-[20px]">
               <span style={{ color }}>{reasonText}</span>
-              {records.length > 0 && ` · 共 ${rounds} 回合`}
-              {durationMs !== null && ` · 用时 ${formatDuration(durationMs)}`}
+              {records.length > 0 && c.rounds(rounds)}
+              {durationMs !== null &&
+                c.duration({ time: formatDuration(durationMs) })}
               {` · ${modeText}`}
             </p>
             {players && <Versus players={players} winner={winner} />}
@@ -170,7 +169,7 @@ function ResultSheet({
             tape="top-left"
             tone="white"
           >
-            <h3 className="font-hand text-[26px] text-ink">本局小结</h3>
+            <h3 className="font-hand text-[26px] text-ink">{c.summary}</h3>
             <Summary extra={summaryExtra} records={records} viewer={viewer} />
           </DoodleCard>
           <LastMoveNote reason={reason} records={records} winner={winner} />
@@ -196,14 +195,14 @@ function ResultSheet({
             size="lg"
             tone="blue"
           >
-            {shared ? "链接已复制 ✓" : "分享对局"}
+            {shared ? c.shared : c.share}
           </DoodleButton>
           <DoodleButton
             render={<LocalizedLink to="/" />}
             size="lg"
             tone="green"
           >
-            回大厅
+            {c.lobby}
           </DoodleButton>
           {note && (
             <span className="font-hand text-[20px] text-pencil">{note}</span>
@@ -216,7 +215,7 @@ function ResultSheet({
             size="sm"
             tone="ghost"
           >
-            看看棋盘
+            {c.peek}
           </DoodleButton>
         </div>
       </div>
@@ -282,6 +281,8 @@ function Versus({
   players: Record<Side, ResultPlayer | null>;
   winner: Side | null;
 }) {
+  const c = useIntlayer("result-panel");
+  const words = useGameWords();
   const one = (side: Side) => {
     const p = players[side];
     if (!p) return null;
@@ -303,11 +304,11 @@ function Versus({
         <span className="min-w-0 font-cute text-[16px] leading-tight lg:text-[18px]">
           <span className="block truncate text-ink">
             {p.name}
-            {p.you ? "（我）" : ""}
+            {p.you ? c.youTag : ""}
           </span>
           <span style={{ color: SIDE_INK[side] }}>
-            {SIDE_LABEL[side]}
-            {won ? " · 胜" : winner ? "" : " · 和"}
+            {words.side(side)}
+            {won ? c.won : winner ? "" : c.drew}
           </span>
         </span>
       </div>
@@ -319,7 +320,7 @@ function Versus({
       data-testid="result-versus"
     >
       {one("r")}
-      <span className="font-brush text-[28px] text-ink-soft">对</span>
+      <span className="font-brush text-[28px] text-ink-soft">{c.versus}</span>
       {one("b")}
     </div>
   );
@@ -343,6 +344,7 @@ function Summary({
   viewer: Side | null;
   extra?: string[];
 }) {
+  const { stats: c } = useIntlayer("result-panel");
   const stats = useMemo(() => {
     const caps = capturesBy(records);
     const checks = { r: 0, b: 0 };
@@ -355,29 +357,34 @@ function Summary({
   return (
     <ul className="mt-1 space-y-1 font-cute text-[17px] text-ink-soft">
       <Item>
-        共走 {records.length} 步（{Math.ceil(records.length / 2)} 回合）
+        {c.plies(records.length)}
+        {c.roundsParen(Math.ceil(records.length / 2))}
       </Item>
       {viewer && foe ? (
         <>
           <Item>
-            吃子{" "}
+            {c.captures}{" "}
             <b className="font-normal text-[#c8401f]">
               {stats.caps[viewer].length}
-            </b>{" "}
-            · 被吃 {stats.caps[foe].length}
+            </b>
+            {c.lost({ count: stats.caps[foe].length })}
           </Item>
           <Item>
-            将军 {stats.checks[viewer]} 次 · 被将 {stats.checks[foe]} 次
+            {c.checks({
+              given: stats.checks[viewer],
+              taken: stats.checks[foe],
+            })}
           </Item>
         </>
       ) : (
         <>
           <Item>
-            吃子：红方 {stats.caps.r.length} · 黑方 {stats.caps.b.length}
+            {c.capturesBoth({
+              r: stats.caps.r.length,
+              b: stats.caps.b.length,
+            })}
           </Item>
-          <Item>
-            将军：红方 {stats.checks.r} 次 · 黑方 {stats.checks.b} 次
-          </Item>
+          <Item>{c.checksBoth({ r: stats.checks.r, b: stats.checks.b })}</Item>
         </>
       )}
       {extra?.map((t) => (
@@ -397,6 +404,8 @@ function LastMoveNote({
   winner: Side | null;
   reason: EndReason | null;
 }) {
+  const { lastMove: c } = useIntlayer("result-panel");
+  const words = useGameWords();
   const last = records[records.length - 1];
   if (!last) return null;
   const side: Side = records.length % 2 === 1 ? "r" : "b";
@@ -409,18 +418,18 @@ function LastMoveNote({
       rotate={-3}
     >
       <div className="font-hand text-[20px] text-[#3a3020]">
-        {decisive ? "制胜一步" : "最后一步"}
+        {decisive ? c.decisive : c.last}
       </div>
       <div
         className="my-1 font-brush text-[40px] leading-tight"
         style={{ color: SIDE_INK[side] }}
       >
         <Underline color={SIDE_INK[side]} single seed={9}>
-          {last.notation}
+          {words.move(last)}
         </Underline>
       </div>
       <div className="font-cute text-[15px] text-pencil">
-        第 {Math.ceil(records.length / 2)} 回合 · {SIDE_LABEL[side]}
+        {words.round(Math.ceil(records.length / 2))} · {words.side(side)}
       </div>
     </StickyNote>
   );
@@ -494,33 +503,4 @@ export function verdictFor(
   if (result === "draw") return "draw";
   if (!viewer) return result;
   return result === viewer ? "win" : "lose";
-}
-
-/** Reason line from the viewer's point of view. */
-export function reasonTextFor(
-  reason: EndReason | null,
-  verdict: Verdict,
-  labels: Record<EndReason, string>
-) {
-  if (!reason) return "对局结束";
-  if (verdict === "r" || verdict === "b") {
-    const loser = SIDE_LABEL[verdict === "r" ? "b" : "r"];
-    if (reason === "resign") return `${loser}认输`;
-    if (reason === "timeout") return `${loser}超时`;
-    if (reason === "abandon") return `${loser}离开了对局`;
-  }
-  if (verdict === "win") {
-    if (reason === "resign") return "对方认输";
-    if (reason === "timeout") return "对方超时";
-    if (reason === "checkmate") return "绝杀！";
-    if (reason === "perpetual_check") return "对方长将判负";
-  }
-  if (verdict === "lose") {
-    if (reason === "resign") return "你认输了";
-    if (reason === "timeout") return "你超时了";
-    if (reason === "checkmate") return "被绝杀";
-    if (reason === "abandon") return "你离开了对局";
-    if (reason === "perpetual_check") return "长将判负";
-  }
-  return labels[reason];
 }

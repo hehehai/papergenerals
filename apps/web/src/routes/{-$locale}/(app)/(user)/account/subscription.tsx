@@ -2,9 +2,9 @@ import { site } from "@papergenerals/common";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { AccountPageHeader } from "@/components/features/app/account/settings-panel";
 import { SubscriptionTab } from "@/components/features/app/profile/subscription-tab";
+import { getIntlayer } from "intlayer";
+import { toLocale } from "@/lib/i18n";
 import { createPageMeta } from "@/lib/seo";
-
-const subscriptionMeta = createPageMeta({ title: "订阅", noIndex: true });
 
 export const Route = createFileRoute(
   "/{-$locale}/(app)/(user)/account/subscription"
@@ -14,7 +14,13 @@ export const Route = createFileRoute(
     if (!site.billingEnabled) throw notFound();
   },
   component: AccountSubscriptionPage,
-  head: () => ({ meta: subscriptionMeta.meta }),
+  head: ({ params }) =>
+    createPageMeta({
+      locale: params.locale,
+      title: getIntlayer("billing-meta", toLocale(params.locale)).subscription
+        .title,
+      noIndex: true,
+    }),
 });
 
 function AccountSubscriptionPage() {

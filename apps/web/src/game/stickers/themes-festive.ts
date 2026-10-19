@@ -98,7 +98,6 @@ const idx = (t: PieceType) => "KABNRCP".indexOf(t);
 export const FESTIVE_THEMES: DecorTheme[] = [
   {
     id: "spring-festival",
-    name: "春节",
     emoji: "🧧",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -139,7 +138,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "christmas",
-    name: "圣诞",
     emoji: "🎄",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -172,7 +170,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "birthday",
-    name: "生日派对",
     emoji: "🎂",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -205,7 +202,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "pirate",
-    name: "海盗",
     emoji: "🏴‍☠️",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -241,7 +237,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "halloween",
-    name: "万圣节",
     emoji: "🎃",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -279,7 +274,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "mid-autumn",
-    name: "中秋",
     emoji: "🥮",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -311,7 +305,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "cool",
-    name: "酷酷",
     emoji: "😎",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -335,7 +328,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "scholar",
-    name: "学霸",
     emoji: "🎓",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
@@ -369,7 +361,6 @@ export const FESTIVE_THEMES: DecorTheme[] = [
   },
   {
     id: "cute",
-    name: "萌萌",
     emoji: "🐱",
     apply: (type, at) => {
       const h = at.head * SIZE[type];

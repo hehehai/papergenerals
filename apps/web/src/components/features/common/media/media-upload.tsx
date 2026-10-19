@@ -17,6 +17,7 @@ import {
   type MediaUploadProps,
   readClipboardMedia,
 } from "./media-upload-helpers";
+import { useIntlayer } from "react-intlayer";
 
 export function MediaUpload({
   value,
@@ -29,11 +30,12 @@ export function MediaUpload({
   uploadType = "user",
   extraTools,
 }: MediaUploadProps) {
+  const { upload: text } = useIntlayer("ui-common");
   const useUploadHook = getUploadHook(uploadType);
   const { upload, isUploading } = useUploadHook({
     onSuccess: (result) => onChange(result.url),
     onError: (error) => {
-      toast.error(getErrorMessage(error, "上传失败，请稍后再试"));
+      toast.error(getErrorMessage(error, text.failedRetry.value));
     },
   });
 
@@ -76,7 +78,7 @@ export function MediaUpload({
   const handlePaste = async () => {
     const clipboardMedia = await readClipboardMedia(mediaType);
     if (!clipboardMedia) {
-      toast.error("剪贴板里没有图片或有效的链接");
+      toast.error(text.clipboardEmpty.value);
       return;
     }
 
@@ -106,7 +108,7 @@ export function MediaUpload({
           <InputGroupInput
             disabled={disabled || isUploading}
             onChange={handleInputChange}
-            placeholder={isVideo ? "输入视频链接…" : "输入图片链接…"}
+            placeholder={isVideo ? text.videoUrl.value : text.imageUrl.value}
             value={value || ""}
           />
           <InputGroupAddon align="inline-end">
@@ -115,7 +117,7 @@ export function MediaUpload({
               onClick={handlePaste}
               variant="secondary"
             >
-              粘贴
+              {text.paste}
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
@@ -146,7 +148,7 @@ export function MediaUpload({
                 )}
               />
               <span className="text-xs">
-                {isVideo ? "上传视频" : "上传图片"}
+                {isVideo ? text.uploadVideo : text.uploadImage}
               </span>
             </div>
           )}
@@ -165,7 +167,7 @@ export function MediaUpload({
           ) : (
             <div className="flex gap-2">
               <Button
-                aria-label="上传"
+                aria-label={text.upload.value}
                 className="border-background/30 hover:border-background/70"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -178,7 +180,7 @@ export function MediaUpload({
                 <span className="i-hugeicons-file-upload size-4" />
               </Button>
               <Button
-                aria-label="预览"
+                aria-label={text.preview.value}
                 className="border-background/30 hover:border-background/70"
                 onClick={handlePreview}
                 size="icon"
@@ -208,11 +210,18 @@ export function MediaUpload({
 }
 
 function MediaPreview({ media, isVideo }: { media: string; isVideo: boolean }) {
+  const { upload: text } = useIntlayer("ui-common");
   if (isVideo) {
     return (
       <video className="size-full object-cover" controls muted src={media} />
     );
   }
 
-  return <img alt="预览" className="size-full object-cover" src={media} />;
+  return (
+    <img
+      alt={text.preview.value}
+      className="size-full object-cover"
+      src={media}
+    />
+  );
 }

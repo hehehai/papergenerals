@@ -16,7 +16,9 @@ import { PieceCharacter } from "@/components/features/game/piece-character";
 import { Thumb } from "@/components/features/game/workshop-set-card";
 import { loadGameFonts, sideColor } from "@/game/art";
 import { CHARACTER_SET_IDS, CHARACTER_SETS } from "@/game/sets";
+import { usePieceSetText } from "@/game/sets/set-text";
 import { useCharacterSets } from "@/game/sets/use-sets";
+import { useStickerText } from "@/game/stickers/sticker-text";
 import {
   STICKER_CATEGORIES,
   STICKERS,
@@ -74,13 +76,14 @@ function Section({
 function SetSheet({ id }: { id: BuiltinArtId }) {
   const entry = CHARACTER_SETS[id];
   const def = useCharacterSets([id])[id];
+  const names = usePieceSetText();
   return (
     <DoodleCard className="p-4 sm:p-6" data-testid={`set-${id}`}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h3 className="font-hand text-4xl">{entry.name}</h3>
-        <span className="text-lg text-pencil">{entry.hint}</span>
+        <h3 className="font-hand text-4xl">{names.setName(id)}</h3>
+        <span className="text-lg text-pencil">{names.setHint(id)}</span>
         <span className="text-base text-faint">
-          {entry.category} · id「{id}」{def ? "" : " · 加载中…"}
+          {names.category(entry.category)} · id「{id}」{def ? "" : " · 加载中…"}
         </span>
       </div>
       {(["r", "b"] as Side[]).map((side) => (
@@ -98,7 +101,7 @@ function SetSheet({ id }: { id: BuiltinArtId }) {
                 >
                   {PIECE_NAMES[side][t]}
                 </b>{" "}
-                {def?.names[t]}
+                {names.character(id, t)}
               </figcaption>
             </figure>
           ))}
@@ -170,7 +173,7 @@ function StickerCell({ id }: { id: StickerId }) {
         <StickerImg id={id} color={sideColor("b")} px={48} />
       </div>
       <figcaption className="text-sm">
-        {STICKERS[id].label} <span className="text-faint">{id}</span>
+        {useStickerText().sticker(id)} <span className="text-faint">{id}</span>
       </figcaption>
     </figure>
   );
@@ -207,7 +210,7 @@ function ThemeRow({
   return (
     <div className="flex flex-wrap items-center gap-2" data-theme={theme.id}>
       <span className="w-24 font-hand text-2xl">
-        {theme.emoji} {theme.name}
+        {theme.emoji} {useStickerText().theme(theme.id)}
       </span>
       {PIECE_TYPES.map((t, i) => (
         <Thumb
@@ -224,6 +227,8 @@ function ThemeRow({
 }
 
 function SetsPreview() {
+  const setText = usePieceSetText();
+  const stickerText = useStickerText();
   const { set, only } = Route.useSearch();
   const [themeSet, setThemeSet] = useState<ThemeBase>("forest");
   const [side, setSide] = useState<Side>("r");
@@ -269,7 +274,8 @@ function SetsPreview() {
                 data-testid={`stickers-${c.id}`}
               >
                 <h3 className="font-hand text-3xl">
-                  {c.label} <small className="text-lg text-faint">{c.id}</small>
+                  {stickerText.category(c.id)}{" "}
+                  <small className="text-lg text-faint">{c.id}</small>
                 </h3>
                 <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {stickerIdsOf(c).map((id) => (
@@ -293,7 +299,7 @@ function SetsPreview() {
               options={[
                 ...CHARACTER_SET_IDS.map((id) => ({
                   value: id as ThemeBase,
-                  label: CHARACTER_SETS[id].name,
+                  label: setText.setName(id),
                 })),
                 { value: "lines", label: "线条" },
                 { value: "classic", label: "经典" },

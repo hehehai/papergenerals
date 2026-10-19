@@ -23,6 +23,8 @@ import { SubscriptionStatusDoodleBadge } from "@/components/features/common/subs
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { client, orpc } from "@/lib/orpc";
+import { getIntlayer } from "intlayer";
+import { toLocale } from "@/lib/i18n";
 import { createPageMeta } from "@/lib/seo";
 import {
   BILLING_CYCLE_OPTIONS,
@@ -38,12 +40,6 @@ import {
   getSessionSubscriptionSnapshot,
 } from "@/lib/subscription-snapshot";
 
-const pricingMeta = createPageMeta({
-  title: "会员与价格",
-  description: "纸上谈兵会员方案：免费和朋友对弈，升级解锁更多自定义棋子。",
-  url: "/prices",
-});
-
 const pricingSearchSchema = z.object({
   checkout_id: z.string().optional(),
 });
@@ -55,10 +51,15 @@ export const Route = createFileRoute("/{-$locale}/(app)/prices")({
   },
   validateSearch: pricingSearchSchema,
   component: PricingPage,
-  head: () => ({
-    meta: pricingMeta.meta,
-    links: pricingMeta.links,
-  }),
+  head: ({ params }) => {
+    const { prices } = getIntlayer("billing-meta", toLocale(params.locale));
+    return createPageMeta({
+      locale: params.locale,
+      title: prices.title,
+      description: prices.description,
+      url: "/prices",
+    });
+  },
 });
 
 function PricingPage() {

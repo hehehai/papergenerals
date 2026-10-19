@@ -10,12 +10,7 @@ import {
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { DoodleCard, PgAvatar, Underline } from "@/components/doodle";
-import {
-  BASE_LABELS,
-  BG_LABELS,
-  COLOR_LABELS,
-  EXPR_LABELS,
-} from "@/game/avatar/meta";
+import { useAvatarText } from "@/game/avatar/avatar-text";
 
 /**
  * Unlisted preview of the 手绘组合头像: every element, random combinations
@@ -93,6 +88,7 @@ const plain = (o: Partial<AvatarConfig>): AvatarConfig => ({
 });
 
 function AvatarsPreview() {
+  const names = useAvatarText();
   const { n = 40, seed = "pg", only } = Route.useSearch();
   const show = (s: string) => !only || only === s;
   const random = Array.from({ length: n }, (_, i) =>
@@ -135,7 +131,7 @@ function AvatarsPreview() {
                 <Cell
                   key={base}
                   config={plain({ base })}
-                  label={BASE_LABELS[base]}
+                  label={names.base(base)}
                 />
               ))}
             </div>
@@ -144,7 +140,7 @@ function AvatarsPreview() {
                 <Cell
                   key={expr}
                   config={plain({ base: "bear", expr, bg: "dots" })}
-                  label={EXPR_LABELS[expr]}
+                  label={names.expr(expr)}
                 />
               ))}
             </div>
@@ -153,7 +149,7 @@ function AvatarsPreview() {
                 <Cell
                   key={bg}
                   config={plain({ base: "bunny", bg, expr: "laugh" })}
-                  label={BG_LABELS[bg]}
+                  label={names.bg(bg)}
                 />
               ))}
             </div>
@@ -162,7 +158,7 @@ function AvatarsPreview() {
                 <Cell
                   key={color}
                   config={plain({ base: "fox", color, bg: "rays" })}
-                  label={COLOR_LABELS[color]}
+                  label={names.color(color)}
                 />
               ))}
             </div>
@@ -196,7 +192,7 @@ function AvatarsPreview() {
                     expr: AVATAR_EXPRS[i % 6]!,
                     bg: AVATAR_BGS[(i * 5) % 6]!,
                   })}
-                  label={BASE_LABELS[base]}
+                  label={names.base(base)}
                   size={220}
                 />
               ))}

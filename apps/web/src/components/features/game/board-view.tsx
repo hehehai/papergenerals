@@ -1,7 +1,9 @@
 import type { Side, Square } from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
 import type { BoardScene } from "@/game/board-scene";
 import { loadGameFonts } from "@/game/art";
+import { toCanvasLocale } from "@/game/canvas-fonts";
 import { viewport } from "@/game/view-framing";
 import { cn } from "@/lib/utils";
 import { useBoardInsets } from "./board-insets";
@@ -50,12 +52,25 @@ export function BoardView({
   );
   const dismissRef = useRef(dismissHint);
   dismissRef.current = dismissHint;
+  const c = useIntlayer("board");
+  const { locale } = useLocale();
+  const canvasLocale = toCanvasLocale(locale);
+  // Read when the scene is created (once).
+  const paperRef = useRef({
+    locale: canvasLocale,
+    labels: {
+      title: c.paper.title.value,
+      motto: c.paper.motto.value,
+      redFirst: c.paper.redFirst.value,
+    },
+    aria: c.ariaBoard.value,
+  });
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        await loadGameFonts();
+        await loadGameFonts(paperRef.current.locale);
         const { BoardScene } = await import("@/game/board-scene");
         if (cancelled || !containerRef.current) return;
         const scene = new BoardScene(containerRef.current, {
@@ -63,6 +78,9 @@ export function BoardView({
           onSquareClick: (sq) => clickRef.current(sq),
           nudge: game,
           insets: insetsRef.current,
+          locale: paperRef.current.locale,
+          labels: paperRef.current.labels,
+          ariaLabel: paperRef.current.aria,
         });
         // Panning once is proof enough that the player found it.
         scene.onNudge = () => dismissRef.current();
@@ -117,12 +135,12 @@ export function BoardView({
       <div ref={containerRef} className="absolute inset-0" />
       {loading && !failed && (
         <div className="pg-hand absolute inset-0 grid place-items-center text-3xl text-[var(--pg-muted)]">
-          正在削铅笔…
+          {c.loading}
         </div>
       )}
       {failed && (
         <div className="pg-hand absolute inset-0 grid place-items-center p-6 text-center text-2xl">
-          这台设备画不出 3D 棋盘（需要 WebGL）。
+          {c.noWebgl}
         </div>
       )}
       {hintAt && (

@@ -22,7 +22,8 @@ import {
   type Side,
   stickersOf,
 } from "@papergenerals/game";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   DoodleBadge,
   DoodleCard,
@@ -32,8 +33,8 @@ import {
 import { FONTS, INK, sideColor } from "@/game/art";
 import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
 import type { PaperCutout } from "@/game/cutout";
-import { setIdsOf } from "@/game/sets";
-import { useCharacterSets } from "@/game/sets/use-sets";
+import { useGameWords } from "@/game/game-words";
+import { usePieceSetText } from "@/game/sets/set-text";
 import { sketchCutout } from "@/game/sketch-cutout";
 import { drawStickers } from "@/game/stickers";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,6 @@ import {
   type PieceSourcePick,
   PieceSourceToggle,
   SetGallery,
-  setName,
 } from "./piece-set-picker";
 
 /** Short names of the piece types (马, 帅/将…), for labels. */
@@ -59,9 +59,30 @@ export function pieceStatusOf(d: PieceDesign | null): PieceStatus {
   return hasDrawing(d) ? "drawn" : "classic";
 }
 
+/**
+ * A piece type for labels in the page's language: 「马」「帅/将」 on Chinese
+ * pages, "Horse (马)" on English ones.
+ */
+export function usePieceLabel() {
+  const words = useGameWords();
+  return useCallback(
+    (t: PieceType) =>
+      words.locale === "en"
+        ? `${words.piece(t)} (${PIECE_NAMES.r[t]})`
+        : pieceShortName(t),
+    [words]
+  );
+}
+
 /** 「自绘纸片」 / 「自绘铁丝」: a drawn piece's label (its display style). */
-export const drawnLabel = (d: PieceDesign | null) =>
-  drawingDisplayOf(d) === "wire" ? "自绘铁丝" : "自绘纸片";
+export function useDrawnLabel() {
+  const { setCard: c } = useIntlayer("workshop");
+  return useCallback(
+    (d: PieceDesign | null) =>
+      drawingDisplayOf(d) === "wire" ? c.drawnWire.value : c.drawnPaper.value,
+    [c]
+  );
+}
 
 /**
  * The 2D cut-out of a piece's picture: a built-in character (drawn on the
@@ -210,15 +231,10 @@ export function Thumb({
   );
 }
 
-const STATUS_BADGE: Record<
+const STATUS_TONE: Record<
   PieceStatus,
-  [string, "green" | "purple" | "yellow" | "ghost"]
-> = {
-  drawn: ["已完成 ✓", "green"],
-  ai: ["AI 纸片", "purple"],
-  builtin: ["角色", "yellow"],
-  classic: ["未绘制", "ghost"],
-};
+  "green" | "purple" | "yellow" | "ghost"
+> = { drawn: "green", ai: "purple", builtin: "yellow", classic: "ghost" };
 
 export interface SetCardProps {
   designs: PieceSetDesigns;
@@ -250,7 +266,16 @@ export function SetCard({
   onPickCharacter,
   onPickSet,
 }: SetCardProps) {
-  const defs = useCharacterSets(setIdsOf(designs));
+  const { setCard: c } = useIntlayer("workshop");
+  const names = usePieceSetText();
+  const drawnLabel = useDrawnLabel();
+  const pieceLabel = usePieceLabel();
+  const badges: Record<PieceStatus, string> = {
+    drawn: c.status.drawn.value,
+    ai: c.status.ai.value,
+    builtin: c.status.builtin.value,
+    classic: c.status.classic.value,
+  };
   const status = PIECE_TYPES.map((t) =>
     pieceStatusOf(designs.pieces[t] ?? null)
   );
@@ -262,10 +287,11 @@ export function SetCard({
   return (
     <DoodleCard className="p-4 sm:p-6" data-testid="set-card">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="font-hand text-4xl">我的套装</h2>
+        <h2 className="font-hand text-4xl">{c.title}</h2>
         <p className="text-lg" data-testid="set-progress">
-          已完成 <b className="font-normal text-crayon-green-text">{own}</b>
-          {builtin > 0 && ` · 角色 ${builtin}`} · 未绘制 {classic}
+          {c.done} <b className="font-normal text-crayon-green-text">{own}</b>
+          {builtin > 0 && c.builtinCount({ n: builtin })}
+          {c.emptyCount({ n: classic })}
         </p>
       </div>
       <DoodleProgress
@@ -276,7 +302,7 @@ export function SetCard({
         bonusColor="#f0c040"
         color="#7fae5a"
         height={20}
-        label={`7 种棋子里画好了 ${own} 种`}
+        label={c.progress({ n: own }).value}
       />
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -285,16 +311,17 @@ export function SetCard({
           const st = status[i]!;
           const selected = t === type;
           const n = stickersOf(d).length;
-          const [badge, tone] = STATUS_BADGE[st];
+          const badge = badges[st];
+          const tone = STATUS_TONE[st];
           const art = builtinArtOf(d);
           const sub =
             st === "builtin" && art
-              ? (defs[art.id]?.names[t] ?? setName(art.id))
+              ? names.character(art.id, t)
               : st === "ai"
-                ? "AI 纸片"
+                ? c.aiPaper.value
                 : st === "drawn"
                   ? drawnLabel(d)
-                  : "经典棋子";
+                  : c.classic.value;
           return (
             <DoodleCard
               key={t}
@@ -309,8 +336,8 @@ export function SetCard({
                 type="button"
                 onClick={() => onSelect(t)}
                 aria-pressed={selected}
-                aria-label={`${pieceShortName(t)} · ${sub}`}
-                title={art ? `${setName(art.id)} · ${sub}` : undefined}
+                aria-label={`${pieceLabel(t)} · ${sub}`}
+                title={art ? `${names.setName(art.id)} · ${sub}` : undefined}
                 className="dd-focus relative flex w-full flex-col items-center rounded-lg"
               >
                 <Thumb
@@ -337,7 +364,7 @@ export function SetCard({
                 </span>
                 {n > 0 && (
                   <span className="font-hand text-base leading-4 text-faint">
-                    {n} 张贴纸
+                    {c.stickers(n)}
                   </span>
                 )}
               </button>
@@ -359,7 +386,7 @@ export function SetCard({
                   className="dd-focus absolute top-[38%] left-1/2 -translate-x-1/2 rounded-lg bg-paper-white/90 px-2 font-hand text-2xl whitespace-nowrap text-crayon-blue hover:-rotate-2"
                   data-testid="go-draw"
                 >
-                  + 去绘制
+                  {c.goDraw}
                 </button>
               )}
               <PieceSourceToggle
@@ -377,8 +404,8 @@ export function SetCard({
           rotate={-3}
           className="col-span-2 self-center text-base leading-snug sm:col-span-1"
         >
-          小贴士：底座永远保留汉字，对手一眼就认得出是什么棋～
-          {!signedIn && " 登录后套装存到账号，换设备也能用。"}
+          {c.tip}
+          {!signedIn && c.tipSignIn}
         </StickyNote>
       </div>
 
@@ -391,7 +418,7 @@ export function SetCard({
         data-testid="black-row"
       >
         <span className="shrink-0 font-hand text-xl text-ink-soft">
-          黑方预览
+          {c.blackRow}
         </span>
         {PIECE_TYPES.map((t) => {
           const d = designs.pieces[t] ?? null;
@@ -400,7 +427,7 @@ export function SetCard({
               key={t}
               type="button"
               title={PIECE_NAMES.b[t]}
-              aria-label={`黑方 ${PIECE_NAMES.b[t]}`}
+              aria-label={c.blackPiece({ piece: PIECE_NAMES.b[t] }).value}
               onClick={() => onSelect(t)}
               className={cn(
                 "dd-focus shrink-0 rounded-lg transition-transform hover:-rotate-3",
@@ -420,10 +447,9 @@ export function SetCard({
         })}
       </div>
       <p className="mt-3 text-[15px] text-pencil">
-        每种棋子只画一次，「阵营色」的线在红 / 黑方自动换成{" "}
-        <span className="text-crayon-red-line">朱红彩铅</span> /{" "}
-        <span className="text-crayon-blue-line">靛蓝圆珠笔</span>
-        配色 · 没画的棋子用经典棋子补
+        {c.footer1} <span className="text-crayon-red-line">{c.vermilion}</span>{" "}
+        / <span className="text-crayon-blue-line">{c.indigo}</span>
+        {c.footer2}
       </p>
     </DoodleCard>
   );

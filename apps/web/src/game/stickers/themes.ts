@@ -42,9 +42,8 @@ export interface PieceAnchors {
 }
 
 export interface DecorTheme {
+  /** Also the key of its name in stickers.content.ts `themes` (「绅士」). */
   id: string;
-  /** 「绅士」 */
-  name: string;
   emoji?: string;
   /** The stickers for one piece type (replacing its current stickers). */
   apply: (type: PieceType, at: PieceAnchors) => Sticker[];
@@ -134,7 +133,6 @@ const FLOWER_COLORS = ["#f06595", "#fab005", "#cc5de8", "#ff8787"];
 export const DECOR_THEMES: DecorTheme[] = [
   {
     id: "gentleman",
-    name: "绅士",
     emoji: "🎩",
     apply: (type, at) => {
       if (type === "K" || type === "A")
@@ -147,7 +145,6 @@ export const DECOR_THEMES: DecorTheme[] = [
   },
   {
     id: "garden",
-    name: "花园",
     emoji: "🌷",
     apply: (type, at) => {
       const i = "KABNRCP".indexOf(type);

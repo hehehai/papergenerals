@@ -44,14 +44,12 @@ export interface AiGameState {
   undosUsed: number;
 }
 
-export const AI_TIME_CONTROLS: {
-  label: string;
-  value: AiTimeControl | null;
-}[] = [
-  { label: "不计时", value: null },
-  { label: "10 分钟", value: { initialMs: 600_000, incrementMs: 0 } },
-  { label: "5+3", value: { initialMs: 300_000, incrementMs: 3000 } },
-  { label: "15+10", value: { initialMs: 900_000, incrementMs: 10_000 } },
+/** Clock choices on the setup page (labels: `useGameWords().tc`). */
+export const AI_TIME_CONTROLS: { value: AiTimeControl | null }[] = [
+  { value: null },
+  { value: { initialMs: 600_000, incrementMs: 0 } },
+  { value: { initialMs: 300_000, incrementMs: 3000 } },
+  { value: { initialMs: 900_000, incrementMs: 10_000 } },
 ];
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {

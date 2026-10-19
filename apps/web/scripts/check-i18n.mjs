@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
  * 漏翻检查: Chinese text written straight into code (outside *.content.ts
- * dictionaries and comments) in the parts of the site that are already
- * bilingual. See docs/多语言开发.md.
+ * dictionaries and comments) anywhere in src/, except the paths in EXCLUDED
+ * (/panel, dev pages, hidden billing, server fallbacks). See
+ * docs/多语言开发.md.
  *
  *   pnpm --filter web check:i18n
  *
- * Add a file or folder to TRANSLATED once it is fully translated (phase 2
- * extends the list). Brand / language names that stay Chinese on purpose
- * are in ALLOWED.
+ * Brand / language names that stay Chinese on purpose are in ALLOWED; a
+ * line that must keep Chinese for another reason (board decoration, date
+ * pattern) ends with an `// i18n-keep: <why>` comment.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -16,57 +17,59 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../src/", import.meta.url));
 
-/** Paths (relative to src/) whose code must not contain Chinese text. */
-const TRANSLATED = [
-  "components/i18n",
-  "components/features/app/layout",
-  "components/features/app/auth",
-  "components/features/app/account",
-  "components/features/app/feedback",
-  "components/features/app/profile/account-tab.tsx",
-  "components/features/app/profile/session-tab.tsx",
-  "components/features/app/profile/data-management-tab.tsx",
-  "components/features/app/profile/profile-form.tsx",
-  "components/features/app/profile/social-links-field.tsx",
-  "components/features/app/profile/profile-social-links.ts",
-  "components/features/app/profile/change-email-dialog.tsx",
-  "components/features/app/profile/change-password-dialog.tsx",
-  "components/features/app/profile/set-password-dialog.tsx",
-  "components/features/app/profile/verify-email-dialog.tsx",
-  "components/features/game/home-view.tsx",
-  "components/features/game/home-cards.tsx",
-  "components/features/game/open-rooms.tsx",
-  "components/features/game/create-room.tsx",
-  "components/features/game/join-room.tsx",
-  "components/features/game/sound-settings.tsx",
-  "lib/auth-errors.ts",
-  "lib/validation.ts",
-  "routes/{-$locale}/route.tsx",
-  "routes/{-$locale}/(auth)",
-  "routes/{-$locale}/(app)/route.tsx",
-  "routes/{-$locale}/(app)/index.tsx",
-  "routes/{-$locale}/(app)/about.tsx",
-  "routes/{-$locale}/(app)/404.tsx",
-  "routes/{-$locale}/(app)/$.tsx",
-  "routes/{-$locale}/(app)/(user)/feedback.tsx",
-  "routes/{-$locale}/(app)/(user)/account/route.tsx",
-  "routes/{-$locale}/(app)/(user)/account/index.tsx",
-  "routes/{-$locale}/(app)/(user)/account/profile.tsx",
-  "routes/{-$locale}/(app)/(user)/account/settings.tsx",
-  "routes/{-$locale}/(app)/(user)/account/avatar.tsx",
-];
+/**
+ * Every file under src/ must be free of Chinese text outside dictionaries,
+ * except these paths (relative to src/), each with the reason it may keep
+ * Chinese. Since phase 2 the whole user-facing site is bilingual, so new
+ * files are checked automatically.
+ */
+const EXCLUDED = {
+  // 管理后台: Chinese only (docs/多语言开发.md §7)
+  "routes/(admin)": "/panel is Chinese only",
+  "components/features/panel": "/panel is Chinese only",
+  "components/shared/data-table": "tables of /panel",
+  "components/shared/reason-dialog.tsx": "ban reason dialog of /panel",
+  "components/shared/date-picker.tsx": "used by /panel only",
+  "components/shared/theme-toggle.tsx": "used by /panel only",
+  "components/ui/sidebar.tsx": "/panel sidebar",
+  "components/ui/pagination.tsx": "tables of /panel",
+  "components/ui/command.tsx": "unused shadcn default",
+  "components/ui/rating.tsx": "unused shadcn default",
+  "hooks/use-copy.ts": "used by /panel only",
+  // dev-only preview pages (404 in production)
+  "routes/{-$locale}/(app)/dev.doodle.tsx": "dev preview page",
+  "routes/{-$locale}/(app)/dev.sets.tsx": "dev preview page",
+  "routes/{-$locale}/(app)/dev.avatars.tsx": "dev preview page",
+  // paid plans are hidden (site.billingEnabled = false): /prices and
+  // /account/subscription are 404; translate them when billing comes back
+  "routes/{-$locale}/(app)/prices.tsx": "hidden billing",
+  "routes/{-$locale}/(app)/(user)/account/subscription.tsx": "hidden billing",
+  "components/features/app/profile/subscription-tab.tsx": "hidden billing",
+  "lib/subscription.ts": "hidden billing (also used by /panel)",
+  // server code: Chinese fallback messages next to error codes (the pages
+  // translate the codes), and names stored for both players
+  "game-server": "room server: Chinese fallbacks next to error codes",
+  "functions/sign-in-password.ts": "server function: fallbacks next to codes",
+};
 
 /** Chinese that stays on purpose (the 纸上谈兵 wordmark, language names…). */
-const ALLOWED = new Set(["纸上", "谈", "兵", "中文", "中", "封禁"]);
+const ALLOWED = new Set(["纸上谈兵", "纸上", "谈", "兵", "中文", "中", "封禁"]);
+
+/** A line ending in this comment may keep Chinese (say why after it). */
+const KEEP = "i18n-keep";
 
 const CJK = /[㐀-鿿！-～　-〿]+/g;
 
-function files(path) {
-  const full = join(root, path);
-  if (statSync(full).isFile()) return [full];
-  return readdirSync(full, { recursive: true })
-    .map((f) => join(full, String(f)))
-    .filter((f) => /\.(tsx?|mjs)$/.test(f) && statSync(f).isFile());
+const excluded = Object.keys(EXCLUDED).map((p) => join(root, p));
+const isExcluded = (file) =>
+  excluded.some((p) => file === p || file.startsWith(p + "/"));
+
+function files() {
+  return readdirSync(root, { recursive: true })
+    .map((f) => join(root, String(f)))
+    .filter(
+      (f) => /\.(tsx?|mjs)$/.test(f) && statSync(f).isFile() && !isExcluded(f)
+    );
 }
 
 /** Blank out comments, keeping line numbers. */
@@ -77,10 +80,13 @@ function stripComments(src) {
 }
 
 let problems = 0;
-for (const file of TRANSLATED.flatMap(files)) {
+const all = files();
+for (const file of all) {
   if (file.endsWith(".content.ts")) continue;
-  const lines = stripComments(readFileSync(file, "utf8")).split("\n");
+  const source = readFileSync(file, "utf8").split("\n");
+  const lines = stripComments(source.join("\n")).split("\n");
   lines.forEach((line, i) => {
+    if (source[i]?.includes(KEEP)) return;
     const hits = (line.match(CJK) ?? []).filter((h) => !ALLOWED.has(h));
     if (hits.length === 0) return;
     problems++;
@@ -94,4 +100,6 @@ if (problems) {
   console.log(`\n${problems} line(s) with Chinese text outside dictionaries.`);
   process.exit(1);
 }
-console.log(`check-i18n: ok (${TRANSLATED.length} translated paths)`);
+console.log(
+  `check-i18n: ok (${all.length} files checked, ${Object.keys(EXCLUDED).length} paths excluded)`
+);
