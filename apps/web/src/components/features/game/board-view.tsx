@@ -63,22 +63,28 @@ export function BoardView({
   const c = useIntlayer("board");
   const { locale } = useLocale();
   const canvasLocale = toCanvasLocale(locale);
-  // Read when the scene is created (once).
+  // Read when the scene is created (once per variant).
+  const paper = variant === "chess" ? c.paperChess : c.paper;
   const paperRef = useRef({
     locale: canvasLocale,
-    labels: {
-      title: c.paper.title.value,
-      motto: c.paper.motto.value,
-      redFirst: c.paper.redFirst.value,
-    },
+    labels: { title: "", motto: "", redFirst: "" },
     aria: c.ariaBoard.value,
   });
+  paperRef.current.labels = {
+    title: paper.title.value,
+    motto: paper.motto.value,
+    redFirst: paper.redFirst.value,
+  };
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        await loadGameFonts(paperRef.current.locale);
+        const { labels } = paperRef.current;
+        await loadGameFonts(
+          paperRef.current.locale,
+          labels.title + labels.motto + labels.redFirst
+        );
         const { BoardScene } = await import("@/game/board-scene");
         if (cancelled || !containerRef.current) return;
         const scene = new BoardScene(containerRef.current, {

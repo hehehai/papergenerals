@@ -1,9 +1,11 @@
 /**
  * Hand-drawn look for 2D canvases: pencil lines, colored-pencil hatching,
- * notebook paper, the xiangqi board and little doodles.
+ * notebook paper, the xiangqi and chess boards, piece discs and little
+ * doodles.
  */
-import { SIDE_INK, type Side } from "@papergenerals/game";
+import { type ChessPieceType, SIDE_INK, type Side } from "@papergenerals/game";
 import { CANVAS_FONTS, type CanvasLocale } from "./canvas-fonts";
+import { CHESS_GLYPHS, glyphHollow } from "./chess-glyphs";
 
 /** Chinese faces: piece characters and Chinese pages (see canvas-fonts.ts). */
 export const FONTS = CANVAS_FONTS.zh;
@@ -573,11 +575,125 @@ export function drawXiangqiBoard(
   }
 }
 
+/** Pencil grey of the chess board's lines, shading and coordinates. */
+const CHESS_LEAD = "#4a4038";
+
+/**
+ * The chess board: 8 × 8 squares centred on (cx, cy), `px` pixels per
+ * square. Squares on graph paper: wobbly pencil lines, the dark squares
+ * shaded with pencil hatching (a1 is dark), files a–h / ranks 1–8 written
+ * by hand — upright for White along the bottom and left, upside down for
+ * Black along the top and right (the page turns round when you play Black).
+ */
+export function drawChessBoard(
+  ctx: Ctx,
+  cx: number,
+  cy: number,
+  px: number,
+  locale: CanvasLocale = "zh"
+) {
+  const ox = cx - 4 * px; // left edge
+  const oy = cy - 4 * px; // top edge (rank 8)
+  // Dark squares: soft graphite hatching, each square its own strokes.
+  for (let y = 0; y < 8; y++)
+    for (let x = 0; x < 8; x++) {
+      if ((x + y) % 2 !== 0) continue;
+      const l = ox + x * px;
+      const t = oy + (7 - y) * px;
+      const angle = -0.85 + jit(0.12);
+      const clip = (c: Ctx) => c.rect(l + 1, t + 1, px - 2, px - 2);
+      hatch(ctx, clip, [l, t, l + px, t + px], {
+        color: "#6a5d50",
+        spacing: px * 0.085,
+        angle,
+        width: px * 0.022,
+        alpha: 0.42,
+      });
+      hatch(ctx, clip, [l, t, l + px, t + px], {
+        color: "#7d8db0",
+        spacing: px * 0.16,
+        angle: angle + 0.5,
+        width: px * 0.016,
+        alpha: 0.16,
+      });
+    }
+  const line: PencilOptions = {
+    color: CHESS_LEAD,
+    width: px * 0.03,
+    amp: px * 0.012,
+  };
+  for (let i = 1; i < 8; i++) {
+    pencil(
+      ctx,
+      [
+        [ox, oy + i * px],
+        [ox + 8 * px, oy + i * px],
+      ],
+      { ...line, overshoot: px * 0.05 }
+    );
+    pencil(
+      ctx,
+      [
+        [ox + i * px, oy],
+        [ox + i * px, oy + 8 * px],
+      ],
+      { ...line, overshoot: px * 0.05 }
+    );
+  }
+  const frame: PencilOptions = {
+    ...line,
+    width: px * 0.055,
+    overshoot: px * 0.14,
+  };
+  pencil(
+    ctx,
+    [
+      [ox, oy],
+      [ox + 8 * px, oy],
+      [ox + 8 * px, oy + 8 * px],
+      [ox, oy + 8 * px],
+      [ox, oy],
+    ],
+    frame
+  );
+  const m = px * 0.12;
+  pencil(
+    ctx,
+    [
+      [ox - m, oy - m],
+      [ox + 8 * px + m, oy - m],
+      [ox + 8 * px + m, oy + 8 * px + m],
+      [ox - m, oy + 8 * px + m],
+      [ox - m, oy - m],
+    ],
+    { ...line, width: px * 0.02, alpha: 0.55, overshoot: px * 0.1 }
+  );
+  const font = locale === "en" ? CANVAS_FONTS.en.cute : FONTS.cute;
+  const o = px * 0.42;
+  const label = (text: string, x: number, y: number, rot: number) =>
+    scrawl(ctx, text, x, y, {
+      size: px * 0.3,
+      color: "#6b5f55",
+      font,
+      rot,
+    });
+  for (let i = 0; i < 8; i++) {
+    const file = "abcdefgh"[i]!;
+    const fx = ox + (i + 0.5) * px;
+    label(file, fx, oy + 8 * px + o, 0);
+    label(file, fx, oy - o, Math.PI);
+    const ry = oy + (7.5 - i) * px;
+    label(String(i + 1), ox - o, ry, 0);
+    label(String(i + 1), ox + 8 * px + o, ry, Math.PI);
+  }
+}
+
 // ---------------------------------------------------------------- pieces
-export function pieceFace(
-  char: string,
+/** The paper disc of a classic piece, with `drawCentre` drawn in the middle. */
+function discFace(
   side: Side,
-  size = 256
+  size: number,
+  drawCentre: (ctx: Ctx, s: number) => void
 ): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = c.height = size;
@@ -598,13 +714,129 @@ export function pieceFace(
     width: 3.5 * s,
     alpha: 0.7,
   });
-  scrawl(ctx, char, 128 * s, 134 * s, {
-    size: 120 * s,
-    font: FONTS.brush,
-    color: side === "r" ? INK.rDeep : INK.bDeep,
-    alpha: 1,
-  });
+  drawCentre(ctx, s);
   return c;
+}
+
+/** Xiangqi classic disc: the piece's 汉字 (帅, 车…). */
+export function pieceFace(
+  char: string,
+  side: Side,
+  size = 256
+): HTMLCanvasElement {
+  return discFace(side, size, (ctx, s) =>
+    scrawl(ctx, char, 128 * s, 134 * s, {
+      size: 120 * s,
+      font: FONTS.brush,
+      color: side === "r" ? INK.rDeep : INK.bDeep,
+      alpha: 1,
+    })
+  );
+}
+
+/** Chess classic disc: the hand-drawn silhouette of the piece. */
+export function chessPieceFace(
+  type: ChessPieceType,
+  side: Side,
+  size = 256
+): HTMLCanvasElement {
+  return discFace(side, size, (ctx, s) =>
+    chessGlyph(ctx, type, side, 128 * s, 130 * s, 148 * s)
+  );
+}
+
+/**
+ * A chess piece silhouette (chess-glyphs.ts) centred on (cx, cy), `size`
+ * px tall: White hollow (paper inside, light hatching), Black solid (dense
+ * hatching over a wash, paper-coloured inner lines); wobbly pencil outline.
+ */
+export function chessGlyph(
+  ctx: Ctx,
+  type: ChessPieceType,
+  side: Side,
+  cx: number,
+  cy: number,
+  size: number
+) {
+  const hollow = glyphHollow(side);
+  const deep = side === "r" ? INK.rDeep : INK.bDeep;
+  const col = sideColor(side);
+  const P = ([x, y]: readonly [number, number]): Pt => [
+    cx + (x - 0.5) * size,
+    cy + (y - 0.5) * size,
+  ];
+  const parts = CHESS_GLYPHS[type];
+  const shape = (k: Ctx) => {
+    for (const part of parts) {
+      if (part.kind === "poly") {
+        const pts = part.pts.map(P);
+        k.moveTo(...pts[0]!);
+        for (const p of pts.slice(1)) k.lineTo(...p);
+        k.closePath();
+      } else if (part.kind === "circle") {
+        const [x, y] = P(part.c);
+        k.moveTo(x + part.r * size, y);
+        k.arc(x, y, part.r * size, 0, Math.PI * 2);
+      }
+    }
+  };
+  const box: [number, number, number, number] = [
+    cx - size / 2,
+    cy - size / 2,
+    cx + size / 2,
+    cy + size / 2,
+  ];
+  // Fill: paper (hollow) or an ink wash (solid), then pencil hatching.
+  ctx.save();
+  ctx.beginPath();
+  shape(ctx);
+  ctx.fillStyle = hollow ? "#fffaf0" : deep;
+  ctx.globalAlpha = hollow ? 1 : 0.78;
+  ctx.fill("nonzero");
+  ctx.restore();
+  hatch(ctx, shape, box, {
+    color: hollow ? col : deep,
+    spacing: size * (hollow ? 0.07 : 0.035),
+    angle: -0.8,
+    width: size * (hollow ? 0.012 : 0.018),
+    alpha: hollow ? 0.35 : 0.9,
+  });
+  // Outlines.
+  const line: PencilOptions = {
+    color: deep,
+    width: size * 0.034,
+    amp: size * 0.006,
+    alpha: 0.95,
+  };
+  for (const part of parts) {
+    if (part.kind === "poly") {
+      const pts = part.pts.map(P);
+      pencil(ctx, [...pts, pts[0]!], line);
+    } else if (part.kind === "circle") {
+      const [x, y] = P(part.c);
+      pencilCircle(ctx, x, y, part.r * size, { ...line, amp: size * 0.003 });
+    }
+  }
+  // Inner details: ink on hollow pieces, paper on solid ones.
+  const detail = hollow ? deep : "#fff6e6";
+  for (const part of parts) {
+    if (part.kind === "line")
+      pencil(ctx, part.pts.map(P), {
+        ...line,
+        color: detail,
+        width: size * 0.03,
+        passes: 1,
+      });
+    else if (part.kind === "dot") {
+      const [x, y] = P(part.c);
+      ctx.save();
+      ctx.fillStyle = detail;
+      ctx.beginPath();
+      ctx.arc(x, y, part.r * size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 }
 
 export function pieceSide(side: Side, size = 256): HTMLCanvasElement {
@@ -639,19 +871,27 @@ export function pieceSide(side: Side, size = 256): HTMLCanvasElement {
   return c;
 }
 
-export async function loadGameFonts(locale: CanvasLocale = "zh") {
+/**
+ * Load the faces the board draws with before drawing it (canvas text drawn
+ * before a web font arrives keeps the fallback). `words`: the words written
+ * on the paper (their glyphs, for the unicode-range subsets).
+ */
+export async function loadGameFonts(locale: CanvasLocale = "zh", words = "") {
   if (typeof document === "undefined" || !document.fonts) return;
   const loads = [
-    document.fonts.load(`40px ${FONTS.brush}`, PRELOAD_GLYPHS),
-    document.fonts.load(`40px ${FONTS.hand}`, CN_FILES),
-    document.fonts.load(`40px ${FONTS.cute}`, "123456789z"),
+    document.fonts.load(`40px ${FONTS.brush}`, PRELOAD_GLYPHS + words),
+    document.fonts.load(`40px ${FONTS.hand}`, CN_FILES + words),
+    document.fonts.load(`40px ${FONTS.cute}`, "123456789abcdefghz"),
   ];
   if (locale === "en") {
     const en = CANVAS_FONTS.en;
     loads.push(
       document.fonts.load(`40px ${en.brush}`, "Paper Generals"),
-      document.fonts.load(`40px ${en.hand}`, "river Horses Red moves first"),
-      document.fonts.load(`40px ${en.cute}`, "123456789z")
+      document.fonts.load(
+        `40px ${en.hand}`,
+        "river Horses Red White moves first " + words
+      ),
+      document.fonts.load(`40px ${en.cute}`, "123456789abcdefghz")
     );
   }
   await Promise.all(loads).catch(() => undefined);

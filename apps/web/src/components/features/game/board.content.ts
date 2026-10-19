@@ -25,6 +25,15 @@ const boardContent = {
       }),
       redFirst: t({ zh: "红方先行 →", en: "Red goes first →" }),
     },
+    /** The same page on a chess board. */
+    paperChess: {
+      title: t({ zh: "纸上谈兵", en: "Paper Generals" }),
+      motto: t({
+        zh: "马走日，象走斜",
+        en: "Knights hop, bishops slide",
+      }),
+      redFirst: t({ zh: "白方先行 →", en: "White goes first →" }),
+    },
     nudge: {
       touch: t({
         zh: "两指拖动可以挪棋盘",

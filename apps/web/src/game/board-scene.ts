@@ -5,17 +5,19 @@
 import {
   type Board,
   type CaptureAnim,
+  type ChessPieceType,
   cloneBoard,
   DEFAULT_PIECE_ANIM,
   designOf,
   type IdleAnim,
+  type Piece,
   type PieceSetDesigns,
   type PieceType,
   setPieceTypeOf,
   type Side,
   type Square,
   type Variant,
-  variantRules,
+  pieceLabel,
 } from "@papergenerals/game";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -69,9 +71,9 @@ export interface BoardSceneOptions {
 export interface PaperLabels {
   /** 纸上谈兵 / Paper Generals */
   title: string;
-  /** 马走日，象走田 */
+  /** 马走日，象走田 (chess: 马走日，象走斜) */
   motto: string;
-  /** 红方先行 → */
+  /** 红方先行 → (chess: 白方先行 →) */
   redFirst: string;
 }
 
@@ -108,6 +110,19 @@ const OV_PX = 96;
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
+const sameSq = (a: Square, b: Square) => a[0] === b[0] && a[1] === b[1];
+
+/** Where every piece of a board stands, by id. */
+function squaresOf(board: Board) {
+  const out = new Map<number, { piece: Piece; square: Square }>();
+  board.forEach((row, y) =>
+    row.forEach((p, x) => {
+      if (p) out.set(p.id, { piece: p, square: [x, y] });
+    })
+  );
+  return out;
+}
+
 /**
  * Clear a 2D canvas with a real draw op. A lone clearRect() can be dropped by
  * Chrome's deferred canvas when nothing else is drawn afterwards, leaving stale
@@ -139,6 +154,9 @@ export class BoardScene {
   private trailCtx: CanvasRenderingContext2D;
   private hintCanvas: HTMLCanvasElement;
   private hintCtx: CanvasRenderingContext2D;
+  /** Chess: the ring around a king in check. */
+  private checkCanvas: HTMLCanvasElement;
+  private checkCtx: CanvasRenderingContext2D;
   private ovCanvas: HTMLCanvasElement;
   private ovCtx: CanvasRenderingContext2D;
   private ovTex: THREE.CanvasTexture;
@@ -174,6 +192,8 @@ export class BoardScene {
   private saveTimer = 0;
   private pointers = new Set<number>();
   private clickPointer: number | null = null;
+  /** Legal targets of the selected piece (clicks prefer them, see pick). */
+  private targets: Square[] = [];
   onSquareClick?: (square: Square) => void;
   /** Called while the player pans the board (e.g. to drop a hint). */
   onNudge?: () => void;
@@ -182,7 +202,6 @@ export class BoardScene {
   private labels: PaperLabels;
   /** The variant's board: size, drawing, square positions, framing. */
   private geo: BoardGeometry;
-  private pieceLabel: (side: Side, type: PieceType) => string;
 
   constructor(
     private container: HTMLElement,
@@ -194,7 +213,6 @@ export class BoardScene {
     this.locale = options.locale ?? "zh";
     this.labels = options.labels ?? NO_LABELS;
     this.geo = boardGeometry(options.variant);
-    this.pieceLabel = variantRules(this.geo.variant).pieceLabel;
     if (this.canNudge) {
       const saved = loadNudge();
       this.nudge.set(saved.x, saved.z);
@@ -265,6 +283,8 @@ export class BoardScene {
     this.ovCanvas = mk();
     this.trailCanvas = mk();
     this.hintCanvas = mk();
+    this.checkCanvas = mk();
+    this.checkCtx = this.checkCanvas.getContext("2d")!;
     this.ovCtx = this.ovCanvas.getContext("2d")!;
     this.trailCtx = this.trailCanvas.getContext("2d")!;
     this.hintCtx = this.hintCanvas.getContext("2d")!;
@@ -294,6 +314,11 @@ export class BoardScene {
   }
 
   // ------------------------------------------------------------ public API
+
+  /** The variant this scene draws. */
+  get variant(): Variant {
+    return this.geo.variant;
+  }
 
   setOrientation(side: Side) {
     const flip = side === "b" ? Math.PI : 0;
@@ -387,6 +412,10 @@ export class BoardScene {
 
   /** Snap to a position. `lost` lists captured piece ids per owner side, in capture order. */
   setPosition(board: Board, lost: Record<Side, number[]>) {
+    // A board of another variant (the page switched games and this scene
+    // is about to be replaced): ignore it.
+    if (board.length !== this.geo.ranks || board[0]?.length !== this.geo.files)
+      return;
     this.board = cloneBoard(board);
     this.lost = { r: [...lost.r], b: [...lost.b] };
     this.epoch++;
@@ -438,6 +467,7 @@ export class BoardScene {
     side: Side = "r"
   ) {
     for (const v of this.pieces.values()) v.liftTarget = 0;
+    this.targets = square ? targets : [];
     wipe(this.hintCtx);
     if (square && this.board) {
       const p = this.board[square[1]]![square[0]];
@@ -469,19 +499,72 @@ export class BoardScene {
   }
 
   /**
+   * Chess: ring the king in check (red pencil), or clear it with null.
+   * Xiangqi pages show only the 「将军!」 note.
+   */
+  setCheck(square: Square | null) {
+    wipe(this.checkCtx);
+    if (square) {
+      const [cx, cy] = this.ovPoint(square[0], square[1]);
+      Art.setSeed(square[0] * 13 + square[1] * 7 + 3);
+      Art.pencilCircle(this.checkCtx, cx, cy, 50, {
+        color: "#e03131",
+        width: 6,
+        alpha: 0.85,
+      });
+      Art.pencilCircle(this.checkCtx, cx, cy, 43, {
+        color: "#e03131",
+        width: 3,
+        alpha: 0.5,
+      });
+    }
+    this.composeOverlay();
+  }
+
+  /**
    * Animate a move on the scene's own board copy. `onLand` (optional) fires
    * when the hopping piece touches down (used for the landing sound).
+   *
+   * `after`: the board after the move (chess). The scene compares piece ids
+   * before and after, so a castling rook hops too, a pawn taken en passant
+   * leaves from its own square and a promoted pawn turns into its new
+   * piece. Without it (xiangqi) the piece on `to` is the one captured.
    */
-  async playMove(from: Square, to: Square, onLand?: () => void): Promise<void> {
+  async playMove(
+    from: Square,
+    to: Square,
+    onLand?: () => void,
+    after?: Board
+  ): Promise<void> {
     if (!this.board) return;
     const piece = this.board[from[1]]![from[0]];
     if (!piece) return;
-    const captured = this.board[to[1]]![to[0]];
-    this.board[to[1]]![to[0]] = piece;
-    this.board[from[1]]![from[0]] = null;
+    let captured: { id: number; side: Side; at: Square } | null = null;
+    /** Other pieces that move with this one (the castling rook). */
+    const companions: { id: number; from: Square; to: Square }[] = [];
+    let promoteTo: PieceType | null = null;
+    if (after) {
+      const before = squaresOf(this.board);
+      const next = squaresOf(after);
+      for (const [id, b] of before) {
+        const a = next.get(id);
+        if (!a) captured = { id, side: b.piece.side, at: b.square };
+        else if (id !== piece.id && !sameSq(a.square, b.square))
+          companions.push({ id, from: b.square, to: a.square });
+        else if (id === piece.id && a.piece.type !== piece.type)
+          promoteTo = a.piece.type;
+      }
+      this.board = cloneBoard(after);
+    } else {
+      const victim = this.board[to[1]]![to[0]];
+      if (victim) captured = { id: victim.id, side: victim.side, at: to };
+      this.board[to[1]]![to[0]] = piece;
+      this.board[from[1]]![from[0]] = null;
+    }
     if (captured) this.lost[captured.side].push(captured.id);
     const v = this.pieces.get(piece.id)!;
     v.liftTarget = 0;
+    this.targets = [];
     wipe(this.hintCtx);
 
     const a = this.geo.toWorld(from[0], from[1]);
@@ -494,27 +577,90 @@ export class BoardScene {
     this.fadeTrails();
     Art.setSeed(Math.floor(Math.random() * 1e6));
     const drawUpTo = this.drawTrail(from, to, piece.side, 0);
+    const others = companions.map((m) => ({
+      v: this.pieces.get(m.id),
+      a: this.geo.toWorld(m.from[0], m.from[1]),
+      b: this.geo.toWorld(m.to[0], m.to[1]),
+      reveal: this.drawTrail(m.from, m.to, piece.side, 0),
+    }));
     let flown = false;
-    if (captured && hold) {
+    const fly = () => {
       flown = true;
-      this.captureOut(captured.id, captured.side, piece.side, to, capture!);
-    }
+      this.captureOut(
+        captured!.id,
+        captured!.side,
+        piece.side,
+        captured!.at,
+        capture!
+      );
+    };
+    if (captured && hold) fly();
     await this.tween(dur, (t) => {
       const e = ease(t);
       v.root.position.lerpVectors(a, b, e);
       v.root.position.y = Math.sin(Math.PI * e) * (0.5 + dist * 0.07);
       v.lift.scale.set(1, 1 + Math.sin(Math.PI * e) * 0.15, 1);
       drawUpTo(e);
-      if (captured && !flown && t > 0.7) {
-        flown = true;
-        this.captureOut(captured.id, captured.side, piece.side, to, capture!);
+      // The rook starts a beat later and lands with the king.
+      const k = ease(Math.min(1, Math.max(0, (t - 0.25) / 0.75)));
+      for (const o of others) {
+        if (!o.v) continue;
+        o.v.root.position.lerpVectors(o.a, o.b, k);
+        o.v.root.position.y = Math.sin(Math.PI * k) * 0.45;
+        o.reveal(k);
       }
+      if (captured && !flown && t > 0.7) fly();
     });
     onLand?.();
     await this.tween(220, (t) => {
       const s = Math.sin(t * Math.PI) * (1 - t);
       v.lift.scale.set(1 + s * 0.25, 1 - s * 0.35, 1 + s * 0.25);
+      for (const o of others)
+        o.v?.lift.scale.set(1 + s * 0.2, 1 - s * 0.3, 1 + s * 0.2);
     });
+    v.lift.scale.set(1, 1, 1);
+    for (const o of others) o.v?.lift.scale.set(1, 1, 1);
+    if (promoteTo) await this.promote(v, to, promoteTo);
+  }
+
+  /** Promotion: the pawn jumps, spins and comes down as its new piece, with sparkles. */
+  private async promote(v: PieceView, at: Square, type: PieceType) {
+    const epoch = this.epoch;
+    const [cx, cy] = this.ovPoint(at[0], at[1]);
+    Art.setSeed(at[0] * 31 + at[1] * 17 + 5);
+    let swapped = false;
+    let sparkled = false;
+    await this.tween(900, (t) => {
+      if (this.epoch !== epoch) return;
+      const up = Math.sin(Math.PI * Math.min(1, t * 1.15));
+      // High enough to show above the pieces in front of it.
+      v.root.position.y = Math.max(0, up) * 1.5;
+      v.lift.rotation.y = ease(t) * Math.PI * 2;
+      const pop = 1 + Math.max(0, up) * 0.18;
+      v.lift.scale.set(pop, pop, pop);
+      if (!swapped && t >= 0.5) {
+        swapped = true;
+        this.setPieceType(v, type);
+      }
+      if (!sparkled && t >= 0.35) {
+        sparkled = true;
+        for (let i = 0; i < 9; i++) {
+          const ang = (i / 9) * Math.PI * 2 + Math.random() * 0.4;
+          const r = 58 + Math.random() * 34;
+          Art.doodleStar(
+            this.trailCtx,
+            cx + Math.cos(ang) * r,
+            cy + Math.sin(ang) * r,
+            12 + Math.random() * 9,
+            i % 2 ? "#e8a400" : Art.sideColor(v.side)
+          );
+        }
+        this.composeOverlay();
+      }
+    });
+    if (!swapped && this.pieces.get(v.id) === v) this.setPieceType(v, type);
+    v.root.position.y = 0;
+    v.lift.rotation.y = 0;
     v.lift.scale.set(1, 1, 1);
   }
 
@@ -683,7 +829,9 @@ export class BoardScene {
     if (!t) {
       Art.setSeed(key.charCodeAt(0) * 31 + key.charCodeAt(1));
       t = new THREE.CanvasTexture(
-        Art.pieceFace(this.pieceLabel(side, type), side)
+        this.geo.variant === "chess"
+          ? Art.chessPieceFace(type as ChessPieceType, side)
+          : Art.pieceFace(pieceLabel(this.geo.variant, side, type), side)
       );
       t.colorSpace = THREE.SRGBColorSpace;
       this.faceTextures.set(key, t);
@@ -704,7 +852,11 @@ export class BoardScene {
 
   private ensurePiece(id: number, side: Side, type: PieceType): PieceView {
     const existing = this.pieces.get(id);
-    if (existing) return existing;
+    if (existing) {
+      // A promoted pawn keeps its id (resync after a promotion).
+      if (existing.type !== type) this.setPieceType(existing, type);
+      return existing;
+    }
     const root = new THREE.Group();
     const lift = new THREE.Group();
     root.add(lift);
@@ -740,6 +892,15 @@ export class BoardScene {
     this.pieces.set(id, v);
     this.refreshFigure(v);
     return v;
+  }
+
+  /** A piece changes type (chess promotion): new face, new figure. */
+  private setPieceType(v: PieceView, type: PieceType) {
+    v.type = type;
+    const mats = v.base.material as THREE.Material[];
+    (mats[1] as THREE.MeshBasicMaterial).map = this.faceTexture(v.side, type);
+    mats[1]!.needsUpdate = true;
+    this.refreshFigure(v);
   }
 
   private refreshFigure(v: PieceView) {
@@ -809,6 +970,7 @@ export class BoardScene {
   private composeOverlay() {
     wipe(this.ovCtx);
     this.ovCtx.drawImage(this.trailCanvas, 0, 0);
+    this.ovCtx.drawImage(this.checkCanvas, 0, 0);
     this.ovCtx.drawImage(this.hintCanvas, 0, 0);
     this.ovTex.needsUpdate = true;
   }
@@ -1123,20 +1285,48 @@ export class BoardScene {
       targets.push(v.base);
       if (v.figure) targets.push(v.figure);
     }
-    const hit = this.ray
+    const hits = this.ray
       .intersectObjects(targets, true)
-      .find((h) => h.object.userData.pid !== undefined);
-    if (hit && this.board) {
-      const id = hit.object.userData.pid as number;
+      .filter((h) => h.object.userData.pid !== undefined);
+    const squareOfId = (id: number): Square | null => {
+      if (!this.board) return null;
       const { files, ranks } = this.geo;
       for (let y = 0; y < ranks; y++)
         for (let x = 0; x < files; x++)
           if (this.board[y]![x]?.id === id) return [x, y];
-    }
+      return null;
+    };
     const hp = this.ray.intersectObject(this.paper)[0];
-    if (!hp) return null;
-    const lp = this.world.worldToLocal(hp.point.clone());
-    return this.geo.squareAt(lp.x, lp.z);
+    const lp = hp ? this.world.worldToLocal(hp.point.clone()) : null;
+    const paperSquare = lp ? this.geo.squareAt(lp.x, lp.z) : null;
+    // A piece is selected: a standing figure in front may hide the square
+    // the player means (a capture on the far rank). Anything under the
+    // pointer that is a legal target wins.
+    if (this.targets.length) {
+      const isTarget = (q: Square | null) =>
+        !!q && this.targets.some((t) => sameSq(t, q));
+      for (const h of hits) {
+        const q = squareOfId(h.object.userData.pid as number);
+        if (isTarget(q)) return q;
+      }
+      if (isTarget(paperSquare)) return paperSquare;
+    }
+    // A tall figure in front may cover the disc of the piece behind it:
+    // when the pointer is on that disc and on its square, the disc wins.
+    if (paperSquare && hits.length > 1) {
+      const disc = hits.find(
+        (h) =>
+          h.object === this.pieces.get(h.object.userData.pid as number)?.base
+      );
+      const q = disc && squareOfId(disc.object.userData.pid as number);
+      if (q && sameSq(q, paperSquare)) return q;
+    }
+    const hit = hits[0];
+    if (hit) {
+      const q = squareOfId(hit.object.userData.pid as number);
+      if (q) return q;
+    }
+    return paperSquare;
   }
 
   private frame = (now: number) => {
