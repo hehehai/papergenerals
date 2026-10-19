@@ -18,8 +18,17 @@ import {
   type Variant,
   variantOf,
 } from "@papergenerals/game";
+import { getRouteApi } from "@tanstack/react-router";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useIntlayer } from "react-intlayer";
 import {
   Cloud,
@@ -30,6 +39,7 @@ import {
   RoughBox,
   Star,
   Sun,
+  TONES,
   Underline,
   Whale,
 } from "@/components/doodle";
@@ -37,14 +47,18 @@ import {
   AI_TIME_CONTROLS,
   type AiGameState,
   type AiSettings,
+  aiGameOver,
   aiRemainingMs,
+  clearAiGame,
   loadAiGame,
   loadAiSettings,
   newAiGame,
+  pausedAiGame,
   saveAiGame,
   saveAiSettings,
   settingsOf,
   type SideChoice,
+  unfinishedAiGames,
 } from "@/game/ai-game";
 import {
   moveSounds,
@@ -67,6 +81,7 @@ import { checkSquare, ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { authClient } from "@/lib/auth-client";
 import { useLocalizedPath } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { boardInset } from "./board-insets";
 import { BoardView } from "./board-view";
 import {
@@ -87,13 +102,15 @@ import {
 } from "./game-hud";
 import { PieceCharacter } from "./piece-character";
 import { PromotionPicker } from "./promotion-picker";
-import { VariantCards } from "./variant-ui";
+import { VariantCards, VariantIcon } from "./variant-ui";
 import { ResultPanel, type ResultPlayer, verdictFor } from "./result-panel";
 import { SoundButton } from "./sound-settings";
 
 /** The computer never answers faster than this (feels less robotic). */
 const MIN_THINK_MS = 450;
 const HINT_TIME_MS = 1200;
+
+const aiRoute = getRouteApi("/{-$locale}/ai");
 
 /** Engine level names and blurbs in the page's language. */
 function useLevelText(): Record<EngineLevel, { label: string; blurb: string }> {
@@ -133,27 +150,35 @@ export function AiGameView() {
     timeControl: null,
   }));
   const gameRef = useRef<AiGameState | null>(null);
-  const setGame = useCallback((g: AiGameState | null) => {
+  const setGame = useCallback((g: AiGameState) => {
     gameRef.current = g;
     setGameState(g);
     saveAiGame(g);
   }, []);
 
-  useEffect(() => {
-    const saved = loadAiGame();
-    setSettings(loadAiSettings());
-    gameRef.current = saved;
-    setGameState(saved);
-    setSetupOpen(!saved);
-    setLoaded(true);
-  }, []);
-
   const engine = useMemo(() => new EngineClient(), []);
   useEffect(() => () => engine.dispose(), [engine]);
+
+  // The game on screen follows `?play=<variant>` (see routes/ai.tsx): set
+  // when a game starts or is continued, so a refresh comes back to it; no
+  // `play` (links from the header, home page, menus) = the setup page.
+  const { play } = aiRoute.useSearch();
+  const navigate = useLocalizedNavigate();
+  const showGame = useCallback(
+    (v: Variant | null) =>
+      navigate({ to: "/ai", search: v ? { play: v } : {}, replace: true }),
+    [navigate]
+  );
+  /** Save the game on screen with its clock stopped (it is left for now). */
+  const leaveGame = useCallback(() => {
+    const s = gameRef.current;
+    if (s && !aiGameOver(s)) setGame(pausedAiGame(s));
+  }, [setGame]);
 
   const [thinking, setThinking] = useState(false);
   const [hinting, setHinting] = useState(false);
   const [levelOpen, setLevelOpen] = useState(false);
+  const [newGameOpen, setNewGameOpen] = useState(false);
   const [classicOnly, setClassicOnly] = useState(false);
   const [lastInfo, setLastInfo] = useState<{
     depth: number;
@@ -498,27 +523,91 @@ export function AiGameView() {
     });
   };
 
+  /** A new game (replaces the saved game of its variant only). */
   const startGame = useCallback(
     (next: AiSettings) => {
       engine.cancel();
+      // A game of the other variant on screen stays saved, clock stopped.
+      const cur = gameRef.current;
+      if (cur && variantOf(cur) !== next.variant) leaveGame();
       saveAiSettings(next);
       setSettings(next);
       setGame(newAiGame(next));
       setSetupOpen(false);
       setLevelOpen(false);
+      setNewGameOpen(false);
       setLastInfo(null);
       setResultPeek(false);
       resync();
+      showGame(next.variant);
     },
-    [engine, resync, setGame]
+    [engine, resync, setGame, leaveGame, showGame]
   );
 
-  const restart = () => {
+  /** 「结束这一盘」: forget the game on screen, back to the setup page. */
+  const endGame = useCallback(() => {
     const s = gameRef.current;
-    if (!s) return setSetupOpen(true);
-    if (s.moves.length && !over && !confirm(t.confirmRestart.value)) return;
-    startGame(settingsOf(s));
-  };
+    engine.cancel();
+    setNewGameOpen(false);
+    setPromo(null);
+    if (s) {
+      setSettings(settingsOf(s));
+      clearAiGame(variantOf(s));
+    }
+    gameRef.current = null;
+    setGameState(null);
+    resync();
+    showGame(null);
+  }, [engine, resync, showGame]);
+
+  useEffect(() => {
+    if (!loaded) setSettings(loadAiSettings());
+    const cur = gameRef.current;
+    if (!play) {
+      // To the setup page, with the settings of the game left (if any). The
+      // game stays saved (clock stopped); nothing is on screen behind.
+      if (cur) {
+        engine.cancel();
+        leaveGame();
+        setSettings(settingsOf(cur));
+        gameRef.current = null;
+        setGameState(null);
+        setPromo(null);
+        setLastInfo(null);
+        setResultPeek(false);
+        animating.current = animating.current.then(() => syncScene());
+      }
+      setSetupOpen(true);
+      setLoaded(true);
+      return;
+    }
+    const saved = loadAiGame(play);
+    if (!saved) {
+      // Nothing to come back to (finished elsewhere, storage cleared).
+      setSettings((s) => ({ ...s, variant: play }));
+      setSetupOpen(true);
+      setLoaded(true);
+      showGame(null);
+      return;
+    }
+    if (cur?.id === saved.id) {
+      // Back to the game on screen (or one just started): restart its clock.
+      setGame({ ...cur, turnStartedAt: Date.now() });
+    } else {
+      // Another game (「回到…那盘」 in the 新的一局 panel): this one stays saved.
+      engine.cancel();
+      if (cur) leaveGame();
+      gameRef.current = saved;
+      setGameState(saved);
+      setLastInfo(null);
+      setResultPeek(false);
+      // Same variant: the scene is already up, show the new position.
+      animating.current = animating.current.then(() => syncScene());
+    }
+    setSetupOpen(false);
+    setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [play]);
 
   const changeLevel = (lv: EngineLevel) => {
     const s = gameRef.current;
@@ -684,14 +773,23 @@ export function AiGameView() {
             {t.actions.resign}
           </DoodleButton>
         )}
+        <DoodleButton
+          aria-expanded={newGameOpen}
+          data-testid="ai-new-game"
+          onClick={() => {
+            setLevelOpen(false);
+            setNewGameOpen((v) => !v);
+          }}
+          size={size}
+          tone="yellow"
+        >
+          {t.actions.newGame}
+        </DoodleButton>
       </>
     ) : null;
 
   const tools = (block: boolean) => (
     <>
-      <DoodleButton block={block} onClick={restart} size="xs">
-        {t.actions.restart}
-      </DoodleButton>
       <DoodleButton
         block={block}
         onClick={() => sceneRef.current?.resetView()}
@@ -783,14 +881,7 @@ export function AiGameView() {
                   {t.actions.level}
                 </DoodleButton>
                 {levelOpen && game && (
-                  <LevelPicker
-                    current={game.level}
-                    onPick={changeLevel}
-                    onSetup={() => {
-                      setLevelOpen(false);
-                      setSetupOpen(true);
-                    }}
-                  />
+                  <LevelPicker current={game.level} onPick={changeLevel} />
                 )}
               </div>
               {tools(false)}
@@ -832,14 +923,7 @@ export function AiGameView() {
             </div>
             {levelOpen && game && (
               <div className="absolute top-[140px] right-3 z-40">
-                <LevelPicker
-                  current={game.level}
-                  onPick={changeLevel}
-                  onSetup={() => {
-                    setLevelOpen(false);
-                    setSetupOpen(true);
-                  }}
-                />
+                <LevelPicker current={game.level} onPick={changeLevel} />
               </div>
             )}
             <div
@@ -884,7 +968,7 @@ export function AiGameView() {
             })()}
             onAgain={() => startGame(settingsOf(game))}
             onPeekChange={setResultPeek}
-            onSetup={() => setSetupOpen(true)}
+            onSetup={() => showGame(null)}
             onUndo={() => {
               setResultPeek(false);
               undo();
@@ -896,12 +980,30 @@ export function AiGameView() {
           />
         )}
 
+        {newGameOpen && game && !setupOpen && (
+          <NewGamePanel
+            compact={!wide}
+            game={game}
+            onCancel={() => setNewGameOpen(false)}
+            onContinue={(v) => {
+              setNewGameOpen(false);
+              showGame(v);
+            }}
+            onEnd={endGame}
+            onRestart={(next) => startGame(next)}
+            onSetup={() => {
+              setNewGameOpen(false);
+              showGame(null);
+            }}
+            over={over}
+          />
+        )}
+
         {loaded && setupOpen && (
           <SetupPage
-            initial={game ? settingsOf(game) : settings}
-            onResume={() => setSetupOpen(false)}
+            initial={settings}
+            onContinue={showGame}
             onStart={startGame}
-            resumable={!!game && !over}
           />
         )}
       </div>
@@ -1026,11 +1128,9 @@ function AiResult({
 function LevelPicker({
   current,
   onPick,
-  onSetup,
 }: {
   current: EngineLevel;
   onPick: (level: EngineLevel) => void;
-  onSetup: () => void;
 }) {
   const { levelPicker: c } = useIntlayer("ai-game");
   const levelText = useLevelText();
@@ -1057,28 +1157,316 @@ function LevelPicker({
           </DoodleButton>
         ))}
       </div>
-      <button
-        className="mt-2 font-hand text-[18px] text-pencil underline"
-        onClick={onSetup}
-        type="button"
-      >
-        {c.setup}
-      </button>
     </DoodleCard>
+  );
+}
+
+/**
+ * 「新的一局」 during a game: start over, switch to the other game (back to
+ * its unfinished game, or a new one), more settings, end this game, cancel.
+ * Choices that throw away moves ask once, right in the panel.
+ */
+function NewGamePanel({
+  game,
+  over,
+  compact,
+  onRestart,
+  onContinue,
+  onSetup,
+  onEnd,
+  onCancel,
+}: {
+  game: AiGameState;
+  over: boolean;
+  compact: boolean;
+  onRestart: (settings: AiSettings) => void;
+  onContinue: (variant: Variant) => void;
+  onSetup: () => void;
+  onEnd: () => void;
+  onCancel: () => void;
+}) {
+  const { newGame: c } = useIntlayer("ai-game");
+  const words = useGameWords();
+  const variant = variantOf(game);
+  const otherVariant: Variant = variant === "chess" ? "xiangqi" : "chess";
+  const settings = settingsOf(game);
+  // The other game's unfinished save, if any (read once, when opened).
+  const [otherSave] = useState(
+    () => unfinishedAiGames().find((g) => variantOf(g) === otherVariant) ?? null
+  );
+  const [asking, setAsking] = useState<"restart" | "end" | null>(null);
+  // Moves would be lost: ask first.
+  const atStake = !over && game.moves.length > 0;
+  const name = words.variantName(variant);
+  const otherName = words.variantName(otherVariant);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  const confirmRow = (text: ReactNode, onYes: () => void) => (
+    <div
+      className="flex flex-wrap items-center gap-2 px-1 py-1"
+      data-testid="ai-new-game-confirm"
+      role="alert"
+    >
+      <span className="w-full font-hand text-[18px] leading-snug text-crayon-red">
+        {text}
+      </span>
+      <DoodleButton onClick={onYes} size="sm" tone="red">
+        {c.yes}
+      </DoodleButton>
+      <DoodleButton onClick={() => setAsking(null)} size="sm">
+        {c.no}
+      </DoodleButton>
+    </div>
+  );
+
+  return (
+    <div
+      className={cn(
+        "absolute inset-0 z-40 flex justify-center bg-[rgb(244_239_227/0.55)] p-3",
+        compact
+          ? "items-end pb-[max(env(safe-area-inset-bottom),12px)]"
+          : "items-center"
+      )}
+      data-testid="ai-new-game-panel"
+    >
+      <button
+        aria-label={c.cancel.value}
+        className="absolute inset-0 cursor-default"
+        onClick={onCancel}
+        tabIndex={-1}
+        type="button"
+      />
+      <DoodleCard
+        aria-labelledby="ai-new-game-title"
+        className="relative max-h-full w-full max-w-[420px] overflow-y-auto px-4 pt-4 pb-4"
+        role="dialog"
+        rotate={-0.6}
+        tape="top-right"
+        tone="white"
+      >
+        <h2
+          className="font-brush text-[30px] leading-tight text-ink"
+          id="ai-new-game-title"
+        >
+          {c.title}
+        </h2>
+        {!over && (
+          <p className="mt-0.5 font-hand text-[17px] leading-snug text-pencil">
+            {c.saved}
+          </p>
+        )}
+        <div className="mt-3 grid gap-2">
+          {asking === "restart" ? (
+            confirmRow(c.restartConfirm, () => onRestart(settings))
+          ) : (
+            <PanelChoice
+              choice="restart"
+              hint={c.restartHint({ variant: name })}
+              onClick={() =>
+                atStake ? setAsking("restart") : onRestart(settings)
+              }
+              title={c.restart}
+              tone="yellow"
+            />
+          )}
+          {otherSave ? (
+            <>
+              <PanelChoice
+                choice="continue-other"
+                hint={c.continueOtherHint({
+                  round: words.round(roundOf(otherSave.moves.length)),
+                })}
+                icon={<VariantIcon variant={otherVariant} />}
+                onClick={() => onContinue(otherVariant)}
+                title={c.continueOther({ variant: otherName })}
+                tone="purple"
+              />
+              <button
+                className="-mt-0.5 self-start px-2 text-left font-hand text-[17px] text-pencil underline decoration-dotted underline-offset-4 hover:text-ink"
+                data-choice="new-other"
+                onClick={() =>
+                  onRestart({ ...settings, variant: otherVariant })
+                }
+                type="button"
+              >
+                {c.newOther({ variant: otherName })}
+              </button>
+            </>
+          ) : (
+            <PanelChoice
+              choice="switch"
+              hint={c.switchHint}
+              icon={<VariantIcon variant={otherVariant} />}
+              onClick={() => onRestart({ ...settings, variant: otherVariant })}
+              title={c.switchTo({ variant: otherName })}
+              tone="purple"
+            />
+          )}
+          <PanelChoice
+            choice="setup"
+            hint={c.moreHint}
+            onClick={onSetup}
+            title={c.more}
+            tone="plain"
+          />
+          {asking === "end" ? (
+            confirmRow(c.endConfirm, onEnd)
+          ) : (
+            <PanelChoice
+              choice="end"
+              hint={c.endHint}
+              onClick={() => (atStake ? setAsking("end") : onEnd())}
+              title={c.end}
+              tone="red"
+            />
+          )}
+        </div>
+        <div className="mt-3 flex justify-end">
+          <DoodleButton
+            data-choice="cancel"
+            onClick={onCancel}
+            size="sm"
+            tone="ghost"
+          >
+            {c.cancel}
+          </DoodleButton>
+        </div>
+      </DoodleCard>
+    </div>
+  );
+}
+
+/** One choice of the 「新的一局」 panel: what it does, and a line on what happens. */
+function PanelChoice({
+  choice,
+  title,
+  hint,
+  icon,
+  tone,
+  onClick,
+}: {
+  choice: string;
+  title: ReactNode;
+  hint: ReactNode;
+  icon?: ReactNode;
+  tone: "yellow" | "purple" | "plain" | "red";
+  onClick: () => void;
+}) {
+  const t = TONES[tone];
+  return (
+    <button
+      className="dd-focus relative isolate flex w-full items-center gap-2.5 px-3.5 py-2 text-left transition-transform hover:-rotate-[0.6deg]"
+      data-choice={choice}
+      onClick={onClick}
+      type="button"
+    >
+      <RoughBox
+        bg={t.bg}
+        fill={t.fill}
+        hachureGap={12}
+        seed={`ng-${choice}`}
+        stroke={t.stroke}
+        strokeWidth={1.8}
+      />
+      {icon && <span className="shrink-0 text-[26px]">{icon}</span>}
+      <span className="min-w-0">
+        <span className="block font-cute text-[20px] leading-tight text-ink">
+          {title}
+        </span>
+        <span className="block font-hand text-[17px] leading-snug text-pencil">
+          {hint}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** 「继续上一盘」: one unfinished saved game, opened with one click. */
+function ContinueCard({
+  game,
+  onOpen,
+  seed,
+}: {
+  game: AiGameState;
+  onOpen: () => void;
+  seed: number;
+}) {
+  const variant = variantOf(game);
+  const { setup: c } = useIntlayer("ai-game");
+  const words = useGameWords(variant);
+  const level = useLevelText()[game.level].label;
+  const plies = game.moves.length;
+  const turn: Side = plies % 2 === 0 ? "r" : "b";
+  return (
+    <button
+      className="dd-focus group relative isolate flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-left transition-transform hover:-rotate-1 sm:flex-nowrap lg:gap-4 lg:px-5 lg:py-4"
+      data-testid="ai-continue-card"
+      data-variant={variant}
+      onClick={onOpen}
+      type="button"
+    >
+      <RoughBox
+        bg="#fff6dc"
+        fill="#f3c24a"
+        fillWeight={1}
+        hachureGap={16}
+        seed={seed}
+        shadow
+        stroke="#8a6a10"
+        strokeWidth={2.4}
+      />
+      <VariantIcon className="text-[40px] lg:text-[52px]" variant={variant} />
+      <span className="min-w-0 flex-1 basis-[12rem]">
+        <span className="block font-cute text-[21px] leading-tight text-ink lg:text-[22px]">
+          {c.continue.round({
+            variant: words.variantName(variant),
+            round: (
+              <span className="whitespace-nowrap">
+                {words.round(roundOf(plies))}
+              </span>
+            ),
+          })}
+        </span>
+        <span className="block font-hand text-[16px] leading-snug text-pencil lg:text-[18px]">
+          {c.continue.meta({
+            level,
+            side: words.side(game.human),
+            clock: words.tc(game.timeControl),
+          })}
+        </span>
+        <span className="block font-hand text-[16px] leading-snug text-crayon-red lg:text-[17px]">
+          {turn === game.human ? c.continue.yourMove : c.continue.computerMove}
+        </span>
+      </span>
+      <span className="relative isolate ml-auto shrink-0 px-3.5 py-1 font-cute text-[17px] text-ink transition-transform group-hover:translate-x-0.5 lg:text-[19px]">
+        <RoughBox
+          bg="#fffdf6"
+          seed={seed + 40}
+          shape="pill"
+          stroke="#2f2b3a"
+          strokeWidth={1.8}
+        />
+        {c.continue.open}
+      </span>
+    </button>
   );
 }
 
 function SetupPage({
   initial,
-  resumable,
   onStart,
-  onResume,
+  onContinue,
 }: {
   initial: AiSettings;
-  resumable: boolean;
   onStart: (s: AiSettings) => void;
-  onResume: () => void;
+  onContinue: (variant: Variant) => void;
 }) {
+  // Unfinished saved games (one per game), last played first.
+  const [saved] = useState(unfinishedAiGames);
   const [variant, setVariant] = useState<Variant>(initial.variant);
   const [level, setLevel] = useState(initial.level);
   const [side, setSide] = useState<SideChoice>(initial.side);
@@ -1137,6 +1525,36 @@ function SetupPage({
             <SoundButton />
           </div>
         </header>
+
+        {saved.length > 0 && (
+          <section
+            aria-labelledby="ai-continue-title"
+            className="mt-5 lg:mt-7"
+            data-testid="ai-continue"
+          >
+            <h2
+              className="font-hand text-[24px] text-ink-soft"
+              id="ai-continue-title"
+            >
+              {c.continue.title}
+            </h2>
+            <div
+              className={cn(
+                "mt-2 grid gap-3 lg:gap-4",
+                saved.length > 1 && "lg:grid-cols-2"
+              )}
+            >
+              {saved.map((g, i) => (
+                <ContinueCard
+                  game={g}
+                  key={g.id}
+                  onOpen={() => onContinue(variantOf(g))}
+                  seed={11 + i}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         <DoodleCard
           className="mt-6 px-5 pt-5 pb-6 lg:mt-8 lg:px-8"
@@ -1277,15 +1695,18 @@ function SetupPage({
             >
               {c.start}
             </DoodleButton>
-            {resumable && (
-              <DoodleButton onClick={onResume} size="md" tone="blue">
-                {c.resume}
-              </DoodleButton>
-            )}
             <DoodleButton render={<LocalizedLink to="/" />} size="md">
               {c.lobby}
             </DoodleButton>
           </div>
+          {saved.some((g) => variantOf(g) === variant) && (
+            <p
+              className="mt-3 font-hand text-[17px] text-faint"
+              data-testid="ai-replaces-note"
+            >
+              {c.replaces({ variant: words.variantName(variant) })}
+            </p>
+          )}
         </DoodleCard>
       </div>
     </div>

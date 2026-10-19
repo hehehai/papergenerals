@@ -54,6 +54,7 @@
 
 - 自研引擎（MIT，非 GPL；中国象棋、国际象棋各一个，国际象棋不用 Stockfish），四档难度：新手 / 普通 / 高手 / 大师
 - 在浏览器的 Web Worker 里计算，**不占服务器资源**；支持提示、悔棋、刷新续玩
+- 进入时先选棋种；两种棋各存一盘没下完的棋，设置页顶部「继续上一盘」一键回去；对局中「新的一局」可以重新开始、换成另一种棋（或回到那盘）、改设置、结束这一盘
 
 ### 🎨 棋子工坊
 
@@ -114,6 +115,8 @@
 | ![工坊画后](docs/screenshots/chess/p6-workshop-chess-queen-d-zh.jpg)  | ![工坊套装](docs/screenshots/chess/p6-workshop-chess-sets-d-zh.jpg) |
 | **建房选棋种**                                                        | **人机设置（王和后）**                                              |
 | ![建房](docs/screenshots/chess/create-room-d-zh.jpg)                  | ![人机设置](docs/screenshots/chess/p6-ai-setup-d-zh.jpg)            |
+| **人机 · 继续上一盘（两种棋各一盘）**                                 | **对局中「新的一局」**                                              |
+| ![继续上一盘](docs/screenshots/chess/p8-setup-two-d-zh.jpg)           | ![新的一局](docs/screenshots/chess/p8-new-game-panel-d-zh.jpg)      |
 
 **每套的后**（`/dev/sets?only=queens`，两边是同套的王）
 

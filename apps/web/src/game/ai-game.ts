@@ -1,6 +1,7 @@
 /**
  * 人机对战 state: a plain, serialisable record of one game against the
- * built-in engine, persisted to localStorage so a refresh resumes it.
+ * built-in engine, persisted to localStorage (one save per 棋种) so a
+ * refresh resumes it and the setup page can offer 「继续上一盘」.
  */
 import {
   DEFAULT_VARIANT,
@@ -13,6 +14,7 @@ import {
   PROMOTION_PIECE_TYPES,
   type Side,
   type Variant,
+  VARIANTS,
   variantInfo,
   variantOf,
 } from "@papergenerals/game";
@@ -26,7 +28,7 @@ export interface AiTimeControl {
 }
 
 export interface AiSettings {
-  /** 棋种 (no picker yet: always xiangqi; settings saved before are xiangqi). */
+  /** 棋种 (settings saved before variants are xiangqi). */
   variant: Variant;
   level: EngineLevel;
   side: SideChoice;
@@ -52,6 +54,8 @@ export interface AiGameState {
   ended: { result: GameResult; reason: EndReason } | null;
   hintsUsed: number;
   undosUsed: number;
+  /** Epoch ms of the last save (orders 「继续上一盘」; none before saves per variant). */
+  savedAt?: number;
 }
 
 /** Clock choices on the setup page (labels: `useGameWords().tc`). */
@@ -69,7 +73,13 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   timeControl: null,
 };
 
-const GAME_KEY = "pg-ai-game";
+/**
+ * One unfinished game per variant: `pg-ai-game:xiangqi`, `pg-ai-game:chess`.
+ * Before that there was a single `pg-ai-game` (any variant, no `variant` =
+ * xiangqi): it is moved to its variant's key on the first load.
+ */
+const LEGACY_GAME_KEY = "pg-ai-game";
+export const aiGameKey = (variant: Variant) => `pg-ai-game:${variant}`;
 const SETTINGS_KEY = "pg-ai-settings";
 
 export function newAiGame(settings: AiSettings): AiGameState {
@@ -123,10 +133,9 @@ const isMove = (variant: Variant, m: unknown): m is Move => {
   );
 };
 
-/** Load the saved game; anything malformed or unreplayable is dropped. */
-export function loadAiGame(): AiGameState | null {
+/** A saved game parsed and checked; anything malformed or unreplayable is null. */
+export function parseAiGame(raw: string | null): AiGameState | null {
   try {
-    const raw = localStorage.getItem(GAME_KEY);
     if (!raw) return null;
     const g = JSON.parse(raw) as AiGameState;
     if (g?.variant !== undefined && !variantInfo(g.variant)?.playable)
@@ -134,6 +143,7 @@ export function loadAiGame(): AiGameState | null {
     const variant = variantOf(g);
     if (
       g?.v !== 1 ||
+      typeof g.id !== "string" ||
       !(g.level in ENGINE_LEVELS) ||
       (g.human !== "r" && g.human !== "b") ||
       !Array.isArray(g.moves) ||
@@ -143,19 +153,75 @@ export function loadAiGame(): AiGameState | null {
     // Every move must replay legally.
     if (replay(g.moves, variant).game.moves.length !== g.moves.length)
       return null;
-    // The clock was paused while the page was closed.
-    return { ...g, variant, turnStartedAt: Date.now() };
+    return { ...g, variant };
   } catch {
     return null;
   }
 }
 
-export function saveAiGame(game: AiGameState | null) {
+/**
+ * Move the old single save (`pg-ai-game`) to its variant's key, unless that
+ * variant already has a newer save there. Malformed old saves are dropped.
+ */
+export function migrateLegacyAiGame() {
   try {
-    if (game) localStorage.setItem(GAME_KEY, JSON.stringify(game));
-    else localStorage.removeItem(GAME_KEY);
+    const raw = localStorage.getItem(LEGACY_GAME_KEY);
+    if (raw === null) return;
+    const g = parseAiGame(raw);
+    if (g && localStorage.getItem(aiGameKey(variantOf(g))) === null)
+      localStorage.setItem(aiGameKey(variantOf(g)), JSON.stringify(g));
+    localStorage.removeItem(LEGACY_GAME_KEY);
+  } catch {
+    // storage disabled
+  }
+}
+
+/** The saved game of `variant` (finished or not), or null. */
+export function loadAiGame(variant: Variant): AiGameState | null {
+  migrateLegacyAiGame();
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(aiGameKey(variant));
+  } catch {
+    return null;
+  }
+  const g = parseAiGame(raw);
+  if (!g || variantOf(g) !== variant) return null;
+  // The clock was paused while the page was closed.
+  return { ...g, turnStartedAt: Date.now() };
+}
+
+/** Over by the moves (mate, draw rules) or by `ended` (resign, timeout). */
+export function aiGameOver(game: AiGameState): boolean {
+  return !!game.ended || replay(game.moves, variantOf(game)).game.over;
+}
+
+/** Unfinished saved games of every playable variant, last played first. */
+export function unfinishedAiGames(): AiGameState[] {
+  return VARIANTS.filter((v) => variantInfo(v).playable)
+    .map((v) => loadAiGame(v))
+    .filter((g): g is AiGameState => !!g && !aiGameOver(g))
+    .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+}
+
+/** Save `game` as its variant's game (replaces that variant's save). */
+export function saveAiGame(game: AiGameState) {
+  try {
+    localStorage.setItem(
+      aiGameKey(variantOf(game)),
+      JSON.stringify({ ...game, savedAt: Date.now() })
+    );
   } catch {
     // storage full / disabled: the game just won't survive a refresh
+  }
+}
+
+/** Forget the saved game of `variant` (「结束这一盘」). */
+export function clearAiGame(variant: Variant) {
+  try {
+    localStorage.removeItem(aiGameKey(variant));
+  } catch {
+    // storage disabled
   }
 }
 
@@ -199,4 +265,21 @@ export function aiRemainingMs(
   const base = game.clocks[side];
   if (!running || side !== turn) return base;
   return Math.max(0, base - (now - game.turnStartedAt));
+}
+
+/**
+ * The game with the running turn's clock settled up to `now` (leaving it for
+ * the setup page: the time away is not counted when it is continued).
+ */
+export function pausedAiGame(game: AiGameState, now = Date.now()) {
+  if (!game.clocks || game.ended) return game;
+  const turn: Side = game.moves.length % 2 === 0 ? "r" : "b";
+  return {
+    ...game,
+    clocks: {
+      ...game.clocks,
+      [turn]: Math.max(0, game.clocks[turn] - (now - game.turnStartedAt)),
+    },
+    turnStartedAt: now,
+  };
 }
