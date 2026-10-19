@@ -2,7 +2,9 @@
  * 毕业证书: a hand-drawn certificate (canvas, colored-pencil look: frame,
  * rainbow, stars, a red 毕业 stamp, the two teachers) for winning the
  * graduation game. The name can be changed; 「保存图片」 downloads a PNG.
+ * The subtitle and the text name the game (中国象棋 / 国际象棋).
  */
+import type { Variant } from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleButton, DoodleCard, DoodleInput } from "@/components/doodle";
@@ -94,11 +96,13 @@ async function drawCertificate(
 }
 
 export function LessonCertificate({
+  variant,
   name,
   date,
   onClose,
   onRename,
 }: {
+  variant: Variant;
   name: string;
   date: number;
   onClose: () => void;
@@ -110,10 +114,11 @@ export function LessonCertificate({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [draft, setDraft] = useState(name);
   const shown = draft.trim() || c.defaultName.value;
-  const body = c.body({ name: shown }).value;
+  const course = variant === "chess" ? c.chess : c.xiangqi;
+  const body = course.body({ name: shown }).value;
   const words = {
     title: c.title.value,
-    subtitle: c.subtitle.value,
+    subtitle: course.subtitle.value,
     body,
     teachers: c.teachers.value,
     date: formatDate(date, "", canvasLocale),
@@ -142,7 +147,7 @@ export function LessonCertificate({
   return (
     <div
       aria-modal
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(40,34,30,.45)] p-3"
+      className="fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] place-items-center overflow-y-auto bg-[rgba(40,34,30,.45)] p-3"
       data-testid="lesson-certificate"
       onClick={(e) => e.target === e.currentTarget && onClose()}
       role="dialog"

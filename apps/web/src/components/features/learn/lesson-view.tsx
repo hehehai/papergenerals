@@ -31,6 +31,7 @@ import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { useAudioSettings, useGameAudio } from "@/game/audio";
 import { busGain } from "@/game/audio/settings";
 import type { BoardScene } from "@/game/board-scene";
+import { GameVariantProvider } from "@/game/game-variant";
 import { COURSES, type CourseEntry, lineUrl } from "@/game/learn/courses";
 import { Narrator, type NarratorState } from "@/game/learn/narrator";
 import {
@@ -62,7 +63,8 @@ export function LessonPage({
   known: boolean;
 }) {
   const entry = known ? COURSES[variant] : undefined;
-  if (!entry || variant !== "xiangqi") return <NotAvailable />;
+  if (!entry) return <NotAvailable />;
+  if (variant === "chess") return <ChessLessons entry={entry} step={step} />;
   return <XiangqiLessons entry={entry} step={step} />;
 }
 
@@ -75,6 +77,13 @@ function XiangqiLessons({
   step?: string;
 }) {
   const raw = useIntlayer("learn-xiangqi");
+  const text = useMemo(() => courseText(raw), [raw]);
+  return <LessonView entry={entry} stepParam={step} text={text} />;
+}
+
+/** 国际象棋: its dictionary. */
+function ChessLessons({ entry, step }: { entry: CourseEntry; step?: string }) {
+  const raw = useIntlayer("learn-chess");
   const text = useMemo(() => courseText(raw), [raw]);
   return <LessonView entry={entry} stepParam={step} text={text} />;
 }
@@ -108,6 +117,8 @@ export interface LessonContext {
   index: number;
   total: number;
   scene: BoardScene | null;
+  /** The board's box: overlays over the board (the promotion picker) go here. */
+  boardEl: HTMLDivElement | null;
   /** Bumped when a (new) scene is ready: steps re-sync the board. */
   sceneVersion: number;
   /** The step's handler for clicks on the board. */
@@ -329,6 +340,7 @@ function LessonView({
       };
   }, [narrator]);
 
+  const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const { lesson: l } = useIntlayer("learn");
@@ -342,6 +354,7 @@ function LessonView({
     index,
     total: course.steps.length,
     scene,
+    boardEl,
     sceneVersion,
     setBoardClick,
     narration,
@@ -376,70 +389,76 @@ function LessonView({
   );
 
   return (
-    <div
-      className="grid min-h-[calc(100svh-4rem)] grid-cols-1 lg:h-[calc(100svh-4rem)] lg:min-h-0 lg:grid-cols-[minmax(360px,410px)_1fr] xl:grid-cols-[250px_minmax(380px,420px)_1fr]"
-      data-step={step.id}
-      data-testid="lesson"
-    >
-      <aside
-        className="hidden min-h-0 overflow-y-auto border-r border-dashed border-[rgba(47,43,58,.25)] px-3 py-4 xl:block"
-        data-testid="lesson-steps"
-      >
-        {list}
-      </aside>
-      <section className="order-2 min-h-0 lg:order-none lg:overflow-y-auto">
-        <LessonStep ctx={ctx} key={step.id} step={step} />
-      </section>
+    // Game words below (the promotion picker's 后 / 象…) follow the course's game.
+    <GameVariantProvider value={variant}>
       <div
-        className={cn(
-          "relative order-1 h-[46svh] min-h-[300px] lg:order-none lg:h-auto",
-          "sticky top-16 z-10 bg-paper max-lg:border-b max-lg:border-dashed max-lg:border-[rgba(47,43,58,.25)] lg:static"
-        )}
-        data-testid="lesson-board"
+        className="grid min-h-[calc(100svh-4rem)] grid-cols-1 lg:h-[calc(100svh-4rem)] lg:min-h-0 lg:grid-cols-[minmax(360px,410px)_1fr] xl:grid-cols-[250px_minmax(380px,420px)_1fr]"
+        data-step={step.id}
+        data-testid="lesson"
       >
-        <BoardView
-          onReady={onReady}
-          onSquareClick={onSquareClick}
-          orientation="r"
-          variant={variant}
-        />
-        <div className="absolute top-2 right-2 flex items-center gap-1.5">
-          <DoodleButton
-            className="xl:hidden"
-            data-testid="lesson-open-steps"
-            onClick={() => setStepsOpen(true)}
-            size="xs"
-          >
-            {l.openSteps}
-          </DoodleButton>
-          <DoodleButton
-            aria-pressed={!prefs.classic}
-            data-testid="lesson-pieces"
-            onClick={() => setPrefs({ ...prefs, classic: !prefs.classic })}
-            size="xs"
-            title={l.pieces.value}
-          >
-            {prefs.classic ? l.piecesClassic : l.piecesFigures}
-          </DoodleButton>
-        </div>
-      </div>
-      <Sheet onOpenChange={setStepsOpen} open={stepsOpen}>
-        <SheetContent
-          className="w-[min(20rem,86vw)] overflow-y-auto bg-paper p-0 xl:hidden"
-          data-testid="lesson-steps-drawer"
-          side="left"
+        <aside
+          className="hidden min-h-0 overflow-y-auto border-r border-dashed border-[rgba(47,43,58,.25)] px-3 py-4 xl:block"
+          data-testid="lesson-steps"
         >
-          <SheetHeader className="px-4 pt-4 pb-0">
-            <SheetTitle className="font-brush text-[26px]">
-              {l.stepsTitle}
-            </SheetTitle>
-            <SheetDescription className="sr-only">
-              {l.courseName}
-            </SheetDescription>
-          </SheetHeader>
-          <div className="px-3 pb-6">{list}</div>
-        </SheetContent>
-      </Sheet>
-    </div>
+          {list}
+        </aside>
+        <section className="order-2 min-h-0 lg:order-none lg:overflow-y-auto">
+          <LessonStep ctx={ctx} key={step.id} step={step} />
+        </section>
+        <div
+          className={cn(
+            "relative order-1 h-[46svh] min-h-[300px] lg:order-none lg:h-auto",
+            "sticky top-16 z-10 bg-paper max-lg:border-b max-lg:border-dashed max-lg:border-[rgba(47,43,58,.25)] lg:relative lg:top-0"
+          )}
+          data-testid="lesson-board"
+          ref={setBoardEl}
+        >
+          <BoardView
+            onReady={onReady}
+            onSquareClick={onSquareClick}
+            orientation="r"
+            variant={variant}
+          />
+          <div className="absolute top-2 right-2 flex items-center gap-1.5">
+            <DoodleButton
+              className="xl:hidden"
+              data-testid="lesson-open-steps"
+              onClick={() => setStepsOpen(true)}
+              size="xs"
+            >
+              {l.openSteps}
+            </DoodleButton>
+            <DoodleButton
+              aria-pressed={!prefs.classic}
+              data-testid="lesson-pieces"
+              onClick={() => setPrefs({ ...prefs, classic: !prefs.classic })}
+              size="xs"
+              title={l.pieces.value}
+            >
+              {prefs.classic ? l.piecesClassic : l.piecesFigures}
+            </DoodleButton>
+          </div>
+        </div>
+        <Sheet onOpenChange={setStepsOpen} open={stepsOpen}>
+          <SheetContent
+            className="w-[min(20rem,86vw)] overflow-y-auto bg-paper p-0 xl:hidden"
+            data-testid="lesson-steps-drawer"
+            side="left"
+          >
+            <SheetHeader className="px-4 pt-4 pb-0">
+              <SheetTitle className="font-brush text-[26px]">
+                {l.stepsTitle}
+              </SheetTitle>
+              <SheetDescription className="sr-only">
+                {variant === "chess"
+                  ? l.courseName.chess
+                  : l.courseName.xiangqi}
+              </SheetDescription>
+            </SheetHeader>
+            <div className="px-3 pb-6">{list}</div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </GameVariantProvider>
   );
 }

@@ -75,6 +75,7 @@ import { useMyAvatar } from "@/game/avatar/use-my-avatar";
 import { GameVariantProvider } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
 import { getGuestIdentity } from "@/game/guest";
+import { hasGraduated } from "@/game/learn/progress";
 import { replay } from "@/game/replay";
 import { checkSquare, ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
@@ -1090,6 +1091,11 @@ function AiResult({
   const extra: string[] = [];
   if (game.hintsUsed) extra.push(c.hints({ count: game.hintsUsed }).value);
   if (game.undosUsed) extra.push(c.undos({ count: game.undosUsed }).value);
+  // Lost (or drawn) and not through the course of this game yet: the lessons.
+  const variant = variantOf(game);
+  const [offerLessons] = useState(
+    () => verdict !== "win" && !hasGraduated(variant)
+  );
   return (
     <ResultPanel
       durationMs={aiDuration(game)}
@@ -1109,6 +1115,18 @@ function AiResult({
           <DoodleButton onClick={onSetup} size="sm">
             {c.changeSettings}
           </DoodleButton>
+          {offerLessons && (
+            <DoodleButton
+              data-testid="ai-result-learn"
+              render={
+                <LocalizedLink params={{ variant }} to="/learn/$variant" />
+              }
+              size="sm"
+              tone="yellow"
+            >
+              {c.learn}
+            </DoodleButton>
+          )}
         </>
       }
       lastPiece={lastPiece}
@@ -1620,8 +1638,8 @@ function SetupPage({
             <LocalizedLink
               className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
               data-testid="ai-learn-link"
-              params={variant === "xiangqi" ? { variant } : undefined}
-              to={variant === "xiangqi" ? "/learn/$variant" : "/learn"}
+              params={{ variant }}
+              to="/learn/$variant"
             >
               {c.learnLink}
             </LocalizedLink>

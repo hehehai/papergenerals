@@ -69,6 +69,14 @@ export function loadProgress(
   }
 }
 
+/**
+ * Has this device graduated from a game's course? (Without the course's
+ * steps: pages outside the lessons, e.g. the 人机 result, ask this.)
+ */
+export function hasGraduated(variant: Variant): boolean {
+  return loadProgress(variant, []).graduated !== null;
+}
+
 export function saveProgress(variant: Variant, p: LessonProgress) {
   try {
     localStorage.setItem(key(variant), JSON.stringify(p));

@@ -1,17 +1,18 @@
 /**
  * 新手教程 step logic without React: games of a step, judging a practice
  * move (right / why it's wrong), quiz answers, which voiced line explains
- * a mistake. Unit-tested in game/__tests__/learn-xiangqi.test.ts.
+ * a mistake. Unit-tested in game/__tests__/learn-xiangqi.test.ts and
+ * learn-chess.test.ts.
  */
 import {
-  type Board,
+  ChessGame,
   createGame,
   gameFromMoves,
   type Move,
-  type Side,
   type Square,
   type Variant,
   type VariantGame,
+  whyIllegalChess,
   whyIllegalXiangqi,
 } from "@papergenerals/game";
 import type { LessonStep, PracticeGoal, PracticeStep, QuizStep } from "./types";
@@ -30,18 +31,23 @@ export const stepGame = (
     ? gameFromMoves(variant, moves, step.fen)
     : createGame(variant, step.fen);
 
-/** Why a move is illegal in words (a reason code), or null when legal. */
+/**
+ * Why the side to move may not play `move` in `game`, in words (a reason
+ * code: `horse_leg`, `castle_through_check`…), or null when it is legal.
+ * Chess needs the whole position (castling rights, en passant), so this
+ * takes the game, not just the board.
+ */
 export function whyIllegal(
   variant: Variant,
-  board: Board,
-  side: Side,
+  game: VariantGame,
   move: Move
 ): string | null {
   switch (variant) {
     case "xiangqi":
-      return whyIllegalXiangqi(board, side, move);
+      return whyIllegalXiangqi(game.board, game.turn, move);
+    case "chess":
+      return game instanceof ChessGame ? whyIllegalChess(game.fen, move) : null;
     default:
-      // Chess (T2): the lesson pages of chess add their explainer here.
       return null;
   }
 }
@@ -70,7 +76,8 @@ export type PracticeVerdict =
   /**
    * `reason`: the explainer's code (蹩马腿 `horse_leg`…), `wrong_piece`
    * (not the piece of the lesson), `not_task` (legal, not the task),
-   * `not_check` / `not_mate` (puzzles).
+   * `not_check` / `not_mate` (puzzles), `stalemate` (chess: a mate puzzle
+   * answered with a stalemate, a draw).
    */
   | { ok: false; reason: string };
 
@@ -82,10 +89,15 @@ export function judgePractice(
   game: VariantGame,
   move: Move
 ): PracticeVerdict {
-  const illegal = whyIllegal(variant, game.board, game.turn, move);
+  const illegal = whyIllegal(variant, game, move);
   if (illegal) return { ok: false, reason: illegal };
   const goal = step.stages[stage]!.goal;
-  const after = gameFromMoves(variant, [...game.moves, move], step.fen);
+  // A promotion without its piece (the page always asks): a queen.
+  const played: Move =
+    !move.promotion && game.needsPromotion(move.from, move.to)
+      ? { ...move, promotion: "Q" }
+      : move;
+  const after = gameFromMoves(variant, [...game.moves, played], step.fen);
   if (goalReached(goal, move, after)) return { ok: true, after };
   // A lesson about one piece: another piece moved.
   if ("moves" in goal && !goal.moves.some((m) => same(m.from, move.from)))
@@ -93,7 +105,11 @@ export function judgePractice(
   if ("kind" in goal && goal.kind === "check")
     return { ok: false, reason: "not_check" };
   if ("kind" in goal && goal.kind === "mate")
-    return { ok: false, reason: "not_mate" };
+    // Chess: no move and not in check is a draw (逼和), not a win.
+    return {
+      ok: false,
+      reason: after.reason === "stalemate" ? "stalemate" : "not_mate",
+    };
   return { ok: false, reason: "not_task" };
 }
 
