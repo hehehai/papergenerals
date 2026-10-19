@@ -6,7 +6,7 @@
  */
 import type {
   BuiltinPieceArt,
-  PieceType,
+  SetPieceType,
   Side,
   Stroke,
 } from "@papergenerals/game";
@@ -305,7 +305,7 @@ const builtins = new Map<string, PaperAsset>();
  */
 export function builtinPaperArt(
   art: BuiltinPieceArt,
-  type: PieceType,
+  type: SetPieceType,
   side: Side
 ): PaperAsset | null {
   const key = `${art.id}|${type}|${side}`;
@@ -322,7 +322,7 @@ export function builtinPaperArt(
 /** Load the character's set chunk, then build its standee asset. */
 export async function loadBuiltinPaperArt(
   art: BuiltinPieceArt,
-  type: PieceType,
+  type: SetPieceType,
   side: Side
 ): Promise<PaperAsset> {
   await loadSet(art.id);

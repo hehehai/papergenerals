@@ -2,9 +2,9 @@ import {
   type BuiltinArtId,
   builtinDesign,
   PIECE_NAMES,
-  PIECE_TYPES,
+  SET_PIECE_TYPES,
   type PieceDesign,
-  type PieceType,
+  type SetPieceType,
   SAMPLE_SET,
   type Side,
   type StickerId,
@@ -91,7 +91,7 @@ function SetSheet({ id }: { id: BuiltinArtId }) {
           key={side}
           className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-7"
         >
-          {PIECE_TYPES.map((t) => (
+          {SET_PIECE_TYPES.map((t) => (
             <figure key={t} className="flex flex-col items-center">
               <PieceCharacter type={t} side={side} size={112} set={id} />
               <figcaption className="text-center text-sm leading-tight">
@@ -112,7 +112,7 @@ function SetSheet({ id }: { id: BuiltinArtId }) {
       </p>
       <div className="mt-1 flex flex-wrap items-end gap-1 rounded-lg bg-[#efe3c8] p-2">
         {(["r", "b"] as Side[]).flatMap((side) =>
-          PIECE_TYPES.map((t) => (
+          SET_PIECE_TYPES.map((t) => (
             <PieceCharacter
               key={side + t}
               type={t}
@@ -127,7 +127,7 @@ function SetSheet({ id }: { id: BuiltinArtId }) {
         <p className="mt-2 text-sm text-faint">
           建议声音：
           {Object.entries(def.sounds)
-            .map(([t, v]) => `${PIECE_NAMES.r[t as PieceType]}=${v}`)
+            .map(([t, v]) => `${PIECE_NAMES.r[t as SetPieceType]}=${v}`)
             .join(" · ")}
         </p>
       )}
@@ -195,7 +195,7 @@ function ThemeRow({
   // or on 线条套装 / 经典棋子
   const art = set === "lines" || set === "classic" ? null : set;
   const def = useCharacterSets(art ? [art] : [])[art ?? "forest"];
-  const designs = PIECE_TYPES.map((t): PieceDesign | null => {
+  const designs = SET_PIECE_TYPES.map((t): PieceDesign | null => {
     const d = art
       ? builtinDesign(art)
       : set === "lines"
@@ -212,7 +212,7 @@ function ThemeRow({
       <span className="w-24 font-hand text-2xl">
         {theme.emoji} {useStickerText().theme(theme.id)}
       </span>
-      {PIECE_TYPES.map((t, i) => (
+      {SET_PIECE_TYPES.map((t, i) => (
         <Thumb
           key={t}
           design={designs[i] ?? null}

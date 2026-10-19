@@ -13,7 +13,7 @@ import {
   hasDrawing,
   MAX_STICKERS,
   type PieceDesign,
-  type PieceType,
+  type SetPieceType,
   paperArtOf,
   type Sticker,
   STICKER_SCALE_MAX,
@@ -46,7 +46,7 @@ export interface DecorTheme {
   id: string;
   emoji?: string;
   /** The stickers for one piece type (replacing its current stickers). */
-  apply: (type: PieceType, at: PieceAnchors) => Sticker[];
+  apply: (type: SetPieceType, at: PieceAnchors) => Sticker[];
 }
 
 // ---------------------------------------------------------------- anchors
@@ -54,7 +54,7 @@ export interface DecorTheme {
 /** Anchors of a piece as it looks now (character, drawing, classic disc). */
 export function pieceAnchors(
   design: PieceDesign | null,
-  type: PieceType
+  type: SetPieceType
 ): PieceAnchors {
   const art = paperArtOf(design);
   if (art?.kind === "builtin") {
@@ -174,7 +174,7 @@ export const DECOR_THEMES: DecorTheme[] = [
 /** The stickers a theme gives every piece type (≤ MAX_STICKERS each). */
 export function applyTheme(
   theme: DecorTheme,
-  type: PieceType,
+  type: SetPieceType,
   design: PieceDesign | null
 ): Sticker[] {
   return theme.apply(type, pieceAnchors(design, type)).slice(0, MAX_STICKERS);

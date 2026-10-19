@@ -16,7 +16,7 @@ import {
   type PieceDesign,
   type PieceSetDesigns,
   type PieceSounds,
-  type PieceType,
+  type SetPieceType,
   SAMPLE_SET,
   type Side,
 } from "@papergenerals/game";
@@ -108,7 +108,7 @@ function PlainThumb({ id }: { id: "lines" | "classic" }) {
     const ctx = cv.getContext("2d")!;
     const S = cv.height;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    const types: PieceType[] =
+    const types: SetPieceType[] =
       id === "lines" ? ["N", "R", "C"] : ["K", "N", "P"];
     types.forEach((t, i) => {
       ctx.save();
@@ -144,7 +144,7 @@ function PlainThumb({ id }: { id: "lines" | "classic" }) {
 }
 
 /** Pieces shown on a gallery card. */
-const CARD_PIECES: PieceType[] = ["K", "N", "P"];
+const CARD_PIECES: SetPieceType[] = ["K", "N", "P"];
 
 /** A hand-drawn filter chip. */
 function Chip({
@@ -332,7 +332,7 @@ export function CharacterPicker({
   value,
   onPick,
 }: {
-  type: PieceType;
+  type: SetPieceType;
   side: Side;
   value: BuiltinArtId | null;
   onPick: (id: BuiltinArtId) => void;
@@ -385,7 +385,7 @@ export function PieceSourceToggle({
   onPickCharacter,
 }: {
   design: PieceDesign | null;
-  type: PieceType;
+  type: SetPieceType;
   side: Side;
   /** An AI picture is available (on the piece or set aside this session). */
   hasAi: boolean;

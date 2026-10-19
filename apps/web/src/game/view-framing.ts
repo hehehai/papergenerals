@@ -66,55 +66,39 @@ export interface Home {
   bucket: 0 | 1 | 2;
 }
 
-// Points that must stay on screen: the board (grid, margin and the rank
-// labels), figure heads on the far rank, and — on wide screens — the trays of
-// captured pieces beside the board.
-const BOARD_POINTS = [
-  [-4.6, 0, -5.45],
-  [4.6, 0, -5.45],
-  [-4.6, 0, 5.45],
-  [4.6, 0, 5.45],
-  [-4, 1.45, -4.5],
-  [4, 1.45, -4.5],
-  [0, 1.45, -4.5],
-  [-4, 1.45, 4.5],
-  [4, 1.45, 4.5],
-].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-// Demo board (home page card): just the pieces, the paper may run off.
-const DEMO_POINTS = [
-  [-4.45, 0, -4.5],
-  [4.45, 0, -4.5],
-  [-4.45, 0, 4.95],
-  [4.45, 0, 4.95],
-  [-4, 1.45, -4.5],
-  [4, 1.45, -4.5],
-  [0, 1.45, -4.5],
-].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-const TRAY_POINTS = [
-  [-6, 0, 4.4],
-  [-6, 0, -2.9],
-  [6, 0, -4.4],
-  [6, 0, 2.9],
-].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-
 const POLAR = [0.42, 0.6, 0.862] as const;
 /** Fraction of the half-viewport the content may use (a little paper margin). */
 const MARGIN_X = 0.95;
 const MARGIN_Y = 0.94;
+
+/** Points that must stay on screen (per board: `BoardGeometry.frame`). */
+export interface FramePoints {
+  /** The board (grid, margin and labels) and figure heads on the far rank. */
+  board: readonly THREE.Vector3[];
+  /** Demo board (home page card): just the pieces, the paper may run off. */
+  demo: readonly THREE.Vector3[];
+  /** Trays of captured pieces beside the board (wide screens). */
+  trays: readonly THREE.Vector3[];
+}
 
 /**
  * Auto-framed camera for a free area of the given aspect: tilt by layout
  * family, then the closest distance at which the board fits, with the orbit
  * target chosen so the board is vertically centred.
  */
-export function computeHome(aspect: number, fov: number, demo = false): Home {
+export function computeHome(
+  aspect: number,
+  fov: number,
+  frame: FramePoints,
+  demo = false
+): Home {
   const bucket = aspect < 0.8 ? 0 : aspect < 1.2 ? 1 : 2;
   const polar = POLAR[bucket];
-  const board = fit(demo ? DEMO_POINTS : BOARD_POINTS, aspect, fov, polar);
+  const board = fit(demo ? frame.demo : frame.board, aspect, fov, polar);
   // Show the trays of captured pieces too when that costs little (they are
   // also listed on the player cards).
   if (bucket === 2 && !demo) {
-    const all = fit([...BOARD_POINTS, ...TRAY_POINTS], aspect, fov, polar);
+    const all = fit([...frame.board, ...frame.trays], aspect, fov, polar);
     if (all.distance <= board.distance * 1.1) return { ...all, polar, bucket };
   }
   return { ...board, polar, bucket };
@@ -122,7 +106,7 @@ export function computeHome(aspect: number, fov: number, demo = false): Home {
 
 /** Closest camera at which `points` fit, with them centred vertically. */
 function fit(
-  points: THREE.Vector3[],
+  points: readonly THREE.Vector3[],
   aspect: number,
   fov: number,
   polar: number

@@ -410,18 +410,19 @@ export function doodleMountains(ctx: Ctx, x: number, y: number, s: number) {
 }
 
 // ---------------------------------------------------------------- board
-/** Draw the xiangqi board. (ox, oy) = pixel of intersection x=0,y=9; px = pixels per cell. */
+// Board drawings per variant; board-geometry.ts picks one and places it.
 // Chinese drawn on every board (decoration, like the piece characters).
 const RIVER = ["楚 河", "漢 界"] as const; // i18n-keep: 楚河 漢界 stays on English boards
 const CN_FILES = "九八七六五四三二一"; // i18n-keep: Red's file numbers on Chinese pages
 const PRELOAD_GLYPHS = "帅仕相马车炮兵将士象卒楚河漢界纸上谈兵"; // i18n-keep: glyphs to preload
 
 /**
- * The xiangqi board. English pages keep 楚河 漢界 as decoration with a small
+ * The xiangqi board: (ox, oy) = pixel of intersection x = 0, y = 9; px =
+ * pixels per cell. English pages keep 楚河 漢界 as decoration with a small
  * "river" under it, and number Red's files 9…1 in digits (WXF notation)
  * instead of 九…一.
  */
-export function drawBoard(
+export function drawXiangqiBoard(
   ctx: Ctx,
   ox: number,
   oy: number,

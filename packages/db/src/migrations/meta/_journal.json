@@ -15,6 +15,13 @@
       "when": 1792339580763,
       "tag": "0001_avatar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1792381798446,
+      "tag": "0002_variant",
+      "breakpoints": true
     }
   ]
 }

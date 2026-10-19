@@ -7,7 +7,6 @@ import {
   type AvatarConfig,
   type ChatLine,
   type MoveRecord,
-  PIECE_NAMES,
   type PieceType,
   QUICK_CHAT_IDS,
   type QuickChatId,
@@ -26,6 +25,7 @@ import {
   Underline,
 } from "@/components/doodle";
 import { Pen } from "@/components/doodle/lib/pen";
+import { usePieceLabel } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
 import { formatClock } from "@/game/replay";
 import { cn } from "@/lib/utils";
@@ -121,6 +121,7 @@ export function PieceToken({
   size?: number;
 }) {
   const words = useGameWords();
+  const label = usePieceLabel()(side, type);
   return (
     <span
       className="inline-grid shrink-0 place-items-center rounded-full font-cute leading-none"
@@ -132,9 +133,9 @@ export function PieceToken({
         background: side === "r" ? "#fff3e8" : "#eef0fb",
         border: `1.5px solid ${SIDE_INK[side]}`,
       }}
-      title={`${PIECE_NAMES[side][type]} · ${words.piece(type)}`}
+      title={`${label} · ${words.piece(type)}`}
     >
-      {PIECE_NAMES[side][type]}
+      {label}
     </span>
   );
 }

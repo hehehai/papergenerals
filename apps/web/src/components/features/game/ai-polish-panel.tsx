@@ -3,7 +3,7 @@ import {
   type AiPolishStyle,
   PIECE_TYPE_LABELS,
   type PieceDesign,
-  type PieceType,
+  type SetPieceType,
   type Side,
 } from "@papergenerals/game";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +25,7 @@ import { client, getErrorMessage, orpc } from "@/lib/orpc";
 const STYLES: AiPolishStyle[] = ["pencil", "crayon", "ink"];
 
 /** Default subject for the hint per piece type, in the page's language. */
-function usePieceSubjects(): Record<PieceType, string> {
+function usePieceSubjects(): Record<SetPieceType, string> {
   const { subjects: s } = useIntlayer("ai-polish");
   return useMemo(
     () => ({
@@ -47,7 +47,7 @@ function usePieceSubjects(): Record<PieceType, string> {
  */
 function usePieceName() {
   const words = useGameWords();
-  return (type: PieceType) =>
+  return (type: SetPieceType) =>
     words.locale === "en"
       ? `${words.piece(type)} (${PIECE_TYPE_LABELS[type]})`
       : PIECE_TYPE_LABELS[type];
@@ -79,7 +79,7 @@ interface Result {
   cutout: string | null;
   cutoutB: string | null;
   /** The piece it was drawn for (the player may switch pieces meanwhile). */
-  type: PieceType;
+  type: SetPieceType;
 }
 
 type Phase =
@@ -90,12 +90,12 @@ type Phase =
 
 export interface AiPolishPanelProps {
   signedIn: boolean;
-  type: PieceType;
+  type: SetPieceType;
   side: Side;
   design: PieceDesign | null;
   /** Use a generated pair of pictures for a piece (paper standee). */
   onUse: (
-    type: PieceType,
+    type: SetPieceType,
     art: { id: string; url: string; urlB?: string }
   ) => void;
   /** Forget the current piece's picture. */

@@ -8,6 +8,7 @@ import {
   type EndReason,
   type MoveRecord,
   type PieceType,
+  setPieceTypeOf,
   type Side,
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
@@ -250,7 +251,7 @@ function Characters({
     );
   const sidekick =
     lastPiece && lastPiece.side === winner && lastPiece.type !== "K"
-      ? lastPiece.type
+      ? setPieceTypeOf(lastPiece.type)
       : null;
   return (
     <div className="relative flex items-end" aria-hidden>

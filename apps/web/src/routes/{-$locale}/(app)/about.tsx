@@ -1,4 +1,4 @@
-import type { PieceType, Side } from "@papergenerals/game";
+import type { SetPieceType, Side } from "@papergenerals/game";
 import { site } from "@papergenerals/common";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayerAsync } from "intlayer";
@@ -32,20 +32,23 @@ export const Route = createFileRoute("/{-$locale}/(app)/about")({
 function AboutComponent() {
   const c = useIntlayer("about-page");
   const { locale } = useLocale();
-  const HOW: { piece: [PieceType, Side]; title: ReactNode; text: ReactNode }[] =
-    [
-      {
-        piece: ["N", "r"],
-        title: c.how.friendsTitle,
-        text: c.how.friendsText,
-      },
-      { piece: ["P", "b"], title: c.how.drawTitle, text: c.how.drawText },
-      {
-        piece: ["K", "b"],
-        title: c.how.computerTitle,
-        text: c.how.computerText,
-      },
-    ];
+  const HOW: {
+    piece: [SetPieceType, Side];
+    title: ReactNode;
+    text: ReactNode;
+  }[] = [
+    {
+      piece: ["N", "r"],
+      title: c.how.friendsTitle,
+      text: c.how.friendsText,
+    },
+    { piece: ["P", "b"], title: c.how.drawTitle, text: c.how.drawText },
+    {
+      piece: ["K", "b"],
+      title: c.how.computerTitle,
+      text: c.how.computerText,
+    },
+  ];
   return (
     <div className="relative overflow-hidden px-4 pt-10 pb-20 sm:px-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">

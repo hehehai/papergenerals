@@ -16,7 +16,7 @@
 import type {
   BuiltinArtId,
   PieceSounds,
-  PieceType,
+  SetPieceType,
   Side,
 } from "@papergenerals/game";
 import rough from "roughjs";
@@ -406,7 +406,7 @@ export interface CharacterAnchors {
  */
 export interface CharacterSetDef {
   id: BuiltinArtId;
-  bodies: Record<PieceType, Body>;
+  bodies: Record<SetPieceType, Body>;
   /** Custom side palettes (default `PAL`); red vs blue must stay obvious. */
   palette?: (side: Side) => Pal;
   /** Drawing box override (default `DEFAULT_BOX`), e.g. for wide characters. */
@@ -414,7 +414,7 @@ export interface CharacterSetDef {
   /** Suggested piece voices, applied when the whole set is picked. */
   sounds?: PieceSounds;
   /** Sticker anchors per piece type (for dress-up themes). */
-  anchors?: Partial<Record<PieceType, CharacterAnchors>>;
+  anchors?: Partial<Record<SetPieceType, CharacterAnchors>>;
 }
 
 /** Type helper for set files: `export default defineSet({ … })`. */
@@ -450,7 +450,7 @@ const GENERIC_ANCHORS: CharacterAnchors = {
 };
 
 /** A character's sticker anchors in drawing-canvas coords (0..1, y up). */
-export function characterAnchors(def: CharacterSetDef, type: PieceType) {
+export function characterAnchors(def: CharacterSetDef, type: SetPieceType) {
   const a = def.anchors?.[type] ?? GENERIC_ANCHORS;
   return {
     top: unitsToCanvas(a.top),
@@ -473,13 +473,13 @@ function canvas(w: number, h: number) {
   return c;
 }
 
-const seedOf = (type: PieceType, side: Side) =>
+const seedOf = (type: SetPieceType, side: Side) =>
   (type.charCodeAt(0) * 131 + (side === "r" ? 7 : 911)) % 2_000_000;
 
 /** Draw a character in "art" or "sil" mode onto a fresh box canvas. */
 function render(
   def: CharacterSetDef,
-  type: PieceType,
+  type: SetPieceType,
   side: Side,
   mode: "art" | "sil",
   grow = 0,
@@ -558,7 +558,7 @@ const cache = new Map<string, CharacterCutout>();
  */
 export function characterCutout(
   def: CharacterSetDef,
-  type: PieceType,
+  type: SetPieceType,
   side: Side
 ): CharacterCutout {
   const key = `${def.id}|${type}|${side}`;
@@ -633,7 +633,7 @@ const urls = new Map<string, string>();
 /** PNG data URL of the character cut-out (2D illustrations). Browser only. */
 export function characterUrl(
   def: CharacterSetDef,
-  type: PieceType,
+  type: SetPieceType,
   side: Side
 ): string {
   const key = `${def.id}|${type}|${side}`;

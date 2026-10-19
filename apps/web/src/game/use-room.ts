@@ -4,6 +4,7 @@ import {
   type MoveRecord,
   normalizePieceSet,
   type PieceSetDesigns,
+  type PromotionPieceType,
   ROOM_PING,
   ROOM_POLL_INTERVAL_MS,
   ROOM_PONG,
@@ -562,10 +563,22 @@ export function useRoom(code: string, { myDesigns }: Options) {
     };
   }, []);
 
-  /** Optimistically applies nothing: moves are animated when the server confirms. */
+  /**
+   * Optimistically applies nothing: moves are animated when the server
+   * confirms. `promotion`: chess pawns only.
+   */
   const move = useCallback(
-    (from: [number, number], to: [number, number], ply: number) =>
-      send({ t: "move", from, to, ply }),
+    (
+      from: [number, number],
+      to: [number, number],
+      ply: number,
+      promotion?: PromotionPieceType
+    ) =>
+      send(
+        promotion
+          ? { t: "move", from, to, ply, promotion }
+          : { t: "move", from, to, ply }
+      ),
     [send]
   );
 

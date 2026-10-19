@@ -5,7 +5,7 @@
  * settings. Sample files (a few KB each, /audio/*.mp3) are fetched only once
  * sound is enabled and cached decoded. Nothing runs on the server.
  */
-import type { PieceType, Side, SoundPresetId } from "@papergenerals/game";
+import type { SetPieceType, Side, SoundPresetId } from "@papergenerals/game";
 import { MusicLoop } from "./music";
 import {
   type AudioBus,
@@ -294,7 +294,7 @@ class AudioEngine {
 
   /** A piece's voice (棋子语音 bus). */
   pieceVoice(
-    type: PieceType,
+    type: SetPieceType,
     side: Side,
     preset: SoundPresetId,
     capture = false
@@ -306,7 +306,7 @@ class AudioEngine {
   }
 
   /** Workshop ▶ 试听: called from a click, so it may also unlock. */
-  preview(type: PieceType, side: Side, preset: SoundPresetId) {
+  preview(type: SetPieceType, side: Side, preset: SoundPresetId) {
     this.unlock();
     const ctx = this.ctx;
     if (!ctx) return;

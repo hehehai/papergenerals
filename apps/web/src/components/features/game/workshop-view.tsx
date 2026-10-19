@@ -10,14 +10,14 @@ import {
   MAX_STICKERS,
   MAX_STROKES,
   PIECE_NAMES,
-  PIECE_TYPES,
+  SET_PIECE_TYPES,
   paperArtOf,
   type PieceArt,
   type PieceDesign,
   type PieceDisplay,
   pieceLookOf,
   type PieceSetDesigns,
-  type PieceType,
+  type SetPieceType,
   SAMPLE_SET,
   type Side,
   type SoundPresetId,
@@ -142,7 +142,7 @@ function hitStroke(s: Stroke, [x, y]: [number, number], tol: number) {
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 interface History {
-  type: PieceType;
+  type: SetPieceType;
   past: Stroke[][];
   future: Stroke[][];
 }
@@ -154,7 +154,7 @@ export function WorkshopView({
 }: WorkshopViewProps) {
   const [designs, setDesigns] = useState<PieceSetDesigns>(emptyPieceSet);
   const [mode, setMode] = useState<Mode>("draw");
-  const [type, setType] = useState<PieceType>("N");
+  const [type, setType] = useState<SetPieceType>("N");
   const [side, setSide] = useState<Side>("r");
   const [color, setColor] = useState<Stroke["color"]>("auto");
   const [width, setWidth] = useState(1);
@@ -383,7 +383,7 @@ export function WorkshopView({
       art?: PieceArt | null;
       display?: PieceDisplay;
     },
-    forType: PieceType = type
+    forType: SetPieceType = type
   ) => {
     setDesigns((d) => {
       const prev = d.pieces[forType];
@@ -443,25 +443,27 @@ export function WorkshopView({
   };
 
   /** AI pictures set aside this session while a piece shows its character. */
-  const aiStash = useRef<Partial<Record<PieceType, AiPieceArt>>>({});
+  const aiStash = useRef<Partial<Record<SetPieceType, AiPieceArt>>>({});
   /**
    * The drawing style (纸片 / 彩色铁丝) of pieces that show a picture now,
    * to go back to; missing = 纸片.
    */
-  const drawStash = useRef<Partial<Record<PieceType, "sketch" | "wire">>>({});
+  const drawStash = useRef<Partial<Record<SetPieceType, "sketch" | "wire">>>(
+    {}
+  );
   /** Remember piece `t`'s drawing style before it shows a picture. */
-  const stashDrawing = (t: PieceType) => {
+  const stashDrawing = (t: SetPieceType) => {
     const d = designs.pieces[t] ?? null;
     if (d?.display !== "paper") drawStash.current[t] = drawingDisplayOf(d);
   };
   /** The drawing style piece `t` goes back to. */
-  const drawingStyle = (t: PieceType) => {
+  const drawingStyle = (t: SetPieceType) => {
     const d = designs.pieces[t] ?? null;
     return d?.display === "paper"
       ? (drawStash.current[t] ?? "sketch")
       : drawingDisplayOf(d);
   };
-  const pickSource = (t: PieceType, src: PieceSourcePick) => {
+  const pickSource = (t: SetPieceType, src: PieceSourcePick) => {
     setType(t);
     const d = designs.pieces[t] ?? null;
     const ai = aiArtOf(d);
@@ -481,7 +483,7 @@ export function WorkshopView({
     }
   };
   /** Show a character set's character on piece `t` (mix & match). */
-  function pickCharacter(t: PieceType, id: BuiltinArtId) {
+  function pickCharacter(t: SetPieceType, id: BuiltinArtId) {
     setType(t);
     const ai = aiArtOf(designs.pieces[t] ?? null);
     if (ai) aiStash.current[t] = ai;
@@ -490,7 +492,7 @@ export function WorkshopView({
   }
   /** 一键装扮: a theme's stickers on all 7 pieces (null = remove them all). */
   const dressUp = (theme: DecorTheme | null) => {
-    const placed = PIECE_TYPES.reduce(
+    const placed = SET_PIECE_TYPES.reduce(
       (n, t) => n + stickersOf(designs.pieces[t] ?? null).length,
       0
     );
@@ -506,7 +508,7 @@ export function WorkshopView({
       )
     )
       return;
-    for (const t of PIECE_TYPES) {
+    for (const t of SET_PIECE_TYPES) {
       const d = designs.pieces[t] ?? null;
       const next = theme ? applyTheme(theme, t, d) : [];
       if (next.length || stickersOf(d).length)
@@ -514,7 +516,7 @@ export function WorkshopView({
     }
     setSelected(null);
   };
-  const hasAi = (t: PieceType) =>
+  const hasAi = (t: SetPieceType) =>
     !!aiStash.current[t] || !!aiArtOf(designs.pieces[t] ?? null);
   const setStickers = (next: Sticker[]) => updatePiece({ stickers: next });
   const patchSelected = (patch: Partial<Sticker>) => {
@@ -847,7 +849,7 @@ export function WorkshopView({
           value={type}
           onValueChange={setType}
           className="gap-0.5"
-          options={PIECE_TYPES.map((t) => ({
+          options={SET_PIECE_TYPES.map((t) => ({
             value: t,
             label: (
               <span

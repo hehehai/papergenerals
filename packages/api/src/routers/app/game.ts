@@ -15,6 +15,8 @@ import {
   roomCodeSchema,
   roomSettingsSchema,
   type RoomSettings,
+  variantOf,
+  variantSchema,
 } from "@papergenerals/game";
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../../index";
@@ -126,6 +128,7 @@ export const gameRouter = {
       .limit(30);
     return rows.map((r) => ({
       code: r.code,
+      variant: variantOf(r),
       hostName: r.hostName,
       // Rows written before avatars existed: a fixed one from the code.
       hostAvatar: parseAvatar(r.hostAvatar) ?? avatarFromSeed(r.code),
@@ -140,49 +143,62 @@ export const gameRouter = {
     .input(z.object({ code: roomCodeSchema }))
     .handler(async ({ input }) => roomStub(input.code).summary()),
 
-  /** 战绩: wins / losses / draws and the latest games of the signed-in player. */
-  me: protectedProcedure.handler(async ({ context }) => {
-    const userId = context.session.user.id;
-    const { db } = context;
-    const mine = or(eq(games.redUserId, userId), eq(games.blackUserId, userId));
-    const won = or(
-      and(eq(games.redUserId, userId), eq(games.result, "r")),
-      and(eq(games.blackUserId, userId), eq(games.result, "b"))
-    );
-    const row = await db
-      .select({
-        games: sql<number>`count(*)`,
-        wins: sql<number>`coalesce(sum(case when ${won} then 1 else 0 end), 0)`,
-        draws: sql<number>`coalesce(sum(case when ${games.result} = 'draw' then 1 else 0 end), 0)`,
-      })
-      .from(games)
-      .where(mine)
-      .get();
-    const total = Number(row?.games ?? 0);
-    const wins = Number(row?.wins ?? 0);
-    const draws = Number(row?.draws ?? 0);
-    const recent = await db
-      .select()
-      .from(games)
-      .where(mine)
-      .orderBy(desc(games.endedAt))
-      .limit(10);
-    return {
-      games: total,
-      wins,
-      losses: total - wins - draws,
-      draws,
-      recent: recent.map((g) => ({
-        id: g.id,
-        side: g.redUserId === userId ? ("r" as const) : ("b" as const),
-        opponent: g.redUserId === userId ? g.blackName : g.redName,
-        result: g.result,
-        reason: g.reason,
-        plyCount: g.plyCount,
-        endedAt: g.endedAt,
-      })),
-    };
-  }),
+  /**
+   * 战绩: wins / losses / draws and the latest games of the signed-in player,
+   * of one variant (棋种) or of all games when `variant` is left out (the
+   * page shows all for now).
+   */
+  me: protectedProcedure
+    .input(z.object({ variant: variantSchema.optional() }).optional())
+    .handler(async ({ input, context }) => {
+      const userId = context.session.user.id;
+      const { db } = context;
+      const mineAnyVariant = or(
+        eq(games.redUserId, userId),
+        eq(games.blackUserId, userId)
+      );
+      const mine = input?.variant
+        ? and(mineAnyVariant, eq(games.variant, input.variant))
+        : mineAnyVariant;
+      const won = or(
+        and(eq(games.redUserId, userId), eq(games.result, "r")),
+        and(eq(games.blackUserId, userId), eq(games.result, "b"))
+      );
+      const row = await db
+        .select({
+          games: sql<number>`count(*)`,
+          wins: sql<number>`coalesce(sum(case when ${won} then 1 else 0 end), 0)`,
+          draws: sql<number>`coalesce(sum(case when ${games.result} = 'draw' then 1 else 0 end), 0)`,
+        })
+        .from(games)
+        .where(mine)
+        .get();
+      const total = Number(row?.games ?? 0);
+      const wins = Number(row?.wins ?? 0);
+      const draws = Number(row?.draws ?? 0);
+      const recent = await db
+        .select()
+        .from(games)
+        .where(mine)
+        .orderBy(desc(games.endedAt))
+        .limit(10);
+      return {
+        games: total,
+        wins,
+        losses: total - wins - draws,
+        draws,
+        recent: recent.map((g) => ({
+          id: g.id,
+          variant: variantOf(g),
+          side: g.redUserId === userId ? ("r" as const) : ("b" as const),
+          opponent: g.redUserId === userId ? g.blackName : g.redName,
+          result: g.result,
+          reason: g.reason,
+          plyCount: g.plyCount,
+          endedAt: g.endedAt,
+        })),
+      };
+    }),
 
   pieceSet: {
     get: protectedProcedure.handler(async ({ context }) => {

@@ -9,10 +9,13 @@ import {
   type EngineSearchOptions,
   type EngineSearchResult,
   type Move,
+  type Variant,
 } from "@papergenerals/game";
 
 export interface EngineRequest {
   id: number;
+  /** 棋种: which engine answers. */
+  variant: Variant;
   /** Game moves from the initial position (keeps repetition history). */
   moves: Move[];
   options: EngineSearchOptions;
@@ -49,6 +52,7 @@ export class EngineClient {
   }
 
   search(
+    variant: Variant,
     moves: readonly Move[],
     options: EngineSearchOptions,
     { timeoutMs }: { timeoutMs?: number } = {}
@@ -56,9 +60,11 @@ export class EngineClient {
     this.cancel();
     const request: EngineRequest = {
       id: ++this.seq,
+      variant,
       moves: moves.map((m) => ({
         from: [m.from[0], m.from[1]],
         to: [m.to[0], m.to[1]],
+        ...(m.promotion && { promotion: m.promotion }),
       })),
       options,
     };
@@ -135,10 +141,9 @@ export class EngineClient {
     await new Promise((r) => setTimeout(r, 30));
     if (this.pending?.id !== request.id) return;
     try {
-      const { EnginePosition, searchBestMove } =
-        await import("@papergenerals/game/engine/index");
+      const { engineSearch } = await import("@papergenerals/game/engine/index");
       const level = ENGINE_LEVELS[request.options.level ?? "normal"];
-      const result = searchBestMove(EnginePosition.fromMoves(request.moves), {
+      const result = engineSearch(request.variant, request.moves, {
         ...request.options,
         timeMs: Math.min(request.options.timeMs ?? level.timeMs, 1200),
       });

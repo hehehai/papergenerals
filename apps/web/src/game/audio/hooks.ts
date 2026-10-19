@@ -2,10 +2,11 @@ import {
   type GameResult,
   type PieceSetDesigns,
   type PieceType,
+  setPieceTypeOf,
   type Side,
   type SoundPresetId,
   soundPresetOf,
-  type XiangqiGame,
+  type VariantGame,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { audio, type Cue } from "./engine";
@@ -55,7 +56,7 @@ export interface MovingPiece {
 }
 
 /** The last move of `game` (a replay that includes it), for its sounds. */
-export function movingPieceOf(game: XiangqiGame): MovingPiece | null {
+export function movingPieceOf(game: VariantGame): MovingPiece | null {
   const rec = game.moves[game.moves.length - 1];
   const p = rec && game.board[rec.to[1]]?.[rec.to[0]];
   if (!rec || !p) return null;
@@ -83,7 +84,10 @@ export function resultCue(
  * pass it as `onLand` to `BoardScene.playMove`.
  */
 export function moveSounds(m: MovingPiece, preset: SoundPresetId) {
-  audio.pieceVoice(m.type, m.side, preset, !!m.captured);
+  // Voices belong to set slots; a piece without one (the chess queen until
+  // phase ⑥) just lands.
+  const voice = setPieceTypeOf(m.type);
+  if (voice) audio.pieceVoice(voice, m.side, preset, !!m.captured);
   return () => {
     audio.play(m.captured ? "capture" : "land");
     if (m.check) setTimeout(() => audio.play("check"), 180);

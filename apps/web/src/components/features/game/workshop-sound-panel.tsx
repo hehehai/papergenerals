@@ -4,7 +4,7 @@
  */
 import {
   PIECE_NAMES,
-  type PieceType,
+  type SetPieceType,
   type Side,
   SOUND_PRESETS,
   type SoundPresetId,
@@ -25,13 +25,13 @@ export function useSoundPresetText() {
       { name: { value: string }; hint: { value: string } }
     >;
     const defaults = sound.defaults as unknown as Record<
-      PieceType,
+      SetPieceType,
       { value: string }
     >;
     return {
       name: (id: SoundPresetId) => presets[id]?.name.value ?? id,
       hint: (id: SoundPresetId) => presets[id]?.hint.value ?? "",
-      defaultVoice: (type: PieceType) => defaults[type].value,
+      defaultVoice: (type: SetPieceType) => defaults[type].value,
     };
   }, [sound]);
 }
@@ -42,7 +42,7 @@ export function PieceSoundControls({
   value,
   onPick,
 }: {
-  type: PieceType;
+  type: SetPieceType;
   side: Side;
   value: SoundPresetId;
   onPick: (preset: SoundPresetId) => void;
