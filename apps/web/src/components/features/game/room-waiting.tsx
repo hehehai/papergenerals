@@ -223,6 +223,7 @@ export function RoomWaiting({ state }: { state: RoomState }) {
 
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-4">
               <Seat
+                chess={chess}
                 invited={invited}
                 onInvite={invite}
                 player={state.players[first]}
@@ -233,6 +234,7 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                 {c.versus}
               </span>
               <Seat
+                chess={chess}
                 invited={invited}
                 onInvite={invite}
                 player={state.players[second]}
@@ -284,7 +286,10 @@ function Seat({
   you,
   onInvite,
   invited,
+  chess,
 }: {
+  /** Chess room: the queen stands on the other side of the avatar. */
+  chess: boolean;
   side: Side;
   player: PlayerInfo | null;
   you: boolean;
@@ -324,7 +329,7 @@ function Seat({
       hatched={false}
       tone={side === "r" ? "red" : "blue"}
     >
-      {/* the player's 手绘组合头像, with their side's 帅/将 beside it */}
+      {/* the player's 手绘组合头像, with their side's 帅/将 beside it (and 后 in chess) */}
       <span className="relative lg:hidden">
         <PgAvatar
           config={player.avatar}
@@ -338,6 +343,14 @@ function Seat({
           size={44}
           type="K"
         />
+        {chess && (
+          <PieceCharacter
+            className="absolute -bottom-2 -left-5"
+            side={side}
+            size={40}
+            type="Q"
+          />
+        )}
       </span>
       <span className="relative hidden lg:block">
         <PgAvatar
@@ -352,6 +365,14 @@ function Seat({
           size={60}
           type="K"
         />
+        {chess && (
+          <PieceCharacter
+            className="absolute -bottom-2 -left-7"
+            side={side}
+            size={54}
+            type="Q"
+          />
+        )}
       </span>
       <div className="mt-2 max-w-full truncate font-cute text-[19px] text-ink lg:text-[22px]">
         {player.name}

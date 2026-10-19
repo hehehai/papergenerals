@@ -1145,7 +1145,18 @@ function SetupPage({
           {/* who plays whom */}
           <div className="flex items-center justify-center gap-4 lg:gap-8">
             <div className="flex flex-col items-center">
-              {mySide ? (
+              {mySide && variant === "chess" ? (
+                // chess: the king and the queen
+                <span className="flex items-end" data-testid="setup-royals">
+                  <PieceCharacter side={mySide} size={88} type="K" />
+                  <PieceCharacter
+                    className="-ml-4"
+                    side={mySide}
+                    size={76}
+                    type="Q"
+                  />
+                </span>
+              ) : mySide ? (
                 <PieceCharacter side={mySide} size={88} type="K" />
               ) : (
                 <span className="grid size-[88px] place-items-center font-brush text-[56px] text-faint">

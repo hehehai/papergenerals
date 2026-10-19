@@ -1,7 +1,6 @@
 import {
   AI_POLISH_HINT_MAX,
   type AiPolishStyle,
-  PIECE_TYPE_LABELS,
   type PieceDesign,
   type SetPieceType,
   type Side,
@@ -19,38 +18,32 @@ import {
 } from "@/components/doodle";
 import { sideColor } from "@/game/art";
 import { drawStrokes } from "@/game/draw-strokes";
-import { useGameWords } from "@/game/game-words";
+import { useGameVariant } from "@/game/game-variant";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
+import { usePieceLabel } from "./workshop-set-card";
 
 const STYLES: AiPolishStyle[] = ["pencil", "crayon", "ink"];
 
-/** Default subject for the hint per piece type, in the page's language. */
+/**
+ * Default subject for the hint per piece type, in the page's language (and
+ * the workshop's game: the chess king is a little king).
+ */
 function usePieceSubjects(): Record<SetPieceType, string> {
-  const { subjects: s } = useIntlayer("ai-polish");
+  const { subjects: s, subjectKingChess } = useIntlayer("ai-polish");
+  const chess = useGameVariant() === "chess";
   return useMemo(
     () => ({
-      K: s.K.value,
+      K: chess ? subjectKingChess.value : s.K.value,
       A: s.A.value,
       B: s.B.value,
       N: s.N.value,
       R: s.R.value,
       C: s.C.value,
       P: s.P.value,
+      Q: s.Q.value,
     }),
-    [s]
+    [s, subjectKingChess, chess]
   );
-}
-
-/**
- * The piece in a sentence: 「帅/将」 on Chinese pages, "General (帅/将)" on
- * English ones.
- */
-function usePieceName() {
-  const words = useGameWords();
-  return (type: SetPieceType) =>
-    words.locale === "en"
-      ? `${words.piece(type)} (${PIECE_TYPE_LABELS[type]})`
-      : PIECE_TYPE_LABELS[type];
 }
 
 const INPUT_PX = 512;
@@ -123,7 +116,7 @@ export function AiPolishPanel({
   });
   const c = useIntlayer("ai-polish");
   const subjects = usePieceSubjects();
-  const pieceName = usePieceName();
+  const pieceName = usePieceLabel();
   const [style, setStyle] = useState<AiPolishStyle>("pencil");
   const [hint, setHint] = useState<string>(subjects[type]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -508,7 +501,7 @@ function ResultCard({
   onDismiss: () => void;
 }) {
   const { result: c } = useIntlayer("ai-polish");
-  const pieceName = usePieceName();
+  const pieceName = usePieceLabel();
   const pictures: {
     side: Side;
     label: string;

@@ -27,9 +27,26 @@ const workshopContent = {
       zh: "（红方 / 黑方共用造型，自动换色）",
       en: "(Red and Black share the look, colors swap automatically)",
     }),
+    crumbNoteChess: t({
+      zh: "（白方 / 黑方共用造型，自动换色）",
+      en: "(White and Black share the look, colors swap automatically)",
+    }),
+    variant: {
+      label: t({ zh: "给哪种棋做：", en: "Pieces for:" }),
+      aria: t({ zh: "棋种", en: "Game" }),
+      shared: t({
+        zh: "王、车、马、象、兵和中国象棋的帅、车、马、相、兵是同一份设计",
+        en: "King, rook, knight, bishop and pawn are the same designs as xiangqi’s general, chariot, horse, elephant and soldier",
+      }),
+      sharedShort: t({
+        zh: "两种棋共用 5 种棋子",
+        en: "5 pieces shared by both games",
+      }),
+    },
     pickPiece: t({ zh: "选择棋子", en: "Choose a piece" }),
     previewSide: t({ zh: "预览阵营", en: "Preview side" }),
     redLook: t({ zh: "红方看看", en: "See Red" }),
+    whiteLook: t({ zh: "白方看看", en: "See White" }),
     blackLook: t({ zh: "黑方看看", en: "See Black" }),
     tools: {
       label: t({ zh: "画笔工具", en: "Drawing tools" }),
@@ -153,22 +170,26 @@ const workshopContent = {
         zh: " · 红方 / 黑方同款，自动换色",
         en: " · same look for Red and Black, colors swap",
       }),
+      sameLookChess: t({
+        zh: " · 白方 / 黑方同款，自动换色",
+        en: " · same look for White and Black, colors swap",
+      }),
       confirmTheme: insert(
         t({
-          zh: "「{{theme}}」会换掉 7 种棋子上已经贴的 {{count}} 张贴纸，确定吗？",
-          en: "“{{theme}}” replaces the {{count}} stickers already on your 7 pieces. OK?",
+          zh: "「{{theme}}」会换掉全部棋子上已经贴的 {{count}} 张贴纸，确定吗？",
+          en: "“{{theme}}” replaces the {{count}} stickers already on your pieces. OK?",
         })
       ),
       confirmClear: insert(
         t({
-          zh: "撕掉 7 种棋子上的全部 {{count}} 张贴纸，确定吗？",
-          en: "Peel off all {{count}} stickers from your 7 pieces?",
+          zh: "撕掉全部棋子上的 {{count}} 张贴纸，确定吗？",
+          en: "Peel off all {{count}} stickers from your pieces?",
         })
       ),
       themes: t({ zh: "一键装扮", en: "Dress-up themes" }),
       themesNote: t({
-        zh: "7 种棋子一起换上，再逐个微调",
-        en: "Dress all 7 pieces at once, then fine-tune",
+        zh: "全部棋子（含后）一起换上，再逐个微调",
+        en: "Dress all your pieces (queen too) at once, then fine-tune",
       }),
       clearThemes: t({ zh: "✕ 清除装饰", en: "✕ Remove all" }),
       stickers: t({ zh: "贴纸", en: "Stickers" }),
@@ -253,6 +274,10 @@ const workshopContent = {
         R: t({ zh: "小木车「咕噜噜」", en: "Cart “rumble-rumble”" }),
         C: t({ zh: "小火炮「嘭·啵」", en: "Cannon “boom-pop”" }),
         P: t({ zh: "小兵「嘿！」", en: "Soldier “hey!”" }),
+        Q: t({
+          zh: "女王的竖琴「叮铃铃~」",
+          en: "Queen’s harp “tinkle-tinkle~”",
+        }),
       },
       /** Voice presets (SOUND_PRESETS ids): name + what it sounds like. */
       presets: {
@@ -335,8 +360,8 @@ const workshopContent = {
       emptyCount: insert(t({ zh: " · 未绘制 {{n}}", en: " · empty {{n}}" })),
       progress: insert(
         t({
-          zh: "7 种棋子里画好了 {{n}} 种",
-          en: "{{n}} of 7 pieces drawn",
+          zh: "{{total}} 种棋子里画好了 {{n}} 种",
+          en: "{{n}} of {{total}} pieces drawn",
         })
       ),
       status: {
@@ -358,6 +383,10 @@ const workshopContent = {
         zh: "小贴士：底座永远保留汉字，对手一眼就认得出是什么棋～",
         en: "Tip: the base always keeps its Chinese character, so your opponent knows which piece it is~",
       }),
+      tipChess: t({
+        zh: "小贴士：国际象棋的底座是棋子剪影，对手一眼就认得出是什么棋～",
+        en: "Tip: in chess the base always shows the piece’s silhouette, so your opponent knows which piece it is~",
+      }),
       tipSignIn: t({
         zh: " 登录后套装存到账号，换设备也能用。",
         en: " Log in to keep your set in your account on any device.",
@@ -374,6 +403,14 @@ const workshopContent = {
         zh: "配色 · 没画的棋子用经典棋子补",
         en: " for Red / Black · empty pieces use classic ones",
       }),
+      footer1Chess: t({
+        zh: "每种棋子只画一次，「阵营色」的线在白 / 黑方自动换成",
+        en: "Draw each piece once: “team color” lines turn into",
+      }),
+      footer2Chess: t({
+        zh: "配色 · 没画的棋子用经典棋子补",
+        en: " for White / Black · empty pieces use classic ones",
+      }),
     },
     gallery: {
       title: t({ zh: "套装画廊", en: "Set gallery" }),
@@ -389,8 +426,8 @@ const workshopContent = {
       classicHint: t({ zh: "朴素的木头棋子", en: "Plain wooden discs" }),
       confirm: insert(
         t({
-          zh: "换成「{{set}}」会替换现在的 7 种棋子（自绘、贴纸、AI 图的选择都会换掉），确定吗？",
-          en: "Switching to “{{set}}” replaces your 7 pieces (drawings, stickers and AI pictures). OK?",
+          zh: "换成「{{set}}」会替换现在整套棋子（两种棋的全部棋子：自绘、贴纸、AI 图的选择都会换掉），确定吗？",
+          en: "Switching to “{{set}}” replaces your whole set (the pieces of both games: drawings, stickers and AI pictures). OK?",
         })
       ),
     },

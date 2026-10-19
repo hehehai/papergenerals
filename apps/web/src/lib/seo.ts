@@ -8,7 +8,7 @@ const SITE_NAME: Record<AppLocale, string> = {
 };
 const DEFAULT_TITLE: Record<AppLocale, string> = {
   zh: `${site.nameZh} · ${site.siteName}`,
-  en: `${site.name} · Chinese chess doodled on notebook paper`,
+  en: `${site.name} · Chinese chess and chess doodled on notebook paper`,
 };
 const DEFAULT_DESCRIPTION: Record<AppLocale, string> = {
   zh: site.descriptionZh,

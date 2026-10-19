@@ -1,7 +1,7 @@
 /**
  * 棋种 (variant) bits of the lobby: a little icon per game, the badge of
  * the room list / waiting page / records, the big picker of the 人机 setup
- * and the chip row of 「创建房间」, and the remembered last choice.
+ * and the chip row of 「创建房间」 / the workshop, and the remembered choices.
  */
 import {
   DEFAULT_VARIANT,
@@ -32,6 +32,30 @@ export function loadLastVariant(): Variant {
 export function saveLastVariant(variant: Variant) {
   try {
     localStorage.setItem(LAST_VARIANT_KEY, variant);
+  } catch {
+    // storage disabled: not remembered
+  }
+}
+
+const WORKSHOP_VARIANT_KEY = "pg-workshop-variant";
+
+/**
+ * The game the workshop shows pieces for: the last one picked there, else
+ * the one last picked for a room (default xiangqi).
+ */
+export function loadWorkshopVariant(): Variant {
+  try {
+    const v = localStorage.getItem(WORKSHOP_VARIANT_KEY);
+    if (isVariant(v) && variantInfo(v).playable) return v;
+  } catch {
+    // storage disabled
+  }
+  return loadLastVariant();
+}
+
+export function saveWorkshopVariant(variant: Variant) {
+  try {
+    localStorage.setItem(WORKSHOP_VARIANT_KEY, variant);
   } catch {
     // storage disabled: not remembered
   }

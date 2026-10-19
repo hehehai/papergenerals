@@ -9,7 +9,6 @@ import {
   MAX_POINTS_TOTAL,
   MAX_STICKERS,
   MAX_STROKES,
-  PIECE_NAMES,
   SET_PIECE_TYPES,
   paperArtOf,
   type PieceArt,
@@ -19,6 +18,7 @@ import {
   type PieceSetDesigns,
   type SetPieceType,
   SAMPLE_SET,
+  setPieceTypesOf,
   type Side,
   type SoundPresetId,
   soundPresetOf,
@@ -28,6 +28,7 @@ import {
   type StickerId,
   stickersOf,
   type Stroke,
+  type Variant,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
@@ -45,8 +46,13 @@ import {
   StarGarland,
   StickyNote,
 } from "@/components/doodle";
-import { FONTS, INK, loadGameFonts, sideColor } from "@/game/art";
-import { drawClassicDisc, drawStrokes } from "@/game/draw-strokes";
+import { INK, loadGameFonts, sideColor } from "@/game/art";
+import {
+  drawClassicPiece,
+  drawSlotMark,
+  drawStrokes,
+} from "@/game/draw-strokes";
+import { GameVariantProvider } from "@/game/game-variant";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/guest";
 import type { PiecePreview } from "@/game/piece-preview";
 import { usePieceSetText } from "@/game/sets/set-text";
@@ -62,6 +68,12 @@ import {
   pieceSourceOf,
 } from "./piece-set-picker";
 import { DecorControls } from "./workshop-decor-panel";
+import { SlotMark } from "./slot-mark";
+import {
+  loadWorkshopVariant,
+  saveWorkshopVariant,
+  VariantChips,
+} from "./variant-ui";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
   drawCutout,
@@ -147,11 +159,45 @@ interface History {
   future: Stroke[][];
 }
 
-export function WorkshopView({
+/**
+ * 棋子工坊. One set serves both games: the workshop shows the pieces of one
+ * game at a time (中国象棋 7, 国际象棋 6 — 王车马象兵 are the same designs as
+ * 帅车马相兵), picked at the top and remembered; labels, discs, the 3D
+ * preview and the gallery follow it (`GameVariantProvider`).
+ */
+export function WorkshopView(props: WorkshopViewProps) {
+  const [variant, setVariant] = useState<Variant>("xiangqi");
+  useEffect(() => setVariant(loadWorkshopVariant()), []);
+  return (
+    <GameVariantProvider value={variant}>
+      <WorkshopEditor
+        {...props}
+        variant={variant}
+        onVariant={(v) => {
+          setVariant(v);
+          saveWorkshopVariant(v);
+        }}
+      />
+    </GameVariantProvider>
+  );
+}
+
+/** The slot to show when the game changes and the current one is not in it. */
+const firstSlotOf = (variant: Variant): SetPieceType =>
+  variant === "chess" ? "Q" : "N";
+
+function WorkshopEditor({
   onSaveRemote,
   remoteDesigns,
   signedIn,
-}: WorkshopViewProps) {
+  variant,
+  onVariant,
+}: WorkshopViewProps & {
+  variant: Variant;
+  onVariant: (v: Variant) => void;
+}) {
+  const slots = setPieceTypesOf(variant);
+  const chess = variant === "chess";
   const [designs, setDesigns] = useState<PieceSetDesigns>(emptyPieceSet);
   const [mode, setMode] = useState<Mode>("draw");
   const [type, setType] = useState<SetPieceType>("N");
@@ -201,6 +247,12 @@ export function WorkshopView({
     setDesigns(remoteDesigns ?? loadLocalDesigns());
   }, [remoteDesigns]);
 
+  // A piece the other game does not have (仕 / 炮 / 后): show one it has.
+  useEffect(() => {
+    if (!setPieceTypesOf(variant).includes(type)) setType(firstSlotOf(variant));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variant]);
+
   useEffect(() => {
     void loadGameFonts(toCanvasLocale(locale)).then(() => setFontsReady(true));
   }, [locale]);
@@ -242,12 +294,17 @@ export function WorkshopView({
       if (ghost && !classic && !onPaper) {
         // 模板描摹: the faint character and, where there is one, the sample
         // doodle as a dashed outline to trace.
+        drawSlotMark(
+          ctx,
+          variant,
+          type,
+          side,
+          W / 2,
+          W / 2 + W * 0.04,
+          W * 0.75,
+          "rgba(120,110,140,0.08)"
+        );
         ctx.save();
-        ctx.fillStyle = "rgba(120,110,140,0.08)";
-        ctx.font = `${W * 0.75}px ${FONTS.brush}`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(PIECE_NAMES[side][type], W / 2, W / 2 + W * 0.04);
         const sample = mode === "draw" ? SAMPLE_SET.pieces[type] : undefined;
         if (sample) {
           ctx.strokeStyle = "rgba(120,130,170,0.45)";
@@ -271,7 +328,7 @@ export function WorkshopView({
         }
         ctx.restore();
       }
-      if (classic) drawClassicDisc(ctx, PIECE_NAMES[side][type], side, W);
+      if (classic) drawClassicPiece(ctx, variant, type, side, W);
       else {
         ctx.save();
         ctx.setLineDash([10, 10]);
@@ -315,7 +372,7 @@ export function WorkshopView({
     },
     // stickers/strokes derive from `current`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [current, ghost, side, type, mode, selected, paperCut, look]
+    [current, ghost, side, type, mode, selected, paperCut, look, variant]
   );
 
   useEffect(() => {
@@ -339,8 +396,14 @@ export function WorkshopView({
     },
     [previewHost]
   );
-  const latest = useRef({ type, side, current, idle: designs.anim.idle });
-  latest.current = { type, side, current, idle: designs.anim.idle };
+  const latest = useRef({
+    type,
+    side,
+    current,
+    variant,
+    idle: designs.anim.idle,
+  });
+  latest.current = { type, side, current, variant, idle: designs.anim.idle };
   useEffect(() => {
     let disposed = false;
     void import("@/game/piece-preview").then(({ PiecePreview }) => {
@@ -350,7 +413,7 @@ export function WorkshopView({
         (window as unknown as { __pgPreview?: PiecePreview }).__pgPreview =
           preview.current;
       const now = latest.current;
-      preview.current.show(now.type, now.side, now.current);
+      preview.current.show(now.type, now.side, now.current, now.variant);
       preview.current.setIdle(now.idle);
     });
     return () => {
@@ -361,8 +424,8 @@ export function WorkshopView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    preview.current?.show(type, side, current);
-  }, [type, side, current, fontsReady]);
+    preview.current?.show(type, side, current, variant);
+  }, [type, side, current, fontsReady, variant]);
   useEffect(() => {
     preview.current?.setIdle(designs.anim.idle);
   }, [designs.anim.idle]);
@@ -404,7 +467,11 @@ export function WorkshopView({
           ...(display ? { display } : {}),
         });
       else delete pieces[forType];
-      return { ...d, pieces };
+      // No queen any more: the classic queen on purpose (not an old set).
+      const { classicQueen: _, ...rest } = d;
+      return pieces.Q
+        ? { ...rest, pieces }
+        : { ...rest, pieces, classicQueen: true };
     });
     touched();
   };
@@ -490,7 +557,10 @@ export function WorkshopView({
     stashDrawing(t);
     updatePiece({ art: { kind: "builtin", id }, display: "paper" }, t);
   }
-  /** 一键装扮: a theme's stickers on all 7 pieces (null = remove them all). */
+  /**
+   * 一键装扮: a theme's stickers on every piece of the set — both games' (null
+   * = remove them all).
+   */
   const dressUp = (theme: DecorTheme | null) => {
     const placed = SET_PIECE_TYPES.reduce(
       (n, t) => n + stickersOf(designs.pieces[t] ?? null).length,
@@ -809,6 +879,25 @@ export function WorkshopView({
           <DoodleTab value="draw">{c.modeDraw}</DoodleTab>
           <DoodleTab value="decorate">{c.modeDecorate}</DoodleTab>
         </DoodleTabsList>
+        <div
+          className="flex flex-wrap items-center gap-x-2 gap-y-1"
+          data-testid="workshop-variant"
+        >
+          <span className="font-hand text-xl text-ink-soft">
+            {c.variant.label}
+          </span>
+          <VariantChips
+            aria-label={c.variant.aria.value}
+            value={variant}
+            onValueChange={onVariant}
+          />
+          <span
+            className="hidden font-hand text-base text-faint xl:inline"
+            title={c.variant.shared.value}
+          >
+            {c.variant.sharedShort}
+          </span>
+        </div>
         {mode === "decorate" && (
           <StarGarland className="pointer-events-none hidden w-[380px] xl:block" />
         )}
@@ -838,7 +927,9 @@ export function WorkshopView({
           <b className="font-normal" style={{ color: sideColorCss }}>
             {label}
           </b>
-          <span className="hidden sm:inline">{c.crumbNote}</span>
+          <span className="hidden sm:inline">
+            {chess ? c.crumbNoteChess : c.crumbNote}
+          </span>
         </p>
         <DoodleSegmented
           aria-label={c.pickPiece.value}
@@ -849,15 +940,15 @@ export function WorkshopView({
           value={type}
           onValueChange={setType}
           className="gap-0.5"
-          options={SET_PIECE_TYPES.map((t) => ({
+          options={slots.map((t) => ({
             value: t,
             label: (
               <span
-                className="font-brush text-2xl leading-none"
+                className="inline-flex text-2xl leading-none"
                 title={pieceLabel(t)}
                 data-piece-chip={t}
               >
-                {PIECE_NAMES[side][t]}
+                <SlotMark type={t} side={side} />
               </span>
             ),
           }))}
@@ -870,7 +961,10 @@ export function WorkshopView({
           onValueChange={setSide}
           className="ml-auto"
           options={[
-            { value: "r", label: c.redLook.value },
+            {
+              value: "r",
+              label: chess ? c.whiteLook.value : c.redLook.value,
+            },
             { value: "b", label: c.blackLook.value },
           ]}
         />
@@ -1183,7 +1277,7 @@ export function WorkshopView({
             onPickCharacter={pickCharacter}
             onPickSet={(pieces, sounds) => {
               // a character set brings its suggested voices (or none)
-              setDesigns((d) => ({
+              setDesigns(({ classicQueen: _, ...d }) => ({
                 ...d,
                 pieces,
                 sounds:
@@ -1201,9 +1295,11 @@ export function WorkshopView({
             <div className="flex flex-wrap items-baseline gap-x-3">
               <h2 className="font-hand text-4xl">
                 {c.decor.title}
-                <span className="font-brush" style={{ color: sideColorCss }}>
-                  {PIECE_NAMES[side][type]}
-                </span>
+                <SlotMark
+                  type={type}
+                  side={side}
+                  style={{ color: sideColorCss }}
+                />
               </h2>
               <span className="text-[15px] text-faint">
                 {source === "builtin"
@@ -1213,7 +1309,7 @@ export function WorkshopView({
                     : strokes.length
                       ? drawnLabel(current)
                       : c.decor.classic}
-                {c.decor.sameLook}
+                {chess ? c.decor.sameLookChess : c.decor.sameLook}
               </span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">

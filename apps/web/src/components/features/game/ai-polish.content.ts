@@ -41,7 +41,10 @@ const aiPolishContent = {
       R: t({ zh: "小车", en: "little cart" }),
       C: t({ zh: "小火炮", en: "little cannon" }),
       P: t({ zh: "小兵", en: "little soldier" }),
+      Q: t({ zh: "小女王", en: "little queen" }),
     },
+    /** Chess pages: the king's default subject (the others stay). */
+    subjectKingChess: t({ zh: "小国王", en: "little king" }),
     waitLines: {
       a: t({ zh: "AI 画师正在描线…", en: "The AI artist is tracing…" }),
       b: t({ zh: "削一削彩铅…", en: "Sharpening the pencils…" }),

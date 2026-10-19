@@ -2,7 +2,8 @@ import { type Dictionary, t } from "intlayer";
 
 /**
  * Names of the built-in character sets (套装): gallery categories, set
- * name / hint, and each set's character per piece type (帅/将 = 章鱼船长).
+ * name / hint, and each set's character per piece type (帅/将 = 章鱼船长, Q = the
+ * chess queen).
  * Keyed by id (CHARACTER_SETS in ./index.ts); read via `usePieceSetText()`
  * (./set-text.ts). A new set needs an entry here too.
  */
@@ -28,6 +29,7 @@ const pieceSetsContent = {
           R: t({ zh: "小木车", en: "Wooden Cart" }),
           C: t({ zh: "小火炮", en: "Little Cannon" }),
           P: t({ zh: "蘑菇兵", en: "Mushroom Soldier" }),
+          Q: t({ zh: "孔雀女王", en: "Peacock Queen" }),
         },
       },
       ocean: {
@@ -41,6 +43,7 @@ const pieceSetsContent = {
           R: t({ zh: "螃蟹", en: "Crab" }),
           C: t({ zh: "河豚", en: "Pufferfish" }),
           P: t({ zh: "小丑鱼", en: "Clownfish" }),
+          Q: t({ zh: "美人鱼女王", en: "Mermaid Queen" }),
         },
       },
       sweets: {
@@ -54,6 +57,7 @@ const pieceSetsContent = {
           R: t({ zh: "巧克力小车", en: "Chocolate Car" }),
           C: t({ zh: "爆米花机", en: "Popcorn Machine" }),
           P: t({ zh: "软糖小熊", en: "Gummy Bear" }),
+          Q: t({ zh: "纸杯蛋糕女王", en: "Cupcake Queen" }),
         },
       },
       cats: {
@@ -67,6 +71,7 @@ const pieceSetsContent = {
           R: t({ zh: "纸箱车", en: "Cardboard-Box Car" }),
           C: t({ zh: "毛线球炮手", en: "Yarn-Ball Gunner" }),
           P: t({ zh: "小奶猫", en: "Kitten" }),
+          Q: t({ zh: "猫女王", en: "Queen Cat" }),
         },
       },
       heroes: {
@@ -80,6 +85,7 @@ const pieceSetsContent = {
           R: t({ zh: "战车", en: "War Chariot" }),
           C: t({ zh: "投石机", en: "Catapult" }),
           P: t({ zh: "小兵", en: "Little Soldier" }),
+          Q: t({ zh: "巾帼女将", en: "Lady General" }),
         },
       },
       space: {
@@ -93,6 +99,7 @@ const pieceSetsContent = {
           R: t({ zh: "飞碟", en: "Flying Saucer" }),
           C: t({ zh: "激光炮", en: "Laser Cannon" }),
           P: t({ zh: "小机器人", en: "Little Robot" }),
+          Q: t({ zh: "月亮女王", en: "Moon Queen" }),
         },
       },
       dinos: {
@@ -106,6 +113,7 @@ const pieceSetsContent = {
           R: t({ zh: "甲龙", en: "Ankylosaurus" }),
           C: t({ zh: "喷火小龙", en: "Fire-Puff Dragon" }),
           P: t({ zh: "恐龙蛋宝宝", en: "Baby Dino Egg" }),
+          Q: t({ zh: "腕龙女王", en: "Brachio Queen" }),
         },
       },
     },

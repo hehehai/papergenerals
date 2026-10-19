@@ -290,6 +290,35 @@ const soldier: VoiceFn = (v, cap) => {
   if (cap) hup(0.15, 600);
 };
 
+/** 后 (chess queen): a little harp run up "tinkle-tinkle~" (a trill on a capture). */
+const queen: VoiceFn = (v, cap) => {
+  const notes = [784, 988, 1175, 1568];
+  notes.forEach((f, i) => {
+    const at = i * 0.055;
+    tone(v, {
+      type: "triangle",
+      f,
+      at,
+      dur: 0.32,
+      gain: 0.16,
+      attack: 0.004,
+      lp: 4200,
+    });
+    tone(v, { f: f * 2, at, dur: 0.14, gain: 0.04, attack: 0.003 });
+  });
+  if (cap)
+    for (let i = 0; i < 4; i++)
+      tone(v, {
+        type: "triangle",
+        f: i % 2 ? 1760 : 1568,
+        at: 0.26 + i * 0.06,
+        dur: 0.12,
+        gain: 0.1,
+        attack: 0.003,
+        lp: 4200,
+      });
+};
+
 const DEFAULT_VOICES: Record<SetPieceType, VoiceFn> = {
   K: owl,
   A: bee,
@@ -298,6 +327,7 @@ const DEFAULT_VOICES: Record<SetPieceType, VoiceFn> = {
   R: cart,
   C: cannon,
   P: soldier,
+  Q: queen,
 };
 
 // ---------------------------------------------------------------- shared presets

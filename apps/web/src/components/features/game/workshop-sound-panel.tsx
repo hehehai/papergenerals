@@ -3,7 +3,6 @@
  * presets, stored in the set's `sounds` so opponents hear it too) + ▶ 试听.
  */
 import {
-  PIECE_NAMES,
   type SetPieceType,
   type Side,
   SOUND_PRESETS,
@@ -12,8 +11,8 @@ import {
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, RoughBox } from "@/components/doodle";
-import { useGameWords } from "@/game/game-words";
 import { audio, useAudioSettings } from "@/game/audio";
+import { usePieceLabel } from "./workshop-set-card";
 
 /** Name + description of every voice preset, and what 默认 is per piece. */
 export function useSoundPresetText() {
@@ -50,19 +49,14 @@ export function PieceSoundControls({
   const s = useAudioSettings();
   const { sound: c } = useIntlayer("workshop");
   const presets = useSoundPresetText();
-  const words = useGameWords();
+  const pieceLabel = usePieceLabel();
   const silent = !s.enabled || !s.voice.on || s.voice.volume === 0;
   return (
     <section className="mt-4" data-testid="sound-panel">
       <h3 className="mb-1.5 flex flex-wrap items-baseline gap-x-2.5 font-hand text-[26px] leading-tight text-ink-soft">
         {c.title}
         <small className="font-cute text-[15px] text-faint">
-          {c.note({
-            piece:
-              words.locale === "en"
-                ? `${words.piece(type)} (${PIECE_NAMES[side][type]})`
-                : PIECE_NAMES[side][type],
-          })}
+          {c.note({ piece: pieceLabel(type) })}
         </small>
       </h3>
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
