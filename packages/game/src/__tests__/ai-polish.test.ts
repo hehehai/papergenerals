@@ -9,14 +9,14 @@ import {
   AI_STYLE_PROMPTS,
   aiPolishBlock,
   buildAiPolishPrompt,
-  PIECE_TYPES,
+  SET_PIECE_TYPES,
   sanitizeAiHint,
   startOfChinaDay,
 } from "../index";
 
 describe("AI polish prompt", () => {
   it("covers every piece × hint/no hint × style", () => {
-    for (const pieceType of PIECE_TYPES)
+    for (const pieceType of SET_PIECE_TYPES)
       for (const style of AI_POLISH_STYLES)
         for (const hint of [undefined, "戴墨镜的小马"]) {
           const prompt = buildAiPolishPrompt({ pieceType, style, hint });
@@ -38,6 +38,26 @@ describe("AI polish prompt", () => {
     expect(buildAiPolishPrompt({ pieceType: "R", style: "pencil" })).toBe(
       "Turn the child's rough doodle in image 0 into a polished, cute cartoon character of a little chariot or cart (the 车 piece of Chinese chess), as if a children's book illustrator redrew it. Interpret what the child meant and complete the drawing: clear simple shapes, wheels and a little flag, a cute face with dot eyes and rosy cheeks. Keep the doodle's overall silhouette, layout and main colors recognizable, but do not copy the scribbled lines literally. Style: soft colored-pencil illustration, visible pencil hatching strokes, warm cheerful colors, slightly wobbly hand-drawn dark outline. Single character, full body, centered, isolated on a plain pure white background. No text, no letters, no frame, no ground shadow, no extra objects."
     );
+  });
+
+  it("has the chess queen (后), with her crown and gown", () => {
+    expect(AI_PIECE_PROMPTS.Q.subject).toBe(
+      "a queen (the queen piece of chess)"
+    );
+    const prompt = buildAiPolishPrompt({
+      pieceType: "Q",
+      style: "pencil",
+      hint: "小女王",
+      side: "b",
+    });
+    expect(prompt).toContain(
+      "character of 小女王 (a queen (the queen piece of chess)), as if"
+    );
+    expect(prompt).toContain(
+      "clear simple shapes, a tall jeweled crown or tiara and a long flowing gown or royal cape, a cute face"
+    );
+    expect(prompt).toContain(AI_SIDE_PROMPTS.b);
+    expect(prompt).not.toContain("Chinese chess");
   });
 
   it("puts a description before the default subject", () => {

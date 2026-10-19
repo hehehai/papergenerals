@@ -336,10 +336,10 @@ describe("piece sets across variants", () => {
     expect(setPieceTypeOf("K")).toBe("K");
     expect(setPieceTypeOf("B")).toBe("B");
     expect(setPieceTypeOf("C")).toBe("C");
-    // The queen has no slot yet (phase ⑥).
-    expect(setPieceTypeOf("Q")).toBeNull();
+    // The queen has its own slot (phase ⑥).
+    expect(setPieceTypeOf("Q")).toBe("Q");
     expect(designOf(FOREST_SET, "N")).toBe(FOREST_SET.pieces.N);
-    expect(designOf(FOREST_SET, "Q")).toBeNull();
+    expect(designOf(FOREST_SET, "Q")).toBe(FOREST_SET.pieces.Q);
     expect(designOf(null, "K")).toBeNull();
     expect(soundPresetOf({ sounds: { N: "meow" } }, "N")).toBe("meow");
     expect(soundPresetOf({ sounds: { N: "meow" } }, "Q")).toBe("default");
