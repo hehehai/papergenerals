@@ -10,7 +10,7 @@ import {
   paperArtOf,
   pieceLookOf,
   type PieceDesign,
-  type PieceType,
+  type SetPieceType,
   type Side,
   type Sticker,
   stickersOf,
@@ -170,7 +170,7 @@ function fillPaper(
 
 export interface PieceFigureOptions extends FigureOptions {
   /** The piece type (built-in character art is drawn per type). */
-  type?: PieceType;
+  type?: SetPieceType;
   /** Called when an async part (the paper standee picture) has been swapped in. */
   onUpdate?: (group: THREE.Group) => void;
 }

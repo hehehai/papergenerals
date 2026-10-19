@@ -12,7 +12,7 @@
  * Pieces: side bit (0 = red, 8 = black) | type (1..7).
  * Moves: from | (to << 8), always > 0.
  */
-import type { Board, Move, Side } from "../rules";
+import type { Board, Move, Side, XiangqiPieceType } from "../../board";
 import {
   ADVISOR,
   BISHOP,
@@ -153,7 +153,8 @@ export class EnginePosition {
         const p = board[y]?.[x];
         if (p)
           pos.board[sqOf(x, y)] =
-            (p.side === "r" ? RED : BLACK) | TYPE_OF[p.type];
+            (p.side === "r" ? RED : BLACK) |
+            TYPE_OF[p.type as XiangqiPieceType];
       }
     pos.side = turn === "r" ? 0 : 1;
     pos.recompute();

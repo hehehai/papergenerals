@@ -6,8 +6,11 @@ import {
   type ChatLine,
   type ClientMessage,
   type Clocks,
-  clientMessageSchema,
+  clientMessageSchemaFor,
+  createGame,
   type EndReason,
+  encodeStoredMoves,
+  gameFromMoves,
   type GameResult,
   type Move,
   type PieceSetDesigns,
@@ -24,8 +27,10 @@ import {
   serializeAvatar,
   type ServerMessage,
   type Side,
+  normalizeRoomSettings,
   other,
-  XiangqiGame,
+  type Variant,
+  type VariantGame,
 } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
 import { decodeIdentity, type Identity, IDENTITY_HEADER } from "./identity";
@@ -52,6 +57,7 @@ interface Poller {
 interface Persisted {
   code: string;
   hostId: string | null;
+  /** `variant` (棋种) lives here; rooms stored before variants get xiangqi on load. */
   settings: RoomSettings;
   status: RoomState["status"];
   seats: Record<Side, Seat | null>;
@@ -94,7 +100,7 @@ export const ROOM_HEADER = "x-pg-room";
 
 export class GameRoom extends DurableObject<Env> {
   private data: Persisted | null = null;
-  private game = new XiangqiGame();
+  private game: VariantGame = createGame();
   /**
    * Polling clients. Persisted on join/leave and on slow polls (≥ 8 s apart,
    * when the object may hibernate in between) — not on every 5 s poll.
@@ -116,11 +122,21 @@ export class GameRoom extends DurableObject<Env> {
       new WebSocketRequestResponsePair(ROOM_PING, ROOM_PONG)
     );
     ctx.blockConcurrencyWhile(async () => {
-      this.data = (await ctx.storage.get<Persisted>("room")) ?? null;
-      if (this.data) this.game = XiangqiGame.fromMoves(this.data.moves);
+      const stored = (await ctx.storage.get<Persisted>("room")) ?? null;
+      if (stored) {
+        // Rooms stored before variants: xiangqi.
+        stored.settings = normalizeRoomSettings(stored.settings);
+        this.game = gameFromMoves(stored.settings.variant, stored.moves);
+      }
+      this.data = stored;
       for (const p of (await ctx.storage.get<Poller[]>("pollers")) ?? [])
         if (p?.identity?.id) this.pollers.set(p.identity.id, p);
     });
+  }
+
+  /** 棋种 of this room (before init: xiangqi). */
+  private get variant(): Variant {
+    return this.data?.settings.variant ?? "xiangqi";
   }
 
   // ------------------------------------------------------------ RPC (from the Worker / API)
@@ -130,6 +146,7 @@ export class GameRoom extends DurableObject<Env> {
     if (this.data && (this.data.status !== "waiting" || this.data.moves.length))
       throw new Error("room_in_use");
     this.data = this.fresh(code, roomSettingsSchema.parse(settings), host.id);
+    this.game = createGame(this.data.settings.variant);
     await this.save();
     await this.scheduleAlarm();
     return { code };
@@ -224,6 +241,7 @@ export class GameRoom extends DurableObject<Env> {
     if (raw === ROOM_PING) return void ws.send(ROOM_PONG);
     const { identity } = ws.deserializeAttachment() as Attachment;
     const msg = parseClientMessage(
+      this.variant,
       typeof raw === "string" ? raw : new TextDecoder().decode(raw)
     );
     const conn: Conn = { send: (m) => this.send(ws, m) };
@@ -276,7 +294,7 @@ export class GameRoom extends DurableObject<Env> {
         { status: 409 }
       );
     poller.lastSeen = Date.now();
-    const msg = parseClientMessage(await request.text());
+    const msg = parseClientMessage(this.variant, await request.text());
     const messages: ServerMessage[] = [];
     if (!msg)
       messages.push({
@@ -366,10 +384,13 @@ export class GameRoom extends DurableObject<Env> {
           await this.checkDeadlines();
           return;
         }
-        const res = this.game.play({ from: msg.from, to: msg.to }, side);
+        const move = msg.promotion
+          ? { from: msg.from, to: msg.to, promotion: msg.promotion }
+          : { from: msg.from, to: msg.to };
+        const res = this.game.play(move, side);
         if (!res.ok)
           return this.reject(conn, res.error, "这步棋不合规则", identity);
-        d.moves.push({ from: msg.from, to: msg.to });
+        d.moves.push(move);
         d.drawOffer = null;
         if (d.clocks && d.settings.timeControl) {
           d.clocks[side] -= now - (d.clocks.since ?? now);
@@ -504,7 +525,7 @@ export class GameRoom extends DurableObject<Env> {
         await this.ctx.storage.deleteAll();
         this.alarmAt = null;
         this.data = null;
-        this.game = new XiangqiGame();
+        this.game = createGame();
         this.pollers.clear();
         return;
       }
@@ -582,7 +603,7 @@ export class GameRoom extends DurableObject<Env> {
   private startGame() {
     const d = this.data!;
     const now = Date.now();
-    this.game = new XiangqiGame();
+    this.game = createGame(d.settings.variant);
     d.moves = [];
     d.status = "playing";
     d.startedAt = now;
@@ -743,6 +764,7 @@ export class GameRoom extends DurableObject<Env> {
     const db = createDb(this.env.DB);
     await db.insert(games).values({
       id: crypto.randomUUID(),
+      variant: d.settings.variant,
       roomCode: d.code,
       round: d.round,
       redUserId: red.guest ? null : red.id,
@@ -751,15 +773,7 @@ export class GameRoom extends DurableObject<Env> {
       blackName: black.name,
       result,
       reason,
-      moves: d.moves.map(
-        (m) =>
-          [m.from[0], m.from[1], m.to[0], m.to[1]] as [
-            number,
-            number,
-            number,
-            number,
-          ]
-      ),
+      moves: encodeStoredMoves(d.moves),
       plyCount: d.moves.length,
       startedAt: new Date(d.startedAt ?? now),
       endedAt: new Date(now),
@@ -903,6 +917,7 @@ export class GameRoom extends DurableObject<Env> {
       if (want && host && openSide) {
         const tc = d.settings.timeControl;
         const values = {
+          variant: d.settings.variant,
           hostName: host.name,
           hostImage: host.image,
           hostAvatar: serializeAvatar(avatarOf(host)),
@@ -927,9 +942,13 @@ export class GameRoom extends DurableObject<Env> {
   }
 }
 
-function parseClientMessage(raw: string): ClientMessage | null {
+/** A client message of a room of this variant (squares on its board…). */
+function parseClientMessage(
+  variant: Variant,
+  raw: string
+): ClientMessage | null {
   try {
-    const parsed = clientMessageSchema.safeParse(JSON.parse(raw));
+    const parsed = clientMessageSchemaFor(variant).safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;

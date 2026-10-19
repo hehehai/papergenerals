@@ -10,7 +10,7 @@ import {
   drawingDisplayOf,
   hasDrawing,
   PIECE_NAMES,
-  PIECE_TYPES,
+  SET_PIECE_TYPES,
   aiArtUrlOf,
   paperArtOf,
   type PieceArt,
@@ -18,7 +18,7 @@ import {
   pieceLookOf,
   type PieceSetDesigns,
   type PieceSounds,
-  type PieceType,
+  type SetPieceType,
   type Side,
   stickersOf,
 } from "@papergenerals/game";
@@ -45,7 +45,7 @@ import {
 } from "./piece-set-picker";
 
 /** Short names of the piece types (马, 帅/将…), for labels. */
-export const pieceShortName = (t: PieceType) =>
+export const pieceShortName = (t: SetPieceType) =>
   PIECE_NAMES.r[t] === PIECE_NAMES.b[t]
     ? PIECE_NAMES.r[t]
     : `${PIECE_NAMES.r[t]}/${PIECE_NAMES.b[t]}`;
@@ -66,7 +66,7 @@ export function pieceStatusOf(d: PieceDesign | null): PieceStatus {
 export function usePieceLabel() {
   const words = useGameWords();
   return useCallback(
-    (t: PieceType) =>
+    (t: SetPieceType) =>
       words.locale === "en"
         ? `${words.piece(t)} (${PIECE_NAMES.r[t]})`
         : pieceShortName(t),
@@ -90,7 +90,7 @@ export function useDrawnLabel() {
  */
 export function usePaperCutout(
   art: PieceArt | null,
-  type: PieceType,
+  type: SetPieceType,
   side: Side
 ) {
   const key = !art
@@ -174,7 +174,7 @@ export function Thumb({
 }: {
   design: PieceDesign | null;
   side: Side;
-  type: PieceType;
+  type: SetPieceType;
   ready: boolean;
   className?: string;
   /** Classic pieces as a faint dashed outline (未绘制). */
@@ -238,18 +238,18 @@ const STATUS_TONE: Record<
 
 export interface SetCardProps {
   designs: PieceSetDesigns;
-  type: PieceType;
+  type: SetPieceType;
   side: Side;
   ready: boolean;
   signedIn: boolean;
   /** AI pictures set aside this session, per piece. */
-  hasAiStash: (t: PieceType) => boolean;
-  onSelect: (t: PieceType) => void;
+  hasAiStash: (t: SetPieceType) => boolean;
+  onSelect: (t: SetPieceType) => void;
   /** 「+ 去绘制」 on an empty tile. */
-  onDraw: (t: PieceType) => void;
-  onPickSource: (t: PieceType, source: PieceSourcePick) => void;
+  onDraw: (t: SetPieceType) => void;
+  onPickSource: (t: SetPieceType, source: PieceSourcePick) => void;
   /** Show a character set's character on piece `t` (mix & match). */
-  onPickCharacter: (t: PieceType, id: BuiltinArtId) => void;
+  onPickCharacter: (t: SetPieceType, id: BuiltinArtId) => void;
   onPickSet: (pieces: PieceSetDesigns["pieces"], sounds?: PieceSounds) => void;
 }
 
@@ -276,7 +276,7 @@ export function SetCard({
     builtin: c.status.builtin.value,
     classic: c.status.classic.value,
   };
-  const status = PIECE_TYPES.map((t) =>
+  const status = SET_PIECE_TYPES.map((t) =>
     pieceStatusOf(designs.pieces[t] ?? null)
   );
   const count = (s: PieceStatus) => status.filter((x) => x === s).length;
@@ -306,7 +306,7 @@ export function SetCard({
       />
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {PIECE_TYPES.map((t, i) => {
+        {SET_PIECE_TYPES.map((t, i) => {
           const d = designs.pieces[t] ?? null;
           const st = status[i]!;
           const selected = t === type;
@@ -420,7 +420,7 @@ export function SetCard({
         <span className="shrink-0 font-hand text-xl text-ink-soft">
           {c.blackRow}
         </span>
-        {PIECE_TYPES.map((t) => {
+        {SET_PIECE_TYPES.map((t) => {
           const d = designs.pieces[t] ?? null;
           return (
             <button

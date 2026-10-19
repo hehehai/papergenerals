@@ -2,7 +2,7 @@
  * Names of the built-in sets in the page's language (dictionary:
  * sets.content.ts): set name / hint, gallery category, character names.
  */
-import type { BuiltinArtId, PieceType } from "@papergenerals/game";
+import type { BuiltinArtId, SetPieceType } from "@papergenerals/game";
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 import type { SetCategory } from "./index";
@@ -15,11 +15,15 @@ export interface PieceSetText {
   /** 「动物」 / Animals */
   category: (category: SetCategory) => string;
   /** The set's character for a piece type (「章鱼船长」). */
-  character: (id: BuiltinArtId, type: PieceType) => string;
+  character: (id: BuiltinArtId, type: SetPieceType) => string;
 }
 
 type Text = { value: string };
-type SetText = { name: Text; hint: Text; characters: Record<PieceType, Text> };
+type SetText = {
+  name: Text;
+  hint: Text;
+  characters: Record<SetPieceType, Text>;
+};
 
 export function usePieceSetText(): PieceSetText {
   const c = useIntlayer("piece-sets");

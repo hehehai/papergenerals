@@ -1,11 +1,8 @@
 /**
- * Runs the built-in xiangqi engine off the main thread.
+ * Runs the built-in engine of the game's variant off the main thread.
  * Protocol: see engine-client.ts.
  */
-import {
-  EnginePosition,
-  searchBestMove,
-} from "@papergenerals/game/engine/index";
+import { engineSearch } from "@papergenerals/game/engine/index";
 import type { EngineRequest, EngineResponse } from "./engine-client";
 
 interface WorkerScope {
@@ -19,10 +16,9 @@ interface WorkerScope {
 const scope = self as unknown as WorkerScope;
 
 scope.addEventListener("message", (event) => {
-  const { id, moves, options } = event.data;
+  const { id, variant, moves, options } = event.data;
   try {
-    const position = EnginePosition.fromMoves(moves);
-    const result = searchBestMove(position, options);
+    const result = engineSearch(variant, moves, options);
     scope.postMessage({ id, ok: true, result });
   } catch (error) {
     scope.postMessage({

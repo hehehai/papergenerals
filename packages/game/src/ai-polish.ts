@@ -1,4 +1,5 @@
-import type { PieceType, Side } from "./rules";
+import type { Side } from "./board";
+import type { SetPieceType } from "./design";
 
 /**
  * AI line-art polish (doubao-seedream via aihubmix): styles, the prompt and
@@ -33,7 +34,7 @@ export const AI_STYLE_PROMPTS: Record<AiPolishStyle, string> = {
 
 /** What each piece is, and the details that make it read as that piece. */
 export const AI_PIECE_PROMPTS: Record<
-  PieceType,
+  SetPieceType,
   { subject: string; details: string }
 > = {
   K: {
@@ -101,7 +102,7 @@ export const AI_SIDE_PROMPTS: Record<Side, string> = {
  * `AI_SIDE_PROMPTS[side]`).
  */
 export function buildAiPolishPrompt(input: {
-  pieceType: PieceType;
+  pieceType: SetPieceType;
   style: AiPolishStyle;
   hint?: string | null;
   side?: Side | null;

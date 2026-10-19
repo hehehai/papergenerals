@@ -4,18 +4,17 @@ import {
   ENGINE_LEVEL_ORDER,
   ENGINE_LEVELS,
   type EngineLevel,
-  legalMoves,
   type Move,
   type MoveRecord,
-  notation,
   other,
-  wxfNotation,
   DEFAULT_SET,
+  DEFAULT_VARIANT,
   type PieceType,
   ROBOT_AVATAR,
   type Side,
   type Square,
   sameSquare,
+  variantOf,
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -58,6 +57,7 @@ import {
 import type { BoardScene, Designs } from "@/game/board-scene";
 import { EngineCancelledError, EngineClient } from "@/game/engine-client";
 import { useMyAvatar } from "@/game/avatar/use-my-avatar";
+import { GameVariantProvider } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
 import { getGuestIdentity } from "@/game/guest";
 import { replay } from "@/game/replay";
@@ -122,6 +122,7 @@ export function AiGameView() {
   const [loaded, setLoaded] = useState(false);
   const [setupOpen, setSetupOpen] = useState(false);
   const [settings, setSettings] = useState<AiSettings>(() => ({
+    variant: DEFAULT_VARIANT,
     level: "normal",
     side: "r",
     timeControl: null,
@@ -156,7 +157,9 @@ export function AiGameView() {
   } | null>(null);
   const [toast, showToast] = useToast();
   const t = useIntlayer("ai-game");
-  const words = useGameWords();
+  // 棋种 of the game on screen (the setup's choice before one starts).
+  const variant = game ? variantOf(game) : settings.variant;
+  const words = useGameWords(variant);
   const levelText = useLevelText();
   // Read inside callbacks (hint / level toasts) without re-creating them.
   const textRef = useRef({ t, words, levelText });
@@ -169,7 +172,10 @@ export function AiGameView() {
   const [resultPeek, setResultPeek] = useState(false);
   const wide = useWideLayout();
 
-  const replayed = useMemo(() => replay(game?.moves ?? []), [game?.moves]);
+  const replayed = useMemo(
+    () => replay(game?.moves ?? [], variant),
+    [game?.moves, variant]
+  );
   const turn = replayed.game.turn;
   const human: Side = game?.human ?? "r";
   const computer = other(human);
@@ -207,8 +213,9 @@ export function AiGameView() {
   const syncScene = useCallback(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    const moves = gameRef.current?.moves ?? [];
-    const { game: g, lost } = replay(moves);
+    const s = gameRef.current;
+    const moves = s?.moves ?? [];
+    const { game: g, lost } = replay(moves, variantOf(s));
     scene.setPosition(g.board, lost);
     scene.clearTrails();
     const last = moves[moves.length - 1];
@@ -244,7 +251,7 @@ export function AiGameView() {
     (move: Move): boolean => {
       const s = gameRef.current;
       if (!s || s.ended) return false;
-      const { game: g } = replay(s.moves);
+      const { game: g } = replay(s.moves, variantOf(s));
       if (g.over) return false;
       const mover = g.turn;
       const res = g.play(move, mover);
@@ -265,6 +272,7 @@ export function AiGameView() {
           {
             from: [move.from[0], move.from[1]],
             to: [move.to[0], move.to[1]],
+            ...(move.promotion && { promotion: move.promotion }),
           },
         ],
         clocks,
@@ -300,7 +308,11 @@ export function AiGameView() {
     const timeMs =
       left === null ? undefined : Math.min(levelTime, Math.max(150, left / 25));
     engine
-      .search(moves, timeMs === undefined ? { level } : { level, timeMs })
+      .search(
+        variantOf(s),
+        moves,
+        timeMs === undefined ? { level } : { level, timeMs }
+      )
       .then(async (res) => {
         const wait = MIN_THINK_MS - (performance.now() - started);
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -337,7 +349,7 @@ export function AiGameView() {
       const s = gameRef.current;
       const scene = sceneRef.current;
       if (!s || !scene || setupOpen) return;
-      const { game: g } = replay(s.moves);
+      const { game: g } = replay(s.moves, variantOf(s));
       if (g.over || s.ended) return;
       const piece = g.board[sq[1]]![sq[0]];
       if (g.turn !== s.human) {
@@ -348,16 +360,13 @@ export function AiGameView() {
         return;
       }
       const sel = selectedRef.current;
-      if (
-        sel &&
-        legalMoves(g.board, sel[0], sel[1]).some((t) => sameSquare(t, sq))
-      ) {
+      if (sel && g.legalTargets(sel).some((t) => sameSquare(t, sq))) {
         select(scene, null);
         commitMove({ from: [sel[0], sel[1]], to: [sq[0], sq[1]] });
         return;
       }
       if (piece && piece.side === s.human) {
-        select(scene, sq, legalMoves(g.board, sq[0], sq[1]));
+        select(scene, sq, g.legalTargets(sq));
         playCue("select");
         return;
       }
@@ -398,11 +407,12 @@ export function AiGameView() {
   const hint = useCallback(async () => {
     const s = gameRef.current;
     if (!s || s.ended || hinting) return;
-    const { game: g } = replay(s.moves);
+    const variant = variantOf(s);
+    const { game: g } = replay(s.moves, variant);
     if (g.over || g.turn !== s.human) return;
     setHinting(true);
     try {
-      const res = await engine.search(s.moves, {
+      const res = await engine.search(variant, s.moves, {
         level: "expert",
         timeMs: HINT_TIME_MS,
         noise: 0,
@@ -415,14 +425,10 @@ export function AiGameView() {
       await animating.current;
       if (scene) select(scene, res.move.from, [res.move.to]);
       const { t: text, words: w } = textRef.current;
-      flash(
-        text.hintToast({
-          move:
-            w.locale === "en"
-              ? wxfNotation(g.board, res.move)
-              : notation(g.board, res.move),
-        }).value
-      );
+      // The hint as the move list would write it.
+      const played = g.play(res.move, g.turn);
+      if (!played.ok) return;
+      flash(text.hintToast({ move: w.move(played.record) }).value);
     } catch (error) {
       if (!(error instanceof EngineCancelledError)) console.error(error);
     } finally {
@@ -517,7 +523,7 @@ export function AiGameView() {
       click: onSquareClick,
       state: () => {
         const s = gameRef.current;
-        const r = replay(s?.moves ?? []);
+        const r = replay(s?.moves ?? [], variantOf(s));
         return {
           ...s,
           turn: r.game.turn,
@@ -653,64 +659,115 @@ export function AiGameView() {
   const c = cards(!wide);
 
   return (
-    <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
-      <BoardView
-        className="absolute inset-0"
-        game
-        hint={showHud && playing}
-        onReady={onReady}
-        onSquareClick={onSquareClick}
-        orientation={human}
-      />
+    <GameVariantProvider value={variant}>
+      <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
+        <BoardView
+          className="absolute inset-0"
+          game
+          variant={variant}
+          hint={showHud && playing}
+          onReady={onReady}
+          onSquareClick={onSquareClick}
+          orientation={human}
+        />
 
-      {showHud && c && wide && (
-        <>
-          <HudHeadline
-            className="absolute top-3 left-1/2 -translate-x-1/2"
-            sub={sub}
-            title={headline}
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
-            {...boardInset("left")}
-          >
-            {c.top}
-            {strip(false)}
-            {lastInfo && import.meta.env.DEV && (
-              <p className="-mt-2 pl-2 font-hand text-[14px] text-faint">
-                {lastInfo.book
-                  ? t.debug.book
-                  : t.debug.searched({
-                      depth: lastInfo.depth,
-                      score: lastInfo.score,
-                    })}
-              </p>
-            )}
-            <div className="pointer-events-auto flex flex-wrap gap-2 pl-1">
-              {actions("sm")}
-            </div>
-            {c.bottom}
-          </div>
-          <div
-            className="pointer-events-auto absolute top-4 right-4 flex max-w-[300px] flex-wrap justify-end gap-1.5"
-            {...boardInset("top")}
-          >
-            <DoodleButton
-              render={<LocalizedLink to="/" />}
-              size="xs"
-              tone="ghost"
+        {showHud && c && wide && (
+          <>
+            <HudHeadline
+              className="absolute top-3 left-1/2 -translate-x-1/2"
+              sub={sub}
+              title={headline}
+            />
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
+              {...boardInset("left")}
             >
-              {t.actions.lobby}
-            </DoodleButton>
-            <div className="relative">
+              {c.top}
+              {strip(false)}
+              {lastInfo && import.meta.env.DEV && (
+                <p className="-mt-2 pl-2 font-hand text-[14px] text-faint">
+                  {lastInfo.book
+                    ? t.debug.book
+                    : t.debug.searched({
+                        depth: lastInfo.depth,
+                        score: lastInfo.score,
+                      })}
+                </p>
+              )}
+              <div className="pointer-events-auto flex flex-wrap gap-2 pl-1">
+                {actions("sm")}
+              </div>
+              {c.bottom}
+            </div>
+            <div
+              className="pointer-events-auto absolute top-4 right-4 flex max-w-[300px] flex-wrap justify-end gap-1.5"
+              {...boardInset("top")}
+            >
               <DoodleButton
-                onClick={() => setLevelOpen((v) => !v)}
+                render={<LocalizedLink to="/" />}
                 size="xs"
-                tone={levelOpen ? "yellow" : "plain"}
+                tone="ghost"
               >
-                {t.actions.level}
+                {t.actions.lobby}
               </DoodleButton>
-              {levelOpen && game && (
+              <div className="relative">
+                <DoodleButton
+                  onClick={() => setLevelOpen((v) => !v)}
+                  size="xs"
+                  tone={levelOpen ? "yellow" : "plain"}
+                >
+                  {t.actions.level}
+                </DoodleButton>
+                {levelOpen && game && (
+                  <LevelPicker
+                    current={game.level}
+                    onPick={changeLevel}
+                    onSetup={() => {
+                      setLevelOpen(false);
+                      setSetupOpen(true);
+                    }}
+                  />
+                )}
+              </div>
+              {tools(false)}
+              <SoundButton />
+            </div>
+          </>
+        )}
+
+        {showHud && c && !wide && (
+          <>
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5"
+              {...boardInset("top")}
+            >
+              <div className="flex items-start gap-2">
+                {c.top}
+                <div className="flex flex-col gap-1.5 pt-1">
+                  <SoundButton />
+                  <MoreMenu>
+                    <DoodleButton
+                      block
+                      render={<LocalizedLink to="/" />}
+                      size="xs"
+                    >
+                      {t.actions.backToLobby}
+                    </DoodleButton>
+                    <DoodleButton
+                      block
+                      onClick={() => setLevelOpen(true)}
+                      size="xs"
+                    >
+                      {t.actions.level}
+                    </DoodleButton>
+                    {tools(true)}
+                  </MoreMenu>
+                </div>
+              </div>
+              <HudHeadline className="mt-1" sub={sub} title={headline} />
+            </div>
+            {levelOpen && game && (
+              <div className="absolute top-[140px] right-3 z-40">
                 <LevelPicker
                   current={game.level}
                   onPick={changeLevel}
@@ -719,109 +776,64 @@ export function AiGameView() {
                     setSetupOpen(true);
                   }}
                 />
-              )}
-            </div>
-            {tools(false)}
-            <SoundButton />
-          </div>
-        </>
-      )}
-
-      {showHud && c && !wide && (
-        <>
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5"
-            {...boardInset("top")}
-          >
-            <div className="flex items-start gap-2">
-              {c.top}
-              <div className="flex flex-col gap-1.5 pt-1">
-                <SoundButton />
-                <MoreMenu>
-                  <DoodleButton
-                    block
-                    render={<LocalizedLink to="/" />}
-                    size="xs"
-                  >
-                    {t.actions.backToLobby}
-                  </DoodleButton>
-                  <DoodleButton
-                    block
-                    onClick={() => setLevelOpen(true)}
-                    size="xs"
-                  >
-                    {t.actions.level}
-                  </DoodleButton>
-                  {tools(true)}
-                </MoreMenu>
               </div>
+            )}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+              {...boardInset("bottom")}
+            >
+              {c.bottom}
+              <MobileDock actions={actions("xs")} moves={strip(true)} />
             </div>
-            <HudHeadline className="mt-1" sub={sub} title={headline} />
-          </div>
-          {levelOpen && game && (
-            <div className="absolute top-[140px] right-3 z-40">
-              <LevelPicker
-                current={game.level}
-                onPick={changeLevel}
-                onSetup={() => {
-                  setLevelOpen(false);
-                  setSetupOpen(true);
-                }}
+          </>
+        )}
+
+        {showHud && (
+          <>
+            {inCheck && (
+              <CheckNote
+                at={turn === human ? "bottom" : "top"}
+                compact={!wide}
               />
-            </div>
-          )}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
-            {...boardInset("bottom")}
-          >
-            {c.bottom}
-            <MobileDock actions={actions("xs")} moves={strip(true)} />
-          </div>
-        </>
-      )}
+            )}
+            {checkHint && <CheckHintNote compact={!wide} />}
+            {toast && <HudToast key={toast.id} text={toast.text} />}
+          </>
+        )}
 
-      {showHud && (
-        <>
-          {inCheck && (
-            <CheckNote at={turn === human ? "bottom" : "top"} compact={!wide} />
-          )}
-          {checkHint && <CheckHintNote compact={!wide} />}
-          {toast && <HudToast key={toast.id} text={toast.text} />}
-        </>
-      )}
+        {game && over && !setupOpen && outcome && (
+          <AiResult
+            canUndo={canUndo && outcome.result !== human}
+            game={game}
+            lastPiece={(() => {
+              if (!last) return null;
+              const p = replayed.game.board[last.to[1]]?.[last.to[0]];
+              return p ? { type: p.type, side: p.side } : null;
+            })()}
+            onAgain={() => startGame(settingsOf(game))}
+            onPeekChange={setResultPeek}
+            onSetup={() => setSetupOpen(true)}
+            onUndo={() => {
+              setResultPeek(false);
+              undo();
+            }}
+            me={{ name: myName, avatar: myAvatar }}
+            outcome={outcome}
+            peek={resultPeek}
+            records={records}
+          />
+        )}
 
-      {game && over && !setupOpen && outcome && (
-        <AiResult
-          canUndo={canUndo && outcome.result !== human}
-          game={game}
-          lastPiece={(() => {
-            if (!last) return null;
-            const p = replayed.game.board[last.to[1]]?.[last.to[0]];
-            return p ? { type: p.type, side: p.side } : null;
-          })()}
-          onAgain={() => startGame(settingsOf(game))}
-          onPeekChange={setResultPeek}
-          onSetup={() => setSetupOpen(true)}
-          onUndo={() => {
-            setResultPeek(false);
-            undo();
-          }}
-          me={{ name: myName, avatar: myAvatar }}
-          outcome={outcome}
-          peek={resultPeek}
-          records={records}
-        />
-      )}
-
-      {loaded && setupOpen && (
-        <SetupPage
-          initial={game ? settingsOf(game) : settings}
-          onResume={() => setSetupOpen(false)}
-          onStart={startGame}
-          resumable={!!game && !over}
-        />
-      )}
-    </div>
+        {loaded && setupOpen && (
+          <SetupPage
+            initial={game ? settingsOf(game) : settings}
+            onResume={() => setSetupOpen(false)}
+            onStart={startGame}
+            resumable={!!game && !over}
+          />
+        )}
+      </div>
+    </GameVariantProvider>
   );
 }
 
@@ -1158,6 +1170,7 @@ function SetupPage({
               className="min-w-[220px] flex-1"
               onClick={() =>
                 onStart({
+                  variant: initial.variant,
                   level,
                   side,
                   timeControl: AI_TIME_CONTROLS[tcIndex]!.value,

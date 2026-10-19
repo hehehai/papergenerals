@@ -1,8 +1,18 @@
 import { z } from "zod";
 import type { AvatarConfig } from "./avatar";
 import { pieceSetDesignsSchema, type PieceSetDesigns } from "./design";
+import { PROMOTION_PIECE_TYPES, type Side } from "./board";
 import type { EndReason, GameResult, MoveRecord } from "./game";
-import type { Side } from "./rules";
+import {
+  DEFAULT_VARIANT,
+  MAX_FILES,
+  MAX_RANKS,
+  squareSchemaFor,
+  type Variant,
+  variantInfo,
+  variantOf,
+  variantSchema,
+} from "./variant";
 
 // ---------------------------------------------------------------- settings
 export const timeControlSchema = z.object({
@@ -22,6 +32,15 @@ export const TIME_CONTROLS = {
 } as const satisfies Record<string, TimeControl>;
 
 export const roomSettingsSchema = z.object({
+  /**
+   * 棋种. Older clients do not send it: xiangqi. Only playable variants
+   * (`variantInfo(v).playable`) are accepted.
+   */
+  variant: variantSchema
+    .default(DEFAULT_VARIANT)
+    .refine((v) => variantInfo(v).playable, {
+      message: "Variant not available yet",
+    }),
   timeControl: timeControlSchema.nullable().default(TIME_CONTROLS["10+5"]),
   allowCustomPieces: z.boolean().default(true),
   hostSide: z.enum(["r", "b", "random"]).default("r"),
@@ -29,6 +48,16 @@ export const roomSettingsSchema = z.object({
   listed: z.boolean().default(true),
 });
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;
+
+/**
+ * Settings stored before variants existed (a room's persisted state) lack
+ * `variant`: they are xiangqi. Never throws; the rest is kept as stored.
+ */
+export function normalizeRoomSettings(
+  settings: Omit<RoomSettings, "variant"> & { variant?: unknown }
+): RoomSettings {
+  return { ...settings, variant: variantOf(settings) };
+}
 
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const roomCodeSchema = z
@@ -68,18 +97,21 @@ export const QUICK_CHAT_FALLBACK: Record<QuickChatId, string> = {
 };
 
 // ---------------------------------------------------------------- client → server
-const square = z.tuple([
-  z.number().int().min(0).max(8),
-  z.number().int().min(0).max(9),
+/** Any square of any variant (the room checks its own board: `clientMessageSchemaFor`). */
+const anySquare = z.tuple([
+  z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_FILES - 1),
+  z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_RANKS - 1),
 ]);
 
-export const clientMessageSchema = z.discriminatedUnion("t", [
-  z.object({
-    t: z.literal("move"),
-    from: square,
-    to: square,
-    ply: z.number().int().min(0),
-  }),
+const otherClientMessages = [
   z.object({ t: z.literal("resign") }),
   z.object({ t: z.literal("draw_offer") }),
   z.object({ t: z.literal("draw_answer"), accept: z.boolean() }),
@@ -94,8 +126,54 @@ export const clientMessageSchema = z.discriminatedUnion("t", [
   // Explicit clock sync. Keep-alives use ROOM_PING instead (answered by the
   // runtime without waking the room up).
   z.object({ t: z.literal("ping"), at: z.number().optional() }),
+] as const;
+
+const moveMessage = <S extends z.ZodType, P extends z.ZodType>(
+  square: S,
+  promotion: P
+) =>
+  z.object({
+    t: z.literal("move"),
+    from: square,
+    to: square,
+    /** Chess: the piece a pawn promotes to. Must be absent in xiangqi. */
+    promotion,
+    ply: z.number().int().min(0),
+  });
+
+/**
+ * Any client message of any variant (squares within the largest board,
+ * `promotion` allowed). Rooms parse with `clientMessageSchemaFor(variant)`.
+ */
+export const clientMessageSchema = z.discriminatedUnion("t", [
+  moveMessage(anySquare, z.enum(PROMOTION_PIECE_TYPES).optional()),
+  ...otherClientMessages,
 ]);
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
+
+const schemaByVariant = new Map<Variant, z.ZodType<ClientMessage>>();
+
+/**
+ * Client messages in a room of this variant: squares on its board (xiangqi
+ * x 0–8 / y 0–9, chess 0–7 / 0–7), `promotion` only where moves promote.
+ */
+export function clientMessageSchemaFor(
+  variant: Variant
+): z.ZodType<ClientMessage> {
+  let schema = schemaByVariant.get(variant);
+  if (!schema) {
+    const square = squareSchemaFor(variant);
+    const promotion = variantInfo(variant).promotion
+      ? z.enum(PROMOTION_PIECE_TYPES).optional()
+      : z.undefined().optional();
+    schema = z.discriminatedUnion("t", [
+      moveMessage(square, promotion),
+      ...otherClientMessages,
+    ]) as z.ZodType<ClientMessage>;
+    schemaByVariant.set(variant, schema);
+  }
+  return schema;
+}
 
 // ---------------------------------------------------------------- server → client
 export interface PlayerInfo {

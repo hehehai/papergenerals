@@ -7,16 +7,20 @@ import {
   type CaptureAnim,
   cloneBoard,
   DEFAULT_PIECE_ANIM,
+  designOf,
   type IdleAnim,
-  PIECE_NAMES,
   type PieceSetDesigns,
   type PieceType,
+  setPieceTypeOf,
   type Side,
   type Square,
+  type Variant,
+  variantRules,
 } from "@papergenerals/game";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as Art from "./art";
+import { type BoardGeometry, boardGeometry } from "./board-geometry";
 import { CANVAS_FONTS, type CanvasLocale } from "./canvas-fonts";
 import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
 import { buildPieceFigure } from "./decor3d";
@@ -40,6 +44,8 @@ export type Designs = Record<Side, PieceSetDesigns | null>;
 export type { SafeInsets } from "./view-framing";
 
 export interface BoardSceneOptions {
+  /** 棋种: the board drawn and the pieces' labels (default xiangqi). */
+  variant?: Variant;
   orientation?: Side;
   onSquareClick?: (square: Square) => void;
   /** Pause rendering when false (e.g. tab hidden). */
@@ -98,8 +104,6 @@ const FOV = 34;
 const PAPER_W = 26;
 const PAPER_H = 19;
 const PAPER_PX = 96;
-const OV_W = 11;
-const OV_H = 12;
 const OV_PX = 96;
 
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -117,7 +121,6 @@ function wipe(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
 }
-const toWorld = (x: number, y: number) => new THREE.Vector3(x - 4, 0, 4.5 - y);
 
 const BOIL_NOISE = `uniform float boilSeed;
 float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+boilSeed)*43758.5453);}
@@ -177,6 +180,9 @@ export class BoardScene {
 
   private locale: CanvasLocale;
   private labels: PaperLabels;
+  /** The variant's board: size, drawing, square positions, framing. */
+  private geo: BoardGeometry;
+  private pieceLabel: (side: Side, type: PieceType) => string;
 
   constructor(
     private container: HTMLElement,
@@ -187,6 +193,8 @@ export class BoardScene {
     this.insets = options.insets ?? ZERO_INSETS;
     this.locale = options.locale ?? "zh";
     this.labels = options.labels ?? NO_LABELS;
+    this.geo = boardGeometry(options.variant);
+    this.pieceLabel = variantRules(this.geo.variant).pieceLabel;
     if (this.canNudge) {
       const saved = loadNudge();
       this.nudge.set(saved.x, saved.z);
@@ -247,10 +255,11 @@ export class BoardScene {
     this.scene.add(this.world);
 
     this.buildPaper();
+    const ov = this.geo.overlay;
     const mk = () => {
       const c = document.createElement("canvas");
-      c.width = OV_W * OV_PX;
-      c.height = OV_H * OV_PX;
+      c.width = ov.w * OV_PX;
+      c.height = ov.h * OV_PX;
       return c;
     };
     this.ovCanvas = mk();
@@ -262,7 +271,7 @@ export class BoardScene {
     this.ovTex = new THREE.CanvasTexture(this.ovCanvas);
     this.ovTex.colorSpace = THREE.SRGBColorSpace;
     const overlay = new THREE.Mesh(
-      new THREE.PlaneGeometry(OV_W, OV_H),
+      new THREE.PlaneGeometry(ov.w, ov.h),
       this.boilMaterial(this.ovTex, { transparent: true, depthWrite: false })
     );
     overlay.rotation.x = -Math.PI / 2;
@@ -337,7 +346,9 @@ export class BoardScene {
 
   /** Where a board point appears on screen (client px), e.g. for tests. */
   squareToClient([x, y]: Square): [number, number] {
-    const p = this.world.localToWorld(toWorld(x, y)).project(this.camera);
+    const p = this.world
+      .localToWorld(this.geo.toWorld(x, y))
+      .project(this.camera);
     const rect = this.renderer.domElement.getBoundingClientRect();
     return [
       rect.left + ((p.x + 1) / 2) * rect.width,
@@ -380,13 +391,14 @@ export class BoardScene {
     this.lost = { r: [...lost.r], b: [...lost.b] };
     this.epoch++;
     const seen = new Set<number>();
-    for (let y = 0; y < 10; y++)
-      for (let x = 0; x < 9; x++) {
+    const { files, ranks } = this.geo;
+    for (let y = 0; y < ranks; y++)
+      for (let x = 0; x < files; x++) {
         const p = board[y]![x];
         if (!p) continue;
         seen.add(p.id);
         const v = this.ensurePiece(p.id, p.side, p.type);
-        v.root.position.copy(toWorld(x, y));
+        v.root.position.copy(this.geo.toWorld(x, y));
         v.root.rotation.set(0, 0, 0);
         v.lift.scale.set(1, 1, 1);
         v.lift.rotation.set(0, 0, 0);
@@ -472,8 +484,8 @@ export class BoardScene {
     v.liftTarget = 0;
     wipe(this.hintCtx);
 
-    const a = toWorld(from[0], from[1]);
-    const b = toWorld(to[0], to[1]);
+    const a = this.geo.toWorld(from[0], from[1]);
+    const b = this.geo.toWorld(to[0], to[1]);
     const dist = a.distanceTo(b);
     // The capturing side's set decides how the captured piece leaves.
     const capture = captured ? this.captureAnim(piece.side) : null;
@@ -593,8 +605,9 @@ export class BoardScene {
     const W = (x: number) => c.width / 2 + x * PAPER_PX;
     const H = (z: number) => c.height / 2 + z * PAPER_PX;
     ctx.fillStyle = "rgba(255,253,246,0.75)";
-    ctx.fillRect(W(-4.6), H(-5.1), PAPER_PX * 9.2, PAPER_PX * 10.2);
-    Art.drawBoard(ctx, W(-4), H(-4.5), PAPER_PX, this.locale);
+    const [bx, bz, bw, bd] = this.geo.backing;
+    ctx.fillRect(W(bx), H(bz), PAPER_PX * bw, PAPER_PX * bd);
+    this.geo.draw(ctx, W(0), H(0), PAPER_PX, this.locale);
     Art.doodleSun(ctx, W(-8.3), H(-6.2), 95 * s);
     Art.doodleCloud(ctx, W(-9.2), H(-3.2), 70 * s);
     Art.doodleCloud(ctx, W(8.2), H(-6.6), 60 * s, "#6b84c9");
@@ -669,7 +682,9 @@ export class BoardScene {
     let t = this.faceTextures.get(key);
     if (!t) {
       Art.setSeed(key.charCodeAt(0) * 31 + key.charCodeAt(1));
-      t = new THREE.CanvasTexture(Art.pieceFace(PIECE_NAMES[side][type], side));
+      t = new THREE.CanvasTexture(
+        Art.pieceFace(this.pieceLabel(side, type), side)
+      );
       t.colorSpace = THREE.SRGBColorSpace;
       this.faceTextures.set(key, t);
     }
@@ -733,10 +748,10 @@ export class BoardScene {
       disposeFigure(v.figure);
       v.figure = null;
     }
-    const design = this.designs[v.side]?.pieces[v.type];
+    const design = designOf(this.designs[v.side], v.type);
     if (!design) return;
     v.figure = buildPieceFigure(design, v.side, {
-      type: v.type,
+      type: setPieceTypeOf(v.type) ?? undefined,
       height: 1.2,
       thickness: 0.026,
     });
@@ -748,11 +763,7 @@ export class BoardScene {
   }
 
   private trayPos(side: Side, i: number) {
-    const col = Math.floor(i / 8);
-    const row = i % 8;
-    return side === "r"
-      ? new THREE.Vector3(-5.5 - col * 0.95, 0, 4.0 - row * 0.95)
-      : new THREE.Vector3(5.5 + col * 0.95, 0, -4.0 + row * 0.95);
+    return this.geo.trayPos(side, i);
   }
 
   private captureAnim(side: Side): CaptureAnim {
@@ -788,8 +799,11 @@ export class BoardScene {
     });
   }
 
+  /** Overlay canvas px of a square (the overlay is centred on the board). */
   private ovPoint(x: number, y: number): [number, number] {
-    return [(x - 4 + OV_W / 2) * OV_PX, (4.5 - y + OV_H / 2) * OV_PX];
+    const w = this.geo.toWorld(x, y);
+    const ov = this.geo.overlay;
+    return [(w.x + ov.w / 2) * OV_PX, (w.z + ov.h / 2) * OV_PX];
   }
 
   private composeOverlay() {
@@ -943,7 +957,7 @@ export class BoardScene {
     this.camera.updateProjectionMatrix();
 
     const prev = this.home;
-    const home = computeHome(vp.w / vp.h, FOV, !this.canNudge);
+    const home = computeHome(vp.w / vp.h, FOV, this.geo.frame, !this.canNudge);
     let zoom = 1;
     let dPolar = 0;
     let theta = 0;
@@ -1097,7 +1111,8 @@ export class BoardScene {
     const hp = this.ray.intersectObject(this.paper)[0];
     if (!hp) return false;
     const lp = this.world.worldToLocal(hp.point.clone());
-    return Math.abs(lp.x) <= 4.7 && Math.abs(lp.z) <= 5.5;
+    const { halfW, halfD } = this.geo.bounds;
+    return Math.abs(lp.x) <= halfW && Math.abs(lp.z) <= halfD;
   }
 
   private pick(clientX: number, clientY: number): Square | null {
@@ -1113,18 +1128,15 @@ export class BoardScene {
       .find((h) => h.object.userData.pid !== undefined);
     if (hit && this.board) {
       const id = hit.object.userData.pid as number;
-      for (let y = 0; y < 10; y++)
-        for (let x = 0; x < 9; x++)
+      const { files, ranks } = this.geo;
+      for (let y = 0; y < ranks; y++)
+        for (let x = 0; x < files; x++)
           if (this.board[y]![x]?.id === id) return [x, y];
     }
     const hp = this.ray.intersectObject(this.paper)[0];
     if (!hp) return null;
     const lp = this.world.worldToLocal(hp.point.clone());
-    const x = Math.round(lp.x + 4);
-    const y = Math.round(4.5 - lp.z);
-    if (x < 0 || x > 8 || y < 0 || y > 9) return null;
-    if (Math.hypot(lp.x + 4 - x, 4.5 - lp.z - y) > 0.48) return null;
-    return [x, y];
+    return this.geo.squareAt(lp.x, lp.z);
   }
 
   private frame = (now: number) => {

@@ -9,7 +9,7 @@ import {
   PIECE_NAMES,
   pieceLookOf,
   type PieceDesign,
-  type PieceType,
+  type SetPieceType,
   type Side,
 } from "@papergenerals/game";
 import * as THREE from "three";
@@ -114,7 +114,7 @@ export class PiecePreview {
     this.raf = requestAnimationFrame(this.frame);
   }
 
-  show(type: PieceType, side: Side, design: PieceDesign | null) {
+  show(type: SetPieceType, side: Side, design: PieceDesign | null) {
     this.side = side;
     if (this.faceKey !== side + type) {
       this.faceKey = side + type;

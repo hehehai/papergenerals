@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { VARIANTS } from "@papergenerals/game/variant";
 import { CURRENT_TIMESTAMP_MS, timestampMs } from "./helpers";
 
 /**
@@ -9,6 +10,8 @@ export const openRooms = sqliteTable(
   "open_rooms",
   {
     code: text("code").primaryKey(),
+    /** 棋种 of the room; rows written before variants are xiangqi. */
+    variant: text("variant", { enum: VARIANTS }).default("xiangqi").notNull(),
     hostName: text("host_name").notNull(),
     hostImage: text("host_image"),
     /** The host's 手绘组合头像 config (JSON), always set by the room. */

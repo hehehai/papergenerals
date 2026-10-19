@@ -1,5 +1,5 @@
 /** Shared constants of the engine board (see board.ts for the layout). */
-import type { PieceType } from "../rules";
+import type { XiangqiPieceType } from "../../board";
 
 export const EMPTY = 0;
 export const OFF = 0x40;
@@ -15,7 +15,7 @@ export const PAWN = 7;
 export const RED = 0;
 export const BLACK = 8;
 
-export const TYPE_OF: Record<PieceType, number> = {
+export const TYPE_OF: Record<XiangqiPieceType, number> = {
   K: KING,
   A: ADVISOR,
   B: BISHOP,

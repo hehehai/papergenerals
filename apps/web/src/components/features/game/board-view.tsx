@@ -1,4 +1,9 @@
-import type { Side, Square } from "@papergenerals/game";
+import {
+  DEFAULT_VARIANT,
+  type Side,
+  type Square,
+  type Variant,
+} from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import type { BoardScene } from "@/game/board-scene";
@@ -10,6 +15,8 @@ import { useBoardInsets } from "./board-insets";
 import { BoardNudgeHint, useBoardNudgeHint } from "./board-nudge-hint";
 
 interface BoardViewProps {
+  /** 棋种: the board drawn (a new scene when it changes). */
+  variant?: Variant;
   orientation: Side;
   onReady: (scene: BoardScene) => void;
   onSquareClick: (square: Square) => void;
@@ -25,6 +32,7 @@ interface BoardViewProps {
 
 /** Mounts the Three.js board (client only, lazy-loaded). */
 export function BoardView({
+  variant = DEFAULT_VARIANT,
   orientation,
   onReady,
   onSquareClick,
@@ -74,6 +82,7 @@ export function BoardView({
         const { BoardScene } = await import("@/game/board-scene");
         if (cancelled || !containerRef.current) return;
         const scene = new BoardScene(containerRef.current, {
+          variant,
           orientation: orientationRef.current,
           onSquareClick: (sq) => clickRef.current(sq),
           nudge: game,
@@ -97,9 +106,10 @@ export function BoardView({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-    // The scene is created once; orientation / insets are applied below.
+    // The scene is created once per variant; orientation / insets are
+    // applied below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [variant]);
 
   useEffect(() => {
     sceneRef.current?.setOrientation(orientation);

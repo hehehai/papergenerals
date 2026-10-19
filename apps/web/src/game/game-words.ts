@@ -2,14 +2,22 @@
  * Game words in the page's language (dictionary: game-words.content.ts):
  * sides, clocks, move notation (Chinese 炮二平五 / English WXF C2.5), end
  * reasons from the viewer's point of view, verdict titles.
+ *
+ * Per variant (`useGameWords(variant)`): moves are written by the variant's
+ * rules (`moveText`). Chess words (白方, SAN, piece names) come with the
+ * chess pages (phase ⑤): add them to the dictionary and branch here.
  */
-import type {
-  EndReason,
-  MoveRecord,
-  PieceType,
-  Side,
+import {
+  type EndReason,
+  type MoveRecord,
+  moveText,
+  type PieceType,
+  type Side,
+  type Variant,
+  type XiangqiPieceType,
 } from "@papergenerals/game";
 import { useMemo } from "react";
+import { useGameVariant } from "./game-variant";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 export type Verdict = "win" | "lose" | "draw" | "r" | "b";
@@ -26,7 +34,7 @@ export interface GameWords {
   ) => string;
   /** 第 3 回合 / Move 3 */
   round: (n: number) => string;
-  /** A move as written on this page: 炮二平五 (zh) or C2.5 (en, WXF). */
+  /** A move as written on this page: 炮二平五 (zh) or C2.5 (en, WXF) in xiangqi. */
   move: (record: MoveRecord) => string;
   /** Name of a piece type (General, Horse… / 帅/将, 马…). */
   piece: (type: PieceType) => string;
@@ -36,13 +44,19 @@ export interface GameWords {
   verdict: (verdict: Verdict) => string;
 }
 
-export function useGameWords(): GameWords {
+/**
+ * Words of the current game screen's variant (`GameVariantProvider`, xiangqi
+ * outside games), or of the given one.
+ */
+export function useGameWords(given?: Variant): GameWords {
+  const screen = useGameVariant();
+  const variant = given ?? screen;
   const c = useIntlayer("game-words");
   const { locale } = useLocale();
   return useMemo(() => {
     const en = locale === "en";
     const side = (s: Side) => (s === "r" ? c.side.r.value : c.side.b.value);
-    const pieces: Record<PieceType, string> = {
+    const pieces: Record<XiangqiPieceType, string> = {
       K: c.piece.K.value,
       A: c.piece.A.value,
       B: c.piece.B.value,
@@ -93,8 +107,8 @@ export function useGameWords(): GameWords {
         return s ? `${m}+${s}` : c.minutes({ m }).value;
       },
       round: (n) => c.round({ n }).value,
-      move: (record) => (en ? record.wxf : record.notation),
-      piece: (type) => pieces[type],
+      move: (record) => moveText(variant, record, en ? "en" : "zh"),
+      piece: (type) => pieces[type as XiangqiPieceType] ?? type,
       reason: (reason, verdict) => {
         if (!reason) return c.reason.unknown.value;
         if (verdict === "r" || verdict === "b") {
@@ -110,5 +124,5 @@ export function useGameWords(): GameWords {
       verdict: (v) => titles[v],
     };
     return words;
-  }, [c, locale]);
+  }, [c, locale, variant]);
 }

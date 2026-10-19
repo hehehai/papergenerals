@@ -7,7 +7,7 @@
  * use the piece's anchors, so the same theme fits characters, wire drawings
  * and classic discs.
  */
-import type { PieceType, Sticker, StickerId } from "@papergenerals/game";
+import type { SetPieceType, Sticker, StickerId } from "@papergenerals/game";
 import { type DecorTheme, type PieceAnchors, placed } from "./themes";
 
 type P = [number, number];
@@ -40,7 +40,7 @@ function pin(
 }
 
 /** Size factor per piece type: 帅 biggest, 兵 smallest. */
-const SIZE: Record<PieceType, number> = {
+const SIZE: Record<SetPieceType, number> = {
   K: 1.12,
   A: 0.96,
   B: 0.96,
@@ -93,7 +93,7 @@ const fitDown = (at: PieceAnchors, w: number, drop: number) =>
 
 const PARTY = ["#f06595", "#4dabf7", "#fcc419", "#51cf66", "#cc5de8"];
 const BALLOON = ["#f03e3e", "#4dabf7", "#fcc419", "#cc5de8", "#51cf66"];
-const idx = (t: PieceType) => "KABNRCP".indexOf(t);
+const idx = (t: SetPieceType) => "KABNRCP".indexOf(t);
 
 export const FESTIVE_THEMES: DecorTheme[] = [
   {

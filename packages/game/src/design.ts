@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { PIECE_TYPES, type PieceType, type Side } from "./rules";
+import type { PieceType, Side, XiangqiPieceType } from "./board";
+import { PIECE_TYPES } from "./xiangqi/rules";
 
 /**
  * A user-drawn piece is stored as vector strokes (not pixels): small, easy to
@@ -234,8 +235,24 @@ export const pieceDesignSchema = z
 export type Stroke = z.infer<typeof strokeSchema>;
 export type PieceDesign = z.infer<typeof pieceDesignSchema>;
 
+/**
+ * The pieces a set can draw (workshop slots, the keys of
+ * `PieceSetDesigns.pieces`). One set serves both games: chess pieces use
+ * the slot of their xiangqi counterpart (K 帅 ↔ king, R 车 ↔ rook, N 马 ↔
+ * knight, B 相 ↔ bishop, P 兵 ↔ pawn — see board.ts), so these are the 7
+ * xiangqi letters for now; the queen ("Q", chess only) joins in phase ⑥.
+ */
+export type SetPieceType = XiangqiPieceType;
+export const SET_PIECE_TYPES: readonly SetPieceType[] = PIECE_TYPES;
+
+/** The set slot showing a board piece; null for a piece no slot draws yet (the queen). */
+export const setPieceTypeOf = (type: PieceType): SetPieceType | null =>
+  (SET_PIECE_TYPES as readonly PieceType[]).includes(type)
+    ? (type as SetPieceType)
+    : null;
+
 export const pieceTypeSchema = z.enum(
-  PIECE_TYPES as [PieceType, ...PieceType[]]
+  SET_PIECE_TYPES as [SetPieceType, ...SetPieceType[]]
 );
 
 // ---------------------------------------------------------------- set-wide animations
@@ -278,7 +295,7 @@ export const SOUND_PRESETS = [
   "roar",
 ] as const;
 export type SoundPresetId = (typeof SOUND_PRESETS)[number];
-export type PieceSounds = Partial<Record<PieceType, SoundPresetId>>;
+export type PieceSounds = Partial<Record<SetPieceType, SoundPresetId>>;
 
 /**
  * Lenient on purpose: sets travel to opponents, and a preset id this client
@@ -294,7 +311,10 @@ export const pieceSoundsSchema = z
 export const soundPresetOf = (
   set: { sounds?: PieceSounds } | null | undefined,
   type: PieceType
-): SoundPresetId => set?.sounds?.[type] ?? "default";
+): SoundPresetId => {
+  const slot = setPieceTypeOf(type);
+  return (slot && set?.sounds?.[slot]) ?? "default";
+};
 
 /**
  * Sets used to be a bare `{ [pieceType]: design }` record. They are now
@@ -328,7 +348,7 @@ export const pieceSetDesignsSchema = z.preprocess(
 );
 
 export interface PieceSetDesigns {
-  pieces: Partial<Record<PieceType, PieceDesign>>;
+  pieces: Partial<Record<SetPieceType, PieceDesign>>;
   anim: PieceAnim;
   sounds?: PieceSounds;
 }
@@ -344,6 +364,15 @@ export const emptyPieceSet = (): PieceSetDesigns => ({
   pieces: {},
   anim: { ...DEFAULT_PIECE_ANIM },
 });
+
+/** The design a set gives a board piece (null: the classic disc). */
+export const designOf = (
+  set: PieceSetDesigns | null | undefined,
+  type: PieceType
+): PieceDesign | null => {
+  const slot = setPieceTypeOf(type);
+  return (slot && set?.pieces[slot]) || null;
+};
 
 /** True when the design has a hand-drawn figure (not just stickers). */
 export const hasDrawing = (d: PieceDesign | null | undefined) =>
@@ -594,7 +623,7 @@ export const builtinDesign = (id: BuiltinArtId = "forest"): PieceDesign => ({
 /** A built-in character set: all 7 pieces show that set's characters. */
 export const builtinSet = (id: BuiltinArtId): PieceSetDesigns => ({
   pieces: Object.fromEntries(
-    PIECE_TYPES.map((t) => [t, builtinDesign(id)])
+    SET_PIECE_TYPES.map((t) => [t, builtinDesign(id)])
   ) as PieceSetDesigns["pieces"],
   anim: { ...DEFAULT_PIECE_ANIM },
 });

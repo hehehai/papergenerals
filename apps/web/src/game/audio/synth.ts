@@ -4,7 +4,7 @@
  * oscillator / noise nodes on `v.out` starting at `v.t` and works on any
  * BaseAudioContext (so they can be rendered offline for checks).
  */
-import type { PieceType, Side, SoundPresetId } from "@papergenerals/game";
+import type { SetPieceType, Side, SoundPresetId } from "@papergenerals/game";
 
 export interface Voice {
   ctx: BaseAudioContext;
@@ -290,7 +290,7 @@ const soldier: VoiceFn = (v, cap) => {
   if (cap) hup(0.15, 600);
 };
 
-const DEFAULT_VOICES: Record<PieceType, VoiceFn> = {
+const DEFAULT_VOICES: Record<SetPieceType, VoiceFn> = {
   K: owl,
   A: bee,
   B: elephant,
@@ -560,7 +560,7 @@ export const sidePitch = (side: Side, jitter = true) =>
 /** Schedule a piece's voice. `capture` = the more excited variant. */
 export function pieceVoice(
   v: Voice,
-  type: PieceType,
+  type: SetPieceType,
   preset: SoundPresetId,
   capture: boolean
 ) {

@@ -1,4 +1,6 @@
 import type { PieceSetDesigns } from "@papergenerals/game/design";
+import type { StoredMove } from "@papergenerals/game/stored-moves";
+import { VARIANTS } from "@papergenerals/game/variant";
 import { relations, sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user } from "./auth";
@@ -6,11 +8,17 @@ import { CURRENT_TIMESTAMP_MS, jsonText, timestampMs } from "./helpers";
 
 export const GAME_RESULTS = ["r", "b", "draw"] as const;
 
-/** A finished game. Moves are stored compactly as [fx, fy, tx, ty]. */
+/**
+ * A finished game. Moves are stored compactly as [fx, fy, tx, ty], plus the
+ * promotion piece for promoting chess moves ([fx, fy, tx, ty, "Q"]; see
+ * stored-moves.ts in the game package).
+ */
 export const games = sqliteTable(
   "games",
   {
     id: text("id").primaryKey(),
+    /** 棋种; games recorded before variants are xiangqi. */
+    variant: text("variant", { enum: VARIANTS }).default("xiangqi").notNull(),
     roomCode: text("room_code").notNull(),
     round: integer("round").default(1).notNull(),
     redUserId: text("red_user_id").references(() => user.id, {
@@ -23,7 +31,7 @@ export const games = sqliteTable(
     blackName: text("black_name").notNull(),
     result: text("result", { enum: GAME_RESULTS }).notNull(),
     reason: text("reason").notNull(),
-    moves: jsonText<[number, number, number, number][]>("moves")
+    moves: jsonText<StoredMove[]>("moves")
       .default(sql`'[]'`)
       .notNull(),
     plyCount: integer("ply_count").default(0).notNull(),

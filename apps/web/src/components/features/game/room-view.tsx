@@ -1,11 +1,11 @@
 import {
-  legalMoves,
   type PlayerInfo,
   type RoomState,
   type Side,
   type Square,
   sameSquare,
   other,
+  variantOf,
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import {
   useVoicePreset,
 } from "@/game/audio";
 import type { BoardScene, Designs } from "@/game/board-scene";
+import { GameVariantProvider } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
 import { replay } from "@/game/replay";
 import { useMyDesigns } from "@/game/use-my-designs";
@@ -60,13 +61,18 @@ export function RoomView({ code }: { code: string }) {
   const [classicOnly, setClassicOnly] = useState(false);
   const [toast, showToast] = useToast();
   const c = useIntlayer("room");
-  const words = useGameWords();
+  // 棋种 of the room (rooms from before variants: xiangqi).
+  const variant = variantOf(state?.settings);
+  const words = useGameWords(variant);
   const noticeText = useNoticeText();
   const animating = useRef<Promise<void>>(Promise.resolve());
 
   const mySide = state?.you.side ?? null;
   const orientation: Side = mySide ?? "r";
-  const replayed = useMemo(() => replay(state?.moves ?? []), [state?.moves]);
+  const replayed = useMemo(
+    () => replay(state?.moves ?? [], variant),
+    [state?.moves, variant]
+  );
   const turn = replayed.game.turn;
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -82,7 +88,7 @@ export function RoomView({ code }: { code: string }) {
     const scene = sceneRef.current;
     const s = stateRef.current;
     if (!scene || !s) return;
-    const { game, lost } = replay(s.moves);
+    const { game, lost } = replay(s.moves, variantOf(s.settings));
     scene.setPosition(game.board, lost);
     scene.clearTrails();
     const last = s.moves[s.moves.length - 1];
@@ -126,7 +132,9 @@ export function RoomView({ code }: { code: string }) {
           const scene = sceneRef.current;
           const s = room.getState();
           const piece = s
-            ? movingPieceOf(replay(s.moves.slice(0, e.ply)).game)
+            ? movingPieceOf(
+                replay(s.moves.slice(0, e.ply), variantOf(s.settings)).game
+              )
             : null;
           animating.current = animating.current.then(() => {
             const land =
@@ -168,7 +176,7 @@ export function RoomView({ code }: { code: string }) {
       const s = stateRef.current;
       const scene = sceneRef.current;
       if (!s || !scene || s.status !== "playing" || !s.you.side) return;
-      const { game } = replay(s.moves);
+      const { game } = replay(s.moves, variantOf(s.settings));
       const piece = game.board[sq[1]]![sq[0]];
       if (game.turn !== s.you.side) {
         if (piece?.side === s.you.side) {
@@ -178,16 +186,13 @@ export function RoomView({ code }: { code: string }) {
         return;
       }
       const sel = selectedRef.current;
-      if (
-        sel &&
-        legalMoves(game.board, sel[0], sel[1]).some((t) => sameSquare(t, sq))
-      ) {
+      if (sel && game.legalTargets(sel).some((t) => sameSquare(t, sq))) {
         room.move([sel[0], sel[1]], [sq[0], sq[1]], s.moves.length);
         select(scene, null);
         return;
       }
       if (piece && piece.side === s.you.side) {
-        select(scene, sq, legalMoves(game.board, sq[0], sq[1]), piece.side);
+        select(scene, sq, game.legalTargets(sq), piece.side);
         playCue("select");
         return;
       }
@@ -364,135 +369,138 @@ export function RoomView({ code }: { code: string }) {
     state.status === "playing" || (state.status === "ended" && resultPeek);
 
   return (
-    <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
-      <BoardView
-        className="absolute inset-0"
-        game
-        hint={showHud && playing}
-        onReady={onReady}
-        onSquareClick={onSquareClick}
-        orientation={orientation}
-      />
-
-      {showHud && wide && (
-        <>
-          <HudHeadline
-            className="absolute top-3 left-1/2 -translate-x-1/2"
-            sub={sub}
-            title={headline}
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
-            {...boardInset("left")}
-          >
-            <PlayerHud {...playerProps(top)} />
-            <MoveStrip
-              className="max-h-[480px] min-h-[120px] flex-1"
-              ongoing={!!playing}
-              records={records}
-            />
-            <div className="pointer-events-auto flex gap-2 pl-1">
-              {actions("sm")}
-            </div>
-            <PlayerHud className="mt-auto" {...playerProps(bottom)} />
-          </div>
-          <div
-            className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3"
-            {...boardInset("right")}
-          >
-            <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
-              <DoodleButton
-                render={<LocalizedLink to="/" />}
-                size="xs"
-                tone="ghost"
-              >
-                {c.actions.lobby}
-              </DoodleButton>
-              {tools("xs")}
-              <SoundButton />
-            </div>
-            {chat()}
-          </div>
-        </>
-      )}
-      {showHud && !wide && (
-        <>
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5"
-            {...boardInset("top")}
-          >
-            <div className="flex items-start gap-2">
-              <PlayerHud
-                className="min-w-0 flex-1"
-                {...playerProps(top, true)}
-              />
-              <div className="flex flex-col gap-1.5 pt-1">
-                <SoundButton />
-                <MoreMenu>
-                  <DoodleButton
-                    block
-                    render={<LocalizedLink to="/" />}
-                    size="xs"
-                  >
-                    {c.actions.backToLobby}
-                  </DoodleButton>
-                  {tools("xs", true)}
-                </MoreMenu>
-              </div>
-            </div>
-            <HudHeadline className="mt-1" sub={sub} title={headline} />
-          </div>
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
-            {...boardInset("bottom")}
-          >
-            <PlayerHud {...playerProps(bottom, true)} />
-            <MobileDock
-              actions={actions("xs")}
-              chat={chat(true)}
-              chatCount={room.chat.length}
-              moves={
-                <MoveStrip
-                  className="flex-1"
-                  ongoing={!!playing}
-                  records={records}
-                  title={false}
-                />
-              }
-            />
-          </div>
-        </>
-      )}
-      {showHud && (
-        <>
-          {/* ------------------------------------------------ notes */}
-          {inCheck && (
-            <CheckNote
-              at={turn === orientation ? "bottom" : "top"}
-              compact={!wide}
-            />
-          )}
-          {checkHint && <CheckHintNote compact={!wide} />}
-          {playing && mySide && state.drawOffer === other(mySide) && (
-            <DrawOfferNote
-              className="top-[24%] left-1/2 -translate-x-1/2 lg:top-[30%] lg:left-[calc(50%-250px)] lg:translate-x-0"
-              onAnswer={(accept) => room.send({ t: "draw_answer", accept })}
-            />
-          )}
-          {toast && <HudToast key={toast.id} text={toast.text} />}
-        </>
-      )}
-
-      {state.status === "waiting" && <RoomWaiting state={state} />}
-      {state.status === "ended" && (
-        <RoomResult
-          onPeekChange={setResultPeek}
-          onRematch={() => room.send({ t: "rematch" })}
-          peek={resultPeek}
-          state={state}
+    <GameVariantProvider value={variant}>
+      <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
+        <BoardView
+          className="absolute inset-0"
+          game
+          variant={variant}
+          hint={showHud && playing}
+          onReady={onReady}
+          onSquareClick={onSquareClick}
+          orientation={orientation}
         />
-      )}
-    </div>
+
+        {showHud && wide && (
+          <>
+            <HudHeadline
+              className="absolute top-3 left-1/2 -translate-x-1/2"
+              sub={sub}
+              title={headline}
+            />
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
+              {...boardInset("left")}
+            >
+              <PlayerHud {...playerProps(top)} />
+              <MoveStrip
+                className="max-h-[480px] min-h-[120px] flex-1"
+                ongoing={!!playing}
+                records={records}
+              />
+              <div className="pointer-events-auto flex gap-2 pl-1">
+                {actions("sm")}
+              </div>
+              <PlayerHud className="mt-auto" {...playerProps(bottom)} />
+            </div>
+            <div
+              className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3"
+              {...boardInset("right")}
+            >
+              <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
+                <DoodleButton
+                  render={<LocalizedLink to="/" />}
+                  size="xs"
+                  tone="ghost"
+                >
+                  {c.actions.lobby}
+                </DoodleButton>
+                {tools("xs")}
+                <SoundButton />
+              </div>
+              {chat()}
+            </div>
+          </>
+        )}
+        {showHud && !wide && (
+          <>
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5"
+              {...boardInset("top")}
+            >
+              <div className="flex items-start gap-2">
+                <PlayerHud
+                  className="min-w-0 flex-1"
+                  {...playerProps(top, true)}
+                />
+                <div className="flex flex-col gap-1.5 pt-1">
+                  <SoundButton />
+                  <MoreMenu>
+                    <DoodleButton
+                      block
+                      render={<LocalizedLink to="/" />}
+                      size="xs"
+                    >
+                      {c.actions.backToLobby}
+                    </DoodleButton>
+                    {tools("xs", true)}
+                  </MoreMenu>
+                </div>
+              </div>
+              <HudHeadline className="mt-1" sub={sub} title={headline} />
+            </div>
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+              {...boardInset("bottom")}
+            >
+              <PlayerHud {...playerProps(bottom, true)} />
+              <MobileDock
+                actions={actions("xs")}
+                chat={chat(true)}
+                chatCount={room.chat.length}
+                moves={
+                  <MoveStrip
+                    className="flex-1"
+                    ongoing={!!playing}
+                    records={records}
+                    title={false}
+                  />
+                }
+              />
+            </div>
+          </>
+        )}
+        {showHud && (
+          <>
+            {/* ------------------------------------------------ notes */}
+            {inCheck && (
+              <CheckNote
+                at={turn === orientation ? "bottom" : "top"}
+                compact={!wide}
+              />
+            )}
+            {checkHint && <CheckHintNote compact={!wide} />}
+            {playing && mySide && state.drawOffer === other(mySide) && (
+              <DrawOfferNote
+                className="top-[24%] left-1/2 -translate-x-1/2 lg:top-[30%] lg:left-[calc(50%-250px)] lg:translate-x-0"
+                onAnswer={(accept) => room.send({ t: "draw_answer", accept })}
+              />
+            )}
+            {toast && <HudToast key={toast.id} text={toast.text} />}
+          </>
+        )}
+
+        {state.status === "waiting" && <RoomWaiting state={state} />}
+        {state.status === "ended" && (
+          <RoomResult
+            onPeekChange={setResultPeek}
+            onRematch={() => room.send({ t: "rematch" })}
+            peek={resultPeek}
+            state={state}
+          />
+        )}
+      </div>
+    </GameVariantProvider>
   );
 }
 
@@ -582,7 +590,11 @@ function RoomResult({
   const result = state.result ?? "draw";
   const verdict = verdictFor(result, me);
   const winner = result === "draw" ? null : result;
-  const { game } = useMemo(() => replay(state.moves), [state.moves]);
+  const variant = variantOf(state.settings);
+  const { game } = useMemo(
+    () => replay(state.moves, variant),
+    [state.moves, variant]
+  );
   const last = state.moves[state.moves.length - 1];
   const lastPiece = last
     ? (game.board[last.to[1]]?.[last.to[0]] ?? null)

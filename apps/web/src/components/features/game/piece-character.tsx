@@ -1,4 +1,4 @@
-import type { BuiltinArtId, PieceType, Side } from "@papergenerals/game";
+import type { BuiltinArtId, SetPieceType, Side } from "@papergenerals/game";
 import { PIECE_NAMES } from "@papergenerals/game";
 import { useEffect, useState } from "react";
 
@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  * side and cached; loads rough.js and the set's chunk lazily.
  */
 export async function pieceCharacterUrl(
-  type: PieceType,
+  type: SetPieceType,
   side: Side,
   set: BuiltinArtId = "forest"
 ): Promise<string> {
@@ -20,7 +20,7 @@ export async function pieceCharacterUrl(
 }
 
 export interface PieceCharacterProps {
-  type: PieceType;
+  type: SetPieceType;
   side: Side;
   /** Box size in CSS px (the character is fitted in, standing on the bottom). */
   size?: number;
