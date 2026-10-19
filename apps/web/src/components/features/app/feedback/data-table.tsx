@@ -1,6 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { useHydrated } from "@tanstack/react-router";
+import { useIntlayer, useLocale } from "react-intlayer";
 import {
   getCoreRowModel,
   getPaginationRowModel,
@@ -20,11 +21,6 @@ interface FeedbackDataTableProps {
   onEdit: (feedback: FeedbackRow) => void;
 }
 
-const STATUS_LABEL: Record<FeedbackRow["status"], string> = {
-  PENDING: "待处理",
-  REPLIED: "已回复 ✓",
-};
-
 /** The user's feedback as a simple list of paper slips, 10 per page. */
 export function FeedbackDataTable({
   data,
@@ -34,6 +30,7 @@ export function FeedbackDataTable({
   className,
   onEdit,
 }: FeedbackDataTableProps) {
+  const c = useIntlayer("feedback");
   const table = useReactTable({
     data,
     columns: [],
@@ -56,7 +53,7 @@ export function FeedbackDataTable({
         tone="ghost"
       >
         <p className="font-hand text-2xl text-faint">
-          {isLoading ? "加载中…" : "还没有反馈。"}
+          {isLoading ? c.loading : c.empty}
         </p>
       </DoodleCard>
     );
@@ -78,11 +75,11 @@ export function FeedbackDataTable({
 
       {totalPages > 1 && (
         <nav
-          aria-label="翻页"
+          aria-label={c.pagination.value}
           className="flex flex-wrap items-center justify-between gap-3 pt-1"
         >
           <p className="font-cute text-pencil-muted">
-            共 <span className="text-ink">{table.getRowCount()}</span> 条
+            {c.total({ count: table.getRowCount() })}
           </p>
           <div className="flex items-center gap-3">
             <DoodleButton
@@ -90,17 +87,17 @@ export function FeedbackDataTable({
               onClick={() => table.previousPage()}
               size="sm"
             >
-              ← 上一页
+              {c.prev}
             </DoodleButton>
             <span className="font-cute text-pencil-muted text-sm">
-              第 {pageIndex + 1} / {totalPages} 页
+              {c.pageOf({ page: pageIndex + 1, pages: totalPages })}
             </span>
             <DoodleButton
               disabled={!table.getCanNextPage()}
               onClick={() => table.nextPage()}
               size="sm"
             >
-              下一页 →
+              {c.next}
             </DoodleButton>
           </div>
         </nav>
@@ -118,6 +115,7 @@ function FeedbackItem({
   showStatus: boolean;
   onEdit: (feedback: FeedbackRow) => void;
 }) {
+  const c = useIntlayer("feedback");
   const { title, content, snapshots, replyContent, createdAt } = feedback;
   return (
     <DoodleCard className="px-5 py-4" tone="white">
@@ -132,7 +130,9 @@ function FeedbackItem({
                 rotate={-2}
                 tone={feedback.status === "REPLIED" ? "green" : "yellow"}
               >
-                {STATUS_LABEL[feedback.status]}
+                {feedback.status === "REPLIED"
+                  ? c.status.replied
+                  : c.status.pending}
               </DoodleBadge>
             )}
           </div>
@@ -159,7 +159,7 @@ function FeedbackItem({
               rel="noreferrer"
               target="_blank"
             >
-              截图 {i + 1}（{new URL(url).hostname}）
+              {c.screenshotLink({ n: i + 1, host: new URL(url).hostname })}
             </a>
           ))}
         </div>
@@ -170,7 +170,7 @@ function FeedbackItem({
           className="mt-4 border-crayon-green-line/50 border-l-4 bg-crayon-green-light/70 px-4 py-2.5"
           style={{ borderRadius: "4px 12px 6px 10px" }}
         >
-          <p className="font-hand text-crayon-green-text text-lg">回复</p>
+          <p className="font-hand text-crayon-green-text text-lg">{c.reply}</p>
           <p className="whitespace-pre-line break-words font-read text-ink-soft text-sm leading-relaxed">
             {replyContent}
           </p>
@@ -183,11 +183,16 @@ function FeedbackItem({
 /** 「3 天前」 — computed after hydration so SSR and client text match. */
 function RelativeTime({ value }: { value: Date | string }) {
   const hydrated = useHydrated();
+  const { locale } = useLocale();
   const date = new Date(value);
   return (
     <time dateTime={date.toISOString()}>
       {hydrated
-        ? formatDistanceToNow(date, { addSuffix: true, locale: zhCN })
+        ? formatDistanceToNow(date, {
+            addSuffix: true,
+            // date-fns default locale is English
+            locale: locale === "en" ? undefined : zhCN,
+          })
         : " "}
     </time>
   );

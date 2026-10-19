@@ -1,0 +1,16 @@
+import { type Dictionary, t } from "intlayer";
+
+const content = {
+  key: "signin-page",
+  content: {
+    meta: {
+      title: t({ zh: "登录", en: "Log in" }),
+      description: t({
+        zh: "登录纸上谈兵，和朋友下象棋，画一套属于自己的棋子。",
+        en: "Log in to Paper Generals to play Chinese chess with friends and draw your own set of pieces.",
+      }),
+    },
+  },
+} satisfies Dictionary;
+
+export default content;

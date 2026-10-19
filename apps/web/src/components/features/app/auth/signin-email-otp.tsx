@@ -1,7 +1,8 @@
-import { type SignInOtpFormData, signInOtpSchema } from "@papergenerals/common";
+import type { SignInOtpFormData } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton, DoodleInput } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
@@ -12,7 +13,8 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
+import { useAuthSchemas } from "@/lib/validation";
 
 /** Separate paper slips per digit, ink outline, blue pencil when active. */
 const OTP_SLOT_CLASS =
@@ -29,12 +31,15 @@ export const SigninEmailOtp = ({
   submitButton,
   modeButtons,
 }: SigninEmailOtpProps) => {
+  const c = useIntlayer("auth");
+  const schemas = useAuthSchemas();
+  const { authError, thrownError } = useAuthErrors();
   const [otpSent, setOtpSent] = useState(false);
   const [sending, setSending] = useState(false);
 
   const form = useForm({
     validators: {
-      onSubmit: signInOtpSchema,
+      onSubmit: schemas.signInOtpSchema,
     },
     defaultValues: {
       email: "",
@@ -48,7 +53,7 @@ export const SigninEmailOtp = ({
   const handleSendOtp = async () => {
     const email = form.getFieldValue("email");
     if (!email) {
-      toast.error("请先输入邮箱");
+      toast.error(c.signIn.enterEmailFirst.value);
       return;
     }
 
@@ -60,13 +65,13 @@ export const SigninEmailOtp = ({
       });
 
       if (error) {
-        toast.error(getAuthErrorMessage(error, "验证码发送失败，请稍后再试"));
+        toast.error(authError(error, c.signIn.codeFailed.value));
       } else {
         setOtpSent(true);
-        toast.success("验证码已发送到你的邮箱");
+        toast.success(c.signIn.codeSent.value);
       }
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "验证码发送失败，请稍后再试"));
+      toast.error(thrownError(err, c.signIn.codeFailed.value));
     } finally {
       setSending(false);
     }
@@ -91,7 +96,7 @@ export const SigninEmailOtp = ({
                 errors={field.state.meta.errors}
                 htmlFor="signin-email"
                 invalid={isInvalid}
-                label="邮箱"
+                label={c.fields.email}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -120,7 +125,7 @@ export const SigninEmailOtp = ({
                     errors={field.state.meta.errors}
                     htmlFor="signin-otp"
                     invalid={isInvalid}
-                    label="验证码"
+                    label={c.fields.otp}
                   >
                     {/* Children mode: InputOTPSlot reads the slot state from
                         input-otp's context, which `render` mode doesn't provide. */}
@@ -164,7 +169,7 @@ export const SigninEmailOtp = ({
                 onClick={handleSendOtp}
                 tone="yellow"
               >
-                {sending ? "发送中…" : "发送验证码"}
+                {sending ? c.sending : c.signIn.sendCode}
               </DoodleButton>
             )}
           </form.Subscribe>

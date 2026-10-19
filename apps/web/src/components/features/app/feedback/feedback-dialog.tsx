@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { MediaCarouselUpload } from "@/components/features/common/media/media-carousel-upload";
 import { DoodleButton, DoodleInput, DoodleTextarea } from "@/components/doodle";
@@ -29,6 +30,8 @@ export function FeedbackDialog() {
 }
 
 function FeedbackDialogContent() {
+  const c = useIntlayer("feedback");
+  const { form: f, errors: e } = c;
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -42,7 +45,7 @@ function FeedbackDialogContent() {
       snapshots: string[];
     }) => client.app.feedback.create(input),
     onSuccess: () => {
-      toast.success("反馈已提交，感谢你的建议！");
+      toast.success(c.submitted.value);
       queryClient.invalidateQueries({
         queryKey: orpc.app.feedback.list.key(),
       });
@@ -62,28 +65,28 @@ function FeedbackDialogContent() {
     const nextErrors: Record<string, string> = {};
 
     if (!title.trim()) {
-      nextErrors.title = "请填写标题";
+      nextErrors.title = e.titleRequired.value;
     } else if (title.length > 200) {
-      nextErrors.title = "标题不能超过 200 个字符";
+      nextErrors.title = e.titleTooLong.value;
     }
 
     if (!content.trim()) {
-      nextErrors.content = "请填写内容";
+      nextErrors.content = e.contentRequired.value;
     } else if (content.length > 2000) {
-      nextErrors.content = "内容不能超过 2000 个字符";
+      nextErrors.content = e.contentTooLong.value;
     }
 
     const cleanSnapshots = snapshots.map((value) => value?.trim() ?? "");
     const filledSnapshots = cleanSnapshots.filter(Boolean);
     if (filledSnapshots.length > 3) {
-      nextErrors.snapshots = "最多只能上传 3 张截图";
+      nextErrors.snapshots = e.tooManyScreenshots.value;
     }
     cleanSnapshots.forEach((url, index) => {
       if (!url) return;
       try {
         new URL(url);
       } catch {
-        nextErrors[`snapshot-${index}`] = "链接格式不正确";
+        nextErrors[`snapshot-${index}`] = e.badUrl.value;
       }
     });
 
@@ -105,16 +108,14 @@ function FeedbackDialogContent() {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>意见反馈</DialogTitle>
-        <DialogDescription>
-          遇到问题，或者有想要的新玩法？告诉我们吧。
-        </DialogDescription>
+        <DialogTitle>{f.newTitle}</DialogTitle>
+        <DialogDescription>{f.newDescription}</DialogDescription>
       </DialogHeader>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-1.5">
           <PaperLabel htmlFor="feedback-title">
-            标题{" "}
+            {f.title}{" "}
             <span aria-hidden="true" className="text-crayon-red">
               *
             </span>
@@ -124,7 +125,7 @@ function FeedbackDialogContent() {
             id="feedback-title"
             maxLength={200}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="一句话概括你的想法"
+            placeholder={f.titlePlaceholder.value}
             value={title}
           />
           {errors.title && <PencilError>{errors.title}</PencilError>}
@@ -132,7 +133,7 @@ function FeedbackDialogContent() {
 
         <div className="flex flex-col gap-1.5">
           <PaperLabel htmlFor="feedback-content">
-            内容{" "}
+            {f.content}{" "}
             <span aria-hidden="true" className="text-crayon-red">
               *
             </span>
@@ -142,7 +143,7 @@ function FeedbackDialogContent() {
             id="feedback-content"
             maxLength={2000}
             onChange={(event) => setContent(event.target.value)}
-            placeholder="详细说说你遇到的问题或希望改进的地方…"
+            placeholder={f.contentPlaceholder.value}
             rows={4}
             value={content}
           />
@@ -151,9 +152,9 @@ function FeedbackDialogContent() {
 
         <div className="flex flex-col gap-1.5">
           <MediaCarouselUpload
-            addLabel="添加"
+            addLabel={f.add.value}
             disabled={mutation.isPending}
-            label="截图（选填）"
+            label={f.screenshots.value}
             maxItems={3}
             mediaType="image"
             onChange={setSnapshots}
@@ -165,7 +166,7 @@ function FeedbackDialogContent() {
             if (!errors[key]) return null;
             return (
               <PencilError key={key}>
-                截图 {index + 1}：{errors[key]}
+                {f.screenshotError({ n: index + 1, error: errors[key] })}
               </PencilError>
             );
           })}
@@ -178,7 +179,7 @@ function FeedbackDialogContent() {
             tone="red"
             type="submit"
           >
-            {mutation.isPending ? "提交中…" : "提交反馈"}
+            {mutation.isPending ? f.submitting : f.submit}
           </DoodleButton>
         </DialogFooter>
       </form>

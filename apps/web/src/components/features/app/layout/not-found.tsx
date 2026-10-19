@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { useIntlayer } from "react-intlayer";
 import {
   Cloud,
   DoodleButton,
@@ -7,9 +7,11 @@ import {
   StickyNote,
 } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/piece-character";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 
 /** 404: a lost mushroom soldier on notebook paper. */
 export function NotFoundPage() {
+  const c = useIntlayer("not-found-page");
   return (
     <div className="relative flex min-h-[70svh] w-full flex-col items-center justify-center overflow-hidden px-4 py-16 text-center">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -37,7 +39,7 @@ export function NotFoundPage() {
           </span>
           <PieceCharacter
             className="-rotate-6"
-            label="迷路的小兵"
+            label={c.pieceLabel.value}
             side="r"
             size={150}
             type="P"
@@ -49,7 +51,7 @@ export function NotFoundPage() {
             tape={false}
             tone="blue"
           >
-            这是哪儿…
+            {c.whereAmI}
           </StickyNote>
         </div>
         <div aria-hidden="true" className="-mt-3 flex justify-center gap-1">
@@ -59,16 +61,16 @@ export function NotFoundPage() {
         </div>
       </div>
 
-      <h1 className="mt-6 text-balance font-brush text-5xl">这步棋走丢了</h1>
+      <h1 className="mt-6 text-balance font-brush text-5xl">{c.title}</h1>
       <p className="mt-3 max-w-sm text-pretty font-hand text-2xl text-pencil">
-        小兵过了河就回不了头——你要找的页面也不在这儿，可能被移走了，或者链接写错了。
+        {c.body}
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <DoodleButton render={<Link to="/" />} size="lg" tone="red">
-          回首页
+        <DoodleButton render={<LocalizedLink to="/" />} size="lg" tone="red">
+          {c.home}
         </DoodleButton>
-        <DoodleButton render={<Link to="/ai" />} size="lg">
-          和电脑下一盘
+        <DoodleButton render={<LocalizedLink to="/ai" />} size="lg">
+          {c.playComputer}
         </DoodleButton>
       </div>
     </div>

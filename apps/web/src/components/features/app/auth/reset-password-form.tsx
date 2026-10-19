@@ -1,10 +1,11 @@
 import type { ResetPasswordSetFormData } from "@papergenerals/common";
-import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton } from "@/components/doodle";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
 import { AuthCard, AuthLink, DoneNote } from "./auth-card";
 import { ForgotPasswordSet } from "./forgot-password-set";
 
@@ -14,7 +15,9 @@ interface ResetPasswordFormProps {
 }
 
 export const ResetPasswordForm = ({ email, token }: ResetPasswordFormProps) => {
-  const navigate = useNavigate();
+  const c = useIntlayer("auth");
+  const navigate = useLocalizedNavigate();
+  const { authError, thrownError } = useAuthErrors();
   const [isPending, setIsPending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isInvalid, setIsInvalid] = useState(false);
@@ -35,14 +38,14 @@ export const ResetPasswordForm = ({ email, token }: ResetPasswordFormProps) => {
         if (error.code === "INVALID_OTP" || error.code === "OTP_EXPIRED") {
           setIsInvalid(true);
         } else {
-          toast.error(getAuthErrorMessage(error, "重置密码失败，请稍后再试"));
+          toast.error(authError(error, c.reset.failed.value));
         }
       } else {
         setIsSuccess(true);
-        toast.success("密码已重置");
+        toast.success(c.reset.doneToast.value);
       }
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "重置密码失败，请稍后再试"));
+      toast.error(thrownError(err, c.reset.failed.value));
     } finally {
       setIsPending(false);
     }
@@ -52,20 +55,21 @@ export const ResetPasswordForm = ({ email, token }: ResetPasswordFormProps) => {
   if (isInvalid) {
     return (
       <AuthCard
-        description="这个重置密码的链接已失效，请重新申请一个。"
+        description={c.reset.invalidDescription}
         footer={
           <p>
-            想起密码了？<AuthLink to="/signin">去登录</AuthLink>
+            {c.rememberedIt}
+            <AuthLink to="/signin">{c.toSignIn}</AuthLink>
           </p>
         }
-        title="链接无效或已过期"
+        title={c.reset.invalidTitle}
       >
         <DoodleButton
           block
           onClick={() => navigate({ to: "/forget-password" })}
           tone="red"
         >
-          重新申请
+          {c.reset.again}
         </DoodleButton>
       </AuthCard>
     );
@@ -74,11 +78,8 @@ export const ResetPasswordForm = ({ email, token }: ResetPasswordFormProps) => {
   // Success state
   if (isSuccess) {
     return (
-      <AuthCard
-        description="密码重置成功，现在可以用新密码登录了。"
-        title="密码已重置"
-      >
-        <DoneNote>改好啦 ✓</DoneNote>
+      <AuthCard description={c.reset.doneDescription} title={c.reset.doneTitle}>
+        <DoneNote>{c.reset.doneNote}</DoneNote>
         <DoodleButton
           block
           onClick={() =>
@@ -86,7 +87,7 @@ export const ResetPasswordForm = ({ email, token }: ResetPasswordFormProps) => {
           }
           tone="green"
         >
-          去登录
+          {c.toSignIn}
         </DoodleButton>
       </AuthCard>
     );
@@ -95,22 +96,24 @@ export const ResetPasswordForm = ({ email, token }: ResetPasswordFormProps) => {
   // Reset password form
   return (
     <AuthCard
-      description={
-        <>
-          为 <strong className="font-medium text-ink">{email}</strong>{" "}
-          设置一个新密码。
-        </>
-      }
+      description={c.reset.description({
+        email: (
+          <strong className="font-medium text-ink" key="email">
+            {email}
+          </strong>
+        ),
+      })}
       footer={
         <p>
-          想起密码了？<AuthLink to="/signin">去登录</AuthLink>
+          {c.rememberedIt}
+          <AuthLink to="/signin">{c.toSignIn}</AuthLink>
         </p>
       }
-      title="设置新密码"
+      title={c.reset.title}
     >
       <ForgotPasswordSet onSubmit={handleSubmit}>
         <DoodleButton block loading={isPending} tone="red" type="submit">
-          {isPending ? "重置中…" : "重置密码"}
+          {isPending ? c.reset.submitting : c.reset.submit}
         </DoodleButton>
       </ForgotPasswordSet>
     </AuthCard>

@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import {
   DoodleButton,
@@ -9,10 +9,12 @@ import {
   PgAvatar,
   Underline,
 } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useMyAvatar } from "@/game/avatar/use-my-avatar";
 import { getGuestIdentity, setGuestName } from "@/game/guest";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
+import { useLocalizedPath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface MyStats {
@@ -32,6 +34,7 @@ export function PlayerCard({
   stats: MyStats | undefined;
   className?: string;
 }) {
+  const { player: c } = useIntlayer("home");
   const total = stats ? stats.wins + stats.losses + stats.draws : 0;
   const { avatar } = useMyAvatar();
   return (
@@ -43,42 +46,40 @@ export function PlayerCard({
       tone="white"
     >
       <div className="flex items-center gap-3.5">
-        <Link
-          aria-label="换头像"
+        <LocalizedLink
+          aria-label={c.changeAvatar.value}
           className="dd-focus shrink-0 rounded-full transition-transform hover:-rotate-3"
-          title="换头像"
+          title={c.changeAvatar.value}
           to="/account/avatar"
         >
           <PgAvatar config={avatar} size={66} />
-        </Link>
+        </LocalizedLink>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-2xl">{name}</span>
-            <Link
+            <LocalizedLink
               className="shrink-0 font-hand text-base text-crayon-blue hover:underline"
               data-testid="change-avatar"
               to="/account/avatar"
             >
-              换个头像 ✎
-            </Link>
+              {c.changeAvatarLink}
+            </LocalizedLink>
           </div>
           {stats ? (
             total > 0 ? (
               <div className="text-lg leading-snug">
-                <span className="text-crayon-red">{stats.wins}</span> 胜 ·{" "}
-                <span className="text-crayon-blue">{stats.losses}</span> 负 ·{" "}
-                {stats.draws} 和
+                <span className="text-crayon-red">{stats.wins}</span> {c.wins} ·{" "}
+                <span className="text-crayon-blue">{stats.losses}</span>{" "}
+                {c.losses} · {stats.draws} {c.draws}
                 <span className="ml-2 font-hand text-base text-faint">
-                  共 {total} 局
+                  {c.total(total)}
                 </span>
               </div>
             ) : (
-              <div className="font-hand text-lg text-pencil">
-                还没下过棋，开一盘吧！
-              </div>
+              <div className="font-hand text-lg text-pencil">{c.noGames}</div>
             )
           ) : (
-            <div className="font-hand text-faint text-lg">读取战绩中…</div>
+            <div className="font-hand text-faint text-lg">{c.loading}</div>
           )}
         </div>
       </div>
@@ -88,6 +89,7 @@ export function PlayerCard({
 
 /** Guest version: editable nickname + a nudge to sign in to keep 战绩. */
 export function GuestCard({ className }: { className?: string }) {
+  const { guest: c } = useIntlayer("home");
   const [name, setName] = useState("");
   const { avatar } = useMyAvatar();
   useEffect(() => {
@@ -105,9 +107,9 @@ export function GuestCard({ className }: { className?: string }) {
         <PgAvatar config={avatar} size={66} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-lg">
-            <span className="shrink-0">游客</span>
+            <span className="shrink-0">{c.label}</span>
             <DoodleInput
-              aria-label="游客昵称"
+              aria-label={c.nickname.value}
               className="min-w-0"
               frameClassName="min-w-0 flex-1"
               maxLength={16}
@@ -118,16 +120,16 @@ export function GuestCard({ className }: { className?: string }) {
             />
           </div>
           <p className="mt-1 font-hand text-base text-pencil leading-snug">
-            登录后保存战绩
+            {c.saveRecord}
           </p>
         </div>
         <DoodleButton
-          render={<Link to="/signin" />}
+          render={<LocalizedLink to="/signin" />}
           seed="home-guest-login"
           size="sm"
           tone="red"
         >
-          登录
+          {c.signIn}
         </DoodleButton>
       </div>
     </DoodleCard>
@@ -200,6 +202,9 @@ export function LoginCard({
   onPlayAsGuest: () => void;
   className?: string;
 }) {
+  const { login: c } = useIntlayer("home");
+  const { authError, thrownError } = useAuthErrors();
+  const localizedPath = useLocalizedPath();
   const [pending, setPending] = useState<"google" | "github" | null>(null);
 
   const social = async (provider: "google" | "github") => {
@@ -208,17 +213,15 @@ export function LoginCard({
     try {
       const { error } = await authClient.signIn.social({
         provider,
-        callbackURL: "/",
+        callbackURL: localizedPath("/"),
       });
       if (error) {
-        toast.error(
-          getAuthErrorMessage(error, `${label} 登录失败，请稍后再试`)
-        );
+        toast.error(authError(error, c.failed({ provider: label }).value));
         setPending(null);
       }
       // On success the browser is redirected; keep the spinner.
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, `${label} 登录失败，请稍后再试`));
+      toast.error(thrownError(err, c.failed({ provider: label }).value));
       setPending(null);
     }
   };
@@ -232,21 +235,21 @@ export function LoginCard({
       tape
       tone="white"
     >
-      <h2 className="font-hand text-[2.6rem] leading-tight">登录 / 注册</h2>
+      <h2 className="font-hand text-[2.6rem] leading-tight">{c.title}</h2>
       <p className="mt-1 mb-5 font-read text-[0.95rem] text-pencil leading-relaxed">
-        登录后，你的战绩和亲手画的棋子都会保存下来。
+        {c.description}
       </p>
       <div className="flex flex-col gap-3.5">
         <DoodleButton
           align="start"
           block
           icon={<MailIcon />}
-          render={<Link to="/signin" />}
+          render={<LocalizedLink to="/signin" />}
           seed="login-mail"
           size="lg"
           tone="yellow"
         >
-          邮箱登录
+          {c.email}
         </DoodleButton>
         <DoodleButton
           align="start"
@@ -259,7 +262,7 @@ export function LoginCard({
           size="lg"
           tone="plain"
         >
-          Google 登录
+          {c.google}
         </DoodleButton>
         <DoodleButton
           align="start"
@@ -272,10 +275,10 @@ export function LoginCard({
           size="lg"
           tone="green"
         >
-          GitHub 登录
+          {c.github}
         </DoodleButton>
       </div>
-      <DoodleDivider className="mt-5 mb-3" label="或者" seed="login-or" />
+      <DoodleDivider className="mt-5 mb-3" label={c.or} seed="login-or" />
       <div className="text-center">
         <button
           className="dd-focus text-xl"
@@ -284,14 +287,14 @@ export function LoginCard({
           type="button"
         >
           <Underline color="#4357b8" seed="login-guest" single>
-            先当游客玩一盘 →
+            {c.guest}
           </Underline>
         </button>
         <p className="mt-3 font-hand text-faint text-lg">
-          还没有账号？
-          <Link className="text-crayon-blue underline" to="/signup">
-            用邮箱注册
-          </Link>
+          {c.noAccount}
+          <LocalizedLink className="text-crayon-blue underline" to="/signup">
+            {c.signUp}
+          </LocalizedLink>
         </p>
       </div>
     </DoodleCard>

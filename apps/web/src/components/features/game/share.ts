@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 
-/** Absolute link of a room (the game routes render on the client only). */
+/**
+ * Absolute link of a room (the game routes render on the client only) — the
+ * invite link. Deliberately without a language prefix: the friend who opens
+ * it gets their own language (cookie / browser), see src/locale-routing.ts.
+ */
 export function useRoomLink(code: string) {
   return typeof location === "undefined"
     ? `/r/${code}`

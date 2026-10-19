@@ -1,11 +1,15 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   DoodleCard,
   PaperPlane,
   StickyNote,
   Underline,
 } from "@/components/doodle";
+import {
+  LocalizedLink,
+  type LocalizedLinkProps,
+} from "@/components/i18n/localized-link";
 import { cn } from "@/lib/utils";
 
 /** Taped paper sheet used by every auth page (mockup 01 登录 / 注册 card). */
@@ -53,9 +57,9 @@ export function AuthCard({
 export function AuthLink({
   className,
   ...props
-}: LinkProps & { className?: string; children?: ReactNode }) {
+}: LocalizedLinkProps & { className?: string; children?: ReactNode }) {
   return (
-    <Link
+    <LocalizedLink
       className={cn(
         "dd-focus text-ink underline decoration-2 decoration-crayon-blue/50 underline-offset-4 transition-colors hover:decoration-crayon-blue",
         className
@@ -67,22 +71,24 @@ export function AuthLink({
 
 /** 「先当游客玩一盘 →」 — back to the lobby without an account. */
 export function GuestLink({ className }: { className?: string }) {
+  const c = useIntlayer("auth");
   return (
     <p className={cn("text-center", className)}>
-      <Link
+      <LocalizedLink
         className="dd-focus inline-block px-1 font-cute text-[1.3rem] text-crayon-blue-line transition-transform hover:-rotate-1"
         to="/"
       >
         <Underline color="#4357b8" single>
-          先当游客玩一盘 →
+          {c.guest}
         </Underline>
-      </Link>
+      </LocalizedLink>
     </p>
   );
 }
 
 /** Little sticky note with a paper plane: 「去邮箱看看吧」. */
 export function MailNote({ children }: { children?: ReactNode }) {
+  const c = useIntlayer("auth");
   return (
     <div className="mb-6 flex justify-center">
       <StickyNote
@@ -91,7 +97,7 @@ export function MailNote({ children }: { children?: ReactNode }) {
         tone="blue"
       >
         <PaperPlane className="w-12" />
-        {children ?? "去邮箱看看吧"}
+        {children ?? c.checkMail}
       </StickyNote>
     </div>
   );

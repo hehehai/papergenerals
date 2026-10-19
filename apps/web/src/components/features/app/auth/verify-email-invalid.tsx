@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton } from "@/components/doodle";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
 import { AuthCard, AuthLink, GuestLink, MailNote } from "./auth-card";
 
 interface VerifyEmailInvalidProps {
@@ -10,6 +11,8 @@ interface VerifyEmailInvalidProps {
 }
 
 export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
+  const c = useIntlayer("auth");
+  const { authError, thrownError } = useAuthErrors();
   const [isPending, setIsPending] = useState(false);
   const [isResent, setIsResent] = useState(false);
 
@@ -23,13 +26,13 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
         type: "email-verification",
       });
       if (error) {
-        toast.error(getAuthErrorMessage(error, "验证邮件发送失败，请稍后再试"));
+        toast.error(authError(error, c.verify.failed.value));
       } else {
         setIsResent(true);
-        toast.success("验证邮件已发送");
+        toast.success(c.verify.sent.value);
       }
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "验证邮件发送失败，请稍后再试"));
+      toast.error(thrownError(err, c.verify.failed.value));
     } finally {
       setIsPending(false);
     }
@@ -38,19 +41,20 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
   if (isResent) {
     return (
       <AuthCard
-        description={
-          <>
-            新的验证邮件已发送至{" "}
-            <strong className="font-medium text-ink">{email}</strong>
-            ，请查收。
-          </>
-        }
+        description={c.verify.resentDescription({
+          email: (
+            <strong className="font-medium text-ink" key="email">
+              {email}
+            </strong>
+          ),
+        })}
         footer={
           <p>
-            已经验证过了？<AuthLink to="/signin">去登录</AuthLink>
+            {c.alreadyVerified}
+            <AuthLink to="/signin">{c.toSignIn}</AuthLink>
           </p>
         }
-        title="查收邮件"
+        title={c.verify.resentTitle}
       >
         <MailNote />
       </AuthCard>
@@ -59,13 +63,14 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
 
   return (
     <AuthCard
-      description="这个验证链接已失效，请重新获取。"
+      description={c.verify.invalidDescription}
       footer={
         <p>
-          已经验证过了？<AuthLink to="/signin">去登录</AuthLink>
+          {c.alreadyVerified}
+          <AuthLink to="/signin">{c.toSignIn}</AuthLink>
         </p>
       }
-      title="链接无效或已过期"
+      title={c.verify.invalidTitle}
     >
       {email && (
         <DoodleButton
@@ -74,7 +79,7 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
           onClick={handleResend}
           tone="red"
         >
-          {isPending ? "发送中…" : "重新发送验证邮件"}
+          {isPending ? c.sending : c.verify.resend}
         </DoodleButton>
       )}
       <GuestLink className={email ? "mt-6" : undefined} />

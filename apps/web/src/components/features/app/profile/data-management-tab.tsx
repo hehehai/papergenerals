@@ -1,22 +1,25 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { confirmDialog } from "@/components/shared/confirm-dialog";
 import { DoodleButton, DoodleCard } from "@/components/doodle";
 import { PanelHeading } from "@/components/features/app/account/settings-panel";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
 import { client, orpc } from "@/lib/orpc";
 
 export function DataManagementTab() {
-  const navigate = useNavigate();
+  const { data: d } = useIntlayer("account-profile");
+  const { authError } = useAuthErrors();
+  const navigate = useLocalizedNavigate();
   const queryClient = useQueryClient();
 
   // Delete all feedback mutation
   const deleteFeedbackMutation = useMutation({
     mutationFn: () => client.app.user.deleteAllFeedback(),
     onSuccess: (result) => {
-      toast.success(`已删除 ${result.deletedCount} 条反馈`);
+      toast.success(String(d.feedbackDeleted(result.deletedCount)));
       queryClient.invalidateQueries({
         queryKey: orpc.app.feedback.list.key(),
       });
@@ -28,23 +31,21 @@ export function DataManagementTab() {
     mutationFn: async () => {
       const result = await authClient.deleteUser();
       if (result.error) {
-        throw new Error(
-          getAuthErrorMessage(result.error, "删除账号失败，请稍后再试")
-        );
+        throw new Error(authError(result.error, d.deleteAccountFailed.value));
       }
       return result;
     },
     onSuccess: () => {
-      toast.success("账号已删除，期待再会");
+      toast.success(d.accountDeleted.value);
       navigate({ to: "/" });
     },
   });
 
   const handleDeleteAccount = () => {
     confirmDialog.openWithPayload({
-      title: "删除账号",
-      description: "确定要删除账号吗？你的所有数据都将被永久删除，且无法恢复。",
-      confirmText: "删除账号",
+      title: d.deleteAccount.value,
+      description: d.deleteAccountConfirm.value,
+      confirmText: d.deleteAccount.value,
       variant: "destructive",
       onConfirm: async () => {
         await deleteAccountMutation.mutateAsync();
@@ -55,16 +56,14 @@ export function DataManagementTab() {
   return (
     <div className="space-y-8">
       <section>
-        <PanelHeading description="删除你提交过的所有反馈。">
-          我的反馈
-        </PanelHeading>
+        <PanelHeading description={d.feedbackHint}>{d.feedback}</PanelHeading>
         <DoodleButton
           loading={deleteFeedbackMutation.isPending}
           onClick={() =>
             confirmDialog.openWithPayload({
-              title: "删除全部反馈",
-              description: "确定要删除你的全部反馈吗？删除后无法恢复。",
-              confirmText: "全部删除",
+              title: d.deleteFeedback.value,
+              description: d.deleteFeedbackConfirm.value,
+              confirmText: d.deleteAll.value,
               variant: "destructive",
               onConfirm: async () => {
                 await deleteFeedbackMutation.mutateAsync();
@@ -73,14 +72,16 @@ export function DataManagementTab() {
           }
           size="sm"
         >
-          {deleteFeedbackMutation.isPending ? "删除中…" : "删除全部反馈"}
+          {deleteFeedbackMutation.isPending ? d.deleting : d.deleteFeedback}
         </DoodleButton>
       </section>
 
       <DoodleCard className="p-5" hatched={false} shadow={false} tone="red">
-        <h3 className="font-cute text-crayon-red-line text-xl">删除账号</h3>
+        <h3 className="font-cute text-crayon-red-line text-xl">
+          {d.deleteAccount}
+        </h3>
         <p className="mt-1 font-read text-ink-soft text-sm">
-          永久删除你的账号及所有相关数据，此操作无法撤销。
+          {d.deleteAccountHint}
         </p>
         <DoodleButton
           className="mt-4"
@@ -89,7 +90,7 @@ export function DataManagementTab() {
           size="sm"
           tone="red"
         >
-          {deleteAccountMutation.isPending ? "删除中…" : "删除账号"}
+          {deleteAccountMutation.isPending ? d.deleting : d.deleteAccount}
         </DoodleButton>
       </DoodleCard>
     </div>

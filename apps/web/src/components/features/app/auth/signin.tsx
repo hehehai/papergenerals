@@ -3,8 +3,9 @@ import type {
   SignInOtpFormData,
   SignInPasswordFormData,
 } from "@papergenerals/common";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import {
   DoodleButton,
@@ -13,22 +14,23 @@ import {
 } from "@/components/doodle";
 import { PencilError } from "@/components/features/common/form/paper-field";
 import { signInPassword } from "@/functions/sign-in-password";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
-import {
-  getAuthErrorMessage,
-  getThrownErrorMessage,
-  isBannedAuthError,
-} from "@/lib/auth-errors";
+import { isBannedAuthError, useAuthErrors } from "@/lib/auth-errors";
+import { useLocalizedPath } from "@/lib/i18n";
 import { AuthCard, AuthLink, GuestLink } from "./auth-card";
 import { SigninEmail } from "./signin-email";
 import { SigninEmailOtp } from "./signin-email-otp";
 import { SigninEmailPassword } from "./signin-email-password";
 import { SigninThirdAuth } from "./signin-third-auth";
 
-const signinApi = getRouteApi("/(auth)/signin");
+const signinApi = getRouteApi("/{-$locale}/(auth)/signin");
 
 export const SignIn = () => {
-  const navigate = useNavigate();
+  const c = useIntlayer("auth");
+  const navigate = useLocalizedNavigate();
+  const localizedPath = useLocalizedPath();
+  const { authError, thrownError } = useAuthErrors();
   const { mode, error, error_description } = signinApi.useSearch();
   const [isPending, setIsPending] = useState(false);
   /** Wrong email / password, shown in red pencil above the button. */
@@ -42,34 +44,35 @@ export const SignIn = () => {
         error_description?.includes("banned") ||
         error_description?.includes("封禁")
       ) {
-        toast.error("你的账号已被封禁，如有疑问请联系我们", { duration: 6000 });
+        toast.error(c.banned.value, { duration: 6000 });
       } else {
         toast.error(
-          getAuthErrorMessage(
+          authError(
             { code: error.toUpperCase(), message: error_description },
-            "登录失败，请重试"
+            c.signIn.retry.value
           )
         );
       }
       // Clean up URL params
       navigate({ to: "/signin" });
     }
-  }, [error, error_description, navigate]);
+  }, [error, error_description, navigate, authError, c]);
 
   const handleEmailSubmit = async (data: SignInEmailFormData) => {
     setIsPending(true);
     try {
       const { error } = await authClient.signIn.magicLink({
         email: data.email,
-        callbackURL: "/",
+        // Back to the home page in the language the link was asked for.
+        callbackURL: localizedPath("/"),
       });
       if (error) {
-        toast.error(getAuthErrorMessage(error, "登录链接发送失败，请稍后再试"));
+        toast.error(authError(error, c.signIn.linkFailed.value));
       } else {
-        toast.success("登录链接已发送，快去邮箱看看吧！");
+        toast.success(c.signIn.linkSent.value);
       }
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "登录链接发送失败，请稍后再试"));
+      toast.error(thrownError(err, c.signIn.linkFailed.value));
     } finally {
       setIsPending(false);
     }
@@ -82,18 +85,18 @@ export const SignIn = () => {
       const response = await signInPassword({ data });
       if (!response.ok) {
         if (isBannedAuthError(response.error)) {
-          toast.error("你的账号已被封禁，如有疑问请联系我们", {
+          toast.error(c.banned.value, {
             duration: 6000,
           });
           return;
         }
-        setFormError(getAuthErrorMessage(response.error, "邮箱或密码不正确"));
+        setFormError(authError(response.error, c.signIn.wrongPassword.value));
         return;
       }
 
-      window.location.assign("/");
+      window.location.assign(localizedPath("/"));
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "登录失败，请稍后再试"));
+      toast.error(thrownError(err, c.signIn.failed.value));
     } finally {
       setIsPending(false);
     }
@@ -113,18 +116,18 @@ export const SignIn = () => {
             const banReason = (error as { banReason?: string })?.banReason;
             toast.error(
               banReason
-                ? `你的账号已被封禁：${banReason}`
-                : "你的账号已被封禁，如有疑问请联系我们",
+                ? c.bannedWithReason({ reason: banReason }).value
+                : c.banned.value,
               { duration: 6000 }
             );
             return;
           }
-          toast.error(getAuthErrorMessage(error, "验证码校验失败，请重试"));
+          toast.error(authError(error, c.signIn.otpFailed.value));
         } else {
           navigate({ to: "/" });
         }
       } catch (err) {
-        toast.error(getThrownErrorMessage(err, "验证码校验失败，请重试"));
+        toast.error(thrownError(err, c.signIn.otpFailed.value));
       } finally {
         setIsPending(false);
       }
@@ -133,19 +136,19 @@ export const SignIn = () => {
 
   const signinMap = {
     email: {
-      label: "邮箱链接",
+      label: c.signIn.modes.email.value,
       onSubmit: handleEmailSubmit,
-      submitLabel: "发送登录链接",
+      submitLabel: c.signIn.submit.email,
     },
     "email-otp": {
-      label: "验证码",
+      label: c.signIn.modes.otp.value,
       onSubmit: handleOtpSubmit,
-      submitLabel: "验证并登录",
+      submitLabel: c.signIn.submit.otp,
     },
     password: {
-      label: "密码",
+      label: c.signIn.modes.password.value,
       onSubmit: handlePasswordSubmit,
-      submitLabel: "登录",
+      submitLabel: c.signIn.submit.password,
     },
   };
 
@@ -157,7 +160,7 @@ export const SignIn = () => {
 
   const modeButtons = (
     <DoodleSegmented
-      aria-label="登录方式"
+      aria-label={c.signIn.method.value}
       className="justify-center"
       onValueChange={(next) => {
         setFormError(null);
@@ -174,29 +177,30 @@ export const SignIn = () => {
     <>
       {formError && <PencilError>{formError}</PencilError>}
       <DoodleButton block loading={isPending} tone="red" type="submit">
-        {isPending ? "处理中…" : activeMode.submitLabel}
+        {isPending ? c.signIn.working : activeMode.submitLabel}
       </DoodleButton>
     </>
   );
 
   return (
     <AuthCard
-      description="登录后，你的战绩和亲手画的棋子都会保存下来。"
+      description={c.signIn.description}
       footer={
         <>
           <p>
-            还没有账号？<AuthLink to="/signup">去注册</AuthLink>
+            {c.signIn.noAccount}
+            <AuthLink to="/signup">{c.signIn.toSignUp}</AuthLink>
           </p>
           <p>
-            <AuthLink to="/forget-password">忘记密码？</AuthLink>
+            <AuthLink to="/forget-password">{c.signIn.forgot}</AuthLink>
           </p>
         </>
       }
-      title="登录"
+      title={c.signIn.title}
     >
       <SigninThirdAuth />
 
-      <DoodleDivider className="my-5" label="或者用邮箱" />
+      <DoodleDivider className="my-5" label={c.signIn.withEmail} />
 
       <div className="space-y-4">
         {modeButtons}
@@ -219,7 +223,7 @@ export const SignIn = () => {
         )}
       </div>
 
-      <DoodleDivider className="mt-6 mb-3" label="或者" />
+      <DoodleDivider className="mt-6 mb-3" label={c.or} />
       <GuestLink />
     </AuthCard>
   );

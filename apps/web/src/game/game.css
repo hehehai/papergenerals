@@ -13,6 +13,13 @@
   --pg-font-cute: "ZCOOL KuaiLe", "Long Cang", sans-serif;
 }
 
+/* English pages: same swap as the doodle fonts (doodle.css). */
+:root:lang(en) {
+  --pg-font-hand: "Caveat", "Long Cang", "Ma Shan Zheng", cursive;
+  --pg-font-brush: "Caveat Brush", "Ma Shan Zheng", "Long Cang", serif;
+  --pg-font-cute: "Patrick Hand", "ZCOOL KuaiLe", sans-serif;
+}
+
 .pg-hand {
   font-family: var(--pg-font-hand);
 }

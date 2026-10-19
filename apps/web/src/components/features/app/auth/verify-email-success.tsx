@@ -1,22 +1,24 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton } from "@/components/doodle";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { AuthCard, DoneNote } from "./auth-card";
 
 export const VerifyEmailSuccess = () => {
-  const navigate = useNavigate();
+  const c = useIntlayer("auth");
+  const navigate = useLocalizedNavigate();
 
   return (
     <AuthCard
-      description="你的邮箱已验证成功，现在可以登录账号了。"
-      title="邮箱验证成功"
+      description={c.verify.successDescription}
+      title={c.verify.successTitle}
     >
-      <DoneNote>验证通过 ✓</DoneNote>
+      <DoneNote>{c.verify.successNote}</DoneNote>
       <DoodleButton
         block
         onClick={() => navigate({ to: "/signin" })}
         tone="green"
       >
-        去登录
+        {c.toSignIn}
       </DoodleButton>
     </AuthCard>
   );

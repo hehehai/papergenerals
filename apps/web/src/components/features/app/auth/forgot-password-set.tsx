@@ -1,11 +1,10 @@
-import {
-  type ResetPasswordSetFormData,
-  resetPasswordSetSchema,
-} from "@papergenerals/common";
+import type { ResetPasswordSetFormData } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
+import { useIntlayer } from "react-intlayer";
 import { DoodleInput } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
 import { FieldGroup } from "@/components/ui/field";
+import { useAuthSchemas } from "@/lib/validation";
 
 interface ForgotPasswordSetProps {
   onSubmit: (data: ResetPasswordSetFormData) => void;
@@ -16,9 +15,11 @@ export const ForgotPasswordSet = ({
   onSubmit,
   children,
 }: ForgotPasswordSetProps) => {
+  const { fields: f } = useIntlayer("auth");
+  const schemas = useAuthSchemas();
   const form = useForm({
     validators: {
-      onSubmit: resetPasswordSetSchema,
+      onSubmit: schemas.resetPasswordSchema,
     },
     defaultValues: {
       password: "",
@@ -47,7 +48,7 @@ export const ForgotPasswordSet = ({
                 errors={field.state.meta.errors}
                 htmlFor="reset-password"
                 invalid={isInvalid}
-                label="新密码"
+                label={f.resetNew}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -56,7 +57,7 @@ export const ForgotPasswordSet = ({
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="新密码"
+                  placeholder={f.resetNew.value}
                   type="password"
                   value={field.state.value}
                 />
@@ -73,7 +74,7 @@ export const ForgotPasswordSet = ({
                 errors={field.state.meta.errors}
                 htmlFor="reset-password-confirm"
                 invalid={isInvalid}
-                label="确认新密码"
+                label={f.resetConfirm}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -82,7 +83,7 @@ export const ForgotPasswordSet = ({
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="再次输入新密码"
+                  placeholder={f.resetConfirmPlaceholder.value}
                   type="password"
                   value={field.state.value}
                 />

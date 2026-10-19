@@ -1,6 +1,6 @@
 import { site } from "@papergenerals/common";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
   Grass,
@@ -17,32 +17,39 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
+import {
+  LocalizedLink,
+  type LocalizedTo,
+} from "@/components/i18n/localized-link";
 import { SiteWordmark } from "./site-wordmark";
 
-type NavHref =
-  | "/"
-  | "/ai"
-  | "/workshop"
-  | "/about"
-  | "/prices"
-  | "/account"
-  | "/feedback"
-  | "/signin"
-  | "/signup";
+type NavHref = Extract<
+  LocalizedTo,
+  "/" | "/ai" | "/workshop" | "/about" | "/prices" | "/account" | "/feedback"
+>;
 
-const mainLinks: Array<{ href: NavHref; label: string }> = [
-  { href: "/", label: "对局" },
-  { href: "/ai", label: "人机对战" },
-  { href: "/workshop", label: "棋子工坊" },
-  { href: "/about", label: "关于" },
-];
+function useMainLinks(): Array<{ href: NavHref; label: string }> {
+  const { nav } = useIntlayer("site-layout");
+  return [
+    { href: "/", label: nav.play.value },
+    { href: "/ai", label: nav.ai.value },
+    { href: "/workshop", label: nav.workshop.value },
+    { href: "/about", label: nav.about.value },
+  ];
+}
 
 /** Desktop nav: handwritten tabs, the current one gets a red scribble. */
 export function SiteNav() {
+  const c = useIntlayer("site-layout");
+  const mainLinks = useMainLinks();
   return (
-    <nav aria-label="主导航" className="hidden items-center gap-1 lg:flex">
+    <nav
+      aria-label={c.mainNav.value}
+      className="hidden items-center gap-1 lg:flex"
+    >
       {mainLinks.map((link) => (
-        <Link
+        <LocalizedLink
           activeOptions={{ exact: link.href === "/" }}
           className="dd-focus group/nav px-3 py-2 font-cute text-[1.1875rem] text-pencil transition-colors hover:text-ink aria-[current=page]:text-ink"
           key={link.href}
@@ -62,7 +69,7 @@ export function SiteNav() {
               {link.label}
             </Underline>
           )}
-        </Link>
+        </LocalizedLink>
       ))}
     </nav>
   );
@@ -82,6 +89,8 @@ function MenuIcon() {
 
 /** Mobile: a notebook page slides in from the right. */
 export function SiteMobileNav({ user }: { user: boolean }) {
+  const c = useIntlayer("site-layout");
+  const mainLinks = useMainLinks();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
@@ -89,7 +98,7 @@ export function SiteMobileNav({ user }: { user: boolean }) {
       <SheetTrigger
         render={
           <button
-            aria-label="打开导航"
+            aria-label={c.mobile.open.value}
             className="dd-focus inline-flex size-11 items-center justify-center text-ink transition-transform hover:-rotate-6 lg:hidden"
             type="button"
           />
@@ -110,14 +119,14 @@ export function SiteMobileNav({ user }: { user: boolean }) {
               <SiteWordmark className="flex items-center gap-2" />
             </SheetTitle>
             <SheetDescription className="font-hand text-lg text-pencil-muted">
-              {site.descriptionZh}
+              {c.description}
             </SheetDescription>
           </SheetHeader>
           <nav
-            aria-label="移动端导航"
+            aria-label={c.mobile.nav.value}
             className="flex flex-1 flex-col gap-6 overflow-y-auto py-4 pr-5 pl-12"
           >
-            <MobileSection label="开始">
+            <MobileSection label={c.mobile.start.value}>
               {mainLinks.map((link) => (
                 <MobileLink
                   href={link.href}
@@ -129,21 +138,21 @@ export function SiteMobileNav({ user }: { user: boolean }) {
               {site.billingEnabled && (
                 <MobileLink
                   href="/prices"
-                  label="会员与价格"
+                  label={c.nav.pricing.value}
                   onNavigate={close}
                 />
               )}
             </MobileSection>
             {user ? (
-              <MobileSection label="我的">
+              <MobileSection label={c.mobile.mine.value}>
                 <MobileLink
                   href="/account"
-                  label="我的账户"
+                  label={c.nav.account.value}
                   onNavigate={close}
                 />
                 <MobileLink
                   href="/feedback"
-                  label="意见反馈"
+                  label={c.nav.feedback.value}
                   onNavigate={close}
                 />
               </MobileSection>
@@ -152,20 +161,23 @@ export function SiteMobileNav({ user }: { user: boolean }) {
                 <DoodleButton
                   block
                   onClick={close}
-                  render={<Link to="/signup" />}
+                  render={<LocalizedLink to="/signup" />}
                   tone="red"
                 >
-                  免费注册
+                  {c.signUp}
                 </DoodleButton>
                 <DoodleButton
                   block
                   onClick={close}
-                  render={<Link to="/signin" />}
+                  render={<LocalizedLink to="/signin" />}
                 >
-                  登录
+                  {c.signIn}
                 </DoodleButton>
               </div>
             )}
+            <MobileSection label={c.mobile.language.value}>
+              <LocaleSwitcher className="-ml-1.5 text-[1.3125rem]" />
+            </MobileSection>
           </nav>
           <div
             aria-hidden="true"
@@ -203,7 +215,7 @@ function MobileLink({
   onNavigate: () => void;
 }) {
   return (
-    <Link
+    <LocalizedLink
       activeOptions={{ exact: href === "/" }}
       className="dd-focus flex min-h-[34px] items-center self-start py-1 font-cute text-[1.3125rem] text-ink-soft aria-[current=page]:text-ink"
       onClick={onNavigate}
@@ -214,6 +226,6 @@ function MobileLink({
           {label}
         </Underline>
       )}
-    </Link>
+    </LocalizedLink>
   );
 }

@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { client, orpc } from "@/lib/orpc";
 
 export function useFeedbackActions() {
+  const c = useIntlayer("feedback");
   const queryClient = useQueryClient();
 
   const invalidate = () => {
@@ -15,7 +17,7 @@ export function useFeedbackActions() {
     mutationFn: (input: Parameters<typeof client.app.feedback.update>[0]) =>
       client.app.feedback.update(input),
     onSuccess: () => {
-      toast.success("反馈已更新");
+      toast.success(c.updated.value);
       invalidate();
     },
   });
@@ -24,7 +26,7 @@ export function useFeedbackActions() {
     mutationFn: (input: Parameters<typeof client.app.feedback.delete>[0]) =>
       client.app.feedback.delete(input),
     onSuccess: () => {
-      toast.success("反馈已删除");
+      toast.success(c.deleted.value);
       invalidate();
     },
   });

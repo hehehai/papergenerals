@@ -4,7 +4,8 @@ import {
   SubscriptionPlan,
 } from "@papergenerals/common";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { toast } from "sonner";
 import { DoodleBadge, DoodleButton, DoodleCard } from "@/components/doodle";
 import {
@@ -14,7 +15,7 @@ import {
 } from "@/components/features/app/account/settings-panel";
 import { SubscriptionStatusDoodleBadge } from "@/components/features/common/subscription/subscription-status-doodle-badge";
 import { authClient } from "@/lib/auth-client";
-import { getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
 import { formatDateTime } from "@/lib/formatters";
 import { orpc } from "@/lib/orpc";
 import {
@@ -36,6 +37,8 @@ type PolarOrder = {
 };
 
 export function SubscriptionTab() {
+  // Paid plans are hidden for now; this page is not translated yet.
+  const { thrownError: getThrownErrorMessage } = useAuthErrors();
   const { data: session } = authClient.useSession();
 
   const { data: profile } = useQuery({
@@ -106,7 +109,7 @@ export function SubscriptionTab() {
     return (
       <DoodleCard className="space-y-4 p-6" tone="white">
         <PanelHeading description="登录后即可管理你的订阅。">订阅</PanelHeading>
-        <DoodleButton render={<Link to="/signin" />} tone="red">
+        <DoodleButton render={<LocalizedLink to="/signin" />} tone="red">
           登录
         </DoodleButton>
       </DoodleCard>
@@ -162,7 +165,11 @@ export function SubscriptionTab() {
           >
             {portalMutation.isPending ? "正在打开…" : "管理订阅"}
           </DoodleButton>
-          <DoodleButton render={<Link to="/prices" />} size="sm" tone="yellow">
+          <DoodleButton
+            render={<LocalizedLink to="/prices" />}
+            size="sm"
+            tone="yellow"
+          >
             查看方案
           </DoodleButton>
         </div>

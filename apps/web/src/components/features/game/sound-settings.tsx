@@ -4,12 +4,12 @@
  * the account 设置 page. Settings are per device (localStorage).
  */
 import { useEffect, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleCard, DoodleToggle } from "@/components/doodle";
 import {
   audio,
   AUDIO_BUSES,
   type AudioBus,
-  BUS_LABELS,
   setAudioSettings,
   setBus,
   useAudioSettings,
@@ -17,11 +17,17 @@ import {
 import { cn } from "@/lib/utils";
 import { DoodleRange } from "./workshop-ui";
 
-const BUS_HINTS: Record<AudioBus, string> = {
-  sfx: "落子、吃子、将军、结算",
-  voice: "棋子走动时的小叫声",
-  music: "对局时的轻音乐",
-};
+/** Bus names and hints (static field reads). */
+function useBusText(bus: AudioBus) {
+  const c = useIntlayer("sound-settings");
+  const label = { sfx: c.bus.sfx, voice: c.bus.voice, music: c.bus.music }[bus];
+  const hint = {
+    sfx: c.busHint.sfx,
+    voice: c.busHint.voice,
+    music: c.busHint.music,
+  }[bus];
+  return { label, hint, volumeOf: c.volumeOf };
+}
 
 /** A short sample of a bus after its volume changed. */
 function previewBus(bus: AudioBus) {
@@ -37,6 +43,7 @@ export function SoundSettingsPanel({
   compact?: boolean;
   className?: string;
 }) {
+  const c = useIntlayer("sound-settings");
   const s = useAudioSettings();
   useEffect(() => audio.install(), []);
   return (
@@ -44,8 +51,8 @@ export function SoundSettingsPanel({
       <DoodleToggle
         checked={s.enabled}
         data-testid="sound-master"
-        hint={s.enabled ? null : "已全部静音"}
-        label={<span className="text-[17px]">声音</span>}
+        hint={s.enabled ? null : c.allMuted}
+        label={<span className="text-[17px]">{c.sound}</span>}
         onCheckedChange={(on) => {
           setAudioSettings({ enabled: on });
           if (on) audio.unlock();
@@ -65,15 +72,13 @@ export function SoundSettingsPanel({
       <DoodleToggle
         checked={s.classicVoices}
         data-testid="sound-classic"
-        hint={compact ? null : "不听对手自定义的叫声"}
-        label={<span className="text-[15px]">棋子用经典声音</span>}
+        hint={compact ? null : c.classicVoicesHint}
+        label={<span className="text-[15px]">{c.classicVoices}</span>}
         onCheckedChange={(on) => setAudioSettings({ classicVoices: on })}
         size="sm"
       />
       {!compact && (
-        <p className="font-hand text-[17px] text-faint">
-          背景音乐只在下棋时播放（首页、等人和结算时不放），进入对局后点一下页面才会响。
-        </p>
+        <p className="font-hand text-[17px] text-faint">{c.musicNote}</p>
       )}
     </div>
   );
@@ -81,12 +86,13 @@ export function SoundSettingsPanel({
 
 function BusRow({ bus, compact }: { bus: AudioBus; compact?: boolean }) {
   const s = useAudioSettings();
+  const text = useBusText(bus);
   const b = s[bus];
   const pct = Math.round(b.volume * 100);
   return (
     <>
       <DoodleToggle
-        aria-label={BUS_LABELS[bus]}
+        aria-label={text.label.value}
         checked={b.on}
         data-testid={`sound-${bus}`}
         disabled={!s.enabled}
@@ -95,16 +101,14 @@ function BusRow({ bus, compact }: { bus: AudioBus; compact?: boolean }) {
       />
       <span className="flex flex-col leading-tight">
         <span className="font-cute text-[15px] whitespace-nowrap text-ink">
-          {BUS_LABELS[bus]}
+          {text.label}
         </span>
         {!compact && (
-          <span className="font-hand text-[15px] text-faint">
-            {BUS_HINTS[bus]}
-          </span>
+          <span className="font-hand text-[15px] text-faint">{text.hint}</span>
         )}
       </span>
       <DoodleRange
-        aria-label={`${BUS_LABELS[bus]}音量`}
+        aria-label={text.volumeOf({ bus: text.label.value }).value}
         className={cn("w-full", (!b.on || !s.enabled) && "opacity-40")}
         max={100}
         min={0}
@@ -122,6 +126,7 @@ function BusRow({ bus, compact }: { bus: AudioBus; compact?: boolean }) {
 
 /** 🔊 button + doodle popover for the game HUD. */
 export function SoundButton({ size = "xs" }: { size?: "xs" | "sm" }) {
+  const c = useIntlayer("sound-settings");
   const s = useAudioSettings();
   const [open, setOpen] = useState(false);
   const muted = !s.enabled;
@@ -129,11 +134,11 @@ export function SoundButton({ size = "xs" }: { size?: "xs" | "sm" }) {
     <div className="pointer-events-auto relative">
       <DoodleButton
         aria-expanded={open}
-        aria-label={muted ? "声音（已静音）" : "声音"}
+        aria-label={muted ? c.buttonMuted.value : c.button.value}
         data-testid="sound-button"
         onClick={() => setOpen((v) => !v)}
         size={size}
-        title="声音设置"
+        title={c.buttonTitle.value}
         tone={open ? "yellow" : "plain"}
       >
         <SpeakerIcon muted={muted} />

@@ -1,3 +1,4 @@
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleInput } from "@/components/doodle";
 import {
   PaperLabel,
@@ -37,12 +38,17 @@ export function SocialLinksField({
   isPending,
   errors,
 }: SocialLinksFieldProps) {
+  const { social } = useIntlayer("account-profile");
+  const platformName = (platform: SocialPlatform) =>
+    platform === "website"
+      ? social.website.value
+      : getSocialPlatformLabel(platform);
   const socialLinks = value ?? [];
   const canAddMore = socialLinks.length < 4;
 
   return (
     <Field className="gap-1.5" data-invalid={isInvalid}>
-      <PaperLabel>社交链接</PaperLabel>
+      <PaperLabel>{social.label}</PaperLabel>
       <div className="space-y-2.5">
         {socialLinks.map((item, index) => {
           const usedPlatforms = new Set(
@@ -69,7 +75,7 @@ export function SocialLinksField({
                 value={item.platform}
               >
                 <SelectTrigger
-                  aria-label="平台"
+                  aria-label={social.platform.value}
                   className="h-12 w-36 border-2 border-ink/50 bg-paper-white font-cute text-base"
                   style={{ borderRadius: "var(--dd-wobble)" }}
                 >
@@ -85,7 +91,7 @@ export function SocialLinksField({
                       key={option.value}
                       value={option.value}
                     >
-                      {option.label}
+                      {platformName(option.value)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -93,7 +99,9 @@ export function SocialLinksField({
 
               <DoodleInput
                 aria-invalid={isInvalid}
-                aria-label={`${getSocialPlatformLabel(item.platform)}链接`}
+                aria-label={
+                  social.linkOf({ platform: platformName(item.platform) }).value
+                }
                 frameClassName="min-w-0 flex-1 basis-48"
                 disabled={isPending}
                 onBlur={onBlur}
@@ -110,7 +118,10 @@ export function SocialLinksField({
               />
 
               <DoodleButton
-                aria-label={`移除${getSocialPlatformLabel(item.platform)}链接`}
+                aria-label={
+                  social.removeLinkOf({ platform: platformName(item.platform) })
+                    .value
+                }
                 disabled={isPending}
                 onClick={() => {
                   onChange(socialLinks.filter((_, i) => i !== index));
@@ -118,7 +129,7 @@ export function SocialLinksField({
                 size="sm"
                 tone="ghost"
               >
-                移除
+                {social.remove}
               </DoodleButton>
             </div>
           );
@@ -135,7 +146,7 @@ export function SocialLinksField({
           }}
           size="sm"
         >
-          添加链接
+          {social.add}
         </DoodleButton>
       </div>
       {isInvalid && <PencilError errors={errors} />}

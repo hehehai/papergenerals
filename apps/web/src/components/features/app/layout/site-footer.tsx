@@ -1,6 +1,6 @@
 import { site } from "@papergenerals/common";
-import { Link } from "@tanstack/react-router";
 import { Children } from "react";
+import { useIntlayer } from "react-intlayer";
 import {
   Flower,
   Grass,
@@ -9,51 +9,61 @@ import {
   PaperPlane,
   Whale,
 } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { SiteWordmark } from "./site-wordmark";
 
 const linkClassName =
   "dd-focus font-cute text-[1.0625rem] text-ink-soft transition-colors hover:text-crayon-red";
-const currentYear = new Date().getFullYear();
+
+/**
+ * Read when rendering, not at module load: a Worker's clock reads 1970
+ * until the first request, which made the server and browser years differ.
+ */
+function thisYear() {
+  return new Date().getFullYear();
+}
 
 /** Torn notebook strip at the bottom of every user page. */
 export function SiteFooter() {
+  const c = useIntlayer("site-layout");
+  const currentYear = thisYear();
   return (
     <footer className="relative drop-shadow-[0_-3px_4px_rgb(80_60_30/0.1)]">
       <div className="paper-torn relative overflow-hidden pt-14">
         <div className="container relative mx-auto max-w-7xl px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5">
             <div className="col-span-2 lg:col-span-3">
-              <Link className="group dd-focus inline-flex" to="/">
+              <LocalizedLink className="group dd-focus inline-flex" to="/">
                 <SiteWordmark className="flex items-center gap-2" />
-              </Link>
+              </LocalizedLink>
               <p className="mt-3 flex max-w-sm items-start gap-2 font-hand text-pencil text-xl leading-relaxed">
-                {site.descriptionZh}
+                {c.description}
                 <Heart className="mt-1 w-6 shrink-0 -rotate-12" />
               </p>
             </div>
-            <FooterColumn title="开始">
-              <Link className={linkClassName} to="/">
-                对局
-              </Link>
-              <Link className={linkClassName} to="/ai">
-                人机对战
-              </Link>
-              <Link className={linkClassName} to="/workshop">
-                棋子工坊
-              </Link>
+            <FooterColumn title={c.footer.start.value}>
+              <LocalizedLink className={linkClassName} to="/">
+                {c.nav.play}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/ai">
+                {c.nav.ai}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/workshop">
+                {c.nav.workshop}
+              </LocalizedLink>
             </FooterColumn>
-            <FooterColumn title="关于">
-              <Link className={linkClassName} to="/about">
-                关于{site.nameZh}
-              </Link>
+            <FooterColumn title={c.footer.about.value}>
+              <LocalizedLink className={linkClassName} to="/about">
+                {c.footer.aboutSite}
+              </LocalizedLink>
               {site.billingEnabled && (
-                <Link className={linkClassName} to="/prices">
-                  会员与价格
-                </Link>
+                <LocalizedLink className={linkClassName} to="/prices">
+                  {c.nav.pricing}
+                </LocalizedLink>
               )}
-              <Link className={linkClassName} to="/feedback">
-                意见反馈
-              </Link>
+              <LocalizedLink className={linkClassName} to="/feedback">
+                {c.nav.feedback}
+              </LocalizedLink>
               <a
                 className={linkClassName}
                 href={site.githubUrl}
@@ -70,7 +80,7 @@ export function SiteFooter() {
               © {currentYear} {site.nameZh} · {site.name}
             </p>
             <p className="pr-32 font-hand text-pencil text-xl sm:pr-40 md:pr-64">
-              落子无悔，纸上谈兵。
+              {c.footer.motto}
             </p>
           </div>
         </div>

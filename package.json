@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "check": "pnpm lint && pnpm format:check",
+    "check": "pnpm lint && pnpm format:check && pnpm --filter web check:i18n",
     "lint": "vp lint --react-plugin --jsx-a11y-plugin",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
@@ -43,7 +43,11 @@
   },
   "pnpm": {
     "overrides": {
-      "framer-motion": "14.1.0"
+      "framer-motion": "14.1.0",
+      "@intlayer/config": "9.7.0",
+      "@intlayer/dictionaries-entry": "9.7.0",
+      "@intlayer/types": "9.7.0",
+      "@intlayer/backend-contract": "9.7.0"
     }
   }
 }

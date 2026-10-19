@@ -1,10 +1,9 @@
-import {
-  type SignInPasswordFormData,
-  signInPasswordSchema,
-} from "@papergenerals/common";
+import type { SignInPasswordFormData } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
+import { useIntlayer } from "react-intlayer";
 import { DoodleInput } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
+import { useAuthSchemas } from "@/lib/validation";
 
 interface SigninEmailPasswordProps {
   onSubmit: (data: SignInPasswordFormData) => void;
@@ -15,9 +14,11 @@ export const SigninEmailPassword = ({
   onSubmit,
   children,
 }: SigninEmailPasswordProps) => {
+  const { fields } = useIntlayer("auth");
+  const schemas = useAuthSchemas();
   const form = useForm({
     validators: {
-      onSubmit: signInPasswordSchema,
+      onSubmit: schemas.signInPasswordSchema,
     },
     defaultValues: {
       email: "",
@@ -45,7 +46,7 @@ export const SigninEmailPassword = ({
               errors={field.state.meta.errors}
               htmlFor="signin-email"
               invalid={isInvalid}
-              label="邮箱"
+              label={fields.email}
             >
               <DoodleInput
                 aria-invalid={isInvalid}
@@ -71,7 +72,7 @@ export const SigninEmailPassword = ({
               errors={field.state.meta.errors}
               htmlFor="signin-password"
               invalid={isInvalid}
-              label="密码"
+              label={fields.password}
             >
               <DoodleInput
                 aria-invalid={isInvalid}
@@ -80,7 +81,7 @@ export const SigninEmailPassword = ({
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="输入密码"
+                placeholder={fields.passwordPlaceholder.value}
                 type="password"
                 value={field.state.value}
               />

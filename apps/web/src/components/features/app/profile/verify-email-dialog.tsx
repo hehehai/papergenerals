@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton, PaperPlane, StickyNote } from "@/components/doodle";
 import {
@@ -10,7 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
+import { useLocalizedPath } from "@/lib/i18n";
 import { verifyEmailDialog } from "@/stores/handlers";
 
 export function VerifyEmailDialog() {
@@ -22,12 +24,15 @@ export function VerifyEmailDialog() {
 }
 
 function VerifyEmailContent({ email }: { email: string }) {
+  const c = useIntlayer("account-profile");
+  const { authError, thrownError } = useAuthErrors();
+  const localizedPath = useLocalizedPath();
   const [isSending, setIsSending] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
 
   const handleSendVerification = async () => {
     if (!email) {
-      toast.error("未找到邮箱地址");
+      toast.error(c.verifyEmail.noEmail.value);
       return;
     }
 
@@ -35,17 +40,17 @@ function VerifyEmailContent({ email }: { email: string }) {
     try {
       const { error } = await authClient.sendVerificationEmail({
         email,
-        callbackURL: "/",
+        callbackURL: localizedPath("/"),
       });
 
       if (error) {
-        toast.error(getAuthErrorMessage(error, "验证邮件发送失败，请稍后再试"));
+        toast.error(authError(error, c.verifyMailFailed.value));
       } else {
         setEmailSent(true);
-        toast.success("验证邮件已发送");
+        toast.success(c.verifyEmail.sent.value);
       }
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "验证邮件发送失败，请稍后再试"));
+      toast.error(thrownError(err, c.verifyMailFailed.value));
     } finally {
       setIsSending(false);
     }
@@ -60,10 +65,11 @@ function VerifyEmailContent({ email }: { email: string }) {
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>查收邮件</DialogTitle>
+          <DialogTitle>{c.checkMail}</DialogTitle>
           <DialogDescription>
-            验证链接已发送至 <strong>{email}</strong>
-            ，点击邮件中的链接即可完成验证。
+            {c.verifyEmail.sentDescription({
+              email: <strong key="email">{email}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-center py-4">
@@ -73,12 +79,12 @@ function VerifyEmailContent({ email }: { email: string }) {
             tone="blue"
           >
             <PaperPlane className="w-12" />
-            去邮箱看看吧
+            {c.goCheckMail}
           </StickyNote>
         </div>
         <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
           <DoodleButton onClick={handleClose} size="sm" tone="ghost">
-            关闭
+            {c.close}
           </DoodleButton>
         </DialogFooter>
       </DialogContent>
@@ -88,10 +94,11 @@ function VerifyEmailContent({ email }: { email: string }) {
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>验证邮箱</DialogTitle>
+        <DialogTitle>{c.verifyEmail.title}</DialogTitle>
         <DialogDescription>
-          你的邮箱 <strong>{email}</strong>{" "}
-          还没有验证，点击下方按钮获取验证链接。
+          {c.verifyEmail.description({
+            email: <strong key="email">{email}</strong>,
+          })}
         </DialogDescription>
       </DialogHeader>
       <div className="flex justify-center py-4">
@@ -101,12 +108,12 @@ function VerifyEmailContent({ email }: { email: string }) {
           tone="yellow"
         >
           <PaperPlane className="w-12" />
-          还差一步
+          {c.verifyEmail.almost}
         </StickyNote>
       </div>
       <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
         <DoodleButton onClick={handleClose} size="sm" tone="ghost">
-          取消
+          {c.cancel}
         </DoodleButton>
         <DoodleButton
           disabled={isSending}
@@ -114,7 +121,7 @@ function VerifyEmailContent({ email }: { email: string }) {
           size="sm"
           tone="red"
         >
-          {isSending ? "发送中…" : "发送验证邮件"}
+          {isSending ? c.sending : c.sendVerification}
         </DoodleButton>
       </DialogFooter>
     </DialogContent>

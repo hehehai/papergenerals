@@ -1,28 +1,35 @@
-import { Link } from "@tanstack/react-router";
+import { useIntlayer } from "react-intlayer";
 import { Flower, Grass, Heart, Star, Sun, Whale } from "@/components/doodle";
+import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 
 /**
  * Auth pages: a taped paper card in the middle of the notebook page with a
  * few doodles around it (sun top-right, whale bottom-left).
  */
-export const AuthLayout = ({ children }: React.PropsWithChildren) => (
-  <div className="relative isolate min-h-dvh w-full overflow-hidden">
-    <Decorations />
-    <main className="flex min-h-dvh w-full flex-col px-4 py-4">
-      <header className="flex shrink-0 items-center justify-between">
-        <Link
-          className="dd-focus inline-flex items-center gap-1.5 px-2 py-1 font-cute text-pencil text-xl transition-colors hover:text-ink"
-          to="/"
-        >
-          <span aria-hidden="true">←</span> 返回
-        </Link>
-      </header>
-      <div className="flex grow items-start justify-center pt-6 pb-24 sm:items-center sm:pt-4 sm:pb-16">
-        {children}
-      </div>
-    </main>
-  </div>
-);
+export const AuthLayout = ({ children }: React.PropsWithChildren) => {
+  const c = useIntlayer("auth");
+  return (
+    <div className="relative isolate min-h-dvh w-full overflow-hidden">
+      <Decorations />
+      <main className="flex min-h-dvh w-full flex-col px-4 py-4">
+        <header className="flex shrink-0 items-center justify-between gap-4">
+          <LocalizedLink
+            className="dd-focus inline-flex items-center gap-1.5 px-2 py-1 font-cute text-pencil text-xl transition-colors hover:text-ink"
+            to="/"
+          >
+            <span aria-hidden="true">←</span> {c.back}
+          </LocalizedLink>
+          {/* Sits left of the sun doodle on phones. */}
+          <LocaleSwitcher className="mr-16 sm:mr-[calc(8%+7.5rem)]" />
+        </header>
+        <div className="flex grow items-start justify-center pt-6 pb-24 sm:items-center sm:pt-4 sm:pb-16">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+};
 
 function Decorations() {
   return (

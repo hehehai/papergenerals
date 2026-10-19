@@ -4,19 +4,53 @@ import { z } from "zod";
  * Common reusable Zod validators
  */
 
+/**
+ * Messages of the account form rules. The exported schemas use the Chinese
+ * ones (server-side validation); the web forms build the same rules with
+ * the page's language (apps/web/src/lib/validation.content.ts, via
+ * `makeAuthSchemas`).
+ */
+export const zhValidationMessages = {
+  emailInvalid: "请输入有效的邮箱地址",
+  passwordMin: "密码至少需要 8 位",
+  passwordLower: "密码需包含至少一个小写字母",
+  passwordUpper: "密码需包含至少一个大写字母",
+  passwordDigit: "密码需包含至少一个数字",
+  passwordRequired: "请输入密码",
+  passwordConfirmRequired: "请再次输入密码",
+  passwordMismatch: "两次输入的密码不一致",
+  nameRequired: "请填写昵称",
+  nameTooLong: "昵称最多 20 个字",
+};
+
+export type ValidationMessages = Record<
+  keyof typeof zhValidationMessages,
+  string
+>;
+
+export const makeEmailSchema = (m: ValidationMessages) =>
+  z.email(m.emailInvalid);
+
+export const makePasswordSchema = (m: ValidationMessages) =>
+  z
+    .string()
+    .min(8, m.passwordMin)
+    .regex(/[a-z]/, m.passwordLower)
+    .regex(/[A-Z]/, m.passwordUpper)
+    .regex(/[0-9]/, m.passwordDigit);
+
+export const makeSimplePasswordSchema = (m: ValidationMessages) =>
+  z.string().min(1, m.passwordRequired);
+
 // Email validation
-export const emailSchema = z.email("请输入有效的邮箱地址");
+export const emailSchema = makeEmailSchema(zhValidationMessages);
 
 // Password validation with comprehensive rules
-export const passwordSchema = z
-  .string()
-  .min(8, "密码至少需要 8 位")
-  .regex(/[a-z]/, "密码需包含至少一个小写字母")
-  .regex(/[A-Z]/, "密码需包含至少一个大写字母")
-  .regex(/[0-9]/, "密码需包含至少一个数字");
+export const passwordSchema = makePasswordSchema(zhValidationMessages);
 
 // Simple password (no complexity requirements, just min length)
-export const simplePasswordSchema = z.string().min(1, "请输入密码");
+export const simplePasswordSchema =
+  makeSimplePasswordSchema(zhValidationMessages);
 
 // Image validation
 export const imageSchema = z

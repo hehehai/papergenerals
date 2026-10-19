@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { z } from "zod";
 import { DoodleButton, DoodleInput, DoodleToggle } from "@/components/doodle";
@@ -14,20 +15,26 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
 import { orpc } from "@/lib/orpc";
 import { changePasswordDialog } from "@/stores/handlers";
 
-const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, "请输入当前密码"),
-    newPassword: z.string().min(8, "密码至少需要 8 位"),
-    confirmPassword: z.string().min(1, "请再次输入新密码"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "两次输入的密码不一致",
-    path: ["confirmPassword"],
-  });
+const makeChangePasswordSchema = (m: {
+  currentRequired: string;
+  tooShort: string;
+  confirmRequired: string;
+  mismatch: string;
+}) =>
+  z
+    .object({
+      currentPassword: z.string().min(1, m.currentRequired),
+      newPassword: z.string().min(8, m.tooShort),
+      confirmPassword: z.string().min(1, m.confirmRequired),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: m.mismatch,
+      path: ["confirmPassword"],
+    });
 
 export function ChangePasswordDialog() {
   return (
@@ -40,6 +47,18 @@ export function ChangePasswordDialog() {
 }
 
 function ChangePasswordContent() {
+  const { password: c, cancel } = useIntlayer("account-profile");
+  const { authError, thrownError } = useAuthErrors();
+  const changePasswordSchema = useMemo(
+    () =>
+      makeChangePasswordSchema({
+        currentRequired: c.errors.currentRequired.value,
+        tooShort: c.errors.tooShort.value,
+        confirmRequired: c.errors.confirmRequired.value,
+        mismatch: c.errors.mismatch.value,
+      }),
+    [c]
+  );
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [revokeOtherSessions, setRevokeOtherSessions] = useState(true);
@@ -63,17 +82,17 @@ function ChangePasswordContent() {
         });
 
         if (error) {
-          toast.error(getAuthErrorMessage(error, "修改密码失败，请稍后再试"));
+          toast.error(authError(error, c.changeFailed.value));
           return;
         }
 
-        toast.success("密码已修改");
+        toast.success(c.changed.value);
         queryClient.invalidateQueries({
           queryKey: orpc.app.user.getSessions.key(),
         });
         changePasswordDialog.close();
       } catch (err) {
-        toast.error(getThrownErrorMessage(err, "修改密码失败，请稍后再试"));
+        toast.error(thrownError(err, c.changeFailed.value));
       } finally {
         setIsSubmitting(false);
       }
@@ -89,10 +108,8 @@ function ChangePasswordContent() {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>修改密码</DialogTitle>
-        <DialogDescription>
-          输入当前密码，然后设置一个新密码。
-        </DialogDescription>
+        <DialogTitle>{c.changeTitle}</DialogTitle>
+        <DialogDescription>{c.changeDescription}</DialogDescription>
       </DialogHeader>
       <form
         className="space-y-4"
@@ -110,7 +127,7 @@ function ChangePasswordContent() {
                 errors={field.state.meta.errors}
                 htmlFor="current-password"
                 invalid={isInvalid}
-                label="当前密码"
+                label={c.current}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -119,7 +136,7 @@ function ChangePasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="输入当前密码"
+                  placeholder={c.currentPlaceholder.value}
                   type="password"
                   value={field.state.value}
                 />
@@ -137,7 +154,7 @@ function ChangePasswordContent() {
                 errors={field.state.meta.errors}
                 htmlFor="new-password"
                 invalid={isInvalid}
-                label="新密码"
+                label={c.new}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -146,7 +163,7 @@ function ChangePasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="输入新密码（至少 8 位）"
+                  placeholder={c.newPlaceholder.value}
                   type="password"
                   value={field.state.value}
                 />
@@ -164,7 +181,7 @@ function ChangePasswordContent() {
                 errors={field.state.meta.errors}
                 htmlFor="confirm-password"
                 invalid={isInvalid}
-                label="确认新密码"
+                label={c.confirmNew}
               >
                 <DoodleInput
                   aria-invalid={isInvalid}
@@ -173,7 +190,7 @@ function ChangePasswordContent() {
                   name={field.name}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="再次输入新密码"
+                  placeholder={c.confirmPlaceholder.value}
                   type="password"
                   value={field.state.value}
                 />
@@ -185,14 +202,14 @@ function ChangePasswordContent() {
         <DoodleToggle
           checked={revokeOtherSessions}
           id="revoke-sessions"
-          label="同时退出其他设备上的登录"
+          label={c.revokeOthers}
           onCheckedChange={setRevokeOtherSessions}
           size="sm"
         />
 
         <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
           <DoodleButton onClick={handleClose} size="sm" tone="ghost">
-            取消
+            {cancel}
           </DoodleButton>
           <DoodleButton
             disabled={isSubmitting}
@@ -200,7 +217,7 @@ function ChangePasswordContent() {
             tone="red"
             type="submit"
           >
-            {isSubmitting ? "修改中…" : "修改密码"}
+            {isSubmitting ? c.changing : c.change}
           </DoodleButton>
         </DialogFooter>
       </form>

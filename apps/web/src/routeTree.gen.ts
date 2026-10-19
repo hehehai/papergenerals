@@ -9,115 +9,71 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as appRouteRouteImport } from './routes/(app)/route'
-import { Route as authRouteRouteImport } from './routes/(auth)/route'
-import { Route as AiRouteImport } from './routes/ai'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as adminPanelRouteRouteImport } from './routes/(admin)/panel/route'
-import { Route as appIndexRouteImport } from './routes/(app)/index'
-import { Route as app404RouteImport } from './routes/(app)/404'
-import { Route as appAboutRouteImport } from './routes/(app)/about'
-import { Route as appPricesRouteImport } from './routes/(app)/prices'
-import { Route as appWorkshopRouteImport } from './routes/(app)/workshop'
-import { Route as authForgetPasswordRouteImport } from './routes/(auth)/forget-password'
-import { Route as authLoginRouteImport } from './routes/(auth)/login'
-import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-password'
-import { Route as authSigninRouteImport } from './routes/(auth)/signin'
-import { Route as authSignupRouteImport } from './routes/(auth)/signup'
-import { Route as authVerifyEmailRouteImport } from './routes/(auth)/verify-email'
-import { Route as RCodeRouteImport } from './routes/r.$code'
+import { Route as Char123LocaleChar125appRouteRouteImport } from './routes/{-$locale}/(app)/route'
+import { Route as Char123LocaleChar125authRouteRouteImport } from './routes/{-$locale}/(auth)/route'
+import { Route as Char123LocaleChar125AiRouteImport } from './routes/{-$locale}/ai'
 import { Route as adminPanelIndexRouteImport } from './routes/(admin)/panel/index'
 import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/feedback'
 import { Route as adminPanelUsersRouteImport } from './routes/(admin)/panel/users'
-import { Route as appuserAccountRouteRouteImport } from './routes/(app)/(user)/account/route'
-import { Route as appuserFeedbackRouteImport } from './routes/(app)/(user)/feedback'
-import { Route as appDevAvatarsRouteImport } from './routes/(app)/dev.avatars'
-import { Route as appDevDoodleRouteImport } from './routes/(app)/dev.doodle'
-import { Route as appDevSetsRouteImport } from './routes/(app)/dev.sets'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc/$'
-import { Route as appuserAccountIndexRouteImport } from './routes/(app)/(user)/account/index'
-import { Route as appuserAccountAvatarRouteImport } from './routes/(app)/(user)/account/avatar'
-import { Route as appuserAccountProfileRouteImport } from './routes/(app)/(user)/account/profile'
-import { Route as appuserAccountSettingsRouteImport } from './routes/(app)/(user)/account/settings'
-import { Route as appuserAccountSubscriptionRouteImport } from './routes/(app)/(user)/account/subscription'
+import { Route as Char123LocaleChar125appIndexRouteImport } from './routes/{-$locale}/(app)/index'
+import { Route as Char123LocaleChar125appSplatRouteImport } from './routes/{-$locale}/(app)/$'
+import { Route as Char123LocaleChar125app404RouteImport } from './routes/{-$locale}/(app)/404'
+import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$locale}/(app)/about'
+import { Route as Char123LocaleChar125appPricesRouteImport } from './routes/{-$locale}/(app)/prices'
+import { Route as Char123LocaleChar125appWorkshopRouteImport } from './routes/{-$locale}/(app)/workshop'
+import { Route as Char123LocaleChar125authForgetPasswordRouteImport } from './routes/{-$locale}/(auth)/forget-password'
+import { Route as Char123LocaleChar125authLoginRouteImport } from './routes/{-$locale}/(auth)/login'
+import { Route as Char123LocaleChar125authResetPasswordRouteImport } from './routes/{-$locale}/(auth)/reset-password'
+import { Route as Char123LocaleChar125authSigninRouteImport } from './routes/{-$locale}/(auth)/signin'
+import { Route as Char123LocaleChar125authSignupRouteImport } from './routes/{-$locale}/(auth)/signup'
+import { Route as Char123LocaleChar125authVerifyEmailRouteImport } from './routes/{-$locale}/(auth)/verify-email'
+import { Route as Char123LocaleChar125RCodeRouteImport } from './routes/{-$locale}/r.$code'
+import { Route as Char123LocaleChar125appuserAccountRouteRouteImport } from './routes/{-$locale}/(app)/(user)/account/route'
+import { Route as Char123LocaleChar125appuserFeedbackRouteImport } from './routes/{-$locale}/(app)/(user)/feedback'
+import { Route as Char123LocaleChar125appDevAvatarsRouteImport } from './routes/{-$locale}/(app)/dev.avatars'
+import { Route as Char123LocaleChar125appDevDoodleRouteImport } from './routes/{-$locale}/(app)/dev.doodle'
+import { Route as Char123LocaleChar125appDevSetsRouteImport } from './routes/{-$locale}/(app)/dev.sets'
+import { Route as Char123LocaleChar125appuserAccountIndexRouteImport } from './routes/{-$locale}/(app)/(user)/account/index'
+import { Route as Char123LocaleChar125appuserAccountAvatarRouteImport } from './routes/{-$locale}/(app)/(user)/account/avatar'
+import { Route as Char123LocaleChar125appuserAccountProfileRouteImport } from './routes/{-$locale}/(app)/(user)/account/profile'
+import { Route as Char123LocaleChar125appuserAccountSettingsRouteImport } from './routes/{-$locale}/(app)/(user)/account/settings'
+import { Route as Char123LocaleChar125appuserAccountSubscriptionRouteImport } from './routes/{-$locale}/(app)/(user)/account/subscription'
 
-const appRouteRoute = appRouteRouteImport.update({
-  id: '/(app)',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const authRouteRoute = authRouteRouteImport.update({
-  id: '/(auth)',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AiRoute = AiRouteImport.update({
-  id: '/ai',
-  path: '/ai',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const Char123LocaleChar125RouteRoute =
+  Char123LocaleChar125RouteRouteImport.update({
+    id: '/{-$locale}',
+    path: '/{-$locale}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const adminPanelRouteRoute = adminPanelRouteRouteImport.update({
   id: '/(admin)/panel',
   path: '/panel',
   getParentRoute: () => rootRouteImport,
 } as any)
-const appIndexRoute = appIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const app404Route = app404RouteImport.update({
-  id: '/404',
-  path: '/404',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appAboutRoute = appAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appPricesRoute = appPricesRouteImport.update({
-  id: '/prices',
-  path: '/prices',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appWorkshopRoute = appWorkshopRouteImport.update({
-  id: '/workshop',
-  path: '/workshop',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const authForgetPasswordRoute = authForgetPasswordRouteImport.update({
-  id: '/forget-password',
-  path: '/forget-password',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const authLoginRoute = authLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const authResetPasswordRoute = authResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const authSigninRoute = authSigninRouteImport.update({
-  id: '/signin',
-  path: '/signin',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const authSignupRoute = authSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const authVerifyEmailRoute = authVerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const RCodeRoute = RCodeRouteImport.update({
-  id: '/r/$code',
-  path: '/r/$code',
-  getParentRoute: () => rootRouteImport,
+const Char123LocaleChar125appRouteRoute =
+  Char123LocaleChar125appRouteRouteImport.update({
+    id: '/(app)',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125authRouteRoute =
+  Char123LocaleChar125authRouteRouteImport.update({
+    id: '/(auth)',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125AiRoute = Char123LocaleChar125AiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => Char123LocaleChar125RouteRoute,
 } as any)
 const adminPanelIndexRoute = adminPanelIndexRouteImport.update({
   id: '/',
@@ -134,31 +90,6 @@ const adminPanelUsersRoute = adminPanelUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => adminPanelRouteRoute,
 } as any)
-const appuserAccountRouteRoute = appuserAccountRouteRouteImport.update({
-  id: '/(user)/account',
-  path: '/account',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appuserFeedbackRoute = appuserFeedbackRouteImport.update({
-  id: '/(user)/feedback',
-  path: '/feedback',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appDevAvatarsRoute = appDevAvatarsRouteImport.update({
-  id: '/dev/avatars',
-  path: '/dev/avatars',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appDevDoodleRoute = appDevDoodleRouteImport.update({
-  id: '/dev/doodle',
-  path: '/dev/doodle',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appDevSetsRoute = appDevSetsRouteImport.update({
-  id: '/dev/sets',
-  path: '/dev/sets',
-  getParentRoute: () => appRouteRoute,
-} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -169,254 +100,373 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
   path: '/api/rpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const appuserAccountIndexRoute = appuserAccountIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => appuserAccountRouteRoute,
-} as any)
-const appuserAccountAvatarRoute = appuserAccountAvatarRouteImport.update({
-  id: '/avatar',
-  path: '/avatar',
-  getParentRoute: () => appuserAccountRouteRoute,
-} as any)
-const appuserAccountProfileRoute = appuserAccountProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => appuserAccountRouteRoute,
-} as any)
-const appuserAccountSettingsRoute = appuserAccountSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => appuserAccountRouteRoute,
-} as any)
-const appuserAccountSubscriptionRoute =
-  appuserAccountSubscriptionRouteImport.update({
+const Char123LocaleChar125appIndexRoute =
+  Char123LocaleChar125appIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appSplatRoute =
+  Char123LocaleChar125appSplatRouteImport.update({
+    id: '/$',
+    path: '/$',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125app404Route =
+  Char123LocaleChar125app404RouteImport.update({
+    id: '/404',
+    path: '/404',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appAboutRoute =
+  Char123LocaleChar125appAboutRouteImport.update({
+    id: '/about',
+    path: '/about',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appPricesRoute =
+  Char123LocaleChar125appPricesRouteImport.update({
+    id: '/prices',
+    path: '/prices',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appWorkshopRoute =
+  Char123LocaleChar125appWorkshopRouteImport.update({
+    id: '/workshop',
+    path: '/workshop',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125authForgetPasswordRoute =
+  Char123LocaleChar125authForgetPasswordRouteImport.update({
+    id: '/forget-password',
+    path: '/forget-password',
+    getParentRoute: () => Char123LocaleChar125authRouteRoute,
+  } as any)
+const Char123LocaleChar125authLoginRoute =
+  Char123LocaleChar125authLoginRouteImport.update({
+    id: '/login',
+    path: '/login',
+    getParentRoute: () => Char123LocaleChar125authRouteRoute,
+  } as any)
+const Char123LocaleChar125authResetPasswordRoute =
+  Char123LocaleChar125authResetPasswordRouteImport.update({
+    id: '/reset-password',
+    path: '/reset-password',
+    getParentRoute: () => Char123LocaleChar125authRouteRoute,
+  } as any)
+const Char123LocaleChar125authSigninRoute =
+  Char123LocaleChar125authSigninRouteImport.update({
+    id: '/signin',
+    path: '/signin',
+    getParentRoute: () => Char123LocaleChar125authRouteRoute,
+  } as any)
+const Char123LocaleChar125authSignupRoute =
+  Char123LocaleChar125authSignupRouteImport.update({
+    id: '/signup',
+    path: '/signup',
+    getParentRoute: () => Char123LocaleChar125authRouteRoute,
+  } as any)
+const Char123LocaleChar125authVerifyEmailRoute =
+  Char123LocaleChar125authVerifyEmailRouteImport.update({
+    id: '/verify-email',
+    path: '/verify-email',
+    getParentRoute: () => Char123LocaleChar125authRouteRoute,
+  } as any)
+const Char123LocaleChar125RCodeRoute =
+  Char123LocaleChar125RCodeRouteImport.update({
+    id: '/r/$code',
+    path: '/r/$code',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125appuserAccountRouteRoute =
+  Char123LocaleChar125appuserAccountRouteRouteImport.update({
+    id: '/(user)/account',
+    path: '/account',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appuserFeedbackRoute =
+  Char123LocaleChar125appuserFeedbackRouteImport.update({
+    id: '/(user)/feedback',
+    path: '/feedback',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appDevAvatarsRoute =
+  Char123LocaleChar125appDevAvatarsRouteImport.update({
+    id: '/dev/avatars',
+    path: '/dev/avatars',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appDevDoodleRoute =
+  Char123LocaleChar125appDevDoodleRouteImport.update({
+    id: '/dev/doodle',
+    path: '/dev/doodle',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appDevSetsRoute =
+  Char123LocaleChar125appDevSetsRouteImport.update({
+    id: '/dev/sets',
+    path: '/dev/sets',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appuserAccountIndexRoute =
+  Char123LocaleChar125appuserAccountIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => Char123LocaleChar125appuserAccountRouteRoute,
+  } as any)
+const Char123LocaleChar125appuserAccountAvatarRoute =
+  Char123LocaleChar125appuserAccountAvatarRouteImport.update({
+    id: '/avatar',
+    path: '/avatar',
+    getParentRoute: () => Char123LocaleChar125appuserAccountRouteRoute,
+  } as any)
+const Char123LocaleChar125appuserAccountProfileRoute =
+  Char123LocaleChar125appuserAccountProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => Char123LocaleChar125appuserAccountRouteRoute,
+  } as any)
+const Char123LocaleChar125appuserAccountSettingsRoute =
+  Char123LocaleChar125appuserAccountSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => Char123LocaleChar125appuserAccountRouteRoute,
+  } as any)
+const Char123LocaleChar125appuserAccountSubscriptionRoute =
+  Char123LocaleChar125appuserAccountSubscriptionRouteImport.update({
     id: '/subscription',
     path: '/subscription',
-    getParentRoute: () => appuserAccountRouteRoute,
+    getParentRoute: () => Char123LocaleChar125appuserAccountRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/ai': typeof AiRoute
+  '/{-$locale}': typeof Char123LocaleChar125authRouteRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/panel': typeof adminPanelRouteRouteWithChildren
-  '/404': typeof app404Route
-  '/about': typeof appAboutRoute
-  '/prices': typeof appPricesRoute
-  '/workshop': typeof appWorkshopRoute
-  '/forget-password': typeof authForgetPasswordRoute
-  '/login': typeof authLoginRoute
-  '/reset-password': typeof authResetPasswordRoute
-  '/signin': typeof authSigninRoute
-  '/signup': typeof authSignupRoute
-  '/verify-email': typeof authVerifyEmailRoute
-  '/r/$code': typeof RCodeRoute
-  '/': typeof appIndexRoute
-  '/account': typeof appuserAccountRouteRouteWithChildren
+  '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/users': typeof adminPanelUsersRoute
-  '/feedback': typeof appuserFeedbackRoute
-  '/dev/avatars': typeof appDevAvatarsRoute
-  '/dev/doodle': typeof appDevDoodleRoute
-  '/dev/sets': typeof appDevSetsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
+  '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
+  '/{-$locale}/404': typeof Char123LocaleChar125app404Route
+  '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
+  '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
+  '/{-$locale}/login': typeof Char123LocaleChar125authLoginRoute
+  '/{-$locale}/reset-password': typeof Char123LocaleChar125authResetPasswordRoute
+  '/{-$locale}/signin': typeof Char123LocaleChar125authSigninRoute
+  '/{-$locale}/signup': typeof Char123LocaleChar125authSignupRoute
+  '/{-$locale}/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
+  '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/panel/': typeof adminPanelIndexRoute
-  '/account/avatar': typeof appuserAccountAvatarRoute
-  '/account/profile': typeof appuserAccountProfileRoute
-  '/account/settings': typeof appuserAccountSettingsRoute
-  '/account/subscription': typeof appuserAccountSubscriptionRoute
-  '/account/': typeof appuserAccountIndexRoute
+  '/{-$locale}/': typeof Char123LocaleChar125appIndexRoute
+  '/{-$locale}/account': typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
+  '/{-$locale}/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
+  '/{-$locale}/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
+  '/{-$locale}/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
+  '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
+  '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
+  '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
+  '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
+  '/{-$locale}/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
+  '/{-$locale}/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
 }
 export interface FileRoutesByTo {
-  '/ai': typeof AiRoute
-  '/404': typeof app404Route
-  '/about': typeof appAboutRoute
-  '/prices': typeof appPricesRoute
-  '/workshop': typeof appWorkshopRoute
-  '/forget-password': typeof authForgetPasswordRoute
-  '/login': typeof authLoginRoute
-  '/reset-password': typeof authResetPasswordRoute
-  '/signin': typeof authSigninRoute
-  '/signup': typeof authSignupRoute
-  '/verify-email': typeof authVerifyEmailRoute
-  '/r/$code': typeof RCodeRoute
-  '/': typeof appIndexRoute
+  '/{-$locale}': typeof Char123LocaleChar125appIndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/users': typeof adminPanelUsersRoute
-  '/feedback': typeof appuserFeedbackRoute
-  '/dev/avatars': typeof appDevAvatarsRoute
-  '/dev/doodle': typeof appDevDoodleRoute
-  '/dev/sets': typeof appDevSetsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
+  '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
+  '/{-$locale}/404': typeof Char123LocaleChar125app404Route
+  '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
+  '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
+  '/{-$locale}/login': typeof Char123LocaleChar125authLoginRoute
+  '/{-$locale}/reset-password': typeof Char123LocaleChar125authResetPasswordRoute
+  '/{-$locale}/signin': typeof Char123LocaleChar125authSigninRoute
+  '/{-$locale}/signup': typeof Char123LocaleChar125authSignupRoute
+  '/{-$locale}/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
+  '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/panel': typeof adminPanelIndexRoute
-  '/account/avatar': typeof appuserAccountAvatarRoute
-  '/account/profile': typeof appuserAccountProfileRoute
-  '/account/settings': typeof appuserAccountSettingsRoute
-  '/account/subscription': typeof appuserAccountSubscriptionRoute
-  '/account': typeof appuserAccountIndexRoute
+  '/{-$locale}/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
+  '/{-$locale}/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
+  '/{-$locale}/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
+  '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
+  '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
+  '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
+  '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
+  '/{-$locale}/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
+  '/{-$locale}/account': typeof Char123LocaleChar125appuserAccountIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/(app)': typeof appRouteRouteWithChildren
-  '/(auth)': typeof authRouteRouteWithChildren
-  '/ai': typeof AiRoute
+  '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/(admin)/panel': typeof adminPanelRouteRouteWithChildren
-  '/(app)/404': typeof app404Route
-  '/(app)/about': typeof appAboutRoute
-  '/(app)/prices': typeof appPricesRoute
-  '/(app)/workshop': typeof appWorkshopRoute
-  '/(auth)/forget-password': typeof authForgetPasswordRoute
-  '/(auth)/login': typeof authLoginRoute
-  '/(auth)/reset-password': typeof authResetPasswordRoute
-  '/(auth)/signin': typeof authSigninRoute
-  '/(auth)/signup': typeof authSignupRoute
-  '/(auth)/verify-email': typeof authVerifyEmailRoute
-  '/r/$code': typeof RCodeRoute
-  '/(app)/': typeof appIndexRoute
-  '/(app)/(user)/account': typeof appuserAccountRouteRouteWithChildren
+  '/{-$locale}/(app)': typeof Char123LocaleChar125appRouteRouteWithChildren
+  '/{-$locale}/(auth)': typeof Char123LocaleChar125authRouteRouteWithChildren
+  '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
   '/(admin)/panel/users': typeof adminPanelUsersRoute
-  '/(app)/(user)/feedback': typeof appuserFeedbackRoute
-  '/(app)/dev/avatars': typeof appDevAvatarsRoute
-  '/(app)/dev/doodle': typeof appDevDoodleRoute
-  '/(app)/dev/sets': typeof appDevSetsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
+  '/{-$locale}/(app)/$': typeof Char123LocaleChar125appSplatRoute
+  '/{-$locale}/(app)/404': typeof Char123LocaleChar125app404Route
+  '/{-$locale}/(app)/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/(app)/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/(app)/workshop': typeof Char123LocaleChar125appWorkshopRoute
+  '/{-$locale}/(auth)/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
+  '/{-$locale}/(auth)/login': typeof Char123LocaleChar125authLoginRoute
+  '/{-$locale}/(auth)/reset-password': typeof Char123LocaleChar125authResetPasswordRoute
+  '/{-$locale}/(auth)/signin': typeof Char123LocaleChar125authSigninRoute
+  '/{-$locale}/(auth)/signup': typeof Char123LocaleChar125authSignupRoute
+  '/{-$locale}/(auth)/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
+  '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/(admin)/panel/': typeof adminPanelIndexRoute
-  '/(app)/(user)/account/avatar': typeof appuserAccountAvatarRoute
-  '/(app)/(user)/account/profile': typeof appuserAccountProfileRoute
-  '/(app)/(user)/account/settings': typeof appuserAccountSettingsRoute
-  '/(app)/(user)/account/subscription': typeof appuserAccountSubscriptionRoute
-  '/(app)/(user)/account/': typeof appuserAccountIndexRoute
+  '/{-$locale}/(app)/': typeof Char123LocaleChar125appIndexRoute
+  '/{-$locale}/(app)/(user)/account': typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
+  '/{-$locale}/(app)/(user)/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
+  '/{-$locale}/(app)/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
+  '/{-$locale}/(app)/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
+  '/{-$locale}/(app)/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
+  '/{-$locale}/(app)/(user)/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
+  '/{-$locale}/(app)/(user)/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
+  '/{-$locale}/(app)/(user)/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
+  '/{-$locale}/(app)/(user)/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
+  '/{-$locale}/(app)/(user)/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/ai'
+    | '/{-$locale}'
+    | '/sitemap.xml'
     | '/panel'
-    | '/404'
-    | '/about'
-    | '/prices'
-    | '/workshop'
-    | '/forget-password'
-    | '/login'
-    | '/reset-password'
-    | '/signin'
-    | '/signup'
-    | '/verify-email'
-    | '/r/$code'
-    | '/'
-    | '/account'
+    | '/{-$locale}/ai'
     | '/panel/feedback'
     | '/panel/users'
-    | '/feedback'
-    | '/dev/avatars'
-    | '/dev/doodle'
-    | '/dev/sets'
     | '/api/auth/$'
     | '/api/rpc/$'
+    | '/{-$locale}/$'
+    | '/{-$locale}/404'
+    | '/{-$locale}/about'
+    | '/{-$locale}/prices'
+    | '/{-$locale}/workshop'
+    | '/{-$locale}/forget-password'
+    | '/{-$locale}/login'
+    | '/{-$locale}/reset-password'
+    | '/{-$locale}/signin'
+    | '/{-$locale}/signup'
+    | '/{-$locale}/verify-email'
+    | '/{-$locale}/r/$code'
     | '/panel/'
-    | '/account/avatar'
-    | '/account/profile'
-    | '/account/settings'
-    | '/account/subscription'
-    | '/account/'
+    | '/{-$locale}/'
+    | '/{-$locale}/account'
+    | '/{-$locale}/feedback'
+    | '/{-$locale}/dev/avatars'
+    | '/{-$locale}/dev/doodle'
+    | '/{-$locale}/dev/sets'
+    | '/{-$locale}/account/avatar'
+    | '/{-$locale}/account/profile'
+    | '/{-$locale}/account/settings'
+    | '/{-$locale}/account/subscription'
+    | '/{-$locale}/account/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/ai'
-    | '/404'
-    | '/about'
-    | '/prices'
-    | '/workshop'
-    | '/forget-password'
-    | '/login'
-    | '/reset-password'
-    | '/signin'
-    | '/signup'
-    | '/verify-email'
-    | '/r/$code'
-    | '/'
+    | '/{-$locale}'
+    | '/sitemap.xml'
+    | '/{-$locale}/ai'
     | '/panel/feedback'
     | '/panel/users'
-    | '/feedback'
-    | '/dev/avatars'
-    | '/dev/doodle'
-    | '/dev/sets'
     | '/api/auth/$'
     | '/api/rpc/$'
+    | '/{-$locale}/$'
+    | '/{-$locale}/404'
+    | '/{-$locale}/about'
+    | '/{-$locale}/prices'
+    | '/{-$locale}/workshop'
+    | '/{-$locale}/forget-password'
+    | '/{-$locale}/login'
+    | '/{-$locale}/reset-password'
+    | '/{-$locale}/signin'
+    | '/{-$locale}/signup'
+    | '/{-$locale}/verify-email'
+    | '/{-$locale}/r/$code'
     | '/panel'
-    | '/account/avatar'
-    | '/account/profile'
-    | '/account/settings'
-    | '/account/subscription'
-    | '/account'
+    | '/{-$locale}/feedback'
+    | '/{-$locale}/dev/avatars'
+    | '/{-$locale}/dev/doodle'
+    | '/{-$locale}/dev/sets'
+    | '/{-$locale}/account/avatar'
+    | '/{-$locale}/account/profile'
+    | '/{-$locale}/account/settings'
+    | '/{-$locale}/account/subscription'
+    | '/{-$locale}/account'
   id:
     | '__root__'
-    | '/(app)'
-    | '/(auth)'
-    | '/ai'
+    | '/{-$locale}'
+    | '/sitemap.xml'
     | '/(admin)/panel'
-    | '/(app)/404'
-    | '/(app)/about'
-    | '/(app)/prices'
-    | '/(app)/workshop'
-    | '/(auth)/forget-password'
-    | '/(auth)/login'
-    | '/(auth)/reset-password'
-    | '/(auth)/signin'
-    | '/(auth)/signup'
-    | '/(auth)/verify-email'
-    | '/r/$code'
-    | '/(app)/'
-    | '/(app)/(user)/account'
+    | '/{-$locale}/(app)'
+    | '/{-$locale}/(auth)'
+    | '/{-$locale}/ai'
     | '/(admin)/panel/feedback'
     | '/(admin)/panel/users'
-    | '/(app)/(user)/feedback'
-    | '/(app)/dev/avatars'
-    | '/(app)/dev/doodle'
-    | '/(app)/dev/sets'
     | '/api/auth/$'
     | '/api/rpc/$'
+    | '/{-$locale}/(app)/$'
+    | '/{-$locale}/(app)/404'
+    | '/{-$locale}/(app)/about'
+    | '/{-$locale}/(app)/prices'
+    | '/{-$locale}/(app)/workshop'
+    | '/{-$locale}/(auth)/forget-password'
+    | '/{-$locale}/(auth)/login'
+    | '/{-$locale}/(auth)/reset-password'
+    | '/{-$locale}/(auth)/signin'
+    | '/{-$locale}/(auth)/signup'
+    | '/{-$locale}/(auth)/verify-email'
+    | '/{-$locale}/r/$code'
     | '/(admin)/panel/'
-    | '/(app)/(user)/account/avatar'
-    | '/(app)/(user)/account/profile'
-    | '/(app)/(user)/account/settings'
-    | '/(app)/(user)/account/subscription'
-    | '/(app)/(user)/account/'
+    | '/{-$locale}/(app)/'
+    | '/{-$locale}/(app)/(user)/account'
+    | '/{-$locale}/(app)/(user)/feedback'
+    | '/{-$locale}/(app)/dev/avatars'
+    | '/{-$locale}/(app)/dev/doodle'
+    | '/{-$locale}/(app)/dev/sets'
+    | '/{-$locale}/(app)/(user)/account/avatar'
+    | '/{-$locale}/(app)/(user)/account/profile'
+    | '/{-$locale}/(app)/(user)/account/settings'
+    | '/{-$locale}/(app)/(user)/account/subscription'
+    | '/{-$locale}/(app)/(user)/account/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  appRouteRoute: typeof appRouteRouteWithChildren
-  authRouteRoute: typeof authRouteRouteWithChildren
-  AiRoute: typeof AiRoute
+  Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   adminPanelRouteRoute: typeof adminPanelRouteRouteWithChildren
-  RCodeRoute: typeof RCodeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/(app)': {
-      id: '/(app)'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof appRouteRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(auth)': {
-      id: '/(auth)'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof authRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ai': {
-      id: '/ai'
-      path: '/ai'
-      fullPath: '/ai'
-      preLoaderRoute: typeof AiRouteImport
+    '/{-$locale}': {
+      id: '/{-$locale}'
+      path: '/{-$locale}'
+      fullPath: '/{-$locale}'
+      preLoaderRoute: typeof Char123LocaleChar125RouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(admin)/panel': {
@@ -426,89 +476,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof adminPanelRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(app)/': {
-      id: '/(app)/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof appIndexRouteImport
-      parentRoute: typeof appRouteRoute
+    '/{-$locale}/(app)': {
+      id: '/{-$locale}/(app)'
+      path: ''
+      fullPath: '/{-$locale}'
+      preLoaderRoute: typeof Char123LocaleChar125appRouteRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/(app)/404': {
-      id: '/(app)/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof app404RouteImport
-      parentRoute: typeof appRouteRoute
+    '/{-$locale}/(auth)': {
+      id: '/{-$locale}/(auth)'
+      path: ''
+      fullPath: '/{-$locale}'
+      preLoaderRoute: typeof Char123LocaleChar125authRouteRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/(app)/about': {
-      id: '/(app)/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof appAboutRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/prices': {
-      id: '/(app)/prices'
-      path: '/prices'
-      fullPath: '/prices'
-      preLoaderRoute: typeof appPricesRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/workshop': {
-      id: '/(app)/workshop'
-      path: '/workshop'
-      fullPath: '/workshop'
-      preLoaderRoute: typeof appWorkshopRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(auth)/forget-password': {
-      id: '/(auth)/forget-password'
-      path: '/forget-password'
-      fullPath: '/forget-password'
-      preLoaderRoute: typeof authForgetPasswordRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(auth)/login': {
-      id: '/(auth)/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof authLoginRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(auth)/reset-password': {
-      id: '/(auth)/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof authResetPasswordRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(auth)/signin': {
-      id: '/(auth)/signin'
-      path: '/signin'
-      fullPath: '/signin'
-      preLoaderRoute: typeof authSigninRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(auth)/signup': {
-      id: '/(auth)/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof authSignupRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(auth)/verify-email': {
-      id: '/(auth)/verify-email'
-      path: '/verify-email'
-      fullPath: '/verify-email'
-      preLoaderRoute: typeof authVerifyEmailRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/r/$code': {
-      id: '/r/$code'
-      path: '/r/$code'
-      fullPath: '/r/$code'
-      preLoaderRoute: typeof RCodeRouteImport
-      parentRoute: typeof rootRouteImport
+    '/{-$locale}/ai': {
+      id: '/{-$locale}/ai'
+      path: '/ai'
+      fullPath: '/{-$locale}/ai'
+      preLoaderRoute: typeof Char123LocaleChar125AiRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/(admin)/panel/': {
       id: '/(admin)/panel/'
@@ -531,41 +518,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof adminPanelUsersRouteImport
       parentRoute: typeof adminPanelRouteRoute
     }
-    '/(app)/(user)/account': {
-      id: '/(app)/(user)/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof appuserAccountRouteRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/(user)/feedback': {
-      id: '/(app)/(user)/feedback'
-      path: '/feedback'
-      fullPath: '/feedback'
-      preLoaderRoute: typeof appuserFeedbackRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/dev/avatars': {
-      id: '/(app)/dev/avatars'
-      path: '/dev/avatars'
-      fullPath: '/dev/avatars'
-      preLoaderRoute: typeof appDevAvatarsRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/dev/doodle': {
-      id: '/(app)/dev/doodle'
-      path: '/dev/doodle'
-      fullPath: '/dev/doodle'
-      preLoaderRoute: typeof appDevDoodleRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/dev/sets': {
-      id: '/(app)/dev/sets'
-      path: '/dev/sets'
-      fullPath: '/dev/sets'
-      preLoaderRoute: typeof appDevSetsRouteImport
-      parentRoute: typeof appRouteRoute
-    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -580,114 +532,283 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(app)/(user)/account/': {
-      id: '/(app)/(user)/account/'
+    '/{-$locale}/(app)/': {
+      id: '/{-$locale}/(app)/'
       path: '/'
-      fullPath: '/account/'
-      preLoaderRoute: typeof appuserAccountIndexRouteImport
-      parentRoute: typeof appuserAccountRouteRoute
+      fullPath: '/{-$locale}/'
+      preLoaderRoute: typeof Char123LocaleChar125appIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
-    '/(app)/(user)/account/avatar': {
-      id: '/(app)/(user)/account/avatar'
+    '/{-$locale}/(app)/$': {
+      id: '/{-$locale}/(app)/$'
+      path: '/$'
+      fullPath: '/{-$locale}/$'
+      preLoaderRoute: typeof Char123LocaleChar125appSplatRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/404': {
+      id: '/{-$locale}/(app)/404'
+      path: '/404'
+      fullPath: '/{-$locale}/404'
+      preLoaderRoute: typeof Char123LocaleChar125app404RouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/about': {
+      id: '/{-$locale}/(app)/about'
+      path: '/about'
+      fullPath: '/{-$locale}/about'
+      preLoaderRoute: typeof Char123LocaleChar125appAboutRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/prices': {
+      id: '/{-$locale}/(app)/prices'
+      path: '/prices'
+      fullPath: '/{-$locale}/prices'
+      preLoaderRoute: typeof Char123LocaleChar125appPricesRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/workshop': {
+      id: '/{-$locale}/(app)/workshop'
+      path: '/workshop'
+      fullPath: '/{-$locale}/workshop'
+      preLoaderRoute: typeof Char123LocaleChar125appWorkshopRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(auth)/forget-password': {
+      id: '/{-$locale}/(auth)/forget-password'
+      path: '/forget-password'
+      fullPath: '/{-$locale}/forget-password'
+      preLoaderRoute: typeof Char123LocaleChar125authForgetPasswordRouteImport
+      parentRoute: typeof Char123LocaleChar125authRouteRoute
+    }
+    '/{-$locale}/(auth)/login': {
+      id: '/{-$locale}/(auth)/login'
+      path: '/login'
+      fullPath: '/{-$locale}/login'
+      preLoaderRoute: typeof Char123LocaleChar125authLoginRouteImport
+      parentRoute: typeof Char123LocaleChar125authRouteRoute
+    }
+    '/{-$locale}/(auth)/reset-password': {
+      id: '/{-$locale}/(auth)/reset-password'
+      path: '/reset-password'
+      fullPath: '/{-$locale}/reset-password'
+      preLoaderRoute: typeof Char123LocaleChar125authResetPasswordRouteImport
+      parentRoute: typeof Char123LocaleChar125authRouteRoute
+    }
+    '/{-$locale}/(auth)/signin': {
+      id: '/{-$locale}/(auth)/signin'
+      path: '/signin'
+      fullPath: '/{-$locale}/signin'
+      preLoaderRoute: typeof Char123LocaleChar125authSigninRouteImport
+      parentRoute: typeof Char123LocaleChar125authRouteRoute
+    }
+    '/{-$locale}/(auth)/signup': {
+      id: '/{-$locale}/(auth)/signup'
+      path: '/signup'
+      fullPath: '/{-$locale}/signup'
+      preLoaderRoute: typeof Char123LocaleChar125authSignupRouteImport
+      parentRoute: typeof Char123LocaleChar125authRouteRoute
+    }
+    '/{-$locale}/(auth)/verify-email': {
+      id: '/{-$locale}/(auth)/verify-email'
+      path: '/verify-email'
+      fullPath: '/{-$locale}/verify-email'
+      preLoaderRoute: typeof Char123LocaleChar125authVerifyEmailRouteImport
+      parentRoute: typeof Char123LocaleChar125authRouteRoute
+    }
+    '/{-$locale}/r/$code': {
+      id: '/{-$locale}/r/$code'
+      path: '/r/$code'
+      fullPath: '/{-$locale}/r/$code'
+      preLoaderRoute: typeof Char123LocaleChar125RCodeRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/(app)/(user)/account': {
+      id: '/{-$locale}/(app)/(user)/account'
+      path: '/account'
+      fullPath: '/{-$locale}/account'
+      preLoaderRoute: typeof Char123LocaleChar125appuserAccountRouteRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/(user)/feedback': {
+      id: '/{-$locale}/(app)/(user)/feedback'
+      path: '/feedback'
+      fullPath: '/{-$locale}/feedback'
+      preLoaderRoute: typeof Char123LocaleChar125appuserFeedbackRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/dev/avatars': {
+      id: '/{-$locale}/(app)/dev/avatars'
+      path: '/dev/avatars'
+      fullPath: '/{-$locale}/dev/avatars'
+      preLoaderRoute: typeof Char123LocaleChar125appDevAvatarsRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/dev/doodle': {
+      id: '/{-$locale}/(app)/dev/doodle'
+      path: '/dev/doodle'
+      fullPath: '/{-$locale}/dev/doodle'
+      preLoaderRoute: typeof Char123LocaleChar125appDevDoodleRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/dev/sets': {
+      id: '/{-$locale}/(app)/dev/sets'
+      path: '/dev/sets'
+      fullPath: '/{-$locale}/dev/sets'
+      preLoaderRoute: typeof Char123LocaleChar125appDevSetsRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/(user)/account/': {
+      id: '/{-$locale}/(app)/(user)/account/'
+      path: '/'
+      fullPath: '/{-$locale}/account/'
+      preLoaderRoute: typeof Char123LocaleChar125appuserAccountIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appuserAccountRouteRoute
+    }
+    '/{-$locale}/(app)/(user)/account/avatar': {
+      id: '/{-$locale}/(app)/(user)/account/avatar'
       path: '/avatar'
-      fullPath: '/account/avatar'
-      preLoaderRoute: typeof appuserAccountAvatarRouteImport
-      parentRoute: typeof appuserAccountRouteRoute
+      fullPath: '/{-$locale}/account/avatar'
+      preLoaderRoute: typeof Char123LocaleChar125appuserAccountAvatarRouteImport
+      parentRoute: typeof Char123LocaleChar125appuserAccountRouteRoute
     }
-    '/(app)/(user)/account/profile': {
-      id: '/(app)/(user)/account/profile'
+    '/{-$locale}/(app)/(user)/account/profile': {
+      id: '/{-$locale}/(app)/(user)/account/profile'
       path: '/profile'
-      fullPath: '/account/profile'
-      preLoaderRoute: typeof appuserAccountProfileRouteImport
-      parentRoute: typeof appuserAccountRouteRoute
+      fullPath: '/{-$locale}/account/profile'
+      preLoaderRoute: typeof Char123LocaleChar125appuserAccountProfileRouteImport
+      parentRoute: typeof Char123LocaleChar125appuserAccountRouteRoute
     }
-    '/(app)/(user)/account/settings': {
-      id: '/(app)/(user)/account/settings'
+    '/{-$locale}/(app)/(user)/account/settings': {
+      id: '/{-$locale}/(app)/(user)/account/settings'
       path: '/settings'
-      fullPath: '/account/settings'
-      preLoaderRoute: typeof appuserAccountSettingsRouteImport
-      parentRoute: typeof appuserAccountRouteRoute
+      fullPath: '/{-$locale}/account/settings'
+      preLoaderRoute: typeof Char123LocaleChar125appuserAccountSettingsRouteImport
+      parentRoute: typeof Char123LocaleChar125appuserAccountRouteRoute
     }
-    '/(app)/(user)/account/subscription': {
-      id: '/(app)/(user)/account/subscription'
+    '/{-$locale}/(app)/(user)/account/subscription': {
+      id: '/{-$locale}/(app)/(user)/account/subscription'
       path: '/subscription'
-      fullPath: '/account/subscription'
-      preLoaderRoute: typeof appuserAccountSubscriptionRouteImport
-      parentRoute: typeof appuserAccountRouteRoute
+      fullPath: '/{-$locale}/account/subscription'
+      preLoaderRoute: typeof Char123LocaleChar125appuserAccountSubscriptionRouteImport
+      parentRoute: typeof Char123LocaleChar125appuserAccountRouteRoute
     }
   }
 }
 
-interface appuserAccountRouteRouteChildren {
-  appuserAccountAvatarRoute: typeof appuserAccountAvatarRoute
-  appuserAccountProfileRoute: typeof appuserAccountProfileRoute
-  appuserAccountSettingsRoute: typeof appuserAccountSettingsRoute
-  appuserAccountSubscriptionRoute: typeof appuserAccountSubscriptionRoute
-  appuserAccountIndexRoute: typeof appuserAccountIndexRoute
+interface Char123LocaleChar125appuserAccountRouteRouteChildren {
+  Char123LocaleChar125appuserAccountAvatarRoute: typeof Char123LocaleChar125appuserAccountAvatarRoute
+  Char123LocaleChar125appuserAccountProfileRoute: typeof Char123LocaleChar125appuserAccountProfileRoute
+  Char123LocaleChar125appuserAccountSettingsRoute: typeof Char123LocaleChar125appuserAccountSettingsRoute
+  Char123LocaleChar125appuserAccountSubscriptionRoute: typeof Char123LocaleChar125appuserAccountSubscriptionRoute
+  Char123LocaleChar125appuserAccountIndexRoute: typeof Char123LocaleChar125appuserAccountIndexRoute
 }
 
-const appuserAccountRouteRouteChildren: appuserAccountRouteRouteChildren = {
-  appuserAccountAvatarRoute: appuserAccountAvatarRoute,
-  appuserAccountProfileRoute: appuserAccountProfileRoute,
-  appuserAccountSettingsRoute: appuserAccountSettingsRoute,
-  appuserAccountSubscriptionRoute: appuserAccountSubscriptionRoute,
-  appuserAccountIndexRoute: appuserAccountIndexRoute,
+const Char123LocaleChar125appuserAccountRouteRouteChildren: Char123LocaleChar125appuserAccountRouteRouteChildren =
+  {
+    Char123LocaleChar125appuserAccountAvatarRoute:
+      Char123LocaleChar125appuserAccountAvatarRoute,
+    Char123LocaleChar125appuserAccountProfileRoute:
+      Char123LocaleChar125appuserAccountProfileRoute,
+    Char123LocaleChar125appuserAccountSettingsRoute:
+      Char123LocaleChar125appuserAccountSettingsRoute,
+    Char123LocaleChar125appuserAccountSubscriptionRoute:
+      Char123LocaleChar125appuserAccountSubscriptionRoute,
+    Char123LocaleChar125appuserAccountIndexRoute:
+      Char123LocaleChar125appuserAccountIndexRoute,
+  }
+
+const Char123LocaleChar125appuserAccountRouteRouteWithChildren =
+  Char123LocaleChar125appuserAccountRouteRoute._addFileChildren(
+    Char123LocaleChar125appuserAccountRouteRouteChildren,
+  )
+
+interface Char123LocaleChar125appRouteRouteChildren {
+  Char123LocaleChar125appSplatRoute: typeof Char123LocaleChar125appSplatRoute
+  Char123LocaleChar125app404Route: typeof Char123LocaleChar125app404Route
+  Char123LocaleChar125appAboutRoute: typeof Char123LocaleChar125appAboutRoute
+  Char123LocaleChar125appPricesRoute: typeof Char123LocaleChar125appPricesRoute
+  Char123LocaleChar125appWorkshopRoute: typeof Char123LocaleChar125appWorkshopRoute
+  Char123LocaleChar125appIndexRoute: typeof Char123LocaleChar125appIndexRoute
+  Char123LocaleChar125appuserAccountRouteRoute: typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
+  Char123LocaleChar125appuserFeedbackRoute: typeof Char123LocaleChar125appuserFeedbackRoute
+  Char123LocaleChar125appDevAvatarsRoute: typeof Char123LocaleChar125appDevAvatarsRoute
+  Char123LocaleChar125appDevDoodleRoute: typeof Char123LocaleChar125appDevDoodleRoute
+  Char123LocaleChar125appDevSetsRoute: typeof Char123LocaleChar125appDevSetsRoute
 }
 
-const appuserAccountRouteRouteWithChildren =
-  appuserAccountRouteRoute._addFileChildren(appuserAccountRouteRouteChildren)
+const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRouteChildren =
+  {
+    Char123LocaleChar125appSplatRoute: Char123LocaleChar125appSplatRoute,
+    Char123LocaleChar125app404Route: Char123LocaleChar125app404Route,
+    Char123LocaleChar125appAboutRoute: Char123LocaleChar125appAboutRoute,
+    Char123LocaleChar125appPricesRoute: Char123LocaleChar125appPricesRoute,
+    Char123LocaleChar125appWorkshopRoute: Char123LocaleChar125appWorkshopRoute,
+    Char123LocaleChar125appIndexRoute: Char123LocaleChar125appIndexRoute,
+    Char123LocaleChar125appuserAccountRouteRoute:
+      Char123LocaleChar125appuserAccountRouteRouteWithChildren,
+    Char123LocaleChar125appuserFeedbackRoute:
+      Char123LocaleChar125appuserFeedbackRoute,
+    Char123LocaleChar125appDevAvatarsRoute:
+      Char123LocaleChar125appDevAvatarsRoute,
+    Char123LocaleChar125appDevDoodleRoute:
+      Char123LocaleChar125appDevDoodleRoute,
+    Char123LocaleChar125appDevSetsRoute: Char123LocaleChar125appDevSetsRoute,
+  }
 
-interface appRouteRouteChildren {
-  app404Route: typeof app404Route
-  appAboutRoute: typeof appAboutRoute
-  appPricesRoute: typeof appPricesRoute
-  appWorkshopRoute: typeof appWorkshopRoute
-  appIndexRoute: typeof appIndexRoute
-  appuserAccountRouteRoute: typeof appuserAccountRouteRouteWithChildren
-  appuserFeedbackRoute: typeof appuserFeedbackRoute
-  appDevAvatarsRoute: typeof appDevAvatarsRoute
-  appDevDoodleRoute: typeof appDevDoodleRoute
-  appDevSetsRoute: typeof appDevSetsRoute
+const Char123LocaleChar125appRouteRouteWithChildren =
+  Char123LocaleChar125appRouteRoute._addFileChildren(
+    Char123LocaleChar125appRouteRouteChildren,
+  )
+
+interface Char123LocaleChar125authRouteRouteChildren {
+  Char123LocaleChar125authForgetPasswordRoute: typeof Char123LocaleChar125authForgetPasswordRoute
+  Char123LocaleChar125authLoginRoute: typeof Char123LocaleChar125authLoginRoute
+  Char123LocaleChar125authResetPasswordRoute: typeof Char123LocaleChar125authResetPasswordRoute
+  Char123LocaleChar125authSigninRoute: typeof Char123LocaleChar125authSigninRoute
+  Char123LocaleChar125authSignupRoute: typeof Char123LocaleChar125authSignupRoute
+  Char123LocaleChar125authVerifyEmailRoute: typeof Char123LocaleChar125authVerifyEmailRoute
 }
 
-const appRouteRouteChildren: appRouteRouteChildren = {
-  app404Route: app404Route,
-  appAboutRoute: appAboutRoute,
-  appPricesRoute: appPricesRoute,
-  appWorkshopRoute: appWorkshopRoute,
-  appIndexRoute: appIndexRoute,
-  appuserAccountRouteRoute: appuserAccountRouteRouteWithChildren,
-  appuserFeedbackRoute: appuserFeedbackRoute,
-  appDevAvatarsRoute: appDevAvatarsRoute,
-  appDevDoodleRoute: appDevDoodleRoute,
-  appDevSetsRoute: appDevSetsRoute,
+const Char123LocaleChar125authRouteRouteChildren: Char123LocaleChar125authRouteRouteChildren =
+  {
+    Char123LocaleChar125authForgetPasswordRoute:
+      Char123LocaleChar125authForgetPasswordRoute,
+    Char123LocaleChar125authLoginRoute: Char123LocaleChar125authLoginRoute,
+    Char123LocaleChar125authResetPasswordRoute:
+      Char123LocaleChar125authResetPasswordRoute,
+    Char123LocaleChar125authSigninRoute: Char123LocaleChar125authSigninRoute,
+    Char123LocaleChar125authSignupRoute: Char123LocaleChar125authSignupRoute,
+    Char123LocaleChar125authVerifyEmailRoute:
+      Char123LocaleChar125authVerifyEmailRoute,
+  }
+
+const Char123LocaleChar125authRouteRouteWithChildren =
+  Char123LocaleChar125authRouteRoute._addFileChildren(
+    Char123LocaleChar125authRouteRouteChildren,
+  )
+
+interface Char123LocaleChar125RouteRouteChildren {
+  Char123LocaleChar125appRouteRoute: typeof Char123LocaleChar125appRouteRouteWithChildren
+  Char123LocaleChar125authRouteRoute: typeof Char123LocaleChar125authRouteRouteWithChildren
+  Char123LocaleChar125AiRoute: typeof Char123LocaleChar125AiRoute
+  Char123LocaleChar125RCodeRoute: typeof Char123LocaleChar125RCodeRoute
 }
 
-const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
-  appRouteRouteChildren,
-)
+const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
+  {
+    Char123LocaleChar125appRouteRoute:
+      Char123LocaleChar125appRouteRouteWithChildren,
+    Char123LocaleChar125authRouteRoute:
+      Char123LocaleChar125authRouteRouteWithChildren,
+    Char123LocaleChar125AiRoute: Char123LocaleChar125AiRoute,
+    Char123LocaleChar125RCodeRoute: Char123LocaleChar125RCodeRoute,
+  }
 
-interface authRouteRouteChildren {
-  authForgetPasswordRoute: typeof authForgetPasswordRoute
-  authLoginRoute: typeof authLoginRoute
-  authResetPasswordRoute: typeof authResetPasswordRoute
-  authSigninRoute: typeof authSigninRoute
-  authSignupRoute: typeof authSignupRoute
-  authVerifyEmailRoute: typeof authVerifyEmailRoute
-}
-
-const authRouteRouteChildren: authRouteRouteChildren = {
-  authForgetPasswordRoute: authForgetPasswordRoute,
-  authLoginRoute: authLoginRoute,
-  authResetPasswordRoute: authResetPasswordRoute,
-  authSigninRoute: authSigninRoute,
-  authSignupRoute: authSignupRoute,
-  authVerifyEmailRoute: authVerifyEmailRoute,
-}
-
-const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
-  authRouteRouteChildren,
-)
+const Char123LocaleChar125RouteRouteWithChildren =
+  Char123LocaleChar125RouteRoute._addFileChildren(
+    Char123LocaleChar125RouteRouteChildren,
+  )
 
 interface adminPanelRouteRouteChildren {
   adminPanelFeedbackRoute: typeof adminPanelFeedbackRoute
@@ -706,11 +827,9 @@ const adminPanelRouteRouteWithChildren = adminPanelRouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  appRouteRoute: appRouteRouteWithChildren,
-  authRouteRoute: authRouteRouteWithChildren,
-  AiRoute: AiRoute,
+  Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   adminPanelRouteRoute: adminPanelRouteRouteWithChildren,
-  RCodeRoute: RCodeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,
 }

@@ -7,7 +7,7 @@ import {
   type Side,
 } from "@papergenerals/game";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   DoodleButton,
@@ -134,7 +134,7 @@ export function AiPolishPanel({
           画师会照着你的线稿，重新画成一张彩铅插画，剪下来立在棋子上，像纸片手办一样。
         </p>
         <DoodleButton
-          render={<Link to="/login" />}
+          render={<LocalizedLink to="/signin" />}
           tone="purple"
           className="mt-4"
           data-testid="ai-login"

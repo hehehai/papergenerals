@@ -26,15 +26,15 @@ export function createOrganizationSchema() {
 /**
  * WebSite schema
  */
-export function createWebSiteSchema() {
+export function createWebSiteSchema(locale: "zh" | "en" = "zh") {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: site.siteName,
     alternateName: site.nameZh,
-    url: site.url,
-    description: site.description,
-    inLanguage: "zh-CN",
+    url: locale === "en" ? `${site.url}/en` : site.url,
+    description: locale === "en" ? site.description : site.descriptionZh,
+    inLanguage: locale === "en" ? "en" : "zh-CN",
   };
 }
 

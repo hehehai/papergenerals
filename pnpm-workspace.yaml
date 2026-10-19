@@ -20,6 +20,7 @@ catalog:
 ignoredBuiltDependencies:
   - esbuild
   - msw
+  - "@parcel/watcher"
 
 onlyBuiltDependencies:
   - workerd

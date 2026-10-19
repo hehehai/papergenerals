@@ -5,6 +5,14 @@
 @import "@fontsource/long-cang";
 @import "@fontsource/ma-shan-zheng";
 @import "@fontsource/zcool-kuaile";
+/* English pages (html:lang(en), see doodle.css). Every @font-face has a
+   unicode-range, so a page only downloads the files for glyphs it shows:
+   Chinese pages never fetch these, English pages fetch the CJK files only
+   for the few Chinese glyphs they keep (piece names, 纸上谈兵). */
+@import "@fontsource/caveat/500.css";
+@import "@fontsource/caveat/700.css";
+@import "@fontsource/caveat-brush";
+@import "@fontsource/patrick-hand";
 @import "./game/game.css";
 @import "./components/doodle/doodle.css";
 @plugin "@egoist/tailwindcss-icons";

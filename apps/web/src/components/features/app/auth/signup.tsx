@@ -1,10 +1,11 @@
 import type { SignUpFormData } from "@papergenerals/common";
-import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton, DoodleDivider } from "@/components/doodle";
+import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage, getThrownErrorMessage } from "@/lib/auth-errors";
+import { useAuthErrors } from "@/lib/auth-errors";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { AuthCard, AuthLink, GuestLink } from "./auth-card";
 import { SigninThirdAuth } from "./signin-third-auth";
@@ -12,7 +13,9 @@ import { SignupForm } from "./signup-form";
 import { type TurnstileHandle, TurnstileWidget } from "./turnstile-widget";
 
 export const SignUp = () => {
-  const navigate = useNavigate();
+  const c = useIntlayer("auth");
+  const navigate = useLocalizedNavigate();
+  const { authError, thrownError } = useAuthErrors();
   const [isPending, setIsPending] = useState(false);
   // Turnstile token (sent as x-captcha-response; checked by Better Auth).
   const [captcha, setCaptcha] = useState<string | null>(null);
@@ -21,7 +24,7 @@ export const SignUp = () => {
 
   const handleSubmit = async (data: SignUpFormData) => {
     if (waitingForCaptcha) {
-      toast.info("正在确认你不是机器人，请稍等一下再点注册");
+      toast.info(c.signUp.waitRobot.value);
       return;
     }
     setIsPending(true);
@@ -37,13 +40,13 @@ export const SignUp = () => {
           : undefined,
       });
       if (error) {
-        toast.error(getAuthErrorMessage(error, "注册失败，请稍后再试"));
+        toast.error(authError(error, c.signUp.failed.value));
       } else {
-        toast.success("注册成功，欢迎加入纸上谈兵！");
+        toast.success(c.signUp.done.value);
         navigate({ to: "/" });
       }
     } catch (err) {
-      toast.error(getThrownErrorMessage(err, "注册失败，请稍后再试"));
+      toast.error(thrownError(err, c.signUp.failed.value));
     } finally {
       setIsPending(false);
       // Turnstile tokens are single-use.
@@ -53,13 +56,14 @@ export const SignUp = () => {
 
   return (
     <AuthCard
-      description="注册后即可发链接约好友对局，你的战绩和亲手画的棋子也都会保存下来。"
+      description={c.signUp.description}
       footer={
         <p>
-          已有账号？<AuthLink to="/signin">去登录</AuthLink>
+          {c.signUp.haveAccount}
+          <AuthLink to="/signin">{c.toSignIn}</AuthLink>
         </p>
       }
-      title="注册"
+      title={c.signUp.title}
     >
       <SignupForm onSubmit={handleSubmit}>
         <TurnstileWidget action="signup" onToken={setCaptcha} ref={turnstile} />
@@ -70,10 +74,14 @@ export const SignUp = () => {
           tone="red"
           type="submit"
         >
-          {isPending ? "注册中…" : waitingForCaptcha ? "人机验证中…" : "注册"}
+          {isPending
+            ? c.signUp.submitting
+            : waitingForCaptcha
+              ? c.signUp.checkingRobot
+              : c.signUp.submit}
         </DoodleButton>
       </SignupForm>
-      <DoodleDivider className="my-5" label="或者" />
+      <DoodleDivider className="my-5" label={c.or} />
       <SigninThirdAuth size="md" />
       <GuestLink className="mt-5" />
     </AuthCard>

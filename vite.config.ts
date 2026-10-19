@@ -14,6 +14,7 @@ export default defineConfig({
       "**/worker-configuration.d.ts",
       "bts.jsonc",
       "**/.wrangler",
+      "**/.intlayer",
       "**/wrangler.toml",
       "**/.source",
       // design reference sources (incl. vendored rough.js), kept as authored

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
+import { useIntlayer } from "react-intlayer";
 import { DoodleBadge, DoodleButton } from "@/components/doodle";
 import {
   PanelHeading,
@@ -16,6 +17,7 @@ import {
 import { ProfileForm } from "./profile-form";
 
 export function AccountTab() {
+  const c = useIntlayer("account-profile");
   const hydrated = useHydrated();
   const { data: profile, isLoading } = useQuery(
     orpc.app.user.getProfile.queryOptions()
@@ -47,7 +49,7 @@ export function AccountTab() {
   return (
     <div className="space-y-8">
       <section>
-        <PanelHeading>个人资料</PanelHeading>
+        <PanelHeading>{c.profile.heading}</PanelHeading>
         <ProfileForm
           profile={{
             name: profile.name,
@@ -59,25 +61,25 @@ export function AccountTab() {
       </section>
 
       <section>
-        <PanelHeading>登录账号</PanelHeading>
+        <PanelHeading>{c.login.heading}</PanelHeading>
         <div>
           <PanelRow
             actions={
               <DoodleButton onClick={handleEmailAction} size="sm">
-                {profile.emailVerified ? "修改" : "去验证"}
+                {profile.emailVerified ? c.login.change : c.login.verify}
               </DoodleButton>
             }
             description={profile.email}
             title={
               <>
-                邮箱
+                {c.login.email}
                 {profile.emailVerified ? (
                   <DoodleBadge rotate={-2} tone="green">
-                    已验证 ✓
+                    {c.verified}
                   </DoodleBadge>
                 ) : (
                   <DoodleBadge rotate={-2} tone="yellow">
-                    未验证
+                    {c.unverified}
                   </DoodleBadge>
                 )}
               </>
@@ -86,15 +88,13 @@ export function AccountTab() {
           <PanelRow
             actions={
               <DoodleButton onClick={handlePasswordAction} size="sm">
-                {profile.hasCredential ? "修改" : "设置密码"}
+                {profile.hasCredential ? c.login.change : c.login.setPassword}
               </DoodleButton>
             }
             description={
-              profile.hasCredential
-                ? "已设置密码"
-                : "尚未设置密码（当前使用第三方登录）"
+              profile.hasCredential ? c.login.hasPassword : c.login.noPassword
             }
-            title="密码"
+            title={c.login.password}
           />
         </div>
       </section>

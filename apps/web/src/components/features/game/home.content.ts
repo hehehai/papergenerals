@@ -1,0 +1,134 @@
+import { type Dictionary, insert, plural, t } from "intlayer";
+
+/**
+ * Home page: title + menu (create / join room popovers), player / guest /
+ * login cards and the open room list.
+ */
+const homeContent = {
+  key: "home",
+  content: {
+    tagline: t({
+      zh: "在笔记本上，和朋友杀一盘",
+      en: "Grab a notebook, beat a friend",
+    }),
+    startPlaying: t({ zh: "开始下棋", en: "Start playing" }),
+    demo: t({ zh: "对局演示", en: "Demo game" }),
+    menu: {
+      ai: t({ zh: "人机对战", en: "vs Computer" }),
+      aiHint: t({ zh: "和电脑练练", en: "Practice" }),
+      workshop: t({ zh: "棋子工坊", en: "Workshop" }),
+      workshopHint: t({ zh: "画你的棋子", en: "Draw your pieces" }),
+    },
+    create: {
+      button: t({ zh: "创建房间", en: "New room" }),
+      hint: t({ zh: "邀请好友", en: "Invite a friend" }),
+      title: t({ zh: "创建房间", en: "New room" }),
+      aside: t({
+        zh: "开好房间，把链接发给朋友",
+        en: "Open a room, send your friend the link",
+      }),
+      time: t({ zh: "计时", en: "Clock" }),
+      noLimit: t({ zh: "不限时", en: "No clock" }),
+      side: t({ zh: "执子", en: "You play" }),
+      red: t({ zh: "红方先手", en: "Red (moves first)" }),
+      black: t({ zh: "黑方", en: "Black" }),
+      random: t({ zh: "随机", en: "Random" }),
+      custom: t({ zh: "允许自绘棋子", en: "Allow hand-drawn pieces" }),
+      customHint: t({
+        zh: "关掉则都用经典",
+        en: "Off: everyone uses classic pieces",
+      }),
+      listed: t({ zh: "公开到房间列表", en: "Show in the room list" }),
+      listedOn: t({ zh: "陌生人也能加入", en: "Anyone can join" }),
+      listedOff: t({ zh: "仅凭链接进入", en: "Only people with the link" }),
+      go: t({ zh: "创建房间并邀请朋友", en: "Create room & invite" }),
+      going: t({ zh: "正在铺纸…", en: "Laying out the paper…" }),
+    },
+    join: {
+      button: t({ zh: "输入房间号", en: "Join with a code" }),
+      hint: t({ zh: "朋友发来的", en: "From a friend" }),
+      title: t({ zh: "加入房间", en: "Join a room" }),
+      aside: t({
+        zh: "链接里 /r/ 后面那几位",
+        en: "The letters after /r/ in the link",
+      }),
+      code: t({ zh: "房间号", en: "Room code" }),
+      placeholder: t({ zh: "如 7K3P", en: "e.g. 7K3P" }),
+      go: t({ zh: "加入", en: "Join" }),
+      invalid: t({
+        zh: "房间号不对哦：4～8 位字母数字（没有 0、1、I、O），例如 7K3P",
+        en: "Hmm, that’s not a room code: 4–8 letters and numbers (no 0, 1, I or O), like 7K3P",
+      }),
+    },
+    player: {
+      changeAvatar: t({ zh: "换头像", en: "Change avatar" }),
+      changeAvatarLink: t({ zh: "换个头像 ✎", en: "New avatar ✎" }),
+      wins: t({ zh: "胜", en: "W" }),
+      losses: t({ zh: "负", en: "L" }),
+      draws: t({ zh: "和", en: "D" }),
+      total: t({
+        // zh has no singular form; `one` only keeps `intlayer test` happy
+        zh: plural({ one: "共 {{count}} 局", other: "共 {{count}} 局" }),
+        en: plural({ one: "{{count}} game", other: "{{count}} games" }),
+      }),
+      noGames: t({
+        zh: "还没下过棋，开一盘吧！",
+        en: "No games yet — start one!",
+      }),
+      loading: t({ zh: "读取战绩中…", en: "Loading your record…" }),
+    },
+    guest: {
+      label: t({ zh: "游客", en: "Guest" }),
+      nickname: t({ zh: "游客昵称", en: "Guest nickname" }),
+      saveRecord: t({
+        zh: "登录后保存战绩",
+        en: "Log in to keep your record",
+      }),
+      signIn: t({ zh: "登录", en: "Log in" }),
+    },
+    login: {
+      title: t({ zh: "登录 / 注册", en: "Log in / Sign up" }),
+      description: t({
+        zh: "登录后，你的战绩和亲手画的棋子都会保存下来。",
+        en: "Log in and your game record and hand-drawn pieces are saved.",
+      }),
+      email: t({ zh: "邮箱登录", en: "Log in with email" }),
+      google: t({ zh: "Google 登录", en: "Google" }),
+      github: t({ zh: "GitHub 登录", en: "GitHub" }),
+      failed: insert(
+        t({
+          zh: "{{provider}} 登录失败，请稍后再试",
+          en: "Couldn’t log in with {{provider}}. Please try again later.",
+        })
+      ),
+      or: t({ zh: "或者", en: "or" }),
+      guest: t({
+        zh: "先当游客玩一盘 →",
+        en: "Play a game as a guest first →",
+      }),
+      noAccount: t({ zh: "还没有账号？", en: "No account yet? " }),
+      signUp: t({ zh: "用邮箱注册", en: "Sign up with email" }),
+    },
+    rooms: {
+      title: t({
+        zh: "房间列表 · 等人来下",
+        en: "Open rooms · waiting for you",
+      }),
+      hint: t({
+        zh: "开房间时勾上「公开到房间列表」，就会出现在这里",
+        en: "Turn on “Show in the room list” when you open a room and it shows up here",
+      }),
+      noLimit: t({ zh: "不限时", en: "No clock" }),
+      youPlayRed: t({ zh: "你执红", en: "You play red" }),
+      youPlayBlack: t({ zh: "你执黑", en: "You play black" }),
+      custom: t({ zh: "允许自绘棋子", en: "Hand-drawn pieces allowed" }),
+      join: t({ zh: "加入", en: "Join" }),
+      empty: t({
+        zh: "暂时没有等人的房间，自己开一个吧",
+        en: "No one is waiting right now — open a room yourself!",
+      }),
+    },
+  },
+} satisfies Dictionary;
+
+export default homeContent;
