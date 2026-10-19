@@ -243,10 +243,14 @@ describe("variant rules", () => {
     expect(variantRules("xiangqi").info).toBe(variantInfo("xiangqi"));
   });
 
-  it("refuse variants that are not implemented", () => {
-    expect(() => variantRules("chess")).toThrow(/not implemented/);
-    expect(() => createGame("chess")).toThrow();
-    expect(() => engineSearch("chess", [])).toThrow();
+  it("implement every variant and refuse unknown ones", () => {
+    for (const v of VARIANTS) {
+      expect(variantRules(v).info).toBe(variantInfo(v));
+      expect(createGame(v).variant).toBe(v);
+      expect(variantInfo(v).playable).toBe(true);
+    }
+    expect(() => variantRules("shogi" as never)).toThrow(/Unknown variant/);
+    expect(() => engineSearch("shogi" as never, [])).toThrow();
   });
 
   it("write xiangqi moves in the page's language", () => {

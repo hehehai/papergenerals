@@ -17,13 +17,17 @@ export type EndReason =
   | "repetition"
   | "perpetual_check"
   | "move_limit"
+  /** Chess: fifty moves by each side without a capture or a pawn move. */
+  | "fifty_moves"
+  /** Chess: neither side can mate any more (e.g. king against king and knight). */
+  | "insufficient_material"
   | "agreement"
   | "abandon";
 
 export interface MoveRecord extends Move {
   /**
    * The variant's own notation: Chinese for xiangqi (炮二平五, shown on
-   * Chinese pages). Pages show `moveText(variant, record, locale)`.
+   * Chinese pages), SAN for chess (Nf3, exd8=Q+, O-O). Pages show `moveText(variant, record, locale)`.
    */
   notation: string;
   /**
@@ -64,6 +68,11 @@ export interface VariantGame {
   agreeDraw(): void;
   /** Legal destinations of the piece on `from` (whoever's turn it is). */
   legalTargets(from: Square): Square[];
+  /**
+   * The move from → to is a pawn promotion, so it needs `promotion` (the
+   * page asks which piece first). Always false in xiangqi.
+   */
+  needsPromotion(from: Square, to: Square): boolean;
   /** Who moves a piece on this square (helper for UIs). */
   ownerAt(x: number, y: number): Side | null;
 }

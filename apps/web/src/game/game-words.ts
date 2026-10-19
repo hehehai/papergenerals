@@ -4,7 +4,8 @@
  * reasons from the viewer's point of view, verdict titles.
  *
  * Per variant (`useGameWords(variant)`): moves are written by the variant's
- * rules (`moveText`). Chess words (白方, SAN, piece names) come with the
+ * rules (`moveText`, SAN for chess); chess end reasons (将死, 逼和, 子力不足,
+ * 五十回合) are here. Other chess words (白方, piece names) come with the
  * chess pages (phase ⑤): add them to the dictionary and branch here.
  */
 import {
@@ -73,6 +74,8 @@ export function useGameWords(given?: Variant): GameWords {
       repetition: c.reason.repetition.value,
       perpetual_check: c.reason.perpetual_check.value,
       move_limit: c.reason.move_limit.value,
+      fifty_moves: c.reason.fifty_moves.value,
+      insufficient_material: c.reason.insufficient_material.value,
       agreement: c.reason.agreement.value,
       abandon: c.reason.abandon.value,
     };
@@ -89,6 +92,12 @@ export function useGameWords(given?: Variant): GameWords {
       abandon: c.lost.abandon.value,
       perpetual_check: c.lost.perpetual_check.value,
     };
+    if (variant === "chess") {
+      neutral.checkmate = c.chessReason.checkmate.value;
+      neutral.stalemate = c.chessReason.stalemate.value;
+      won.checkmate = c.chessReason.wonCheckmate.value;
+      lost.checkmate = c.chessReason.lostCheckmate.value;
+    }
     const titles: Record<Verdict, string> = {
       win: c.verdict.win.value,
       lose: c.verdict.lose.value,

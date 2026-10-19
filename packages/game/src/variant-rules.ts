@@ -6,6 +6,7 @@
 import type { Move, PieceType, Side } from "./board";
 import type { MoveRecord, VariantGame } from "./game";
 import { DEFAULT_VARIANT, type Variant, type VariantInfo } from "./variant";
+import { CHESS_RULES } from "./chess/index";
 import { XIANGQI_RULES } from "./xiangqi/index";
 
 export type NotationLocale = "zh" | "en";
@@ -20,14 +21,15 @@ export interface VariantRules {
   pieceLabel(side: Side, type: PieceType): string;
 }
 
-const RULES: Partial<Record<Variant, VariantRules>> = {
+const RULES: Record<Variant, VariantRules> = {
   xiangqi: XIANGQI_RULES,
+  chess: CHESS_RULES,
 };
 
-/** The rules of a variant; throws for a variant that is not implemented yet. */
+/** The rules of a variant (throws for an unknown one). */
 export function variantRules(variant: Variant): VariantRules {
-  const rules = RULES[variant];
-  if (!rules) throw new Error(`Variant not implemented: ${variant}`);
+  const rules = RULES[variant] as VariantRules | undefined;
+  if (!rules) throw new Error(`Unknown variant: ${variant}`);
   return rules;
 }
 
