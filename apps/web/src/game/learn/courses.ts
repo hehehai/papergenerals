@@ -1,11 +1,11 @@
 /**
  * The lesson courses by game. A course = steps (logic) + a dictionary
  * (words, `learn-<variant>`) + an audio manifest (audio/<variant>.json).
- * 国际象棋 (T2) adds `chess` here.
  */
 import type { Variant } from "@papergenerals/game";
 import type { Course } from "./types";
 import type { AudioManifest, LessonLocale } from "./voices";
+import { CHESS_COURSE } from "./chess-course";
 import { XIANGQI_COURSE } from "./xiangqi-course";
 
 export interface CourseEntry {
@@ -19,6 +19,11 @@ export const COURSES: Partial<Record<Variant, CourseEntry>> = {
     course: XIANGQI_COURSE,
     manifest: () =>
       import("./audio/xiangqi.json").then((m) => m.default as AudioManifest),
+  },
+  chess: {
+    course: CHESS_COURSE,
+    manifest: () =>
+      import("./audio/chess.json").then((m) => m.default as AudioManifest),
   },
 };
 

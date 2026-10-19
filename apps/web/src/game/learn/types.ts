@@ -8,6 +8,7 @@
  * in the course dictionary (`xiangqi.content.ts`, key `learn-xiangqi`) under
  * `steps.<id>`. Every `{ who, text }` object in that dictionary is a voiced
  * line: the audio script reads the same dictionary (docs/教程开发.md).
+ * 国际象棋: chess-course.ts + chess.content.ts (`learn-chess`).
  */
 import type { Board, Move, Side, Square, Variant } from "@papergenerals/game";
 import type { BoardMark } from "../board-scene";
@@ -66,6 +67,11 @@ export interface PracticeStage {
   marks?: LessonMark[];
   /** The opponent's scripted answer after a right move. */
   reply?: Move;
+  /**
+   * The move 「提示」 draws (default: the first of `moves`, or the first
+   * legal move reaching the goal).
+   */
+  hint?: Move;
 }
 
 /** A wrong move the course expects, with the reason the page gives. */

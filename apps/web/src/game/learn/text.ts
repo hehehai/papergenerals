@@ -32,7 +32,8 @@ export interface CourseText {
   squareWrong: Line;
   notMate: Line;
   notCheck: Line;
-  battle: { lostPiece: Line; win: Line[]; lose: Line };
+  /** `draw`: chess only (a stalemate or another draw in the graduation game). */
+  battle: { lostPiece: Line; win: Line[]; lose: Line; draw: Line | null };
 }
 
 type Node = unknown;
@@ -101,6 +102,7 @@ export function courseText(content: Node): CourseText {
       lostPiece: line(battle.lostPiece, "battle-lostPiece"),
       win: lines(battle.win, "battle-win"),
       lose: line(battle.lose, "battle-lose"),
+      draw: battle.draw ? line(battle.draw, "battle-draw") : null,
     },
   };
 }

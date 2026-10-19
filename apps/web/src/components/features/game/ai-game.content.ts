@@ -170,6 +170,7 @@ const aiGameContent = {
         t({ zh: "悔了 {{count}} 步棋", en: "Moves taken back: {{count}}" })
       ),
       undoOne: t({ zh: "↶ 悔一步", en: "↶ Take back" }),
+      learn: t({ zh: "🎓 去新手课学一学", en: "🎓 Try the lessons" }),
       changeSettings: t({ zh: "换个设置", en: "Change settings" }),
       mode: insert(
         t({

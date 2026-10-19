@@ -58,7 +58,10 @@ export function hashText(text: string): string {
   return n.toString(36).padStart(11, "0");
 }
 
-/** The hash of a line: its words, the voice and its settings. */
+/**
+ * The hash of a line: the words the voice reads (`RawLine.spoken`), the
+ * voice and its settings.
+ */
 export function lineHash(text: string, voice: TtsVoice): string {
   return hashText(
     JSON.stringify([text, voice.voice, voice.rate, voice.pitch])
@@ -83,20 +86,120 @@ export const lineObjectKey = (
 export const TUTORIAL_MEDIA_PATH =
   /^\/media\/(tutorial\/(?:xiangqi|chess)\/(?:zh|en)\/[A-Za-z0-9_-]+\.mp3)$/;
 
+/**
+ * 读音覆盖 (what the voice reads, when it differs from what is shown). The
+ * subtitles always show the dictionary's `text`; Edge TTS gets the *spoken*
+ * text, and the file hash covers the spoken text (so a line whose spoken
+ * text doesn't change keeps its file).
+ *
+ * Two ways, both optional:
+ * - per line: `{ who, text, tts }` in the dictionary (`tts` is a translation
+ *   node like `text`; the content files' `a(zh, en, { zh: "…" })` fill it);
+ * - per language: the `TTS_READINGS` table below, applied to every line of
+ *   the courses it names (after the per-line `tts`, if any).
+ *
+ * To switch a reading on: set `on: true`, run
+ * `pnpm --filter web tutorial:audio -- --course <course>` (only the lines
+ * it changes get new files), commit the manifest. `-- --preview-readings`
+ * renders before / after samples of every reading (on or off) to listen to.
+ */
+export interface TtsReading {
+  /** Name in logs and in the preview files. */
+  id: string;
+  /** Applied to the recordings? (Off: only `--preview-readings` uses it.) */
+  on: boolean;
+  locale: LessonLocale;
+  /** Courses it applies to (default: all). */
+  courses?: string[];
+  /** What to replace (a global RegExp). */
+  find: RegExp;
+  /** What the voice reads instead (a homophone: Edge TTS takes no phonemes). */
+  say: string;
+  /** Why (shown by --preview-readings). */
+  note: string;
+}
+
+export const TTS_READINGS: TtsReading[] = [
+  {
+    id: "xiangqi-ju",
+    on: false,
+    locale: "zh",
+    courses: ["xiangqi"],
+    find: /车/g, // i18n-keep: TTS reading (never shown)
+    say: "居", // i18n-keep: TTS reading (never shown)
+    note: "象棋的「车」传统读 jū（Edge TTS 可能读 chē）", // i18n-keep: script output
+  },
+  {
+    id: "xiangqi-jiang",
+    on: false,
+    locale: "zh",
+    courses: ["xiangqi"],
+    // The piece 将 (jiàng), not 将军 / 将死 / 应将 / 将黑方的军 (jiāng).
+    find: /(?<!应)将(?!军|死|[^，。！？「」]{1,4}的军)/g, // i18n-keep: TTS reading (never shown)
+    say: "酱", // i18n-keep: TTS reading (never shown)
+    note: "棋子「将」读 jiàng（「将军」「将死」「应将」里读 jiāng，不改）", // i18n-keep: script output
+  },
+  {
+    id: "chess-ju",
+    on: false,
+    locale: "zh",
+    courses: ["chess"],
+    find: /车/g, // i18n-keep: TTS reading (never shown)
+    say: "居", // i18n-keep: TTS reading (never shown)
+    note: "国际象棋的「车」也常读 jū（王车易位 = wáng jū yì wèi）", // i18n-keep: script output
+  },
+];
+
+/** The readings that apply to a course and language (`all`: the off ones too). */
+export const readingsFor = (
+  course: string,
+  locale: LessonLocale,
+  all = false
+) =>
+  TTS_READINGS.filter(
+    (r) =>
+      (all || r.on) &&
+      r.locale === locale &&
+      (!r.courses || r.courses.includes(course))
+  );
+
+/** Apply readings to a text. */
+export function applyReadings(text: string, readings: TtsReading[]): string {
+  let out = text;
+  for (const r of readings) out = out.replace(r.find, r.say);
+  return out;
+}
+
+/** What the voice reads for a line (`tts` override, then the table). */
+export const spokenText = (
+  text: string,
+  locale: LessonLocale,
+  course: string,
+  tts?: string | null
+) => applyReadings(tts || text, readingsFor(course, locale));
+
 /** A voiced line of a course dictionary (`{ who, text }`). */
 export interface RawLine {
   key: string;
   who: LessonSpeaker;
+  /** Shown (subtitles). */
   text: string;
+  /** Read by the voice (`spokenText`): the hash and Edge TTS use this. */
+  spoken: string;
 }
 
 /**
  * Every voiced line of a dictionary's content for one language: objects
- * `{ who: "a" | "b", text }`, keyed by their path (`steps.horse.say.0` →
- * `steps-horse-say-0`). `text` may be a plain string (a built dictionary)
- * or an Intlayer translation node (the .content.ts module).
+ * `{ who: "a" | "b", text, tts? }`, keyed by their path (`steps.horse.say.0`
+ * → `steps-horse-say-0`). `text` may be a plain string (a built dictionary)
+ * or an Intlayer translation node (the .content.ts module). `course` picks
+ * the readings that apply.
  */
-export function voicedLines(content: unknown, locale: LessonLocale): RawLine[] {
+export function voicedLines(
+  content: unknown,
+  locale: LessonLocale,
+  course: string
+): RawLine[] {
   const out: RawLine[] = [];
   const textOf = (v: unknown): string | null => {
     if (typeof v === "string") return v;
@@ -121,7 +224,13 @@ export function voicedLines(content: unknown, locale: LessonLocale): RawLine[] {
     const o = v as Record<string, unknown>;
     if ((o.who === "a" || o.who === "b") && "text" in o) {
       const text = textOf(o.text);
-      if (text) out.push({ key: path.join("-"), who: o.who, text });
+      if (text)
+        out.push({
+          key: path.join("-"),
+          who: o.who,
+          text,
+          spoken: spokenText(text, locale, course, textOf(o.tts)),
+        });
       return;
     }
     if ((o as { nodeType?: string }).nodeType) return;

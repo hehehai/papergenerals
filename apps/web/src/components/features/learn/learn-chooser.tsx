@@ -1,6 +1,7 @@
 /**
- * /learn: pick a game to learn. Each course card shows the progress kept on
- * this device; a game without lessons yet says 「即将上线」.
+ * /learn: pick a game to learn (中国象棋 / 国际象棋). Each course card shows
+ * the progress kept on this device; a game without lessons would say
+ * 「即将上线」.
  */
 import { VARIANTS, type Variant } from "@papergenerals/game";
 import { useEffect, useState } from "react";

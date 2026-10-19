@@ -107,7 +107,7 @@ describe("xiangqi course: structure and words", () => {
 
   it("English lines have no Chinese except piece characters", () => {
     const allowed = /^[帅仕相马车炮兵将士象卒日田]+$/;
-    for (const line of voicedLines(dictionary.content, "en")) {
+    for (const line of voicedLines(dictionary.content, "en", V)) {
       const hits = line.text.match(/[㐀-鿿]+/g) ?? [];
       for (const h of hits) expect(h, line.key).toMatch(allowed);
     }
@@ -164,10 +164,7 @@ describe("xiangqi course: positions and moves", () => {
           `${s.id} stage ${i} has a solution`
         ).toBeGreaterThan(0);
         for (const m of right) {
-          expect(
-            whyIllegal(V, game.board, game.turn, m),
-            `${s.id} ${i}`
-          ).toBeNull();
+          expect(whyIllegal(V, game, m), `${s.id} ${i}`).toBeNull();
           expect(
             judgePractice(V, s, i, game, m).ok,
             `${s.id} ${i} accepts`
@@ -205,7 +202,7 @@ describe("xiangqi course: positions and moves", () => {
         if (stage.reply) {
           const after = stepGame(V, s, moves);
           expect(
-            whyIllegal(V, after.board, after.turn, stage.reply),
+            whyIllegal(V, after, stage.reply),
             `${s.id} reply ${i}`
           ).toBeNull();
           moves = [...moves, stage.reply];
@@ -261,9 +258,7 @@ describe("xiangqi course: quizzes tell the truth", () => {
     const s = quiz("flying");
     const game = stepGame(V, s);
     for (const to of ["c5", "g5", "c3", "g3", "d2", "f2"])
-      expect(whyIllegal(V, game.board, "r", mv(`e4${to}`)), to).toBe(
-        "flying_general"
-      );
+      expect(whyIllegal(V, game, mv(`e4${to}`)), to).toBe("flying_general");
     expect(allLegalMoves(game.board, "r").some((m) => m.from[1] === 4)).toBe(
       false
     );
@@ -350,13 +345,13 @@ describe("xiangqi course: voices", () => {
 
   it("every voiced line has a recording of exactly these words", () => {
     for (const l of LOCALES) {
-      const lines = voicedLines(dictionary.content, l);
+      const lines = voicedLines(dictionary.content, l, V);
       expect(lines.length).toBeGreaterThan(100);
       const stale: string[] = [];
       for (const line of lines) {
         const want = lineFile(
           line.key,
-          lineHash(line.text, LESSON_VOICES[l][line.who])
+          lineHash(line.spoken, LESSON_VOICES[l][line.who])
         );
         const got = m.lines[l][line.key];
         if (got?.file !== want) stale.push(`${l} ${line.key}`);
@@ -386,7 +381,7 @@ describe("xiangqi course: voices", () => {
       [t.quizWrong, t.squareWrong, t.notMate, t.notCheck].forEach(add);
       [t.battle.lostPiece, t.battle.lose, ...t.battle.win].forEach(add);
       expect([...keys].sort()).toEqual(
-        voicedLines(dictionary.content, l)
+        voicedLines(dictionary.content, l, V)
           .map((x) => x.key)
           .sort()
       );
@@ -408,7 +403,7 @@ describe("xiangqi course: voices", () => {
   });
 
   it("a changed word would be noticed", () => {
-    const line = voicedLines(dictionary.content, "zh")[0]!;
+    const line = voicedLines(dictionary.content, "zh", V)[0]!;
     const voice = LESSON_VOICES.zh[line.who];
     expect(lineHash(`${line.text}！`, voice)).not.toBe(
       lineHash(line.text, voice)

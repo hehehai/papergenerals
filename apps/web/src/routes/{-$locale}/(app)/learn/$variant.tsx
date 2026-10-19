@@ -6,7 +6,7 @@ import { toLocale } from "@/lib/i18n";
 import { createPageMeta } from "@/lib/seo";
 
 /**
- * 新手教程 of one game: `/learn/xiangqi?step=horse`. The step in the address
+ * 新手教程 of one game: `/learn/xiangqi?step=horse`, `/learn/chess?step=castling`. The step in the address
  * is the one on screen (shareable, survives a refresh); without it the
  * page opens the step last visited (progress in localStorage).
  */
@@ -15,10 +15,11 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/$variant")({
   // statically (both languages in this route's chunk, a few lines).
   head: ({ params }) => {
     const c = getIntlayer("learn-page", toLocale(params.locale));
+    const page = params.variant === "chess" ? c.chess : c.xiangqi;
     return createPageMeta({
       locale: params.locale,
-      title: String(c.xiangqi.title),
-      description: String(c.xiangqi.description),
+      title: String(page.title),
+      description: String(page.description),
       url: `/learn/${params.variant}`,
     });
   },

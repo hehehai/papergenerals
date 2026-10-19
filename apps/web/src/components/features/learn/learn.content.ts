@@ -28,8 +28,8 @@ const learnContent = {
         en: "From the board and the river to the horse’s jump and the cannon’s leap, then a real game for your certificate.",
       }),
       chessBlurb: t({
-        zh: "王车易位、吃过路兵、升变……国际象棋的课程正在准备中。",
-        en: "Castling, en passant, promotion… the chess lessons are on their way.",
+        zh: "从六种棋子走起，学会王车易位、吃过路兵和升变，最后和教学电脑下一盘拿毕业证书。",
+        en: "From the six pieces to castling, en passant and promotion, then a real game for your certificate.",
       }),
       soon: t({ zh: "即将上线", en: "Coming soon" }),
       start: t({ zh: "开始学 →", en: "Start →" }),
@@ -63,7 +63,10 @@ const learnContent = {
       battle: t({ zh: "实战", en: "Game" }),
     },
     lesson: {
-      courseName: t({ zh: "中国象棋新手课", en: "Xiangqi for beginners" }),
+      courseName: {
+        xiangqi: t({ zh: "中国象棋新手课", en: "Xiangqi for beginners" }),
+        chess: t({ zh: "国际象棋新手课", en: "Chess for beginners" }),
+      },
       stepOf: insert(
         t({ zh: "第 {{n}} / {{total}} 步", en: "Step {{n}} of {{total}}" })
       ),
@@ -107,6 +110,7 @@ const learnContent = {
         en: "The teaching computer is thinking…",
       }),
       yourMove: t({ zh: "轮到你走（红方）", en: "Your move (Red)" }),
+      yourMoveWhite: t({ zh: "轮到你走（白方）", en: "Your move (White)" }),
       won: t({ zh: "你赢了！", en: "You won!" }),
       lost: t({ zh: "这盘没赢", en: "Not this time" }),
       certificate: t({ zh: "🎓 看毕业证书", en: "🎓 See your certificate" }),
@@ -125,22 +129,37 @@ const learnContent = {
         })
       ),
       notAvailable: t({
-        zh: "这门课还没上线，先学中国象棋吧！",
-        en: "This course isn’t ready yet. Try Xiangqi first!",
+        zh: "没有找到这门课，回去挑一门吧！",
+        en: "We couldn’t find this course. Pick one from the list!",
       }),
     },
     certificate: {
       title: t({ zh: "毕业证书", en: "Certificate" }),
-      subtitle: t({
-        zh: "纸上谈兵 · 中国象棋新手课",
-        en: "Paper Generals · Xiangqi for beginners",
-      }),
-      body: insert(
-        t({
-          zh: "{{name}} 同学：\n学会了七种棋子的走法，懂得将军、应将和将死，\n还在毕业实战里赢了教学电脑。\n特发此证，继续加油！",
-          en: "This certifies that {{name}}\nlearned how all seven pieces move,\nhow to give check and checkmate,\nand beat the teaching computer in the graduation game.\nWell done, keep playing!",
-        })
-      ),
+      /** Per game: the course's name and what was learned. */
+      xiangqi: {
+        subtitle: t({
+          zh: "纸上谈兵 · 中国象棋新手课",
+          en: "Paper Generals · Xiangqi for beginners",
+        }),
+        body: insert(
+          t({
+            zh: "{{name}} 同学：\n学会了七种棋子的走法，懂得将军、应将和将死，\n还在毕业实战里赢了教学电脑。\n特发此证，继续加油！",
+            en: "This certifies that {{name}}\nlearned how all seven pieces move,\nhow to give check and checkmate,\nand beat the teaching computer in the graduation game.\nWell done, keep playing!",
+          })
+        ),
+      },
+      chess: {
+        subtitle: t({
+          zh: "纸上谈兵 · 国际象棋新手课",
+          en: "Paper Generals · Chess for beginners",
+        }),
+        body: insert(
+          t({
+            zh: "{{name}} 同学：\n学会了六种棋子的走法和王车易位、吃过路兵、升变，\n懂得将军、将死和逼和，还在毕业实战里赢了教学电脑。\n特发此证，继续加油！",
+            en: "This certifies that {{name}}\nlearned the six pieces and their special moves,\ncheck, checkmate and stalemate,\nand beat the teaching computer in the graduation game.\nWell done, keep playing!",
+          })
+        ),
+      },
       teachers: t({
         zh: "小老师：豆豆 · 米粒",
         en: "Your teachers: Doudou & Mili",

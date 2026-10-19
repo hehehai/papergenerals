@@ -1,0 +1,1619 @@
+{
+  "course": "chess",
+  "lines": {
+    "zh": {
+      "battle-draw": {
+        "file": "battle-draw-0t5qnprjdl.mp3",
+        "ms": 11088,
+        "bytes": 66528
+      },
+      "battle-lose": {
+        "file": "battle-lose-1789fuow32.mp3",
+        "ms": 4632,
+        "bytes": 27792
+      },
+      "battle-lostPiece": {
+        "file": "battle-lostPiece-2demj734lb.mp3",
+        "ms": 6192,
+        "bytes": 37152
+      },
+      "battle-win-0": {
+        "file": "battle-win-0-0t9f9e5zen.mp3",
+        "ms": 3144,
+        "bytes": 18864
+      },
+      "battle-win-1": {
+        "file": "battle-win-1-01sdzkflda.mp3",
+        "ms": 5832,
+        "bytes": 34992
+      },
+      "cheer-0": {
+        "file": "cheer-0-04bkrlcrxz.mp3",
+        "ms": 1872,
+        "bytes": 11232
+      },
+      "cheer-1": {
+        "file": "cheer-1-11scdhj6g2.mp3",
+        "ms": 1872,
+        "bytes": 11232
+      },
+      "cheer-2": {
+        "file": "cheer-2-270l2jh4c0.mp3",
+        "ms": 1968,
+        "bytes": 11808
+      },
+      "notCheck": {
+        "file": "notCheck-106cqf4inj.mp3",
+        "ms": 6912,
+        "bytes": 41472
+      },
+      "notMate": {
+        "file": "notMate-0229f5sq8i.mp3",
+        "ms": 6216,
+        "bytes": 37296
+      },
+      "quizWrong": {
+        "file": "quizWrong-2ce6vjxbuy.mp3",
+        "ms": 2592,
+        "bytes": 15552
+      },
+      "squareWrong": {
+        "file": "squareWrong-1f0mjdl793.mp3",
+        "ms": 3120,
+        "bytes": 18720
+      },
+      "steps-bishop-done-0": {
+        "file": "steps-bishop-done-0-01b76e38bn.mp3",
+        "ms": 5424,
+        "bytes": 32544
+      },
+      "steps-bishop-hint": {
+        "file": "steps-bishop-hint-16uqq0qkgv.mp3",
+        "ms": 5472,
+        "bytes": 32832
+      },
+      "steps-bishop-say-0": {
+        "file": "steps-bishop-say-0-18xmfrjey9.mp3",
+        "ms": 8520,
+        "bytes": 51120
+      },
+      "steps-bishop-say-1": {
+        "file": "steps-bishop-say-1-2gapz428c9.mp3",
+        "ms": 7512,
+        "bytes": 45072
+      },
+      "steps-bishop-say-2": {
+        "file": "steps-bishop-say-2-1qm5gp8mf1.mp3",
+        "ms": 6480,
+        "bytes": 38880
+      },
+      "steps-bishop-stages-0-say-0": {
+        "file": "steps-bishop-stages-0-say-0-0xhzetnjxv.mp3",
+        "ms": 6360,
+        "bytes": 38160
+      },
+      "steps-bishop-wrong-bishop_blocked": {
+        "file": "steps-bishop-wrong-bishop_blocked-27fxn1geta.mp3",
+        "ms": 5208,
+        "bytes": 31248
+      },
+      "steps-castle-rules-done-0": {
+        "file": "steps-castle-rules-done-0-24pdh57bri.mp3",
+        "ms": 6696,
+        "bytes": 40176
+      },
+      "steps-castle-rules-done-1": {
+        "file": "steps-castle-rules-done-1-05o9oeavvh.mp3",
+        "ms": 5736,
+        "bytes": 34416
+      },
+      "steps-castle-rules-hint": {
+        "file": "steps-castle-rules-hint-2g0g8uy7x5.mp3",
+        "ms": 5352,
+        "bytes": 32112
+      },
+      "steps-castle-rules-say-0": {
+        "file": "steps-castle-rules-say-0-2cy7125sb5.mp3",
+        "ms": 6768,
+        "bytes": 40608
+      },
+      "steps-castle-rules-say-1": {
+        "file": "steps-castle-rules-say-1-11mcmvw8g1.mp3",
+        "ms": 9144,
+        "bytes": 54864
+      },
+      "steps-castle-rules-say-2": {
+        "file": "steps-castle-rules-say-2-1hk1kc9dc0.mp3",
+        "ms": 6408,
+        "bytes": 38448
+      },
+      "steps-castle-rules-wrong-castle_through_check": {
+        "file": "steps-castle-rules-wrong-castle_through_check-1ff3p76wrq.mp3",
+        "ms": 6168,
+        "bytes": 37008
+      },
+      "steps-castle-rules-wrong-king_into_check": {
+        "file": "steps-castle-rules-wrong-king_into_check-1vjzoigace.mp3",
+        "ms": 4344,
+        "bytes": 26064
+      },
+      "steps-castle-rules-wrong-not_task": {
+        "file": "steps-castle-rules-wrong-not_task-201o9z4foc.mp3",
+        "ms": 4368,
+        "bytes": 26208
+      },
+      "steps-castling-done-0": {
+        "file": "steps-castling-done-0-0r3p23zumw.mp3",
+        "ms": 5592,
+        "bytes": 33552
+      },
+      "steps-castling-hint": {
+        "file": "steps-castling-hint-2ckafhbkvx.mp3",
+        "ms": 7368,
+        "bytes": 44208
+      },
+      "steps-castling-say-0": {
+        "file": "steps-castling-say-0-0khsh480bw.mp3",
+        "ms": 10320,
+        "bytes": 61920
+      },
+      "steps-castling-say-1": {
+        "file": "steps-castling-say-1-0ts96h88aw.mp3",
+        "ms": 6768,
+        "bytes": 40608
+      },
+      "steps-castling-say-2": {
+        "file": "steps-castling-say-2-0am6e181nu.mp3",
+        "ms": 8184,
+        "bytes": 49104
+      },
+      "steps-castling-stages-0-say-0": {
+        "file": "steps-castling-stages-0-say-0-1a8secajpk.mp3",
+        "ms": 5472,
+        "bytes": 32832
+      },
+      "steps-castling-wrong-castle_blocked": {
+        "file": "steps-castling-wrong-castle_blocked-16joatw2g9.mp3",
+        "ms": 4464,
+        "bytes": 26784
+      },
+      "steps-castling-wrong-not_task": {
+        "file": "steps-castling-wrong-not_task-0cr7jd11ou.mp3",
+        "ms": 5448,
+        "bytes": 32688
+      },
+      "steps-check-done-0": {
+        "file": "steps-check-done-0-04grhqotgl.mp3",
+        "ms": 4752,
+        "bytes": 28512
+      },
+      "steps-check-hint": {
+        "file": "steps-check-hint-0h7ydmh8kp.mp3",
+        "ms": 4848,
+        "bytes": 29088
+      },
+      "steps-check-say-0": {
+        "file": "steps-check-say-0-14e5vdo75o.mp3",
+        "ms": 4176,
+        "bytes": 25056
+      },
+      "steps-check-say-1": {
+        "file": "steps-check-say-1-1zn4ap9wxl.mp3",
+        "ms": 5136,
+        "bytes": 30816
+      },
+      "steps-check-say-2": {
+        "file": "steps-check-say-2-079u0093w5.mp3",
+        "ms": 7512,
+        "bytes": 45072
+      },
+      "steps-checkmate-done-0": {
+        "file": "steps-checkmate-done-0-0hh9pm5qud.mp3",
+        "ms": 6744,
+        "bytes": 40464
+      },
+      "steps-checkmate-done-1": {
+        "file": "steps-checkmate-done-1-0vhspogwur.mp3",
+        "ms": 6336,
+        "bytes": 38016
+      },
+      "steps-checkmate-hint": {
+        "file": "steps-checkmate-hint-0109f5w36x.mp3",
+        "ms": 5304,
+        "bytes": 31824
+      },
+      "steps-checkmate-say-0": {
+        "file": "steps-checkmate-say-0-1x6gxatsvl.mp3",
+        "ms": 7560,
+        "bytes": 45360
+      },
+      "steps-checkmate-say-1": {
+        "file": "steps-checkmate-say-1-237b54vm3b.mp3",
+        "ms": 4344,
+        "bytes": 26064
+      },
+      "steps-drill-1-done-0": {
+        "file": "steps-drill-1-done-0-0fb9bhjihj.mp3",
+        "ms": 5568,
+        "bytes": 33408
+      },
+      "steps-drill-1-hint": {
+        "file": "steps-drill-1-hint-22868v2ykt.mp3",
+        "ms": 4128,
+        "bytes": 24768
+      },
+      "steps-drill-1-say-0": {
+        "file": "steps-drill-1-say-0-0dfpiulk14.mp3",
+        "ms": 4920,
+        "bytes": 29520
+      },
+      "steps-drill-1-say-1": {
+        "file": "steps-drill-1-say-1-0s40d1jsgx.mp3",
+        "ms": 6264,
+        "bytes": 37584
+      },
+      "steps-drill-2-done-0": {
+        "file": "steps-drill-2-done-0-00ab9ztdns.mp3",
+        "ms": 6456,
+        "bytes": 38736
+      },
+      "steps-drill-2-hint": {
+        "file": "steps-drill-2-hint-15dg0sd8km.mp3",
+        "ms": 6144,
+        "bytes": 36864
+      },
+      "steps-drill-2-say-0": {
+        "file": "steps-drill-2-say-0-0i5bj2sr2x.mp3",
+        "ms": 7440,
+        "bytes": 44640
+      },
+      "steps-drill-2-say-1": {
+        "file": "steps-drill-2-say-1-293egaggmp.mp3",
+        "ms": 5664,
+        "bytes": 33984
+      },
+      "steps-drill-3-done-0": {
+        "file": "steps-drill-3-done-0-11wa9v9j2t.mp3",
+        "ms": 6192,
+        "bytes": 37152
+      },
+      "steps-drill-3-done-1": {
+        "file": "steps-drill-3-done-1-0ul78u2dlj.mp3",
+        "ms": 7032,
+        "bytes": 42192
+      },
+      "steps-drill-3-hint": {
+        "file": "steps-drill-3-hint-1s4tvgdou9.mp3",
+        "ms": 3528,
+        "bytes": 21168
+      },
+      "steps-drill-3-say-0": {
+        "file": "steps-drill-3-say-0-0ia46xqrh2.mp3",
+        "ms": 5760,
+        "bytes": 34560
+      },
+      "steps-drill-3-say-1": {
+        "file": "steps-drill-3-say-1-0wlonqi3rr.mp3",
+        "ms": 6456,
+        "bytes": 38736
+      },
+      "steps-en-passant-done-0": {
+        "file": "steps-en-passant-done-0-23wmwpcxph.mp3",
+        "ms": 6552,
+        "bytes": 39312
+      },
+      "steps-en-passant-done-1": {
+        "file": "steps-en-passant-done-1-03wbq2hbje.mp3",
+        "ms": 8256,
+        "bytes": 49536
+      },
+      "steps-en-passant-hint": {
+        "file": "steps-en-passant-hint-02cbb8c0kf.mp3",
+        "ms": 4824,
+        "bytes": 28944
+      },
+      "steps-en-passant-say-0": {
+        "file": "steps-en-passant-say-0-2bj6yeps60.mp3",
+        "ms": 4440,
+        "bytes": 26640
+      },
+      "steps-en-passant-say-1": {
+        "file": "steps-en-passant-say-1-18oqzcl7pz.mp3",
+        "ms": 5976,
+        "bytes": 35856
+      },
+      "steps-en-passant-stages-0-say-0": {
+        "file": "steps-en-passant-stages-0-say-0-17ccfn5u67.mp3",
+        "ms": 5352,
+        "bytes": 32112
+      },
+      "steps-en-passant-stages-0-say-1": {
+        "file": "steps-en-passant-stages-0-say-1-1wg05pxrqo.mp3",
+        "ms": 9792,
+        "bytes": 58752
+      },
+      "steps-en-passant-wrong-not_task": {
+        "file": "steps-en-passant-wrong-not_task-0jczcgyqke.mp3",
+        "ms": 5328,
+        "bytes": 31968
+      },
+      "steps-escape-done-0": {
+        "file": "steps-escape-done-0-0v6v9pncox.mp3",
+        "ms": 7992,
+        "bytes": 47952
+      },
+      "steps-escape-hint": {
+        "file": "steps-escape-hint-1o2etgmsvl.mp3",
+        "ms": 3504,
+        "bytes": 21024
+      },
+      "steps-escape-outcomes-block": {
+        "file": "steps-escape-outcomes-block-17g32tza4a.mp3",
+        "ms": 3480,
+        "bytes": 20880
+      },
+      "steps-escape-outcomes-capture": {
+        "file": "steps-escape-outcomes-capture-1foldmaa9k.mp3",
+        "ms": 3696,
+        "bytes": 22176
+      },
+      "steps-escape-outcomes-move": {
+        "file": "steps-escape-outcomes-move-0uyobsdm8y.mp3",
+        "ms": 3192,
+        "bytes": 19152
+      },
+      "steps-escape-say-0": {
+        "file": "steps-escape-say-0-18na7va831.mp3",
+        "ms": 5832,
+        "bytes": 34992
+      },
+      "steps-escape-say-1": {
+        "file": "steps-escape-say-1-0kh1mo2mns.mp3",
+        "ms": 7848,
+        "bytes": 47088
+      },
+      "steps-escape-say-2": {
+        "file": "steps-escape-say-2-2a4w9734ii.mp3",
+        "ms": 4560,
+        "bytes": 27360
+      },
+      "steps-escape-wrong-king_into_check": {
+        "file": "steps-escape-wrong-king_into_check-1x3sowu06z.mp3",
+        "ms": 5712,
+        "bytes": 34272
+      },
+      "steps-graduation-hint": {
+        "file": "steps-graduation-hint-1yvvkyhs13.mp3",
+        "ms": 3744,
+        "bytes": 22464
+      },
+      "steps-graduation-say-0": {
+        "file": "steps-graduation-say-0-0ljc5ldhvg.mp3",
+        "ms": 5952,
+        "bytes": 35712
+      },
+      "steps-graduation-say-1": {
+        "file": "steps-graduation-say-1-027qmw28jb.mp3",
+        "ms": 9144,
+        "bytes": 54864
+      },
+      "steps-graduation-say-2": {
+        "file": "steps-graduation-say-2-1yu4px3kxt.mp3",
+        "ms": 7392,
+        "bytes": 44352
+      },
+      "steps-king-done-0": {
+        "file": "steps-king-done-0-0qz733oo4e.mp3",
+        "ms": 7824,
+        "bytes": 46944
+      },
+      "steps-king-hint": {
+        "file": "steps-king-hint-1wiam1bmqi.mp3",
+        "ms": 3888,
+        "bytes": 23328
+      },
+      "steps-king-say-0": {
+        "file": "steps-king-say-0-0e6ta81g5m.mp3",
+        "ms": 8352,
+        "bytes": 50112
+      },
+      "steps-king-say-1": {
+        "file": "steps-king-say-1-1zc6jn10iu.mp3",
+        "ms": 7872,
+        "bytes": 47232
+      },
+      "steps-king-say-2": {
+        "file": "steps-king-say-2-1czx0xhslb.mp3",
+        "ms": 5112,
+        "bytes": 30672
+      },
+      "steps-king-stages-0-say-0": {
+        "file": "steps-king-stages-0-say-0-1bl44krqmy.mp3",
+        "ms": 6048,
+        "bytes": 36288
+      },
+      "steps-king-wrong-king_into_check": {
+        "file": "steps-king-wrong-king_into_check-0tzmju537b.mp3",
+        "ms": 5736,
+        "bytes": 34416
+      },
+      "steps-knight-done-0": {
+        "file": "steps-knight-done-0-1n7xmsa2zi.mp3",
+        "ms": 4704,
+        "bytes": 28224
+      },
+      "steps-knight-hint": {
+        "file": "steps-knight-hint-079oni4pxf.mp3",
+        "ms": 5016,
+        "bytes": 30096
+      },
+      "steps-knight-say-0": {
+        "file": "steps-knight-say-0-13p7j65mhc.mp3",
+        "ms": 6960,
+        "bytes": 41760
+      },
+      "steps-knight-say-1": {
+        "file": "steps-knight-say-1-109jeqf9cm.mp3",
+        "ms": 7680,
+        "bytes": 46080
+      },
+      "steps-knight-say-2": {
+        "file": "steps-knight-say-2-0jigl20hx2.mp3",
+        "ms": 6168,
+        "bytes": 37008
+      },
+      "steps-knight-stages-0-say-0": {
+        "file": "steps-knight-stages-0-say-0-20kbfjytb4.mp3",
+        "ms": 4440,
+        "bytes": 26640
+      },
+      "steps-pawn-done-0": {
+        "file": "steps-pawn-done-0-08ukvy8dyr.mp3",
+        "ms": 4080,
+        "bytes": 24480
+      },
+      "steps-pawn-done-1": {
+        "file": "steps-pawn-done-1-1xhgc5yvkm.mp3",
+        "ms": 5592,
+        "bytes": 33552
+      },
+      "steps-pawn-hint": {
+        "file": "steps-pawn-hint-064zj71w7s.mp3",
+        "ms": 3984,
+        "bytes": 23904
+      },
+      "steps-pawn-say-0": {
+        "file": "steps-pawn-say-0-0uutsxqynx.mp3",
+        "ms": 6240,
+        "bytes": 37440
+      },
+      "steps-pawn-say-1": {
+        "file": "steps-pawn-say-1-0pl7lg22hq.mp3",
+        "ms": 5472,
+        "bytes": 32832
+      },
+      "steps-pawn-say-2": {
+        "file": "steps-pawn-say-2-0ecqqmp0y1.mp3",
+        "ms": 4848,
+        "bytes": 29088
+      },
+      "steps-pawn-stages-0-say-0": {
+        "file": "steps-pawn-stages-0-say-0-0xs1b2h761.mp3",
+        "ms": 9432,
+        "bytes": 56592
+      },
+      "steps-promotion-done-0": {
+        "file": "steps-promotion-done-0-0zlqrp6smm.mp3",
+        "ms": 6792,
+        "bytes": 40752
+      },
+      "steps-promotion-hint": {
+        "file": "steps-promotion-hint-0t6ugzh645.mp3",
+        "ms": 4728,
+        "bytes": 28368
+      },
+      "steps-promotion-outcomes-other": {
+        "file": "steps-promotion-outcomes-other-0r14j2o3me.mp3",
+        "ms": 7512,
+        "bytes": 45072
+      },
+      "steps-promotion-outcomes-queen": {
+        "file": "steps-promotion-outcomes-queen-0gnxqpflqg.mp3",
+        "ms": 4920,
+        "bytes": 29520
+      },
+      "steps-promotion-say-0": {
+        "file": "steps-promotion-say-0-26x7l6nr65.mp3",
+        "ms": 6480,
+        "bytes": 38880
+      },
+      "steps-promotion-say-1": {
+        "file": "steps-promotion-say-1-14xa6m5mju.mp3",
+        "ms": 8208,
+        "bytes": 49248
+      },
+      "steps-promotion-say-2": {
+        "file": "steps-promotion-say-2-0ic5nccnmk.mp3",
+        "ms": 4392,
+        "bytes": 26352
+      },
+      "steps-queen-done-0": {
+        "file": "steps-queen-done-0-1pxhr7fgsu.mp3",
+        "ms": 7008,
+        "bytes": 42048
+      },
+      "steps-queen-hint": {
+        "file": "steps-queen-hint-1g2j833tnp.mp3",
+        "ms": 5040,
+        "bytes": 30240
+      },
+      "steps-queen-say-0": {
+        "file": "steps-queen-say-0-1v6ui1l90w.mp3",
+        "ms": 5520,
+        "bytes": 33120
+      },
+      "steps-queen-say-1": {
+        "file": "steps-queen-say-1-0g69oysoaa.mp3",
+        "ms": 7680,
+        "bytes": 46080
+      },
+      "steps-queen-say-2": {
+        "file": "steps-queen-say-2-1hfptd3ki6.mp3",
+        "ms": 3288,
+        "bytes": 19728
+      },
+      "steps-queen-stages-0-say-0": {
+        "file": "steps-queen-stages-0-say-0-10wnwf472n.mp3",
+        "ms": 4920,
+        "bytes": 29520
+      },
+      "steps-rook-done-0": {
+        "file": "steps-rook-done-0-1dtkgro1sr.mp3",
+        "ms": 5088,
+        "bytes": 30528
+      },
+      "steps-rook-hint": {
+        "file": "steps-rook-hint-0wr3x89r8z.mp3",
+        "ms": 5376,
+        "bytes": 32256
+      },
+      "steps-rook-say-0": {
+        "file": "steps-rook-say-0-2g5jzne5kd.mp3",
+        "ms": 7584,
+        "bytes": 45504
+      },
+      "steps-rook-say-1": {
+        "file": "steps-rook-say-1-02m4m9dsyr.mp3",
+        "ms": 5376,
+        "bytes": 32256
+      },
+      "steps-rook-say-2": {
+        "file": "steps-rook-say-2-086hbbzvuh.mp3",
+        "ms": 4296,
+        "bytes": 25776
+      },
+      "steps-rook-stages-0-say-0": {
+        "file": "steps-rook-stages-0-say-0-0oauxoagjo.mp3",
+        "ms": 5328,
+        "bytes": 31968
+      },
+      "steps-setup-say-0": {
+        "file": "steps-setup-say-0-0prqb5vkh6.mp3",
+        "ms": 5472,
+        "bytes": 32832
+      },
+      "steps-setup-say-1": {
+        "file": "steps-setup-say-1-0bscx9fubs.mp3",
+        "ms": 10416,
+        "bytes": 62496
+      },
+      "steps-setup-say-2": {
+        "file": "steps-setup-say-2-21lr2oeag6.mp3",
+        "ms": 8808,
+        "bytes": 52848
+      },
+      "steps-setup-say-3": {
+        "file": "steps-setup-say-3-15koznpl5x.mp3",
+        "ms": 10176,
+        "bytes": 61056
+      },
+      "steps-stalemate-done-0": {
+        "file": "steps-stalemate-done-0-0wkwnkydw5.mp3",
+        "ms": 7920,
+        "bytes": 47520
+      },
+      "steps-stalemate-done-1": {
+        "file": "steps-stalemate-done-1-2f1ylkhb0i.mp3",
+        "ms": 11016,
+        "bytes": 66096
+      },
+      "steps-stalemate-hint": {
+        "file": "steps-stalemate-hint-0jk5w89of5.mp3",
+        "ms": 3744,
+        "bytes": 22464
+      },
+      "steps-stalemate-say-0": {
+        "file": "steps-stalemate-say-0-233t5o3sj3.mp3",
+        "ms": 8232,
+        "bytes": 49392
+      },
+      "steps-stalemate-say-1": {
+        "file": "steps-stalemate-say-1-0e2sixmoos.mp3",
+        "ms": 3000,
+        "bytes": 18000
+      },
+      "steps-welcome-say-0": {
+        "file": "steps-welcome-say-0-04uoq1rq41.mp3",
+        "ms": 8544,
+        "bytes": 51264
+      },
+      "steps-welcome-say-1": {
+        "file": "steps-welcome-say-1-089ovqttly.mp3",
+        "ms": 8808,
+        "bytes": 52848
+      },
+      "steps-welcome-say-2": {
+        "file": "steps-welcome-say-2-18wzahj2ld.mp3",
+        "ms": 7440,
+        "bytes": 44640
+      },
+      "steps-welcome-say-3": {
+        "file": "steps-welcome-say-3-178je5x2e4.mp3",
+        "ms": 7584,
+        "bytes": 45504
+      },
+      "steps-welcome-say-4": {
+        "file": "steps-welcome-say-4-0t9jmfiwt5.mp3",
+        "ms": 7080,
+        "bytes": 42480
+      },
+      "why-bishop_blocked": {
+        "file": "why-bishop_blocked-1h7l3kg3et.mp3",
+        "ms": 4752,
+        "bytes": 28512
+      },
+      "why-bishop_diagonal": {
+        "file": "why-bishop_diagonal-0tqyabxl7c.mp3",
+        "ms": 2400,
+        "bytes": 14400
+      },
+      "why-castle_blocked": {
+        "file": "why-castle_blocked-10auu3lt41.mp3",
+        "ms": 4080,
+        "bytes": 24480
+      },
+      "why-castle_in_check": {
+        "file": "why-castle_in_check-1kc080cb6v.mp3",
+        "ms": 3600,
+        "bytes": 21600
+      },
+      "why-castle_into_check": {
+        "file": "why-castle_into_check-0czgwucbw0.mp3",
+        "ms": 4800,
+        "bytes": 28800
+      },
+      "why-castle_moved": {
+        "file": "why-castle_moved-17mchi1pr2.mp3",
+        "ms": 4464,
+        "bytes": 26784
+      },
+      "why-castle_through_check": {
+        "file": "why-castle_through_check-1pler9c9io.mp3",
+        "ms": 4416,
+        "bytes": 26496
+      },
+      "why-en_passant_late": {
+        "file": "why-en_passant_late-1li229cxai.mp3",
+        "ms": 6624,
+        "bytes": 39744
+      },
+      "why-in_check": {
+        "file": "why-in_check-1chy4zjo06.mp3",
+        "ms": 7032,
+        "bytes": 42192
+      },
+      "why-king_into_check": {
+        "file": "why-king_into_check-0uti4f5nhy.mp3",
+        "ms": 4080,
+        "bytes": 24480
+      },
+      "why-king_step": {
+        "file": "why-king_step-27poxo49e9.mp3",
+        "ms": 2736,
+        "bytes": 16416
+      },
+      "why-knight_shape": {
+        "file": "why-knight_shape-1n770h4qna.mp3",
+        "ms": 5448,
+        "bytes": 32688
+      },
+      "why-not_task": {
+        "file": "why-not_task-091pvp0zkr.mp3",
+        "ms": 6504,
+        "bytes": 39024
+      },
+      "why-not_your_piece": {
+        "file": "why-not_your_piece-0cjvt0wx8w.mp3",
+        "ms": 5472,
+        "bytes": 32832
+      },
+      "why-own_piece": {
+        "file": "why-own_piece-264kt8mjwt.mp3",
+        "ms": 4536,
+        "bytes": 27216
+      },
+      "why-pawn_back": {
+        "file": "why-pawn_back-15vsz2a5ra.mp3",
+        "ms": 3984,
+        "bytes": 23904
+      },
+      "why-pawn_blocked": {
+        "file": "why-pawn_blocked-0dglf2rvp8.mp3",
+        "ms": 6120,
+        "bytes": 36720
+      },
+      "why-pawn_diagonal": {
+        "file": "why-pawn_diagonal-2d1djd7gpy.mp3",
+        "ms": 3720,
+        "bytes": 22320
+      },
+      "why-pawn_double": {
+        "file": "why-pawn_double-1herkst21p.mp3",
+        "ms": 5616,
+        "bytes": 33696
+      },
+      "why-pawn_sideways": {
+        "file": "why-pawn_sideways-1icnrlupde.mp3",
+        "ms": 3696,
+        "bytes": 22176
+      },
+      "why-pawn_step": {
+        "file": "why-pawn_step-17d770txlm.mp3",
+        "ms": 6072,
+        "bytes": 36432
+      },
+      "why-queen_blocked": {
+        "file": "why-queen_blocked-0vve68tfgx.mp3",
+        "ms": 4896,
+        "bytes": 29376
+      },
+      "why-queen_line": {
+        "file": "why-queen_line-1alzrqxdru.mp3",
+        "ms": 4464,
+        "bytes": 26784
+      },
+      "why-rook_blocked": {
+        "file": "why-rook_blocked-1eqhpe8j3f.mp3",
+        "ms": 4680,
+        "bytes": 28080
+      },
+      "why-rook_line": {
+        "file": "why-rook_line-0pyyg6kmq7.mp3",
+        "ms": 3696,
+        "bytes": 22176
+      },
+      "why-self_check": {
+        "file": "why-self_check-28r4q4b7uj.mp3",
+        "ms": 5352,
+        "bytes": 32112
+      },
+      "why-stalemate": {
+        "file": "why-stalemate-154a224epk.mp3",
+        "ms": 9624,
+        "bytes": 57744
+      },
+      "why-wrong_piece": {
+        "file": "why-wrong_piece-0y7hy71oh2.mp3",
+        "ms": 4512,
+        "bytes": 27072
+      }
+    },
+    "en": {
+      "battle-draw": {
+        "file": "battle-draw-0upunvxayb.mp3",
+        "ms": 11472,
+        "bytes": 68832
+      },
+      "battle-lose": {
+        "file": "battle-lose-0p8b8f42sz.mp3",
+        "ms": 6312,
+        "bytes": 37872
+      },
+      "battle-lostPiece": {
+        "file": "battle-lostPiece-1u7z0tzopd.mp3",
+        "ms": 6168,
+        "bytes": 37008
+      },
+      "battle-win-0": {
+        "file": "battle-win-0-0br6ta5tow.mp3",
+        "ms": 3456,
+        "bytes": 20736
+      },
+      "battle-win-1": {
+        "file": "battle-win-1-118p2m8f6b.mp3",
+        "ms": 6696,
+        "bytes": 40176
+      },
+      "cheer-0": {
+        "file": "cheer-0-0g5x97sgv9.mp3",
+        "ms": 1920,
+        "bytes": 11520
+      },
+      "cheer-1": {
+        "file": "cheer-1-04xqjlpk9l.mp3",
+        "ms": 1872,
+        "bytes": 11232
+      },
+      "cheer-2": {
+        "file": "cheer-2-25b2aemmbv.mp3",
+        "ms": 2136,
+        "bytes": 12816
+      },
+      "notCheck": {
+        "file": "notCheck-1p8g4j55so.mp3",
+        "ms": 6624,
+        "bytes": 39744
+      },
+      "notMate": {
+        "file": "notMate-1szbmxqnoo.mp3",
+        "ms": 7920,
+        "bytes": 47520
+      },
+      "quizWrong": {
+        "file": "quizWrong-10zjoual46.mp3",
+        "ms": 3936,
+        "bytes": 23616
+      },
+      "squareWrong": {
+        "file": "squareWrong-0lm1nu6glg.mp3",
+        "ms": 3888,
+        "bytes": 23328
+      },
+      "steps-bishop-done-0": {
+        "file": "steps-bishop-done-0-1v856hry30.mp3",
+        "ms": 7200,
+        "bytes": 43200
+      },
+      "steps-bishop-hint": {
+        "file": "steps-bishop-hint-1czv07dndp.mp3",
+        "ms": 5112,
+        "bytes": 30672
+      },
+      "steps-bishop-say-0": {
+        "file": "steps-bishop-say-0-1vioyzk540.mp3",
+        "ms": 8568,
+        "bytes": 51408
+      },
+      "steps-bishop-say-1": {
+        "file": "steps-bishop-say-1-1ufct7fqqf.mp3",
+        "ms": 9744,
+        "bytes": 58464
+      },
+      "steps-bishop-say-2": {
+        "file": "steps-bishop-say-2-2223oxi8pj.mp3",
+        "ms": 7992,
+        "bytes": 47952
+      },
+      "steps-bishop-stages-0-say-0": {
+        "file": "steps-bishop-stages-0-say-0-0h4buizmr2.mp3",
+        "ms": 7200,
+        "bytes": 43200
+      },
+      "steps-bishop-wrong-bishop_blocked": {
+        "file": "steps-bishop-wrong-bishop_blocked-0pt41qa068.mp3",
+        "ms": 5952,
+        "bytes": 35712
+      },
+      "steps-castle-rules-done-0": {
+        "file": "steps-castle-rules-done-0-0kxwidw35d.mp3",
+        "ms": 8520,
+        "bytes": 51120
+      },
+      "steps-castle-rules-done-1": {
+        "file": "steps-castle-rules-done-1-078xtp4gyq.mp3",
+        "ms": 6768,
+        "bytes": 40608
+      },
+      "steps-castle-rules-hint": {
+        "file": "steps-castle-rules-hint-29rq9jeyl9.mp3",
+        "ms": 5400,
+        "bytes": 32400
+      },
+      "steps-castle-rules-say-0": {
+        "file": "steps-castle-rules-say-0-138qub6c65.mp3",
+        "ms": 7440,
+        "bytes": 44640
+      },
+      "steps-castle-rules-say-1": {
+        "file": "steps-castle-rules-say-1-0o68fz5vk7.mp3",
+        "ms": 8928,
+        "bytes": 53568
+      },
+      "steps-castle-rules-say-2": {
+        "file": "steps-castle-rules-say-2-12oeyx5yy9.mp3",
+        "ms": 6744,
+        "bytes": 40464
+      },
+      "steps-castle-rules-wrong-castle_through_check": {
+        "file": "steps-castle-rules-wrong-castle_through_check-0yros5gxjb.mp3",
+        "ms": 7632,
+        "bytes": 45792
+      },
+      "steps-castle-rules-wrong-king_into_check": {
+        "file": "steps-castle-rules-wrong-king_into_check-1kux9908dr.mp3",
+        "ms": 5688,
+        "bytes": 34128
+      },
+      "steps-castle-rules-wrong-not_task": {
+        "file": "steps-castle-rules-wrong-not_task-0xh9pvqr7y.mp3",
+        "ms": 5736,
+        "bytes": 34416
+      },
+      "steps-castling-done-0": {
+        "file": "steps-castling-done-0-00cp86p0ob.mp3",
+        "ms": 6888,
+        "bytes": 41328
+      },
+      "steps-castling-hint": {
+        "file": "steps-castling-hint-1qyrsv4dev.mp3",
+        "ms": 8208,
+        "bytes": 49248
+      },
+      "steps-castling-say-0": {
+        "file": "steps-castling-say-0-2dwxw99m73.mp3",
+        "ms": 12720,
+        "bytes": 76320
+      },
+      "steps-castling-say-1": {
+        "file": "steps-castling-say-1-0h6611h47b.mp3",
+        "ms": 7440,
+        "bytes": 44640
+      },
+      "steps-castling-say-2": {
+        "file": "steps-castling-say-2-0t4umpgp2i.mp3",
+        "ms": 7920,
+        "bytes": 47520
+      },
+      "steps-castling-stages-0-say-0": {
+        "file": "steps-castling-stages-0-say-0-1z67onllkm.mp3",
+        "ms": 7992,
+        "bytes": 47952
+      },
+      "steps-castling-wrong-castle_blocked": {
+        "file": "steps-castling-wrong-castle_blocked-06ishl5265.mp3",
+        "ms": 5016,
+        "bytes": 30096
+      },
+      "steps-castling-wrong-not_task": {
+        "file": "steps-castling-wrong-not_task-2f33xbvkze.mp3",
+        "ms": 6096,
+        "bytes": 36576
+      },
+      "steps-check-done-0": {
+        "file": "steps-check-done-0-0e4bdi1ct5.mp3",
+        "ms": 5208,
+        "bytes": 31248
+      },
+      "steps-check-hint": {
+        "file": "steps-check-hint-1sectuvaxl.mp3",
+        "ms": 5712,
+        "bytes": 34272
+      },
+      "steps-check-say-0": {
+        "file": "steps-check-say-0-0i06ajpsbo.mp3",
+        "ms": 4488,
+        "bytes": 26928
+      },
+      "steps-check-say-1": {
+        "file": "steps-check-say-1-0377ch88wn.mp3",
+        "ms": 6240,
+        "bytes": 37440
+      },
+      "steps-check-say-2": {
+        "file": "steps-check-say-2-10ggfub6mb.mp3",
+        "ms": 8976,
+        "bytes": 53856
+      },
+      "steps-checkmate-done-0": {
+        "file": "steps-checkmate-done-0-1dym2vqhd9.mp3",
+        "ms": 7608,
+        "bytes": 45648
+      },
+      "steps-checkmate-done-1": {
+        "file": "steps-checkmate-done-1-1vuptcxdz1.mp3",
+        "ms": 8256,
+        "bytes": 49536
+      },
+      "steps-checkmate-hint": {
+        "file": "steps-checkmate-hint-00buk2kw3a.mp3",
+        "ms": 5640,
+        "bytes": 33840
+      },
+      "steps-checkmate-say-0": {
+        "file": "steps-checkmate-say-0-1iio42nhye.mp3",
+        "ms": 8976,
+        "bytes": 53856
+      },
+      "steps-checkmate-say-1": {
+        "file": "steps-checkmate-say-1-0wg4wu4irp.mp3",
+        "ms": 4608,
+        "bytes": 27648
+      },
+      "steps-drill-1-done-0": {
+        "file": "steps-drill-1-done-0-1cxikjqkq3.mp3",
+        "ms": 6312,
+        "bytes": 37872
+      },
+      "steps-drill-1-hint": {
+        "file": "steps-drill-1-hint-1koumg4jiu.mp3",
+        "ms": 3888,
+        "bytes": 23328
+      },
+      "steps-drill-1-say-0": {
+        "file": "steps-drill-1-say-0-2c0tm4y9ap.mp3",
+        "ms": 5592,
+        "bytes": 33552
+      },
+      "steps-drill-1-say-1": {
+        "file": "steps-drill-1-say-1-1bazb8m1un.mp3",
+        "ms": 7104,
+        "bytes": 42624
+      },
+      "steps-drill-2-done-0": {
+        "file": "steps-drill-2-done-0-0zbj92qnm3.mp3",
+        "ms": 7896,
+        "bytes": 47376
+      },
+      "steps-drill-2-hint": {
+        "file": "steps-drill-2-hint-1wni82kxoa.mp3",
+        "ms": 8088,
+        "bytes": 48528
+      },
+      "steps-drill-2-say-0": {
+        "file": "steps-drill-2-say-0-0uycxtg3j4.mp3",
+        "ms": 8736,
+        "bytes": 52416
+      },
+      "steps-drill-2-say-1": {
+        "file": "steps-drill-2-say-1-1wn6ba4nu0.mp3",
+        "ms": 6000,
+        "bytes": 36000
+      },
+      "steps-drill-3-done-0": {
+        "file": "steps-drill-3-done-0-17uq2f8e05.mp3",
+        "ms": 8448,
+        "bytes": 50688
+      },
+      "steps-drill-3-done-1": {
+        "file": "steps-drill-3-done-1-12m4cp2mjm.mp3",
+        "ms": 7440,
+        "bytes": 44640
+      },
+      "steps-drill-3-hint": {
+        "file": "steps-drill-3-hint-1mkstsr4lz.mp3",
+        "ms": 4968,
+        "bytes": 29808
+      },
+      "steps-drill-3-say-0": {
+        "file": "steps-drill-3-say-0-27c2g6rv3r.mp3",
+        "ms": 7392,
+        "bytes": 44352
+      },
+      "steps-drill-3-say-1": {
+        "file": "steps-drill-3-say-1-2f73lc1o8m.mp3",
+        "ms": 7200,
+        "bytes": 43200
+      },
+      "steps-en-passant-done-0": {
+        "file": "steps-en-passant-done-0-11lmqhtrgl.mp3",
+        "ms": 6216,
+        "bytes": 37296
+      },
+      "steps-en-passant-done-1": {
+        "file": "steps-en-passant-done-1-1jnauuq2uz.mp3",
+        "ms": 9888,
+        "bytes": 59328
+      },
+      "steps-en-passant-hint": {
+        "file": "steps-en-passant-hint-0cr97qvro8.mp3",
+        "ms": 5544,
+        "bytes": 33264
+      },
+      "steps-en-passant-say-0": {
+        "file": "steps-en-passant-say-0-081fn4rww5.mp3",
+        "ms": 8736,
+        "bytes": 52416
+      },
+      "steps-en-passant-say-1": {
+        "file": "steps-en-passant-say-1-0a486ss3s9.mp3",
+        "ms": 6552,
+        "bytes": 39312
+      },
+      "steps-en-passant-stages-0-say-0": {
+        "file": "steps-en-passant-stages-0-say-0-06req6u83k.mp3",
+        "ms": 6096,
+        "bytes": 36576
+      },
+      "steps-en-passant-stages-0-say-1": {
+        "file": "steps-en-passant-stages-0-say-1-27ycn0836m.mp3",
+        "ms": 9624,
+        "bytes": 57744
+      },
+      "steps-en-passant-wrong-not_task": {
+        "file": "steps-en-passant-wrong-not_task-0a0vaci184.mp3",
+        "ms": 7200,
+        "bytes": 43200
+      },
+      "steps-escape-done-0": {
+        "file": "steps-escape-done-0-1pr916b68k.mp3",
+        "ms": 8808,
+        "bytes": 52848
+      },
+      "steps-escape-hint": {
+        "file": "steps-escape-hint-1phuhg2jie.mp3",
+        "ms": 4920,
+        "bytes": 29520
+      },
+      "steps-escape-outcomes-block": {
+        "file": "steps-escape-outcomes-block-08c04jg21q.mp3",
+        "ms": 4584,
+        "bytes": 27504
+      },
+      "steps-escape-outcomes-capture": {
+        "file": "steps-escape-outcomes-capture-22cimgh9cl.mp3",
+        "ms": 4392,
+        "bytes": 26352
+      },
+      "steps-escape-outcomes-move": {
+        "file": "steps-escape-outcomes-move-0kd1w09pu6.mp3",
+        "ms": 4560,
+        "bytes": 27360
+      },
+      "steps-escape-say-0": {
+        "file": "steps-escape-say-0-1gqw8v70oz.mp3",
+        "ms": 5952,
+        "bytes": 35712
+      },
+      "steps-escape-say-1": {
+        "file": "steps-escape-say-1-1k1n4vnjxv.mp3",
+        "ms": 9936,
+        "bytes": 59616
+      },
+      "steps-escape-say-2": {
+        "file": "steps-escape-say-2-0qpgnrxsow.mp3",
+        "ms": 5328,
+        "bytes": 31968
+      },
+      "steps-escape-wrong-king_into_check": {
+        "file": "steps-escape-wrong-king_into_check-23hnjzstfp.mp3",
+        "ms": 6504,
+        "bytes": 39024
+      },
+      "steps-graduation-hint": {
+        "file": "steps-graduation-hint-1qm0cbpd9e.mp3",
+        "ms": 3504,
+        "bytes": 21024
+      },
+      "steps-graduation-say-0": {
+        "file": "steps-graduation-say-0-0h5edwcswa.mp3",
+        "ms": 8088,
+        "bytes": 48528
+      },
+      "steps-graduation-say-1": {
+        "file": "steps-graduation-say-1-1gkjwyc4w0.mp3",
+        "ms": 10560,
+        "bytes": 63360
+      },
+      "steps-graduation-say-2": {
+        "file": "steps-graduation-say-2-1tlfv0vpxu.mp3",
+        "ms": 11760,
+        "bytes": 70560
+      },
+      "steps-king-done-0": {
+        "file": "steps-king-done-0-0v951ukoat.mp3",
+        "ms": 8664,
+        "bytes": 51984
+      },
+      "steps-king-hint": {
+        "file": "steps-king-hint-17ep38r57k.mp3",
+        "ms": 3792,
+        "bytes": 22752
+      },
+      "steps-king-say-0": {
+        "file": "steps-king-say-0-1gycrwjx7q.mp3",
+        "ms": 10992,
+        "bytes": 65952
+      },
+      "steps-king-say-1": {
+        "file": "steps-king-say-1-045pf8qgsi.mp3",
+        "ms": 9648,
+        "bytes": 57888
+      },
+      "steps-king-say-2": {
+        "file": "steps-king-say-2-1jhhi1s5am.mp3",
+        "ms": 6600,
+        "bytes": 39600
+      },
+      "steps-king-stages-0-say-0": {
+        "file": "steps-king-stages-0-say-0-1r5hd34378.mp3",
+        "ms": 7872,
+        "bytes": 47232
+      },
+      "steps-king-wrong-king_into_check": {
+        "file": "steps-king-wrong-king_into_check-0a09pv1psm.mp3",
+        "ms": 6480,
+        "bytes": 38880
+      },
+      "steps-knight-done-0": {
+        "file": "steps-knight-done-0-056i5wnxyu.mp3",
+        "ms": 5952,
+        "bytes": 35712
+      },
+      "steps-knight-hint": {
+        "file": "steps-knight-hint-0yrdmqv7a2.mp3",
+        "ms": 5544,
+        "bytes": 33264
+      },
+      "steps-knight-say-0": {
+        "file": "steps-knight-say-0-0cy7u2f0ao.mp3",
+        "ms": 8760,
+        "bytes": 52560
+      },
+      "steps-knight-say-1": {
+        "file": "steps-knight-say-1-0m0xh01cat.mp3",
+        "ms": 6696,
+        "bytes": 40176
+      },
+      "steps-knight-say-2": {
+        "file": "steps-knight-say-2-1ez0nuudqw.mp3",
+        "ms": 9600,
+        "bytes": 57600
+      },
+      "steps-knight-stages-0-say-0": {
+        "file": "steps-knight-stages-0-say-0-1hbr1auok5.mp3",
+        "ms": 5376,
+        "bytes": 32256
+      },
+      "steps-pawn-done-0": {
+        "file": "steps-pawn-done-0-0oowezbl8q.mp3",
+        "ms": 5112,
+        "bytes": 30672
+      },
+      "steps-pawn-done-1": {
+        "file": "steps-pawn-done-1-18cgqi7q9d.mp3",
+        "ms": 6840,
+        "bytes": 41040
+      },
+      "steps-pawn-hint": {
+        "file": "steps-pawn-hint-0438ly8lqg.mp3",
+        "ms": 4944,
+        "bytes": 29664
+      },
+      "steps-pawn-say-0": {
+        "file": "steps-pawn-say-0-1bx6ngpshx.mp3",
+        "ms": 7512,
+        "bytes": 45072
+      },
+      "steps-pawn-say-1": {
+        "file": "steps-pawn-say-1-2ag7hifb17.mp3",
+        "ms": 5496,
+        "bytes": 32976
+      },
+      "steps-pawn-say-2": {
+        "file": "steps-pawn-say-2-2dvexycsmu.mp3",
+        "ms": 4848,
+        "bytes": 29088
+      },
+      "steps-pawn-stages-0-say-0": {
+        "file": "steps-pawn-stages-0-say-0-0psfzadvak.mp3",
+        "ms": 12576,
+        "bytes": 75456
+      },
+      "steps-promotion-done-0": {
+        "file": "steps-promotion-done-0-0owcej8jan.mp3",
+        "ms": 6360,
+        "bytes": 38160
+      },
+      "steps-promotion-hint": {
+        "file": "steps-promotion-hint-0yhfoceyu7.mp3",
+        "ms": 5688,
+        "bytes": 34128
+      },
+      "steps-promotion-outcomes-other": {
+        "file": "steps-promotion-outcomes-other-0x3oglbwnv.mp3",
+        "ms": 9216,
+        "bytes": 55296
+      },
+      "steps-promotion-outcomes-queen": {
+        "file": "steps-promotion-outcomes-queen-13rhwtetik.mp3",
+        "ms": 6168,
+        "bytes": 37008
+      },
+      "steps-promotion-say-0": {
+        "file": "steps-promotion-say-0-255cwurzf1.mp3",
+        "ms": 8112,
+        "bytes": 48672
+      },
+      "steps-promotion-say-1": {
+        "file": "steps-promotion-say-1-0u7kuhwrss.mp3",
+        "ms": 9552,
+        "bytes": 57312
+      },
+      "steps-promotion-say-2": {
+        "file": "steps-promotion-say-2-01g2cnshls.mp3",
+        "ms": 4248,
+        "bytes": 25488
+      },
+      "steps-queen-done-0": {
+        "file": "steps-queen-done-0-0eiqi19jke.mp3",
+        "ms": 8928,
+        "bytes": 53568
+      },
+      "steps-queen-hint": {
+        "file": "steps-queen-hint-001fecf7z1.mp3",
+        "ms": 5784,
+        "bytes": 34704
+      },
+      "steps-queen-say-0": {
+        "file": "steps-queen-say-0-2bpfovoon0.mp3",
+        "ms": 6672,
+        "bytes": 40032
+      },
+      "steps-queen-say-1": {
+        "file": "steps-queen-say-1-24e9oxbbme.mp3",
+        "ms": 7776,
+        "bytes": 46656
+      },
+      "steps-queen-say-2": {
+        "file": "steps-queen-say-2-1oh1j2mtbg.mp3",
+        "ms": 4368,
+        "bytes": 26208
+      },
+      "steps-queen-stages-0-say-0": {
+        "file": "steps-queen-stages-0-say-0-0ccf4rmobi.mp3",
+        "ms": 6648,
+        "bytes": 39888
+      },
+      "steps-rook-done-0": {
+        "file": "steps-rook-done-0-1dznoqxx2w.mp3",
+        "ms": 6648,
+        "bytes": 39888
+      },
+      "steps-rook-hint": {
+        "file": "steps-rook-hint-05145b33ve.mp3",
+        "ms": 5880,
+        "bytes": 35280
+      },
+      "steps-rook-say-0": {
+        "file": "steps-rook-say-0-26f985q94t.mp3",
+        "ms": 9528,
+        "bytes": 57168
+      },
+      "steps-rook-say-1": {
+        "file": "steps-rook-say-1-1ynpm6d8cn.mp3",
+        "ms": 7704,
+        "bytes": 46224
+      },
+      "steps-rook-say-2": {
+        "file": "steps-rook-say-2-10x1ywqq0z.mp3",
+        "ms": 3912,
+        "bytes": 23472
+      },
+      "steps-rook-stages-0-say-0": {
+        "file": "steps-rook-stages-0-say-0-29ot0ayzwu.mp3",
+        "ms": 6648,
+        "bytes": 39888
+      },
+      "steps-setup-say-0": {
+        "file": "steps-setup-say-0-0btpnsrrnq.mp3",
+        "ms": 6432,
+        "bytes": 38592
+      },
+      "steps-setup-say-1": {
+        "file": "steps-setup-say-1-29ui1ea9o2.mp3",
+        "ms": 12744,
+        "bytes": 76464
+      },
+      "steps-setup-say-2": {
+        "file": "steps-setup-say-2-0lpsnsbp90.mp3",
+        "ms": 11928,
+        "bytes": 71568
+      },
+      "steps-setup-say-3": {
+        "file": "steps-setup-say-3-1du4cbwwrq.mp3",
+        "ms": 11712,
+        "bytes": 70272
+      },
+      "steps-stalemate-done-0": {
+        "file": "steps-stalemate-done-0-15v58lu9rp.mp3",
+        "ms": 7488,
+        "bytes": 44928
+      },
+      "steps-stalemate-done-1": {
+        "file": "steps-stalemate-done-1-1ue5wg7kop.mp3",
+        "ms": 11616,
+        "bytes": 69696
+      },
+      "steps-stalemate-hint": {
+        "file": "steps-stalemate-hint-0hffdkg9uu.mp3",
+        "ms": 3576,
+        "bytes": 21456
+      },
+      "steps-stalemate-say-0": {
+        "file": "steps-stalemate-say-0-244zrnqpjn.mp3",
+        "ms": 10896,
+        "bytes": 65376
+      },
+      "steps-stalemate-say-1": {
+        "file": "steps-stalemate-say-1-0hyjk2bcad.mp3",
+        "ms": 2040,
+        "bytes": 12240
+      },
+      "steps-welcome-say-0": {
+        "file": "steps-welcome-say-0-0p6gik0ikp.mp3",
+        "ms": 9648,
+        "bytes": 57888
+      },
+      "steps-welcome-say-1": {
+        "file": "steps-welcome-say-1-1pksjmjpig.mp3",
+        "ms": 9096,
+        "bytes": 54576
+      },
+      "steps-welcome-say-2": {
+        "file": "steps-welcome-say-2-0m836aag47.mp3",
+        "ms": 8328,
+        "bytes": 49968
+      },
+      "steps-welcome-say-3": {
+        "file": "steps-welcome-say-3-202v8difyf.mp3",
+        "ms": 8928,
+        "bytes": 53568
+      },
+      "steps-welcome-say-4": {
+        "file": "steps-welcome-say-4-1stcbecukl.mp3",
+        "ms": 7416,
+        "bytes": 44496
+      },
+      "why-bishop_blocked": {
+        "file": "why-bishop_blocked-2777pm00ck.mp3",
+        "ms": 5952,
+        "bytes": 35712
+      },
+      "why-bishop_diagonal": {
+        "file": "why-bishop_diagonal-1tndmvdwar.mp3",
+        "ms": 3192,
+        "bytes": 19152
+      },
+      "why-castle_blocked": {
+        "file": "why-castle_blocked-2588clqzv6.mp3",
+        "ms": 4632,
+        "bytes": 27792
+      },
+      "why-castle_in_check": {
+        "file": "why-castle_in_check-0nq61abu31.mp3",
+        "ms": 4200,
+        "bytes": 25200
+      },
+      "why-castle_into_check": {
+        "file": "why-castle_into_check-0hrt3r50e1.mp3",
+        "ms": 5928,
+        "bytes": 35568
+      },
+      "why-castle_moved": {
+        "file": "why-castle_moved-1986i37o4g.mp3",
+        "ms": 5784,
+        "bytes": 34704
+      },
+      "why-castle_through_check": {
+        "file": "why-castle_through_check-1mqwbbi99h.mp3",
+        "ms": 6120,
+        "bytes": 36720
+      },
+      "why-en_passant_late": {
+        "file": "why-en_passant_late-1warnicdjx.mp3",
+        "ms": 7368,
+        "bytes": 44208
+      },
+      "why-in_check": {
+        "file": "why-in_check-22shnj80yi.mp3",
+        "ms": 7920,
+        "bytes": 47520
+      },
+      "why-king_into_check": {
+        "file": "why-king_into_check-09bpqvla7f.mp3",
+        "ms": 5880,
+        "bytes": 35280
+      },
+      "why-king_step": {
+        "file": "why-king_step-1bi30ijcu7.mp3",
+        "ms": 4200,
+        "bytes": 25200
+      },
+      "why-knight_shape": {
+        "file": "why-knight_shape-1okmf80s1g.mp3",
+        "ms": 5520,
+        "bytes": 33120
+      },
+      "why-not_task": {
+        "file": "why-not_task-0msyi78quc.mp3",
+        "ms": 7176,
+        "bytes": 43056
+      },
+      "why-not_your_piece": {
+        "file": "why-not_your_piece-1bhay4dl7s.mp3",
+        "ms": 5952,
+        "bytes": 35712
+      },
+      "why-own_piece": {
+        "file": "why-own_piece-1942qe60fh.mp3",
+        "ms": 7008,
+        "bytes": 42048
+      },
+      "why-pawn_back": {
+        "file": "why-pawn_back-050l2lziq2.mp3",
+        "ms": 5448,
+        "bytes": 32688
+      },
+      "why-pawn_blocked": {
+        "file": "why-pawn_blocked-0drhct04ox.mp3",
+        "ms": 7488,
+        "bytes": 44928
+      },
+      "why-pawn_diagonal": {
+        "file": "why-pawn_diagonal-2c5b013w8l.mp3",
+        "ms": 4176,
+        "bytes": 25056
+      },
+      "why-pawn_double": {
+        "file": "why-pawn_double-2c2n7nqen9.mp3",
+        "ms": 7080,
+        "bytes": 42480
+      },
+      "why-pawn_sideways": {
+        "file": "why-pawn_sideways-12bcryqvlr.mp3",
+        "ms": 4392,
+        "bytes": 26352
+      },
+      "why-pawn_step": {
+        "file": "why-pawn_step-14vryk7fi2.mp3",
+        "ms": 6192,
+        "bytes": 37152
+      },
+      "why-queen_blocked": {
+        "file": "why-queen_blocked-1rowrmt3te.mp3",
+        "ms": 6120,
+        "bytes": 36720
+      },
+      "why-queen_line": {
+        "file": "why-queen_line-2bz6jov1le.mp3",
+        "ms": 6264,
+        "bytes": 37584
+      },
+      "why-rook_blocked": {
+        "file": "why-rook_blocked-0g78vxlis7.mp3",
+        "ms": 5712,
+        "bytes": 34272
+      },
+      "why-rook_line": {
+        "file": "why-rook_line-294j71nqre.mp3",
+        "ms": 5184,
+        "bytes": 31104
+      },
+      "why-self_check": {
+        "file": "why-self_check-1cud3lspbk.mp3",
+        "ms": 6408,
+        "bytes": 38448
+      },
+      "why-stalemate": {
+        "file": "why-stalemate-0w4jgdbasp.mp3",
+        "ms": 10656,
+        "bytes": 63936
+      },
+      "why-wrong_piece": {
+        "file": "why-wrong_piece-222je4nfxo.mp3",
+        "ms": 4584,
+        "bytes": 27504
+      }
+    }
+  }
+}

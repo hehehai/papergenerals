@@ -9,6 +9,7 @@ import {
   type Board,
   type Move,
   type Piece,
+  type PromotionPieceType,
   type Side,
   type Square,
   tutorMove,
@@ -16,12 +17,14 @@ import {
   type VariantGame,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleToggle, StickyNote } from "@/components/doodle";
 import { playCue } from "@/game/audio";
 import type { BoardMark } from "@/game/board-scene";
 import { EngineCancelledError, EngineClient } from "@/game/engine-client";
 import { getGuestIdentity } from "@/game/guest";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   goalReached,
   judgePractice,
@@ -33,6 +36,7 @@ import type { Line } from "@/game/learn/text";
 import type { LessonStep as Step, PracticeStep } from "@/game/learn/types";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { PromotionPicker } from "../game/promotion-picker";
 import { SoundButton } from "../game/sound-settings";
 import { LessonCertificate } from "./lesson-certificate";
 import { useGroupNames } from "./lesson-steps";
@@ -75,6 +79,9 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
   const [result, setResult] = useState<"win" | "lose" | null>(null);
   const [certOpen, setCertOpen] = useState(false);
   const [thinking, setThinking] = useState(false);
+  /** A pawn move to the last rank waiting for its piece (升变选子). */
+  const [promo, setPromo] = useState<Move | null>(null);
+  const wide = useMediaQuery("(min-width: 1024px)", true);
   /** The lines last spoken (not counting feedback): 「再听一遍」 replays them. */
   const [batch, setBatch] = useState<Line[]>(t.say);
   const [reset, setReset] = useState(0);
@@ -165,11 +172,28 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
     if (from) scene?.shake(from);
   };
 
+  /**
+   * Animate a move. Chess passes the board after it, so castling moves the
+   * rook too, en passant takes the pawn beside and a promoted pawn turns
+   * into its new piece (the scene compares piece ids).
+   */
   const animate = async (move: Move, before: VariantGame) => {
     if (!scene) return;
     const victim = at(before.board, move.to);
-    await scene.playMove(move.from, move.to, () =>
-      playCue(victim ? "capture" : "land")
+    const after =
+      variant === "chess"
+        ? stepGame(variant, step, [...before.moves, move]).board
+        : undefined;
+    const captures =
+      !!victim ||
+      (after !== undefined &&
+        after.flat().filter(Boolean).length <
+          before.board.flat().filter(Boolean).length);
+    await scene.playMove(
+      move.from,
+      move.to,
+      () => playCue(captures ? "capture" : "land"),
+      after
     );
   };
 
@@ -246,15 +270,20 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
       playCue("win");
       setTimeout(() => alive.current && setCertOpen(true), 1600);
     } else {
-      setFeedback({ line: text.battle.lose, tone: "bad" });
-      say([text.battle.lose], false);
+      // Chess: a draw (逼和…) has its own words.
+      const line =
+        g.result === "draw" && text.battle.draw
+          ? text.battle.draw
+          : text.battle.lose;
+      setFeedback({ line, tone: "bad" });
+      say([line], false);
       playCue("lose");
     }
   };
 
   const battleMove = async (move: Move) => {
     if (step.kind !== "battle") return;
-    const reason = whyIllegal(variant, game.board, game.turn, move);
+    const reason = whyIllegal(variant, game, move);
     if (reason) return mistake(reason, move.from);
     engine?.cancel();
     setBusy(true);
@@ -300,6 +329,7 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
     setResult(null);
     setHint(null);
     setFeedback(null);
+    setPromo(null);
     gameRef.current = stepGame(variant, step, next);
     setReset((n) => n + 1);
   };
@@ -314,6 +344,7 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
     setFeedback(null);
     setPicked(null);
     setWrongPicks([]);
+    setPromo(null);
     if (step.kind !== "explain") {
       setDone(false);
       setExtra([]);
@@ -329,8 +360,10 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
     if (t.hint) setFeedback({ line: t.hint, tone: "good" });
     if (step.kind === "practice" && !done) {
       const goal = step.stages[stage]!.goal;
-      let move: Move | undefined;
-      if ("moves" in goal) move = goal.moves[0];
+      let move: Move | undefined = step.stages[stage]!.hint;
+      if (move) {
+        // The stage names its hint.
+      } else if ("moves" in goal) move = goal.moves[0];
       else
         move = legalMovesOf(game).find((m) =>
           goalReached(goal, m, stepGame(variant, step, [...moves, m]))
@@ -398,8 +431,15 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
     for (const m of step.demo) {
       if (!alive.current) return;
       const victim = at(g.board, m.to);
-      await scene.playMove(m.from, m.to, () =>
-        playCue(victim ? "capture" : "land")
+      const after =
+        variant === "chess"
+          ? stepGame(variant, step, [...played, m]).board
+          : undefined;
+      await scene.playMove(
+        m.from,
+        m.to,
+        () => playCue(victim ? "capture" : "land"),
+        after
       );
       played.push(m);
       g = stepGame(variant, step, played);
@@ -463,10 +503,22 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
       selected.current = null;
       scene?.setSelection(null);
       const move = { from, to: sq };
-      void (step.kind === "battle" ? battleMove(move) : practiceMove(move));
+      // A pawn reaching the last rank: pick its piece first.
+      if (g.needsPromotion(from, sq)) {
+        setPromo(move);
+        return;
+      }
+      play(move);
       return;
     }
     if (piece) mistake("not_your_piece", sq);
+  };
+  const play = (move: Move) =>
+    void (step.kind === "battle" ? battleMove(move) : practiceMove(move));
+  const pickPromotion = (type: PromotionPieceType) => {
+    const move = promo;
+    setPromo(null);
+    if (move) play({ ...move, promotion: type });
   };
   const clickRef = useRef(onClick);
   clickRef.current = onClick;
@@ -654,7 +706,9 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
                   ? l.lost
                   : thinking
                     ? l.thinking
-                    : l.yourMove}
+                    : variant === "chess"
+                      ? l.yourMoveWhite
+                      : l.yourMove}
             </p>
           )}
         </StickyNote>
@@ -774,8 +828,20 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
           </DoodleButton>
         )}
       </nav>
+      {promo &&
+        ctx.boardEl &&
+        createPortal(
+          <PromotionPicker
+            compact={!wide}
+            onCancel={() => setPromo(null)}
+            onPick={pickPromotion}
+            side={game.turn}
+          />,
+          ctx.boardEl
+        )}
       {certOpen && ctx.progress.graduated && (
         <LessonCertificate
+          variant={variant}
           date={ctx.progress.graduated.at}
           name={ctx.progress.graduated.name}
           onClose={() => setCertOpen(false)}
