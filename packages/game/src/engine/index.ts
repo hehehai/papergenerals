@@ -1,6 +1,6 @@
 /**
  * Computer players (人机), one engine per variant (all MIT, written for
- * Paper Generals — no GPL code). Pages call `engineSearch(variant, moves,
+ * Paper Generals — no GPL code): xiangqi/engine and chess/engine. Pages call `engineSearch(variant, moves,
  * options)` in a Web Worker (apps/web/src/game/engine.worker.ts).
  *
  * The xiangqi engine (xiangqi/engine) is re-exported under its historical
@@ -11,11 +11,13 @@
  */
 import type { Move } from "../board";
 import type { Variant } from "../variant";
+import { chessEngineSearch } from "../chess/engine/index";
 import { EnginePosition, searchBestMove } from "../xiangqi/engine/index";
 import type { EngineSearchOptions, EngineSearchResult } from "./levels";
 
 export * from "./levels";
 export * from "../xiangqi/engine/index";
+export * from "../chess/engine/index";
 
 /**
  * Best move for the side to move after `moves` (from the initial position,
@@ -30,6 +32,8 @@ export function engineSearch(
   switch (variant) {
     case "xiangqi":
       return searchBestMove(EnginePosition.fromMoves(moves), options);
+    case "chess":
+      return chessEngineSearch(moves, options);
     default:
       throw new Error(`No engine for variant: ${variant}`);
   }

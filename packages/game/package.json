@@ -15,7 +15,8 @@
   "scripts": {
     "test": "vp test run",
     "check-types": "tsgo --noEmit",
-    "selfplay": "tsx scripts/selfplay.ts"
+    "selfplay": "tsx scripts/selfplay.ts",
+    "chess-selfplay": "tsx scripts/chess-selfplay.ts"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
