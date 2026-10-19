@@ -4,6 +4,7 @@ import {
   DEFAULT_PIECE_ANIM,
   type IdleAnim,
   other,
+  aiArtUrlOf,
   paperArtOf,
   PIECE_NAMES,
   pieceLookOf,
@@ -137,7 +138,7 @@ export class PiecePreview {
           ? `sketch|${sketchKey(design.strokes, side)}`
           : art!.kind === "builtin"
             ? `${art!.id}|${type}|${JSON.stringify(design.strokes)}`
-            : `${art!.url}|${JSON.stringify(design.strokes)}`;
+            : `${aiArtUrlOf(art!, side)}|${JSON.stringify(design.strokes)}`;
       const key = `paper|${side}|${src}|${JSON.stringify(design.decor ?? null)}`;
       if (key === this.wireKey) return;
       const build = () => {

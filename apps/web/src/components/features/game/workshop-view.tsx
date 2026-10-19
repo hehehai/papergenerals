@@ -1129,7 +1129,12 @@ export function WorkshopView({
                   stashDrawing(t);
                   updatePiece(
                     {
-                      art: { kind: "paper", url: r.url, aiId: r.id },
+                      art: {
+                        kind: "paper",
+                        url: r.url,
+                        ...(r.urlB ? { urlB: r.urlB } : {}),
+                        aiId: r.id,
+                      },
                       display: "paper",
                     },
                     t

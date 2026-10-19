@@ -7,13 +7,16 @@ import { type DbType, eq, sql } from "@papergenerals/db";
 import { aiGenerations } from "@papergenerals/db/schema/ai";
 import {
   AI_POLISH_HINT_MAX,
+  AI_POLISH_IMAGES,
   AI_POLISH_PENDING_TTL_MS,
+  AI_POLISH_SIDES,
   AI_POLISH_STYLES,
   aiPolishBlock,
   type AiPolishBlock,
   buildAiPolishPrompt,
   pieceTypeSchema,
   sanitizeAiHint,
+  type Side,
   startOfChinaDay,
 } from "@papergenerals/game";
 import { ORPCError } from "@orpc/server";
@@ -25,10 +28,11 @@ import {
   base64ToBytes,
   sniffImageType,
 } from "../../lib/aihubmix";
+import { allOrNothing, mockFailingSides } from "../../lib/ai-sides";
 import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 
-/** Max decoded input size (the panel sends a 512×512 PNG). */
+/** Max decoded input size (the panel sends 512×512 PNGs). */
 const MAX_INPUT_BYTES = 400 * 1024;
 
 const FAILED_MESSAGE = "AI 画师走神了，请稍后再试";
@@ -46,7 +50,10 @@ function decodeDataUrl(dataUrl: string) {
   return { bytes, type };
 }
 
-/** Site-wide daily cap (cost control; `AI_DAILY_GLOBAL_CAP` in wrangler.toml). */
+/**
+ * Site-wide daily cap in pictures (cost control; `AI_DAILY_GLOBAL_CAP` in
+ * wrangler.toml). A polish draws `AI_POLISH_IMAGES` of them.
+ */
 function globalDailyCap() {
   const raw = Number(getEnvValue("AI_DAILY_GLOBAL_CAP"));
   return Number.isFinite(raw) && raw > 0 ? raw : 100;
@@ -61,6 +68,8 @@ function dailyLimit(plan: unknown) {
 /**
  * SQL for "this row uses up quota": succeeded, or pending and started less
  * than `AI_POLISH_PENDING_TTL_MS` ago. Failed and stale pending rows are free.
+ * A row is one polish for the user's daily count, and `cost` pictures for the
+ * site-wide cap (2 since polishes draw both sides; older rows 1).
  */
 function countsSql(now: number) {
   return sql`(status = 'succeeded' or (status = 'pending' and created_at > ${now - AI_POLISH_PENDING_TTL_MS}))`;
@@ -78,7 +87,7 @@ async function usage(db: DbType, userId: string, now = Date.now()) {
     select
       sum(case when user_id = ${userId} then 1 else 0 end) as used,
       sum(case when user_id = ${userId} and status = 'pending' and created_at > ${liveSince} then 1 else 0 end) as inFlight,
-      count(*) as globalUsed
+      coalesce(sum(cost), 0) as globalUsed
     from ai_generations
     where created_at >= ${dayStart} and ${counts}`);
   return {
@@ -89,9 +98,10 @@ async function usage(db: DbType, userId: string, now = Date.now()) {
 }
 
 /**
- * Atomically start a polish: insert a `pending` row only if the user has
- * none in flight, is under the daily limit and the site is under its cap.
- * One SQL statement, so two requests at once cannot both get through.
+ * Atomically start a polish: insert a `pending` row (worth `cost` pictures)
+ * only if the user has none in flight, is under the daily limit and the
+ * site's pictures today plus `cost` stay within its cap. One SQL statement,
+ * so two requests at once cannot both get through.
  */
 async function reserve(
   db: DbType,
@@ -104,7 +114,8 @@ async function reserve(
     sourceKey: string;
   },
   limit: number,
-  cap: number
+  cap: number,
+  cost: number
 ) {
   const now = Date.now();
   const dayStart = startOfChinaDay(new Date(now)).getTime();
@@ -113,15 +124,15 @@ async function reserve(
     insert into ai_generations
       (id, user_id, kind, model, piece_type, style, hint, source_key, status, cost, created_at)
     select ${row.id}, ${row.userId}, 'polish', ${AIHUBMIX_MODEL}, ${row.pieceType},
-      ${row.style}, ${row.hint}, ${row.sourceKey}, 'pending', 1, ${now}
+      ${row.style}, ${row.hint}, ${row.sourceKey}, 'pending', ${cost}, ${now}
     where not exists (
         select 1 from ai_generations
         where user_id = ${row.userId} and status = 'pending'
           and created_at > ${now - AI_POLISH_PENDING_TTL_MS})
       and (select count(*) from ai_generations
         where user_id = ${row.userId} and created_at >= ${dayStart} and ${counts}) < ${limit}
-      and (select count(*) from ai_generations
-        where created_at >= ${dayStart} and ${counts}) < ${cap}`);
+      and (select coalesce(sum(cost), 0) from ai_generations
+        where created_at >= ${dayStart} and ${counts}) + ${cost} <= ${cap}`);
   return (result.meta?.changes ?? 0) > 0;
 }
 
@@ -164,16 +175,27 @@ export const aiRouter = {
       remaining: Math.max(0, limit - used),
       /** A polish of this user is still running (e.g. in another tab). */
       busy: inFlight > 0,
-      globalExhausted: globalUsed >= globalDailyCap(),
+      /** Not enough pictures left today site-wide for another polish. */
+      globalExhausted: globalUsed + AI_POLISH_IMAGES > globalDailyCap(),
     };
   }),
 
-  /** Redraw a doodle as an illustration (cut out as a paper standee). */
+  /**
+   * Redraw a doodle as an illustration (cut out as a paper standee), once
+   * per side: `image` is the doodle with its "auto" strokes in the red
+   * side's colour, `imageB` the same doodle in the black side's. Both
+   * pictures are drawn at once; the polish succeeds only if both do (one
+   * polish of the player's daily ones, `AI_POLISH_IMAGES` pictures of the
+   * site-wide cap). Without `imageB` (a page from before) only the red one.
+   */
   polish: protectedProcedure
     .input(
       z.object({
         pieceType: pieceTypeSchema,
         image: z.string().max(600_000),
+        imageB: z.string().max(600_000).optional(),
+        /** The doodle has side-coloured strokes: say the side's colour. */
+        sideColored: z.boolean().optional(),
         style: z.enum(AI_POLISH_STYLES).default("pencil"),
         hint: z.string().max(200).optional(),
       })
@@ -197,17 +219,19 @@ export const aiRouter = {
           data: { reason: "rate_limited" },
         });
 
-      const source = decodeDataUrl(input.image);
+      const sources: Partial<Record<Side, ReturnType<typeof decodeDataUrl>>> = {
+        r: decodeDataUrl(input.image),
+      };
+      if (input.imageB !== undefined) sources.b = decodeDataUrl(input.imageB);
+      const sides = AI_POLISH_SIDES.filter((side) => sources[side]);
+      const cost = sides.length;
       const hint = sanitizeAiHint(input.hint?.slice(0, AI_POLISH_HINT_MAX));
-      const prompt = buildAiPolishPrompt({
-        pieceType: input.pieceType,
-        style: input.style,
-        hint,
-      });
 
       const id = generateId();
       const bucket = getBinding<R2Bucket>("R2");
-      const sourceKey = `ai/${userId}/${id}-src.${source.type.split("/")[1]}`;
+      /** R2 key of a side's file: red `<id>…`, black `<id>-b…`. */
+      const keyOf = (side: Side, suffix: string, type: string) =>
+        `ai/${userId}/${id}${side === "b" ? "-b" : ""}${suffix}.${type.split("/")[1]}`;
       const reserved = await reserve(
         context.db,
         {
@@ -216,15 +240,16 @@ export const aiRouter = {
           pieceType: input.pieceType,
           style: input.style,
           hint: hint ?? null,
-          sourceKey,
+          sourceKey: keyOf("r", "-src", sources.r!.type),
         },
         limit,
-        cap
+        cap,
+        cost
       );
       if (!reserved) {
         const counts = await usage(context.db, userId);
         throw blockedError(
-          aiPolishBlock({ ...counts, limit, globalCap: cap }) ?? "busy",
+          aiPolishBlock({ ...counts, limit, globalCap: cap, cost }) ?? "busy",
           limit
         );
       }
@@ -235,31 +260,48 @@ export const aiRouter = {
           .set(values)
           .where(eq(aiGenerations.id, id));
 
-      let resultKey: string;
-      try {
-        await bucket.put(sourceKey, source.bytes, {
+      const mockFails = mock
+        ? mockFailingSides(getEnvValue("AI_MOCK_FAIL"))
+        : new Set<string>();
+      /** Draw one side's picture and store it; its R2 key. */
+      const drawSide = async (side: Side) => {
+        const source = sources[side]!;
+        await bucket.put(keyOf(side, "-src", source.type), source.bytes, {
           httpMetadata: { contentType: source.type },
         });
         let result: { bytes: Uint8Array; type: string };
         if (mock) {
-          // Local development without a key: echo the sketch (after a short
+          // Local development without a key: echo the doodle (after a short
           // pause, so the "drawing…" state and the one-at-a-time rule show).
           await new Promise((r) => setTimeout(r, mockDelayMs()));
+          if (mockFails.has(side))
+            throw new Error(`mock failure (AI_MOCK_FAIL, side ${side})`);
           result = source;
         } else {
           result = await aihubmixImageToImage({
             apiKey,
             image: source,
-            prompt,
+            prompt: buildAiPolishPrompt({
+              pieceType: input.pieceType,
+              style: input.style,
+              hint,
+              side: input.sideColored ? side : null,
+            }),
           });
         }
-        resultKey = `ai/${userId}/${id}.${result.type.split("/")[1]}`;
-        await bucket.put(resultKey, result.bytes, {
+        const key = keyOf(side, "", result.type);
+        await bucket.put(key, result.bytes, {
           httpMetadata: {
             contentType: result.type,
             cacheControl: "public, max-age=31536000, immutable",
           },
         });
+        return key;
+      };
+
+      let keys: Partial<Record<Side, string>>;
+      try {
+        keys = await allOrNothing(sides, drawSide);
       } catch (error) {
         // Messages from the aihubmix client never contain the key or bodies.
         const reason =
@@ -273,11 +315,13 @@ export const aiRouter = {
         });
       }
 
-      await finish({ status: "succeeded", resultKey });
+      // result_key is the red picture; the black one is next to it (`<id>-b.*`).
+      await finish({ status: "succeeded", resultKey: keys.r });
       const { used } = await usage(context.db, userId);
       return {
         id,
-        url: `/media/${resultKey}`,
+        url: `/media/${keys.r}`,
+        urlB: keys.b ? `/media/${keys.b}` : undefined,
         remaining: Math.max(0, limit - used),
       };
     }),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   aiArtOf,
+  aiArtUrlOf,
   BUILTIN_ART_IDS,
   BUILTIN_SETS,
   builtinSet,
@@ -18,11 +19,13 @@ import {
   pieceLookOf,
   pieceSetDesignsSchema,
   SAMPLE_SET,
+  SIDE_INK,
   SOUND_PRESETS,
   STICKER_IDS,
   stickerSchema,
   soundPresetOf,
   type Sticker,
+  strokeColorOf,
 } from "../design";
 import { clientMessageSchema } from "../protocol";
 
@@ -184,6 +187,71 @@ describe("AI paper art", () => {
         pieces: { N: { ...d, art: { kind: "paper", url: "http://x/y.png" } } },
       })
     ).toBe(null);
+  });
+});
+
+describe("AI art per side (红方 / 黑方 pictures)", () => {
+  const red = "/media/ai/user_1/abc-DEF_9.jpeg";
+  const blue = "/media/ai/user_1/abc-DEF_9-b.jpeg";
+  const pair = { kind: "paper", url: red, urlB: blue, aiId: "abc-DEF_9" };
+  const ok = (d: unknown) => pieceDesignSchema.safeParse(d).success;
+
+  it("keeps both pictures and picks the side's one", () => {
+    const d = pieceDesignSchema.parse({ v: 1, art: pair, display: "paper" });
+    expect(d.art).toEqual(pair);
+    const art = aiArtOf(d)!;
+    expect(aiArtUrlOf(art, "r")).toBe(red);
+    expect(aiArtUrlOf(art, "b")).toBe(blue);
+    expect(compactDesign(d).art).toEqual(pair);
+  });
+
+  it("old single-picture art still parses and shows on both sides", () => {
+    const old = { kind: "paper", url: red, aiId: "abc-DEF_9" };
+    const d = pieceDesignSchema.parse({
+      ...legacyDesign,
+      art: old,
+      display: "paper",
+    });
+    expect(d.art).toEqual(old);
+    expect("urlB" in d.art!).toBe(false);
+    const art = paperArtOf(d);
+    expect(art?.kind).toBe("paper");
+    if (art?.kind !== "paper") throw new Error("not paper");
+    expect(aiArtUrlOf(art, "r")).toBe(red);
+    expect(aiArtUrlOf(art, "b")).toBe(red);
+    // a legacy flat set with it still migrates
+    expect(normalizePieceSet({ R: d })?.pieces.R?.art).toEqual(old);
+  });
+
+  it("the black picture must be one of our own media URLs too", () => {
+    const withB = (urlB: unknown) =>
+      ok({ v: 1, art: { ...pair, urlB }, display: "paper" });
+    expect(withB(blue)).toBe(true);
+    expect(withB("https://evil.example/x.png")).toBe(false);
+    expect(withB("/media/ai/u/x.svg")).toBe(false);
+    expect(withB("")).toBe(false);
+    expect(withB(42)).toBe(false);
+  });
+
+  it("goes through sets and the room protocol", () => {
+    const set = {
+      pieces: { N: { ...legacyDesign, art: pair, display: "paper" } },
+    };
+    expect(normalizePieceSet(set)?.pieces.N?.art).toEqual(pair);
+    const r = clientMessageSchema.safeParse({ t: "designs", designs: set });
+    expect(r.success).toBe(true);
+    if (!r.success || r.data.t !== "designs") throw new Error("no designs");
+    expect(r.data.designs?.pieces.N?.art).toEqual(pair);
+  });
+});
+
+describe("side colours of strokes", () => {
+  it('"auto" becomes the side colour, custom colours stay', () => {
+    expect(strokeColorOf("auto", "r")).toBe(SIDE_INK.r);
+    expect(strokeColorOf("auto", "b")).toBe(SIDE_INK.b);
+    expect(SIDE_INK).toEqual({ r: "#d9480f", b: "#3b4cc0" });
+    for (const side of ["r", "b"] as const)
+      expect(strokeColorOf("#2f9e44", side)).toBe("#2f9e44");
   });
 });
 

@@ -11,6 +11,7 @@ import {
   hasDrawing,
   PIECE_NAMES,
   PIECE_TYPES,
+  aiArtUrlOf,
   paperArtOf,
   type PieceArt,
   type PieceDesign,
@@ -75,7 +76,7 @@ export function usePaperCutout(
     ? null
     : art.kind === "builtin"
       ? `builtin|${art.id}|${type}|${side}`
-      : art.url;
+      : aiArtUrlOf(art, side);
   const [cut, setCut] = useState<{ key: string; cutout: PaperCutout } | null>(
     null
   );
@@ -89,7 +90,7 @@ export function usePaperCutout(
               characterCutout(await loadSet(art.id), type, side)
           )
         : import("@/game/paper3d")
-            .then(({ loadPaperArt }) => loadPaperArt(art.url))
+            .then(({ loadPaperArt }) => loadPaperArt(key))
             .then((a) => a.cutout);
     void load
       .then((cutout) => live && setCut({ key, cutout }))

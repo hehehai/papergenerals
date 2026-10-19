@@ -10,7 +10,8 @@ enabled = true
 CORS_ORIGIN = "https://papergenerals.com"
 BETTER_AUTH_URL = "https://papergenerals.com"
 POLAR_ENVIRONMENT = "sandbox"
-# Site-wide AI polish images per day (aihubmix doubao, billed per image — cost cap)
+# Site-wide AI polish images per day (aihubmix doubao, billed per image — cost cap;
+# one polish draws 2: the red side's and the black side's picture)
 AI_DAILY_GLOBAL_CAP = "100"
 
 # Production D1: create with `pnpm --filter web exec wrangler d1 create papergenerals`
@@ -55,7 +56,8 @@ name = "papergenerals-web"
 CORS_ORIGIN = "http://localhost:3020"
 BETTER_AUTH_URL = "http://localhost:3020"
 POLAR_ENVIRONMENT = "sandbox"
-# Site-wide AI polish images per day (aihubmix doubao, billed per image — cost cap)
+# Site-wide AI polish images per day (aihubmix doubao, billed per image — cost cap;
+# one polish draws 2: the red side's and the black side's picture)
 AI_DAILY_GLOBAL_CAP = "100"
 
 [[env.development.d1_databases]]

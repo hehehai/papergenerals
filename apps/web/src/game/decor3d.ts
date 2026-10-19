@@ -6,6 +6,7 @@
 import {
   drawingDisplayOf,
   hasDrawing,
+  aiArtUrlOf,
   paperArtOf,
   pieceLookOf,
   type PieceDesign,
@@ -218,7 +219,7 @@ export function buildPieceFigure(
   const paperHeight = builtin ? height * BUILTIN_SCALE : height;
   const ready = builtin
     ? builtinPaperArt(art, options.type!, side)
-    : peekPaperArt(art.url);
+    : peekPaperArt(aiArtUrlOf(art, side));
   if (ready) {
     fillPaper(group, ready, design, side, paperHeight);
     return group;
@@ -227,7 +228,7 @@ export function buildPieceFigure(
   group.add(fallback);
   const load = builtin
     ? loadBuiltinPaperArt(art, options.type!, side)
-    : loadPaperArt(art.url);
+    : loadPaperArt(aiArtUrlOf(art, side));
   load
     .then((asset) => {
       if (group.userData.disposed) return;

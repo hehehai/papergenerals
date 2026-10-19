@@ -13,7 +13,10 @@ export const AI_GENERATION_STATUSES = [
   "failed",
 ] as const;
 
-/** One AI line-art polish request (also used for daily quota counting). */
+/**
+ * One AI line-art polish request (also used for daily quota counting): one
+ * row per polish, which draws the red side's and the black side's picture.
+ */
 export const aiGenerations = sqliteTable(
   "ai_generations",
   {
@@ -27,10 +30,14 @@ export const aiGenerations = sqliteTable(
     style: text("style"),
     hint: text("hint"),
     sourceKey: text("source_key"),
+    /** R2 key of the red side's picture; the black one is `<id>-b.<ext>`. */
     resultKey: text("result_key"),
     status: text("status", { enum: AI_GENERATION_STATUSES }).notNull(),
     error: text("error"),
-    /** Quota units consumed (always 1 now; kept for older rows). */
+    /**
+     * Pictures drawn (2 = red + black; 1 for rows from before). The user's
+     * daily quota counts rows; the site-wide cap sums this.
+     */
     cost: integer("cost").default(1).notNull(),
     createdAt: timestampMs("created_at")
       .default(CURRENT_TIMESTAMP_MS)

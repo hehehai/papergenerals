@@ -1,4 +1,4 @@
-import type { PieceType } from "./rules";
+import type { PieceType, Side } from "./rules";
 
 /**
  * AI line-art polish (doubao-seedream via aihubmix): styles, the prompt and
@@ -11,6 +11,14 @@ export type AiPolishStyle = (typeof AI_POLISH_STYLES)[number];
 
 /** Max length of the player's "画的是" description (characters). */
 export const AI_POLISH_HINT_MAX = 40;
+
+/**
+ * Pictures one polish draws: the red side's and the black side's (the same
+ * doodle with its "auto" strokes in each side's colour). A polish uses 1 of
+ * the player's daily polishes; the site-wide daily cap counts pictures.
+ */
+export const AI_POLISH_SIDES = ["r", "b"] as const satisfies readonly Side[];
+export const AI_POLISH_IMAGES = AI_POLISH_SIDES.length;
 
 /** A polish still `pending` after this long is treated as dead (not counted). */
 export const AI_POLISH_PENDING_TTL_MS = 3 * 60_000;
@@ -76,20 +84,38 @@ export function sanitizeAiHint(hint: string | null | undefined) {
   return clean || undefined;
 }
 
-/** The prompt sent with the doodle (image 0). */
+/**
+ * The side's colour, said in the prompt when the doodle has side-coloured
+ * ("auto") strokes: the doodle alone is not always enough — the colored-pencil
+ * style asks for "warm cheerful colors", which pulls a blue doodle back
+ * towards orange, and on the board the two sides must not look alike.
+ */
+export const AI_SIDE_PROMPTS: Record<Side, string> = {
+  r: "Team color: this piece plays for the red side, so keep vermilion red-orange, like the doodle's lines, as the character's main color.",
+  b: "Team color: this piece plays for the blue side, so make blue, like the doodle's lines, the character's main color.",
+};
+
+/**
+ * The prompt sent with the doodle (image 0). `side`: the side the picture is
+ * drawn for, when the doodle is drawn in that side's colour (adds
+ * `AI_SIDE_PROMPTS[side]`).
+ */
 export function buildAiPolishPrompt(input: {
   pieceType: PieceType;
   style: AiPolishStyle;
   hint?: string | null;
+  side?: Side | null;
 }) {
   const piece = AI_PIECE_PROMPTS[input.pieceType];
   const hint = sanitizeAiHint(input.hint);
   const subject = hint ? `${hint} (${piece.subject})` : piece.subject;
+  const team = input.side ? `${AI_SIDE_PROMPTS[input.side]} ` : "";
   return (
     `Turn the child's rough doodle in image 0 into a polished, cute cartoon character of ${subject}, ` +
     "as if a children's book illustrator redrew it. Interpret what the child meant and complete the drawing: " +
     `clear simple shapes, ${piece.details}, a cute face with dot eyes and rosy cheeks. ` +
     "Keep the doodle's overall silhouette, layout and main colors recognizable, but do not copy the scribbled lines literally. " +
+    team +
     `Style: ${AI_STYLE_PROMPTS[input.style]}. ` +
     "Single character, full body, centered, isolated on a plain pure white background. " +
     "No text, no letters, no frame, no ground shadow, no extra objects."
@@ -102,9 +128,11 @@ export type AiPolishBlock =
   | "global"; // site-wide daily cap reached
 
 /**
- * Whether a new polish may start. `used` / `globalUsed` count today's
- * succeeded + live pending generations; `inFlight` is this user's live
- * pending ones.
+ * Whether a new polish may start. `used` counts today's succeeded + live
+ * pending polishes of the user (one per polish, however many pictures);
+ * `globalUsed` the pictures of all of them site-wide (the rows' `cost`);
+ * `inFlight` is this user's live pending ones. `cost`: the pictures the new
+ * polish would draw (default `AI_POLISH_IMAGES`) — it must fit under the cap.
  */
 export function aiPolishBlock(counts: {
   inFlight: number;
@@ -112,10 +140,12 @@ export function aiPolishBlock(counts: {
   limit: number;
   globalUsed: number;
   globalCap: number;
+  cost?: number;
 }): AiPolishBlock | null {
   if (counts.inFlight > 0) return "busy";
   if (counts.used >= counts.limit) return "quota";
-  if (counts.globalUsed >= counts.globalCap) return "global";
+  if (counts.globalUsed + (counts.cost ?? AI_POLISH_IMAGES) > counts.globalCap)
+    return "global";
   return null;
 }
 
