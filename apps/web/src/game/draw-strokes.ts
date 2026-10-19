@@ -1,4 +1,8 @@
-import type { PieceDesign, Side } from "@papergenerals/game";
+import {
+  type PieceDesign,
+  type Side,
+  strokeColorOf,
+} from "@papergenerals/game";
 import { FONTS, pencil, pieceFace, sideColor } from "./art";
 
 /**
@@ -95,7 +99,7 @@ export function drawStrokes(
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   for (const s of design.strokes) {
-    const color = s.color === "auto" ? sideColor(side) : s.color;
+    const color = strokeColorOf(s.color, side);
     for (const [lw, alpha] of [
       [size * 0.022 * s.width * lineScale, 0.25],
       [size * 0.012 * s.width * lineScale, 0.95],

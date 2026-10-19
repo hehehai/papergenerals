@@ -16,6 +16,7 @@ import {
   DoodleSegmented,
   StickyNote,
 } from "@/components/doodle";
+import { sideColor } from "@/game/art";
 import { drawStrokes } from "@/game/draw-strokes";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
 
@@ -45,7 +46,10 @@ const WAIT_LINES = [
 
 const INPUT_PX = 512;
 
-/** The doodle as the model sees it: strokes in their colours on white. */
+/**
+ * The doodle as the model sees it: strokes in their colours on white, the
+ * "auto" ones in `side`'s colour (one picture is drawn per side).
+ */
 export function renderPolishInput(design: PieceDesign, side: Side) {
   const c = document.createElement("canvas");
   c.width = c.height = INPUT_PX;
@@ -58,8 +62,13 @@ export function renderPolishInput(design: PieceDesign, side: Side) {
 
 interface Result {
   id: string;
+  /** The red side's picture. */
   url: string;
+  /** The black side's picture (missing only from an older server). */
+  urlB?: string;
+  /** Cut-outs (data URLs) of the red / black picture, if they could be made. */
   cutout: string | null;
+  cutoutB: string | null;
   /** The piece it was drawn for (the player may switch pieces meanwhile). */
   type: PieceType;
 }
@@ -75,8 +84,11 @@ export interface AiPolishPanelProps {
   type: PieceType;
   side: Side;
   design: PieceDesign | null;
-  /** Use a generated picture for a piece (paper standee). */
-  onUse: (type: PieceType, art: { id: string; url: string }) => void;
+  /** Use a generated pair of pictures for a piece (paper standee). */
+  onUse: (
+    type: PieceType,
+    art: { id: string; url: string; urlB?: string }
+  ) => void;
   /** Forget the current piece's picture. */
   onRemoveArt: () => void;
   /** Close the sheet (shows a ✕ in the title). */
@@ -153,7 +165,10 @@ export function AiPolishPanel({
     try {
       const out = await client.app.ai.polish({
         pieceType: forType,
-        image: renderPolishInput(design, side),
+        // one picture per side: the doodle in red ink, then in blue ink
+        image: renderPolishInput(design, "r"),
+        imageB: renderPolishInput(design, "b"),
+        sideColored: strokes.some((s) => s.color === "auto"),
         style,
         hint: hint.trim() || undefined,
       });
@@ -169,16 +184,29 @@ export function AiPolishPanel({
       );
       // Prepare the cut-out now: the card shows it, and the 3D preview gets
       // it from the cache without flashing the wire figure.
-      let cutout: string | null = null;
-      try {
-        const { loadPaperArt } = await import("@/game/paper3d");
-        cutout = (await loadPaperArt(out.url)).cutout.front.toDataURL();
-      } catch {
-        cutout = null;
-      }
+      const cut = async (url: string | undefined) => {
+        if (!url) return null;
+        try {
+          const { loadPaperArt } = await import("@/game/paper3d");
+          return (await loadPaperArt(url)).cutout.front.toDataURL();
+        } catch {
+          return null;
+        }
+      };
+      const [cutout, cutoutB] = await Promise.all([
+        cut(out.url),
+        cut(out.urlB),
+      ]);
       setPhase({
         kind: "result",
-        result: { id: out.id, url: out.url, cutout, type: forType },
+        result: {
+          id: out.id,
+          url: out.url,
+          urlB: out.urlB,
+          cutout,
+          cutoutB,
+          type: forType,
+        },
       });
     } catch (error) {
       const code = (error as { code?: string; status?: number } | null)?.code;
@@ -223,6 +251,7 @@ export function AiPolishPanel({
       ) : phase.kind === "result" ? (
         <ResultCard
           result={phase.result}
+          side={side}
           cost={cost}
           canRetry={!noQuota && strokes.length > 0}
           onUse={() => {
@@ -235,8 +264,8 @@ export function AiPolishPanel({
       ) : (
         <>
           <p className="mt-1 text-base text-pencil">
-            照着你的线稿重新画成插画，剪下来立在「{PIECE_TYPE_LABELS[type]}
-            」的底座上。
+            照着你的线稿重新画成插画，红方、黑方各画一张，剪下来立在「
+            {PIECE_TYPE_LABELS[type]}」的底座上。
           </p>
           <Row label="画风">
             <DoodleSegmented
@@ -447,6 +476,7 @@ function Sketching({ startedAt }: { startedAt: number }) {
 
 function ResultCard({
   result,
+  side,
   cost,
   canRetry,
   onUse,
@@ -454,33 +484,82 @@ function ResultCard({
   onDismiss,
 }: {
   result: Result;
+  /** The side shown in the workshop now (its picture is marked). */
+  side: Side;
   cost: number;
   canRetry: boolean;
   onUse: () => void;
   onRetry: () => void;
   onDismiss: () => void;
 }) {
+  const pictures: {
+    side: Side;
+    label: string;
+    src: string;
+    rotate: number;
+  }[] = [
+    {
+      side: "r",
+      label: "红方",
+      src: result.cutout ?? result.url,
+      rotate: -1.5,
+    },
+  ];
+  if (result.urlB)
+    pictures.push({
+      side: "b",
+      label: "黑方",
+      src: result.cutoutB ?? result.urlB,
+      rotate: 1.2,
+    });
+  const pair = pictures.length > 1;
   return (
     <div className="pg-pop-in mt-4" data-testid="ai-result">
-      <DoodleCard
-        tape
-        rotate={-1.5}
-        className="mx-auto w-full max-w-[260px] p-3"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 40%, #fffdf6, #f1e9d6 90%)",
-        }}
-      >
-        <img
-          src={result.cutout ?? result.url}
-          alt="AI 润色结果"
-          className="mx-auto aspect-square w-full object-contain drop-shadow-[2px_4px_3px_rgba(43,36,32,0.25)]"
-          draggable={false}
-        />
-      </DoodleCard>
+      <div className="mx-auto flex max-w-[360px] justify-center gap-3">
+        {pictures.map((p) => (
+          <figure
+            key={p.side}
+            className="min-w-0 flex-1"
+            style={{ maxWidth: pair ? 170 : 260 }}
+            data-testid={`ai-result-${p.side}`}
+          >
+            <DoodleCard
+              tape={p.side === "r"}
+              rotate={p.rotate}
+              className="w-full p-2"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 40%, #fffdf6, #f1e9d6 90%)",
+                outline:
+                  pair && p.side === side
+                    ? `2px dashed ${sideColor(p.side)}`
+                    : undefined,
+                outlineOffset: 3,
+              }}
+            >
+              <img
+                src={p.src}
+                alt={`AI 润色结果 · ${p.label}`}
+                className="mx-auto aspect-square w-full object-contain drop-shadow-[2px_4px_3px_rgba(43,36,32,0.25)]"
+                draggable={false}
+              />
+            </DoodleCard>
+            {pair && (
+              <figcaption
+                className="mt-1.5 text-center font-hand text-lg"
+                style={{ color: sideColor(p.side) }}
+              >
+                {p.label}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
       <p className="mt-3 text-center font-hand text-xl text-pencil">
-        「{PIECE_TYPE_LABELS[result.type]}
-        」剪好啦！用上它，棋子就会变成这张纸片立牌。
+        「{PIECE_TYPE_LABELS[result.type]}」剪好啦！用上它，
+        {pair
+          ? "红方、黑方的棋子就会变成各自的纸片立牌。"
+          : "棋子就会变成这张纸片立牌。"}
       </p>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         <DoodleButton
@@ -496,7 +575,7 @@ function ResultCard({
           tone="purple"
           data-testid="ai-retry"
           disabled={!canRetry}
-          title={`再画一张，消耗 ${cost} 次`}
+          title={`再画一对（红黑各一张），消耗 ${cost} 次`}
           onClick={onRetry}
         >
           再来一张

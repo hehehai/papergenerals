@@ -2,7 +2,7 @@
  * Hand-drawn look for 2D canvases: pencil lines, colored-pencil hatching,
  * notebook paper, the xiangqi board and little doodles.
  */
-import type { Side } from "@papergenerals/game";
+import { SIDE_INK, type Side } from "@papergenerals/game";
 
 export const FONTS = {
   brush: '"Ma Shan Zheng"',
@@ -11,9 +11,9 @@ export const FONTS = {
 } as const;
 
 export const INK = {
-  r: "#d9480f",
+  r: SIDE_INK.r,
   rDeep: "#b02a10",
-  b: "#3b4cc0",
+  b: SIDE_INK.b,
   bDeep: "#24308a",
   pencil: "#3a3530",
   paper: "#f3eee2",

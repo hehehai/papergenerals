@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PIECE_TYPES, type PieceType } from "./rules";
+import { PIECE_TYPES, type PieceType, type Side } from "./rules";
 
 /**
  * A user-drawn piece is stored as vector strokes (not pixels): small, easy to
@@ -11,6 +11,19 @@ export const MAX_POINTS_PER_STROKE = 400;
 export const MAX_POINTS_TOTAL = 3000;
 
 const coord = z.number().min(-0.05).max(1.05);
+
+/**
+ * The side colours ("auto" strokes and stickers): red = vermilion, black =
+ * ballpoint blue. The web app's `INK.r` / `INK.b` (game/art.ts) are these.
+ */
+export const SIDE_INK = {
+  r: "#d9480f",
+  b: "#3b4cc0",
+} as const satisfies Record<Side, string>;
+
+/** A stroke's colour on one side: "auto" becomes the side colour. */
+export const strokeColorOf = (color: "auto" | string, side: Side) =>
+  color === "auto" ? SIDE_INK[side] : color;
 
 export const strokeSchema = z.object({
   pts: z
@@ -120,10 +133,19 @@ export type PieceDecor = z.infer<typeof pieceDecorSchema>;
 export const AI_MEDIA_URL_RE =
   /^\/media\/ai\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(png|jpeg|jpg|webp)$/;
 
-/** A picture of the piece (AI polish result) shown as a paper standee. */
+/**
+ * A picture of the piece (AI polish result) shown as a paper standee. One
+ * polish draws two pictures from the same doodle: `url` with the "auto"
+ * strokes in the red side's vermilion, `urlB` in the black side's blue.
+ * Designs from before that have only `url`; both sides then show it (use
+ * `aiArtUrlOf`).
+ */
 export const aiPieceArtSchema = z.object({
   kind: z.literal("paper"),
+  /** The red side's picture (and the black side's, without `urlB`). */
   url: z.string().max(200).regex(AI_MEDIA_URL_RE),
+  /** The black side's picture. */
+  urlB: z.string().max(200).regex(AI_MEDIA_URL_RE).optional(),
   /** The generation the image came from (ai_generations.id). */
   aiId: z
     .string()
@@ -131,6 +153,10 @@ export const aiPieceArtSchema = z.object({
     .optional(),
 });
 export type AiPieceArt = z.infer<typeof aiPieceArtSchema>;
+
+/** The picture an AI art shows on one side (old single-picture art: `url`). */
+export const aiArtUrlOf = (art: AiPieceArt, side: Side) =>
+  side === "b" && art.urlB ? art.urlB : art.url;
 
 /**
  * Character art that ships with the app (drawn client-side, no network):
