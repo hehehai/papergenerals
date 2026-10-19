@@ -21,7 +21,7 @@ const homeContent = {
     demoSwitch: t({ zh: "演示哪种棋", en: "Game in the demo" }),
     menu: {
       ai: t({ zh: "人机对战", en: "vs Computer" }),
-      aiHint: t({ zh: "和电脑练练", en: "Practice" }),
+      aiHint: t({ zh: "象棋 / 国际象棋", en: "Xiangqi or chess" }),
       workshop: t({ zh: "棋子工坊", en: "Workshop" }),
       workshopHint: t({ zh: "画你的棋子", en: "Draw your pieces" }),
     },

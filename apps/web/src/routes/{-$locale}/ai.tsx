@@ -1,3 +1,4 @@
+import { isVariant, type Variant, variantInfo } from "@papergenerals/game";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { AiGameView } from "@/components/features/game/ai-game-view";
@@ -13,6 +14,11 @@ export const Route = createFileRoute("/{-$locale}/ai")({
       ...metaOf(getIntlayer("ai-page", toLocale(params.locale))),
       url: "/ai",
     }),
+  // `?play=chess`: this tab is playing its saved chess game (set when a game
+  // starts or is continued, so a refresh comes back to it). Links into /ai
+  // (header, home page, menus) carry none and open the setup page.
+  validateSearch: (s: Record<string, unknown>): { play?: Variant } =>
+    isVariant(s.play) && variantInfo(s.play).playable ? { play: s.play } : {},
   ssr: false,
   component: AiGameView,
 });

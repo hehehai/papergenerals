@@ -38,15 +38,11 @@ const aiGameContent = {
     computer: t({ zh: "电脑", en: "Computer" }),
     you: t({ zh: "你", en: "You" }),
     engineFailed: t({
-      zh: "电脑走神了，点「重新开始」或刷新试试",
-      en: "The computer zoned out. Try “Start over” or refresh the page.",
+      zh: "电脑走神了，点「新的一局」重开或刷新试试",
+      en: "The computer zoned out. Try “New game” or refresh the page.",
     }),
     hintToast: insert(t({ zh: "提示：{{move}}", en: "Hint: {{move}}" })),
     confirmResign: t({ zh: "确定认输吗？", en: "Really resign?" }),
-    confirmRestart: t({
-      zh: "放弃这一局，重新开始？",
-      en: "Give up this game and start over?",
-    }),
     levelChanged: insert(
       t({
         zh: "换成「{{level}}」电脑",
@@ -85,7 +81,7 @@ const aiGameContent = {
       hinting: t({ zh: "想想…", en: "Hmm…" }),
       hint: t({ zh: "✎ 提示", en: "✎ Hint" }),
       resign: t({ zh: "认输", en: "Resign" }),
-      restart: t({ zh: "重新开始", en: "Start over" }),
+      newGame: t({ zh: "✚ 新的一局", en: "✚ New game" }),
       view: t({ zh: "◎ 视角", en: "◎ Reset view" }),
       classicOn: t({ zh: "✓ 只看经典棋子", en: "✓ Classic pieces only" }),
       classicOff: t({ zh: "只看经典棋子", en: "Classic pieces only" }),
@@ -107,7 +103,64 @@ const aiGameContent = {
         zh: "电脑的难度（马上生效）",
         en: "Computer level (changes right away)",
       }),
-      setup: t({ zh: "重新设置对局…", en: "New game settings…" }),
+    },
+    /** 「新的一局」 panel during a game. */
+    newGame: {
+      title: t({ zh: "新的一局", en: "New game" }),
+      saved: t({
+        zh: "这盘会自动保存：换棋种或离开后，随时可以回来接着下。",
+        en: "This game is saved: switch games or leave, and come back to it anytime.",
+      }),
+      restart: t({ zh: "↻ 重新开始", en: "↻ Start over" }),
+      restartHint: insert(
+        t({
+          zh: "{{variant}} · 同样的设置马上再来一盘",
+          en: "{{variant}} · same settings, right away",
+        })
+      ),
+      restartConfirm: t({
+        zh: "这盘的进度会丢掉，确定重新开始？",
+        en: "This game’s progress will be lost. Start over?",
+      }),
+      switchTo: insert(
+        t({ zh: "换成{{variant}}", en: "Switch to {{variant}}" })
+      ),
+      switchHint: t({
+        zh: "新开一盘，难度、执子、计时照旧",
+        en: "A new game with the same level, side and clock",
+      }),
+      continueOther: insert(
+        t({ zh: "回到{{variant}}那盘", en: "Back to your {{variant}} game" })
+      ),
+      continueOtherHint: insert(
+        t({
+          zh: "{{round}} · 接着下",
+          en: "{{round}} · pick up where you left off",
+        })
+      ),
+      newOther: insert(
+        t({
+          zh: "或者新开一盘{{variant}}（替换掉没下完的那盘）",
+          en: "or start a new {{variant}} game (replaces the unfinished one)",
+        })
+      ),
+      more: t({ zh: "⚙ 更多设置…", en: "⚙ More settings…" }),
+      moreHint: t({
+        zh: "回到设置页：棋种、难度、执子、计时",
+        en: "Back to setup: game, level, side, clock",
+      }),
+      end: t({ zh: "✕ 结束这一盘", en: "✕ End this game" }),
+      endHint: t({
+        zh: "不下了：这盘不保存，回到设置页",
+        en: "Stop here: this game isn’t kept, back to setup",
+      }),
+      endConfirm: t({
+        zh: "这盘不会保存，确定结束？",
+        en: "This game won’t be kept. End it?",
+      }),
+      yes: t({ zh: "确定", en: "Yes" }),
+      no: t({ zh: "算了", en: "No" }),
+      cancel: t({ zh: "取消", en: "Cancel" }),
     },
     result: {
       hints: insert(
@@ -175,7 +228,28 @@ const aiGameContent = {
       },
       clock: t({ zh: "计时", en: "Clock" }),
       start: t({ zh: "开局！", en: "Let’s play!" }),
-      resume: t({ zh: "继续刚才那局", en: "Continue last game" }),
+      /** 「继续上一盘」 cards (unfinished saved games, one per game). */
+      continue: {
+        title: t({ zh: "继续上一盘", en: "Continue where you left off" }),
+        round: insert(
+          t({ zh: "{{variant}} · {{round}}", en: "{{variant}} · {{round}}" })
+        ),
+        meta: insert(
+          t({
+            zh: "{{level}}电脑 · 你是{{side}} · {{clock}}",
+            en: "{{level}} computer · you’re {{side}} · {{clock}}",
+          })
+        ),
+        yourMove: t({ zh: "轮到你走", en: "Your move" }),
+        computerMove: t({ zh: "轮到电脑", en: "Computer’s move" }),
+        open: t({ zh: "接着下 →", en: "Continue →" }),
+      },
+      replaces: insert(
+        t({
+          zh: "开局会替换掉没下完的那盘{{variant}}。",
+          en: "Starting replaces your unfinished {{variant}} game.",
+        })
+      ),
       lobby: t({ zh: "回大厅", en: "Lobby" }),
     },
   },

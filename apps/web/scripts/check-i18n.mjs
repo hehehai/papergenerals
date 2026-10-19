@@ -50,6 +50,8 @@ const EXCLUDED = {
   // translate the codes), and names stored for both players
   "game-server": "room server: Chinese fallbacks next to error codes",
   "functions/sign-in-password.ts": "server function: fallbacks next to codes",
+  // unit tests (pnpm --filter web test): not shipped, name the UI in Chinese
+  "game/__tests__": "unit tests",
 };
 
 /** Chinese that stays on purpose (the 纸上谈兵 wordmark, language names…). */
