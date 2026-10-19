@@ -65,7 +65,6 @@ import {
   movingPieceOf,
   playCue,
   resultCue,
-  useClockTick,
   useCueOnChange,
   useGameAudio,
   useVoicePreset,
@@ -619,33 +618,48 @@ export function AiGameView() {
   };
 
   // ------------------------------------------------------------ clocks
-  const [, tick] = useState(0);
-  const timed = !!game?.timeControl;
-  useEffect(() => {
-    if (!timed) return;
-    const t = setInterval(() => tick((n) => n + 1), 250);
-    return () => clearInterval(t);
-  }, [timed]);
   useEffect(() => {
     const s = gameRef.current;
     if (!s || !playing || !s.clocks) return;
     const left = aiRemainingMs(s, turn, turn, true);
-    if (left !== null && left <= 0) {
+    if (left === null) return;
+    const startedAt = s.turnStartedAt;
+    const movesAtStart = s.moves;
+    const timeout = () => {
+      const current = gameRef.current;
+      if (
+        !current ||
+        current.turnStartedAt !== startedAt ||
+        current.moves !== movesAtStart
+      )
+        return;
+      const remaining = aiRemainingMs(current, turn, turn, true);
+      if (remaining === null || remaining > 0) return;
       engine.cancel();
       setPromo(null);
       // The variant decides (chess: a bare king can't win → draw), like rooms.
-      const { game: g } = replay(s.moves, variantOf(s));
+      const { game: g } = replay(current.moves, variantOf(current));
       g.timeout(turn);
       setGame({
-        ...s,
-        clocks: settledClocks(s),
+        ...current,
+        clocks: settledClocks(current),
         ended: {
           result: g.result ?? other(turn),
           reason: g.reason ?? "timeout",
         },
       });
-    }
-  });
+    };
+    const timer = setTimeout(timeout, Math.max(0, left));
+    return () => clearTimeout(timer);
+  }, [
+    engine,
+    game?.clocks,
+    game?.id,
+    game?.turnStartedAt,
+    playing,
+    setGame,
+    turn,
+  ]);
 
   // Result jingle (not for a finished game found on load) and my clock.
   useCueOnChange(
@@ -657,11 +671,6 @@ export function AiGameView() {
     outcome && game ? resultCue(outcome.result, game.human) : null,
     animating
   );
-  useClockTick(
-    game ? aiRemainingMs(game, human, turn, playing) : null,
-    playing && turn === human
-  );
-
   // Test hook (dev only): click a board square without raycasting.
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -723,6 +732,10 @@ export function AiGameView() {
               captured={caps[top]}
               className={compact ? "min-w-0 flex-1" : undefined}
               clock={aiRemainingMs(game, top, turn, playing)}
+              clockBase={playing && game.clocks ? game.clocks[top] : undefined}
+              clockStartedAt={
+                playing && turn === top ? game.turnStartedAt : null
+              }
               compact={compact}
               meta={levelLabel}
               name={t.computer.value}
@@ -743,6 +756,12 @@ export function AiGameView() {
               captured={caps[bottom]}
               className={compact ? undefined : "mt-auto"}
               clock={aiRemainingMs(game, bottom, turn, playing)}
+              clockBase={
+                playing && game.clocks ? game.clocks[bottom] : undefined
+              }
+              clockStartedAt={
+                playing && turn === bottom ? game.turnStartedAt : null
+              }
               compact={compact}
               meta={bottom === "r" ? t.player.first : t.player.second}
               name={myName}

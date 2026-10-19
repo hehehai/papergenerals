@@ -1,3 +1,4 @@
+import { loadCustomImage } from "./image-assets";
 /**
  * L1.5 纸片立牌: a picture of the piece (the AI polish result, drawn on a
  * white background) cut out like a sticker — background removed, white
@@ -16,11 +17,13 @@ import {
   CUT_INK,
   cutoutLayers,
   PAPER_BACK,
+  preserveInteriorHoles,
   type PaperCutout,
 } from "./cutout";
 import { characterCutout } from "./sets/kit";
 import { getLoadedSet, loadSet } from "./sets";
 import { sketchCutout, sketchKey } from "./sketch-cutout";
+import { paperEdgeGeometry } from "./paper-edge-geometry";
 
 /** Working resolution of the cut-out (longest side of the source image). */
 const WORK = 512;
@@ -176,7 +179,10 @@ function removeBackground(img: ImageData) {
 }
 
 /** Cut a picture out (see module doc). Throws when nothing is left. */
-export function makeCutout(img: CanvasImageSource & { width: number }) {
+export function makeCutout(
+  img: CanvasImageSource & { width: number },
+  preserveAlpha = false
+) {
   const iw = (img as HTMLImageElement).naturalWidth || img.width;
   const ih =
     (img as HTMLImageElement).naturalHeight ||
@@ -188,7 +194,9 @@ export function makeCutout(img: CanvasImageSource & { width: number }) {
   const sctx = src.getContext("2d", { willReadFrequently: true })!;
   sctx.drawImage(img, 0, 0, w, h);
   const data = sctx.getImageData(0, 0, w, h);
-  const alpha = removeBackground(data);
+  const alpha = preserveAlpha
+    ? Uint8Array.from({ length: w * h }, (_, i) => data.data[i * 4 + 3]!)
+    : removeBackground(data);
 
   let minX = w;
   let minY = h;
@@ -228,6 +236,8 @@ export function makeCutout(img: CanvasImageSource & { width: number }) {
     seed,
     size,
   });
+
+  if (preserveAlpha) preserveInteriorHoles(crop, front, back, edge);
 
   return {
     front,
@@ -375,10 +385,16 @@ export function loadPaperArt(url: string): Promise<PaperAsset> {
   if (hit) return Promise.resolve(hit);
   let p = pending.get(url);
   if (!p) {
-    p = loadImage(url)
+    const custom = url.startsWith("/media/custom/");
+    p = (custom ? loadCustomImage(url) : loadImage(url))
       .then((img) => {
-        const asset = assetFromCutout(makeCutout(img));
+        const asset = assetFromCutout(makeCutout(img, custom));
         assets.set(url, asset);
+        if (assets.size > 48) {
+          const [oldKey, old] = assets.entries().next().value!;
+          assets.delete(oldKey);
+          disposeAsset(old);
+        }
         return asset;
       })
       .finally(() => pending.delete(url));
@@ -414,6 +430,9 @@ export function paperFrame(asset: PaperAsset, height = MAX_H) {
 const unitPlane = new THREE.PlaneGeometry(1, 1);
 unitPlane.translate(0, 0.5, 0);
 unitPlane.userData.shared = true;
+
+const edgeLayers = paperEdgeGeometry(CARD_THICKNESS);
+edgeLayers.userData.shared = true;
 
 let standMaterial: THREE.MeshBasicMaterial | null = null;
 function standMat() {
@@ -465,11 +484,9 @@ export function buildPaperStandee(asset: PaperAsset, height = MAX_H) {
   back.position.z = -t / 2;
   card.add(front, back);
   // a few silhouette layers in between read as the card's cut edge
-  for (const z of [-0.25, 0, 0.25]) {
-    const e = new THREE.Mesh(unitPlane, asset.edge);
-    e.position.z = z * t;
-    card.add(e);
-  }
+  const edge = new THREE.Mesh(edgeLayers, asset.edge);
+  edge.scale.z = height / MAX_H;
+  card.add(edge);
   group.add(card);
 
   // folded paper stand behind the card

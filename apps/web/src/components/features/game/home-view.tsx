@@ -62,10 +62,6 @@ export function HomeView({ user }: { user: HomeUser | null }) {
   // Autoplaying demo board: 中国象棋 and 国际象棋 take turns (home-demo.ts).
   const board = useIntlayer("board");
   const labelsRef = useRef({
-    xiangqi: { title: "", motto: "", redFirst: "" },
-    chess: { title: "", motto: "", redFirst: "" },
-  });
-  labelsRef.current = {
     xiangqi: {
       title: board.paper.title.value,
       motto: board.paper.motto.value,
@@ -76,10 +72,33 @@ export function HomeView({ user }: { user: HomeUser | null }) {
       motto: board.paperChess.motto.value,
       redFirst: board.paperChess.redFirst.value,
     },
-  };
+  });
+  useEffect(() => {
+    labelsRef.current = {
+      xiangqi: {
+        title: board.paper.title.value,
+        motto: board.paper.motto.value,
+        redFirst: board.paper.redFirst.value,
+      },
+      chess: {
+        title: board.paperChess.title.value,
+        motto: board.paperChess.motto.value,
+        redFirst: board.paperChess.redFirst.value,
+      },
+    };
+  }, [
+    board.paper.title.value,
+    board.paper.motto.value,
+    board.paper.redFirst.value,
+    board.paperChess.title.value,
+    board.paperChess.motto.value,
+    board.paperChess.redFirst.value,
+  ]);
   const [demoVariant, setDemoVariant] = useState<Variant>("xiangqi");
+  const demoSectionRef = useRef<HTMLElement>(null);
   const coverRef = useRef<HTMLCanvasElement>(null);
   const demo = useRef<HomeDemo | null>(null);
+  const demoPaused = useRef(false);
   const alive = useRef(true);
   const onReady = useCallback(
     (scene: BoardScene) => {
@@ -103,6 +122,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
           animate: !still,
           onVariant: setDemoVariant,
         });
+        demo.current.setPaused(demoPaused.current);
         if (import.meta.env.DEV)
           (window as unknown as { __pgHomeDemo?: HomeDemo }).__pgHomeDemo =
             demo.current;
@@ -116,6 +136,31 @@ export function HomeView({ user }: { user: HomeUser | null }) {
       alive.current = false;
       demo.current?.stop();
       demo.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    const section = demoSectionRef.current;
+    if (!section) return;
+    const update = () => {
+      demoPaused.current = document.hidden || !visible;
+      demo.current?.setPaused(demoPaused.current);
+    };
+    const rect = section.getBoundingClientRect();
+    let visible =
+      rect.bottom > 0 &&
+      rect.top < window.innerHeight &&
+      rect.width > 0 &&
+      rect.height > 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      update();
+    });
+    observer.observe(section);
+    document.addEventListener("visibilitychange", update);
+    update();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
     };
   }, []);
 
@@ -203,6 +248,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
 
         {/* middle: the demo board */}
         <section
+          ref={demoSectionRef}
           aria-label={c.demo.value}
           className="relative flex min-w-0 flex-col max-lg:order-last max-lg:mt-4 lg:pt-36"
         >

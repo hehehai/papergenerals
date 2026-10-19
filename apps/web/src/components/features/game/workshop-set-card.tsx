@@ -55,6 +55,7 @@ import { SlotMark } from "./slot-mark";
 export type PieceStatus = "drawn" | "ai" | "builtin" | "classic";
 
 export function pieceStatusOf(d: PieceDesign | null): PieceStatus {
+  if (d?.collage || d?.art?.kind === "custom") return "drawn";
   if (builtinArtOf(d)) return "builtin";
   if (paperArtOf(d)?.kind === "paper") return "ai";
   return hasDrawing(d) ? "drawn" : "classic";

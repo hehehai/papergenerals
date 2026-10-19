@@ -334,6 +334,7 @@ export function SetGallery({
 export type PieceSource = "builtin" | "sketch" | "wire" | "paper";
 
 export function pieceSourceOf(d: PieceDesign | null): PieceSource {
+  if (d?.collage || d?.art?.kind === "custom") return "sketch";
   if (builtinArtOf(d)) return "builtin";
   return paperArtOf(d) ? "paper" : drawingDisplayOf(d);
 }

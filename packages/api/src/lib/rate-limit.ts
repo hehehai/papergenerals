@@ -1,7 +1,7 @@
 import { getRuntimeEnv } from "@papergenerals/common/runtime-env";
 
 /** Workers Rate Limiting bindings declared in apps/web/wrangler.toml. */
-export type RateLimitBinding = "RL_AI" | "RL_ROOM";
+export type RateLimitBinding = "RL_AI" | "RL_ROOM" | "RL_WORKSHOP";
 
 interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;

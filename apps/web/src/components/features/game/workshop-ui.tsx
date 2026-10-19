@@ -242,7 +242,7 @@ export function Swatch({
   );
 }
 
-/** Native range input with a pencil look (grey line, orange fill, hatched knob). */
+/** Native range input with a paper track and a colored-pencil thumb. */
 export function DoodleRange({
   value,
   min,
@@ -274,14 +274,7 @@ export function DoodleRange({
       onChange={(e) => onChange(Number(e.target.value))}
       onKeyUp={onCommit}
       onPointerUp={onCommit}
-      className={cn(
-        "dd-focus h-6 cursor-pointer appearance-none bg-transparent",
-        "[&::-webkit-slider-runnable-track]:h-[4px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(90deg,#e8643a_var(--pct),#c9c4cc_var(--pct))]",
-        "[&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-[18px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#8f3a20] [&::-webkit-slider-thumb]:bg-[repeating-linear-gradient(-41deg,#e8643a_0_2px,#fff1e2_2px_4px)]",
-        "[&::-moz-range-track]:h-[4px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[#c9c4cc] [&::-moz-range-progress]:h-[4px] [&::-moz-range-progress]:bg-[#e8643a]",
-        "[&::-moz-range-thumb]:size-[16px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#8f3a20] [&::-moz-range-thumb]:bg-[#f39a6a]",
-        className
-      )}
+      className={cn("dd-range dd-focus", className)}
       style={{ "--pct": `${pct}%` } as React.CSSProperties}
       {...aria}
     />

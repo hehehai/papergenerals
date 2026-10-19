@@ -118,3 +118,59 @@ export function cutoutLayers(
   );
   return { front, back, edge };
 }
+
+/** Keep enclosed transparent holes open when a paper border grows around art. */
+export function preserveInteriorHoles(
+  source: HTMLCanvasElement,
+  front: HTMLCanvasElement,
+  back: HTMLCanvasElement,
+  edge: HTMLCanvasElement
+) {
+  const w = source.width,
+    h = source.height,
+    n = w * h;
+  const src = source.getContext("2d")!.getImageData(0, 0, w, h).data;
+  const outside = new Uint8Array(n),
+    queue = new Int32Array(n);
+  let head = 0,
+    tail = 0;
+  const add = (p: number) => {
+    if (!outside[p] && src[p * 4 + 3]! < 255) {
+      outside[p] = 1;
+      queue[tail++] = p;
+    }
+  };
+  for (let x = 0; x < w; x++) {
+    add(x);
+    add((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    add(y * w);
+    add(y * w + w - 1);
+  }
+  while (head < tail) {
+    const p = queue[head++]!,
+      x = p % w;
+    if (x > 0) add(p - 1);
+    if (x < w - 1) add(p + 1);
+    if (p >= w) add(p - w);
+    if (p + w < n) add(p + w);
+  }
+  const holes = canvas(w, h),
+    ctx = holes.getContext("2d")!,
+    data = ctx.createImageData(w, h);
+  for (let p = 0; p < n; p++)
+    if (!outside[p]) data.data[p * 4 + 3] = 255 - src[p * 4 + 3]!;
+  ctx.putImageData(data, 0, 0);
+  for (const target of [front, edge, back]) {
+    const t = target.getContext("2d")!;
+    t.save();
+    t.globalCompositeOperation = "destination-out";
+    if (target === back) {
+      t.translate(w, 0);
+      t.scale(-1, 1);
+    }
+    t.drawImage(holes, 0, 0);
+    t.restore();
+  }
+}
