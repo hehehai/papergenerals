@@ -11,3 +11,5 @@ export * from "./stored-moves";
 export * from "./ai-polish";
 export * from "./avatar";
 export * from "./chess/index";
+export * from "./tutor";
+export * from "./xiangqi/explain";

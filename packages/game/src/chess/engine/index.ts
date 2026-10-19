@@ -159,7 +159,11 @@ function noviceMove(
  */
 export function chessEngineSearch(
   moves: readonly Move[],
-  options: EngineSearchOptions = {}
+  options: EngineSearchOptions = {},
+  fen?: string
 ): EngineSearchResult {
-  return chessSearchBestMove(ChessEnginePosition.fromMoves(moves), options);
+  return chessSearchBestMove(
+    ChessEnginePosition.fromMoves(moves, fen),
+    options
+  );
 }

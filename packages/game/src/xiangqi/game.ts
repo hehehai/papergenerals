@@ -15,6 +15,7 @@ import type {
 } from "../game";
 import {
   applyMove,
+  boardFromFen,
   hasAnyLegalMove,
   inCheck,
   initialBoard,
@@ -23,6 +24,7 @@ import {
   notation,
   positionKey,
   wxfNotation,
+  xiangqiPositionProblems,
 } from "./rules";
 
 /** Plies without a capture before the game is drawn (60 moves each). */
@@ -34,16 +36,47 @@ export const NO_CAPTURE_PLY_LIMIT = 120;
  */
 export class XiangqiGame implements VariantGame {
   readonly variant = "xiangqi" as const;
-  board: Board = initialBoard();
-  turn: Side = "r";
+  board: Board;
+  turn: Side;
   moves: MoveRecord[] = [];
   result: GameResult | null = null;
   reason: EndReason | null = null;
-  private keys: string[] = [positionKey(this.board, "r")];
+  /** The FEN the game started from (null = the initial position). */
+  readonly startFen: string | null;
+  private keys: string[];
   private pliesSinceCapture = 0;
+  /** Who played the first move (red, unless a FEN says black is to move). */
+  private firstSide: Side;
 
-  static fromMoves(moves: readonly Move[]): XiangqiGame {
-    const game = new XiangqiGame();
+  /**
+   * A game from the initial position, or from any legal position given as
+   * FEN (lessons, puzzles; see boardFromFen). Throws when the position could
+   * never come up in a game (xiangqiPositionProblems). A position where the
+   * side to move has no legal move is already over.
+   */
+  constructor(fen?: string) {
+    if (fen === undefined) {
+      this.board = initialBoard();
+      this.turn = "r";
+      this.startFen = null;
+    } else {
+      const { board, turn } = boardFromFen(fen);
+      const problems = xiangqiPositionProblems(board, turn);
+      if (problems.length)
+        throw new Error(
+          `Impossible xiangqi position (${problems.join(", ")}): ${fen}`
+        );
+      this.board = board;
+      this.turn = turn;
+      this.startFen = positionKey(board, turn);
+    }
+    this.firstSide = this.turn;
+    this.keys = [positionKey(this.board, this.turn)];
+    if (fen !== undefined) this.evaluateEnd();
+  }
+
+  static fromMoves(moves: readonly Move[], fen?: string): XiangqiGame {
+    const game = new XiangqiGame(fen);
     for (const m of moves) {
       const res = game.play(m, game.turn);
       if (!res.ok)
@@ -124,9 +157,11 @@ export class XiangqiGame implements VariantGame {
       const start = seen[seen.length - 3]!;
       const cycle = this.moves.slice(start); // moves[i] leads to keys[i + 1]
       const perpetual = (s: Side) => {
-        // ply i (0-based) was played by red when i is even.
+        // ply i (0-based) was played by the first mover when i is even.
         const own = cycle.filter(
-          (_, j) => ((start + j) % 2 === 0 ? "r" : "b") === s
+          (_, j) =>
+            ((start + j) % 2 === 0 ? this.firstSide : other(this.firstSide)) ===
+            s
         );
         return own.length > 0 && own.every((m) => m.check);
       };

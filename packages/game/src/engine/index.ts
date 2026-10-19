@@ -21,19 +21,21 @@ export * from "../chess/engine/index";
 
 /**
  * Best move for the side to move after `moves` (from the initial position,
- * so repetition rules see the history). Throws for an illegal move list or
- * a variant without an engine.
+ * or from `fen` — lessons start from their own positions — so repetition
+ * rules see the history). Throws for an illegal move list or a variant
+ * without an engine.
  */
 export function engineSearch(
   variant: Variant,
   moves: readonly Move[],
-  options: EngineSearchOptions = {}
+  options: EngineSearchOptions = {},
+  fen?: string
 ): EngineSearchResult {
   switch (variant) {
     case "xiangqi":
-      return searchBestMove(EnginePosition.fromMoves(moves), options);
+      return searchBestMove(EnginePosition.fromMoves(moves, fen), options);
     case "chess":
-      return chessEngineSearch(moves, options);
+      return chessEngineSearch(moves, options, fen);
     default:
       throw new Error(`No engine for variant: ${variant}`);
   }

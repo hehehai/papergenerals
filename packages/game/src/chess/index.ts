@@ -10,7 +10,7 @@ import { ChessGame } from "./game";
 
 export const CHESS_RULES: VariantRules = {
   info: variantInfo("chess"),
-  newGame: () => new ChessGame(),
+  newGame: (fen) => new ChessGame(fen),
   // SAN in every language (Nf3, O-O, exd8=Q+).
   moveText: (record, locale) => moveText("chess", record, locale),
   // Figurines (♛); the board draws hand-drawn silhouettes.

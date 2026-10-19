@@ -395,3 +395,142 @@ export function wxfNotation(board: Board, { from, to }: Move): string {
   const op = dy > 0 ? "+" : "-";
   return head + op + (STRAIGHT.has(piece.type) ? Math.abs(dy) : fileNo(to[0]));
 }
+
+// ---------------------------------------------------------------- positions
+// Games may start from any legal position (lessons, puzzles): a FEN as
+// written by positionKey ("4k4/9/9/9/9/9/9/9/4R4/4K4 w").
+
+const TYPE_OF_LETTER: Record<string, XiangqiPieceType> = {
+  k: "K",
+  a: "A",
+  b: "B",
+  e: "B",
+  n: "N",
+  h: "N",
+  r: "R",
+  c: "C",
+  p: "P",
+};
+
+/**
+ * The board and side to move of a xiangqi FEN (`w` / `r` = red, `b` =
+ * black; red when missing). Pieces get ids rank by rank from red's back
+ * rank, file by file. Throws on a malformed FEN; whether the position can
+ * happen is `xiangqiPositionProblems`.
+ */
+export function boardFromFen(fen: string): { board: Board; turn: Side } {
+  const [placement = "", turn = "w"] = fen.trim().split(/\s+/);
+  const rows = placement.split("/");
+  if (rows.length !== 10) throw new Error(`Bad xiangqi FEN: ${fen}`);
+  const board = emptyBoard();
+  rows.forEach((row, i) => {
+    const y = 9 - i;
+    let x = 0;
+    for (const ch of row) {
+      if (ch >= "1" && ch <= "9") {
+        x += Number(ch);
+        continue;
+      }
+      const type = TYPE_OF_LETTER[ch.toLowerCase()];
+      if (!type || x > 8) throw new Error(`Bad xiangqi FEN: ${fen}`);
+      board[y]![x] = { side: ch === ch.toUpperCase() ? "r" : "b", type, id: 0 };
+      x++;
+    }
+    if (x !== 9) throw new Error(`Bad xiangqi FEN: ${fen}`);
+  });
+  if (!["w", "r", "b"].includes(turn))
+    throw new Error(`Bad xiangqi FEN: ${fen}`);
+  let id = 0;
+  for (let y = 0; y < 10; y++)
+    for (let x = 0; x < 9; x++) {
+      const p = board[y]![x];
+      if (p) board[y]![x] = { ...p, id: id++ };
+    }
+  return { board, turn: turn === "b" ? "b" : "r" };
+}
+
+/** Why a position could never come up in a game. */
+export type XiangqiPositionProblem =
+  | "king_count"
+  | "too_many_pieces"
+  | "king_outside_palace"
+  | "advisor_square"
+  | "elephant_square"
+  | "soldier_square"
+  | "kings_facing"
+  | "waiting_side_in_check";
+
+const MAX_PIECES: Record<XiangqiPieceType, number> = {
+  K: 1,
+  A: 2,
+  B: 2,
+  N: 2,
+  R: 2,
+  C: 2,
+  P: 5,
+};
+
+/**
+ * Everything wrong with a position (empty = it can come up in a game):
+ * one king each, no more pieces than a side starts with, kings and
+ * advisors in the palace, advisors / elephants on their own points,
+ * soldiers never behind their start rank (nor between the start files
+ * before crossing), the kings not facing each other, and the side that
+ * just moved not left in check.
+ */
+export function xiangqiPositionProblems(
+  board: Board,
+  turn: Side
+): XiangqiPositionProblem[] {
+  const problems = new Set<XiangqiPositionProblem>();
+  const counts: Record<Side, Record<string, number>> = { r: {}, b: {} };
+  for (let y = 0; y < 10; y++)
+    for (let x = 0; x < 9; x++) {
+      const p = board[y]?.[x];
+      if (!p) continue;
+      const t = xq(p.type);
+      counts[p.side][t] = (counts[p.side][t] ?? 0) + 1;
+      // Rank counted from the piece's own back rank.
+      const rank = p.side === "r" ? y : 9 - y;
+      switch (t) {
+        case "K":
+          if (!inPalace(p.side, x, y)) problems.add("king_outside_palace");
+          break;
+        case "A":
+          if (!(rank % 2 === 0 ? x === 3 || x === 5 : x === 4) || rank > 2)
+            problems.add("advisor_square");
+          break;
+        case "B":
+          if (
+            !(
+              (rank === 0 || rank === 4 ? x === 2 || x === 6 : false) ||
+              (rank === 2 && (x === 0 || x === 4 || x === 8))
+            )
+          )
+            problems.add("elephant_square");
+          break;
+        case "P":
+          if (rank < 3 || (rank <= 4 && x % 2 === 1))
+            problems.add("soldier_square");
+          break;
+      }
+    }
+  for (const side of ["r", "b"] as const) {
+    if (counts[side].K !== 1) problems.add("king_count");
+    for (const t of PIECE_TYPES)
+      if ((counts[side][t] ?? 0) > MAX_PIECES[t])
+        problems.add("too_many_pieces");
+  }
+  if (!problems.has("king_count")) {
+    const r = findKing(board, "r")!;
+    const b = findKing(board, "b")!;
+    if (r[0] === b[0]) {
+      let open = true;
+      for (let y = r[1] + 1; y < b[1]; y++) if (board[y]![r[0]]) open = false;
+      if (open) problems.add("kings_facing");
+    }
+    if (!problems.has("kings_facing") && inCheck(board, other(turn)))
+      problems.add("waiting_side_in_check");
+  }
+  return [...problems];
+}
