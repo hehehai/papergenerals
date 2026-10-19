@@ -3,7 +3,7 @@ import {
   avatarFromSeed,
   parseAvatar,
 } from "@papergenerals/game";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useAvatarUrl } from "@/game/avatar/use-avatar-url";
 import { cn } from "@/lib/utils";
 import { useIntlayer } from "react-intlayer";
@@ -18,6 +18,11 @@ export interface PgAvatarProps {
   /** Accessible name (e.g. the player's nickname). */
   name?: string | null;
   className?: string;
+  /**
+   * While a changed avatar is being drawn, keep showing the last drawing
+   * (editor thumbnails) instead of the blank disc.
+   */
+  keepPrevious?: boolean;
 }
 
 /**
@@ -31,6 +36,7 @@ export function PgAvatar({
   size = 44,
   name,
   className,
+  keepPrevious = false,
 }: PgAvatarProps) {
   const raw =
     typeof config === "string"
@@ -42,7 +48,10 @@ export function PgAvatar({
     () => parseAvatar(raw) ?? (seed ? avatarFromSeed(seed) : null),
     [raw, seed]
   );
-  const url = useAvatarUrl(resolved, size);
+  const fresh = useAvatarUrl(resolved, size);
+  const [last, setLast] = useState(fresh);
+  if (fresh && fresh !== last) setLast(fresh);
+  const url = fresh ?? (keepPrevious ? last : null);
   const c = useIntlayer("pg-avatar");
   return (
     <span

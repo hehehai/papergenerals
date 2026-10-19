@@ -3,6 +3,11 @@
  * dragged on it), one row of thumbnails per element (drawn with the other
  * current choices), the sticker palette by category with position presets,
  * size / rotation / colour, and 随机一个 / 恢复 / 保存.
+ *
+ * Order of drawing: the big preview first (straight onto a canvas, see
+ * AvatarCanvas), then the thumbnails in small batches (the avatar queue of
+ * use-avatar-url.ts and useStickerThumbs). On phones a smaller copy of the
+ * preview sticks under the header once the big one scrolls away.
  */
 import {
   AVATAR_ANCHORS,
@@ -19,10 +24,18 @@ import {
   type StickerId,
   serializeAvatar,
 } from "@papergenerals/game";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, PgAvatar, RoughBox } from "@/components/doodle";
 import { DoodleRange, Swatch } from "@/components/features/game/workshop-ui";
+import { AvatarCanvas } from "@/game/avatar/avatar-canvas";
 import { preloadAvatarRenderer } from "@/game/avatar/use-avatar-url";
 import { useAvatarText } from "@/game/avatar/avatar-text";
 import { AVATAR_FURS } from "@/game/avatar/meta";
@@ -33,9 +46,9 @@ import {
   stickerCanvases,
   stickerCategoryOf,
   stickerIdsOf,
-  stickerThumbs,
 } from "@/game/stickers";
 import { useStickerText } from "@/game/stickers/sticker-text";
+import { useStickerThumbs } from "@/game/stickers/use-sticker-thumbs";
 import { cn } from "@/lib/utils";
 
 /**
@@ -165,19 +178,29 @@ function stickerUrl(s: Sticker, config: AvatarConfig) {
   return u;
 }
 
-/** Big preview: the avatar without stickers + draggable sticker images. */
+/**
+ * Big preview: the avatar without stickers (drawn at once on a canvas) +
+ * draggable sticker images (client only).
+ */
 function Preview({
   config,
   size,
   selected,
   onSelect,
   onMove,
+  onDrawn,
+  stickers,
+  testId = "avatar-preview",
 }: {
   config: AvatarConfig;
   size: number;
   selected: number | null;
   onSelect: (i: number | null) => void;
   onMove: (i: number, x: number, y: number) => void;
+  onDrawn?: () => void;
+  /** Show the stickers (after hydration: they are drawn in the browser). */
+  stickers: boolean;
+  testId?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const stickerText = useStickerText();
@@ -194,14 +217,14 @@ function Preview({
   return (
     <div
       className="relative touch-none select-none"
-      data-testid="avatar-preview"
+      data-testid={testId}
       // stickers stop propagation: anything else deselects
       onPointerDown={() => onSelect(null)}
       ref={box}
       style={{ width: size, height: size }}
     >
-      <PgAvatar config={bare} size={size} />
-      {config.stickers.map((s, i) => {
+      <AvatarCanvas config={bare} onDrawn={onDrawn} size={size} />
+      {(stickers ? config.stickers : []).map((s, i) => {
         const w = 0.3 * s.scale * size;
         return (
           <img
@@ -268,15 +291,46 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
   const [tab, setTab] = useState(STICKER_CATEGORIES[0].id);
   const [mounted, setMounted] = useState(false);
   const [wide, setWide] = useState(true);
+  /** md and up: two columns, the preview column sticks (no mini preview). */
+  const [twoCols, setTwoCols] = useState(true);
+  const [large, setLarge] = useState(true);
   useEffect(() => {
     setMounted(true);
     void preloadAvatarRenderer();
-    const mq = window.matchMedia("(min-width: 640px)");
-    const on = () => setWide(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
+    const queries = [
+      ["(min-width: 640px)", setWide],
+      ["(min-width: 768px)", setTwoCols],
+      ["(min-width: 1024px)", setLarge],
+    ] as const;
+    const offs = queries.map(([q, set]) => {
+      const mq = window.matchMedia(q);
+      const on = () => set(mq.matches);
+      on();
+      mq.addEventListener("change", on);
+      return () => mq.removeEventListener("change", on);
+    });
+    return () => offs.forEach((off) => off());
   }, []);
+  // The big preview first: the thumbnails wait until it is drawn.
+  const [previewDrawn, setPreviewDrawn] = useState(false);
+  const onPreviewDrawn = useCallback(() => setPreviewDrawn(true), []);
+  // Phones: is the big preview scrolled out of sight (under the header)?
+  const bigRef = useRef<HTMLDivElement>(null);
+  const [bigGone, setBigGone] = useState(false);
+  useEffect(() => {
+    const el = bigRef.current;
+    if (twoCols || !el) {
+      setBigGone(false);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => setBigGone(!!e && !e.isIntersecting),
+      // gone once less than its lower third shows below the header
+      { rootMargin: "-72px 0px 0px 0px", threshold: 0.3 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [twoCols]);
   const savedKey = serializeAvatar(saved);
   // a newer saved avatar (after saving) becomes the draft's baseline
   const [lastSaved, setLastSaved] = useState(savedKey);
@@ -286,9 +340,13 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
     setSel(null);
   }
   const dirty = serializeAvatar(draft) !== savedKey;
-  const thumbs = mounted ? stickerThumbs() : null;
   const cat =
     STICKER_CATEGORIES.find((c) => c.id === tab) ?? STICKER_CATEGORIES[0];
+  // the tab on screen and the placed stickers first, then the rest
+  const thumbOf = useStickerThumbs(
+    [...stickerIdsOf(cat), ...draft.stickers.map((s) => s.id)],
+    mounted && previewDrawn
+  );
   const selected = sel !== null ? (draft.stickers[sel] ?? null) : null;
   const full = draft.stickers.length >= MAX_AVATAR_STICKERS;
 
@@ -316,6 +374,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
     ...patch,
   });
   const thumb = wide ? 64 : 52;
+  const bigSize = large ? 280 : twoCols ? 240 : 220;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -331,65 +390,99 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const preview = (size: number, testId?: string, onDrawn?: () => void) => (
+    <Preview
+      config={draft}
+      onDrawn={onDrawn}
+      onMove={(i, x, y) => patchSticker(i, { x, y })}
+      onSelect={setSel}
+      selected={sel}
+      size={size}
+      stickers={mounted}
+      testId={testId}
+    />
+  );
+  const actions = (size: "xs" | "sm") => (
+    <>
+      <DoodleButton
+        data-testid="avatar-random"
+        onClick={() => {
+          setDraft(randomAvatar());
+          setSel(null);
+        }}
+        size={size}
+        tone="yellow"
+      >
+        {c.random}
+      </DoodleButton>
+      <DoodleButton
+        data-testid="avatar-reset"
+        disabled={!dirty}
+        onClick={() => {
+          setDraft(saved);
+          setSel(null);
+        }}
+        size={size}
+        tone="ghost"
+      >
+        {c.reset}
+      </DoodleButton>
+      <DoodleButton
+        data-testid="avatar-save"
+        disabled={!dirty || saving}
+        onClick={() => void onSave(draft)}
+        size={size}
+        tone="green"
+      >
+        {saving ? c.saving : dirty ? c.save : c.saved}
+      </DoodleButton>
+    </>
+  );
+
   return (
     <div
-      className="grid gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] md:gap-8"
+      className="grid gap-6 md:grid-cols-[minmax(0,250px)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)]"
       data-testid="avatar-editor"
     >
       {/* preview + actions */}
       <div className="flex flex-col items-center gap-3 md:sticky md:top-24 md:self-start">
-        {mounted ? (
-          <Preview
-            config={draft}
-            onMove={(i, x, y) => patchSticker(i, { x, y })}
-            onSelect={setSel}
-            selected={sel}
-            size={wide ? 240 : 200}
-          />
-        ) : (
-          <PgAvatar config={draft} size={wide ? 240 : 200} />
-        )}
+        <div ref={bigRef}>{preview(bigSize, undefined, onPreviewDrawn)}</div>
         <p className="text-center font-hand text-lg text-pencil leading-snug">
           {draft.stickers.length ? c.hintStickers : c.hintEmpty}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <DoodleButton
-            data-testid="avatar-random"
-            onClick={() => {
-              setDraft(randomAvatar());
-              setSel(null);
-            }}
-            size="sm"
-            tone="yellow"
-          >
-            {c.random}
-          </DoodleButton>
-          <DoodleButton
-            data-testid="avatar-reset"
-            disabled={!dirty}
-            onClick={() => {
-              setDraft(saved);
-              setSel(null);
-            }}
-            size="sm"
-            tone="ghost"
-          >
-            {c.reset}
-          </DoodleButton>
-          <DoodleButton
-            data-testid="avatar-save"
-            disabled={!dirty || saving}
-            onClick={() => void onSave(draft)}
-            size="sm"
-            tone="green"
-          >
-            {saving ? c.saving : dirty ? c.save : c.saved}
-          </DoodleButton>
+          {actions("sm")}
         </div>
       </div>
 
       {/* choices */}
       <div className="min-w-0">
+        {/* phones: the preview follows you down the choices */}
+        {mounted && !twoCols && (
+          <div
+            aria-hidden={!bigGone}
+            className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-30 h-0"
+            data-testid="avatar-mini"
+            inert={!bigGone}
+          >
+            <div
+              className={cn(
+                "absolute inset-x-0 top-0 flex items-center gap-3 rounded-2xl border-[1.5px] border-[#2f2b3a] bg-[#fffdf6] px-3 py-2 shadow-[3px_4px_0_rgba(47,43,58,0.18)] transition duration-200 motion-reduce:transition-none",
+                bigGone
+                  ? "translate-y-0 opacity-100"
+                  : "pointer-events-none -translate-y-3 opacity-0"
+              )}
+            >
+              {preview(112, "avatar-preview-mini")}
+              <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+                <span className="font-hand text-[17px] text-pencil leading-tight">
+                  {c.previewLabel}
+                </span>
+                <div className="flex flex-wrap gap-1.5">{actions("xs")}</div>
+              </div>
+            </div>
+          </div>
+        )}
         <Row title={c.base} note={c.baseCount({ n: AVATAR_BASES.length })}>
           <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
             {AVATAR_BASES.map((base) => (
@@ -400,7 +493,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                 selected={draft.base === base}
                 testId={`base-${base}`}
               >
-                <PgAvatar config={look({ base })} size={thumb} />
+                <PgAvatar keepPrevious config={look({ base })} size={thumb} />
               </Choice>
             ))}
           </div>
@@ -416,7 +509,11 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                 selected={draft.expr === expr}
                 testId={`expr-${expr}`}
               >
-                <PgAvatar config={look({ expr })} size={thumb * 0.8} />
+                <PgAvatar
+                  keepPrevious
+                  config={look({ expr })}
+                  size={thumb * 0.8}
+                />
               </Choice>
             ))}
           </div>
@@ -432,7 +529,11 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                 selected={draft.bg === bg}
                 testId={`bg-${bg}`}
               >
-                <PgAvatar config={look({ bg })} size={thumb * 0.8} />
+                <PgAvatar
+                  keepPrevious
+                  config={look({ bg })}
+                  size={thumb * 0.8}
+                />
               </Choice>
             ))}
           </div>
@@ -447,6 +548,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
               testId="color-none"
             >
               <PgAvatar
+                keepPrevious
                 config={look({ color: undefined })}
                 size={thumb * 0.7}
               />
@@ -459,7 +561,11 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                 selected={draft.color === color}
                 testId={`color-${color}`}
               >
-                <PgAvatar config={look({ color })} size={thumb * 0.7} />
+                <PgAvatar
+                  keepPrevious
+                  config={look({ color })}
+                  size={thumb * 0.7}
+                />
               </Choice>
             ))}
           </div>
@@ -527,12 +633,12 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                   stroke="#4a4558"
                   strokeWidth={1.2}
                 />
-                {thumbs && (
+                {thumbOf(id) && (
                   <img
                     alt=""
                     className="size-full object-contain"
                     draggable={false}
-                    src={thumbs[id]}
+                    src={thumbOf(id)!}
                   />
                 )}
               </button>
@@ -558,8 +664,8 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
                     stroke={sel === i ? "#e0572e" : "#9a93a0"}
                     strokeWidth={sel === i ? 2 : 1.2}
                   />
-                  {thumbs && (
-                    <img alt="" className="size-6" src={thumbs[s.id]} />
+                  {thumbOf(s.id) && (
+                    <img alt="" className="size-6" src={thumbOf(s.id)!} />
                   )}
                   {stickerText.sticker(s.id)}
                 </button>

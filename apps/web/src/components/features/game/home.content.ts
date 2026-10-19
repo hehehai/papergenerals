@@ -13,6 +13,12 @@ const homeContent = {
     }),
     startPlaying: t({ zh: "开始下棋", en: "Start playing" }),
     demo: t({ zh: "对局演示", en: "Demo game" }),
+    /** The note above the demo board, per game on it. */
+    demoNote: {
+      xiangqi: t({ zh: "象棋，来吗？", en: "Xiangqi, ready?" }),
+      chess: t({ zh: "国际象棋也行！", en: "Chess? Ready!" }),
+    },
+    demoSwitch: t({ zh: "演示哪种棋", en: "Game in the demo" }),
     menu: {
       ai: t({ zh: "人机对战", en: "vs Computer" }),
       aiHint: t({ zh: "和电脑练练", en: "Practice" }),

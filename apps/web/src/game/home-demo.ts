@@ -1,0 +1,389 @@
+/**
+ * The home page's demo board: plays a few opening moves of 中国象棋, turns
+ * the notebook page over to 国际象棋 (Italian Game, both sides castle), and
+ * back, on one BoardScene (setVariant redraws the paper in place — no new
+ * WebGL context per switch). Loaded lazily with the rules (chess.js), so the
+ * home page's first screen does not carry them.
+ */
+import {
+  type Board,
+  createGame,
+  DEFAULT_SET,
+  type Move,
+  type Square,
+  type Variant,
+} from "@papergenerals/game";
+import { loadGameFonts } from "./art";
+import type { BoardScene, PaperLabels } from "./board-scene";
+import type { CanvasLocale } from "./canvas-fonts";
+
+/** 中国象棋: 炮二平五 马8进7 马二进三 车9平8 车一平二 马2进3 炮五进四 象7进5. */
+const XIANGQI_MOVES: [Square, Square][] = [
+  [
+    [7, 2],
+    [4, 2],
+  ],
+  [
+    [7, 9],
+    [6, 7],
+  ],
+  [
+    [7, 0],
+    [6, 2],
+  ],
+  [
+    [8, 9],
+    [7, 9],
+  ],
+  [
+    [8, 0],
+    [7, 0],
+  ],
+  [
+    [1, 9],
+    [2, 7],
+  ],
+  [
+    [4, 2],
+    [4, 6],
+  ],
+  [
+    [6, 9],
+    [4, 7],
+  ],
+];
+
+/** 国际象棋, Italian Game: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.O-O Nf6 5.d3 O-O. */
+const CHESS_MOVES = "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 e8g8";
+
+const sq = (s: string): Square => [s.charCodeAt(0) - 97, s.charCodeAt(1) - 49];
+
+interface DemoGame {
+  start: Board;
+  moves: { from: Square; to: Square; after?: Board }[];
+}
+
+/** The start position and every move (chess: with the board after it). */
+function demoGame(variant: Variant): DemoGame {
+  const game = createGame(variant);
+  const start = game.board;
+  if (variant !== "chess")
+    return { start, moves: XIANGQI_MOVES.map(([from, to]) => ({ from, to })) };
+  const moves = CHESS_MOVES.split(" ").map((u) => {
+    const m: Move = { from: sq(u.slice(0, 2)), to: sq(u.slice(2, 4)) };
+    if (!game.play(m, game.turn).ok) throw new Error(`demo move ${u}`);
+    // VariantGame.board is a new array after every move.
+    return { ...m, after: game.board };
+  });
+  return { start, moves };
+}
+
+export interface HomeDemoOptions {
+  scene: BoardScene;
+  /** A canvas laid over the board (hidden): the page that turns. */
+  cover: HTMLCanvasElement;
+  /** The words on the paper per variant (board.content.ts). */
+  labels: Record<Variant, PaperLabels>;
+  locale: CanvasLocale;
+  /** Alternate the games by itself (off under prefers-reduced-motion). */
+  auto: boolean;
+  /** Turn the page when switching (else switch at once). */
+  animate: boolean;
+  /** The game now on the board (for the note and the chips). */
+  onVariant: (variant: Variant) => void;
+}
+
+export interface HomeDemo {
+  /** Switch to this game now (the chips under the board). */
+  show(variant: Variant): void;
+  stop(): void;
+  /** How long the page takes to turn (ms; screenshots slow it down). */
+  turnMs: number;
+  /** Pages turned so far (tests). */
+  switches: number;
+  scene: BoardScene;
+}
+
+const MOVE_GAP = 1300;
+const END_PAUSE = 2500;
+
+export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
+  const { scene, cover } = opts;
+  const games = new Map<Variant, DemoGame>();
+  const gameOf = (v: Variant) => {
+    let g = games.get(v);
+    if (!g) {
+      g = demoGame(v);
+      games.set(v, g);
+    }
+    return g;
+  };
+  let stopped = false;
+  /** The game on the board now / asked for with show(). */
+  let current: Variant = scene.variant;
+  let wanted: Variant | null = null;
+  let wake: (() => void) | null = null;
+  const sleep = (ms: number) =>
+    new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        wake = null;
+        resolve();
+      };
+      const timer = setTimeout(done, ms);
+      wake = done;
+    });
+  const interrupted = () => stopped || wanted !== null;
+
+  /** Lay a game out on the scene (its start position, no trails). */
+  const setUp = (variant: Variant) => {
+    const t0 = performance.now();
+    if (scene.variant !== variant)
+      scene.setVariant(variant, opts.labels[variant]);
+    scene.setPosition(gameOf(variant).start, { r: [], b: [] });
+    scene.clearTrails();
+    current = variant;
+    // How long the switch blocks the page (see devtools / tests).
+    performance.measure(`pg-demo-setup-${variant}`, { start: t0 });
+  };
+
+  const switchTo = async (variant: Variant) => {
+    const labels = opts.labels[variant];
+    // The new page's words must be in the font before it is drawn.
+    await loadGameFonts(
+      opts.locale,
+      labels.title + labels.motto + labels.redFirst
+    );
+    if (stopped) return;
+    // Nobody would see the page turn (scrolled away, tab in the background).
+    const r = (cover.parentElement ?? cover).getBoundingClientRect();
+    const seen =
+      !document.hidden &&
+      r.bottom > 0 &&
+      r.top < window.innerHeight &&
+      r.width > 0 &&
+      r.height > 0;
+    if (!opts.animate || !seen) {
+      setUp(variant);
+      opts.onVariant(variant);
+      demo.switches++;
+      return;
+    }
+    const snap = scene.snapshot();
+    cover.width = snap.width;
+    cover.height = snap.height;
+    const ctx = cover.getContext("2d")!;
+    ctx.drawImage(snap, 0, 0);
+    cover.hidden = false;
+    // Under the still page: the new board (paper, pieces, framing).
+    setUp(variant);
+    opts.onVariant(variant);
+    // Let the scene draw (and upload its textures) before the page moves.
+    await frames(2);
+    await turnPage(ctx, snap, demo.turnMs, () => stopped);
+    cover.hidden = true;
+    demo.switches++;
+  };
+
+  const run = async (first: Variant) => {
+    let variant = first;
+    for (;;) {
+      if (stopped) return;
+      if (scene.variant !== variant) await switchTo(variant);
+      else {
+        setUp(variant);
+        opts.onVariant(variant);
+      }
+      if (stopped) return;
+      for (const m of gameOf(variant).moves) {
+        await sleep(MOVE_GAP);
+        if (interrupted()) break;
+        await scene.playMove(m.from, m.to, undefined, m.after);
+      }
+      if (!interrupted()) await sleep(END_PAUSE);
+      if (wanted) {
+        variant = wanted;
+        wanted = null;
+      } else if (opts.auto) variant = variant === "chess" ? "xiangqi" : "chess";
+    }
+  };
+
+  const demo: HomeDemo = {
+    turnMs: 1000,
+    switches: 0,
+    scene,
+    show(variant) {
+      if (stopped || (variant === current && wanted === null)) return;
+      wanted = variant;
+      wake?.();
+    },
+    stop() {
+      stopped = true;
+      wake?.();
+      cover.hidden = true;
+    },
+  };
+  // The board starts as 中国象棋 (BoardView's variant).
+  scene.setDesigns({ r: DEFAULT_SET, b: DEFAULT_SET });
+  void run(scene.variant);
+  return demo;
+}
+
+const frames = (n: number) =>
+  new Promise<void>((resolve) => {
+    const step = () => (--n <= 0 ? resolve() : requestAnimationFrame(step));
+    requestAnimationFrame(step);
+  });
+
+type Pt = [number, number];
+
+/** The part of a polygon on the side of the line where `(p − m)·n ≥ 0`. */
+function clipHalf(poly: Pt[], m: Pt, n: Pt): Pt[] {
+  const d = (p: Pt) => (p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1];
+  const out: Pt[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!;
+    const b = poly[(i + 1) % poly.length]!;
+    const da = d(a);
+    const db = d(b);
+    if (da >= 0) out.push(a);
+    if (da >= 0 !== db >= 0) {
+      const t = da / (da - db);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+  }
+  return out;
+}
+
+function trace(ctx: CanvasRenderingContext2D, poly: Pt[]) {
+  ctx.beginPath();
+  poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+}
+
+const easeInOut = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+
+/**
+ * The old page peels off from the bottom-right corner to the top-left: the
+ * part still lying flat shows the old board, the folded flap shows the back
+ * of the paper (the drawing faintly through it) and a soft shadow falls on
+ * the new board along the fold.
+ */
+function turnPage(
+  ctx: CanvasRenderingContext2D,
+  page: HTMLCanvasElement,
+  duration: number,
+  cancelled: () => boolean
+) {
+  const W = page.width;
+  const H = page.height;
+  const rect: Pt[] = [
+    [0, 0],
+    [W, 0],
+    [W, H],
+    [0, H],
+  ];
+  const k = Math.min(W, H) / 400; // shadow / line sizes per canvas size
+  return new Promise<void>((resolve) => {
+    const t0 = performance.now();
+    const step = (now: number) => {
+      if (cancelled()) return resolve();
+      const t = Math.min(1, (now - t0) / duration);
+      const e = easeInOut(t);
+      // The corner (W, H) is pulled to P, a little off the diagonal so the
+      // fold is not perfectly straight-on; at the end the fold has passed
+      // the top-left corner.
+      const px = W - 2.15 * W * e;
+      const py = H - 2.15 * H * e + Math.sin(Math.PI * e) * H * 0.18;
+      const cx = W;
+      const cy = H;
+      const m: Pt = [(px + cx) / 2, (py + cy) / 2];
+      let nx = px - cx;
+      let ny = py - cy;
+      const len = Math.hypot(nx, ny) || 1;
+      nx /= len;
+      ny /= len;
+      const n: Pt = [nx, ny];
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (t < 1) {
+        const flat = clipHalf(rect, m, n);
+        const lifted = clipHalf(rect, m, [-nx, -ny]);
+        // Shadow of the lifted page on the new board, along the fold.
+        if (lifted.length) {
+          ctx.save();
+          trace(ctx, lifted);
+          ctx.clip();
+          const g = ctx.createLinearGradient(
+            m[0],
+            m[1],
+            m[0] - nx * 46 * k,
+            m[1] - ny * 46 * k
+          );
+          g.addColorStop(0, "rgba(60,45,30,0.32)");
+          g.addColorStop(1, "rgba(60,45,30,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+        // The old page still lying flat.
+        if (flat.length) {
+          ctx.save();
+          trace(ctx, flat);
+          ctx.clip();
+          ctx.drawImage(page, 0, 0);
+          ctx.restore();
+        }
+        // The flap: the lifted part mirrored over the fold line.
+        if (lifted.length) {
+          const dm = m[0] * nx + m[1] * ny;
+          const a = 1 - 2 * nx * nx;
+          const b = -2 * nx * ny;
+          const d = 1 - 2 * ny * ny;
+          const mirror = (p: Pt): Pt => [
+            a * p[0] + b * p[1] + 2 * dm * nx,
+            b * p[0] + d * p[1] + 2 * dm * ny,
+          ];
+          const flap = lifted.map(mirror);
+          ctx.save();
+          ctx.shadowColor = "rgba(40,30,20,0.35)";
+          ctx.shadowBlur = 18 * k;
+          ctx.shadowOffsetX = nx * 4 * k;
+          ctx.shadowOffsetY = ny * 4 * k;
+          trace(ctx, flap);
+          const back = ctx.createLinearGradient(
+            m[0],
+            m[1],
+            m[0] + nx * len * 0.5,
+            m[1] + ny * len * 0.5
+          );
+          back.addColorStop(0, "#fffaf0");
+          back.addColorStop(1, "#ebe0c8");
+          ctx.fillStyle = back;
+          ctx.fill();
+          ctx.restore();
+          // The drawing shows faintly through the paper, mirrored.
+          ctx.save();
+          trace(ctx, flap);
+          ctx.clip();
+          ctx.globalAlpha = 0.13;
+          ctx.setTransform(a, b, b, d, 2 * dm * nx, 2 * dm * ny);
+          ctx.drawImage(page, 0, 0);
+          ctx.restore();
+          // A pencil edge around the flap.
+          ctx.save();
+          trace(ctx, flap);
+          ctx.strokeStyle = "rgba(90,74,58,0.55)";
+          ctx.lineWidth = 1.6 * k;
+          ctx.lineJoin = "round";
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      if (t >= 1) resolve();
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}

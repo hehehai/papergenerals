@@ -148,29 +148,49 @@ export function stickerCanvases(id: StickerId, color: string): StickerCanvases {
   dilate(fctx, white, 9.5, seed);
   fctx.drawImage(art, 0, 0);
 
-  const back = blank();
-  const bctx = back.getContext("2d")!;
-  bctx.translate(STICKER_PX, 0);
-  bctx.scale(-1, 1);
-  dilate(bctx, ink, 12, seed);
-  dilate(bctx, silhouette(art, "#f1ead9"), 9.5, seed);
-
-  const out = { front, back };
+  // The back is only needed by 3D standees: drawn on first use.
+  let back: HTMLCanvasElement | null = null;
+  const out: StickerCanvases = {
+    front,
+    get back() {
+      if (!back) {
+        back = blank();
+        const bctx = back.getContext("2d")!;
+        bctx.translate(STICKER_PX, 0);
+        bctx.scale(-1, 1);
+        dilate(bctx, ink, 12, seed);
+        dilate(bctx, silhouette(art, "#f1ead9"), 9.5, seed);
+      }
+      return back;
+    },
+  };
   cache.set(key, out);
   return out;
 }
 
-/** Thumbnail data URLs for the palette (own colour). */
-let thumbs: Record<StickerId, string> | null = null;
+/** Thumbnail data URLs for the palette (own colour), drawn so far. */
+const thumbUrls = new Map<StickerId, string>();
+
+/** A sticker's palette thumbnail (data URL, own colour; drawn once). */
+export function stickerThumb(id: StickerId) {
+  let u = thumbUrls.get(id);
+  if (!u) {
+    u = stickerCanvases(id, STICKER_INFO[id].color).front.toDataURL();
+    thumbUrls.set(id, u);
+  }
+  return u;
+}
+
+/** Is this sticker's thumbnail drawn already? */
+export const hasStickerThumb = (id: StickerId) => thumbUrls.has(id);
+
+/** Every palette thumbnail (draws the missing ones now: ~1–3 s for all). */
+let allThumbs: Record<StickerId, string> | null = null;
 export function stickerThumbs() {
-  if (thumbs) return thumbs;
-  thumbs = Object.fromEntries(
-    STICKER_IDS.map((id) => [
-      id,
-      stickerCanvases(id, STICKER_INFO[id].color).front.toDataURL(),
-    ])
+  allThumbs ??= Object.fromEntries(
+    STICKER_IDS.map((id) => [id, stickerThumb(id)])
   ) as Record<StickerId, string>;
-  return thumbs;
+  return allThumbs;
 }
 
 /**

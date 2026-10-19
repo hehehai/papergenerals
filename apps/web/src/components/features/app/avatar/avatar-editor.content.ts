@@ -12,6 +12,7 @@ const avatarEditorContent = {
       zh: "从下面挑角色、表情、背景，再贴几张贴纸",
       en: "Pick a character, a face and a background below, then add some stickers",
     }),
+    previewLabel: t({ zh: "预览 · 可以拖贴纸", en: "Preview · drag stickers" }),
     random: t({ zh: "🎲 随机一个", en: "🎲 Surprise me" }),
     reset: t({ zh: "恢复", en: "Undo changes" }),
     saving: t({ zh: "保存中…", en: "Saving…" }),

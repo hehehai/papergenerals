@@ -1,6 +1,6 @@
-import { DEFAULT_SET } from "@papergenerals/game";
+import type { Variant } from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import {
   Cloud,
@@ -21,6 +21,8 @@ import {
 } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import type { BoardScene } from "@/game/board-scene";
+import { toCanvasLocale } from "@/game/canvas-fonts";
+import type { HomeDemo } from "@/game/home-demo";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { BoardView } from "./board-view";
@@ -29,41 +31,7 @@ import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
 import { JoinRoomButton } from "./join-room";
 import { OpenRoomsList } from "./open-rooms";
 import { PieceCharacter } from "./piece-character";
-
-const DEMO: [[number, number], [number, number]][] = [
-  [
-    [7, 2],
-    [4, 2],
-  ],
-  [
-    [7, 9],
-    [6, 7],
-  ],
-  [
-    [7, 0],
-    [6, 2],
-  ],
-  [
-    [8, 9],
-    [7, 9],
-  ],
-  [
-    [8, 0],
-    [7, 0],
-  ],
-  [
-    [1, 9],
-    [2, 7],
-  ],
-  [
-    [4, 2],
-    [4, 6],
-  ],
-  [
-    [6, 9],
-    [4, 7],
-  ],
-];
+import { VariantChips } from "./variant-ui";
 
 export interface HomeUser {
   name: string;
@@ -91,33 +59,65 @@ export function HomeView({ user }: { user: HomeUser | null }) {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  // Autoplaying demo board
-  const demoScene = useRef<BoardScene | null>(null);
-  const onReady = useCallback((scene: BoardScene) => {
-    demoScene.current = scene;
-    void (async () => {
-      const { replay } = await import("@/game/replay");
-      scene.setDesigns({ r: DEFAULT_SET, b: DEFAULT_SET });
-      for (;;) {
-        const { game, lost } = replay([]);
-        scene.setPosition(game.board, lost);
-        scene.clearTrails();
-        for (const [from, to] of DEMO) {
-          await new Promise((r) => setTimeout(r, 1300));
-          if (demoScene.current !== scene) return;
-          await scene.playMove(from, to);
-        }
-        await new Promise((r) => setTimeout(r, 2500));
-        if (demoScene.current !== scene) return;
-      }
-    })();
-  }, []);
-  useEffect(
-    () => () => {
-      demoScene.current = null;
+  // Autoplaying demo board: 中国象棋 and 国际象棋 take turns (home-demo.ts).
+  const board = useIntlayer("board");
+  const labelsRef = useRef({
+    xiangqi: { title: "", motto: "", redFirst: "" },
+    chess: { title: "", motto: "", redFirst: "" },
+  });
+  labelsRef.current = {
+    xiangqi: {
+      title: board.paper.title.value,
+      motto: board.paper.motto.value,
+      redFirst: board.paper.redFirst.value,
     },
-    []
+    chess: {
+      title: board.paperChess.title.value,
+      motto: board.paperChess.motto.value,
+      redFirst: board.paperChess.redFirst.value,
+    },
+  };
+  const [demoVariant, setDemoVariant] = useState<Variant>("xiangqi");
+  const coverRef = useRef<HTMLCanvasElement>(null);
+  const demo = useRef<HomeDemo | null>(null);
+  const alive = useRef(true);
+  const onReady = useCallback(
+    (scene: BoardScene) => {
+      void (async () => {
+        const { startHomeDemo } = await import("@/game/home-demo");
+        if (!alive.current || !coverRef.current) return;
+        // Reduced motion: no page turning and no switching by itself (the
+        // chips still switch the game).
+        const still = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        demo.current?.stop();
+        // Room for the chips at the bottom of the card.
+        scene.setSafeInsets({ left: 0, right: 0, top: 0, bottom: 40 });
+        demo.current = startHomeDemo({
+          scene,
+          cover: coverRef.current,
+          labels: labelsRef.current,
+          locale: toCanvasLocale(locale),
+          auto: !still,
+          animate: !still,
+          onVariant: setDemoVariant,
+        });
+        if (import.meta.env.DEV)
+          (window as unknown as { __pgHomeDemo?: HomeDemo }).__pgHomeDemo =
+            demo.current;
+      })();
+    },
+    [locale]
   );
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      demo.current?.stop();
+      demo.current = null;
+    };
+  }, []);
 
   return (
     <PaperPage
@@ -206,7 +206,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
           aria-label={c.demo.value}
           className="relative flex min-w-0 flex-col max-lg:order-last max-lg:mt-4 lg:pt-36"
         >
-          <BoardDecor />
+          <BoardDecor variant={demoVariant} />
           <DoodleCard
             className="relative h-[clamp(340px,92vw,460px)] p-2 sm:h-[480px] lg:h-auto lg:max-h-[max(420px,calc(100dvh-19rem))] lg:w-full lg:max-w-[50rem] lg:self-center lg:aspect-[0.95] xl:aspect-[0.92]"
             rotate={0.8}
@@ -214,12 +214,26 @@ export function HomeView({ user }: { user: HomeUser | null }) {
             tape="corners"
             tone="white"
           >
-            <div className="h-full overflow-hidden rounded-[6px]">
+            <div className="relative h-full overflow-hidden rounded-[6px]">
               <BoardView
                 onReady={onReady}
                 onSquareClick={() => undefined}
                 orientation="r"
               />
+              {/* the page that turns over when the demo changes games */}
+              <canvas
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                hidden
+                ref={coverRef}
+              />
+              <div className="absolute inset-x-0 bottom-1.5 z-10 flex justify-center">
+                <VariantChips
+                  aria-label={c.demoSwitch.value}
+                  onValueChange={(v) => demo.current?.show(v)}
+                  value={demoVariant}
+                />
+              </div>
             </div>
           </DoodleCard>
           <Whale
@@ -316,8 +330,10 @@ function PageDecor() {
   );
 }
 
-/** Rainbow, cloud and the 「ready?」 note above the demo board. */
-function BoardDecor() {
+/** Rainbow, cloud and the note above the demo board (it names the game). */
+function BoardDecor({ variant }: { variant: Variant }) {
+  const c = useIntlayer("home");
+  const chess = variant === "chess";
   return (
     <>
       <div
@@ -329,11 +345,13 @@ function BoardDecor() {
       <Cloud className="pointer-events-none absolute top-[5.5rem] right-[6%] hidden w-20 lg:block" />
       <StickyNote
         aria-hidden="true"
-        className="absolute -top-5 -left-2 z-20 px-4 py-1 text-[1.75rem] lg:top-[7.2rem] lg:left-[42%]"
-        rotate={-7}
-        tone="yellow"
+        className="pg-note-swap absolute -top-5 -left-2 z-20 px-4 py-1 text-[1.6rem] whitespace-nowrap lg:top-[7.2rem] lg:left-[38%]"
+        data-variant={variant}
+        key={variant}
+        rotate={chess ? 5 : -7}
+        tone={chess ? "pink" : "yellow"}
       >
-        ready?
+        {chess ? c.demoNote.chess : c.demoNote.xiangqi}
       </StickyNote>
     </>
   );

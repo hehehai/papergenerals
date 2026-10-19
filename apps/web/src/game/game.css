@@ -269,7 +269,26 @@
 .pg-pop-in {
   animation: pg-pop-in 0.4s ease-out both;
 }
+/* Home demo note: slapped on anew when the game changes (`scale` composes
+   with the note's inline rotate). */
+@keyframes pg-note-swap {
+  from {
+    opacity: 0;
+    scale: 0.55;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.08;
+  }
+  to {
+    scale: 1;
+  }
+}
+.pg-note-swap {
+  animation: pg-note-swap 0.45s ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
+  .pg-note-swap,
   .pg-scribble,
   .pg-pencil-track,
   .pg-pencil {
