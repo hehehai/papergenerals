@@ -1,0 +1,704 @@
+#!/usr/bin/env node
+/**
+ * SEO check of a running build (docs/SEO.md). Fetches every page the way a
+ * crawler that doesn't run JavaScript does and checks:
+ *
+ * - public pages (src/lib/seo-pages.ts) × zh / en: status 200, <html lang>,
+ *   title / description (present, unique, length), canonical, hreflang
+ *   zh / en / x-default, robots, Open Graph + Twitter card (the image
+ *   exists, is a 1200×630 JPEG), one <h1>, no skipped heading levels,
+ *   server-rendered text, <img alt>, JSON-LD (parses, schema.org types
+ *   with their required fields, the types each page should carry, FAQ
+ *   answers visible on the page);
+ * - pages that must stay out of search (rooms, sign-in, offline, 404…):
+ *   noindex, no canonical;
+ * - /sitemap.xml = the public pages in both languages, lastmod, alternates;
+ * - every route file is either public (seo-pages.ts) or noindex;
+ * - /robots.txt allows every public page, disallows the noindex ones,
+ *   points to the sitemap;
+ * - /llms.txt, /llms-full.txt: served as text, link every public page.
+ *
+ * Usage:  node scripts/seo-check.mjs [--base http://localhost:3044] [--json]
+ * (production build + `vite preview`; read-only, so it can also be pointed
+ * at https://papergenerals.com). Exit code 1 when something fails.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const webDir = path.join(here, "..");
+const args = process.argv.slice(2);
+const arg = (name, fallback) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : fallback;
+};
+const BASE = arg("--base", "http://localhost:3044").replace(/\/$/, "");
+const JSON_OUT = args.includes("--json");
+
+// The registry of public pages (TypeScript without imports: Node strips the types).
+const { SEO_PAGES, NOINDEX_PREFIXES } = await import(
+  path.join(webDir, "src/lib/seo-pages.ts")
+);
+const SITE = "https://papergenerals.com";
+const LOCALES = ["zh", "en"];
+const HTML_LANG = { zh: "zh-CN", en: "en" };
+const OG_LOCALE = { zh: "zh_CN", en: "en_US" };
+const localized = (p, locale) =>
+  locale === "zh" ? p : p === "/" ? "/en" : `/en${p}`;
+const absolute = (p, locale) => SITE + localized(p, locale);
+/** A site URL fetched from the build under test. */
+const local = (url) =>
+  url.startsWith(SITE) ? BASE + url.slice(SITE.length) : url;
+
+/** Structured data each page must carry (besides Organization / WebSite). */
+const EXPECTED_LD = {
+  "/": ["Organization", "WebSite", "VideoGame"],
+  "/faq": ["FAQPage", "BreadcrumbList"],
+  "/learn": ["ItemList"],
+  "/learn/xiangqi": ["Course", "BreadcrumbList"],
+  "/learn/chess": ["Course", "BreadcrumbList"],
+};
+/** Pages that must answer noindex (examples of each kind). */
+const NOINDEX_PAGES = [
+  "/r/7K3P",
+  "/en/r/7K3P",
+  "/signin?mode=email",
+  "/en/signin?mode=email",
+  "/signup",
+  "/en/signup",
+  "/forget-password",
+  "/404",
+  "/en/404",
+  "/learn/nope",
+  "/en/no-such-page",
+];
+
+const failures = [];
+const warnings = [];
+const fail = (where, what) => failures.push(`${where}: ${what}`);
+const warn = (where, what) => warnings.push(`${where}: ${what}`);
+
+// ------------------------------------------------------------- HTML parsing
+const VOID = new Set(
+  "area base br col embed hr img input link meta source track wbr".split(" ")
+);
+const SKIP_TEXT = new Set(["script", "style", "svg", "noscript", "template"]);
+const decode = (s) =>
+  s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, "&");
+
+function attrsOf(raw) {
+  const out = {};
+  for (const m of raw.matchAll(
+    /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g
+  ))
+    out[m[1].toLowerCase()] = decode(m[2] ?? m[3] ?? m[4] ?? "");
+  return out;
+}
+
+/** A small HTML reader: enough for server-rendered React markup. */
+function parse(html) {
+  const doc = {
+    lang: null,
+    titles: [],
+    metas: [],
+    links: [],
+    ld: [],
+    headings: [],
+    imgs: [],
+    text: "",
+  };
+  const stack = [];
+  let skip = 0;
+  let inHead = false;
+  let heading = null;
+  let title = null;
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)([^>]*?)(\/?)>|([^<]+)/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (m[0].startsWith("<!--")) continue;
+    if (m[5] !== undefined) {
+      const text = decode(m[5]);
+      if (title !== null) title += text;
+      if (!skip && !inHead) {
+        doc.text += ` ${text}`;
+        if (heading) heading.text += text;
+      }
+      continue;
+    }
+    const closing = m[1] === "/";
+    const tag = m[2].toLowerCase();
+    if (!closing) {
+      const a = attrsOf(m[3]);
+      if (tag === "html") doc.lang = a.lang ?? null;
+      if (tag === "head") inHead = true;
+      if (tag === "meta") doc.metas.push(a);
+      if (tag === "link") doc.links.push(a);
+      if (tag === "img" && !skip) doc.imgs.push(a);
+      if (tag === "title" && inHead) title = "";
+      if (tag === "script" || tag === "style") {
+        // raw text up to the closing tag
+        const end = html.indexOf(`</${tag}`, re.lastIndex);
+        const body = html.slice(re.lastIndex, end < 0 ? html.length : end);
+        if (tag === "script" && a.type === "application/ld+json")
+          doc.ld.push(body);
+        re.lastIndex = end < 0 ? html.length : end;
+        continue;
+      }
+      if (/^h[1-6]$/.test(tag) && !skip && !inHead && !a.hidden)
+        heading = { level: Number(tag[1]), text: "" };
+      const selfClosing = m[4] === "/" || VOID.has(tag);
+      if (!selfClosing) {
+        const hidden = "hidden" in a || /\bsr-only\b/.test(a.class ?? "");
+        const skips = SKIP_TEXT.has(tag) || (hidden && tag !== "html");
+        stack.push({ tag, skips });
+        if (skips) skip++;
+      }
+    } else {
+      if (tag === "head") inHead = false;
+      if (tag === "title" && title !== null) {
+        doc.titles.push(title.trim());
+        title = null;
+      }
+      if (heading && tag === `h${heading.level}`) {
+        heading.text = heading.text.replace(/\s+/g, " ").trim();
+        doc.headings.push(heading);
+        heading = null;
+      }
+      // pop to the matching open tag
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (stack[i].tag !== tag) continue;
+        for (const el of stack.splice(i)) if (el.skips) skip--;
+        break;
+      }
+    }
+  }
+  doc.text = doc.text.replace(/\s+/g, " ").trim();
+  return doc;
+}
+
+const metaOf = (doc, key) =>
+  doc.metas.filter((m) => m.name === key || m.property === key).at(-1)?.content;
+
+// ------------------------------------------------------------- schema.org vocabulary
+/**
+ * The schema.org vocabulary (downloaded once, cached in node_modules/.cache):
+ * every type and property used must exist, and each property must belong
+ * to the node's type or one of its parents. Offline: skipped with a warning.
+ */
+async function loadVocabulary() {
+  const cache = path.join(
+    webDir,
+    "node_modules/.cache/pg-seo/schemaorg.jsonld"
+  );
+  if (!fs.existsSync(cache)) {
+    try {
+      const res = await fetch(
+        "https://schema.org/version/latest/schemaorg-current-https.jsonld"
+      );
+      if (!res.ok) throw new Error(String(res.status));
+      fs.mkdirSync(path.dirname(cache), { recursive: true });
+      fs.writeFileSync(cache, await res.text());
+    } catch (e) {
+      warn(
+        "schema.org",
+        `vocabulary not available (${e.message}): types / properties not checked`
+      );
+      return null;
+    }
+  }
+  const graph = JSON.parse(fs.readFileSync(cache, "utf8"))["@graph"];
+  const list = (v) =>
+    v ? (Array.isArray(v) ? v : [v]).map((x) => x["@id"]) : [];
+  const classes = new Map();
+  const props = new Map();
+  for (const n of graph) {
+    const types = [n["@type"]].flat();
+    if (types.includes("rdfs:Class"))
+      classes.set(n["@id"], list(n["rdfs:subClassOf"]));
+    if (types.includes("rdf:Property"))
+      props.set(n["@id"], list(n["schema:domainIncludes"]));
+  }
+  // enumeration members (https://schema.org/InStock) are typed by their enumeration
+  const ancestors = (id, seen = new Set()) => {
+    if (seen.has(id)) return seen;
+    seen.add(id);
+    for (const parent of classes.get(id) ?? []) ancestors(parent, seen);
+    return seen;
+  };
+  return { classes, props, ancestors };
+}
+const vocabulary = await loadVocabulary();
+
+function checkVocabulary(where, node, trail) {
+  if (!vocabulary || !node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    for (const item of node) checkVocabulary(where, item, trail);
+    return;
+  }
+  const type = node["@type"];
+  const types = type ? [type].flat() : [];
+  for (const t of types)
+    if (!vocabulary.classes.has(`schema:${t}`))
+      fail(where, `${trail}: unknown schema.org type ${t}`);
+  const allowed = new Set(
+    types.flatMap((t) => [...vocabulary.ancestors(`schema:${t}`)])
+  );
+  for (const [key, value] of Object.entries(node)) {
+    if (key.startsWith("@")) continue;
+    const domains = vocabulary.props.get(`schema:${key}`);
+    if (!domains) fail(where, `${trail}: unknown schema.org property ${key}`);
+    else if (types.length && !domains.some((d) => allowed.has(d)))
+      fail(where, `${trail}: ${key} is not a property of ${types.join(" / ")}`);
+    if (value && typeof value === "object")
+      checkVocabulary(where, value, `${trail}.${key}`);
+  }
+}
+
+// ------------------------------------------------------------- JSON-LD rules
+const REQUIRED = {
+  Organization: ["name", "url", "logo"],
+  WebSite: ["name", "url", "inLanguage"],
+  VideoGame: [
+    "name",
+    "url",
+    "description",
+    "image",
+    "genre",
+    "gamePlatform",
+    "applicationCategory",
+    "operatingSystem",
+    "offers",
+    "inLanguage",
+  ],
+  Course: ["name", "description", "provider", "url", "inLanguage"],
+  FAQPage: ["mainEntity"],
+  BreadcrumbList: ["itemListElement"],
+  ItemList: ["itemListElement"],
+};
+
+function checkLd(where, items, doc, page) {
+  const types = [];
+  for (const raw of items) {
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      fail(where, `JSON-LD doesn't parse: ${e.message}`);
+      continue;
+    }
+    for (const node of Array.isArray(data) ? data : [data]) {
+      if (node["@context"] !== "https://schema.org")
+        fail(where, `JSON-LD without @context schema.org (${node["@type"]})`);
+      const type = node["@type"];
+      types.push(type);
+      checkVocabulary(where, node, type);
+      const required = REQUIRED[type];
+      if (!required) {
+        warn(where, `JSON-LD type not checked: ${type}`);
+        continue;
+      }
+      for (const field of required)
+        if (
+          node[field] === undefined ||
+          node[field] === "" ||
+          (Array.isArray(node[field]) && !node[field].length)
+        )
+          fail(where, `${type} without ${field}`);
+      for (const [key, value] of Object.entries(node))
+        if (
+          typeof value === "string" &&
+          /^(url|item|logo)$/.test(key) &&
+          !value.startsWith("https://")
+        )
+          fail(where, `${type}.${key} is not an absolute https URL: ${value}`);
+      if (type === "VideoGame" || type === "Course") {
+        const offer = node.offers;
+        if (offer && (offer.price !== "0" || !offer.priceCurrency))
+          fail(where, `${type}.offers should be a free Offer (price "0")`);
+      }
+      if (type === "FAQPage") {
+        const visible = doc.text.replace(/\s+/g, "");
+        for (const q of node.mainEntity ?? []) {
+          if (q["@type"] !== "Question" || !q.name || !q.acceptedAnswer?.text)
+            fail(where, "FAQPage question without name / acceptedAnswer.text");
+          else if (
+            !visible.includes(q.name.replace(/\s+/g, "")) ||
+            !visible.includes(q.acceptedAnswer.text.replace(/\s+/g, ""))
+          )
+            fail(where, `FAQ not visible on the page: ${q.name}`);
+        }
+      }
+      if (type === "BreadcrumbList" || type === "ItemList")
+        (node.itemListElement ?? []).forEach((li, i) => {
+          if (li["@type"] !== "ListItem" || li.position !== i + 1)
+            fail(
+              where,
+              `${type} item ${i + 1}: ListItem with position ${i + 1}`
+            );
+          if (type === "BreadcrumbList" && !String(li.item).startsWith(SITE))
+            fail(where, `BreadcrumbList item ${i + 1} not a site URL`);
+          if (type === "ItemList" && !li.item?.["@type"])
+            fail(where, `ItemList item ${i + 1} without a typed item`);
+        });
+    }
+  }
+  for (const t of EXPECTED_LD[page] ?? [])
+    if (!types.includes(t)) fail(where, `missing JSON-LD ${t}`);
+  return types;
+}
+
+// ------------------------------------------------------------- fetching
+async function get(url, init) {
+  const res = await fetch(url, { redirect: "manual", ...init });
+  return {
+    res,
+    body: res.headers.get("content-type")?.startsWith("image/")
+      ? Buffer.from(await res.arrayBuffer())
+      : await res.text(),
+  };
+}
+
+/** Width × height of a JPEG (SOF marker). */
+function jpegSize(buf) {
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  let i = 2;
+  while (i < buf.length) {
+    if (buf[i] !== 0xff) return null;
+    const marker = buf[i + 1];
+    const len = buf.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xc3)
+      return {
+        height: buf.readUInt16BE(i + 5),
+        width: buf.readUInt16BE(i + 7),
+      };
+    i += 2 + len;
+  }
+  return null;
+}
+
+const checkedImages = new Map();
+async function checkImage(where, url) {
+  if (!checkedImages.has(url))
+    checkedImages.set(
+      url,
+      get(local(url)).then(({ res, body }) => {
+        if (res.status !== 200) return `share image ${url}: ${res.status}`;
+        const size = Buffer.isBuffer(body) ? jpegSize(body) : null;
+        if (!size || size.width !== 1200 || size.height !== 630)
+          return `share image ${url} is not a 1200×630 JPEG`;
+        if (body.length > 300_000)
+          return `share image ${url} is ${Math.round(body.length / 1000)} KB (WhatsApp / WeChat previews want < 300 KB)`;
+        return null;
+      })
+    );
+  const problem = await checkedImages.get(url);
+  if (problem) fail(where, problem);
+}
+
+// ------------------------------------------------------------- public pages
+const rows = [];
+const titles = new Map();
+const descriptions = new Map();
+for (const page of SEO_PAGES)
+  for (const locale of LOCALES) {
+    const url = localized(page.path, locale);
+    const where = url;
+    const { res, body } = await get(BASE + url, {
+      headers: { "accept-language": locale === "en" ? "en" : "zh-CN" },
+    });
+    if (res.status !== 200) {
+      fail(where, `status ${res.status} ${res.headers.get("location") ?? ""}`);
+      continue;
+    }
+    const doc = parse(body);
+    const title = doc.titles[0];
+    const description = metaOf(doc, "description");
+    const canonical = doc.links.find((l) => l.rel === "canonical")?.href;
+    const expected = absolute(page.path, locale);
+    if (doc.lang !== HTML_LANG[locale])
+      fail(where, `<html lang="${doc.lang}">`);
+    if (!title) fail(where, "no <title>");
+    else {
+      const len = [...title].length;
+      if (locale === "zh" ? len > 40 : len > 70)
+        warn(where, `title is long (${len}): ${title}`);
+      if (titles.has(title)) fail(where, `same title as ${titles.get(title)}`);
+      titles.set(title, where);
+    }
+    if (!description) fail(where, "no meta description");
+    else {
+      const len = [...description].length;
+      if (locale === "zh" ? len < 30 || len > 120 : len < 70 || len > 200)
+        warn(where, `description length ${len}`);
+      if (descriptions.has(description))
+        fail(where, `same description as ${descriptions.get(description)}`);
+      descriptions.set(description, where);
+    }
+    if (canonical !== expected)
+      fail(where, `canonical ${canonical} ≠ ${expected}`);
+    const alternates = Object.fromEntries(
+      doc.links
+        .filter((l) => l.rel === "alternate" && l.hreflang)
+        .map((l) => [l.hreflang, l.href])
+    );
+    for (const l of LOCALES)
+      if (alternates[l] !== absolute(page.path, l))
+        fail(where, `hreflang ${l} = ${alternates[l]}`);
+    if (alternates["x-default"] !== absolute(page.path, "zh"))
+      fail(where, `hreflang x-default = ${alternates["x-default"]}`);
+    const robots = metaOf(doc, "robots") ?? "";
+    if (/noindex/.test(robots)) fail(where, `robots "${robots}"`);
+    // Open Graph / Twitter
+    for (const key of [
+      "og:title",
+      "og:description",
+      "og:image",
+      "og:image:alt",
+      "og:type",
+      "og:site_name",
+      "twitter:card",
+      "twitter:title",
+      "twitter:description",
+      "twitter:image",
+    ])
+      if (!metaOf(doc, key)) fail(where, `no ${key}`);
+    if (metaOf(doc, "og:url") !== expected) fail(where, `og:url ≠ canonical`);
+    if (metaOf(doc, "og:locale") !== OG_LOCALE[locale])
+      fail(where, `og:locale ${metaOf(doc, "og:locale")}`);
+    if (metaOf(doc, "twitter:card") !== "summary_large_image")
+      fail(where, "twitter:card is not summary_large_image");
+    const image = metaOf(doc, "og:image");
+    if (image) {
+      if (!image.startsWith(`${SITE}/`))
+        fail(where, `og:image not absolute: ${image}`);
+      else await checkImage(where, image);
+      if (metaOf(doc, "twitter:image") !== image)
+        fail(where, "twitter:image ≠ og:image");
+    }
+    // content
+    const h1 = doc.headings.filter((h) => h.level === 1);
+    if (h1.length !== 1) fail(where, `${h1.length} <h1> (want 1)`);
+    else if (!h1[0].text) fail(where, "empty <h1>");
+    let previous = 0;
+    for (const h of doc.headings) {
+      if (previous && h.level > previous + 1)
+        warn(
+          where,
+          `heading skips a level: h${previous} → h${h.level} "${h.text}"`
+        );
+      previous = h.level;
+    }
+    const textLength = [...doc.text].length;
+    // (Chinese says the same in about half the characters)
+    if (textLength < (locale === "zh" ? 180 : 350))
+      fail(where, `only ${textLength} characters of server-rendered text`);
+    for (const img of doc.imgs)
+      if (img.alt === undefined)
+        fail(where, `<img> without alt: ${img.src?.slice(0, 60)}`);
+    const ld = checkLd(where, doc.ld, doc, page.path);
+    rows.push({
+      page: url,
+      title,
+      h1: h1[0]?.text,
+      text: textLength,
+      jsonLd: ld.join(", "),
+      og: image?.replace(`${SITE}/images/og/`, ""),
+    });
+  }
+
+// ------------------------------------------------------------- noindex pages
+for (const url of NOINDEX_PAGES) {
+  const { res, body } = await get(BASE + url);
+  if (res.status >= 300 && res.status < 400) continue; // redirected (to sign-in…)
+  const doc = parse(body);
+  const robots = metaOf(doc, "robots") ?? "";
+  if (!/noindex/.test(robots))
+    fail(url, `not noindex (robots "${robots}", status ${res.status})`);
+  if (doc.links.some((l) => l.rel === "canonical"))
+    fail(url, "noindex page with a canonical");
+}
+{
+  const { res, body } = await get(`${BASE}/offline`);
+  if (res.status === 200 && !/<meta name="robots" content="noindex/.test(body))
+    fail("/offline", "not noindex");
+}
+
+// ------------------------------------------------------------- sitemap
+const expectedUrls = new Set(
+  SEO_PAGES.flatMap((p) => LOCALES.map((l) => absolute(p.path, l)))
+);
+{
+  const { res, body } = await get(`${BASE}/sitemap.xml`);
+  if (res.status !== 200) fail("/sitemap.xml", `status ${res.status}`);
+  else {
+    if (!/xml/.test(res.headers.get("content-type") ?? ""))
+      fail("/sitemap.xml", `content-type ${res.headers.get("content-type")}`);
+    const entries = [...body.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
+      (m) => m[1]
+    );
+    const locs = new Set();
+    for (const e of entries) {
+      const loc = e.match(/<loc>([^<]+)<\/loc>/)?.[1];
+      locs.add(loc);
+      if (!expectedUrls.has(loc)) fail("/sitemap.xml", `unexpected ${loc}`);
+      if (!/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(e))
+        fail("/sitemap.xml", `${loc} without lastmod`);
+      const alts = [...e.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
+      const page = SEO_PAGES.find((p) =>
+        LOCALES.some((l) => absolute(p.path, l) === loc)
+      );
+      if (page)
+        for (const l of [...LOCALES, "x-default"]) {
+          const href = alts.find((a) => a[1] === l)?.[2];
+          if (href !== absolute(page.path, l === "x-default" ? "zh" : l))
+            fail("/sitemap.xml", `${loc}: hreflang ${l} = ${href}`);
+        }
+    }
+    for (const u of expectedUrls)
+      if (!locs.has(u)) fail("/sitemap.xml", `missing ${u}`);
+  }
+}
+
+// ------------------------------------------------------------- routes ↔ registry
+{
+  const root = path.join(webDir, "src/routes/{-$locale}");
+  const walk = (dir) =>
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .flatMap((d) =>
+        d.isDirectory()
+          ? walk(path.join(dir, d.name))
+          : [path.join(dir, d.name)]
+      );
+  const publicPaths = new Set(SEO_PAGES.map((p) => p.path));
+  for (const file of walk(root)) {
+    const rel = path.relative(root, file);
+    if (!/\.tsx?$/.test(rel) || rel.endsWith(".content.ts")) continue;
+    let route = `/${rel.replace(/\.tsx?$/, "")}`
+      .replace(/\/\([^)]+\)/g, "") // pathless groups
+      .replace(/\./g, "/") // r.$code → r/$code
+      .replace(/\/(index|route)$/, "")
+      .replace(/\$variant$/, "*");
+    if (route === "") route = "/";
+    if (route === "/$") continue; // the 404 catch-all
+    if (route === "/learn/*") {
+      for (const v of ["xiangqi", "chess"])
+        if (!publicPaths.has(`/learn/${v}`))
+          fail("routes", `/learn/${v} not in seo-pages.ts`);
+      continue;
+    }
+    const isPublic = publicPaths.has(route);
+    const isNoindex = NOINDEX_PREFIXES.some(
+      (p) =>
+        route === p ||
+        route.startsWith(p.endsWith("/") ? p : `${p}/`) ||
+        `${route}/`.startsWith(p)
+    );
+    if (!isPublic && !isNoindex && route !== "/")
+      fail(
+        "routes",
+        `${rel}: ${route} is neither in SEO_PAGES nor NOINDEX_PREFIXES (src/lib/seo-pages.ts)`
+      );
+  }
+}
+
+// ------------------------------------------------------------- robots.txt
+{
+  const { res, body } = await get(`${BASE}/robots.txt`);
+  if (res.status !== 200) fail("/robots.txt", `status ${res.status}`);
+  else {
+    const rules = [];
+    let star = false;
+    for (const line of body
+      .split("\n")
+      .map((l) => l.replace(/#.*/, "").trim())) {
+      const [k, ...v] = line.split(":");
+      const value = v.join(":").trim();
+      if (/^user-agent$/i.test(k)) star = value === "*";
+      else if (star && /^(allow|disallow)$/i.test(k) && value)
+        rules.push({ allow: /^allow$/i.test(k), path: value });
+    }
+    const allowed = (p) => {
+      const hit = rules
+        .filter((r) => p.startsWith(r.path))
+        .sort(
+          (a, b) =>
+            b.path.length - a.path.length || Number(b.allow) - Number(a.allow)
+        )[0];
+      return hit ? hit.allow : true;
+    };
+    for (const page of SEO_PAGES)
+      for (const l of LOCALES)
+        if (!allowed(localized(page.path, l)))
+          fail(
+            "/robots.txt",
+            `blocks the public page ${localized(page.path, l)}`
+          );
+    for (const p of NOINDEX_PREFIXES)
+      for (const l of p === "/offline" ? ["zh"] : LOCALES)
+        // one offline page for both
+        if (allowed(localized(p, l)))
+          fail("/robots.txt", `doesn't disallow ${localized(p, l)}`);
+    for (const p of ["/panel", "/api/", "/llms.txt", "/sitemap.xml"])
+      if (allowed(p) !== !/^\/(panel|api)/.test(p))
+        fail(
+          "/robots.txt",
+          `${p} should be ${allowed(p) ? "disallowed" : "allowed"}`
+        );
+    if (!body.includes(`Sitemap: ${SITE}/sitemap.xml`))
+      fail("/robots.txt", "no Sitemap line");
+  }
+}
+
+// ------------------------------------------------------------- llms.txt
+for (const file of ["/llms.txt", "/llms-full.txt"]) {
+  const { res, body } = await get(BASE + file);
+  if (res.status !== 200) {
+    fail(file, `status ${res.status}`);
+    continue;
+  }
+  if (!(res.headers.get("content-type") ?? "").startsWith("text/plain"))
+    fail(file, `content-type ${res.headers.get("content-type")}`);
+  if (!body.startsWith("# Paper Generals"))
+    fail(file, "doesn't start with the site name (# H1)");
+  for (const u of expectedUrls)
+    if (
+      !body.includes(`${u})`) &&
+      !body.includes(`${u} `) &&
+      !body.includes(`${u}\n`)
+    )
+      fail(file, `doesn't link ${u}`);
+  for (const m of body.matchAll(/\]\((https:\/\/papergenerals\.com[^)]*)\)/g)) {
+    const u = m[1];
+    if (!expectedUrls.has(u) && !/\/(llms-full\.txt|sitemap\.xml)$/.test(u))
+      fail(file, `links ${u}, not a public page`);
+  }
+  if (file === "/llms.txt" && !/^> /m.test(body))
+    fail(file, "no > summary line");
+}
+
+// ------------------------------------------------------------- report
+if (JSON_OUT) {
+  console.log(
+    JSON.stringify({ base: BASE, rows, failures, warnings }, null, 2)
+  );
+} else {
+  console.log(`SEO check of ${BASE}\n`);
+  console.table(rows);
+  for (const w of warnings) console.log(`  ! ${w}`);
+  for (const f of failures) console.log(`  ✗ ${f}`);
+  console.log(
+    failures.length
+      ? `\n${failures.length} failed, ${warnings.length} warnings`
+      : `\nall checks passed (${rows.length} pages, ${warnings.length} warnings)`
+  );
+}
+process.exit(failures.length ? 1 : 0);
