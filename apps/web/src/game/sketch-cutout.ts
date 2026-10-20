@@ -13,7 +13,8 @@
  * (cutout.ts). Cached per strokes + side; 2D only (thumbnails use it too).
  */
 import type { PieceDesign, Side, Stroke } from "@papergenerals/game";
-import { canvas, cutoutLayers, type PaperCutout } from "./cutout";
+import { cpuCanvas } from "./canvas";
+import { cutoutLayers, type PaperCutout } from "./cutout";
 import { drawStrokes } from "./draw-strokes";
 
 /**
@@ -273,7 +274,7 @@ function build(strokes: Stroke[], side: Side): PaperCutout {
   const design = { v: 1, style: "wire", strokes } satisfies PieceDesign;
 
   // the drawing, full resolution
-  const art = canvas(cw, ch);
+  const art = cpuCanvas(cw, ch);
   const actx = art.getContext("2d")!;
   actx.translate(-x0 * P, -(1 - y1) * P);
   drawStrokes(actx, design, side, P);
@@ -282,7 +283,7 @@ function build(strokes: Stroke[], side: Side): PaperCutout {
   const Pm = P * MASK;
   const mw = Math.ceil(cw * MASK);
   const mh = Math.ceil(ch * MASK);
-  const ink = canvas(mw, mh);
+  const ink = cpuCanvas(mw, mh);
   const ictx = ink.getContext("2d", { willReadFrequently: true })!;
   ictx.translate(-x0 * Pm, -(1 - y1) * Pm);
   drawStrokes(ictx, design, side, Pm);
@@ -315,7 +316,7 @@ function build(strokes: Stroke[], side: Side): PaperCutout {
     }
   bridgeIslands(solid, mw, mh, border * Pm * 0.9);
   fillHoles(solid, mw, mh);
-  const mask = canvas(mw, mh);
+  const mask = cpuCanvas(mw, mh);
   const mctx = mask.getContext("2d")!;
   const img = mctx.createImageData(mw, mh);
   let minX = mw;
@@ -345,12 +346,12 @@ function build(strokes: Stroke[], side: Side): PaperCutout {
   const cy1 = Math.min(ch, Math.ceil((maxY + 1) / MASK) + margin);
   const w = cx1 - cx0;
   const h = cy1 - cy0;
-  const shapeFull = canvas(w, h);
+  const shapeFull = cpuCanvas(w, h);
   const sctx = shapeFull.getContext("2d")!;
   sctx.imageSmoothingEnabled = true;
   sctx.imageSmoothingQuality = "high";
   sctx.drawImage(mask, -cx0, -cy0, mw / MASK, mh / MASK);
-  const artCrop = canvas(w, h);
+  const artCrop = cpuCanvas(w, h);
   artCrop.getContext("2d")!.drawImage(art, -cx0, -cy0);
 
   const layers = cutoutLayers(artCrop, shapeFull, {

@@ -6,7 +6,7 @@ import type {
   SetPieceType,
   CustomPieceArt,
 } from "@papergenerals/game";
-import { canvas } from "./cutout";
+import { cpuCanvas } from "./canvas";
 import { drawStrokes } from "./draw-strokes";
 import {
   canvasBlob,
@@ -41,7 +41,7 @@ export function paintMask(
   ctx.restore();
 }
 export function imageMask(img: HTMLImageElement, strokes: ImageMaskStroke[]) {
-  const mask = canvas(img.width, img.height);
+  const mask = cpuCanvas(img.width, img.height);
   const m = mask.getContext("2d")!;
   m.fillStyle = "#fff";
   m.fillRect(0, 0, mask.width, mask.height);
@@ -50,7 +50,7 @@ export function imageMask(img: HTMLImageElement, strokes: ImageMaskStroke[]) {
 }
 export function maskedImage(img: HTMLImageElement, strokes: ImageMaskStroke[]) {
   const mask = imageMask(img, strokes);
-  const result = canvas(img.width, img.height);
+  const result = cpuCanvas(img.width, img.height);
   const ctx = result.getContext("2d")!;
   ctx.drawImage(img, 0, 0);
   ctx.globalCompositeOperation = "destination-in";
@@ -126,7 +126,7 @@ export async function prepareCollage(
   size = 840
 ): Promise<PreparedCollage> {
   if (!design.collage) throw new Error("Missing collage");
-  const baseCanvas = canvas(size, size),
+  const baseCanvas = cpuCanvas(size, size),
     ctx = baseCanvas.getContext("2d")!;
   const base = design.collage.base;
   if (base) {
@@ -170,11 +170,11 @@ export async function renderCollagePlanes(
   size = 840
 ) {
   const prepared = await prepareCollage(design, type, side, size);
-  const under = canvas(size, size),
+  const under = cpuCanvas(size, size),
     ctx = under.getContext("2d")!;
   ctx.drawImage(prepared.base, 0, 0);
   drawCollageImages(ctx, design, prepared, size, false);
-  const over = canvas(size, size);
+  const over = cpuCanvas(size, size);
   drawCollageImages(over.getContext("2d")!, design, prepared, size, true);
   return { under, over };
 }

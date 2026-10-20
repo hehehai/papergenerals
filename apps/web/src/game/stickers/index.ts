@@ -12,6 +12,7 @@
  */
 import { type Side, type Sticker, type StickerId } from "@papergenerals/game";
 import { setSeed, sideColor } from "../art";
+import { cpuCanvas } from "../canvas";
 import accessory from "./cat-accessory";
 import face from "./cat-face";
 import headwear from "./cat-headwear";
@@ -86,12 +87,9 @@ export function stickerColor(s: Pick<Sticker, "id" | "color">, side: Side) {
 }
 
 // ---------------------------------------------------------------- cut-out
-/** CPU-backed (drawn once, read back for thumbnails; see sets/kit.ts `canvas`). */
+/** CPU-backed (drawn once, read back for thumbnails; see canvas.ts). */
 function blank() {
-  const c = document.createElement("canvas");
-  c.width = c.height = STICKER_PX;
-  c.getContext("2d", { willReadFrequently: true });
-  return c;
+  return cpuCanvas(STICKER_PX, STICKER_PX);
 }
 
 function silhouette(src: HTMLCanvasElement, color: string) {
@@ -176,9 +174,8 @@ export function stickerThumb(id: StickerId) {
   let u = thumbUrls.get(id);
   if (!u) {
     const front = stickerCanvases(id, STICKER_INFO[id].color).front;
-    const c = document.createElement("canvas");
-    c.width = c.height = THUMB_PX;
-    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    const c = cpuCanvas(THUMB_PX, THUMB_PX);
+    const ctx = c.getContext("2d")!;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(front, 0, 0, THUMB_PX, THUMB_PX);
     u = c.toDataURL();

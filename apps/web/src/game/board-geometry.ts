@@ -6,7 +6,7 @@
  *
  * World units: one board step = 1, the board centred on the origin, x to
  * the right and z towards the first player (red / white) — y = 0 is the
- * paper. BoardScene, view-framing and the paper drawing only go through
+ * paper. BoardScene, the camera framing and the paper drawing only go through
  * `boardGeometry(variant)`; a new variant adds one geometry here.
  */
 import {
@@ -19,7 +19,7 @@ import {
 import * as THREE from "three";
 import * as Art from "./art";
 import type { CanvasLocale } from "./canvas-fonts";
-import type { FramePoints } from "./view-framing";
+import type { FramePoints } from "./board/framing";
 
 export interface BoardGeometry {
   variant: Variant;
@@ -54,7 +54,7 @@ export interface BoardGeometry {
   overlay: { w: number; h: number };
   /** World position of the i-th captured piece of `side` (beside the board). */
   trayPos(side: Side, i: number): THREE.Vector3;
-  /** Points the auto-framed camera keeps on screen (see view-framing.ts). */
+  /** Points the auto-framed camera keeps on screen (see board/framing.ts). */
   frame: FramePoints;
 }
 

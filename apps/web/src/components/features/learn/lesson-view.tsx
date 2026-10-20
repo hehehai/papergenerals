@@ -51,7 +51,7 @@ import { cn } from "@/lib/utils";
 import { BoardView } from "../game/board/board-view";
 import { LessonStep } from "./lesson-step";
 import { LessonSteps } from "./lesson-steps";
-import { testHooks } from "@/lib/test-hooks";
+import { exposeTestHook } from "@/lib/test-hooks";
 
 /** The route's component: a course, or 「not available yet」. */
 export function LessonPage({
@@ -334,13 +334,14 @@ function LessonView({
   }, [designs]);
   const onSquareClick = useCallback((sq: Square) => clickRef.current?.(sq), []);
   // Dev hook for browser checks: where a point is on screen.
-  useEffect(() => {
-    if (testHooks())
-      (window as unknown as { __pgLesson?: unknown }).__pgLesson = {
+  useEffect(
+    () =>
+      exposeTestHook("__pgLesson", {
         scene: () => sceneRef.current,
         narrator,
-      };
-  }, [narrator]);
+      }),
+    [narrator]
+  );
 
   const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const [stepsOpen, setStepsOpen] = useState(false);

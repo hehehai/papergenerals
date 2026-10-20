@@ -12,8 +12,8 @@ import type {
   Stroke,
 } from "@papergenerals/game";
 import * as THREE from "three";
+import { cpuCanvas } from "./canvas";
 import {
-  canvas,
   CUT_INK,
   cutoutLayers,
   PAPER_BACK,
@@ -190,7 +190,7 @@ export function makeCutout(
   const s = WORK / Math.max(iw, ih);
   const w = Math.max(1, Math.round(iw * s));
   const h = Math.max(1, Math.round(ih * s));
-  const src = canvas(w, h);
+  const src = cpuCanvas(w, h);
   const sctx = src.getContext("2d", { willReadFrequently: true })!;
   sctx.drawImage(img, 0, 0, w, h);
   const data = sctx.getImageData(0, 0, w, h);
@@ -214,7 +214,7 @@ export function makeCutout(
       }
     }
   if (maxX < 0) throw new Error("empty picture");
-  const art = canvas(w, h);
+  const art = cpuCanvas(w, h);
   art.getContext("2d")!.putImageData(data, 0, 0);
 
   const size = Math.max(w, h);
@@ -226,7 +226,7 @@ export function makeCutout(
   const cw = maxX - minX + 1 + pad * 2;
   const ch = maxY - minY + 1 + pad * 2;
   // the shape, cropped
-  const crop = canvas(cw, ch);
+  const crop = cpuCanvas(cw, ch);
   crop.getContext("2d")!.drawImage(art, -x0, -y0);
 
   const seed = (iw * 7 + ih * 13) % 97;
@@ -437,7 +437,7 @@ edgeLayers.userData.shared = true;
 let standMaterial: THREE.MeshBasicMaterial | null = null;
 function standMat() {
   if (standMaterial) return standMaterial;
-  const c = canvas(64, 128);
+  const c = cpuCanvas(64, 128);
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = CUT_INK;
   ctx.beginPath();

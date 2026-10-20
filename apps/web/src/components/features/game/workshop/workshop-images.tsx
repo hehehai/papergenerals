@@ -2,7 +2,7 @@ import { MAX_IMAGE_LAYERS, type ImageLayer } from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton } from "@/components/doodle";
-import { canvas } from "@/game/cutout";
+import { cpuCanvas } from "@/game/canvas";
 import { canvasBlob, decodeImage, putImageBlob } from "@/game/image-assets";
 import { loadImageLayer } from "@/game/image-layers";
 import { DoodleRange } from "./workshop-ui";
@@ -102,7 +102,7 @@ export function WorkshopImages({
       )
         throw new Error("invalid");
       const k = Math.min(1, 1200 / Math.max(img.width, img.height));
-      const cv = canvas(img.width * k, img.height * k);
+      const cv = cpuCanvas(img.width * k, img.height * k);
       cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
       const blob = await canvasBlob(cv);
       if (blob.size > 4 * 1024 * 1024) throw new Error("invalid");

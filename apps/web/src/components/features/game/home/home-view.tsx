@@ -32,7 +32,7 @@ import { JoinRoomButton } from "../room/join-room";
 import { OpenRoomsList } from "../room/open-rooms";
 import { PieceCharacter } from "../common/piece-character";
 import { VariantChips } from "../common/variant-ui";
-import { testHooks } from "@/lib/test-hooks";
+import { exposeTestHook } from "@/lib/test-hooks";
 
 export interface HomeUser {
   name: string;
@@ -124,9 +124,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
           onVariant: setDemoVariant,
         });
         demo.current.setPaused(demoPaused.current);
-        if (testHooks())
-          (window as unknown as { __pgHomeDemo?: HomeDemo }).__pgHomeDemo =
-            demo.current;
+        exposeTestHook("__pgHomeDemo", demo.current);
       })();
     },
     [locale]

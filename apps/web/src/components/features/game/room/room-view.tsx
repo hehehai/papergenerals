@@ -1,36 +1,24 @@
-import {
-  type PlayerInfo,
-  type PromotionPieceType,
-  type RoomState,
-  type Side,
-  type Square,
-  sameSquare,
-  other,
-  variantOf,
-} from "@papergenerals/game";
+import { type Side, other, variantOf } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton } from "@/components/doodle";
 import {
-  moveSounds,
-  movingPieceOf,
   playCue,
   resultCue,
   useCueOnChange,
   useGameAudio,
   useVoicePreset,
 } from "@/game/audio";
-import type { BoardScene, Designs } from "@/game/board-scene";
-import { GameVariantProvider, useGameVariant } from "@/game/game-variant";
+import type { Designs } from "@/game/board-scene";
+import { GameVariantProvider } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
-import { replay } from "@/game/replay";
-import { thinkingTime } from "@/game/clock";
-import { checkSquare, ReplayCache } from "@/game/replay-cache";
+import { ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
-import { type RoomNotice, remainingMs, useRoom } from "@/game/use-room";
+import { remainingMs, useRoom } from "@/game/use-room";
 import { boardInset } from "../board/board-insets";
 import { BoardView } from "../board/board-view";
+import { useGameBoard } from "../board/use-game-board";
 import { ConnectionModeBadge } from "./connection-badge";
 import {
   capturesBy,
@@ -51,17 +39,18 @@ import {
   useWideLayout,
 } from "../hud";
 import { PromotionPicker } from "../board/promotion-picker";
-import { ResultPanel, verdictFor } from "../hud/result-panel";
+import { InviteButton } from "./invite-button";
+import { useNoticeText } from "./notice-text";
+import { RoomResult } from "./room-result";
 import { RoomWaiting } from "./room-waiting";
-import { shareOrCopy, useFlag, useRoomLink } from "../common/share";
 import { SoundButton } from "../common/sound-settings";
-import { testHooks } from "@/lib/test-hooks";
+import { exposeTestHook } from "@/lib/test-hooks";
 
+/** A room (/r/$code): waiting for the opponent, the game, the result. */
 export function RoomView({ code }: { code: string }) {
   const myDesigns = useMyDesigns();
   const room = useRoom(code, { myDesigns });
   const { state } = room;
-  const sceneRef = useRef<BoardScene | null>(null);
   const [classicOnly, setClassicOnly] = useState(false);
   const [toast, showToast] = useToast();
   const c = useIntlayer("room");
@@ -69,7 +58,6 @@ export function RoomView({ code }: { code: string }) {
   const variant = variantOf(state?.settings);
   const words = useGameWords(variant);
   const noticeText = useNoticeText();
-  const animating = useRef<Promise<void>>(Promise.resolve());
 
   const mySide = state?.you.side ?? null;
   const orientation: Side = mySide ?? "r";
@@ -89,79 +77,43 @@ export function RoomView({ code }: { code: string }) {
     return state.designs;
   }, [classicOnly, state]);
 
-  // ------------------------------------------------------------ scene sync
-  const syncScene = useCallback(() => {
-    const scene = sceneRef.current;
-    const s = stateRef.current;
-    if (!scene || !s || scene.variant !== variantOf(s.settings)) return;
-    const { game, lost } = cache.get(s.moves, variantOf(s.settings));
-    scene.setPosition(game.board, lost);
-    scene.clearTrails();
-    scene.setCheck(checkSquare(game));
-    const last = s.moves[s.moves.length - 1];
-    if (last)
-      scene.markLastMove(
-        last.from,
-        last.to,
-        s.moves.length % 2 === 1 ? "r" : "b"
-      );
-    scene.setSelection(null);
-  }, [cache]);
-
-  const onReady = useCallback(
-    (scene: BoardScene) => {
-      sceneRef.current = scene;
-      scene.setDesigns(designsRef.current);
-      syncScene();
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [syncScene]
-  );
-
-  const designsRef = useRef(designs);
-  designsRef.current = designs;
-  useEffect(() => {
-    sceneRef.current?.setDesigns(designs);
-  }, [designs]);
-
-  // ------------------------------------------------------------ sounds
+  // ------------------------------------------------------------ board
   useGameAudio(state?.status === "playing");
   const voiceOf = useVoicePreset(designs, mySide);
+  const board = useGameBoard({
+    cache,
+    designs,
+    position: () => {
+      const s = stateRef.current;
+      return s ? { moves: s.moves, variant: variantOf(s.settings) } : null;
+    },
+    player: () => {
+      const s = stateRef.current;
+      if (!s || s.status !== "playing" || !s.you.side) return null;
+      return {
+        moves: s.moves,
+        variant: variantOf(s.settings),
+        side: s.you.side,
+      };
+    },
+    play: (m, ply) =>
+      room.move([m.from[0], m.from[1]], [m.to[0], m.to[1]], ply, m.promotion),
+    voiceOf,
+  });
+  const { sceneRef, animating, promo } = board;
 
   useEffect(
     () =>
       room.subscribe((e) => {
         if (e.type === "resync") {
-          animating.current = animating.current.then(() => syncScene());
-          selectedRef.current = null;
+          board.resync();
         } else if (e.type === "moved") {
-          selectedRef.current = null;
-          setPromo(null);
-          const scene = sceneRef.current;
+          board.clearPromotion();
           const s = room.getState();
-          const variant = variantOf(s?.settings);
           const after = s
-            ? cache.get(s.moves.slice(0, e.ply), variant).game
+            ? cache.get(s.moves.slice(0, e.ply), variantOf(s.settings)).game
             : null;
-          const piece = after ? movingPieceOf(after) : null;
-          // Chess: the board after the move (castling, en passant,
-          // promotion) and the king in check; boards are replaced, not
-          // mutated, so they can be kept until the animation runs.
-          const board = after && variant === "chess" ? after.board : undefined;
-          const check = after ? checkSquare(after) : null;
-          animating.current = animating.current.then(async () => {
-            const land =
-              piece && moveSounds(piece, voiceOf(piece.side, piece.type));
-            if (!scene) return land?.();
-            scene.setCheck(null);
-            await scene.playMove(
-              e.move.from,
-              e.move.to,
-              land ?? undefined,
-              board
-            );
-            scene.setCheck(check);
-          });
+          board.animateMove(e.move, after);
         } else if (e.type === "ended") {
           const s = room.getState();
           if (s?.result) {
@@ -171,7 +123,7 @@ export function RoomView({ code }: { code: string }) {
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [room.subscribe, syncScene, cache]
+    [room.subscribe, cache]
   );
 
   useEffect(() => {
@@ -179,91 +131,16 @@ export function RoomView({ code }: { code: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.notice]);
 
-  // ------------------------------------------------------------ input
-  const selectedRef = useRef<Square | null>(null);
-  // Chess: a pawn move to the last rank waits for 后 / 车 / 象 / 马.
-  const [promo, setPromo] = useState<{
-    from: Square;
-    to: Square;
-    ply: number;
-  } | null>(null);
-  const select = (
-    scene: BoardScene,
-    sq: Square | null,
-    targets: Square[] = [],
-    side: Side = "r"
-  ) => {
-    selectedRef.current = sq;
-    scene.setSelection(sq, targets, side);
-  };
-  const onSquareClick = useCallback(
-    (sq: Square) => {
-      const s = stateRef.current;
-      const scene = sceneRef.current;
-      if (!s || !scene || s.status !== "playing" || !s.you.side) return;
-      const { game } = cache.get(s.moves, variantOf(s.settings));
-      const piece = game.board[sq[1]]![sq[0]];
-      if (game.turn !== s.you.side) {
-        if (piece?.side === s.you.side) {
-          scene.shake(sq);
-          playCue("invalid");
-        }
-        return;
-      }
-      const sel = selectedRef.current;
-      if (sel && game.legalTargets(sel).some((t) => sameSquare(t, sq))) {
-        if (game.needsPromotion(sel, sq)) {
-          setPromo({ from: sel, to: sq, ply: s.moves.length });
-          return;
-        }
-        room.move([sel[0], sel[1]], [sq[0], sq[1]], s.moves.length);
-        select(scene, null);
-        return;
-      }
-      if (piece && piece.side === s.you.side) {
-        select(scene, sq, game.legalTargets(sq), piece.side);
-        playCue("select");
-        return;
-      }
-      if (piece) {
-        scene.shake(sq);
-        playCue("invalid");
-      }
-      select(scene, null);
-    },
-    [room, cache]
-  );
-
-  const pickPromotion = useCallback(
-    (type: PromotionPieceType | null) => {
-      const p = promo;
-      setPromo(null);
-      const scene = sceneRef.current;
-      if (scene) {
-        selectedRef.current = null;
-        scene.setSelection(null);
-      }
-      if (!p || !type) return;
-      const s = stateRef.current;
-      if (s?.status !== "playing" || s.moves.length !== p.ply) return;
-      room.move([p.from[0], p.from[1]], [p.to[0], p.to[1]], p.ply, type);
-    },
-    [promo, room]
-  );
-  const cancelPromotion = useCallback(
-    () => pickPromotion(null),
-    [pickPromotion]
-  );
-
   // Test hook (dev only): click a board square without raycasting.
-  useEffect(() => {
-    if (!testHooks()) return;
-    (window as unknown as { __pg?: unknown }).__pg = {
-      click: onSquareClick,
-      state: () => stateRef.current,
-      scene: () => sceneRef.current,
-    };
-  }, [onSquareClick]);
+  useEffect(
+    () =>
+      exposeTestHook("__pg", {
+        click: board.onSquareClick,
+        state: () => stateRef.current,
+        scene: () => sceneRef.current,
+      }),
+    [board.onSquareClick, sceneRef]
+  );
 
   const records = replayed.game.moves;
   const last = records[records.length - 1];
@@ -422,8 +299,8 @@ export function RoomView({ code }: { code: string }) {
           game
           variant={variant}
           hint={showHud && playing}
-          onReady={onReady}
-          onSquareClick={onSquareClick}
+          onReady={board.onReady}
+          onSquareClick={board.onSquareClick}
           orientation={orientation}
         />
 
@@ -538,8 +415,8 @@ export function RoomView({ code }: { code: string }) {
         {promo && playing && mySide && (
           <PromotionPicker
             compact={!wide}
-            onCancel={cancelPromotion}
-            onPick={pickPromotion}
+            onCancel={board.cancelPromotion}
+            onPick={board.pickPromotion}
             side={mySide}
           />
         )}
@@ -555,158 +432,5 @@ export function RoomView({ code }: { code: string }) {
         )}
       </div>
     </GameVariantProvider>
-  );
-}
-
-function resultPlayer(p: PlayerInfo | null, you: boolean) {
-  return p ? { name: p.name, avatar: p.avatar, seed: p.id, you } : null;
-}
-
-/** HUD toast text of a room notice, in the page's language. */
-function useNoticeText() {
-  const { notices } = useIntlayer("room");
-  const { locale } = useLocale();
-  return useCallback(
-    (notice: RoomNotice) => {
-      // Notice codes come from the server at runtime: dynamic lookup.
-      const known = (notices as Record<string, { value: string } | undefined>)[
-        notice.code
-      ];
-      if (known) return known.value;
-      // Unknown code: the server's Chinese message, on Chinese pages only.
-      if (notice.text && locale !== "en") return notice.text;
-      return notices.unknown.value;
-    },
-    [notices, locale]
-  );
-}
-
-function InviteButton({
-  code,
-  size,
-  block,
-}: {
-  code: string;
-  size: "xs" | "sm";
-  block?: boolean;
-}) {
-  const link = useRoomLink(code);
-  const [copied, flag] = useFlag();
-  const c = useIntlayer("room");
-  const variant = useGameVariant();
-  return (
-    <DoodleButton
-      block={block}
-      onClick={async () => {
-        const r = await shareOrCopy({
-          title: c.share.title.value,
-          text: (variant === "chess" ? c.share.watchChess : c.share.watch)({
-            code,
-          }).value,
-          url: link,
-        });
-        if (r === "copied") flag();
-      }}
-      size={size}
-      tone="yellow"
-    >
-      {copied ? c.actions.copied : c.actions.invite}
-    </DoodleButton>
-  );
-}
-
-/** Total thinking time, exact once the server has settled the clocks. */
-function roomDuration(state: RoomState) {
-  const c = state.clocks;
-  if (!c || c.since !== null) return null;
-  return thinkingTime(state.settings.timeControl, c, state.moves.length);
-}
-
-function RoomResult({
-  state,
-  onRematch,
-  peek,
-  onPeekChange,
-}: {
-  state: RoomState;
-  onRematch: () => void;
-  peek: boolean;
-  onPeekChange: (peek: boolean) => void;
-}) {
-  const link = useRoomLink(state.code);
-  const c = useIntlayer("room");
-  const words = useGameWords();
-  const me = state.you.side;
-  const result = state.result ?? "draw";
-  const verdict = verdictFor(result, me);
-  const winner = result === "draw" ? null : result;
-  const variant = variantOf(state.settings);
-  const { game } = useMemo(
-    () => replay(state.moves, variant),
-    [state.moves, variant]
-  );
-  const last = state.moves[state.moves.length - 1];
-  const lastPiece = last
-    ? (game.board[last.to[1]]?.[last.to[0]] ?? null)
-    : null;
-  const foe = me ? other(me) : null;
-  const opponentName = foe
-    ? (state.players[foe]?.name ?? c.result.opponent.value)
-    : "";
-  const shareText =
-    verdict === "win"
-      ? c.share.won({ name: opponentName }).value
-      : verdict === "lose"
-        ? c.share.lost({ name: opponentName }).value
-        : verdict === "draw"
-          ? c.share.drew.value
-          : c.share.watched.value;
-  return (
-    <ResultPanel
-      durationMs={roomDuration(state)}
-      players={{
-        r: resultPlayer(state.players.r, me === "r"),
-        b: resultPlayer(state.players.b, me === "b"),
-      }}
-      lastPiece={
-        lastPiece ? { type: lastPiece.type, side: lastPiece.side } : null
-      }
-      modeText={
-        (variant === "chess" ? `${words.variantName(variant)} · ` : "") +
-        words.tc(state.settings.timeControl)
-      }
-      onPeekChange={onPeekChange}
-      peek={peek}
-      note={
-        me && foe && state.rematch[foe] && !state.rematch[me]
-          ? c.result.wantsRematch({ name: opponentName })
-          : me && state.rematch[me]
-            ? c.result.invitedRematch({ name: opponentName })
-            : null
-      }
-      primary={
-        me ? (
-          <DoodleButton
-            disabled={state.rematch[me]}
-            onClick={onRematch}
-            size="lg"
-            tone="red"
-          >
-            {state.rematch[me]
-              ? c.result.waiting
-              : foe && state.rematch[foe]
-                ? c.result.accept
-                : c.result.rematch}
-          </DoodleButton>
-        ) : null
-      }
-      reason={state.reason}
-      reasonText={words.reason(state.reason, verdict)}
-      records={game.moves}
-      share={{ title: c.share.resultTitle.value, text: shareText, url: link }}
-      verdict={verdict}
-      viewer={me}
-      winner={winner}
-    />
   );
 }

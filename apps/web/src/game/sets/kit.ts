@@ -22,7 +22,14 @@ import type {
 import rough from "roughjs";
 import type { RoughCanvas } from "roughjs/bin/canvas";
 import type { Options } from "roughjs/bin/core";
-import type { PaperCutout } from "../cutout";
+import { cpuCanvas, makeCanvas } from "../canvas";
+import {
+  CUT_INK,
+  PAPER_BACK,
+  PAPER_EDGE,
+  PAPER_WHITE,
+  type PaperCutout,
+} from "../cutout";
 
 // ---------------------------------------------------------------- palettes
 
@@ -489,26 +496,6 @@ export function characterAnchors(def: CharacterSetDef, type: SetPieceType) {
   };
 }
 
-const PAPER_WHITE = "#fffdf8";
-const PAPER_BACK = "#efe6d2";
-const PAPER_EDGE = "#cdbd9c";
-const CUT_INK = "#2b2420";
-
-/**
- * A drawing canvas. `cpu`: CPU-backed, for canvases that are read back
- * (bounding box, PNG for 2D pictures) — reading a GPU canvas waits for
- * whatever WebGL work is queued in the GPU process (seconds while the
- * board's shaders compile at start-up). The 3D cut-outs stay on the GPU
- * (much faster to draw rough.js hachures on).
- */
-function canvas(w: number, h: number, cpu = false) {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
-  if (cpu) c.getContext("2d", { willReadFrequently: true });
-  return c;
-}
-
 const seedOf = (type: SetPieceType, side: Side) =>
   (type.charCodeAt(0) * 131 + (side === "r" ? 7 : 911)) % 2_000_000;
 
@@ -526,11 +513,9 @@ function render(
   scale = PX
 ) {
   const box = def.box ?? DEFAULT_BOX;
-  const c = canvas(
-    (box.x1 - box.x0) * scale,
-    (box.y1 - box.y0) * scale,
-    readback
-  );
+  const c = makeCanvas((box.x1 - box.x0) * scale, (box.y1 - box.y0) * scale, {
+    cpu: readback,
+  });
   const ctx = c.getContext("2d")!;
   ctx.setTransform(scale, 0, 0, scale, -box.x0 * scale, -box.y0 * scale);
   ctx.lineCap = "round";
@@ -585,13 +570,13 @@ function crop(
   b: ReturnType<typeof opaqueBox>,
   cpu = false
 ) {
-  const c = canvas(b.w, b.h, cpu);
+  const c = makeCanvas(b.w, b.h, { cpu });
   c.getContext("2d")!.drawImage(src, -b.x, -b.y);
   return c;
 }
 
 function tinted(src: HTMLCanvasElement, color: string) {
-  const c = canvas(src.width, src.height);
+  const c = makeCanvas(src.width, src.height);
   const ctx = c.getContext("2d")!;
   ctx.drawImage(src, 0, 0);
   ctx.globalCompositeOperation = "source-in";
@@ -646,13 +631,13 @@ export function characterCutout(
   const a = crop(art, b);
   const { width: w, height: h } = o;
 
-  const front = canvas(w, h);
+  const front = makeCanvas(w, h);
   const fctx = front.getContext("2d")!;
   fctx.drawImage(o, 0, 0);
   fctx.drawImage(i, 0, 0);
   fctx.drawImage(a, 0, 0);
 
-  const back = canvas(w, h);
+  const back = makeCanvas(w, h);
   const bctx = back.getContext("2d")!;
   bctx.translate(w, 0);
   bctx.scale(-1, 1);
@@ -720,7 +705,7 @@ function characterPicture(
   fctx.drawImage(crop(art, b, true), 0, 0);
   const k = Math.min(1, px / Math.max(front.width, front.height));
   if (k === 1) return front;
-  const out = canvas(front.width * k, front.height * k, true);
+  const out = cpuCanvas(front.width * k, front.height * k);
   const octx = out.getContext("2d")!;
   octx.imageSmoothingQuality = "high";
   octx.drawImage(front, 0, 0, out.width, out.height);
