@@ -17,6 +17,7 @@ import {
   type Side,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { runningClock, sideToMove } from "./clock";
 import { getGuestIdentity } from "./guest";
 
 export type ConnectionStatus =
@@ -610,8 +611,8 @@ export function remainingMs(
 ) {
   const c = state.clocks;
   if (!c) return null;
-  const turn: Side = state.moves.length % 2 === 0 ? "r" : "b";
+  const turn = sideToMove(state.moves.length);
   if (c.since === null || side !== turn || state.status !== "playing")
     return c[side];
-  return Math.max(0, c[side] - (now + clockOffset - c.since));
+  return runningClock(c[side], c.since, now, clockOffset);
 }

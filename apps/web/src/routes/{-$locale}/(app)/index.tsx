@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { HomeView } from "@/components/features/game/home-view";
+import { HomeView } from "@/components/features/game/home/home-view";
 import { createPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/{-$locale}/(app)/")({

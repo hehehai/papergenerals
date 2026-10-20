@@ -11,8 +11,8 @@ import {
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DoodleCard, DoodleSegmented, Underline } from "@/components/doodle";
-import { PieceCharacter } from "@/components/features/game/piece-character";
-import { Thumb } from "@/components/features/game/workshop-set-card";
+import { PieceCharacter } from "@/components/features/game/common/piece-character";
+import { Thumb } from "@/components/features/game/workshop/workshop-set-card";
 import { loadGameFonts, sideColor } from "@/game/art";
 import { slotChar } from "@/game/piece-names";
 import { CHARACTER_SET_IDS, CHARACTER_SETS } from "@/game/sets";

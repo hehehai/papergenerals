@@ -12,7 +12,7 @@ import {
   StickyNote,
 } from "@/components/doodle";
 import { AccountPageHeader } from "@/components/features/app/account/settings-panel";
-import { VariantIcon } from "@/components/features/game/variant-ui";
+import { VariantIcon } from "@/components/features/game/common/variant-ui";
 import { useGameWords } from "@/game/game-words";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { formatDate } from "@/lib/formatters";

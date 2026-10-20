@@ -15,7 +15,7 @@ import {
   Underline,
   Whale,
 } from "@/components/doodle";
-import { PieceCharacter } from "@/components/features/game/piece-character";
+import { PieceCharacter } from "@/components/features/game/common/piece-character";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";

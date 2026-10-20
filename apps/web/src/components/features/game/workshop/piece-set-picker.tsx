@@ -39,8 +39,8 @@ import {
 } from "@/game/sets";
 import { usePieceSetText } from "@/game/sets/set-text";
 import { cn } from "@/lib/utils";
-import { PieceCharacter } from "./piece-character";
-import { SlotMark } from "./slot-mark";
+import { PieceCharacter } from "../common/piece-character";
+import { SlotMark } from "../common/slot-mark";
 
 /** Gallery group of 线条套装 / 经典棋子. */
 const PLAIN_CATEGORY = "plain";

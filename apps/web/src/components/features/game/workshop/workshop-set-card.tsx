@@ -49,7 +49,7 @@ import {
   PieceSourceToggle,
   SetGallery,
 } from "./piece-set-picker";
-import { SlotMark } from "./slot-mark";
+import { SlotMark } from "../common/slot-mark";
 
 /** What a tile shows as its status. */
 export type PieceStatus = "drawn" | "ai" | "builtin" | "classic";

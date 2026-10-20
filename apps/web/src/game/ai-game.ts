@@ -26,6 +26,7 @@ import {
   writeJson,
   writeString,
 } from "@/lib/storage";
+import { runningClock, settleClocks, sideToMove } from "./clock";
 import { replay } from "./replay";
 
 export type SideChoice = Side | "random";
@@ -247,7 +248,7 @@ export function aiRemainingMs(
   if (!game.clocks) return null;
   const base = game.clocks[side];
   if (!running || side !== turn) return base;
-  return Math.max(0, base - (now - game.turnStartedAt));
+  return runningClock(base, game.turnStartedAt, now);
 }
 
 /**
@@ -256,13 +257,14 @@ export function aiRemainingMs(
  */
 export function pausedAiGame(game: AiGameState, now = Date.now()) {
   if (!game.clocks || game.ended) return game;
-  const turn: Side = game.moves.length % 2 === 0 ? "r" : "b";
   return {
     ...game,
-    clocks: {
-      ...game.clocks,
-      [turn]: Math.max(0, game.clocks[turn] - (now - game.turnStartedAt)),
-    },
+    clocks: settleClocks(
+      game.clocks,
+      sideToMove(game.moves.length),
+      game.turnStartedAt,
+      now
+    ),
     turnStartedAt: now,
   };
 }

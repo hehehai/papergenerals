@@ -77,13 +77,14 @@ import { useGameWords } from "@/game/game-words";
 import { getGuestIdentity } from "@/game/guest";
 import { hasGraduated } from "@/game/learn/progress";
 import { replay } from "@/game/replay";
+import { settleClocks, sideToMove, thinkingTime } from "@/game/clock";
 import { checkSquare, ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { authClient } from "@/lib/auth-client";
 import { useLocalizedPath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { boardInset } from "./board-insets";
-import { BoardView } from "./board-view";
+import { boardInset } from "../board/board-insets";
+import { BoardView } from "../board/board-view";
 import {
   capturesBy,
   CheckHintNote,
@@ -99,12 +100,16 @@ import {
   useFirstCheckHint,
   useToast,
   useWideLayout,
-} from "./game-hud";
-import { PieceCharacter } from "./piece-character";
-import { PromotionPicker } from "./promotion-picker";
-import { VariantCards, VariantIcon } from "./variant-ui";
-import { ResultPanel, type ResultPlayer, verdictFor } from "./result-panel";
-import { SoundButton } from "./sound-settings";
+} from "../hud";
+import { PieceCharacter } from "../common/piece-character";
+import { PromotionPicker } from "../board/promotion-picker";
+import { VariantCards, VariantIcon } from "../common/variant-ui";
+import {
+  ResultPanel,
+  type ResultPlayer,
+  verdictFor,
+} from "../hud/result-panel";
+import { SoundButton } from "../common/sound-settings";
 import { testHooks } from "@/lib/test-hooks";
 
 /** The computer never answers faster than this (feels less robotic). */
@@ -1035,24 +1040,12 @@ export function AiGameView() {
 /** Clocks with the running turn's time taken off (the game just ended). */
 function settledClocks(s: AiGameState): AiGameState["clocks"] {
   if (!s.clocks) return null;
-  const turn: Side = s.moves.length % 2 === 0 ? "r" : "b";
-  return {
-    ...s.clocks,
-    [turn]: Math.max(0, s.clocks[turn] - (Date.now() - s.turnStartedAt)),
-  };
-}
-
-/** Exact thinking time of a timed game, from its clocks. */
-function aiDuration(s: AiGameState) {
-  const tc = s.timeControl;
-  if (!tc || !s.clocks) return null;
-  const n = s.moves.length;
-  const used = (side: Side) =>
-    tc.initialMs +
-    (side === "r" ? Math.ceil(n / 2) : Math.floor(n / 2)) * tc.incrementMs -
-    s.clocks![side];
-  const total = used("r") + used("b");
-  return total > 0 ? total : null;
+  return settleClocks(
+    s.clocks,
+    sideToMove(s.moves.length),
+    s.turnStartedAt,
+    Date.now()
+  );
 }
 
 // ---------------------------------------------------------------- pieces of UI
@@ -1099,7 +1092,11 @@ function AiResult({
   );
   return (
     <ResultPanel
-      durationMs={aiDuration(game)}
+      durationMs={thinkingTime(
+        game.timeControl,
+        game.clocks,
+        game.moves.length
+      )}
       players={
         {
           [game.human]: { ...me, you: true },

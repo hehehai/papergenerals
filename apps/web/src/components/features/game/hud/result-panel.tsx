@@ -24,9 +24,9 @@ import {
 } from "@/components/doodle";
 import { useGameVariant } from "@/game/game-variant";
 import { useGameWords, type Verdict } from "@/game/game-words";
-import { capturesBy, SIDE_INK, useWideLayout } from "./game-hud";
-import { PieceCharacter } from "./piece-character";
-import { shareOrCopy, useFlag } from "./share";
+import { capturesBy, SIDE_INK, useWideLayout } from "./layout";
+import { PieceCharacter } from "../common/piece-character";
+import { shareOrCopy, useFlag } from "../common/share";
 
 export type { Verdict };
 

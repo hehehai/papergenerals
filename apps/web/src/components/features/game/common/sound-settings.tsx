@@ -15,7 +15,7 @@ import {
   useAudioSettings,
 } from "@/game/audio";
 import { cn } from "@/lib/utils";
-import { DoodleRange } from "./workshop-ui";
+import { DoodleRange } from "../workshop/workshop-ui";
 
 /** Bus names and hints (static field reads). */
 function useBusText(bus: AudioBus) {

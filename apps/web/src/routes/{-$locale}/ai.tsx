@@ -1,7 +1,7 @@
 import { isVariant, type Variant, variantInfo } from "@papergenerals/game";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
-import { AiGameView } from "@/components/features/game/ai-game-view";
+import { AiGameView } from "@/components/features/game/ai/ai-game-view";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
 

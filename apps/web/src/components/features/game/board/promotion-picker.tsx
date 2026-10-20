@@ -8,7 +8,7 @@ import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleCard, RoughBox } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
-import { ChessGlyphIcon } from "./chess-glyph-icon";
+import { ChessGlyphIcon } from "../common/chess-glyph-icon";
 
 /**
  * 升变选子: a pawn reached the last rank — pick 后 / 车 / 象 / 马 (Q R B

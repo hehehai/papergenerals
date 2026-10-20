@@ -25,13 +25,13 @@ import { toCanvasLocale } from "@/game/canvas-fonts";
 import type { HomeDemo } from "@/game/home-demo";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
-import { BoardView } from "./board-view";
-import { CreateRoomButton } from "./create-room";
+import { BoardView } from "../board/board-view";
+import { CreateRoomButton } from "../room/create-room";
 import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
-import { JoinRoomButton } from "./join-room";
-import { OpenRoomsList } from "./open-rooms";
-import { PieceCharacter } from "./piece-character";
-import { VariantChips } from "./variant-ui";
+import { JoinRoomButton } from "../room/join-room";
+import { OpenRoomsList } from "../room/open-rooms";
+import { PieceCharacter } from "../common/piece-character";
+import { VariantChips } from "../common/variant-ui";
 import { testHooks } from "@/lib/test-hooks";
 
 export interface HomeUser {

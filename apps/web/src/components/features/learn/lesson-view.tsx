@@ -48,7 +48,7 @@ import {
 import { type CourseText, courseText, type Line } from "@/game/learn/text";
 import type { AudioManifest, LessonLocale } from "@/game/learn/voices";
 import { cn } from "@/lib/utils";
-import { BoardView } from "../game/board-view";
+import { BoardView } from "../game/board/board-view";
 import { LessonStep } from "./lesson-step";
 import { LessonSteps } from "./lesson-steps";
 import { testHooks } from "@/lib/test-hooks";

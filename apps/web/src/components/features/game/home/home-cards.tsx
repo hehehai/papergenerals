@@ -18,7 +18,7 @@ import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { useLocalizedPath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { VariantIcon } from "./variant-ui";
+import { VariantIcon } from "../common/variant-ui";
 
 export interface MyStats {
   wins: number;

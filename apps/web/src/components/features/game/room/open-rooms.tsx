@@ -13,8 +13,8 @@ import {
 } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
 import { loadRoomFilter, type RoomFilter, saveRoomFilter } from "@/game/prefs";
-import { PieceCharacter } from "./piece-character";
-import { VariantBadge, VariantIcon } from "./variant-ui";
+import { PieceCharacter } from "../common/piece-character";
+import { VariantBadge, VariantIcon } from "../common/variant-ui";
 
 /** One public room waiting for an opponent (房间列表). */
 export interface OpenRoom {

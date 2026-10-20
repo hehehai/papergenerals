@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { useIntlayer } from "react-intlayer";
-import { WorkshopView } from "@/components/features/game/workshop-view";
+import { WorkshopView } from "@/components/features/game/workshop/workshop-view";
 import { toLocale } from "@/lib/i18n";
 import { client, orpc } from "@/lib/orpc";
 import { createPageMeta, metaOf } from "@/lib/seo";

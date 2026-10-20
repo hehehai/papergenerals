@@ -25,11 +25,12 @@ import type { BoardScene, Designs } from "@/game/board-scene";
 import { GameVariantProvider, useGameVariant } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
 import { replay } from "@/game/replay";
+import { thinkingTime } from "@/game/clock";
 import { checkSquare, ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { type RoomNotice, remainingMs, useRoom } from "@/game/use-room";
-import { boardInset } from "./board-insets";
-import { BoardView } from "./board-view";
+import { boardInset } from "../board/board-insets";
+import { BoardView } from "../board/board-view";
 import { ConnectionModeBadge } from "./connection-badge";
 import {
   capturesBy,
@@ -48,12 +49,12 @@ import {
   useFirstCheckHint,
   useToast,
   useWideLayout,
-} from "./game-hud";
-import { PromotionPicker } from "./promotion-picker";
-import { ResultPanel, verdictFor } from "./result-panel";
+} from "../hud";
+import { PromotionPicker } from "../board/promotion-picker";
+import { ResultPanel, verdictFor } from "../hud/result-panel";
 import { RoomWaiting } from "./room-waiting";
-import { shareOrCopy, useFlag, useRoomLink } from "./share";
-import { SoundButton } from "./sound-settings";
+import { shareOrCopy, useFlag, useRoomLink } from "../common/share";
+import { SoundButton } from "../common/sound-settings";
 import { testHooks } from "@/lib/test-hooks";
 
 export function RoomView({ code }: { code: string }) {
@@ -616,16 +617,9 @@ function InviteButton({
 
 /** Total thinking time, exact once the server has settled the clocks. */
 function roomDuration(state: RoomState) {
-  const tc = state.settings.timeControl;
   const c = state.clocks;
-  if (!tc || !c || c.since !== null) return null;
-  const n = state.moves.length;
-  const used = (side: Side) => {
-    const moves = side === "r" ? Math.ceil(n / 2) : Math.floor(n / 2);
-    return tc.initialMs + moves * tc.incrementMs - c[side];
-  };
-  const total = used("r") + used("b");
-  return total > 0 ? total : null;
+  if (!c || c.since !== null) return null;
+  return thinkingTime(state.settings.timeControl, c, state.moves.length);
 }
 
 function RoomResult({

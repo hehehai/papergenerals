@@ -37,8 +37,11 @@ import {
 import { canvasFont } from "@/game/canvas-fonts";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
-import { SIDE_INK } from "./game-hud";
-import { PieceCharacter, pieceCharacterCanvas } from "./piece-character";
+import { SIDE_INK } from "../hud";
+import {
+  PieceCharacter,
+  pieceCharacterCanvas,
+} from "../common/piece-character";
 import {
   canWebShare,
   copyText,
@@ -46,8 +49,8 @@ import {
   shareOrCopy,
   useFlag,
   useRoomLink,
-} from "./share";
-import { VariantBadge } from "./variant-ui";
+} from "../common/share";
+import { VariantBadge } from "../common/variant-ui";
 
 export function RoomWaiting({ state }: { state: RoomState }) {
   const link = useRoomLink(state.code);

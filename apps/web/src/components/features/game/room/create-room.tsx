@@ -16,9 +16,9 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { getGuestIdentity } from "@/game/guest";
 import { client } from "@/lib/orpc";
 import { OptionRow, OptionsPopover } from "./match-options";
-import { PieceCharacter } from "./piece-character";
+import { PieceCharacter } from "../common/piece-character";
 import { loadLastVariant, saveLastVariant } from "@/game/prefs";
-import { VariantChips } from "./variant-ui";
+import { VariantChips } from "../common/variant-ui";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
 

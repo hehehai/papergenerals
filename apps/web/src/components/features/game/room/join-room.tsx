@@ -5,7 +5,7 @@ import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleInput } from "@/components/doodle";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { OptionsPopover } from "./match-options";
-import { PieceCharacter } from "./piece-character";
+import { PieceCharacter } from "../common/piece-character";
 
 /** Home page 「输入房间号加入」: menu button + a small popover with the code input. */
 export function JoinRoomButton() {
