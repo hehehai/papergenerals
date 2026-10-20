@@ -6,6 +6,7 @@ import {
 } from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
+import { PageLoader } from "@/components/doodle/page-loader";
 import type { BoardScene } from "@/game/board-scene";
 import { loadGameFonts } from "@/game/art";
 import { toCanvasLocale } from "@/game/canvas-fonts";
@@ -157,8 +158,8 @@ export function BoardView({
     >
       <div ref={containerRef} className="absolute inset-0" />
       {loading && !failed && (
-        <div className="pg-hand absolute inset-0 grid place-items-center text-3xl text-[var(--pg-muted)]">
-          {c.loading}
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <PageLoader />
         </div>
       )}
       {failed && (

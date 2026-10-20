@@ -7,7 +7,6 @@ import { type Dictionary, t } from "intlayer";
 const boardContent = {
   key: "board",
   content: {
-    loading: t({ zh: "正在削铅笔…", en: "Sharpening pencils…" }),
     noWebgl: t({
       zh: "这台设备画不出 3D 棋盘（需要 WebGL）。",
       en: "This device can’t draw the 3D board (it needs WebGL).",

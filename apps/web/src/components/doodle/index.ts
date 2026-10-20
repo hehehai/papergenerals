@@ -6,6 +6,7 @@ export { PgAvatar } from "./pg-avatar";
 export type { PgAvatarProps } from "./pg-avatar";
 export type { DoodleAvatarProps, DoodleBadgeProps } from "./avatar";
 export { DoodleButton, Spinner } from "./button";
+export { PageLoader } from "./page-loader";
 export type { DoodleButtonProps, DoodleButtonSize } from "./button";
 export { DoodleCard, StickyNote, Tape } from "./card";
 export type {

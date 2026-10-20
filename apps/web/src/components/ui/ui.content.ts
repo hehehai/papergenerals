@@ -10,6 +10,8 @@ const uiContent = {
   content: {
     close: t({ zh: "关闭", en: "Close" }),
     loading: t({ zh: "加载中", en: "Loading" }),
+    /** The full-page loading doodle (dots are drawn after it). */
+    pageLoading: t({ zh: "正在削铅笔", en: "Sharpening pencils" }),
     carousel: t({ zh: "轮播", en: "carousel" }),
     slide: t({ zh: "幻灯片", en: "slide" }),
     prevSlide: t({ zh: "上一张", en: "Previous" }),
