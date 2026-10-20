@@ -1,8 +1,11 @@
+// Before anything that may load zod (see the file).
+import "./lib/zod-jitless";
 import { createRouter } from "@tanstack/react-router";
 import { NotFoundPage } from "./components/features/app/layout/not-found";
 import Loader from "./components/shared/loader";
 import "./index.css";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { cspNonce } from "./lib/csp-nonce";
 import { createQueryClient, orpc } from "./lib/orpc";
 import { routeTree } from "./routeTree.gen";
 
@@ -26,6 +29,9 @@ export const getRouter = () => {
       </div>
     ),
     defaultNotFoundComponent: NotFoundPage,
+    // Inline scripts (hydration data, streaming) carry the page's CSP nonce
+    // (src/server/security-headers.ts).
+    ssr: { nonce: cspNonce() },
     Wrap: ({ children }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),

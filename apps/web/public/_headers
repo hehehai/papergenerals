@@ -1,3 +1,12 @@
+# Every static file (docs/部署指南.md「安全响应头」; pages and the API get
+# theirs from src/server/security-headers.ts — keep the two in step).
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=(), fullscreen=(self)
 # Cloudflare static assets (docs/性能.md §缓存). Built files under /assets/
 # have a content hash in their name: cache them for good. The rest keeps a
 # fixed name: a day, then revalidated in the background.
