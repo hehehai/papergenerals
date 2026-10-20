@@ -19,7 +19,7 @@ import {
 } from "@papergenerals/game";
 import { CLASSIC_DISC_TOP } from "../draw-strokes";
 import { getLoadedSet } from "../sets";
-import { characterAnchors } from "../sets/kit";
+import { characterAnchors } from "../sets/cutout";
 import { FESTIVE_THEMES } from "./themes-festive";
 import { type DecorTheme, type PieceAnchors, placed } from "./themes-kit";
 

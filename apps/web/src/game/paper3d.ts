@@ -20,7 +20,7 @@ import {
   preserveInteriorHoles,
   type PaperCutout,
 } from "./cutout";
-import { characterCutout } from "./sets/kit";
+import { characterCutout } from "./sets/cutout";
 import { getLoadedSet, loadSet } from "./sets";
 import { sketchCutout, sketchKey } from "./sketch-cutout";
 import { paperEdgeGeometry } from "./paper-edge-geometry";

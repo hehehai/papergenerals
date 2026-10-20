@@ -190,7 +190,8 @@ export class BoardPieces {
 
   /** Take every piece off. */
   clear() {
-    for (const v of [...this.views.values()]) this.delete(v);
+    // (Deleting the entry being visited is fine for a Map.)
+    for (const v of this.views.values()) this.delete(v);
   }
 
   /** A piece changes type (chess promotion): new face, new figure. */

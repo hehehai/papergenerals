@@ -112,9 +112,11 @@ export function usePaperCutout(
     let live = true;
     const load =
       art.kind === "builtin"
-        ? Promise.all([import("@/game/sets"), import("@/game/sets/kit")]).then(
-            async ([{ loadSet }, { characterCutout }]) =>
-              characterCutout(await loadSet(art.id), type, side)
+        ? Promise.all([
+            import("@/game/sets"),
+            import("@/game/sets/cutout"),
+          ]).then(async ([{ loadSet }, { characterCutout }]) =>
+            characterCutout(await loadSet(art.id), type, side)
           )
         : import("@/game/paper3d")
             .then(({ loadPaperArt }) => loadPaperArt(key))

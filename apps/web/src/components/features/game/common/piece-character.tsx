@@ -17,7 +17,7 @@ export async function pieceCharacterUrl(
 ): Promise<string> {
   const [{ loadSet }, { characterUrl }] = await Promise.all([
     import("@/game/sets"),
-    import("@/game/sets/kit"),
+    import("@/game/sets/cutout"),
   ]);
   return characterUrl(await loadSet(set), type, side, px);
 }
@@ -30,7 +30,7 @@ export async function pieceCharacterCanvas(
 ): Promise<HTMLCanvasElement> {
   const [{ loadSet }, { characterCutout }] = await Promise.all([
     import("@/game/sets"),
-    import("@/game/sets/kit"),
+    import("@/game/sets/cutout"),
   ]);
   return characterCutout(await loadSet(set), type, side).front;
 }
