@@ -11,5 +11,10 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/")({
     metaOf(await getIntlayerAsync("learn-page", toLocale(params.locale))),
   staleTime: Number.POSITIVE_INFINITY,
   head: ({ params, loaderData }) =>
-    createPageMeta({ locale: params.locale, ...loaderData, url: "/learn" }),
+    createPageMeta({
+      locale: params.locale,
+      ...loaderData,
+      og: "learn",
+      url: "/learn",
+    }),
 });

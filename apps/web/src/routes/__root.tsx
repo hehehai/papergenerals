@@ -13,11 +13,7 @@ import { PwaLayer } from "@/components/features/pwa/pwa-layer";
 import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import {
-  createJsonLdScript,
-  createOrganizationSchema,
-  createWebSiteSchema,
-} from "@/lib/json-ld";
+import { jsonLdScript, organizationSchema, websiteSchema } from "@/lib/json-ld";
 import { loadAnalyticsWhenIdle } from "@/lib/analytics";
 import { loadExtFontsWhenIdle } from "@/lib/ext-fonts";
 import { HTML_LANG, toLocale, useUrlLocale } from "@/lib/i18n";
@@ -32,7 +28,7 @@ export interface RouterAppContext {
   queryClient: QueryClient;
 }
 
-const organizationSchema = createOrganizationSchema();
+const organization = jsonLdScript(organizationSchema());
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: ({ matches }) => {
@@ -40,7 +36,9 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     const locale = toLocale(
       (matches.at(-1)?.params as { locale?: string } | undefined)?.locale
     );
-    const defaultMeta = createPageMeta({ locale });
+    // The admin panel is never indexed (also Disallowed in robots.txt).
+    const admin = matches.some((m) => m.routeId.startsWith("/(admin)"));
+    const defaultMeta = createPageMeta({ locale, noIndex: admin });
     return {
       meta: [
         {
@@ -50,6 +48,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           name: "viewport",
           content: "width=device-width, initial-scale=1",
         },
+        // Baidu: the same page serves phones and computers.
+        { name: "applicable-device", content: "pc,mobile" },
         // The installable app (manifest per language; iOS reads the meta).
         { name: "theme-color", content: "#f4efe3" },
         { name: "mobile-web-app-capable", content: "yes" },
@@ -84,8 +84,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       scripts: [
         // Chrome's install offer can come before the app is up: keep it.
         { children: INSTALL_CAPTURE },
-        createJsonLdScript(organizationSchema),
-        createJsonLdScript(createWebSiteSchema(locale)),
+        organization,
+        jsonLdScript(websiteSchema(locale)),
       ],
     };
   },

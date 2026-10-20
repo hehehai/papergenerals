@@ -20,6 +20,7 @@ import { useGameWords } from "@/game/game-words";
 import { COURSES } from "@/game/learn/courses";
 import { type LessonProgress, loadProgress } from "@/game/learn/progress";
 import { VariantIcon } from "../game/common/variant-ui";
+import { LearnRules } from "./learn-rules";
 import { TeacherAvatar, useTeacherNames } from "./teachers";
 
 export function LearnChooser() {
@@ -60,6 +61,7 @@ export function LearnChooser() {
           <Whale animate="bob" className="w-28" />
         </div>
       </div>
+      <LearnRules />
     </div>
   );
 }

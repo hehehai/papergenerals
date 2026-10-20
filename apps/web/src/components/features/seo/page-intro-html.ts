@@ -1,0 +1,56 @@
+/**
+ * Server only: the HTML of a page summary (page-intro.tsx). Imported behind
+ * `import.meta.env.SSR`, so neither this file nor the dictionary it reads
+ * statically ends up in the browser bundle.
+ */
+import { getIntlayer } from "intlayer";
+import { type AppLocale, localizedPath } from "@/lib/i18n";
+
+export type IntroKind = "ai" | "workshop" | "xiangqi" | "chess";
+
+const esc = (s: unknown) =>
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+// Only the reading font (system fonts for Chinese): text in the handwriting
+// faces would make the browser download their large character subsets for
+// a summary that sits below the loader.
+const LINK =
+  "dd-focus font-read text-[1rem] text-crayon-blue underline decoration-dashed underline-offset-4";
+
+export function introHtml(kind: IntroKind, locale: AppLocale): string {
+  const c = getIntlayer("page-intro", locale);
+  const lesson = kind === "xiangqi" || kind === "chess";
+  const page =
+    kind === "ai"
+      ? { ...c.ai, list: c.ai.points }
+      : kind === "workshop"
+        ? { ...c.workshop, list: c.workshop.points }
+        : { ...c[kind], list: c[kind].outline };
+  const links: [string, unknown][] = [
+    ["/", c.links.home],
+    ["/ai", c.links.ai],
+    ["/learn", c.links.learn],
+    ["/workshop", c.links.workshop],
+    ["/faq", c.links.faq],
+  ];
+  return [
+    `<h1 class="font-read text-[1.75rem] font-bold leading-tight text-ink">${esc(page.title)}</h1>`,
+    `<p class="mt-2 font-read text-[1rem] leading-relaxed text-ink-soft">${esc(page.lead)}</p>`,
+    lesson
+      ? `<h2 class="mt-5 font-read text-[1.2rem] font-semibold text-ink">${esc(c.outlineTitle)}</h2>`
+      : "",
+    `<ul class="mt-2 list-disc space-y-1 pl-6 font-read text-[0.98rem] leading-relaxed text-ink-soft">`,
+    ...page.list.map((item: unknown) => `<li>${esc(item)}</li>`),
+    "</ul>",
+    `<nav class="mt-6 flex flex-wrap gap-x-5 gap-y-2">`,
+    ...links.map(
+      ([path, label]) =>
+        `<a class="${LINK}" href="${esc(localizedPath(path, locale))}">${esc(label)}</a>`
+    ),
+    "</nav>",
+  ].join("");
+}

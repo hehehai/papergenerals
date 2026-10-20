@@ -2,21 +2,48 @@ import { site } from "@papergenerals/common";
 import { defaultLocale, locales } from "intlayer";
 import { type AppLocale, absoluteUrl, OG_LOCALE, toLocale } from "@/lib/i18n";
 
+/**
+ * Page meta (title, description, canonical, hreflang, Open Graph / Twitter
+ * cards, robots) — conventions in docs/SEO.md.
+ */
+
 const SITE_NAME: Record<AppLocale, string> = {
   zh: site.nameZh,
   en: site.name,
 };
+/** Title of pages that set none (the home page sets its own). */
 const DEFAULT_TITLE: Record<AppLocale, string> = {
   zh: `${site.nameZh} · ${site.siteName}`,
-  en: `${site.name} · Chinese chess and chess doodled on notebook paper`,
+  en: `${site.name} · ${site.nameZh}`,
 };
 const DEFAULT_DESCRIPTION: Record<AppLocale, string> = {
   zh: site.descriptionZh,
   en: site.description,
 };
-const DEFAULT_OG_IMAGE = site.ogImage ?? "/images/og.jpg";
 const SITE_URL = site.url;
-const DEFAULT_KEYWORDS = site.keywords ?? [];
+const KEYWORDS: Record<AppLocale, string[]> = {
+  zh: site.keywordsZh,
+  en: site.keywordsEn,
+};
+
+/**
+ * Share pictures (public/images/og/<name>-<locale>.jpg, 1200×630, made from
+ * docs/design/og/): one per kind of page and language.
+ */
+export type OgImage = "home" | "learn" | "ai" | "workshop" | "room";
+export const OG_IMAGES: readonly OgImage[] = [
+  "home",
+  "learn",
+  "ai",
+  "workshop",
+  "room",
+];
+export const OG_SIZE = { width: 1200, height: 630 } as const;
+
+/** Absolute URL of a share picture. */
+export function ogImageUrl(name: OgImage, locale: AppLocale): string {
+  return `${SITE_URL}/images/og/${name}-${locale}.jpg`;
+}
 
 interface PageMetaOptions {
   /** Language of the page (route param); default zh. */
@@ -24,16 +51,20 @@ interface PageMetaOptions {
   title?: string;
   description?: string;
   keywords?: string[];
-  image?: string;
+  /** Share picture of the page (default: the home picture). */
+  og?: OgImage;
+  /** Alt text of the share picture (default: the page title). */
+  ogAlt?: string;
   /**
    * Path of the page without the locale (`/about`). Adds canonical,
    * og:url and hreflang alternates for every language.
    */
   url?: string;
   type?: "website" | "article";
+  /** Keep the page out of search results (rooms, account, 404). */
   noIndex?: boolean;
-  /** If true, format as "SiteName · Title" instead of "Title · SiteName" */
-  siteNameFirst?: boolean;
+  /** The title as is, without « · 纸上谈兵 » (the home page). */
+  fullTitle?: boolean;
 }
 
 interface MetaTag {
@@ -59,26 +90,23 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
   const {
     title,
     description = DEFAULT_DESCRIPTION[locale],
-    keywords = DEFAULT_KEYWORDS,
-    image = DEFAULT_OG_IMAGE,
+    keywords = KEYWORDS[locale],
+    og = "home",
     url,
     type = "website",
     noIndex = false,
-    siteNameFirst = false,
+    fullTitle: asIs = false,
   } = options;
   const siteName = SITE_NAME[locale];
-
-  let fullTitle: string;
-  if (!title) {
-    fullTitle = DEFAULT_TITLE[locale];
-  } else if (siteNameFirst) {
-    fullTitle = `${siteName} · ${title}`;
-  } else {
-    fullTitle = `${title} · ${siteName}`;
-  }
-
-  const fullImageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
+  const fullTitle = !title
+    ? DEFAULT_TITLE[locale]
+    : asIs
+      ? title
+      : `${title} · ${siteName}`;
+  const image = ogImageUrl(og, locale);
+  const imageAlt = options.ogAlt ?? fullTitle;
   const canonicalUrl = url ? absoluteUrl(url, locale) : undefined;
+  const other: AppLocale = locale === "zh" ? "en" : "zh";
 
   const meta: MetaTag[] = [
     { title: fullTitle },
@@ -88,28 +116,37 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
     // Open Graph
     { property: "og:title", content: fullTitle },
     { property: "og:description", content: description },
-    { property: "og:image", content: fullImageUrl },
+    { property: "og:image", content: image },
+    { property: "og:image:type", content: "image/jpeg" },
+    { property: "og:image:width", content: String(OG_SIZE.width) },
+    { property: "og:image:height", content: String(OG_SIZE.height) },
+    { property: "og:image:alt", content: imageAlt },
     { property: "og:type", content: type },
     { property: "og:site_name", content: siteName },
     { property: "og:locale", content: OG_LOCALE[locale] },
+    { property: "og:locale:alternate", content: OG_LOCALE[other] },
 
-    // Twitter Card
+    // Twitter / X card
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: fullTitle },
     { name: "twitter:description", content: description },
-    { name: "twitter:image", content: fullImageUrl },
+    { name: "twitter:image", content: image },
+    { name: "twitter:image:alt", content: imageAlt },
   ];
 
   if (canonicalUrl) {
     meta.push({ property: "og:url", content: canonicalUrl });
   }
-
-  if (noIndex) {
-    meta.push({ name: "robots", content: "noindex, nofollow" });
-  }
+  // Public pages (with a url) say so; the root's defaults say nothing.
+  if (noIndex) meta.push({ name: "robots", content: "noindex, nofollow" });
+  else if (url)
+    meta.push({
+      name: "robots",
+      content: "index, follow, max-image-preview:large",
+    });
 
   const links: LinkTag[] = [];
-  if (canonicalUrl && url) {
+  if (canonicalUrl && url && !noIndex) {
     links.push({ rel: "canonical", href: canonicalUrl });
     links.push(...hreflangLinks(url));
   }
@@ -134,8 +171,8 @@ function hreflangLinks(path: string): LinkTag[] {
 }
 
 /**
- * Title / description from a page dictionary's `meta` field, for route
- * loaders:
+ * Title / description (and the share picture's alt) from a page
+ * dictionary's `meta` field, for route loaders:
  *
  * ```ts
  * loader: async ({ params }) =>
@@ -149,12 +186,13 @@ function hreflangLinks(path: string): LinkTag[] {
  * language, `head` stays synchronous.)
  */
 export function metaOf(dictionary: {
-  meta: { title: string; description?: string };
+  meta: { title: string; description?: string; ogAlt?: string };
 }) {
   // Plain strings: loader data is serialized into the page.
-  const { title, description } = dictionary.meta;
+  const { title, description, ogAlt } = dictionary.meta;
   return {
     title: String(title),
     description: description === undefined ? undefined : String(description),
+    ogAlt: ogAlt === undefined ? undefined : String(ogAlt),
   };
 }

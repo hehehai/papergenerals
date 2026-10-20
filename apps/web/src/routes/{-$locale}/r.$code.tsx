@@ -21,6 +21,8 @@ export const Route = createFileRoute("/{-$locale}/r/$code")({
       locale: params.locale,
       title: String(meta.title({ code: params.code })),
       description: String(meta.description),
+      og: "room",
+      ogAlt: String(meta.ogAlt),
       noIndex: true,
     });
     const ogTitle = String(meta.ogTitle({ code: params.code }));

@@ -2,6 +2,7 @@ import { isVariant, type Variant, variantInfo } from "@papergenerals/game";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { AiGameView } from "@/components/features/game/ai/ai-game-view";
+import { AiIntro } from "@/components/features/seo/page-intro";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
 
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/{-$locale}/ai")({
     createPageMeta({
       locale: params.locale,
       ...metaOf(getIntlayer("ai-page", toLocale(params.locale))),
+      og: "ai",
       url: "/ai",
     }),
   // `?play=chess`: this tab is playing its saved chess game (set when a game
@@ -20,5 +22,7 @@ export const Route = createFileRoute("/{-$locale}/ai")({
   validateSearch: (s: Record<string, unknown>): { play?: Variant } =>
     isVariant(s.play) && variantInfo(s.play).playable ? { play: s.play } : {},
   ssr: false,
+  // What the server sends: the loader + a summary of the page (crawlers).
+  pendingComponent: AiIntro,
   component: AiGameView,
 });

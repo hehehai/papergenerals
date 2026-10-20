@@ -1,10 +1,15 @@
-# https://www.robotstxt.org/robotstxt.html
+# 纸上谈兵 · Paper Generals — https://papergenerals.com
+# Public pages are open to every crawler, AI assistants included
+# (a summary for them: /llms.txt, the long version: /llms-full.txt).
+# Kept in sync with apps/web/src/lib/seo-pages.ts (docs/SEO.md).
 User-agent: *
-
-# Allow all public pages
 Allow: /
 
-# Disallow auth and user pages (Chinese, and English under /en)
+# Rooms between friends (invite links), Chinese and English
+Disallow: /r/
+Disallow: /en/r/
+
+# Accounts and sign-in
 Disallow: /signin
 Disallow: /signup
 Disallow: /login
@@ -13,6 +18,7 @@ Disallow: /reset-password
 Disallow: /verify-email
 Disallow: /feedback
 Disallow: /account
+Disallow: /prices
 Disallow: /en/signin
 Disallow: /en/signup
 Disallow: /en/login
@@ -21,12 +27,19 @@ Disallow: /en/reset-password
 Disallow: /en/verify-email
 Disallow: /en/feedback
 Disallow: /en/account
+Disallow: /en/prices
 
-# Disallow admin panel
+# The offline page of the installed app, the 404 page, development pages
+Disallow: /offline
+Disallow: /404
+Disallow: /en/404
+Disallow: /dev
+Disallow: /en/dev
+
+# Admin, API, server functions, uploaded pictures and lesson audio
 Disallow: /panel
-
-# Disallow API routes
 Disallow: /api/
+Disallow: /_serverFn/
+Disallow: /media/
 
-# Sitemap
 Sitemap: https://papergenerals.com/sitemap.xml

@@ -49,6 +49,7 @@ function AboutComponent() {
       title: c.how.computerTitle,
       text: c.how.computerText,
     },
+    { piece: ["A", "r"], title: c.how.learnTitle, text: c.how.learnText },
   ];
   return (
     <div className="relative overflow-hidden px-4 pt-10 pb-20 sm:px-8">
@@ -90,12 +91,12 @@ function AboutComponent() {
         </DoodleCard>
 
         <h2 className="mt-12 font-hand text-4xl">{c.howTitle}</h2>
-        <ul className="mt-4 grid gap-5 sm:grid-cols-3">
+        <ul className="mt-4 grid gap-5 sm:grid-cols-2">
           {HOW.map((h, i) => (
             <li key={h.piece.join("")}>
               <DoodleCard
                 className="flex h-full items-center gap-3 px-4 py-4 text-left sm:flex-col sm:gap-0 sm:pt-4 sm:pb-5 sm:text-center"
-                rotate={[-1.2, 0.8, -0.4][i]}
+                rotate={[-1.2, 0.8, -0.4, 0.6][i]}
                 seed={`about-how-${i}`}
                 tone="paper"
               >
@@ -111,6 +112,36 @@ function AboutComponent() {
           ))}
         </ul>
 
+        <h2 className="mt-12 font-hand text-4xl">{c.facts.title}</h2>
+        <DoodleCard
+          className="mt-4 px-5 py-3 sm:px-8"
+          rotate={0.3}
+          seed="about-facts"
+          tone="white"
+        >
+          <dl className="divide-y-[1.5px] divide-dashed divide-[rgb(47_43_58/0.2)]">
+            {c.facts.rows.map((row) => (
+              <div
+                className="grid gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[8rem_1fr]"
+                key={row.label.value}
+              >
+                <dt className="font-cute text-[1.1rem] text-crayon-red">
+                  {row.label}
+                </dt>
+                <dd className="font-read text-[0.98rem] text-ink-soft leading-relaxed">
+                  {row.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </DoodleCard>
+        <LocalizedLink
+          className="dd-focus mt-4 inline-block font-hand text-[1.4rem] text-crayon-blue underline decoration-dashed underline-offset-4"
+          to="/faq"
+        >
+          {c.facts.faq}
+        </LocalizedLink>
+
         <AppCard className="mt-12" />
 
         <div className="mt-12 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
@@ -121,21 +152,38 @@ function AboutComponent() {
             <DoodleButton render={<LocalizedLink to="/feedback" />} tone="blue">
               {c.feedback}
             </DoodleButton>
+          </div>
+        </div>
+
+        {/* 作者 / Made by: the author's X and GitHub */}
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <span className="font-hand text-2xl text-ink-soft">{c.madeBy}</span>
+          {site.authorLinks.map((link) => (
             <DoodleButton
-              icon={<span className="i-hugeicons-github" />}
+              icon={
+                <span
+                  className={
+                    link.name === "X"
+                      ? "i-hugeicons-new-twitter"
+                      : "i-hugeicons-github"
+                  }
+                />
+              }
+              key={link.url}
               render={
                 <a
-                  aria-label="GitHub"
-                  href={site.githubUrl}
-                  rel="noopener noreferrer"
+                  aria-label={`${link.name} ${link.handle}`}
+                  href={link.url}
+                  rel="me noopener noreferrer"
                   target="_blank"
                 />
               }
+              size="sm"
               tone="plain"
             >
-              GitHub
+              {link.handle}
             </DoodleButton>
-          </div>
+          ))}
         </div>
       </div>
       <div

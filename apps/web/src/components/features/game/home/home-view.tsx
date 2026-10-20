@@ -21,6 +21,7 @@ import { JoinRoomButton } from "../room/join-room";
 import { OpenRoomsList } from "../room/open-rooms";
 import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
 import { DemoBoard } from "./home-demo-board";
+import { HomeFacts } from "./home-facts";
 import { PageDecor, TitleSwoosh } from "./home-decor";
 
 export interface HomeUser {
@@ -73,8 +74,7 @@ export function HomeView({
         <section className="min-w-0 lg:row-span-2 xl:row-span-1">
           {locale === "en" ? (
             <h1 className="font-brush text-[clamp(3.6rem,16vw,5.6rem)] text-ink leading-[0.86]">
-              Paper
-              <br />
+              Paper <br />
               <span className="text-crayon-red">G</span>enerals
             </h1>
           ) : (
@@ -187,6 +187,9 @@ export function HomeView({
             <OpenRoomsList />
           </DoodleCard>
         </section>
+
+        {/* what the site is: for newcomers (and crawlers) */}
+        <HomeFacts />
       </div>
     </PaperPage>
   );

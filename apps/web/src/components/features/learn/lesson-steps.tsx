@@ -55,9 +55,9 @@ export function LessonSteps({
         if (!items.length) return null;
         return (
           <section key={group}>
-            <h3 className="px-1 pb-1 font-hand text-[19px] text-crayon-red">
+            <h2 className="px-1 pb-1 font-hand text-[19px] text-crayon-red">
               {groupNames[group]}
-            </h3>
+            </h2>
             <ol className="flex flex-col gap-0.5">
               {items.map(({ s, i }) => {
                 const isDone = done.includes(s.id);

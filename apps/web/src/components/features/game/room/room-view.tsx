@@ -326,7 +326,7 @@ export function RoomView({ code }: { code: string }) {
 
   return (
     <GameVariantProvider value={variant}>
-      <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
+      <main className="paper-grid relative h-dvh w-full overflow-hidden select-none">
         <BoardView
           className="absolute inset-0"
           game
@@ -463,7 +463,7 @@ export function RoomView({ code }: { code: string }) {
             state={state}
           />
         )}
-      </div>
+      </main>
     </GameVariantProvider>
   );
 }

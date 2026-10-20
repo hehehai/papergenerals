@@ -1,0 +1,148 @@
+# SEO 与 GEO：页面 meta、结构化数据、sitemap / robots / llms.txt、校验
+
+> 写于 2026-10-20（P4，需求见 [需求-性能与PWA.md](需求-性能与PWA.md) §5）。加新页面、改页面文字、改分享图之前先看这里。多语言的网址规则见 [多语言开发.md](多语言开发.md)。
+
+---
+
+## 1. 一张表看全站
+
+公开页面（可被搜索、在 sitemap 里、中英各一份）都登记在 **`apps/web/src/lib/seo-pages.ts` 的 `SEO_PAGES`**：sitemap、llms-full.txt 和校验脚本都读它。
+
+| 页面             | 中文标题（`<title>`）                         | English title                                            | 分享图     | 结构化数据（JSON-LD）                | 服务端渲染的内容                |
+| ---------------- | --------------------------------------------- | -------------------------------------------------------- | ---------- | ------------------------------------ | ------------------------------- |
+| `/` · `/en`      | 纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩 | Paper Generals · Hand-drawn xiangqi & chess, free online | `home`     | Organization、WebSite、**VideoGame** | 整页 + 底部「纸上谈兵是什么？」 |
+| `/ai`            | 人机对战 · 纸上谈兵                           | Play the computer · Paper Generals                       | `ai`       | Organization、WebSite                | 页面摘要（§4）                  |
+| `/learn`         | 学下棋：象棋和国际象棋新手教程 · 纸上谈兵     | Learn to play xiangqi & chess · Paper Generals           | `learn`    | + **ItemList（两门 Course）**        | 整页 + 「规则一页纸」           |
+| `/learn/xiangqi` | 中国象棋新手教程 · 纸上谈兵                   | Learn Xiangqi (Chinese chess) · …                        | `learn`    | + **Course**、BreadcrumbList         | 课程摘要 + 课程内容（§4）       |
+| `/learn/chess`   | 国际象棋新手教程 · 纸上谈兵                   | Learn chess for beginners · …                            | `learn`    | + **Course**、BreadcrumbList         | 同上                            |
+| `/workshop`      | 棋子工坊 · 纸上谈兵                           | Piece Workshop · Paper Generals                          | `workshop` | Organization、WebSite                | 页面摘要（§4）                  |
+| `/faq`           | 常见问题 · 纸上谈兵                           | FAQ · Paper Generals                                     | `home`     | + **FAQPage**、BreadcrumbList        | 整页（14 个问答）               |
+| `/about`         | 关于 · 纸上谈兵                               | About · Paper Generals                                   | `home`     | Organization、WebSite                | 整页 + 「一眼看懂」             |
+
+每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `zh` / `en` / `x-default`（= 中文）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3）。
+
+**不进搜索的页面**（`noindex, nofollow`，没有 canonical / hreflang；同时在 `robots.txt` 里 `Disallow`）：房间 `/r/CODE`（分享图 `room`，标题带房间号）、登录注册和账号（`/signin` `/signup` `/forget-password` `/reset-password` `/verify-email` `/account/*` `/feedback`）、`/prices`（隐藏）、404、`/offline`、`/dev/*`、`/panel`。登记在 `NOINDEX_PREFIXES`。
+
+## 2. 写法：页面的 meta
+
+`lib/seo.ts`：
+
+```ts
+createPageMeta({
+  locale: params.locale,
+  title,
+  description, // 页面字典的 meta（标题自动加「 · 纸上谈兵」；首页 fullTitle）
+  ogAlt, // 分享图的 alt（默认 = 标题）
+  og: "learn", // 分享图：home | learn | ai | workshop | room（默认 home）
+  url: "/learn", // 不带语言前缀的路径 → canonical / hreflang / og:url
+  noIndex: true, // 不进搜索（有 noIndex 时不输出 canonical / hreflang）
+});
+```
+
+- 文字放在页面字典的 `meta: { title, description, ogAlt }`，SSR 页面在 `loader` 里 `metaOf(await getIntlayerAsync(...))`；`ssr: false` 的页面在 `head` 里静态 `getIntlayer`（两种语言都进路由文件 → 主包，**只放这几行**）。见 [多语言开发.md §4](多语言开发.md)。
+- 标题：中文 ≤ 30 字左右、英文 ≤ 60 个字符；描述：中文 50–80 字、英文 120–160 个字符；**每页不同**（校验脚本会查重复）。写真实的内容，不堆关键词。
+- 根布局（`__root.tsx`）只给默认值，后台 `/panel` 一律 noindex。
+
+## 3. 结构化数据（JSON-LD）
+
+`lib/json-ld.ts` 生成，`schema.org` 词汇；文字都来自页面字典，所以和页面上显示的一致。
+
+| 类型                     | 在哪          | 怎么输出                                     | 内容                                                                                                          |
+| ------------------------ | ------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Organization             | 每页          | 根 head                                      | 名字、logo（`/icons/icon-512.png`）、`sameAs`：作者的 X、GitHub（`site.authorLinks`）                         |
+| WebSite                  | 每页          | 根 head                                      | 当前语言的站名、网址、语言、publisher                                                                         |
+| VideoGame                | 首页          | `<JsonLd>`（`home-facts.tsx`）               | 描述、类型、平台（Web browser / PWA）、免费 Offer、单人 / 双人、语言、功能列表、受众（字典 `home-page.game`） |
+| ItemList → Course ×2     | `/learn`      | `<JsonLd>`（`learn-rules.tsx`）              | 两门课：名称、描述、学什么（棋子）、免费、在线                                                                |
+| Course + BreadcrumbList  | `/learn/<棋>` | 路由 head（`ssr: false` 页面没有服务端组件） | 课程名、描述、提供者、免费；面包屑 首页 › 学下棋 › 课程                                                       |
+| FAQPage + BreadcrumbList | `/faq`        | `<JsonLd>`（`faq-view.tsx`）                 | 页面上的全部问答                                                                                              |
+
+规则：
+
+- **只标页面上看得见的东西**：FAQ 的每个问答都在页面上（校验脚本会对照页面文字检查）；没有评分、评论就不加 `aggregateRating`。
+- 页面自己的数据用 `components/shared/json-ld.tsx` 的 `<JsonLd data={...} />` 和页面一起渲染（服务端输出，`<` 已转义）；全站的放在根 head。
+- `HowTo` 没有用：Google 已经不展示 HowTo，课程用 `Course` 更准确。
+- Google 富媒体结果：Course 列表、面包屑可能展示；FAQ 富媒体结果现在只给政府 / 医疗网站，但 FAQPage 仍然帮助搜索引擎和 AI 理解页面。VideoGame（属于 SoftwareApplication）没有评分，不会出星级，但会被当作「这是什么」的事实来源。
+
+## 4. 只在浏览器渲染的页面：服务端摘要
+
+`/ai`、`/workshop`、`/learn/<棋>` 是 `ssr: false`（3D、本机存档），服务端原来只发一个「正在削铅笔…」。现在这些路由的 `pendingComponent` 是 `components/features/seo/page-intro.tsx`：
+
+- 第一屏照旧是铅笔 loading（位置、大小不变，没有布局偏移）；
+- 下面（第一屏以外）是一段**服务端岛**：`<h1>`、一句话介绍、要点 / 课程内容、站内链接。HTML 由 `page-intro-html.ts` 在服务端拼出来（字典 `page-intro`），放在 `dangerouslySetInnerHTML` 里——浏览器水合时不比较 innerHTML，原样保留，页面代码加载完就整个换成真正的页面。`import.meta.env.SSR` 让这段代码和字典**不进浏览器的包**（0 字节、0 请求）。
+- 内容要和页面一致（改了页面的功能就改 `page-intro.content.ts`）。
+
+不要把 `pendingComponent` 加进代码分割（`vite.config.ts` 的 `codeSplittingOptions`）：`ssr: false` 的路由在服务端不加载拆出去的 chunk，摘要会被流式输出到页面最后的隐藏 div 里。
+
+## 5. 可见的「关于 / 玩法 / 规则 / 常见问题」内容（GEO）
+
+给人看、也给搜索引擎和 AI 助手引用的事实，都写在字典里、页面上看得见：
+
+| 内容                                                                                         | 位置                                         | 字典                                                      |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------- |
+| 纸上谈兵是什么？（4 条：免费不用下载、和朋友或电脑、不会也能学、装到桌面离线玩）             | 首页底部                                     | `home-page`（`routes/{-$locale}/(app)/index.content.ts`） |
+| 一眼看懂（名字、能下什么、怎么玩、价格、在哪儿玩、语言、账号、适合谁）+ 第四张「跟小老师学」 | 关于页                                       | `about-page`                                              |
+| 规则一页纸（两种棋的棋盘、每种棋子怎么走、特殊规则、怎么算赢）                               | `/learn`                                     | `learn-rules`                                             |
+| 常见问题（4 组 14 问）                                                                       | `/faq`（页脚「常见问题」、首页、关于页链接） | `faq-page`                                                |
+
+**写这些文字的规则**：只写网站现在真的能做的事（改功能时一起改）；对小朋友和家长友好、简短；品牌统一写「纸上谈兵」/「Paper Generals」，第一次出现时两种都给（「纸上谈兵（英文名 Paper Generals）」/「Paper Generals (纸上谈兵 in Chinese)」）。数字（19 步 / 20 步、四个难度、AI 润色每天有次数）变了要同步。
+
+## 6. sitemap.xml、robots.txt、llms.txt
+
+| 文件             | 来源                                   | 内容                                                                                                                                           |
+| ---------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sitemap.xml`   | `routes/sitemap[.]xml.ts`              | `SEO_PAGES` × 中英，每条有 `lastmod`、`changefreq`、`priority`、全部 hreflang                                                                  |
+| `/robots.txt`    | `public/robots.txt`（静态）            | 全部允许（含 AI 爬虫）；Disallow 房间、账号、`/prices`、`/offline`、`/404`、`/dev`、`/panel`、`/api/`、`/_serverFn/`、`/media/`；指向 sitemap  |
+| `/llms.txt`      | `routes/llms[.]txt.ts` → `lib/llms.ts` | [llmstxt.org](https://llmstxt.org) 格式：H1 站名、`>` 一句话、要点、关键页面链接（英文在前，后面是中文一节）、Optional：llms-full.txt、sitemap |
+| `/llms-full.txt` | `routes/llms-full[.]txt.ts`            | 全部事实：要点、怎么玩、人机 / 工坊 / 两门课程的摘要、两种棋的规则、全部常见问题（英文全文 + 中文全文）                                        |
+
+- **lastmod**：页面内容真的变了才改 `SEO_PAGES` 里的日期（只改代码不改）。
+- **llms.txt 一个文件放两种语言**：AI 助手只会去网站根目录取 `/llms.txt`（规范里没有按语言的位置），一个文件也保证两种语言的事实同步。英文在前（大部分助手用英文检索），中文一节在后。文字全部来自页面的字典（`home-page`、`about-page`、`faq-page`、`learn-page`、`learn-rules`、`page-intro`，小标题在 `lib/llms.content.ts`），**改页面文字 = 改 llms.txt**，不用单独维护。两个文件都带 `X-Robots-Tag: noindex`（不进搜索结果，AI 照样读）。
+- Service Worker 不碰它们（`src/sw/routes.ts` 的 `NETWORK_ONLY_EXACT`：sitemap、robots、llms.txt、llms-full.txt）。分享图 `public/images/og/` 也不预缓存（`plugins/pwa.ts` `SKIP_STATIC`）。
+
+## 7. 分享图
+
+`public/images/og/<home|learn|ai|workshop|room>-<zh|en>.jpg`，1200×630、≤ 150 KB（微信 / WhatsApp 预览要小于 300 KB）。由 `docs/design/og/og-pages.html` 生成，素材从游戏里截，步骤见 [design/og/README.md](design/og/README.md)。旧的双语 `images/og.jpg` 留着给以前分享出去的链接。
+
+## 8. 语义化 HTML
+
+- 每页一个 `<h1>`，标题层级不跳级（页面 → `h2` 区块 → `h3`）；教程页左边的步骤分组是 `h2`（以前是 `h3`、出现在 `h1` 前）。
+- landmark：`(app)` 布局有 `header` / `main` / `footer`；全屏的人机、房间页本身是 `<main>`。
+- 图片都有 `alt`（装饰性的 `alt=""`；棋子小图 alt 是棋子名）。
+
+## 9. 校验
+
+```bash
+NODE_ENV=production pnpm --filter web build
+cd apps/web && npx vite preview --port 3044        # 第一次先 apply 本地 D1 迁移（性能.md §1.1）
+node scripts/seo-check.mjs                          # 默认 http://localhost:3044；--base <网址>；--json
+node scripts/seo-check.mjs --base https://papergenerals.com   # 只读，可以查线上
+```
+
+`scripts/seo-check.mjs` 像不跑 JavaScript 的爬虫一样抓页面，检查：
+
+- 每个公开页面 × 中英：200、`<html lang>`、标题 / 描述（有、不重复、长度）、canonical、hreflang、robots、Open Graph / Twitter 全套、分享图存在且是 1200×630 JPEG（< 300 KB）、一个非空 `<h1>`、标题不跳级（警告）、服务端文字够多（中文 ≥ 180 字、英文 ≥ 350 字符）、`<img>` 有 alt；
+- JSON-LD：能解析、`@context`、每种类型的必填字段、URL 是绝对 https、Offer 免费、每页该有的类型、FAQ 问答在页面上看得见，并对照 **schema.org 官方词汇表**（第一次运行下载到 `node_modules/.cache/pg-seo/`）检查每个类型和属性存在、属性属于这个类型；
+- noindex 页面（房间、登录、404、未知课程…）：有 noindex、没有 canonical；
+- sitemap = `SEO_PAGES` × 中英，lastmod、hreflang 对；
+- `src/routes/{-$locale}` 下每个路由文件都登记在 `SEO_PAGES` 或 `NOINDEX_PREFIXES` 里（加了页面忘了登记会失败）；
+- robots.txt 放行每个公开页、挡住每个 noindex 前缀、有 Sitemap 行；
+- llms.txt / llms-full.txt：text/plain、`# Paper Generals` 开头、链接到每个公开页面、不链接别的。
+
+Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-categories=seo --chrome-flags="--headless"`（`CHROME_PATH` 指向 Playwright 的 Chromium）。
+
+## 10. 加一个公开页面
+
+1. 路由 + 页面字典（`meta: { title, description, ogAlt }`），`head` 里 `createPageMeta({ ..., url: "/新页面", og })`；
+2. `SEO_PAGES` 加一条（lastmod 写今天）；不公开的加进 `NOINDEX_PREFIXES` 并 `noIndex: true`，在 `public/robots.txt` 加 Disallow（中英两条）；
+3. 需要的话在 `lib/llms.ts` 的 `pageLinks` 里加链接（llms-full.txt 的页面列表自动来自 `SEO_PAGES`）；
+4. 新中文字：`pnpm --filter web fonts`；
+5. 构建 + `node scripts/seo-check.mjs`。
+
+## 11. 上线后（需要在各平台后台操作）
+
+- **Google Search Console**：添加网域 `papergenerals.com`（DNS TXT 验证，Cloudflare 里加记录），提交 `https://papergenerals.com/sitemap.xml`；用「网址检查」看首页、`/en`、`/learn/xiangqi` 渲染后的 HTML 和结构化数据（「增强功能」里会出现 面包屑 / 课程 / 常见问题）。
+- **Bing Webmaster Tools**：可以直接从 Search Console 导入；提交 sitemap。必应的数据也供 ChatGPT 搜索、Copilot 使用。可以打开 IndexNow（Cloudflare「Crawler Hints」一键开启）。
+- **百度搜索资源平台**：添加站点（验证）、提交 sitemap；百度对境外主机抓取较慢，主要靠提交。
+- **Cloudflare**：Security → Bots 里确认没有打开「Block AI bots / AI Scrapers and Crawlers」，AI Crawl Control 没有把 GPTBot、ClaudeBot、PerplexityBot 等设为拦截；「Managed robots.txt」保持关闭（否则会改写我们的 robots.txt）。
+- 分享卡片预览：微信里发链接看卡片；[opengraph.xyz](https://www.opengraph.xyz/)、X Card Validator、Facebook Sharing Debugger（改了图要在 Facebook 里「重新抓取」）。
+- 结构化数据：Google [富媒体搜索结果测试](https://search.google.com/test/rich-results)、[Schema Markup Validator](https://validator.schema.org/)。
