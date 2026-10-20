@@ -91,8 +91,8 @@ export const ROOMS_PER_PERSON = 3;
 
 /**
  * Someone on the bench (观众席). No ids: a guest id is the guest's only
- * credential, so spectators are told apart by `key`, an opaque per-room
- * hash (also the target of the host's `kick`).
+ * credential, so people are told apart by `key`, an opaque per-room hash
+ * (same as PlayerInfo.id; also the target of the host's `kick`).
  */
 export interface AudienceMember {
   key: string;
@@ -142,7 +142,11 @@ export type ClientMessage = z.infer<typeof clientMessageSchema>;
 
 // ---------------------------------------------------------------- server → client
 export interface PlayerInfo {
-  /** User id, or a stable guest id for anonymous players. */
+  /**
+   * The player's key in this room (stable within the room, opaque). Since
+   * 观战 W1 never the account / guest id: a guest id is the guest's
+   * credential. Only use it to tell people apart (avatar seed, sounds).
+   */
   id: string;
   name: string;
   image: string | null;
@@ -180,6 +184,7 @@ export interface RoomState {
   round: number;
   you: {
     side: Side | null;
+    /** My key in this room (same as my PlayerInfo.id / AudienceMember.key). */
     id: string;
     /** I created the room (may ask spectators to leave). */
     host?: boolean;

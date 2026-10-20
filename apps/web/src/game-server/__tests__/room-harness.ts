@@ -135,7 +135,8 @@ export function installRuntime() {
 
 export const who = (id: string, guest = true): Identity => ({
   id: guest ? `guest:${id}` : id,
-  name: id,
+  // (Names are public; upper case keeps them apart from the ids in tests.)
+  name: id.toUpperCase(),
   image: null,
   avatar: avatarFromSeed(id),
   guest,

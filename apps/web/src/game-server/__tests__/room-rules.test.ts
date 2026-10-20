@@ -16,7 +16,6 @@ import {
 } from "../player-rooms-data";
 import {
   admit,
-  audienceKey,
   banActive,
   banFor,
   cooldownBan,
@@ -24,6 +23,7 @@ import {
   kickBan,
   kickRefusal,
 } from "../room-access";
+import { newKeySalt, personKey } from "../person-key";
 import { freshRoom, startGame, startRematch } from "../room-data";
 import {
   ConnectionLimiter,
@@ -182,14 +182,17 @@ describe("kicks and cool-downs", () => {
     ).toBe(true);
   });
 
-  it("bench keys: stable, per room, no ids in them", () => {
-    const k = audienceKey("ABCD", "guest:secret-guest-id");
-    expect(k).toBe(audienceKey("ABCD", "guest:secret-guest-id"));
-    expect(k).not.toBe(audienceKey("ABCE", "guest:secret-guest-id"));
+  it("person keys: stable per room, salted, no ids in them", () => {
+    const salt = newKeySalt();
+    expect(salt).toMatch(/^[0-9a-f]{24}$/);
+    expect(newKeySalt()).not.toBe(salt);
+    const k = personKey(salt, "guest:secret-guest-id");
+    expect(k).toBe(personKey(salt, "guest:secret-guest-id"));
+    expect(k).not.toBe(personKey(newKeySalt(), "guest:secret-guest-id"));
     expect(k).not.toContain("secret");
     expect(k.length).toBeLessThanOrEqual(32);
     const keys = new Set(
-      Array.from({ length: 2000 }, (_, i) => audienceKey("ABCD", `guest:${i}`))
+      Array.from({ length: 2000 }, (_, i) => personKey(salt, `guest:${i}`))
     );
     expect(keys.size).toBe(2000);
   });

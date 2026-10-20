@@ -52,12 +52,12 @@ import { enterRoom, leaveRoom, stopHosting } from "./presence";
 import {
   type Admission,
   admit,
-  audienceKey,
   cooldownBan,
   kickBan,
   kickRefusal,
   liveBans,
 } from "./room-access";
+import { newKeySalt, personKey } from "./person-key";
 import {
   ConnectionLimiter,
   KICKS_PER_MINUTE,
@@ -132,6 +132,11 @@ export class GameRoom extends DurableObject<Env> {
       if (stored) {
         // Rooms stored before variants: xiangqi.
         stored.settings = normalizeRoomSettings(stored.settings);
+        // Rooms stored before person keys: give them their salt now.
+        if (!stored.keySalt) {
+          stored.keySalt = newKeySalt();
+          await ctx.storage.put("room", stored);
+        }
         this.game = gameFromMoves(stored.settings.variant, stored.moves);
       }
       this.data = stored;
@@ -693,7 +698,7 @@ export class GameRoom extends DurableObject<Env> {
   private async kick(conn: Conn, identity: Identity, key: string) {
     const d = this.data!;
     const target = [...this.visitors().values()].find(
-      (v) => audienceKey(d.code, v.identity.id) === key
+      (v) => this.keyOf(v.identity.id) === key
     );
     if (!target) return; // already gone
     if (kickRefusal(d, identity.id, target.identity.id))
@@ -851,7 +856,8 @@ export class GameRoom extends DurableObject<Env> {
       this.ctx.getWebSockets(id).some((s) => s.readyState === WebSocket.OPEN);
     const info = (s: Seat | null): PlayerInfo | null =>
       s && {
-        id: s.id,
+        // Never the raw id (see personKey).
+        id: this.keyOf(s.id),
         name: s.name,
         image: s.image,
         avatar: avatarOf(s),
@@ -896,6 +902,12 @@ export class GameRoom extends DurableObject<Env> {
     return this.visitors().get(id)?.ips ?? [];
   }
 
+  /** A person's key in this room (sent to clients instead of their id). */
+  private keyOf(id: string) {
+    const d = this.data!;
+    return personKey(d.keySalt ?? d.code, id);
+  }
+
   /** Spectators: people here without a seat. */
   private spectators(): Visitor[] {
     const d = this.data!;
@@ -911,9 +923,8 @@ export class GameRoom extends DurableObject<Env> {
 
   /** The bench (观众席): the first SPECTATOR_LIMIT spectators. */
   private audience(list = this.spectators()): AudienceMember[] {
-    const code = this.data!.code;
     return list.slice(0, SPECTATOR_LIMIT).map(({ identity }) => ({
-      key: audienceKey(code, identity.id),
+      key: this.keyOf(identity.id),
       name: identity.name,
       avatar: avatarOf(identity),
       guest: identity.guest,
@@ -949,9 +960,9 @@ export class GameRoom extends DurableObject<Env> {
       ...shared,
       you: {
         side: this.sideOf(identity.id),
-        id: identity.id,
+        id: this.keyOf(identity.id),
         host: identity.id === d.hostId,
-        key: audienceKey(d.code, identity.id),
+        key: this.keyOf(identity.id),
       },
     };
   }

@@ -528,6 +528,76 @@ describe("polling", () => {
   });
 });
 
+describe("no ids leave the room", () => {
+  it("guest ids (credentials) and account ids appear in nothing a client gets", async () => {
+    const w = world();
+    const member = who("member77", false);
+    const memberFan = who("member88", false);
+    const sockets: FakeSocket[] = [];
+    const bodies: string[] = [];
+    const keep = async (res: Response) => {
+      bodies.push(await res.clone().text());
+      return res;
+    };
+    await w.open("ABCD", host);
+    sockets.push(await w.join("ABCD", host, { ip: "10.0.0.1" }));
+    sockets.push(await w.join("ABCD", fans[0]!, { watch: true }));
+    sockets.push(await w.join("ABCD", member, { ip: "10.0.0.2" }));
+    sockets.push(await w.join("ABCD", memberFan, { ip: "10.0.0.3" }));
+    await keep(await w.poll("ABCD", fans[1]!, { ip: "10.0.0.4" }));
+    const [h, s0, m] = sockets as [FakeSocket, FakeSocket, FakeSocket];
+    await w.say("ABCD", h, { t: "chat", text: "hello" });
+    await w.say("ABCD", s0, { t: "quick", id: "haha" });
+    await keep(
+      await w.post("ABCD", fans[1]!, { t: "chat", text: "from a poller" })
+    );
+    await w.say("ABCD", m, { t: "resign" });
+    await w.say("ABCD", h, { t: "rematch" });
+    await w.say("ABCD", m, { t: "rematch" });
+    await w.say("ABCD", h, { t: "kick", key: stateOf(s0).you.key! });
+    sockets.push(await w.join("ABCD", fans[0]!)); // kicked: denied
+    for (let i = 2; i < 10; i++)
+      sockets.push(await w.join("ABCD", fans[i]!, { ip: `10.4.0.${i}` }));
+    vi.setSystemTime(Date.now() + 5000);
+    await keep(await w.poll("ABCD", fans[1]!, { ip: "10.0.0.4" }));
+    const summary = JSON.stringify(await w.rooms.get("ABCD")!.room.summary());
+    const out = [...sockets.flatMap((s) => s.sent), ...bodies, summary].join(
+      "\n"
+    );
+    expect(out).toContain('"t":"presence"');
+    expect(out).toContain('"t":"denied"');
+    expect(out).toContain("hello");
+    for (const person of [host, foe, member, memberFan, ...fans]) {
+      const raw = person.id.replace(/^guest:/, "");
+      expect(out).not.toContain(raw);
+    }
+    // keys still tell people apart, and you see your own
+    const st = stateOf(h);
+    const mine = st.you.side!;
+    expect(st.players[mine]?.id).toBe(st.you.id);
+    expect(st.players[mine === "r" ? "b" : "r"]?.id).not.toBe(st.you.id);
+    expect(st.you.key).toBe(st.you.id);
+  });
+
+  it("older rooms get a key salt when they wake up", async () => {
+    const w = world();
+    const { ctx } = await w.open("ABCD", host);
+    const stored = (await ctx.storage.get<{ keySalt?: string }>("room"))!;
+    expect(stored.keySalt).toMatch(/^[0-9a-f]{24}$/);
+    delete stored.keySalt;
+    const ctx2 = new FakeCtx();
+    await ctx2.storage.put("room", stored);
+    const room = new GameRoom(ctx2 as unknown as DurableObjectState, w.env);
+    await ctx2.ready;
+    expect(
+      (await ctx2.storage.get<{ keySalt?: string }>("room"))!.keySalt
+    ).toMatch(/^[0-9a-f]{24}$/);
+    w.rooms.set("ABCD", { room, ctx: ctx2 });
+    const h = await w.join("ABCD", host);
+    expect(stateOf(h).you.id).not.toContain("host0001");
+  });
+});
+
 describe("older rooms", () => {
   it("a room stored before 观战 (no allowSpectators / bans / present, old pollers) still works", async () => {
     const w = world();

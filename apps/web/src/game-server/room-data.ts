@@ -18,6 +18,7 @@ import {
   type Side,
 } from "@papergenerals/game";
 import type { Identity } from "./identity";
+import { newKeySalt } from "./person-key";
 import type { Ban } from "./room-access";
 
 export type Seat = Identity;
@@ -46,6 +47,11 @@ export interface RoomData {
   expiresAt?: number;
   /** Whether this room currently has a row in the public room list (D1). */
   inDirectory?: boolean;
+  /**
+   * Secret salt of the per-room person keys (room-access.ts `personKey`);
+   * rooms stored before it get one when they wake up.
+   */
+  keySalt?: string;
   /** Kicked / cooling-down people (room-access.ts); absent in older rooms. */
   bans?: Ban[];
   /**
@@ -92,6 +98,7 @@ export function freshRoom(
     awayDeadline: { r: null, b: null },
     createdAt: now,
     expiresAt: now + ROOM_TTL_MS,
+    keySalt: newKeySalt(),
   };
 }
 

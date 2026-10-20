@@ -151,20 +151,3 @@ export function kickRefusal(
   if (target === d.hostId || sideOf(d, target)) return "not_spectator";
   return null;
 }
-
-/**
- * A spectator's key on the bench (AudienceMember.key): a hash of the room
- * code and the person's id, so guest ids (credentials) never leave the room.
- * 64 bits (two 32-bit FNV-1a passes), base 36.
- */
-export function audienceKey(code: string, id: string) {
-  const text = `${code}:${id}`;
-  let a = 0x811c9dc5;
-  let b = 0x01000193 ^ text.length;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    a = Math.imul(a ^ c, 0x01000193) >>> 0;
-    b = Math.imul(b ^ c ^ (a >>> 7), 0x5bd1e995) >>> 0;
-  }
-  return a.toString(36) + b.toString(36);
-}
