@@ -57,7 +57,7 @@ export function pos(turn: "w" | "b", ...lists: string[]): string {
   return `${rows.join("/")} ${turn}`;
 }
 
-export const XIANGQI_START =
+const XIANGQI_START =
   "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w";
 
 const PALACE_R = { kind: "zone", from: pt("d0"), to: pt("f2") } as const;

@@ -4,7 +4,7 @@ import { useLocale } from "react-intlayer";
 import type { FileRouteTypes } from "@/routeTree.gen";
 
 /** The optional locale segment every user route lives under. */
-export const LOCALE_ROUTE = "{-$locale}" as const;
+const LOCALE_ROUTE = "{-$locale}" as const;
 
 type StripLocale<T extends string> = T extends
   | `/${typeof LOCALE_ROUTE}`

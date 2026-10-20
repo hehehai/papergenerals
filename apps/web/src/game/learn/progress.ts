@@ -26,7 +26,7 @@ export const EMPTY_PROGRESS: LessonProgress = Object.freeze({
 const key = (variant: Variant) => `${STORAGE_KEYS.learnPrefix}${variant}`;
 
 /** Validate stored progress (anything else → empty). */
-export function parseProgress(
+function parseProgress(
   raw: unknown,
   stepIds: readonly string[]
 ): LessonProgress {

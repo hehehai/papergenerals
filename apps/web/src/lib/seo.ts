@@ -118,7 +118,7 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
 }
 
 /** `<link rel="alternate" hreflang>` for every language + x-default (zh). */
-export function hreflangLinks(path: string): LinkTag[] {
+function hreflangLinks(path: string): LinkTag[] {
   return [
     ...(locales as string[]).map((l) => ({
       rel: "alternate",

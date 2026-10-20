@@ -75,7 +75,7 @@ export function loadImageLayer(layer: Pick<ImageLayer, "source" | "mask">) {
 export function imageHeight(layer: ImageLayer) {
   return ((layer.width / layer.aspect) * layer.crop.h) / layer.crop.w;
 }
-export function imageLocalPoint(layer: ImageLayer, x: number, y: number) {
+function imageLocalPoint(layer: ImageLayer, x: number, y: number) {
   const dx = x - layer.x,
     dy = y - layer.y;
   const c = Math.cos(layer.rot),
@@ -89,7 +89,7 @@ export function hitImage(layer: ImageLayer, x: number, y: number) {
   const p = imageLocalPoint(layer, x, y);
   return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
 }
-export function drawImageLayer(
+function drawImageLayer(
   ctx: CanvasRenderingContext2D,
   layer: ImageLayer,
   img: HTMLCanvasElement,
@@ -163,7 +163,7 @@ export function drawCollageImages(
       drawImageLayer(ctx, layer, prepared.images[i]!, size);
   });
 }
-export async function renderCollagePlanes(
+async function renderCollagePlanes(
   design: PieceDesign,
   type: SetPieceType,
   side: Side,
@@ -178,7 +178,7 @@ export async function renderCollagePlanes(
   drawCollageImages(over.getContext("2d")!, design, prepared, size, true);
   return { under, over };
 }
-export async function renderCollage(
+async function renderCollage(
   design: PieceDesign,
   type: SetPieceType,
   side: Side,

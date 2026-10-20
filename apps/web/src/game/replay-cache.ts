@@ -5,6 +5,7 @@ import {
   type Move,
   type MoveRecord,
   piecesOn,
+  sameMove,
   type Side,
   type Square,
   type Variant,
@@ -19,13 +20,6 @@ export interface Replayed {
   /** The move records (a snapshot of `game.moves`). */
   records: MoveRecord[];
 }
-
-const sameMove = (a: Move, b: Move) =>
-  a.from[0] === b.from[0] &&
-  a.from[1] === b.from[1] &&
-  a.to[0] === b.to[0] &&
-  a.to[1] === b.to[1] &&
-  a.promotion === b.promotion;
 
 /**
  * Incremental replay for game screens: keeps the last game and only plays
@@ -80,7 +74,7 @@ export class ReplayCache {
 }
 
 /** The square of `side`'s king (chess check ring), or null. */
-export function kingSquare(board: Board, side: Side): Square | null {
+function kingSquare(board: Board, side: Side): Square | null {
   for (const { piece, square } of piecesOn(board))
     if (piece.side === side && piece.type === "K") return square;
   return null;

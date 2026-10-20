@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /** Quick phrases in the page's language, by id. */
-export function useQuickChat(): Record<QuickChatId, string> {
+function useQuickChat(): Record<QuickChatId, string> {
   const { quick } = useIntlayer("game-hud").chat;
   return useMemo(
     () => ({

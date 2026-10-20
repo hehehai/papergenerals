@@ -75,7 +75,7 @@ export function chessPieceFace(
  * px tall: White hollow (paper inside, light hatching), Black solid (dense
  * hatching over a wash, paper-coloured inner lines); wobbly pencil outline.
  */
-export function chessGlyph(
+function chessGlyph(
   ctx: Ctx,
   type: ChessPieceType,
   side: Side,

@@ -4,7 +4,7 @@ import type { SVGProps } from "react";
  * Placeholder mark: a hand-drawn red 兵 piece on notebook paper.
  * Keep in sync with public/favicon.svg and public/images/logo.{svg,png}.
  */
-export function Logo(props: SVGProps<SVGSVGElement>) {
+function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       fill="none"

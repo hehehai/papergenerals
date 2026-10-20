@@ -11,8 +11,8 @@ import { CANVAS_FONTS, type CanvasLocale } from "../canvas-fonts";
 import { type BoilSeed, boilMaterial } from "./boil";
 
 /** Page size (world units) and canvas px per unit. */
-export const PAPER_W = 26;
-export const PAPER_H = 19;
+const PAPER_W = 26;
+const PAPER_H = 19;
 const PAPER_PX = 96;
 
 /** Handwriting on the notebook page next to the board. */

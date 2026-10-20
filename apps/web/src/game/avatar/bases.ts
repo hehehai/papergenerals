@@ -13,7 +13,6 @@ import {
   clipped,
   dot,
   E,
-  INK,
   line,
   type Pen,
   plain,
@@ -69,7 +68,7 @@ const STD_FACE: FaceSpot = {
 };
 
 /** Rounded head outline centred on (x, y). */
-export const headPath = (x: number, y: number, rx: number, ry: number) =>
+const headPath = (x: number, y: number, rx: number, ry: number) =>
   `M${x - rx},${y} C${x - rx},${y - ry * 0.8} ${x - rx * 0.56},${y - ry} ${x},${y - ry} C${x + rx * 0.56},${y - ry} ${x + rx},${y - ry * 0.8} ${x + rx},${y} C${x + rx},${y + ry * 0.76} ${x + rx * 0.6},${y + ry} ${x},${y + ry} C${x - rx * 0.6},${y + ry} ${x - rx},${y + ry * 0.76} ${x - rx},${y} Z`;
 
 /** Shoulders / chest from the neck (y = top) down past the frame. */
@@ -654,5 +653,3 @@ export const AVATAR_BASE_DEFS: Record<AvatarBase, BaseDef> = {
   hatkid,
   robot,
 };
-
-export { INK };

@@ -15,9 +15,6 @@ export interface Voice {
   p: number;
 }
 
-/** Longest voice, for scheduling / tests. */
-export const MAX_VOICE_SECONDS = 0.6;
-
 // ---------------------------------------------------------------- primitives
 
 interface ToneOpts {

@@ -14,13 +14,13 @@ import { useGameVariant, usePieceLabel } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
 import { ChessGlyphIcon } from "../common/chess-glyph-icon";
-import { SIDE_INK } from "./layout";
+import { PAPER_INK } from "./layout";
 import { useCountdown } from "./use-countdown";
 
 // ---------------------------------------------------------------- avatars
 
 /** A player's 手绘组合头像 (saved one, else the fixed one of `seed`). */
-export function PlayerAvatar({
+function PlayerAvatar({
   avatar,
   seed,
   name,
@@ -35,7 +35,7 @@ export function PlayerAvatar({
 }
 
 /** Small round token with a piece's character (吃子 chips). */
-export function PieceToken({
+function PieceToken({
   type,
   side,
   size = 22,
@@ -54,9 +54,9 @@ export function PieceToken({
         width: size,
         height: size,
         fontSize: Math.round(size * 0.62),
-        color: SIDE_INK[side],
+        color: PAPER_INK[side],
         background: side === "r" ? "#fff3e8" : "#eef0fb",
-        border: `1.5px solid ${SIDE_INK[side]}`,
+        border: `1.5px solid ${PAPER_INK[side]}`,
       }}
       title={chess ? words.piece(type) : `${label} · ${words.piece(type)}`}
     >
@@ -151,7 +151,7 @@ export function PlayerHud({
             {you && (
               <span
                 className="ml-1 shrink-0 self-center rounded-[6px_3px_6px_3px] border-[1.5px] px-1 text-[13px] leading-[18px]"
-                style={{ borderColor: SIDE_INK[side], color: SIDE_INK[side] }}
+                style={{ borderColor: PAPER_INK[side], color: PAPER_INK[side] }}
                 title={c.youTitle.value}
               >
                 {c.you}
@@ -159,7 +159,7 @@ export function PlayerHud({
             )}
           </div>
           <div className="truncate font-cute text-[14px] text-pencil">
-            <span style={{ color: SIDE_INK[side] }}>{words.side(side)}</span>
+            <span style={{ color: PAPER_INK[side] }}>{words.side(side)}</span>
             {meta ? <> · {meta}</> : null}
           </div>
         </div>
@@ -198,7 +198,7 @@ export function PlayerHud({
         {status && (
           <span
             className="ml-auto shrink-0 pl-1"
-            style={{ color: SIDE_INK[side] }}
+            style={{ color: PAPER_INK[side] }}
           >
             {status}
           </span>
@@ -245,7 +245,7 @@ function ClockDisplay({
         low && "animate-pulse"
       )}
       data-testid={`clock-${side}`}
-      style={{ color: low ? "#d0302a" : SIDE_INK[side] }}
+      style={{ color: low ? "#d0302a" : PAPER_INK[side] }}
     >
       {formatClock(current)}
     </div>

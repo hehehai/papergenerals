@@ -26,7 +26,7 @@ const allCodesTranslated: [UntranslatedCode] extends [never]
 void allCodesTranslated;
 
 /** Language of the page being shown (outside React: from `<html lang>`). */
-export function pageLocale(): AppLocale {
+function pageLocale(): AppLocale {
   if (typeof document === "undefined") return "zh";
   return document.documentElement.lang.startsWith("en") ? "en" : "zh";
 }

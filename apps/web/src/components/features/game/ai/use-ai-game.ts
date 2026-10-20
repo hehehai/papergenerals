@@ -552,5 +552,3 @@ export function useAiGame() {
     changeLevel,
   };
 }
-
-export type AiGame = ReturnType<typeof useAiGame>;

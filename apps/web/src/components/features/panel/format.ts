@@ -29,7 +29,7 @@ export function formatPanelRelative(value: DateInput, fallback = "-"): string {
     : fallback;
 }
 
-export const USER_ROLE_LABELS: Record<string, string> = {
+const USER_ROLE_LABELS: Record<string, string> = {
   ADMIN: "管理员",
   USER: "普通用户",
 };
@@ -39,7 +39,7 @@ export function getUserRoleLabel(role: string | null | undefined): string {
   return USER_ROLE_LABELS[role] ?? role;
 }
 
-export const FEEDBACK_STATUS_LABELS: Record<string, string> = {
+const FEEDBACK_STATUS_LABELS: Record<string, string> = {
   PENDING: "待处理",
   REPLIED: "已回复",
 };

@@ -19,7 +19,7 @@ import {
 } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
-import { SIDE_INK } from "../hud";
+import { PAPER_INK } from "../hud";
 import { PieceCharacter } from "../common/piece-character";
 
 // ---------------------------------------------------------------- seats
@@ -123,7 +123,7 @@ export function Seat({
         {you && c.me}
       </div>
       <div className="font-cute text-[14px] text-pencil lg:text-[15px]">
-        <span style={{ color: SIDE_INK[side] }}>{words.side(side)}</span>
+        <span style={{ color: PAPER_INK[side] }}>{words.side(side)}</span>
         {player.guest ? c.guest : ""}
       </div>
       <div

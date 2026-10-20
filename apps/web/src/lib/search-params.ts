@@ -9,7 +9,7 @@
 type Search = Record<string, unknown>;
 
 /** An invalid search: the route shows its error component. */
-export class SearchParamsError extends Error {
+class SearchParamsError extends Error {
   constructor(key: string) {
     super(`Invalid search parameter: ${key}`);
     this.name = "SearchParamsError";
@@ -44,8 +44,8 @@ function nullishString(
 
 // ---------------------------------------------------------------- 登录
 
-export const SIGNIN_MODES = ["email", "email-otp", "password"] as const;
-export type SigninMode = (typeof SIGNIN_MODES)[number];
+const SIGNIN_MODES = ["email", "email-otp", "password"] as const;
+type SigninMode = (typeof SIGNIN_MODES)[number];
 
 export interface SigninSearch {
   mode?: SigninMode | null;

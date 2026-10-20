@@ -24,7 +24,7 @@ import {
 } from "@/components/doodle";
 import { useGameVariant } from "@/game/game-variant";
 import { useGameWords, type Verdict } from "@/game/game-words";
-import { capturesBy, SIDE_INK, useWideLayout } from "./layout";
+import { capturesBy, PAPER_INK, useWideLayout } from "./layout";
 import { PieceCharacter } from "../common/piece-character";
 import { shareOrCopy, useFlag } from "../common/share";
 
@@ -70,7 +70,7 @@ export interface ResultPlayer {
   you?: boolean;
 }
 
-export function formatDuration(ms: number) {
+function formatDuration(ms: number) {
   const s = Math.round(ms / 1000);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
@@ -126,7 +126,7 @@ function ResultSheet({
         ? "#3c4fae"
         : verdict === "draw"
           ? "#2f2b3a"
-          : SIDE_INK[verdict];
+          : PAPER_INK[verdict];
   const rounds = Math.ceil(records.length / 2);
 
   return (
@@ -311,7 +311,7 @@ function Versus({
             {p.name}
             {p.you ? c.youTag : ""}
           </span>
-          <span style={{ color: SIDE_INK[side] }}>
+          <span style={{ color: PAPER_INK[side] }}>
             {words.side(side)}
             {won ? c.won : winner ? "" : c.drew}
           </span>
@@ -437,9 +437,9 @@ function LastMoveNote({
       </div>
       <div
         className="my-1 font-brush text-[40px] leading-tight"
-        style={{ color: SIDE_INK[side] }}
+        style={{ color: PAPER_INK[side] }}
       >
-        <Underline color={SIDE_INK[side]} single seed={9}>
+        <Underline color={PAPER_INK[side]} single seed={9}>
           {words.move(last)}
         </Underline>
       </div>

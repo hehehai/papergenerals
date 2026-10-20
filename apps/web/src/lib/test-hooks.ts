@@ -8,7 +8,7 @@
  * `__pgLesson` (lessons: scene, …), `__pgHomeDemo` (the home page's demo
  * board), `__pgPreview` (the workshop's 3D preview).
  */
-export function testHooks(): boolean {
+function testHooks(): boolean {
   if (import.meta.env.DEV) return true;
   return (
     typeof window !== "undefined" &&

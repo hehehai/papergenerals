@@ -101,7 +101,7 @@ export function path(ctx: Ctx, pts: Pt[]) {
   ctx.closePath();
 }
 
-export function bbox(pts: Pt[]): [number, number, number, number] {
+function bbox(pts: Pt[]): [number, number, number, number] {
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];

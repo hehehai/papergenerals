@@ -7,8 +7,11 @@ import type { MoveRecord, PieceType, Side } from "@papergenerals/game";
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
-/** Ink colors of the two sides on paper (mockup 03). */
-export const SIDE_INK: Record<Side, string> = { r: "#b8401f", b: "#2a3488" };
+/**
+ * Ink of the two sides on the paper HUD (mockup 03; darker than the game's
+ * `SIDE_INK`, the pencil colour of pieces and strokes).
+ */
+export const PAPER_INK: Record<Side, string> = { r: "#b8401f", b: "#2a3488" };
 
 /** Pieces each side has captured (red's list holds black pieces). */
 export function capturesBy(records: readonly MoveRecord[]) {

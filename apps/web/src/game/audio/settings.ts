@@ -55,7 +55,7 @@ function sanitizeBus(raw: unknown, def: BusSetting): BusSetting {
   };
 }
 
-export function sanitizeAudioSettings(raw: unknown): AudioSettings {
+function sanitizeAudioSettings(raw: unknown): AudioSettings {
   const d = DEFAULT_AUDIO_SETTINGS;
   const r = (
     raw && typeof raw === "object" ? raw : {}

@@ -78,7 +78,7 @@ function useStarterSets() {
 }
 
 /** Which built-in set the designs are exactly (pieces only), if any. */
-export function builtinSetIdOf(designs: PieceSetDesigns): BuiltinSetId | null {
+function builtinSetIdOf(designs: PieceSetDesigns): BuiltinSetId | null {
   const key = JSON.stringify(designs.pieces);
   return (
     BUILTIN_SETS.find((s) => JSON.stringify(s.set.pieces) === key)?.id ?? null
@@ -346,7 +346,7 @@ export type PieceSourcePick = PieceSource | "drawing";
  * Every character set's character for one piece type (mix & match). Loads
  * the sets' chunks when shown.
  */
-export function CharacterPicker({
+function CharacterPicker({
   type,
   side,
   value,

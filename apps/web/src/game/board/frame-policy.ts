@@ -13,7 +13,7 @@ import type { IdleAnim } from "@papergenerals/game";
 export const BOIL_MS = 125;
 
 /** Redraw rate of each idle animation (0: boil only). */
-export const IDLE_FPS: Record<IdleAnim, number> = {
+const IDLE_FPS: Record<IdleAnim, number> = {
   still: 0,
   sway: 15,
   breathe: 20,

@@ -16,8 +16,6 @@ import type { BoardMark } from "../board-scene";
 /** The two little teachers: `a` (云夏 / Ana) and `b` (晓伊 / Maisie). */
 export type Speaker = "a" | "b";
 
-export type StepKind = "explain" | "practice" | "quiz" | "battle";
-
 /** Groups of the step list, in order. */
 export const LESSON_GROUPS = [
   "board",
@@ -28,7 +26,7 @@ export const LESSON_GROUPS = [
 ] as const;
 export type LessonGroup = (typeof LESSON_GROUPS)[number];
 
-export type LessonMark = BoardMark;
+type LessonMark = BoardMark;
 
 interface StepBase {
   /** In the address (`?step=horse`) and the dictionary (`steps.horse`). */
@@ -41,7 +39,7 @@ interface StepBase {
 }
 
 /** 讲解: a position with marks; 「下一步」 goes on. */
-export interface ExplainStep extends StepBase {
+interface ExplainStep extends StepBase {
   kind: "explain";
   /**
    * Moves played on the board, one after another, after the first line
@@ -61,7 +59,7 @@ export type PracticeGoal =
   /** Any legal move (e.g. 应将: every legal move gets out of check). */
   | { kind: "any" };
 
-export interface PracticeStage {
+interface PracticeStage {
   goal: PracticeGoal;
   /** Marks during this stage (default: the step's marks). */
   marks?: LessonMark[];
@@ -75,7 +73,7 @@ export interface PracticeStage {
 }
 
 /** A wrong move the course expects, with the reason the page gives. */
-export interface ExpectedMistake {
+interface ExpectedMistake {
   stage?: number;
   move: Move;
   /**
@@ -118,7 +116,7 @@ export interface QuizStep extends StepBase {
 }
 
 /** 毕业实战: play the teaching computer from this position until you win. */
-export interface BattleStep extends StepBase {
+interface BattleStep extends StepBase {
   kind: "battle";
   /** The player's side (the teaching computer plays the other). */
   side: Side;
@@ -129,10 +127,4 @@ export type LessonStep = ExplainStep | PracticeStep | QuizStep | BattleStep;
 export interface Course {
   variant: Variant;
   steps: LessonStep[];
-}
-
-/** A voiced line of a dictionary (raw: the dictionary node). */
-export interface LessonLine<T = unknown> {
-  who: Speaker | T;
-  text: T;
 }

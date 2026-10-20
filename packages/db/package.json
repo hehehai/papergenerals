@@ -24,7 +24,6 @@
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
-    "nanoid": "^6.0.2",
-    "zod": "catalog:"
+    "nanoid": "^6.0.2"
   }
 }

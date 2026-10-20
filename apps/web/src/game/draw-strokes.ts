@@ -102,7 +102,7 @@ export function drawSlotMark(
 }
 
 /** The classic disc seen slightly from above, standing at CLASSIC_DISC_TOP. */
-export function drawClassicDisc(
+function drawClassicDisc(
   ctx: CanvasRenderingContext2D,
   char: string,
   side: Side,

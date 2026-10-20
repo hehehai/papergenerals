@@ -7,13 +7,13 @@
  * (then also leave TURNSTILE_SECRET_KEY unset, or sign-up will be rejected).
  * https://developers.cloudflare.com/turnstile/troubleshooting/testing/
  */
-export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
+const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
 
 export const turnstileSiteKey: string | null =
   (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ||
   (import.meta.env.DEV ? TURNSTILE_TEST_SITE_KEY : null);
 
-export interface TurnstileRenderOptions {
+interface TurnstileRenderOptions {
   sitekey: string;
   action?: string;
   language?: string;

@@ -377,10 +377,6 @@ function build(strokes: Stroke[], side: Side): PaperCutout {
 const cache = new Map<string, PaperCutout>();
 const CACHE_MAX = 48;
 
-/** Already cut out (no work to do)? */
-export const hasSketchCutout = (strokes: Stroke[], side: Side) =>
-  cache.has(sketchKey(strokes, side));
-
 /**
  * A drawing as a paper cut-out; `region` is where it sits on the drawing
  * canvas (stickers keep their canvas coordinates), `scale` sizes the

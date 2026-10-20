@@ -28,8 +28,6 @@ export const COURSES: Partial<Record<Variant, CourseEntry>> = {
 };
 
 /** Games that have lessons. */
-export const hasCourse = (v: Variant) => !!COURSES[v];
-
 /** URL of a line's recording, or null when it has none. */
 export function lineUrl(
   manifest: AudioManifest | null,

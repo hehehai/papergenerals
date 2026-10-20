@@ -6,7 +6,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export interface StatusFilterItem<T extends string = string> {
+interface StatusFilterItem<T extends string = string> {
   value: T;
   label: string;
 }

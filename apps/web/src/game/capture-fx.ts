@@ -9,13 +9,13 @@ import type { CaptureAnim } from "@papergenerals/game";
 import * as THREE from "three";
 import { inkOutlineMaterial } from "./figure3d";
 
-export interface FxHost {
+interface FxHost {
   tween(dur: number, fn: (t: number) => void): Promise<void>;
   /** Parent for temporary meshes; same space as the piece roots. */
   layer: THREE.Object3D;
 }
 
-export interface FxPiece {
+interface FxPiece {
   root: THREE.Object3D;
   lift: THREE.Object3D;
 }

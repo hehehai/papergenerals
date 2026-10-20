@@ -38,7 +38,7 @@ export function createWebSiteSchema(locale: "zh" | "en" = "zh") {
   };
 }
 
-export interface BreadcrumbItem {
+interface BreadcrumbItem {
   name: string;
   url: string;
 }

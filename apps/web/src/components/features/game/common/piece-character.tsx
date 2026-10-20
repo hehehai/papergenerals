@@ -9,7 +9,7 @@ import { slotChar } from "@/game/piece-names";
  * side. Drawn on the client once per set + type + side (+ size) and cached;
  * loads rough.js and the set's chunk lazily.
  */
-export async function pieceCharacterUrl(
+async function pieceCharacterUrl(
   type: SetPieceType,
   side: Side,
   set: BuiltinArtId = "forest",

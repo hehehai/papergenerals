@@ -18,7 +18,7 @@ import {
 import { boop, pieceVoice, sidePitch, type Voice } from "./synth";
 
 /** Files in apps/web/public/audio (sources: docs/音频授权.md). */
-export const SAMPLES = [
+const SAMPLES = [
   "select",
   "land-1",
   "land-2",
@@ -33,7 +33,7 @@ export const SAMPLES = [
   "chat",
   "tick",
 ] as const;
-export type SampleName = (typeof SAMPLES)[number];
+type SampleName = (typeof SAMPLES)[number];
 
 export type Cue =
   | "select"

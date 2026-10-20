@@ -56,7 +56,7 @@ export const ROOM_TTL_MS = 24 * 60 * 60_000;
  * (alarm-driven, not a timer: timers keep a Durable Object out of hibernation
  * and bill duration the whole time).
  */
-export const POLL_SWEEP_MS = 30_000;
+const POLL_SWEEP_MS = 30_000;
 
 export function freshRoom(
   code: string,
@@ -206,8 +206,8 @@ export const timeControlLabel = (tc: RoomSettings["timeControl"]) =>
   tc ? `${tc.initialMs / 60_000}+${tc.incrementMs / 1000}` : null;
 
 /** Chat throttle per player: at most one line a second and 20 a minute. */
-export const CHAT_MIN_INTERVAL_MS = 1_000;
-export const CHAT_PER_MINUTE = 20;
+const CHAT_MIN_INTERVAL_MS = 1_000;
+const CHAT_PER_MINUTE = 20;
 
 /** Simple per-player chat throttle (no Rate Limiting binding needed). */
 export class ChatThrottle {

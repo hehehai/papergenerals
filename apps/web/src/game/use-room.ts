@@ -9,6 +9,7 @@ import {
   ROOM_PING,
   ROOM_POLL_INTERVAL_MS,
   ROOM_PONG,
+  sameMove,
   type RoomErrorCode,
   type RoomHttpErrorCode,
   type RoomPollResponse,
@@ -75,14 +76,6 @@ function initialTransport(): RoomTransport {
   // Polling only ever starts after a WebSocket failure.
   return "websocket";
 }
-
-const sameMove = (a: MoveRecord, b: MoveRecord | undefined) =>
-  !!b &&
-  a.from[0] === b.from[0] &&
-  a.from[1] === b.from[1] &&
-  a.to[0] === b.to[0] &&
-  a.to[1] === b.to[1] &&
-  a.promotion === b.promotion;
 
 /**
  * Something to tell the player (shown as a HUD toast, translated by code in
@@ -408,7 +401,9 @@ export function useRoom(code: string, { myDesigns }: Options) {
         !!prev &&
         prev.round === next.round &&
         next.moves.length >= prev.moves.length &&
-        prev.moves.every((m, i) => sameMove(m, next.moves[i]));
+        prev.moves.every(
+          (m, i) => !!next.moves[i] && sameMove(m, next.moves[i])
+        );
       setState(next);
       if (!prev || !continues) {
         emit({ type: "resync" });

@@ -52,7 +52,7 @@ interface PaginationState {
 }
 
 /** Context passed to selectionActions render function */
-export interface SelectionContext<TData extends RowData> {
+interface SelectionContext<TData extends RowData> {
   /** Selected row data */
   selectedRows: TData[];
   /** Selected row IDs */

@@ -136,7 +136,7 @@ function drawTool(kind: ToolIconKind): ReactNode[] {
   }
 }
 
-export function ToolIcon({
+function ToolIcon({
   kind,
   className,
 }: {

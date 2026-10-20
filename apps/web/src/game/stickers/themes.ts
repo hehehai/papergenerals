@@ -28,7 +28,7 @@ export type { DecorTheme, PieceAnchors } from "./themes-kit";
 // ---------------------------------------------------------------- anchors
 
 /** Anchors of a piece as it looks now (character, drawing, classic disc). */
-export function pieceAnchors(
+function pieceAnchors(
   design: PieceDesign | null,
   type: SetPieceType
 ): PieceAnchors {

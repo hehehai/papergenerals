@@ -177,7 +177,7 @@ export function SoundButton({ size = "xs" }: { size?: "xs" | "sm" }) {
 }
 
 /** Hand-drawn little speaker (waves, or a cross when muted). */
-export function SpeakerIcon({ muted }: { muted: boolean }) {
+function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
     <svg
       aria-hidden

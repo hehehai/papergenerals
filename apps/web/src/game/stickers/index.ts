@@ -78,7 +78,7 @@ export const STICKER_COLORS = [
 export type StickerColorName = (typeof STICKER_COLORS)[number][1];
 
 /** Texture size (px) of one sticker; the art lives in a 100-unit box. */
-export const STICKER_PX = 256;
+const STICKER_PX = 256;
 const UNIT = STICKER_PX / 116;
 
 export function stickerColor(s: Pick<Sticker, "id" | "color">, side: Side) {

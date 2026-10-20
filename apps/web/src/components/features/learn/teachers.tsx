@@ -7,7 +7,7 @@ import { useIntlayer } from "react-intlayer";
 import { PgAvatar } from "@/components/doodle";
 import type { Speaker } from "@/game/learn/types";
 
-export const TEACHER_AVATARS: Record<Speaker, AvatarConfig> = {
+const TEACHER_AVATARS: Record<Speaker, AvatarConfig> = {
   a: { v: 1, base: "hatkid", expr: "laugh", bg: "stars", stickers: [] },
   b: {
     v: 1,

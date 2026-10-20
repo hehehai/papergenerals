@@ -28,7 +28,7 @@ import { boardClick } from "@/game/board-click";
 import type { BoardScene, Designs } from "@/game/board-scene";
 import { checkSquare, type ReplayCache } from "@/game/replay-cache";
 
-export interface GamePosition {
+interface GamePosition {
   moves: readonly Move[];
   variant: Variant;
 }

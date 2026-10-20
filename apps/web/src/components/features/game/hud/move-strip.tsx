@@ -4,7 +4,7 @@ import { useIntlayer } from "react-intlayer";
 import { Scribble } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
-import { SIDE_INK } from "./layout";
+import { PAPER_INK } from "./layout";
 
 export function MoveStrip({
   records,
@@ -36,12 +36,12 @@ export function MoveStrip({
     }
     const side: Side = i % 2 === 0 ? "r" : "b";
     const text = (
-      <span className="whitespace-nowrap" style={{ color: SIDE_INK[side] }}>
+      <span className="whitespace-nowrap" style={{ color: PAPER_INK[side] }}>
         {words.move(m)}
       </span>
     );
     return i === last ? (
-      <Scribble color={SIDE_INK[side]} seed={i + 3}>
+      <Scribble color={PAPER_INK[side]} seed={i + 3}>
         {text}
       </Scribble>
     ) : (

@@ -9,7 +9,7 @@ export { HudHeadline } from "./headline";
 export {
   capturesBy,
   roundOf,
-  SIDE_INK,
+  PAPER_INK,
   useToast,
   useWideLayout,
 } from "./layout";

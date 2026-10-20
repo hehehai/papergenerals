@@ -17,7 +17,7 @@ import { PieceCharacter } from "../common/piece-character";
 import { VariantBadge, VariantIcon } from "../common/variant-ui";
 
 /** One public room waiting for an opponent (房间列表). */
-export interface OpenRoom {
+interface OpenRoom {
   code: string;
   /** 棋种 (rows from before variants: xiangqi). */
   variant?: Variant;
@@ -32,7 +32,7 @@ export interface OpenRoom {
 }
 
 /** A row: host, 计时, custom-pieces mark and 「加入」. */
-export function OpenRoomRow({ room }: { room: OpenRoom }) {
+function OpenRoomRow({ room }: { room: OpenRoom }) {
   const { rooms: c } = useIntlayer("home");
   return (
     <li className="flex items-center gap-3 py-2.5">

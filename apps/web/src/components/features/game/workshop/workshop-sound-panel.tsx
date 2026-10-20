@@ -15,7 +15,7 @@ import { audio, useAudioSettings } from "@/game/audio";
 import { useSlotName } from "./piece-labels";
 
 /** Name + description of every voice preset, and what 默认 is per piece. */
-export function useSoundPresetText() {
+function useSoundPresetText() {
   const { sound } = useIntlayer("workshop");
   return useMemo(() => {
     // Preset ids are data: dynamic lookup into the catalog.
