@@ -15,6 +15,10 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { useAuthSchemas } from "@/lib/validation";
+import {
+  captchaFetchOptions,
+  type TurnstileControls,
+} from "./turnstile-widget";
 
 /** Separate paper slips per digit, ink outline, blue pencil when active. */
 const OTP_SLOT_CLASS =
@@ -24,12 +28,15 @@ interface SigninEmailOtpProps {
   onSubmit: (data: SignInOtpFormData) => void;
   submitButton?: React.ReactNode;
   modeButtons?: React.ReactNode;
+  /** The sign-in card's robot check (its widget sits by the submit button). */
+  turnstile: TurnstileControls;
 }
 
 export const SigninEmailOtp = ({
   onSubmit,
   submitButton,
   modeButtons,
+  turnstile,
 }: SigninEmailOtpProps) => {
   const c = useIntlayer("auth");
   const schemas = useAuthSchemas();
@@ -59,9 +66,12 @@ export const SigninEmailOtp = ({
 
     setSending(true);
     try {
+      const token = await turnstile.getToken();
+      if (token === null) return;
       const { error } = await authClient.emailOtp.sendVerificationOtp({
         email,
         type: "sign-in",
+        fetchOptions: captchaFetchOptions(token),
       });
 
       if (error) {
@@ -74,6 +84,7 @@ export const SigninEmailOtp = ({
       toast.error(thrownError(err, c.signIn.codeFailed.value));
     } finally {
       setSending(false);
+      turnstile.consumeToken();
     }
   };
 

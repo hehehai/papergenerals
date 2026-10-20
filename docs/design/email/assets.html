@@ -1,0 +1,185 @@
+<!doctype html>
+<!--
+  Pictures of the account emails (packages/email/src/templates/auth).
+  Each element with data-asset is cut out by make-assets.mjs into
+  apps/web/public/images/email/<name>.png. Colours are the site's doodle
+  palette (apps/web/src/components/doodle/doodle.css).
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Caveat+Brush&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        background: transparent;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      [data-asset] {
+        display: inline-block;
+      }
+
+      /* Notebook grid tile (1×, the email repeats it): paper + blue rule. */
+      #grid {
+        width: 28px;
+        height: 28px;
+        background-color: #f4efe3;
+        background-image:
+          linear-gradient(rgb(110 140 190 / 0.16) 1px, transparent 1px),
+          linear-gradient(90deg, rgb(110 140 190 / 0.16) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+
+      /* Hatch tiles (8×8, seamless 45° pencil lines) are SVGs below. */
+      /* Wordmark: logo disc + 纸上谈兵 + Paper Generals, transparent. */
+      #wordmark {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 6px;
+      }
+      #wordmark img {
+        width: 64px;
+        height: 64px;
+      }
+      #wordmark .zh {
+        font-family: "Ma Shan Zheng";
+        font-size: 44px;
+        line-height: 1;
+        color: #2f2b3a;
+        letter-spacing: 2px;
+      }
+      #wordmark .zh b {
+        font-weight: normal;
+        color: #d9532c;
+      }
+      #wordmark .en {
+        font-family: "Caveat Brush";
+        font-size: 22px;
+        line-height: 1;
+        color: #4a4558;
+        margin-top: 4px;
+      }
+      #wordmark .en b {
+        font-weight: normal;
+        color: #d9532c;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-asset="grid" data-scale="1" id="grid"></div>
+    <svg
+      data-asset="hatch-red"
+      data-scale="1"
+      height="8"
+      viewBox="0 0 8 8"
+      width="8"
+    >
+      <rect fill="#fde6d4" height="8" width="8" />
+      <path
+        d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6"
+        stroke="#f39a6a"
+        stroke-width="2"
+      />
+    </svg>
+
+    <div data-asset="wordmark" id="wordmark">
+      <img alt="" src="../../../apps/web/public/images/logo.svg" />
+      <div>
+        <div class="zh">纸上<b>谈</b>兵</div>
+        <div class="en">Paper <b>G</b>enerals</div>
+      </div>
+    </div>
+
+    <!-- Washi tape across the top of the card. -->
+    <svg data-asset="tape" height="34" viewBox="0 0 120 34" width="120">
+      <path
+        d="M4 5 L9 2 L13 6 L18 2 L112 3 L116 7 L113 11 L117 16 L113 21 L117 26 L114 31 L10 32 L5 28 L8 23 L3 18 L7 13 L3 9 Z"
+        fill="rgb(243 226 160 / 0.82)"
+        stroke="rgb(176 150 80 / 0.35)"
+        stroke-width="1"
+      />
+      <path
+        d="M12 9 L110 10 M12 24 L110 25"
+        stroke="rgb(255 255 255 / 0.35)"
+        stroke-width="3"
+      />
+    </svg>
+
+    <!-- Red pencil scribble under the title. -->
+    <svg data-asset="squiggle" height="14" viewBox="0 0 180 14" width="180">
+      <path
+        d="M3 9 C 25 4, 40 12, 62 7 S 100 4, 122 8 S 160 10, 177 5"
+        fill="none"
+        stroke="#e0572e"
+        stroke-linecap="round"
+        stroke-width="3"
+      />
+      <path
+        d="M10 11 C 40 8, 70 12, 100 9 S 150 9, 170 8"
+        fill="none"
+        stroke="#e0572e"
+        stroke-linecap="round"
+        stroke-opacity="0.45"
+        stroke-width="1.6"
+      />
+    </svg>
+
+    <!-- Pencil rule above the footer. -->
+    <svg data-asset="divider" height="10" viewBox="0 0 520 10" width="520">
+      <path
+        d="M2 5 C 60 3, 120 7, 190 5 S 320 3, 400 6 S 480 5, 518 4"
+        fill="none"
+        stroke="#4a4558"
+        stroke-dasharray="1 0"
+        stroke-linecap="round"
+        stroke-opacity="0.35"
+        stroke-width="2"
+      />
+    </svg>
+
+    <!-- Doodles for the footer. -->
+    <svg data-asset="star" height="22" viewBox="0 0 22 22" width="22">
+      <path
+        d="M11 2 L13.6 8.2 L20 8.6 L15 12.8 L16.6 19.4 L11 15.8 L5.4 19.4 L7 12.8 L2 8.6 L8.4 8.2 Z"
+        fill="#ffe27a"
+        stroke="#8a6a10"
+        stroke-linejoin="round"
+        stroke-width="1.6"
+      />
+    </svg>
+    <svg data-asset="heart" height="20" viewBox="0 0 22 20" width="22">
+      <path
+        d="M11 18 C 4 12, 1 9, 2.5 5.5 C 4 2, 8.5 2, 11 6 C 13.5 2, 18 2, 19.5 5.5 C 21 9, 18 12, 11 18 Z"
+        fill="#f39a6a"
+        stroke="#8f3a20"
+        stroke-linejoin="round"
+        stroke-width="1.6"
+      />
+    </svg>
+
+    <!-- Character stickers (cut-outs from docs/design/og). -->
+    <img
+      data-asset="sticker-owl"
+      src="../og/owl-red.png"
+      style="height: 84px"
+    />
+    <img
+      data-asset="sticker-horse"
+      src="../og/horse-blue.png"
+      style="height: 84px"
+    />
+    <img
+      data-asset="sticker-queen"
+      src="../og/queen-red.png"
+      style="height: 84px"
+    />
+  </body>
+</html>

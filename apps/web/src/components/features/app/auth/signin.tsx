@@ -23,6 +23,11 @@ import { SigninEmail } from "./signin-email";
 import { SigninEmailOtp } from "./signin-email-otp";
 import { SigninEmailPassword } from "./signin-email-password";
 import { SigninThirdAuth } from "./signin-third-auth";
+import {
+  captchaFetchOptions,
+  captchaHeaders,
+  useTurnstile,
+} from "./turnstile-widget";
 
 const signinApi = getRouteApi("/{-$locale}/(auth)/signin");
 
@@ -35,6 +40,9 @@ export const SignIn = () => {
   const [isPending, setIsPending] = useState(false);
   /** Wrong email / password, shown in red pencil above the button. */
   const [formError, setFormError] = useState<string | null>(null);
+  // One robot check for the whole card: every email way in needs a token
+  // (sending a code and signing in with it take one each).
+  const turnstile = useTurnstile();
 
   // Handle OAuth callback errors (e.g., banned user)
   useEffect(() => {
@@ -61,10 +69,13 @@ export const SignIn = () => {
   const handleEmailSubmit = async (data: SignInEmailFormData) => {
     setIsPending(true);
     try {
+      const token = await turnstile.getToken();
+      if (token === null) return;
       const { error } = await authClient.signIn.magicLink({
         email: data.email,
         // Back to the home page in the language the link was asked for.
         callbackURL: localizedPath("/"),
+        fetchOptions: captchaFetchOptions(token),
       });
       if (error) {
         toast.error(authError(error, c.signIn.linkFailed.value));
@@ -75,6 +86,7 @@ export const SignIn = () => {
       toast.error(thrownError(err, c.signIn.linkFailed.value));
     } finally {
       setIsPending(false);
+      turnstile.consumeToken();
     }
   };
 
@@ -82,7 +94,12 @@ export const SignIn = () => {
     setIsPending(true);
     setFormError(null);
     try {
-      const response = await signInPassword({ data });
+      const token = await turnstile.getToken();
+      if (token === null) return;
+      const response = await signInPassword({
+        data,
+        headers: captchaHeaders(token),
+      });
       if (!response.ok) {
         if (isBannedAuthError(response.error)) {
           toast.error(c.banned.value, {
@@ -99,6 +116,7 @@ export const SignIn = () => {
       toast.error(thrownError(err, c.signIn.failed.value));
     } finally {
       setIsPending(false);
+      turnstile.consumeToken();
     }
   };
 
@@ -106,9 +124,12 @@ export const SignIn = () => {
     if (data.otp) {
       setIsPending(true);
       try {
+        const token = await turnstile.getToken();
+        if (token === null) return;
         const { error } = await authClient.signIn.emailOtp({
           email: data.email,
           otp: data.otp,
+          fetchOptions: captchaFetchOptions(token),
         });
         if (error) {
           // Handle banned user error
@@ -130,6 +151,7 @@ export const SignIn = () => {
         toast.error(thrownError(err, c.signIn.otpFailed.value));
       } finally {
         setIsPending(false);
+        turnstile.consumeToken();
       }
     }
   };
@@ -213,6 +235,7 @@ export const SignIn = () => {
           <SigninEmailOtp
             onSubmit={handleOtpSubmit}
             submitButton={submitButton}
+            turnstile={turnstile}
           />
         )}
 
@@ -222,6 +245,10 @@ export const SignIn = () => {
           </SigninEmailPassword>
         )}
       </div>
+
+      {/* Invisible unless Cloudflare wants a click; mounted for every mode,
+          so the next token is ready before a button is pressed. */}
+      {turnstile.widget}
 
       <DoodleDivider className="mt-6 mb-3" label={c.or} />
       <GuestLink />

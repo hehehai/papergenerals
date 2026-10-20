@@ -1,43 +1,34 @@
 import type { SignUpFormData } from "@papergenerals/common";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton, DoodleDivider } from "@/components/doodle";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
-import { turnstileSiteKey } from "@/lib/turnstile";
 import { AuthCard, AuthLink, GuestLink } from "./auth-card";
 import { SigninThirdAuth } from "./signin-third-auth";
 import { SignupForm } from "./signup-form";
-import { type TurnstileHandle, TurnstileWidget } from "./turnstile-widget";
+import { captchaFetchOptions, useTurnstile } from "./turnstile-widget";
 
 export const SignUp = () => {
   const c = useIntlayer("auth");
   const navigate = useLocalizedNavigate();
   const { authError, thrownError } = useAuthErrors();
   const [isPending, setIsPending] = useState(false);
-  // Turnstile token (sent as x-captcha-response; checked by Better Auth).
-  const [captcha, setCaptcha] = useState<string | null>(null);
-  const turnstile = useRef<TurnstileHandle>(null);
-  const waitingForCaptcha = !!turnstileSiteKey && !captcha;
+  const turnstile = useTurnstile();
 
   const handleSubmit = async (data: SignUpFormData) => {
-    if (waitingForCaptcha) {
-      toast.info(c.signUp.waitRobot.value);
-      return;
-    }
     setIsPending(true);
-
     try {
+      const token = await turnstile.getToken();
+      if (token === null) return;
       const { error } = await authClient.signUp.email({
         email: data.email,
         password: data.password,
         name: data.name.trim(),
         image: data.image || "",
-        fetchOptions: captcha
-          ? { headers: { "x-captcha-response": captcha } }
-          : undefined,
+        fetchOptions: captchaFetchOptions(token),
       });
       if (error) {
         toast.error(authError(error, c.signUp.failed.value));
@@ -50,7 +41,7 @@ export const SignUp = () => {
     } finally {
       setIsPending(false);
       // Turnstile tokens are single-use.
-      turnstile.current?.reset();
+      turnstile.consumeToken();
     }
   };
 
@@ -66,19 +57,9 @@ export const SignUp = () => {
       title={c.signUp.title}
     >
       <SignupForm onSubmit={handleSubmit}>
-        <TurnstileWidget action="signup" onToken={setCaptcha} ref={turnstile} />
-        <DoodleButton
-          block
-          disabled={waitingForCaptcha}
-          loading={isPending}
-          tone="red"
-          type="submit"
-        >
-          {isPending
-            ? c.signUp.submitting
-            : waitingForCaptcha
-              ? c.signUp.checkingRobot
-              : c.signUp.submit}
+        {turnstile.widget}
+        <DoodleButton block loading={isPending} tone="red" type="submit">
+          {isPending ? c.signUp.submitting : c.signUp.submit}
         </DoodleButton>
       </SignupForm>
       <DoodleDivider className="my-5" label={c.or} />

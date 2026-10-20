@@ -92,7 +92,7 @@
 
 ### 🔐 账号与后台
 
-- 邮箱验证码 / 邮箱链接 / 密码 / Google / GitHub 登录，注册有 Cloudflare Turnstile 人机验证
+- 邮箱验证码 / 邮箱链接 / 密码 / Google / GitHub 登录，注册、登录、发验证码 / 登录链接 / 重置密码邮件都有 Cloudflare Turnstile 人机验证（平时不可见，Cloudflare 觉得可疑时才要点一下；Google / GitHub 登录不经过它）
 - 个人资料、账号安全、意见反馈
 - **手绘组合头像**：12 个角色 × 6 种表情 × 6 种背景 × 6 种配色（共 30 个程序绘制的元素，和棋子同一套彩铅纸片画风）+ 最多 3 张贴纸，组合出大量不同的头像；注册时随机送一个，「账号 · 头像」或用户菜单「换头像」里随时改（大预览一打开就画好，手机上往下选贴纸时顶部吸着一个小预览）；游客和老账号按 id 算出一个固定头像（刷新不变），人机对战的电脑是小机器人。页头、账号页、首页房间列表、房间座位、对局卡片和结算页都显示它，**对手能看到你的头像**；用户端不显示 Google / GitHub 照片
 - 管理后台：用户统计、用户管理（封禁 / 角色）、反馈处理
@@ -202,22 +202,23 @@
 
 ## 技术栈
 
-| 分类      | 技术                                                             |
-| --------- | ---------------------------------------------------------------- |
-| 前端      | React 19、TanStack Start（SSR）、TanStack Router、TanStack Query |
-| 3D / 手绘 | Three.js、rough.js、Canvas 程序化纹理                            |
-| 样式      | Tailwind CSS v4、shadcn/ui（base-nova）、自研 doodle 组件        |
-| 多语言    | Intlayer（中文默认，English 走 `/en`）                           |
-| 接口      | oRPC（端到端类型安全）                                           |
-| 实时对战  | Cloudflare Durable Objects（SQLite 后端，WebSocket Hibernation） |
-| 数据库    | Cloudflare D1 + Drizzle ORM                                      |
-| 存储      | Cloudflare R2                                                    |
-| AI        | aihubmix · doubao-seedream-5.0-flash（图生图）                   |
-| 账号      | Better Auth + Cloudflare Turnstile                               |
-| 邮件      | React Email + Cloudflare Email Service                           |
-| 支付      | Polar（可选，默认隐藏）                                          |
-| 部署      | Cloudflare Workers + Wrangler                                    |
-| 工程      | pnpm 10 monorepo、Vite+（Oxlint + Oxfmt）、tsgo、Vitest          |
+| 分类      | 技术                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 前端      | React 19、TanStack Start（SSR）、TanStack Router、TanStack Query                                                                          |
+| 3D / 手绘 | Three.js、rough.js、Canvas 程序化纹理                                                                                                     |
+| 样式      | Tailwind CSS v4、shadcn/ui（base-nova）、自研 doodle 组件                                                                                 |
+| 多语言    | Intlayer（中文默认，English 走 `/en`）                                                                                                    |
+| 接口      | oRPC（端到端类型安全）                                                                                                                    |
+| 实时对战  | Cloudflare Durable Objects（SQLite 后端，WebSocket Hibernation）                                                                          |
+| 数据库    | Cloudflare D1 + Drizzle ORM                                                                                                               |
+| 存储      | Cloudflare R2                                                                                                                             |
+| AI        | aihubmix · doubao-seedream-5.0-flash（图生图）                                                                                            |
+| 账号      | Better Auth + Cloudflare Turnstile                                                                                                        |
+| 统计      | Google Analytics 4（`G-HPJMC81DVH`，写在 `apps/web/src/lib/analytics.ts`；只在 papergenerals.com 上、页面空闲后加载，后台 /panel 不统计） |
+| 邮件      | React Email + Cloudflare Email Service                                                                                                    |
+| 支付      | Polar（可选，默认隐藏）                                                                                                                   |
+| 部署      | Cloudflare Workers + Wrangler                                                                                                             |
+| 工程      | pnpm 10 monorepo、Vite+（Oxlint + Oxfmt）、tsgo、Vitest                                                                                   |
 
 ---
 
@@ -301,7 +302,7 @@ node apps/web/scripts/perf/load.mjs       # 性能测量（加载 / 对局 / 跳
 | `NODE_ENV`                                         | 是   | 本地 `development`，生产 `production`                                           |
 | `BETTER_AUTH_SECRET`                               | 是   | 会话签名密钥                                                                    |
 | `EMAIL` 绑定 / `EMAIL_FROM`（wrangler.toml）       | 生产 | Cloudflare Email Service 发验证码、登录链接邮件；本地没有绑定，验证码打印在终端 |
-| `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | 生产 | 注册人机验证，两个要么都设要么都空；本地留空自动用测试密钥                      |
+| `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | 生产 | 注册 / 登录 / 发邮件的人机验证，两个要么都设要么都空；本地留空自动用测试密钥    |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否   | Google 登录                                                                     |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否   | GitHub 登录                                                                     |
 | `AIHUBMIX_API_KEY`                                 | 生产 | AI 润色（aihubmix 密钥，按张计费，每次润色 2 张）；本地可空                     |
@@ -309,7 +310,7 @@ node apps/web/scripts/perf/load.mjs       # 性能测量（加载 / 对局 / 跳
 | `VITE_CLOUD_FLARE_R2_URL`                          | 否   | R2 公开访问域名                                                                 |
 | `POLAR_*`                                          | 否   | Polar 会员支付（付费默认隐藏，打开开关后才需要）                                |
 
-脚本在本地调用注册接口时需带请求头 `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`（Turnstile 测试 token）。
+脚本在本地调用注册、登录、发验证码等接口时需带请求头 `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`（Turnstile 测试 token）。
 
 ---
 

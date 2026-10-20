@@ -17,9 +17,21 @@ export function createMagicLinkPlugin() {
           columns: { name: true },
         });
 
-        // Only send magic link if user exists (silent return to prevent email enumeration)
+        // A new address gets a link too: opening it creates the account, the
+        // same as signing in with an email code (better-auth's magic link
+        // signs new users up unless disableSignUp). Before, unknown
+        // addresses were skipped silently while the page said "sent", so
+        // people who hadn't signed up yet never got anything.
         if (!existingUser) {
-          return;
+          const { verifyEmail } = await import("@devmehq/email-validator-js");
+          const { validFormat, validMx } = await verifyEmail({
+            emailAddress: email,
+            verifyMx: true,
+            timeout: 10_000,
+          });
+          if (!(validFormat && validMx)) {
+            throw new Error("邮箱地址无效");
+          }
         }
 
         const [name = email] = email.split("@");
@@ -41,6 +53,7 @@ export function createMagicLinkPlugin() {
             name: existingUser?.name || name,
             verifyUrl: url,
             baseUrl: getAppBaseUrl(),
+            newUser: !existingUser,
             locale,
           }),
         });

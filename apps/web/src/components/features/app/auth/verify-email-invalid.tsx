@@ -5,6 +5,7 @@ import { DoodleButton } from "@/components/doodle";
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { AuthCard, AuthLink, GuestLink, MailNote } from "./auth-card";
+import { captchaFetchOptions, useTurnstile } from "./turnstile-widget";
 
 interface VerifyEmailInvalidProps {
   email?: string;
@@ -15,15 +16,19 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
   const { authError, thrownError } = useAuthErrors();
   const [isPending, setIsPending] = useState(false);
   const [isResent, setIsResent] = useState(false);
+  const turnstile = useTurnstile();
 
   const handleResend = async () => {
     if (!email) return;
 
     setIsPending(true);
     try {
+      const token = await turnstile.getToken();
+      if (token === null) return;
       const { error } = await authClient.emailOtp.sendVerificationOtp({
         email,
         type: "email-verification",
+        fetchOptions: captchaFetchOptions(token),
       });
       if (error) {
         toast.error(authError(error, c.verify.failed.value));
@@ -35,6 +40,7 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
       toast.error(thrownError(err, c.verify.failed.value));
     } finally {
       setIsPending(false);
+      turnstile.consumeToken();
     }
   };
 
@@ -72,6 +78,7 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
       }
       title={c.verify.invalidTitle}
     >
+      {email && turnstile.widget}
       {email && (
         <DoodleButton
           block

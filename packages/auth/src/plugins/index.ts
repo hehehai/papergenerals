@@ -20,7 +20,7 @@ export function createAuthPlugins() {
       adminRoles: [UserRole.ADMIN],
       bannedUserMessage: "你的账号已被封禁，如有疑问请联系我们。",
     }),
-    // Turnstile on email sign-up (when a secret is configured).
+    // Turnstile on sign-up / sign-in / email sending (when a secret is set).
     ...(captcha ? [captcha] : []),
     // Must be last plugin
     tanstackStartCookies(),

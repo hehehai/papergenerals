@@ -133,11 +133,6 @@ const authContent = {
       }),
       submit: t({ zh: "注册", en: "Sign up" }),
       submitting: t({ zh: "注册中…", en: "Signing up…" }),
-      checkingRobot: t({ zh: "人机验证中…", en: "Checking you’re human…" }),
-      waitRobot: t({
-        zh: "正在确认你不是机器人，请稍等一下再点注册",
-        en: "Still checking you’re not a robot — wait a second, then press Sign up",
-      }),
       done: t({
         zh: "注册成功，欢迎加入纸上谈兵！",
         en: "You’re in — welcome to Paper Generals!",
@@ -145,10 +140,6 @@ const authContent = {
       failed: t({
         zh: "注册失败，请稍后再试",
         en: "Couldn’t sign you up. Please try again later.",
-      }),
-      robotLoadFailed: t({
-        zh: "人机验证加载失败，请检查网络后刷新页面",
-        en: "The robot check didn’t load. Check your connection and refresh the page.",
       }),
     },
     forgot: {

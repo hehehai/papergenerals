@@ -1,4 +1,5 @@
 import { getAuth } from "@papergenerals/auth";
+import { verifyTurnstile } from "@papergenerals/auth/plugins/captcha";
 import { signInPasswordSchema } from "@papergenerals/common";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
@@ -65,6 +66,19 @@ export const signInPassword = createServerFn({ method: "POST" })
   .validator(signInPasswordSchema)
   .handler(async ({ data }): Promise<PasswordSignInResult> => {
     const request = getRequest();
+
+    // auth.api calls skip Better Auth's captcha plugin (it hooks HTTP
+    // requests only), so check the Turnstile token here.
+    const check = await verifyTurnstile(
+      request.headers.get("x-captcha-response"),
+      request.headers.get("cf-connecting-ip")
+    );
+    if (!check.ok) {
+      return {
+        ok: false,
+        error: { code: check.code, message: check.code, status: check.status },
+      };
+    }
 
     try {
       const result = await getAuth().api.signInEmail({
