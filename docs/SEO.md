@@ -6,20 +6,22 @@
 
 ## 1. 一张表看全站
 
+网址：**英文不带前缀（`/learn`），中文在 `/zh`（`/zh/learn`）**；旧的 `/en/...` 301 到不带前缀的地址（2026-10 L1 起，规则表见 [多语言开发.md §1](多语言开发.md)）。表里的路径都是不带前缀的写法。
+
 公开页面（可被搜索、在 sitemap 里、中英各一份）都登记在 **`apps/web/src/lib/seo-pages.ts` 的 `SEO_PAGES`**：sitemap、llms-full.txt 和校验脚本都读它。
 
 | 页面             | 中文标题（`<title>`）                         | English title                                            | 分享图     | 结构化数据（JSON-LD）                | 服务端渲染的内容                |
 | ---------------- | --------------------------------------------- | -------------------------------------------------------- | ---------- | ------------------------------------ | ------------------------------- |
-| `/` · `/en`      | 纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩 | Paper Generals · Hand-drawn xiangqi & chess, free online | `home`     | Organization、WebSite、**VideoGame** | 整页 + 底部「纸上谈兵是什么？」 |
+| `/` · `/zh`      | 纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩 | Paper Generals · Hand-drawn chess & xiangqi, free online | `home`     | Organization、WebSite、**VideoGame** | 整页 + 底部「纸上谈兵是什么？」 |
 | `/ai`            | 人机对战 · 纸上谈兵                           | Play the computer · Paper Generals                       | `ai`       | Organization、WebSite                | 页面摘要（§4）                  |
-| `/learn`         | 学下棋：象棋和国际象棋新手教程 · 纸上谈兵     | Learn to play xiangqi & chess · Paper Generals           | `learn`    | + **ItemList（两门 Course）**        | 整页 + 「规则一页纸」           |
+| `/learn`         | 学下棋：象棋和国际象棋新手教程 · 纸上谈兵     | Learn to play chess & xiangqi · Paper Generals           | `learn`    | + **ItemList（两门 Course）**        | 整页 + 「规则一页纸」           |
 | `/learn/xiangqi` | 中国象棋新手教程 · 纸上谈兵                   | Learn Xiangqi (Chinese chess) · …                        | `learn`    | + **Course**、BreadcrumbList         | 课程摘要 + 课程内容（§4）       |
 | `/learn/chess`   | 国际象棋新手教程 · 纸上谈兵                   | Learn chess for beginners · …                            | `learn`    | + **Course**、BreadcrumbList         | 同上                            |
 | `/workshop`      | 棋子工坊 · 纸上谈兵                           | Piece Workshop · Paper Generals                          | `workshop` | Organization、WebSite                | 页面摘要（§4）                  |
 | `/faq`           | 常见问题 · 纸上谈兵                           | FAQ · Paper Generals                                     | `home`     | + **FAQPage**、BreadcrumbList        | 整页（14 个问答）               |
 | `/about`         | 关于 · 纸上谈兵                               | About · Paper Generals                                   | `home`     | Organization、WebSite                | 整页 + 「一眼看懂」             |
 
-每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `zh` / `en` / `x-default`（= 中文）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3）。
+每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3）。
 
 **不进搜索的页面**（`noindex, nofollow`，没有 canonical / hreflang；同时在 `robots.txt` 里 `Disallow`）：房间 `/r/CODE`（分享图 `room`，标题带房间号）、登录注册和账号（`/signin` `/signup` `/forget-password` `/reset-password` `/verify-email` `/account/*` `/feedback`）、`/prices`（隐藏）、404、`/offline`、`/dev/*`、`/panel`。登记在 `NOINDEX_PREFIXES`。
 
@@ -88,13 +90,14 @@ createPageMeta({
 
 ## 6. sitemap.xml、robots.txt、llms.txt
 
-| 文件             | 来源                                   | 内容                                                                                                                                           |
-| ---------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/sitemap.xml`   | `routes/sitemap[.]xml.ts`              | `SEO_PAGES` × 中英，每条有 `lastmod`、`changefreq`、`priority`、全部 hreflang                                                                  |
-| `/robots.txt`    | `public/robots.txt`（静态）            | 全部允许（含 AI 爬虫）；Disallow 房间、账号、`/prices`、`/offline`、`/404`、`/dev`、`/panel`、`/api/`、`/_serverFn/`、`/media/`；指向 sitemap  |
-| `/llms.txt`      | `routes/llms[.]txt.ts` → `lib/llms.ts` | [llmstxt.org](https://llmstxt.org) 格式：H1 站名、`>` 一句话、要点、关键页面链接（英文在前，后面是中文一节）、Optional：llms-full.txt、sitemap |
-| `/llms-full.txt` | `routes/llms-full[.]txt.ts`            | 全部事实：要点、怎么玩、人机 / 工坊 / 两门课程的摘要、两种棋的规则、全部常见问题（英文全文 + 中文全文）                                        |
+| 文件             | 来源                                   | 内容                                                                                                                                                                      |
+| ---------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sitemap.xml`   | `routes/sitemap[.]xml.ts`              | `SEO_PAGES` × 英中（英文 `https://papergenerals.com/learn`，中文 `…/zh/learn`），每条有 `lastmod`、`changefreq`、`priority`、全部 hreflang                                |
+| `/robots.txt`    | `public/robots.txt`（静态）            | 全部允许（含 AI 爬虫）；Disallow 房间、账号（不带前缀和 `/zh/` 各一条）、`/prices`、`/offline`、`/404`、`/dev`、`/panel`、`/api/`、`/_serverFn/`、`/media/`；指向 sitemap |
+| `/llms.txt`      | `routes/llms[.]txt.ts` → `lib/llms.ts` | [llmstxt.org](https://llmstxt.org) 格式：H1 站名、`>` 一句话、要点、关键页面链接（英文在前，后面是中文一节）、Optional：llms-full.txt、sitemap                            |
+| `/llms-full.txt` | `routes/llms-full[.]txt.ts`            | 全部事实：要点、怎么玩、人机 / 工坊 / 两门课程的摘要、两种棋的规则、全部常见问题（英文全文 + 中文全文）                                                                   |
 
+- **robots.txt 不能挡 `/en/...`**：旧英文地址要让爬虫进得去才看得到 301（校验脚本会查）。
 - **lastmod**：页面内容真的变了才改 `SEO_PAGES` 里的日期（只改代码不改）。
 - **llms.txt 一个文件放两种语言**：AI 助手只会去网站根目录取 `/llms.txt`（规范里没有按语言的位置），一个文件也保证两种语言的事实同步。英文在前（大部分助手用英文检索），中文一节在后。文字全部来自页面的字典（`home-page`、`about-page`、`faq-page`、`learn-page`、`learn-rules`、`page-intro`，小标题在 `lib/llms.content.ts`），**改页面文字 = 改 llms.txt**，不用单独维护。两个文件都带 `X-Robots-Tag: noindex`（不进搜索结果，AI 照样读）。
 - Service Worker 不碰它们（`src/sw/routes.ts` 的 `NETWORK_ONLY_EXACT`：sitemap、robots、llms.txt、llms-full.txt）。分享图 `public/images/og/` 也不预缓存（`plugins/pwa.ts` `SKIP_STATIC`）。
@@ -120,12 +123,13 @@ node scripts/seo-check.mjs --base https://papergenerals.com   # 只读，可以�
 
 `scripts/seo-check.mjs` 像不跑 JavaScript 的爬虫一样抓页面，检查：
 
-- 每个公开页面 × 中英：200、`<html lang>`、标题 / 描述（有、不重复、长度）、canonical、hreflang、robots、Open Graph / Twitter 全套、分享图存在且是 1200×630 JPEG（< 300 KB）、一个非空 `<h1>`、标题不跳级（警告）、服务端文字够多（中文 ≥ 180 字、英文 ≥ 350 字符）、`<img>` 有 alt；
+- 每个公开页面 × 英中（英文不带前缀、中文 `/zh`）：200、`<html lang>`、标题 / 描述（有、不重复、长度）、canonical、hreflang、robots、Open Graph / Twitter 全套、分享图存在且是 1200×630 JPEG（< 300 KB）、一个非空 `<h1>`、标题不跳级（警告）、服务端文字够多（中文 ≥ 180 字、英文 ≥ 350 字符）、`<img>` 有 alt；
 - JSON-LD：能解析、`@context`、每种类型的必填字段、URL 是绝对 https、Offer 免费、每页该有的类型、FAQ 问答在页面上看得见，并对照 **schema.org 官方词汇表**（第一次运行下载到 `node_modules/.cache/pg-seo/`）检查每个类型和属性存在、属性属于这个类型；
-- noindex 页面（房间、登录、404、未知课程…）：有 noindex、没有 canonical；
+- noindex 页面（房间、登录、404、未知课程…，两种语言）：有 noindex、没有 canonical；
+- 语言重定向：每个公开页的旧地址 `/en/...` → 301 到新地址；中文浏览器打开不带前缀的地址 → 302 `/zh/...`；没有 Accept-Language 的爬虫 → 200 英文；`?watch=1` 这类查询串保留；cookie 优先于浏览器语言；
 - sitemap = `SEO_PAGES` × 中英，lastmod、hreflang 对；
 - `src/routes/{-$locale}` 下每个路由文件都登记在 `SEO_PAGES` 或 `NOINDEX_PREFIXES` 里（加了页面忘了登记会失败）；
-- robots.txt 放行每个公开页、挡住每个 noindex 前缀、有 Sitemap 行；
+- robots.txt 放行每个公开页和旧的 `/en/...` 地址、挡住每个 noindex 前缀（两种语言）、有 Sitemap 行；
 - llms.txt / llms-full.txt：text/plain、`# Paper Generals` 开头、链接到每个公开页面、不链接别的。
 
 Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-categories=seo --chrome-flags="--headless"`（`CHROME_PATH` 指向 Playwright 的 Chromium）。
@@ -133,14 +137,15 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 ## 10. 加一个公开页面
 
 1. 路由 + 页面字典（`meta: { title, description, ogAlt }`），`head` 里 `createPageMeta({ ..., url: "/新页面", og })`；
-2. `SEO_PAGES` 加一条（lastmod 写今天）；不公开的加进 `NOINDEX_PREFIXES` 并 `noIndex: true`，在 `public/robots.txt` 加 Disallow（中英两条）；
+2. `SEO_PAGES` 加一条（lastmod 写今天）；不公开的加进 `NOINDEX_PREFIXES` 并 `noIndex: true`，在 `public/robots.txt` 加 Disallow（`/新页面` 和 `/zh/新页面` 两条）；
 3. 需要的话在 `lib/llms.ts` 的 `pageLinks` 里加链接（llms-full.txt 的页面列表自动来自 `SEO_PAGES`）；
 4. 新中文字：`pnpm --filter web fonts`；
 5. 构建 + `node scripts/seo-check.mjs`。
 
 ## 11. 上线后（需要在各平台后台操作）
 
-- **Google Search Console**：添加网域 `papergenerals.com`（DNS TXT 验证，Cloudflare 里加记录），提交 `https://papergenerals.com/sitemap.xml`；用「网址检查」看首页、`/en`、`/learn/xiangqi` 渲染后的 HTML 和结构化数据（「增强功能」里会出现 面包屑 / 课程 / 常见问题）。
+- **Google Search Console**：添加网域 `papergenerals.com`（DNS TXT 验证，Cloudflare 里加记录），提交 `https://papergenerals.com/sitemap.xml`；用「网址检查」看首页 `/`、`/zh`、`/learn/chess` 渲染后的 HTML 和结构化数据（「增强功能」里会出现 面包屑 / 课程 / 常见问题）。
+- **换成英文默认之后（L1）**：Search Console 里重新提交 sitemap（地址不变，内容换成新网址）；「网址检查」抽查几个旧地址（`/en/learn` 应显示「已重定向」，`/learn/xiangqi` 现在是英文页面）。旧的中文无前缀地址在 Google 里会慢慢换成 `/zh/...`（同一个地址现在是英文页、hreflang 指向 `/zh/...`），几周内搜索结果里的中文标题可能和英文混着出现，正常。百度只收中文：在百度资源平台提交 sitemap 后，可以用「抓取诊断」看 `/zh`。不要在 robots.txt 里挡 `/en/`。
 - **Bing Webmaster Tools**：可以直接从 Search Console 导入；提交 sitemap。必应的数据也供 ChatGPT 搜索、Copilot 使用。可以打开 IndexNow（Cloudflare「Crawler Hints」一键开启）。
 - **百度搜索资源平台**：添加站点（验证）、提交 sitemap；百度对境外主机抓取较慢，主要靠提交。
 - **Cloudflare**：Security → Bots 里确认没有打开「Block AI bots / AI Scrapers and Crawlers」，AI Crawl Control 没有把 GPTBot、ClaudeBot、PerplexityBot 等设为拦截；「Managed robots.txt」保持关闭（否则会改写我们的 robots.txt）。
