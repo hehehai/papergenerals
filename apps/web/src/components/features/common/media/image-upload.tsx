@@ -3,7 +3,7 @@ import { useFilePicker } from "use-file-picker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { useAdminUpload, usePublicUpload, useUpload } from "@/hooks/use-upload";
+import { useAdminUpload, useUpload } from "@/hooks/use-upload";
 import { getErrorMessage } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { useIntlayer } from "react-intlayer";
@@ -15,7 +15,7 @@ interface ImageUploadProps {
   className?: string;
   variant?: "avatar" | "square";
   size?: "sm" | "default" | "lg" | "cover";
-  uploadType?: "user" | "admin" | "public";
+  uploadType?: "user" | "admin";
   placeholder?: React.ReactNode;
   fallback?: string;
   right?: React.ReactNode;
@@ -49,8 +49,6 @@ export function ImageUpload({
 }: ImageUploadProps) {
   const getUploadHook = () => {
     switch (uploadType) {
-      case "public":
-        return usePublicUpload;
       case "user":
         return useUpload;
       default:

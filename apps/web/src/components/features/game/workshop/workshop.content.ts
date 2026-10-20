@@ -24,6 +24,17 @@ const workshopContent = {
         en: "Offline: saved on this device; save to your account once you’re online",
       }),
       failed: t({ zh: "保存失败，请重试", en: "Couldn’t save. Try again?" }),
+      quotaShort: t({
+        zh: "今天传不了更多图了",
+        en: "No more uploads today",
+      }),
+      quotaTitle: t({ zh: "今天的纸用完啦", en: "Out of paper for today" }),
+      tooFastTitle: t({ zh: "慢一点点", en: "A little slower" }),
+      keptLocal: t({
+        zh: "套装先存在这台设备上了；明天再点一次保存，图片就能传上去。",
+        en: "Your set is kept on this device for now — save again tomorrow to upload its pictures.",
+      }),
+      quotaLogin: t({ zh: "去登录", en: "Log in" }),
       dirty: t({ zh: "有未保存的修改", en: "Unsaved changes" }),
       toMyPieces: t({ zh: "保存到我的棋子", en: "Save to my pieces" }),
     },

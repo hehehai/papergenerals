@@ -65,7 +65,9 @@ import { usePaperCutout } from "./use-paper-cutout";
 import { usePiecePreview } from "./use-piece-preview";
 import { useSetEditor } from "./use-set-editor";
 import { DecorControls } from "./workshop-decor-panel";
+import { isUploadQuotaError } from "@/lib/app-error";
 import { WorkshopImages } from "./workshop-images";
+import { WorkshopSaveNote } from "./workshop-save-note";
 import { SetCard } from "./workshop-set-card";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
@@ -433,7 +435,9 @@ function WorkshopEditor({
             ? c.save.savedOffline
             : c.save.savedLocal
           : editor.saving === "error"
-            ? c.save.failed
+            ? isUploadQuotaError(editor.saveError)
+              ? c.save.quotaShort
+              : c.save.failed
             : editor.dirty
               ? c.save.dirty
               : "";
@@ -549,6 +553,11 @@ function WorkshopEditor({
             {c.save.button}
           </DoodleButton>
         </div>
+        {editor.saving === "error" && (
+          <div className="basis-full">
+            <WorkshopSaveNote error={editor.saveError} />
+          </div>
+        )}
       </div>
 
       {/* breadcrumb + shared piece / side choice */}

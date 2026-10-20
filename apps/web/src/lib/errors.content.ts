@@ -97,6 +97,26 @@ const appErrorsContent = {
         zh: "订阅需要先绑定邮箱",
         en: "Add an email address before subscribing",
       }),
+      name_invalid: t({
+        zh: "昵称要 1–20 个字",
+        en: "Nicknames are 1–20 characters",
+      }),
+      upload_rate_limited: t({
+        zh: "传得太快啦，歇一分钟再试",
+        en: "Uploading too fast! Take a minute’s break and try again.",
+      }),
+      upload_quota_guest: t({
+        zh: "今天上传的图太多啦，明天再来～登录后每天能传更多",
+        en: "That’s a lot of pictures for one day! Come back tomorrow~ Log in to upload more each day.",
+      }),
+      upload_quota_user: t({
+        zh: "今天上传的图太多啦，明天再来～",
+        en: "That’s a lot of pictures for one day! Come back tomorrow~",
+      }),
+      upload_quota_site: t({
+        zh: "今天全站的上传名额用完啦，明天再来～",
+        en: "The whole site is out of uploads for today. Come back tomorrow~",
+      }),
     },
     http: {
       BAD_REQUEST: t({

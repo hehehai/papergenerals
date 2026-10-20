@@ -15,7 +15,7 @@ import { useIntlayer } from "react-intlayer";
 
 type MediaType = "image" | "video";
 type AspectRatio = "og" | "cover" | "mobile";
-type UploadType = "user" | "admin" | "public";
+type UploadType = "user" | "admin";
 
 interface MediaCarouselUploadProps {
   value?: Array<string | null>;
