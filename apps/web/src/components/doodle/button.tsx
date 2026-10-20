@@ -2,6 +2,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { ReactNode } from "react";
 import { type DoodleToneInput, resolveTone, TONES } from "./lib/tones";
+import { LoaderMark } from "./loader";
 import { RoughBox } from "./rough-box";
 import { cn } from "@/lib/utils";
 
@@ -112,23 +113,10 @@ export function DoodleButton({
   });
 }
 
-/** Small pencil-loop spinner (CSS rotation, respects reduced motion). */
+/**
+ * Busy mark of buttons and uploads: the pencil drawing its ring (the small
+ * loader, ./loader.tsx; static under reduced motion).
+ */
 export function Spinner({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={cn("dd-spinner", className)}
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <path
-        d="M12 3.2c4.9-.2 8.8 3.6 8.8 8.6 0 4.9-3.9 8.9-8.8 9-4.5.1-8.5-3.4-8.9-7.9"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="2.2"
-      />
-      <circle cx="3.6" cy="9.2" fill="currentColor" opacity=".45" r="1.1" />
-      <circle cx="5.4" cy="6" fill="currentColor" opacity=".3" r="1" />
-    </svg>
-  );
+  return <LoaderMark className={className} />;
 }
