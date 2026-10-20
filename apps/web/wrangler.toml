@@ -13,6 +13,14 @@ POLAR_ENVIRONMENT = "sandbox"
 # Site-wide AI polish images per day (aihubmix doubao, billed per image — cost cap;
 # one polish draws 2: the red side's and the black side's picture)
 AI_DAILY_GLOBAL_CAP = "100"
+# Sender of verification / sign-in / reset mails (Cloudflare Email Service; the
+# domain must be onboarded under Email Service → Email Sending).
+EMAIL_FROM = "noreply@mail.papergenerals.com"
+
+# Cloudflare Email Service (verification codes, sign-in links, password
+# resets). Sending to any recipient needs the Workers Paid plan.
+[[send_email]]
+name = "EMAIL"
 
 # Production D1: create with `pnpm --filter web exec wrangler d1 create papergenerals`
 # and paste the returned id below.

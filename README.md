@@ -214,7 +214,7 @@
 | 存储      | Cloudflare R2                                                    |
 | AI        | aihubmix · doubao-seedream-5.0-flash（图生图）                   |
 | 账号      | Better Auth + Cloudflare Turnstile                               |
-| 邮件      | React Email + Resend                                             |
+| 邮件      | React Email + Cloudflare Email Service                           |
 | 支付      | Polar（可选，默认隐藏）                                          |
 | 部署      | Cloudflare Workers + Wrangler                                    |
 | 工程      | pnpm 10 monorepo、Vite+（Oxlint + Oxfmt）、tsgo、Vitest          |
@@ -294,18 +294,18 @@ node apps/web/scripts/perf/load.mjs       # 性能测量（加载 / 对局 / 跳
 - 只有 `VITE_` 开头的变量会暴露给浏览器，**机密不要用 `VITE_` 开头**。
 - 非机密配置（站点地址 `CORS_ORIGIN` / `BETTER_AUTH_URL`、`POLAR_ENVIRONMENT`、`AI_DAILY_GLOBAL_CAP`）在 [`apps/web/wrangler.toml`](apps/web/wrangler.toml) 的 `[vars]` 里。
 
-| 变量                                               | 必填 | 说明                                                        |
-| -------------------------------------------------- | ---- | ----------------------------------------------------------- |
-| `NODE_ENV`                                         | 是   | 本地 `development`，生产 `production`                       |
-| `BETTER_AUTH_SECRET`                               | 是   | 会话签名密钥                                                |
-| `EMAIL_USER` / `RESEND_API_KEY`                    | 生产 | 发验证码、登录链接邮件；本地留空时验证码打印在终端          |
-| `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | 生产 | 注册人机验证，两个要么都设要么都空；本地留空自动用测试密钥  |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否   | Google 登录                                                 |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否   | GitHub 登录                                                 |
-| `AIHUBMIX_API_KEY`                                 | 生产 | AI 润色（aihubmix 密钥，按张计费，每次润色 2 张）；本地可空 |
-| `AI_MOCK`                                          | 否   | 本地 `1`（不调模型），生产 `0`                              |
-| `VITE_CLOUD_FLARE_R2_URL`                          | 否   | R2 公开访问域名                                             |
-| `POLAR_*`                                          | 否   | Polar 会员支付（付费默认隐藏，打开开关后才需要）            |
+| 变量                                               | 必填 | 说明                                                                            |
+| -------------------------------------------------- | ---- | ------------------------------------------------------------------------------- |
+| `NODE_ENV`                                         | 是   | 本地 `development`，生产 `production`                                           |
+| `BETTER_AUTH_SECRET`                               | 是   | 会话签名密钥                                                                    |
+| `EMAIL` 绑定 / `EMAIL_FROM`（wrangler.toml）       | 生产 | Cloudflare Email Service 发验证码、登录链接邮件；本地没有绑定，验证码打印在终端 |
+| `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | 生产 | 注册人机验证，两个要么都设要么都空；本地留空自动用测试密钥                      |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | 否   | Google 登录                                                                     |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`        | 否   | GitHub 登录                                                                     |
+| `AIHUBMIX_API_KEY`                                 | 生产 | AI 润色（aihubmix 密钥，按张计费，每次润色 2 张）；本地可空                     |
+| `AI_MOCK`                                          | 否   | 本地 `1`（不调模型），生产 `0`                                                  |
+| `VITE_CLOUD_FLARE_R2_URL`                          | 否   | R2 公开访问域名                                                                 |
+| `POLAR_*`                                          | 否   | Polar 会员支付（付费默认隐藏，打开开关后才需要）                                |
 
 脚本在本地调用注册接口时需带请求头 `x-captcha-response: XXXX.DUMMY.TOKEN.XXXX`（Turnstile 测试 token）。
 

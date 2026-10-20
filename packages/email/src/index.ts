@@ -1,16 +1,42 @@
 import { site } from "@papergenerals/common";
-import { getRequiredEnv } from "@papergenerals/common/runtime-env";
+import {
+  getEnvValue,
+  getRuntimeEnv,
+  isDevelopment,
+} from "@papergenerals/common/runtime-env";
 import type { JSXElementConstructor, ReactElement } from "react";
 
-// Lazy-loaded dependencies to reduce initial bundle size
-let resendClient: import("resend").Resend | null = null;
+/**
+ * Mail goes out through Cloudflare Email Service: the Worker's `send_email`
+ * binding `EMAIL` (wrangler.toml), sender address `EMAIL_FROM` (a mailbox on
+ * the domain onboarded under Email Service → Email Sending, e.g.
+ * noreply@mail.papergenerals.com). See docs/部署指南.md §4.5.2.
+ *
+ * Local development has no binding: the mail is skipped and logged (the
+ * verification code is printed by the auth plugin anyway).
+ */
 
-async function getResendClient() {
-  if (!resendClient) {
-    const { Resend } = await import("resend");
-    resendClient = new Resend(getRequiredEnv("RESEND_API_KEY"));
-  }
-  return resendClient;
+interface EmailAddress {
+  email: string;
+  name?: string;
+}
+
+/** The part of Cloudflare's `SendEmail` binding we use. */
+interface EmailBinding {
+  send(message: {
+    to: string | EmailAddress | (string | EmailAddress)[];
+    from: string | EmailAddress;
+    subject: string;
+    html?: string;
+    text?: string;
+  }): Promise<{ messageId: string }>;
+}
+
+const DEFAULT_FROM = "noreply@mail.papergenerals.com";
+
+function emailBinding(): EmailBinding | null {
+  const binding = getRuntimeEnv().EMAIL as EmailBinding | undefined;
+  return binding && typeof binding.send === "function" ? binding : null;
 }
 
 interface SendEmailOptions {
@@ -28,65 +54,38 @@ export async function sendEmail({
   renderData,
   renderOptions,
   fromName = site.nameZh,
-}: SendEmailOptions) {
-  try {
-    const { render } = await import("@react-email/render");
-    const resend = await getResendClient();
-    const emailHtml = await render(renderData, renderOptions);
-    const from = `${fromName} <${getRequiredEnv("EMAIL_USER")}>`;
-
-    const status = await resend.emails.send({
-      from,
-      to,
-      subject,
-      html: emailHtml,
-    });
-    if (status.error) {
-      throw new Error(status.error.message ?? "unknown");
+}: SendEmailOptions): Promise<{ messageId: string | null }> {
+  const email = emailBinding();
+  if (!email) {
+    if (isDevelopment()) {
+      console.info("[Email] no EMAIL binding (local dev), not sent:", {
+        to,
+        subject,
+      });
+      return { messageId: null };
     }
-    return status;
-  } catch (err) {
-    console.error("[Email] Error sending:", err);
-    throw err;
+    throw new Error("EMAIL (send_email) binding is not set");
   }
-}
-
-interface BatchSendEmailOptions extends Omit<
-  SendEmailOptions,
-  "to" | "renderData"
-> {
-  to: string[];
-  renderData: ReactElement<any, string | JSXElementConstructor<any>>[];
-}
-
-export async function batchSendEmail({
-  to,
-  subject,
-  renderData,
-  renderOptions,
-}: BatchSendEmailOptions) {
   try {
     const { render } = await import("@react-email/render");
-    const resend = await getResendClient();
-    const emailHtml = renderData.map((item) => render(item, renderOptions));
-    const from = `${site.nameZh} <${getRequiredEnv("EMAIL_USER")}>`;
-
-    const mailTask = to.map(async (email, idx) => ({
-      from,
-      to: email,
+    const [html, text] = await Promise.all([
+      render(renderData, renderOptions),
+      render(renderData, { ...renderOptions, plainText: true }),
+    ]);
+    const result = await email.send({
+      to,
+      from: {
+        email: getEnvValue("EMAIL_FROM") || DEFAULT_FROM,
+        name: fromName,
+      },
       subject,
-      html: (await emailHtml[idx])!,
-    }));
-
-    const mails = await Promise.all(mailTask);
-
-    const status = await resend.batch.send(mails);
-    if (status.error) {
-      throw new Error(status.error.message ?? "unknown");
-    }
-    return status;
+      html,
+      text,
+    });
+    return { messageId: result.messageId };
   } catch (err) {
-    console.error("[Email] Error sending:", err);
+    const code = (err as { code?: string }).code;
+    console.error("[Email] Error sending:", code ?? "", err);
     throw err;
   }
 }

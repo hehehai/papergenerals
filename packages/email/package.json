@@ -19,7 +19,6 @@
   "dependencies": {
     "@react-email/render": "^2.1.0",
     "react": "catalog:",
-    "react-email": "^6.11.1",
-    "resend": "catalog:"
+    "react-email": "^6.11.1"
   }
 }
