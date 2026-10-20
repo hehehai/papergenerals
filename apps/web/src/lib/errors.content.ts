@@ -21,6 +21,12 @@ const appErrorsContent = {
         zh: "房间号用完啦，请重试",
         en: "We ran out of room codes. Please try again.",
       }),
+      too_many_waiting_rooms: insert(
+        t({
+          zh: "你已经有 {{limit}} 个房间在等人了，先去那边看看吧",
+          en: "You already have {{limit}} rooms waiting for an opponent — check on those first.",
+        })
+      ),
       feedback_not_found: t({
         zh: "反馈不存在或已被删除",
         en: "This feedback doesn’t exist or was deleted",

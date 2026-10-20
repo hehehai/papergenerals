@@ -18,6 +18,8 @@ export interface Identity {
 
 /** Header the Worker uses to hand the authenticated identity to a Durable Object. */
 export const IDENTITY_HEADER = "x-pg-identity";
+/** Header the Worker uses to hand the client's IP (cf-connecting-ip) to a room. */
+export const IP_HEADER = "x-pg-ip";
 
 const GUEST_ID = /^[A-Za-z0-9_-]{8,40}$/;
 

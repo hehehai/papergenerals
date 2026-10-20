@@ -1,4 +1,5 @@
 import {
+  isRoomCode,
   type RoomSettings,
   TIME_CONTROLS,
   type Variant,
@@ -16,13 +17,22 @@ import {
 } from "@/components/doodle";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { getGuestIdentity } from "@/game/guest";
-import { client } from "@/lib/orpc";
+import { LocalizedLink } from "@/components/i18n/localized-link";
+import { client, getErrorMessage } from "@/lib/orpc";
 import { OptionRow, OptionsPopover } from "./match-options";
 import { PieceCharacter } from "../common/piece-character";
 import { loadLastVariant, saveLastVariant } from "@/game/prefs";
 import { VariantChips } from "../common/variant-ui";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
+
+/** The waiting rooms of a 「同时等人的房间最多 3 个」 error (links to go back). */
+function waitingRooms(error: unknown): string[] {
+  const data = (error as { data?: { code?: string; rooms?: unknown } }).data;
+  return data?.code === "too_many_waiting_rooms" && Array.isArray(data.rooms)
+    ? data.rooms.filter((r): r is string => isRoomCode(r))
+    : [];
+}
 
 /**
  * Home page 「创建房间」: menu button + options popover → /r/CODE.
@@ -43,6 +53,7 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
   const [allowCustom, setAllowCustom] = useState(true);
   const [hostSide, setHostSide] = useState<RoomSettings["hostSide"]>("r");
   const [listed, setListed] = useState(true);
+  const [allowSpectators, setAllowSpectators] = useState(true);
   // 棋种: the last one picked here (localStorage; xiangqi the first time).
   // Read when the popover opens (it is not rendered on the server).
   const [variant, setVariant] = useState<Variant>("xiangqi");
@@ -70,6 +81,7 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
           allowCustomPieces: allowCustom,
           hostSide,
           listed,
+          allowSpectators,
         },
         guestId: guest.id,
         guestName: guest.name,
@@ -148,6 +160,13 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
           label={c.listed}
           onCheckedChange={setListed}
         />
+        <DoodleToggle
+          checked={allowSpectators}
+          data-testid="create-allow-spectators"
+          hint={allowSpectators ? c.spectateOn : c.spectateOff}
+          label={c.spectate}
+          onCheckedChange={setAllowSpectators}
+        />
         {online ? (
           <DoodleButton
             block
@@ -163,9 +182,24 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
           <OfflineNotice what="create" />
         )}
         {create.error && (
-          <p className="font-hand text-crayon-red text-lg" role="alert">
-            {create.error.message}
-          </p>
+          <div className="font-hand text-crayon-red text-lg" role="alert">
+            <p>{getErrorMessage(create.error)}</p>
+            {waitingRooms(create.error).length > 0 && (
+              <p className="flex flex-wrap items-baseline gap-x-3 text-ink-soft">
+                {c.waitingRooms}
+                {waitingRooms(create.error).map((code) => (
+                  <LocalizedLink
+                    className="text-crayon-blue underline"
+                    key={code}
+                    params={{ code }}
+                    to="/r/$code"
+                  >
+                    XQ-{code}
+                  </LocalizedLink>
+                ))}
+              </p>
+            )}
+          </div>
         )}
       </OptionsPopover>
     </Popover>

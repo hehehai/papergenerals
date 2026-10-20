@@ -36,7 +36,6 @@ export function ChatPanel({
   onSend,
   onQuick,
   canChat,
-  spectators,
   className,
   bare,
 }: {
@@ -46,7 +45,6 @@ export function ChatPanel({
   /** Send a quick phrase by id (shown in each player's language). */
   onQuick: (id: QuickChatId) => void;
   canChat: boolean;
-  spectators: number;
   className?: string;
   /** No card / header (inside the mobile sheet). */
   bare?: boolean;
@@ -65,11 +63,6 @@ export function ChatPanel({
           <Underline className="font-cute text-[19px] text-ink" single>
             {c.title}
           </Underline>
-          {spectators > 0 && (
-            <span className="font-cute text-[15px] text-faint">
-              {c.spectators({ count: spectators })}
-            </span>
-          )}
         </div>
       )}
       <div

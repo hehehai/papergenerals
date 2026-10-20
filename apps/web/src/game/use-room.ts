@@ -6,9 +6,12 @@ import {
   publicPieceSet,
   type PieceSetDesigns,
   type PromotionPieceType,
+  ROOM_DENIED_CLOSE,
   ROOM_PING,
   ROOM_POLL_INTERVAL_MS,
+  ROOM_POLL_MIN_GAP_MS,
   ROOM_PONG,
+  type RoomDenial,
   sameMove,
   type RoomErrorCode,
   type RoomHttpErrorCode,
@@ -41,6 +44,8 @@ export type RoomEvent =
 interface Options {
   /** Designs to publish once seated (custom piece set). */
   myDesigns: PieceSetDesigns | null;
+  /** 观战链接 (`?watch=1`): come in as a spectator, never take a seat. */
+  watch?: boolean;
 }
 
 /** Give up on WebSockets if a socket is not open after this long… */
@@ -95,13 +100,40 @@ export interface RoomNotice {
 
 const chatKey = (l: ChatLine) => `${l.at}|${l.name}|${l.text}`;
 
+/** Query string of the room endpoints: guest identity (+ the watch link). */
+function roomQuery(watch: boolean) {
+  const guest = getGuestIdentity();
+  const q = new URLSearchParams({ guest: guest.id, name: guest.name });
+  if (watch) q.set("watch", "1");
+  return q;
+}
+
+/**
+ * 「离开」 in the 3-room list: leave room `code` (its pages are told). Resolves
+ * true when the room let go.
+ */
+export async function leaveRoomElsewhere(code: string) {
+  try {
+    const res = await fetch(`/api/rooms/${code}/leave?${roomQuery(false)}`, {
+      method: "POST",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Connection to a game room (Durable Object): a WebSocket, falling back to
  * HTTP polling (`GET …/state` every 2 s + `POST …/send`) when sockets cannot
  * open or keep dropping. The returned API is the same for both transports.
  */
-export function useRoom(code: string, { myDesigns }: Options) {
+export function useRoom(code: string, { myDesigns, watch = false }: Options) {
   const [state, setStateRaw] = useState<RoomState | null>(null);
+  /** Not let in / sent away (see RoomDenial); the connection stops. */
+  const [denied, setDenied] = useState<RoomDenial | null>(null);
+  /** Bumped by `retry()`: connect again from scratch. */
+  const [session, setSession] = useState(0);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [transport, setTransport] = useState<RoomTransport>("websocket");
   const [chat, setChat] = useState<ChatLine[]>([]);
@@ -158,9 +190,30 @@ export function useRoom(code: string, { myDesigns }: Options) {
     /** Raw JSON of the last designs per side (to keep object identity). */
     const designsJson: Record<Side, string | null> = { r: null, b: null };
 
-    const query = () => {
-      const guest = getGuestIdentity();
-      return new URLSearchParams({ guest: guest.id, name: guest.name });
+    const query = () => roomQuery(watch);
+    let lastPollAt = 0;
+
+    /** Not let in: stop for good (until `retry`), show why. */
+    const stop = (why: RoomDenial) => {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
+      clearTimeout(openTimer);
+      clearTimeout(pollTimer);
+      clearInterval(ping);
+      const ws = wsRef.current;
+      wsRef.current = null;
+      if (ws) {
+        ws.onclose = ws.onmessage = ws.onopen = null;
+        try {
+          ws.close();
+        } catch {
+          // already closed
+        }
+      }
+      postRef.current = null;
+      setDenied(why);
+      setStatus("closed");
     };
 
     /** Publish my custom pieces once per seat/round. */
@@ -211,10 +264,12 @@ export function useRoom(code: string, { myDesigns }: Options) {
         const msg = JSON.parse(ev.data as string) as ServerMessage;
         handle(msg);
       };
-      ws.onclose = () => {
+      ws.onclose = (ev) => {
         clearInterval(ping);
         clearTimeout(openTimer);
         if (closed || wsRef.current !== ws) return;
+        // Turned away (the `denied` message normally came first).
+        if (ev.code === ROOM_DENIED_CLOSE) return stop({ code: "left" });
         const now = Date.now();
         wsFailures.push(now);
         while (wsFailures[0]! < now - WS_FAILURE_WINDOW_MS) wsFailures.shift();
@@ -252,10 +307,22 @@ export function useRoom(code: string, { myDesigns }: Options) {
       inflight.add(ctrl);
       const timeout = setTimeout(() => ctrl.abort(), POLL_REQUEST_TIMEOUT_MS);
       try {
+        lastPollAt = Date.now();
         const res = await fetch(`/api/rooms/${code}/state?${query()}`, {
           cache: "no-store",
           signal: ctrl.signal,
         });
+        // Polled too soon (the room's minimum gap): nothing new, carry on.
+        if (res.status === 429) return true;
+        if (res.status === 403) {
+          const body = (await res.json().catch(() => null)) as {
+            denied?: RoomDenial;
+          } | null;
+          if (body?.denied) {
+            stop(body.denied);
+            return false;
+          }
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const body = (await res.json()) as RoomPollResponse;
         if (closed) return false;
@@ -294,12 +361,22 @@ export function useRoom(code: string, { myDesigns }: Options) {
       return ROOM_POLL_INTERVAL_MS;
     };
 
+    /** The room refuses polls closer than this (players 1.5 s, spectators 3 s). */
+    const minGap = () =>
+      (stateRef.current?.you.side
+        ? ROOM_POLL_MIN_GAP_MS.player
+        : ROOM_POLL_MIN_GAP_MS.spectator) + 100;
+
     /** Arm the next poll, or pause (no timer) when nextPollDelay says so. */
     const schedulePoll = () => {
       clearTimeout(pollTimer);
       pollTimer = undefined;
       const delay = nextPollDelay();
-      if (delay !== null) pollTimer = setTimeout(poll, delay);
+      if (delay !== null)
+        pollTimer = setTimeout(
+          poll,
+          Math.max(delay, lastPollAt + minGap() - Date.now())
+        );
     };
 
     let polling = false;
@@ -337,9 +414,15 @@ export function useRoom(code: string, { myDesigns }: Options) {
               continue;
             }
             const body = (await res.json().catch(() => null)) as
-              | (RoomPollResponse & { error?: undefined })
-              | { error: string; code?: RoomHttpErrorCode; state?: undefined }
+              | (RoomPollResponse & { error?: undefined; denied?: undefined })
+              | {
+                  error: string;
+                  code?: RoomHttpErrorCode;
+                  state?: undefined;
+                  denied?: RoomDenial;
+                }
               | null;
+            if (body?.denied) return stop(body.denied);
             if (body?.state) applyPoll(body);
             else if (body?.error)
               setNotice({
@@ -497,8 +580,16 @@ export function useRoom(code: string, { myDesigns }: Options) {
         case "presence":
           setState(
             (s) =>
-              s && { ...s, players: msg.players, spectators: msg.spectators }
+              s && {
+                ...s,
+                players: msg.players,
+                spectators: msg.spectators,
+                audience: msg.audience ?? s.audience,
+              }
           );
+          break;
+        case "denied":
+          stop(msg.denied);
           break;
         case "error":
           if (msg.code !== "stale")
@@ -517,11 +608,17 @@ export function useRoom(code: string, { myDesigns }: Options) {
       if (modeRef.current !== "polling") return;
       if (!document.hidden) {
         changedAt = Math.max(changedAt, Date.now() - POLL_IDLE_AFTER_MS);
-        void poll();
+        const wait = lastPollAt + minGap() - Date.now();
+        if (wait <= 0) void poll();
+        else if (!polling) {
+          clearTimeout(pollTimer);
+          pollTimer = setTimeout(poll, wait);
+        }
       } else if (!polling) schedulePoll();
     };
     document.addEventListener("visibilitychange", onVisible);
 
+    setDenied(null);
     modeRef.current = initialTransport();
     setTransport(modeRef.current);
     if (modeRef.current === "polling") void poll();
@@ -540,7 +637,7 @@ export function useRoom(code: string, { myDesigns }: Options) {
       ws?.close();
       setStatus("closed");
     };
-  }, [code, send, setState]);
+  }, [code, send, setState, watch, session]);
 
   // Re-publish when the player edits their set mid-session.
   useEffect(() => {
@@ -583,6 +680,12 @@ export function useRoom(code: string, { myDesigns }: Options) {
   /** The latest state, already updated when an event is emitted. */
   const getState = useCallback(() => stateRef.current, []);
 
+  /** Try again after a denial (「过一会儿再试」, after leaving another room). */
+  const retry = useCallback(() => setSession((n) => n + 1), []);
+
+  /** The host's 「请出房间」 (a bench key). */
+  const kick = useCallback((key: string) => send({ t: "kick", key }), [send]);
+
   return {
     state,
     getState,
@@ -595,6 +698,9 @@ export function useRoom(code: string, { myDesigns }: Options) {
     subscribe,
     /** Extra (non-breaking): "polling" shows the 「兼容模式」 badge. */
     transport,
+    denied,
+    retry,
+    kick,
   };
 }
 

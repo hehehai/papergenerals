@@ -5,10 +5,14 @@
  * answered by the runtime) or the HTTP polling fallback. One alarm drives
  * clocks, reconnect deadlines, poller sweeps and the idle TTL.
  *
- * Its parts: the stored record and its rules (room-data.ts), the polling
- * clients (room-pollers.ts), the D1 writes (room-records.ts).
+ * Its parts: the stored record and its rules (room-data.ts), who may come
+ * in — watch links, the spectator cap, kicks, cool-downs (room-access.ts),
+ * the per-connection limits (room-limits.ts), the polling clients
+ * (room-pollers.ts), the D1 writes (room-records.ts), the 「每人最多 3 个
+ * 房间」 records (presence.ts → PlayerRooms).
  */
 import {
+  type AudienceMember,
   avatarOf,
   publicPieceSet,
   type ChatLine,
@@ -22,6 +26,7 @@ import {
   QUICK_CHAT_FALLBACK,
   ROOM_PING,
   ROOM_PONG,
+  type RoomDenial,
   type RoomErrorCode,
   type RoomPollResponse,
   type RoomSettings,
@@ -31,16 +36,40 @@ import {
   type Side,
   normalizeRoomSettings,
   other,
+  SPECTATOR_LIMIT,
   type Variant,
   type VariantGame,
 } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
-import { decodeIdentity, type Identity, IDENTITY_HEADER } from "./identity";
+import { closeDenied, deniedJson, deniedSocket } from "./denied";
+import {
+  decodeIdentity,
+  type Identity,
+  IDENTITY_HEADER,
+  IP_HEADER,
+} from "./identity";
+import { enterRoom, leaveRoom, stopHosting } from "./presence";
+import {
+  type Admission,
+  admit,
+  cooldownBan,
+  kickBan,
+  kickRefusal,
+  liveBans,
+} from "./room-access";
+import { newKeySalt, personKey } from "./person-key";
+import {
+  ConnectionLimiter,
+  KICKS_PER_MINUTE,
+  MAX_MESSAGE_BYTES,
+  messageKind,
+  pollTooSoon,
+  SlidingWindow,
+} from "./room-limits";
 import { POLL_PERSIST_GAP_MS, RoomPollers } from "./room-pollers";
 import { recordGame, syncOpenRoom } from "./room-records";
 import {
   CHAT_HISTORY,
-  ChatThrottle,
   flaggedSide,
   freshRoom,
   nextAlarmAt,
@@ -56,6 +85,16 @@ import {
 
 interface Attachment {
   identity: Identity;
+  /** Since 观战 W1 (sockets accepted before have neither). */
+  ip?: string;
+  /** Connection id (its rate limits). */
+  cid?: string;
+}
+
+/** A person here now: their identity and the IPs of their connections. */
+interface Visitor {
+  identity: Identity;
+  ips: string[];
 }
 
 /** Where a reply goes: a WebSocket, or the body of an HTTP (polling) response. */
@@ -70,7 +109,10 @@ export class GameRoom extends DurableObject<Env> {
   private game: VariantGame = createGame();
   /** Polling clients (compatibility mode). */
   private pollers: RoomPollers;
-  private chat = new ChatThrottle();
+  /** Per-connection message limits (socket cid / `poll:<id>`); reset by hibernation. */
+  private limiters = new Map<string, ConnectionLimiter>();
+  /** The host's 「请出房间」 a minute. */
+  private kicks = new SlidingWindow(KICKS_PER_MINUTE, 60_000);
   /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
   /** Since this instance woke up (dev diagnostics, see debugInfo). */
@@ -90,6 +132,11 @@ export class GameRoom extends DurableObject<Env> {
       if (stored) {
         // Rooms stored before variants: xiangqi.
         stored.settings = normalizeRoomSettings(stored.settings);
+        // Rooms stored before person keys: give them their salt now.
+        if (!stored.keySalt) {
+          stored.keySalt = newKeySalt();
+          await ctx.storage.put("room", stored);
+        }
         this.game = gameFromMoves(stored.settings.variant, stored.moves);
       }
       this.data = stored;
@@ -154,7 +201,11 @@ export class GameRoom extends DurableObject<Env> {
     const identity = decodeIdentity(request.headers.get(IDENTITY_HEADER));
     const code = request.headers.get(ROOM_HEADER);
     if (!identity || !code) return new Response("Bad request", { status: 400 });
-    const { pathname } = new URL(request.url);
+    const ip = request.headers.get(IP_HEADER) ?? "";
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // 观战链接 /r/CODE?watch=1: never take a seat.
+    const watch = url.searchParams.get("watch") === "1";
     const websocket = request.headers.get("Upgrade") === "websocket";
     const action = websocket
       ? "ws"
@@ -162,8 +213,11 @@ export class GameRoom extends DurableObject<Env> {
         ? "state"
         : pathname.endsWith("/send") && request.method === "POST"
           ? "send"
-          : null;
+          : pathname.endsWith("/leave") && request.method === "POST"
+            ? "leave"
+            : null;
     if (!action) return new Response("Expected websocket", { status: 426 });
+    if (action === "leave") return this.leaveFromElsewhere(identity, ip, code);
 
     if (!this.data) {
       if (action === "send")
@@ -180,20 +234,25 @@ export class GameRoom extends DurableObject<Env> {
       await this.save();
       await this.scheduleAlarm();
     }
-    if (action === "state") return this.pollState(identity);
+    if (action === "state") return this.pollState(identity, ip, watch);
     if (action === "send") return this.pollSend(identity, request);
+
+    const admission = await this.admitVisitor(identity, ip, watch);
+    if (!admission.ok) return deniedSocket(admission.denied);
 
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server, [identity.id]);
-    server.serializeAttachment({ identity } satisfies Attachment);
+    server.serializeAttachment({
+      identity,
+      ip,
+      cid: crypto.randomUUID(),
+    } satisfies Attachment);
 
-    const notice = await this.seat(identity);
+    const seated = await this.seat(identity, watch);
     await this.save();
     this.send(server, { t: "state", state: this.stateFor(identity) });
-    if (notice)
-      this.send(server, { t: "error", code: "notice", message: notice });
-    this.broadcastPresence();
+    this.announce(seated, server);
     if (this.data.status === "playing") await this.scheduleAlarm();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -202,39 +261,93 @@ export class GameRoom extends DurableObject<Env> {
     this.wsMessages++;
     // Normally auto-answered (see constructor); never treat it as a message.
     if (raw === ROOM_PING) return void ws.send(ROOM_PONG);
-    const { identity } = ws.deserializeAttachment() as Attachment;
-    const msg = parseClientMessage(
-      this.variant,
-      typeof raw === "string" ? raw : new TextDecoder().decode(raw)
-    );
+    const att = ws.deserializeAttachment() as Attachment;
     const conn: Conn = { send: (m) => this.send(ws, m) };
-    if (!msg)
-      return conn.send({
-        t: "error",
-        code: "bad_message",
-        message: "无法识别的消息",
-      });
-    await this.handleMessage(conn, identity, msg);
+    const text = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
+    const msg = await this.checkMessage(
+      conn,
+      att.identity,
+      att.cid ?? att.identity.id,
+      text
+    );
+    if (msg) await this.handleMessage(conn, att.identity, msg);
+  }
+
+  /**
+   * Parse a client message and apply the connection's limits (size, token
+   * buckets). Refused: tells the client, and after too many refusals cuts
+   * the person off for a while (cool-down). Returns the message, or null.
+   */
+  private async checkMessage(
+    conn: Conn,
+    identity: Identity,
+    limiterKey: string,
+    text: string
+  ): Promise<ClientMessage | null> {
+    const now = Date.now();
+    let limiter = this.limiters.get(limiterKey);
+    if (!limiter) {
+      limiter = new ConnectionLimiter(now);
+      this.limiters.set(limiterKey, limiter);
+    }
+    const msg =
+      text.length > MAX_MESSAGE_BYTES
+        ? null
+        : parseClientMessage(this.variant, text);
+    let refusal: [RoomErrorCode, string] | null = null;
+    if (!msg) refusal = ["bad_message", "无法识别的消息"];
+    else if (!limiter.allow(messageKind(msg), now))
+      refusal =
+        messageKind(msg) === "chat"
+          ? ["rate_limited", "说话太快啦，歇一会儿再发吧"]
+          : ["too_fast", "操作太快啦，慢一点"];
+    if (!refusal) return msg;
+    conn.send({ t: "error", code: refusal[0], message: refusal[1] });
+    if (limiter.refused(now)) await this.coolDown(identity);
+    return null;
+  }
+
+  /** Too many refused messages: send the person away for COOLDOWN_MS. */
+  private async coolDown(identity: Identity) {
+    const d = this.data;
+    if (!d) return;
+    const ban = cooldownBan(identity.id, this.ipsOf(identity.id));
+    d.bans = [...liveBans(d), ban];
+    await this.save();
+    await this.dismiss(identity, { code: "cooldown", until: ban.until! });
   }
 
   // ------------------------------------------------------------ HTTP polling fallback
 
   /**
    * `GET /api/rooms/:code/state` — compatibility mode for networks that break
-   * WebSockets. The client polls every ~5 s; the first poll seats the player
-   * like opening a socket does. No push channel: replies are the full state.
+   * WebSockets. The client polls every ~5 s; the first poll lets the visitor
+   * in like opening a socket does (same checks). No push channel: replies
+   * are the full state. Polls closer together than ROOM_POLL_MIN_GAP_MS: 429.
    */
-  private async pollState(identity: Identity): Promise<Response> {
+  private async pollState(
+    identity: Identity,
+    ip: string,
+    watch: boolean
+  ): Promise<Response> {
     const messages: ServerMessage[] = [];
     const now = Date.now();
-    const prev = this.pollers.seen(identity, now);
+    const known = this.pollers.get(identity.id);
+    if (known && pollTooSoon(known.lastPoll, !!this.sideOf(identity.id), now))
+      return Response.json(
+        { error: "刷新太快啦", code: "poll_too_fast" },
+        { status: 429, headers: { "cache-control": "no-store" } }
+      );
+    if (!known) {
+      const admission = await this.admitVisitor(identity, ip, watch);
+      if (!admission.ok) return deniedJson(admission.denied);
+    }
+    const prev = this.pollers.seen(identity, now, ip);
     if (!prev) {
-      const notice = await this.seat(identity);
+      const seated = await this.seat(identity, watch);
       await this.save();
       await this.pollers.save();
-      if (notice)
-        messages.push({ t: "error", code: "notice", message: notice });
-      this.broadcastPresence();
+      this.announce(seated);
       await this.scheduleAlarm(); // starts the poller sweep
     } else if (now - prev.lastSeen >= POLL_PERSIST_GAP_MS) {
       // Slow polling (hidden tab / ended game): the object may hibernate
@@ -256,22 +369,24 @@ export class GameRoom extends DurableObject<Env> {
         { status: 409 }
       );
     poller.lastSeen = Date.now();
-    const msg = parseClientMessage(this.variant, await request.text());
     const messages: ServerMessage[] = [];
-    if (!msg)
-      messages.push({
-        t: "error",
-        code: "bad_message",
-        message: "无法识别的消息",
-      });
-    else if (msg.t !== "ping")
-      await this.handleMessage(
-        { send: (m) => messages.push(m) },
-        identity,
-        msg
-      );
+    const conn: Conn = { send: (m) => messages.push(m) };
+    const msg = await this.checkMessage(
+      conn,
+      identity,
+      `poll:${identity.id}`,
+      await request.text()
+    );
+    if (msg && msg.t !== "ping") await this.handleMessage(conn, identity, msg);
+    // Cut off (cool-down) by this message.
+    if (!this.pollers.get(identity.id)) {
+      const ban = liveBans(this.data!).find((b) => b.id === identity.id);
+      if (ban?.reason === "cooldown")
+        return deniedJson({ code: "cooldown", until: ban.until ?? 0 });
+    }
     const limited = messages.some(
-      (m) => m.t === "error" && m.code === "rate_limited"
+      (m) =>
+        m.t === "error" && (m.code === "rate_limited" || m.code === "too_fast")
     );
     return this.pollResponse(identity, messages, limited ? 429 : 200);
   }
@@ -389,12 +504,7 @@ export class GameRoom extends DurableObject<Env> {
       }
       case "chat":
       case "quick": {
-        if (!this.chat.allow(identity.id))
-          return this.reject(
-            conn,
-            "rate_limited",
-            "说话太快啦，歇一会儿再发吧"
-          );
+        // (Rate: the connection's chat bucket, see checkMessage.)
         // Quick phrases travel as ids (each client shows its own language);
         // `text` keeps the Chinese for clients from before.
         const line: ChatLine =
@@ -417,6 +527,8 @@ export class GameRoom extends DurableObject<Env> {
         this.broadcast({ t: "chat", line });
         return;
       }
+      case "kick":
+        return this.kick(conn, identity, msg.key);
       case "designs":
         if (!side) return;
         if (!d.settings.allowCustomPieces)
@@ -429,6 +541,8 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   async webSocketClose(ws: WebSocket) {
+    const { cid } = ws.deserializeAttachment() as Attachment;
+    if (cid) this.limiters.delete(cid);
     await this.onLeave(ws);
   }
 
@@ -445,6 +559,7 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     if (!d) return;
     await this.sweepPollers();
+    await this.reconcilePresence();
     if (d.status === "playing") await this.checkDeadlines();
     else if (Date.now() >= (d.expiresAt ?? 0)) {
       // Idle room: forget it if nobody is connected.
@@ -465,8 +580,11 @@ export class GameRoom extends DurableObject<Env> {
 
   // ------------------------------------------------------------ seating
 
-  /** Seat the visitor if possible. Returns a notice for the visitor, if any. */
-  private async seat(identity: Identity): Promise<string | null> {
+  /**
+   * Seat the visitor if possible (never with the watch link). Returns
+   * whether the seats changed (then everyone gets the full state).
+   */
+  private async seat(identity: Identity, watch = false): Promise<boolean> {
     const d = this.data!;
     // Never trust what is stored or forwarded: re-validate the avatar.
     const seat: Seat = { ...identity, avatar: avatarOf(identity) };
@@ -478,15 +596,133 @@ export class GameRoom extends DurableObject<Env> {
       if (
         old.name !== seat.name ||
         JSON.stringify(old.avatar) !== JSON.stringify(seat.avatar)
-      )
+      ) {
         d.seats[existing] = { ...old, name: seat.name, avatar: seat.avatar };
-      return null;
+        return true;
+      }
+      return false;
     }
+    if (watch) return false;
     const side = seatFor(d, identity.id);
-    if (!side) return null;
+    if (!side) return false;
     d.seats[side] = seat;
-    if (d.seats.r && d.seats.b) this.startGame();
-    return null;
+    if (d.seats.r && d.seats.b) {
+      this.startGame();
+      // No longer one of the host's waiting rooms.
+      if (d.hostId) await stopHosting(this.env, d.hostId, d.code);
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------ who may come in
+
+  /**
+   * The checks for a newcomer (room-access.ts: bans, watch link, spectator
+   * cap, 允许观战), then — for a person not connected here yet — their
+   * PlayerRooms (at most 3 rooms each, 12 per IP). The room checks again
+   * after that call, since others may have come in meanwhile.
+   */
+  private async admitVisitor(
+    identity: Identity,
+    ip: string,
+    watch: boolean
+  ): Promise<Admission> {
+    const d = this.data!;
+    const who = { id: identity.id, guest: identity.guest, ip };
+    const check = () =>
+      admit(d, who, { watch, spectators: this.spectatorIds() });
+    const first = check();
+    if (!first.ok || this.isHere(identity.id)) return first;
+    const listed = await enterRoom(
+      this.env,
+      d.code,
+      identity.id,
+      ip,
+      first.role !== "spectator"
+    );
+    if (!listed.ok)
+      return {
+        ok: false,
+        denied:
+          listed.scope === "person"
+            ? {
+                code: "too_many_rooms",
+                limit: listed.limit,
+                rooms: listed.rooms,
+              }
+            : { code: "too_many_rooms_ip" },
+      };
+    d.present = { ...d.present, [identity.id]: ip };
+    const again = check();
+    if (!again.ok) await this.unlist(identity.id);
+    return again;
+  }
+
+  /** Take a person out of their PlayerRooms (they left this room). */
+  private async unlist(id: string) {
+    const d = this.data;
+    const ip = d?.present?.[id];
+    if (!d || ip === undefined) return;
+    delete d.present![id];
+    await leaveRoom(this.env, d.code, id, ip);
+  }
+
+  /** Listed people who are not here any more (missed goodbyes, e.g. a restart). */
+  private async reconcilePresence() {
+    const d = this.data;
+    if (!d?.present) return;
+    const gone = Object.keys(d.present).filter((id) => !this.isHere(id));
+    if (!gone.length) return;
+    for (const id of gone) await this.unlist(id);
+    await this.save();
+  }
+
+  /**
+   * Send a person away (kicked, cooled down, left from another page): every
+   * socket gets the reason and closes; a poller is forgotten (its next poll
+   * gets the reason). Then they are gone like after closing the page.
+   */
+  private async dismiss(identity: Identity, denied: RoomDenial) {
+    const sockets = this.ctx.getWebSockets(identity.id);
+    for (const ws of sockets) {
+      const { cid } = ws.deserializeAttachment() as Attachment;
+      if (cid) this.limiters.delete(cid);
+      closeDenied(ws, denied);
+    }
+    this.limiters.delete(`poll:${identity.id}`);
+    if (this.pollers.remove(identity.id)) await this.pollers.save();
+    await this.onGone(identity);
+  }
+
+  /** The host's 「请出房间」: only the host, only spectators, 10 a minute. */
+  private async kick(conn: Conn, identity: Identity, key: string) {
+    const d = this.data!;
+    const target = [...this.visitors().values()].find(
+      (v) => this.keyOf(v.identity.id) === key
+    );
+    if (!target) return; // already gone
+    if (kickRefusal(d, identity.id, target.identity.id))
+      return this.reject(conn, "not_allowed", "只有房主能请观众离开");
+    if (!this.kicks.allow())
+      return this.reject(conn, "too_fast", "操作太快啦，慢一点");
+    d.bans = [...liveBans(d), kickBan(d, target.identity.id, target.ips)];
+    await this.save();
+    await this.dismiss(target.identity, { code: "kicked" });
+  }
+
+  /**
+   * `POST /api/rooms/:code/leave` — 「离开」 in the 3-room list: the person
+   * leaves this room from another page (their pages here are told so).
+   */
+  private async leaveFromElsewhere(
+    identity: Identity,
+    ip: string,
+    code: string
+  ): Promise<Response> {
+    if (this.data) await this.dismiss(identity, { code: "left" });
+    // Not listed by this room (gone, or never): clear the person's entry anyway.
+    else await leaveRoom(this.env, code, identity.id, ip);
+    return new Response(null, { status: 204 });
   }
 
   private startGame() {
@@ -516,22 +752,23 @@ export class GameRoom extends DurableObject<Env> {
   private async onGone(identity: Identity, ws?: WebSocket) {
     const d = this.data;
     if (!d) return;
-    const stillHere =
-      this.pollers.active(identity.id) ||
-      this.ctx
-        .getWebSockets(identity.id)
-        .some((s) => s !== ws && s.readyState === WebSocket.OPEN);
-    if (stillHere) return;
+    if (this.isHere(identity.id, ws)) return;
     const side = this.sideOf(identity.id);
+    let seatsChanged = false;
     if (side && d.status === "playing") {
       d.awayDeadline[side] = Date.now() + RECONNECT_GRACE_MS;
-      await this.save();
       await this.scheduleAlarm();
     } else if (side && d.status === "waiting") {
       d.seats[side] = null; // free the seat before the game starts
-      await this.save();
+      seatsChanged = true;
+      // The host walked away: no longer one of their waiting rooms.
+      if (identity.id === d.hostId)
+        await stopHosting(this.env, identity.id, d.code);
     }
-    this.broadcastPresence(ws);
+    const listed = d.present?.[identity.id] !== undefined;
+    await this.unlist(identity.id);
+    if (side || listed) await this.save();
+    this.announce(seatsChanged, ws);
   }
 
   // ------------------------------------------------------------ clocks & deadlines
@@ -619,7 +856,8 @@ export class GameRoom extends DurableObject<Env> {
       this.ctx.getWebSockets(id).some((s) => s.readyState === WebSocket.OPEN);
     const info = (s: Seat | null): PlayerInfo | null =>
       s && {
-        id: s.id,
+        // Never the raw id (see personKey).
+        id: this.keyOf(s.id),
         name: s.name,
         image: s.image,
         avatar: avatarOf(s),
@@ -629,28 +867,81 @@ export class GameRoom extends DurableObject<Env> {
     return { r: info(d.seats.r), b: info(d.seats.b) };
   }
 
-  private spectatorCount() {
-    const d = this.data!;
-    const seated = new Set([d.seats.r?.id, d.seats.b?.id]);
-    const ids = new Set(
-      this.ctx
-        .getWebSockets()
-        .filter((s) => s.readyState === WebSocket.OPEN)
-        .map((s) => (s.deserializeAttachment() as Attachment).identity.id)
-    );
-    for (const id of this.pollers.ids())
-      if (this.pollers.active(id)) ids.add(id);
-    return [...ids].filter((id) => !seated.has(id)).length;
+  /**
+   * Everyone here now (open sockets + active pollers), one entry per person,
+   * in the order they came (sockets first).
+   */
+  private visitors(): Map<string, Visitor> {
+    const map = new Map<string, Visitor>();
+    const add = (identity: Identity, ip: string | undefined) => {
+      const v = map.get(identity.id) ?? { identity, ips: [] };
+      if (ip && !v.ips.includes(ip)) v.ips.push(ip);
+      map.set(identity.id, v);
+    };
+    for (const s of this.ctx.getWebSockets())
+      if (s.readyState === WebSocket.OPEN) {
+        const att = s.deserializeAttachment() as Attachment;
+        add(att.identity, att.ip);
+      }
+    for (const p of this.pollers.activeOnes()) add(p.identity, p.ip);
+    return map;
   }
 
-  private stateFor(identity: Identity): RoomState {
+  /** Connected here now (another open socket than `except`, or polling). */
+  private isHere(id: string, except?: WebSocket) {
+    return (
+      this.pollers.active(id) ||
+      this.ctx
+        .getWebSockets(id)
+        .some((s) => s !== except && s.readyState === WebSocket.OPEN)
+    );
+  }
+
+  /** The IPs a person is connected from (for bans). */
+  private ipsOf(id: string) {
+    return this.visitors().get(id)?.ips ?? [];
+  }
+
+  /** A person's key in this room (sent to clients instead of their id). */
+  private keyOf(id: string) {
     const d = this.data!;
+    return personKey(d.keySalt ?? d.code, id);
+  }
+
+  /** Spectators: people here without a seat. */
+  private spectators(): Visitor[] {
+    const d = this.data!;
+    const seated = new Set([d.seats.r?.id, d.seats.b?.id]);
+    return [...this.visitors().values()].filter(
+      (v) => !seated.has(v.identity.id)
+    );
+  }
+
+  private spectatorIds() {
+    return new Set(this.spectators().map((v) => v.identity.id));
+  }
+
+  /** The bench (观众席): the first SPECTATOR_LIMIT spectators. */
+  private audience(list = this.spectators()): AudienceMember[] {
+    return list.slice(0, SPECTATOR_LIMIT).map(({ identity }) => ({
+      key: this.keyOf(identity.id),
+      name: identity.name,
+      avatar: avatarOf(identity),
+      guest: identity.guest,
+    }));
+  }
+
+  /** The state without `you` (computed once per broadcast). */
+  private sharedState(): Omit<RoomState, "you"> {
+    const d = this.data!;
+    const spectators = this.spectators();
     return {
       code: d.code,
       settings: d.settings,
       status: d.status,
       players: this.playerInfos(),
-      spectators: this.spectatorCount(),
+      spectators: spectators.length,
+      audience: this.audience(spectators),
       moves: this.game.moves,
       clocks: d.clocks,
       result: d.result,
@@ -659,8 +950,20 @@ export class GameRoom extends DurableObject<Env> {
       drawOffer: d.drawOffer,
       rematch: d.rematch,
       round: d.round,
-      you: { side: this.sideOf(identity.id), id: identity.id },
       serverTime: Date.now(),
+    };
+  }
+
+  private stateFor(identity: Identity, shared = this.sharedState()): RoomState {
+    const d = this.data!;
+    return {
+      ...shared,
+      you: {
+        side: this.sideOf(identity.id),
+        id: this.keyOf(identity.id),
+        host: identity.id === d.hostId,
+        key: this.keyOf(identity.id),
+      },
     };
   }
 
@@ -683,22 +986,34 @@ export class GameRoom extends DurableObject<Env> {
         }
   }
 
-  private broadcastState() {
-    for (const ws of this.ctx.getWebSockets()) {
-      if (ws.readyState !== WebSocket.OPEN) continue;
-      const { identity } = ws.deserializeAttachment() as Attachment;
-      this.send(ws, { t: "state", state: this.stateFor(identity) });
-    }
-  }
-
-  private broadcastPresence(except?: WebSocket) {
-    if (!this.data) return;
-    // Seats may have changed (someone sat down / game started): send full state.
+  private broadcastState(except?: WebSocket) {
+    const shared = this.sharedState();
     for (const ws of this.ctx.getWebSockets()) {
       if (ws === except || ws.readyState !== WebSocket.OPEN) continue;
       const { identity } = ws.deserializeAttachment() as Attachment;
-      this.send(ws, { t: "state", state: this.stateFor(identity) });
+      this.send(ws, { t: "state", state: this.stateFor(identity, shared) });
     }
+  }
+
+  /**
+   * Someone came or went. Seats changed (someone sat down / got up, the
+   * game started): the full state to everyone. Otherwise only who is here —
+   * players' connection, spectator count and bench — one small message.
+   * (Pollers see either on their next poll.)
+   */
+  private announce(seatsChanged: boolean, except?: WebSocket) {
+    if (!this.data) return;
+    if (seatsChanged) return this.broadcastState(except);
+    const spectators = this.spectators();
+    this.broadcast(
+      {
+        t: "presence",
+        players: this.playerInfos(),
+        spectators: spectators.length,
+        audience: this.audience(spectators),
+      },
+      except
+    );
   }
 
   private reject(
@@ -715,6 +1030,12 @@ export class GameRoom extends DurableObject<Env> {
   private async save() {
     this.saves++;
     if (!this.data) return;
+    // Bans that no longer apply (and their IPs) are not kept.
+    if (this.data.bans) {
+      const bans = liveBans(this.data);
+      if (bans.length) this.data.bans = bans;
+      else delete this.data.bans;
+    }
     await this.syncDirectory();
     await this.ctx.storage.put("room", this.data);
   }

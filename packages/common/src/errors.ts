@@ -10,6 +10,7 @@ export const APP_ERROR_CODES = [
   "missing_identity",
   "room_rate_limited",
   "room_codes_exhausted",
+  "too_many_waiting_rooms",
   // feedback
   "feedback_not_found",
   "feedback_locked",
@@ -37,6 +38,8 @@ export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
 /** `data` of an app error (extra fields fill the translated message). */
 export interface AppErrorData {
   code: AppErrorCode;
-  /** ai_quota: polishes per day. */
+  /** ai_quota: polishes per day; too_many_waiting_rooms: rooms. */
   limit?: number;
+  /** too_many_waiting_rooms: the codes of the waiting rooms. */
+  rooms?: string[];
 }

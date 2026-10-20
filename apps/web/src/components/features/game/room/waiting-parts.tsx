@@ -185,11 +185,13 @@ export function RoundAction({
   label,
   onClick,
   tone,
+  testId,
 }: {
   icon: ReactNode;
   label: string;
   onClick: () => void;
   tone: "green" | "yellow" | "blue" | "red";
+  testId?: string;
 }) {
   const t = {
     green: { bg: "#e8f5dc", fill: "#9cc77a", stroke: "#3f6a2a" },
@@ -200,6 +202,7 @@ export function RoundAction({
   return (
     <button
       className="group dd-focus flex w-[84px] flex-col items-center gap-1.5"
+      data-testid={testId}
       onClick={onClick}
       type="button"
     >
@@ -248,6 +251,14 @@ export function LinkIcon() {
     <svg {...iconProps}>
       <path d="M10 14 a4 4 0 0 0 5.6 0 l3-3 a4 4 0 0 0 -5.6 -5.6 l-1.2 1.2" />
       <path d="M14 10 a4 4 0 0 0 -5.6 0 l-3 3 a4 4 0 0 0 5.6 5.6 l1.2 -1.2" />
+    </svg>
+  );
+}
+export function EyeIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M2.5 12.5 C 6 6.5, 18 6.5, 21.5 12.5 C 18 17.5, 6 17.5, 2.5 12.5 Z" />
+      <circle cx="12" cy="12.3" r="3" />
     </svg>
   );
 }

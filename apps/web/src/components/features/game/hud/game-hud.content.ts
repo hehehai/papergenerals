@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from "intlayer";
+import { type Dictionary, t } from "intlayer";
 
 /**
  * In-game HUD shared by rooms and 人机对战 (hud/): player cards, move
@@ -18,9 +18,6 @@ const gameHudContent = {
     },
     chat: {
       title: t({ zh: "聊天", en: "Chat" }),
-      spectators: insert(
-        t({ zh: "观战 ({{count}})", en: "Watching ({{count}})" })
-      ),
       empty: t({ zh: "打个招呼吧～", en: "Say hi~" }),
       spectatorTag: t({ zh: " · 观战", en: " · watching" }),
       label: t({ zh: "聊天内容", en: "Chat message" }),

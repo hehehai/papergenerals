@@ -62,6 +62,8 @@ export const roomSettingsSchema = z.object({
   hostSide: z.enum(["r", "b", "random"]).default("r"),
   /** Show the room in the public 房间列表 while it waits for an opponent. */
   listed: z.boolean().default(true),
+  /** 允许观战: people who don't get a seat may watch (older rooms: on). */
+  allowSpectators: z.boolean().default(true),
 });
 
 export const roomCodeSchema = z
@@ -95,6 +97,8 @@ const otherClientMessages = [
     t: z.literal("designs"),
     designs: pieceSetDesignsSchema.nullable(),
   }),
+  /** The host asks a spectator (AudienceMember key) to leave. */
+  z.object({ t: z.literal("kick"), key: z.string().min(1).max(32) }),
   // Explicit clock sync. Keep-alives use ROOM_PING instead (answered by the
   // runtime without waking the room up).
   z.object({ t: z.literal("ping"), at: z.number().optional() }),

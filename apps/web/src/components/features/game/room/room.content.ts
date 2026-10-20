@@ -47,8 +47,152 @@ const roomContent = {
       classicOff: t({ zh: "只看经典棋子", en: "Classic pieces only" }),
       lobby: t({ zh: "← 大厅", en: "← Lobby" }),
       backToLobby: t({ zh: "← 回大厅", en: "← Back to lobby" }),
-      invite: t({ zh: "⇪ 邀请", en: "⇪ Invite" }),
+      invite: t({ zh: "⇪ 邀请对手", en: "⇪ Invite opponent" }),
+      inviteWatch: t({ zh: "👀 邀请观战", en: "👀 Invite to watch" }),
       copied: t({ zh: "已复制 ✓", en: "Copied ✓" }),
+      flip: t({ zh: "⇅ 换一边看", en: "⇅ Flip board" }),
+    },
+    /** 观众席: the bench under the board (desktop) / a row of avatars (phone). */
+    bench: {
+      title: t({ zh: "观众席", en: "Audience" }),
+      count: insert(
+        t({ zh: "{{count}}/{{limit}}", en: "{{count}}/{{limit}}" })
+      ),
+      label: insert(
+        t({
+          zh: "观众席，{{count}} 人在看",
+          en: "Audience: {{count}} watching",
+        })
+      ),
+      me: t({ zh: "（我）", en: " (me)" }),
+      guest: t({ zh: "游客", en: "Guest" }),
+      watching: t({ zh: "正在观战", en: "Watching" }),
+      kick: t({ zh: "请出房间", en: "Ask to leave" }),
+      kickTitle: insert(
+        t({ zh: "请 {{name}} 离开？", en: "Ask {{name}} to leave?" })
+      ),
+      kickText: t({
+        zh: "这一局结束（或下一局开始）之前，TA 都进不来这个房间。",
+        en: "They can’t come back into this room until this game is over (or the next one starts).",
+      }),
+      kickYes: t({ zh: "请出", en: "Ask to leave" }),
+      kickNo: t({ zh: "算了", en: "Never mind" }),
+      collapse: t({ zh: "收起观众席", en: "Hide the audience" }),
+      expand: t({ zh: "展开观众席", en: "Show the audience" }),
+    },
+    /** Not let in / sent away (RoomDenial codes, game/use-room.ts). */
+    denied: {
+      spectators_full: {
+        title: insert(
+          t({
+            zh: "观众席坐满啦（{{limit}}/{{limit}}）",
+            en: "The audience is full ({{limit}}/{{limit}})",
+          })
+        ),
+        text: t({
+          zh: "每局最多 8 个人一起看。有人离开就能进来，不过不会自动排队哦。",
+          en: "Up to 8 people can watch a game. A place opens when someone leaves — there’s no queue, so try again in a bit.",
+        }),
+      },
+      no_spectators: {
+        title: t({
+          zh: "这一局不对外观战",
+          en: "This game is players only",
+        }),
+        text: t({
+          zh: "房主关掉了「允许观战」，两个座位也都有人了。",
+          en: "The host turned off watching, and both seats are taken.",
+        }),
+      },
+      kicked: {
+        title: t({
+          zh: "你被请出了这个房间",
+          en: "You were asked to leave this room",
+        }),
+        text: t({
+          zh: "这一局结束（或下一局开始）以后就可以再来看。",
+          en: "You can come back to watch once this game is over (or the next one starts).",
+        }),
+      },
+      too_many_rooms: {
+        title: insert(
+          t({
+            zh: "你已经在 {{limit}} 个房间里了",
+            en: "You’re already in {{limit}} rooms",
+          })
+        ),
+        text: t({
+          zh: "每个人同时最多待在 3 个房间。离开其中一个，就能进这个。",
+          en: "You can be in at most 3 rooms at once. Leave one of them to come in here.",
+        }),
+        room: insert(t({ zh: "房间 XQ-{{code}}", en: "Room XQ-{{code}}" })),
+        seated: t({ zh: "在下棋", en: "playing" }),
+        watching: t({ zh: "在观战", en: "watching" }),
+        leave: t({ zh: "离开", en: "Leave" }),
+        leaving: t({ zh: "离开中…", en: "Leaving…" }),
+        leaveFailed: t({
+          zh: "没离开成功，再试一次吧",
+          en: "That didn’t work — try again",
+        }),
+        confirmTitle: insert(
+          t({
+            zh: "离开 XQ-{{code}}？",
+            en: "Leave XQ-{{code}}?",
+          })
+        ),
+        confirmText: t({
+          zh: "你在那个房间里下棋。离开后 90 秒内没回去，就算你输了。",
+          en: "You’re playing in that room. If you don’t go back within 90 seconds, you lose that game.",
+        }),
+        confirmYes: t({ zh: "离开", en: "Leave" }),
+        confirmNo: t({ zh: "先不了", en: "Not now" }),
+      },
+      too_many_rooms_ip: {
+        title: t({
+          zh: "这个网络里开着的房间太多了",
+          en: "Too many rooms open on this network",
+        }),
+        text: t({
+          zh: "同一个网络同时最多进 12 个房间。关掉几个页面再来吧。",
+          en: "One network can be in at most 12 rooms at once. Close a few pages and try again.",
+        }),
+      },
+      join_rate_limited: {
+        title: t({
+          zh: "进房间太频繁啦",
+          en: "That’s a lot of room hopping",
+        }),
+        text: t({
+          zh: "歇一分钟再试吧。",
+          en: "Take a minute’s break and try again.",
+        }),
+      },
+      cooldown: {
+        title: t({
+          zh: "操作太快啦，先歇一会儿",
+          en: "Whoa, too fast — take a short break",
+        }),
+        text: t({
+          zh: "刚才发的消息太多了，过 5 分钟再进来吧。",
+          en: "Too many messages just now. You can come back in 5 minutes.",
+        }),
+      },
+      left: {
+        title: t({
+          zh: "你已经离开了这个房间",
+          en: "You left this room",
+        }),
+        text: t({
+          zh: "你在别的页面点了「离开」。想回来的话点「重新进入」。",
+          en: "You chose “Leave” on another page. Tap “Come back in” to return.",
+        }),
+      },
+      retry: t({ zh: "过一会儿再试", en: "Try again" }),
+      reenter: t({ zh: "重新进入", en: "Come back in" }),
+      lobby: t({
+        zh: "回大厅看看别的对局",
+        en: "Back to the lobby",
+      }),
     },
     share: {
       title: t({ zh: "来纸上谈兵杀一盘", en: "Play me on Paper Generals" }),
@@ -145,6 +289,22 @@ const roomContent = {
         zh: "这个房间只允许经典棋子",
         en: "This room uses classic pieces only",
       }),
+      too_fast: t({
+        zh: "操作太快啦，慢一点",
+        en: "Too fast — slow down a little",
+      }),
+      not_allowed: t({
+        zh: "只有房主能请观众离开",
+        en: "Only the host can ask spectators to leave",
+      }),
+      poll_too_fast: t({
+        zh: "刷新太快啦",
+        en: "Refreshing too fast",
+      }),
+      denied: t({
+        zh: "没能进入房间",
+        en: "Couldn’t get into the room",
+      }),
       room_not_found: t({
         zh: "房间不存在",
         en: "This room doesn’t exist",
@@ -194,9 +354,8 @@ const roomContent = {
       autoStart2: t({ zh: "棋局就自动开始，", en: "opponent arrives, the" }),
       autoStart3: t({ zh: "不用再点开始 ✈", en: "game starts by itself ✈" }),
       waitingFoe: t({ zh: "等待对手", en: "Waiting for an opponent" }),
-      spectators: insert(
-        t({ zh: "{{count}} 人在围观", en: "{{count}} watching" })
-      ),
+      watchers: t({ zh: "观众席", en: "Audience" }),
+      inviteWatch: t({ zh: "邀请观战", en: "Invite to watch" }),
       versus: t({ zh: "对", en: "vs" }),
       cancel: t({ zh: "取消房间", en: "Close room" }),
       lobby: t({ zh: "回大厅", en: "Lobby" }),
@@ -256,6 +415,15 @@ const roomContent = {
       }),
       allowed: t({ zh: "允许", en: "Allowed" }),
       notAllowed: t({ zh: "不允许", en: "Not allowed" }),
+      spectate: t({ zh: "观战", en: "Watching" }),
+      spectateOn: t({
+        zh: "最多 8 人可以来看",
+        en: "Up to 8 people can watch",
+      }),
+      spectateOff: t({
+        zh: "坐满后谁也进不来",
+        en: "Nobody else gets in once both seats are taken",
+      }),
       side: t({ zh: "执子", en: "Host plays" }),
       red: t({ zh: "红方先手", en: "Red (moves first)" }),
       white: t({ zh: "白方先手", en: "White (moves first)" }),

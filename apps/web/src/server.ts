@@ -5,6 +5,7 @@ import { handleRoomRequest } from "./game-server/router";
 import { routeLocale, withLocaleHeaders } from "./locale-routing";
 
 export { GameRoom } from "./game-server/game-room";
+export { PlayerRooms } from "./game-server/player-rooms";
 
 export default {
   async fetch(request: Request, env: Env) {
