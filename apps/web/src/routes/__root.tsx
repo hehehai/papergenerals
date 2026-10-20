@@ -16,6 +16,7 @@ import {
   createOrganizationSchema,
   createWebSiteSchema,
 } from "@/lib/json-ld";
+import { loadAnalyticsWhenIdle } from "@/lib/analytics";
 import { loadExtFontsWhenIdle } from "@/lib/ext-fonts";
 import { HTML_LANG, toLocale, useUrlLocale } from "@/lib/i18n";
 import type { orpc } from "@/lib/orpc";
@@ -72,6 +73,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootDocument() {
   useEffect(loadExtFontsWhenIdle, []);
+  // Google Analytics: production hosts only, after load + idle.
+  useEffect(loadAnalyticsWhenIdle, []);
   // Everything except the admin panel is drawn on notebook paper (always light).
   const paper = useRouterState({
     select: (s) => !s.location.pathname.startsWith("/panel"),

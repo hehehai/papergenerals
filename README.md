@@ -202,22 +202,23 @@
 
 ## 技术栈
 
-| 分类      | 技术                                                             |
-| --------- | ---------------------------------------------------------------- |
-| 前端      | React 19、TanStack Start（SSR）、TanStack Router、TanStack Query |
-| 3D / 手绘 | Three.js、rough.js、Canvas 程序化纹理                            |
-| 样式      | Tailwind CSS v4、shadcn/ui（base-nova）、自研 doodle 组件        |
-| 多语言    | Intlayer（中文默认，English 走 `/en`）                           |
-| 接口      | oRPC（端到端类型安全）                                           |
-| 实时对战  | Cloudflare Durable Objects（SQLite 后端，WebSocket Hibernation） |
-| 数据库    | Cloudflare D1 + Drizzle ORM                                      |
-| 存储      | Cloudflare R2                                                    |
-| AI        | aihubmix · doubao-seedream-5.0-flash（图生图）                   |
-| 账号      | Better Auth + Cloudflare Turnstile                               |
-| 邮件      | React Email + Cloudflare Email Service                           |
-| 支付      | Polar（可选，默认隐藏）                                          |
-| 部署      | Cloudflare Workers + Wrangler                                    |
-| 工程      | pnpm 10 monorepo、Vite+（Oxlint + Oxfmt）、tsgo、Vitest          |
+| 分类      | 技术                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 前端      | React 19、TanStack Start（SSR）、TanStack Router、TanStack Query                                                                          |
+| 3D / 手绘 | Three.js、rough.js、Canvas 程序化纹理                                                                                                     |
+| 样式      | Tailwind CSS v4、shadcn/ui（base-nova）、自研 doodle 组件                                                                                 |
+| 多语言    | Intlayer（中文默认，English 走 `/en`）                                                                                                    |
+| 接口      | oRPC（端到端类型安全）                                                                                                                    |
+| 实时对战  | Cloudflare Durable Objects（SQLite 后端，WebSocket Hibernation）                                                                          |
+| 数据库    | Cloudflare D1 + Drizzle ORM                                                                                                               |
+| 存储      | Cloudflare R2                                                                                                                             |
+| AI        | aihubmix · doubao-seedream-5.0-flash（图生图）                                                                                            |
+| 账号      | Better Auth + Cloudflare Turnstile                                                                                                        |
+| 统计      | Google Analytics 4（`G-HPJMC81DVH`，写在 `apps/web/src/lib/analytics.ts`；只在 papergenerals.com 上、页面空闲后加载，后台 /panel 不统计） |
+| 邮件      | React Email + Cloudflare Email Service                                                                                                    |
+| 支付      | Polar（可选，默认隐藏）                                                                                                                   |
+| 部署      | Cloudflare Workers + Wrangler                                                                                                             |
+| 工程      | pnpm 10 monorepo、Vite+（Oxlint + Oxfmt）、tsgo、Vitest                                                                                   |
 
 ---
 
