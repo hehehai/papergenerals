@@ -37,12 +37,16 @@ import { buildVersion } from "./version";
 /** Pages kept for offline use after the first visit (zh paths; /en added). */
 const OFFLINE_PAGES = ["/", "/ai", "/learn", "/learn/xiangqi", "/learn/chess"];
 
-/** public/ files not worth precaching (share image, crawler files, CF config). */
+/**
+ * public/ files not worth precaching: the share image, crawler files, CF
+ * config, and the pictures of account emails (read by mail clients only).
+ */
 const SKIP_STATIC = [
   /^\/_headers$/,
   /^\/\.assetsignore$/,
   /^\/robots\.txt$/,
   /^\/images\/og\./,
+  /^\/images\/email\//,
 ];
 
 /** Route chunks user pages never load. */
