@@ -1,11 +1,10 @@
 import { MAX_IMAGE_LAYERS, type ImageLayer } from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton } from "@/components/doodle";
+import { DoodleButton, DoodleRange } from "@/components/doodle";
 import { cpuCanvas } from "@/game/canvas";
 import { canvasBlob, decodeImage, putImageBlob } from "@/game/image-assets";
 import { loadImageLayer } from "@/game/image-layers";
-import { DoodleRange } from "./workshop-ui";
 import { WorkshopImageEditor } from "./workshop-image-editor";
 
 function ImageThumb({ layer }: { layer: ImageLayer }) {

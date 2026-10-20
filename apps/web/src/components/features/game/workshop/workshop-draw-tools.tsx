@@ -9,15 +9,17 @@ import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
   DoodleCard,
+  DoodleRange,
   DoodleSegmented,
   DoodleToggle,
   Flower,
   Grass,
+  Swatch,
 } from "@/components/doodle";
 import { INK } from "@/game/art";
 import { cn } from "@/lib/utils";
 import type { PieceSource, PieceSourcePick } from "./piece-set-picker";
-import { DoodleRange, SketchArrow, Swatch, ToolButton } from "./workshop-ui";
+import { SketchArrow, ToolButton } from "./workshop-ui";
 
 /** Pen colours, with the key of their name in workshop.content.ts `colors`. */
 const COLORS = [

@@ -16,7 +16,13 @@ import {
 } from "@papergenerals/game";
 import { type ReactNode, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton, DoodleSegmented, RoughBox } from "@/components/doodle";
+import {
+  DoodleButton,
+  DoodleRange,
+  DoodleSegmented,
+  RoughBox,
+  Swatch,
+} from "@/components/doodle";
 import { INK } from "@/game/art";
 import {
   STICKER_CATEGORIES,
@@ -26,7 +32,7 @@ import {
 } from "@/game/stickers";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { DECOR_THEMES, type DecorTheme } from "@/game/stickers/themes";
-import { CaptureIcon, DoodleRange, Swatch } from "./workshop-ui";
+import { CaptureIcon } from "./workshop-ui";
 
 function Section({
   title,

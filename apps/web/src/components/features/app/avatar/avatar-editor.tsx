@@ -33,11 +33,13 @@ import {
   useState,
 } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton, PgAvatar, RoughBox } from "@/components/doodle";
 import {
+  DoodleButton,
   DoodleRange,
+  PgAvatar,
+  RoughBox,
   Swatch,
-} from "@/components/features/game/workshop/workshop-ui";
+} from "@/components/doodle";
 import { AvatarCanvas } from "@/game/avatar/avatar-canvas";
 import { preloadAvatarRenderer } from "@/game/avatar/use-avatar-url";
 import { useAvatarText } from "@/game/avatar/avatar-text";

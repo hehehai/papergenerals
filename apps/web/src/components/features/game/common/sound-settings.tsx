@@ -5,7 +5,12 @@
  */
 import { useEffect, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton, DoodleCard, DoodleToggle } from "@/components/doodle";
+import {
+  DoodleButton,
+  DoodleCard,
+  DoodleRange,
+  DoodleToggle,
+} from "@/components/doodle";
 import {
   audio,
   AUDIO_BUSES,
@@ -15,7 +20,6 @@ import {
   useAudioSettings,
 } from "@/game/audio";
 import { cn } from "@/lib/utils";
-import { DoodleRange } from "../workshop/workshop-ui";
 
 /** Bus names and hints (static field reads). */
 function useBusText(bus: AudioBus) {
