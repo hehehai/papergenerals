@@ -536,9 +536,14 @@ describe("chess course: voices", () => {
 describe("读音覆盖 (TTS readings)", () => {
   const zhLines = voicedLines(dictionary.content, "zh", V);
 
-  it("readings start switched off: what is read is what is shown", () => {
-    // Switching one on is a decision (docs/教程开发.md §4.6).
-    expect(TTS_READINGS.every((r) => !r.on)).toBe(true);
+  it("chess readings are switched off: what is read is what is shown", () => {
+    // Switching one on is a decision (docs/教程开发.md §4.6). On for xiangqi:
+    // 车 read jū and the piece 将 read jiàng (2026-10-20); chess keeps chē.
+    expect(
+      TTS_READINGS.filter((r) => r.on)
+        .map((r) => r.id)
+        .sort()
+    ).toEqual(["xiangqi-jiang", "xiangqi-ju"]);
     for (const line of zhLines) expect(line.spoken).toBe(line.text);
   });
 

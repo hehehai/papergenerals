@@ -122,7 +122,7 @@ export interface TtsReading {
 export const TTS_READINGS: TtsReading[] = [
   {
     id: "xiangqi-ju",
-    on: false,
+    on: true,
     locale: "zh",
     courses: ["xiangqi"],
     find: /车/g, // i18n-keep: TTS reading (never shown)
@@ -131,7 +131,7 @@ export const TTS_READINGS: TtsReading[] = [
   },
   {
     id: "xiangqi-jiang",
-    on: false,
+    on: true,
     locale: "zh",
     courses: ["xiangqi"],
     // The piece 将 (jiàng), not 将军 / 将死 / 应将 / 将黑方的军 (jiāng).
