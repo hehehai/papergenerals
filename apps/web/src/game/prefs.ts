@@ -16,7 +16,7 @@ import { readString, STORAGE_KEYS, writeString } from "@/lib/storage";
 const playable = (v: string | null): v is Variant =>
   isVariant(v) && variantInfo(v).playable;
 
-/** The variant last picked when opening a room (default: xiangqi). */
+/** The variant last picked when opening a room (default: chess). */
 export function loadLastVariant(): Variant {
   const v = readString(STORAGE_KEYS.lastVariant);
   return playable(v) ? v : DEFAULT_VARIANT;
@@ -28,7 +28,7 @@ export function saveLastVariant(variant: Variant) {
 
 /**
  * The game the workshop shows pieces for: the last one picked there, else
- * the one last picked for a room (default xiangqi).
+ * the one last picked for a room (default chess).
  */
 export function loadWorkshopVariant(): Variant {
   const v = readString(STORAGE_KEYS.workshopVariant);

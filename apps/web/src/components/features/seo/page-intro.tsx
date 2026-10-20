@@ -50,5 +50,6 @@ export function WorkshopIntro() {
 /** /learn/xiangqi, /learn/chess */
 export function LessonIntro() {
   const { variant } = useParams({ strict: false }) as { variant?: string };
-  return <IntroShell kind={variant === "chess" ? "chess" : "xiangqi"} />;
+  // (an unknown game: the default course, like the lesson page)
+  return <IntroShell kind={variant === "xiangqi" ? "xiangqi" : "chess"} />;
 }

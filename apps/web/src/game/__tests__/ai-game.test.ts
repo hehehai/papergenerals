@@ -7,11 +7,13 @@ import {
   clearAiGame,
   DEFAULT_AI_SETTINGS,
   loadAiGame,
+  loadAiSettings,
   migrateLegacyAiGame,
   newAiGame,
   parseAiGame,
   pausedAiGame,
   saveAiGame,
+  saveAiSettings,
   unfinishedAiGames,
 } from "../ai-game";
 import {
@@ -229,5 +231,44 @@ describe("pausedAiGame", () => {
       ended: { result: "b", reason: "resign" },
     });
     expect(pausedAiGame(ended, 5)).toBe(ended);
+  });
+});
+
+describe("人机 setup defaults", () => {
+  it("is chess the first time", () => {
+    expect(DEFAULT_AI_SETTINGS.variant).toBe("chess");
+    expect(loadAiSettings().variant).toBe("chess");
+  });
+
+  it("keeps the game picked before (also xiangqi)", () => {
+    saveAiSettings({ ...DEFAULT_AI_SETTINGS, variant: "xiangqi" });
+    expect(loadAiSettings().variant).toBe("xiangqi");
+    saveAiSettings({
+      ...DEFAULT_AI_SETTINGS,
+      variant: "chess",
+      level: "expert",
+    });
+    expect(loadAiSettings()).toMatchObject({
+      variant: "chess",
+      level: "expert",
+    });
+  });
+
+  it("settings saved before there were variants were xiangqi", () => {
+    storage.setItem(
+      "pg-ai-settings",
+      JSON.stringify({ level: "novice", side: "b", timeControl: null })
+    );
+    expect(loadAiSettings()).toMatchObject({
+      variant: "xiangqi",
+      level: "novice",
+    });
+  });
+
+  it("falls back to the default on nonsense", () => {
+    storage.setItem("pg-ai-settings", '{"level":"godlike"}');
+    expect(loadAiSettings().variant).toBe("chess");
+    useDeniedStorage();
+    expect(loadAiSettings().variant).toBe("chess");
   });
 });

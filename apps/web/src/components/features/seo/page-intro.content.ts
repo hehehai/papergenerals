@@ -59,7 +59,7 @@ const pageIntroContent = {
       points: [
         t({
           zh: "一笔一笔画出每一种棋子，中国象棋和国际象棋共用一套。",
-          en: "Draw every piece stroke by stroke; one set works for both xiangqi and chess.",
+          en: "Draw every piece stroke by stroke; one set works for both chess and xiangqi.",
         }),
         t({
           zh: "贴贴纸、换叫声，或者挑一套现成的角色套装。",

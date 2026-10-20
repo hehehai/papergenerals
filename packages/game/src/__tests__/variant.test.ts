@@ -9,6 +9,7 @@ import {
 } from "../protocol-schema";
 import {
   DEFAULT_VARIANT,
+  LEGACY_VARIANT,
   isOnBoard,
   variantInfo,
   variantOf,
@@ -42,8 +43,11 @@ function mulberry(seed: number) {
 
 describe("variant info", () => {
   it("knows both boards", () => {
-    expect(VARIANTS).toEqual(["xiangqi", "chess"]);
-    expect(DEFAULT_VARIANT).toBe("xiangqi");
+    // display order: chess first (the default game)
+    expect(VARIANTS).toEqual(["chess", "xiangqi"]);
+    // new choices default to chess; data from before variants is xiangqi
+    expect(DEFAULT_VARIANT).toBe("chess");
+    expect(LEGACY_VARIANT).toBe("xiangqi");
     const xq = variantInfo("xiangqi");
     expect([xq.files, xq.ranks, xq.placement]).toEqual([9, 10, "intersection"]);
     expect(xq.pieceTypes).toEqual(["K", "A", "B", "N", "R", "C", "P"]);

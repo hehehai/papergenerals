@@ -12,7 +12,7 @@ import {
   TIME_CONTROLS,
 } from "./protocol";
 import {
-  DEFAULT_VARIANT,
+  LEGACY_VARIANT,
   MAX_FILES,
   MAX_RANKS,
   type Variant,
@@ -53,7 +53,7 @@ export const roomSettingsSchema = z.object({
    * (`variantInfo(v).playable`) are accepted.
    */
   variant: variantSchema
-    .default(DEFAULT_VARIANT)
+    .default(LEGACY_VARIANT)
     .refine((v) => variantInfo(v).playable, {
       message: "Variant not available yet",
     }),

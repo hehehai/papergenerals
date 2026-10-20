@@ -6,7 +6,7 @@
 import type { Move, PieceType, Side } from "./board";
 import type { MoveRecord, VariantGame } from "./game";
 import type { NotationLocale } from "./move-text";
-import { DEFAULT_VARIANT, type Variant, type VariantInfo } from "./variant";
+import { LEGACY_VARIANT, type Variant, type VariantInfo } from "./variant";
 import { CHESS_RULES } from "./chess/index";
 import { XIANGQI_RULES } from "./xiangqi/index";
 
@@ -38,7 +38,7 @@ export function variantRules(variant: Variant): VariantRules {
 
 /** A new game of this variant (from `fen` when given, see VariantRules.newGame). */
 export const createGame = (
-  variant: Variant = DEFAULT_VARIANT,
+  variant: Variant = LEGACY_VARIANT,
   fen?: string
 ): VariantGame => variantRules(variant).newGame(fen);
 

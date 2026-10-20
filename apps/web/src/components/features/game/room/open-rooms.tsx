@@ -1,4 +1,9 @@
-import type { AvatarConfig, Side, Variant } from "@papergenerals/game";
+import {
+  type AvatarConfig,
+  type Side,
+  type Variant,
+  VARIANTS,
+} from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
 import { useOnline } from "@/hooks/use-online";
 import { OfflineNotice } from "../../pwa/lazy";
@@ -121,7 +126,7 @@ export function OpenRoomsList() {
         onValueChange={pick}
         options={[
           { value: "all" as const, label: c.all.value },
-          ...(["xiangqi", "chess"] as const).map((v) => ({
+          ...VARIANTS.map((v) => ({
             value: v,
             label: (
               <span className="inline-flex items-center gap-1">

@@ -111,10 +111,13 @@ export function SetupPage({
   initial,
   onStart,
   onContinue,
+  onVariant,
 }: {
   initial: AiSettings;
   onStart: (s: AiSettings) => void;
   onContinue: (variant: Variant) => void;
+  /** The game picked (the board behind the page follows it). */
+  onVariant?: (variant: Variant) => void;
 }) {
   // Unfinished saved games (one per game), last played first.
   const [saved] = useState(unfinishedAiGames);
@@ -259,7 +262,13 @@ export function SetupPage({
             </LocalizedLink>
           </div>
           <div className="mt-2">
-            <VariantCards onValueChange={setVariant} value={variant} />
+            <VariantCards
+              onValueChange={(v) => {
+                setVariant(v);
+                onVariant?.(v);
+              }}
+              value={variant}
+            />
           </div>
 
           <h2 className="mt-4 font-hand text-[24px] text-ink-soft">

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_VARIANT,
   isRoomCode,
   type RoomSettings,
   TIME_CONTROLS,
@@ -54,9 +55,9 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
   const [hostSide, setHostSide] = useState<RoomSettings["hostSide"]>("r");
   const [listed, setListed] = useState(true);
   const [allowSpectators, setAllowSpectators] = useState(true);
-  // 棋种: the last one picked here (localStorage; xiangqi the first time).
+  // 棋种: the last one picked here (localStorage; chess the first time).
   // Read when the popover opens (it is not rendered on the server).
-  const [variant, setVariant] = useState<Variant>("xiangqi");
+  const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
   const [open, setOpen] = useState(false);
   const openChange = (next: boolean) => {
     if (next) setVariant(loadLastVariant());

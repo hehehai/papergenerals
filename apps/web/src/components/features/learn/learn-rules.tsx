@@ -32,7 +32,7 @@ export function LearnRules() {
       id="rules"
     >
       {/* The two courses (cards above), what they teach from the rules below. */}
-      <JsonLd data={courseListSchema([course("xiangqi"), course("chess")])} />
+      <JsonLd data={courseListSchema([course("chess"), course("xiangqi")])} />
       <h2
         className="font-brush text-[34px] leading-tight text-ink sm:text-[42px]"
         id="learn-rules-title"
@@ -41,7 +41,7 @@ export function LearnRules() {
       </h2>
       <p className="mt-1 font-hand text-[21px] text-pencil">{c.subtitle}</p>
       <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
-        {(["xiangqi", "chess"] as const).map((variant) => (
+        {(["chess", "xiangqi"] as const).map((variant) => (
           <RulesCard key={variant} variant={variant} />
         ))}
       </div>

@@ -7,11 +7,11 @@ const learnPageContent = {
     meta: {
       title: t({
         zh: "学下棋：象棋和国际象棋新手教程",
-        en: "Learn to play xiangqi & chess",
+        en: "Learn to play chess & xiangqi",
       }),
       description: t({
         zh: "新手教程：两位小老师一步一步教你中国象棋和国际象棋，每一步都有配音、练习和小测验，最后和教学电脑下一盘拿毕业证书。",
-        en: "Lessons for beginners: two little teachers show you Xiangqi and chess step by step, with voices, practice and quizzes, then a real game for your certificate.",
+        en: "Lessons for beginners: two little teachers show you chess and xiangqi step by step, with voices, practice and quizzes, then a real game for your certificate.",
       }),
       ogAlt: t({
         zh: "纸上谈兵新手教程：两位小老师豆豆和米粒一步一步教你下棋",

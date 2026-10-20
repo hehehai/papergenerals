@@ -4,11 +4,11 @@ export const site = {
   nameZh: "纸上谈兵",
   siteName: "Paper Generals",
   description:
-    "Xiangqi (Chinese chess) and chess on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
+    "Chess and xiangqi (Chinese chess) on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
   descriptionZh:
     "画在笔记本上的中国象棋和国际象棋，免费、打开浏览器就能玩：和电脑练、发个链接约朋友对弈、跟小老师一步一步学规则、亲手画棋子。",
   tagline: [
-    "Chinese chess and chess, doodled on notebook paper",
+    "Chess and Chinese chess, doodled on notebook paper",
     "纸上谈兵，落子无悔",
   ],
   /** `<meta name="keywords">` (Baidu / Bing read it; Google ignores it). */
@@ -25,13 +25,13 @@ export const site = {
   ],
   keywordsEn: [
     "Paper Generals",
-    "xiangqi",
-    "Chinese chess",
     "chess",
     "play chess online",
     "learn chess",
     "chess for kids",
     "hand-drawn chess pieces",
+    "xiangqi",
+    "Chinese chess",
   ],
   author: "Paper Generals",
   authorUrl: "https://papergenerals.com",

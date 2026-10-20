@@ -8,7 +8,7 @@
  * means "the content changed", so don't bump it for code-only changes).
  */
 export interface SeoPage {
-  /** Path without the language prefix (`/learn`); English is `/en` + path. */
+  /** Path without the language prefix (`/learn`, English); Chinese is `/zh` + path. */
   path: string;
   /** Last real change of the page's content (YYYY-MM-DD). */
   lastmod: string;
@@ -26,13 +26,13 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.9,
   },
   {
-    path: "/learn/xiangqi",
+    path: "/learn/chess",
     lastmod: "2026-10-20",
     changefreq: "monthly",
     priority: 0.8,
   },
   {
-    path: "/learn/chess",
+    path: "/learn/xiangqi",
     lastmod: "2026-10-20",
     changefreq: "monthly",
     priority: 0.8,

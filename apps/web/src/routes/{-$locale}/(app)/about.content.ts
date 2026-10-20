@@ -7,11 +7,11 @@ const aboutPageContent = {
       title: t({ zh: "关于", en: "About" }),
       description: t({
         zh: "纸上谈兵（Paper Generals）是什么：免费的手绘中国象棋和国际象棋网站，可以约朋友对弈、和电脑练习、跟新手教程学规则、亲手画棋子，能装到桌面、离线玩。",
-        en: "What Paper Generals (纸上谈兵) is: a free, hand-drawn xiangqi and chess site — play friends or the computer, learn the rules, draw your own pieces, install it and play offline.",
+        en: "What Paper Generals (纸上谈兵) is: a free, hand-drawn chess and xiangqi site — play friends or the computer, learn the rules, draw your own pieces, install it and play offline.",
       }),
       ogAlt: t({
         zh: "纸上谈兵：笔记本纸上的中国象棋和国际象棋棋盘，旁边贴着手绘的棋子小人",
-        en: "Paper Generals: xiangqi and chess boards on notebook paper, with hand-drawn piece characters",
+        en: "Paper Generals: chess and xiangqi boards on notebook paper, with hand-drawn piece characters",
       }),
     },
     titlePrefix: t({ zh: "关于", en: "About" }),
@@ -21,7 +21,7 @@ const aboutPageContent = {
     }),
     intro: t({
       zh: "纸上谈兵是一款画在笔记本纸上的棋：中国象棋和国际象棋都能下。棋盘是铅笔描的格子，棋子是彩色铅笔涂出来的小人——你也可以亲手画一套自己的棋子，然后发一个链接，约朋友来下一盘。",
-      en: "Paper Generals is Chinese chess (xiangqi) and chess drawn on a page of a notebook. The board is a grid traced in pencil and the pieces are little colored-pencil characters — you can even draw a whole set yourself, then send a friend a link and play a game.",
+      en: "Paper Generals is chess and xiangqi (Chinese chess) drawn on a page of a notebook. The board is a grid traced in pencil and the pieces are little colored-pencil characters — you can even draw a whole set yourself, then send a friend a link and play a game.",
     }),
     howTitle: t({ zh: "怎么玩", en: "How to play" }),
     how: {
@@ -60,7 +60,7 @@ const aboutPageContent = {
           label: t({ zh: "能下什么", en: "Games" }),
           value: t({
             zh: "中国象棋、国际象棋",
-            en: "Xiangqi (Chinese chess) and chess",
+            en: "Chess and xiangqi (Chinese chess)",
           }),
         },
         {

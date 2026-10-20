@@ -6,6 +6,7 @@
  */
 import {
   aiArtOf,
+  DEFAULT_VARIANT,
   type BuiltinArtId,
   builtinArtOf,
   type ImageLayer,
@@ -90,7 +91,7 @@ export interface WorkshopViewProps {
  * preview and the gallery follow it (`GameVariantProvider`).
  */
 export function WorkshopView(props: WorkshopViewProps) {
-  const [variant, setVariant] = useState<Variant>("xiangqi");
+  const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
   useEffect(() => setVariant(loadWorkshopVariant()), []);
   return (
     <GameVariantProvider value={variant}>

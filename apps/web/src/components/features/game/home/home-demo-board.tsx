@@ -3,7 +3,7 @@
  * themselves (game/home-demo.ts), the page turning over between them; the
  * chips below switch the game. Paused while off screen or hidden.
  */
-import type { Variant } from "@papergenerals/game";
+import { DEFAULT_VARIANT, type Variant } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleCard, Flower, Grass, Whale } from "@/components/doodle";
@@ -24,7 +24,8 @@ export function DemoBoard() {
   useEffect(() => {
     labelsRef.current = labels;
   }, [labels]);
-  const [demoVariant, setDemoVariant] = useState<Variant>("xiangqi");
+  // Chess first (the site's default game), then they take turns.
+  const [demoVariant, setDemoVariant] = useState<Variant>(DEFAULT_VARIANT);
   const demoSectionRef = useRef<HTMLElement>(null);
   const coverRef = useRef<HTMLCanvasElement>(null);
   const demo = useRef<HomeDemo | null>(null);

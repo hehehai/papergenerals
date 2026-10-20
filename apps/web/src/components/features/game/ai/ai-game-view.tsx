@@ -69,6 +69,7 @@ export function AiGameView() {
     hint,
     resign,
     startGame,
+    previewVariant,
     endGame,
     changeLevel,
   } = useAiGame();
@@ -412,6 +413,7 @@ export function AiGameView() {
             initial={settings}
             onContinue={showGame}
             onStart={startGame}
+            onVariant={previewVariant}
           />
         )}
       </main>

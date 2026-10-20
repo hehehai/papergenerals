@@ -10,11 +10,23 @@
 import type { PieceType, Square } from "./board";
 import type { EndReason } from "./game";
 
-export const VARIANTS = ["xiangqi", "chess"] as const;
+/** Every variant, in display order (chess first: the site's default game). */
+export const VARIANTS = ["chess", "xiangqi"] as const;
 export type Variant = (typeof VARIANTS)[number];
 
-/** Rooms, 人机 games and stored games without a variant are xiangqi. */
-export const DEFAULT_VARIANT: Variant = "xiangqi";
+/**
+ * The game picked when there is no choice yet: new rooms, the 人机 setup,
+ * the workshop, the home page demo, lessons (a choice remembered on the
+ * device still wins).
+ */
+export const DEFAULT_VARIANT: Variant = "chess";
+
+/**
+ * Data from before there were variants — room settings, saved 人机 games,
+ * stored games, protocol messages of older clients without a `variant` —
+ * is xiangqi (the only game then). Never changes.
+ */
+export const LEGACY_VARIANT: Variant = "xiangqi";
 
 export interface VariantInfo {
   id: Variant;
@@ -87,7 +99,7 @@ export const isVariant = (value: unknown): value is Variant =>
  */
 export const variantOf = (
   holder: { variant?: unknown } | null | undefined
-): Variant => (isVariant(holder?.variant) ? holder.variant : DEFAULT_VARIANT);
+): Variant => (isVariant(holder?.variant) ? holder.variant : LEGACY_VARIANT);
 
 /** Is the square on this variant's board? */
 export const isOnBoard = (variant: Variant, [x, y]: Square) => {

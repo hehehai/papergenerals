@@ -374,6 +374,14 @@ export function useAiGame() {
     [engine, setGame, leaveGame, showGame]
   );
 
+  /**
+   * The game picked on the setup page (not saved yet): the board behind the
+   * page follows it, so it is already drawn when the game starts.
+   */
+  const previewVariant = useCallback((v: Variant) => {
+    if (!gameRef.current) setSettings((s) => ({ ...s, variant: v }));
+  }, []);
+
   /** 「结束这一盘」: forget the game on screen, back to the setup page. */
   const endGame = useCallback(() => {
     const s = gameRef.current;
@@ -561,6 +569,7 @@ export function useAiGame() {
     hint,
     resign,
     startGame,
+    previewVariant,
     endGame,
     changeLevel,
   };

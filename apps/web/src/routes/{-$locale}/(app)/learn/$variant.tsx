@@ -1,4 +1,4 @@
-import { isVariant, type Variant } from "@papergenerals/game";
+import { DEFAULT_VARIANT, isVariant } from "@papergenerals/game";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { LessonPage } from "@/components/features/learn/lesson-view";
@@ -19,7 +19,9 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/$variant")({
     const locale = toLocale(params.locale);
     const c = getIntlayer("learn-page", locale);
     const known = params.variant === "chess" || params.variant === "xiangqi";
-    const variant = params.variant === "chess" ? "chess" : "xiangqi";
+    const variant = isVariant(params.variant)
+      ? params.variant
+      : DEFAULT_VARIANT;
     const page = variant === "chess" ? c.chess : c.xiangqi;
     const path = `/learn/${variant}`;
     return {
@@ -66,7 +68,7 @@ function LessonRoute() {
   return (
     <LessonPage
       step={step}
-      variant={(isVariant(variant) ? variant : "xiangqi") as Variant}
+      variant={isVariant(variant) ? variant : DEFAULT_VARIANT}
       known={isVariant(variant)}
     />
   );

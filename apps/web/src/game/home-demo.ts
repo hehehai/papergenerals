@@ -252,7 +252,7 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
       cover.hidden = true;
     },
   };
-  // The board starts as 中国象棋 (BoardView's variant).
+  // The board starts as BoardView's variant (DEFAULT_VARIANT: chess).
   scene.setDesigns({ r: DEFAULT_SET, b: DEFAULT_SET });
   void run(scene.variant);
   return demo;

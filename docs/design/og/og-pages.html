@@ -268,7 +268,7 @@
     <script>
       const q = new URLSearchParams(location.search);
       const page = q.get("page") || "home";
-      const lang = q.get("lang") || "zh";
+      const lang = q.get("lang") || "en";
       document.getElementById("og").className = lang;
 
       const XQ = '<span class="disc">帅</span>';
@@ -282,14 +282,14 @@
           zh: [
             BRAND_ZH,
             "Paper <b>G</b>enerals",
-            [XQ + "中国象棋", KN + "国际象棋"],
+            [KN + "国际象棋", XQ + "中国象棋"],
             "亲手画棋子，发个链接就对弈",
             "免费 · 打开浏览器就能玩 · 中文 / English",
           ],
           en: [
             BRAND_EN,
             "纸上谈兵",
-            [XQ + "Xiangqi (Chinese chess)", KN + "Chess"],
+            [KN + "Chess", XQ + "Xiangqi (Chinese chess)"],
             "Draw your pieces, play a friend with a link",
             "Free · in your browser · English / 中文",
           ],
@@ -298,14 +298,14 @@
           zh: [
             "学下棋",
             "纸上谈兵 · 新手教程",
-            [XQ + "中国象棋 · 19 步", KN + "国际象棋 · 20 步"],
+            [KN + "国际象棋 · 20 步", XQ + "中国象棋 · 19 步"],
             "两位小老师一步一步教",
             "每一步都有配音 · 有练习 · 拿毕业证书",
           ],
           en: [
             "Learn to play",
             "Paper Generals lessons",
-            [XQ + "Xiangqi · 19 steps", KN + "Chess · 20 steps"],
+            [KN + "Chess · 20 steps", XQ + "Xiangqi · 19 steps"],
             "Two little teachers, one step at a time",
             "Every step read aloud · practice · a certificate",
           ],
@@ -314,26 +314,26 @@
           zh: [
             "人机对战",
             "纸上谈兵",
-            [XQ + "四个难度：新手 → 大师", KN + "悔棋 · 提示 · 没网也能下"],
+            [KN + "四个难度：新手 → 大师", XQ + "悔棋 · 提示 · 没网也能下"],
             "和纸上的小电脑杀一盘",
-            "中国象棋 / 国际象棋 · 免费",
+            "国际象棋 / 中国象棋 · 免费",
           ],
           en: [
             "Play the computer",
             "Paper Generals",
             [
-              XQ + "Four levels: Beginner → Master",
-              KN + "Take-backs · hints · offline",
+              KN + "Four levels: Beginner → Master",
+              XQ + "Take-backs · hints · offline",
             ],
             "Beat the little paper computer",
-            "Xiangqi or chess · free",
+            "Chess or xiangqi · free",
           ],
         },
         workshop: {
           zh: [
             "棋子工坊",
             "纸上谈兵",
-            [XQ + "亲手画你的棋子", KN + "贴纸 · 叫声 · AI 润色"],
+            [KN + "亲手画你的棋子", XQ + "贴纸 · 叫声 · AI 润色"],
             "画一笔，它就站上 3D 棋盘",
             "两种棋共用一套 · 免费",
           ],
@@ -341,8 +341,8 @@
             "Piece Workshop",
             "Paper Generals",
             [
-              XQ + "Draw your own pieces",
-              KN + "Stickers · sounds · AI touch-up",
+              KN + "Draw your own pieces",
+              XQ + "Stickers · sounds · AI touch-up",
             ],
             "Draw it, and it stands on the 3D board",
             "One set for both games · free",
@@ -352,16 +352,16 @@
           zh: [
             "来下一盘！",
             "纸上谈兵 · 房间邀请",
-            [XQ + "打开链接就能坐下", KN + "不用下载 App"],
+            [KN + "打开链接就能坐下", XQ + "不用下载 App"],
             "朋友给你留了对面的位置",
-            "中国象棋 / 国际象棋",
+            "国际象棋 / 中国象棋",
           ],
           en: [
             "Come play!",
             "A seat for you · Paper Generals",
-            [XQ + "Open the link to sit down", KN + "Nothing to install"],
+            [KN + "Open the link to sit down", XQ + "Nothing to install"],
             "Your friend saved you a seat",
-            "Xiangqi or chess",
+            "Chess or xiangqi",
           ],
         },
       };
@@ -379,8 +379,9 @@
       const tag = (cls, text, x, y, rot = 0) =>
         `<div class="${cls}" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">${text}</div>`;
       const twoBoards = (zh) =>
-        card("xq.jpg", 360, 640, 96, -5, zh ? "中国象棋" : "Xiangqi") +
-        card("chess.jpg", 356, 812, 290, 5, zh ? "国际象棋" : "Chess", "right");
+        // chess first (the site's default game): on top
+        card("xq.jpg", 360, 812, 290, 5, zh ? "中国象棋" : "Xiangqi", "right") +
+        card("chess.jpg", 356, 640, 96, -5, zh ? "国际象棋" : "Chess");
 
       // Right side per page.
       const RIGHT = {
@@ -390,21 +391,13 @@
           sticker("queen-red.png", 120, 1068, 132, 9) +
           sticker("horse-blue.png", 104, 740, 508, 6),
         learn: (zh) =>
-          card(
-            zh ? "learn-xq.jpg" : "learn-chess.jpg",
-            400,
-            700,
-            60,
-            3,
-            "",
-            "right"
-          ) +
+          card("learn-chess.jpg", 400, 700, 60, 3, "", "right") +
           sticker("teacher-a.png", 150, 640, 360, -6) +
           sticker("teacher-b.png", 150, 1020, 390, 6) +
           tag("name", zh ? "豆豆" : "Doudou", 662, 510, -4) +
           tag("name", zh ? "米粒" : "Mili", 1050, 542, 4),
         ai: (zh) =>
-          card(zh ? "xq.jpg" : "chess.jpg", 420, 690, 120, 4, "", "right") +
+          card("chess.jpg", 420, 690, 120, 4, "", "right") +
           sticker("robot.png", 190, 610, 340, -6) +
           tag("bubble", zh ? "该你啦！" : "Your move!", 640, 290, -5) +
           sticker("owl-red.png", 92, 1080, 470, 8),

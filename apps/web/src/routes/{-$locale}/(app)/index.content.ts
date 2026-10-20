@@ -14,21 +14,21 @@ const homePageContent = {
     meta: {
       title: t({
         zh: "纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩",
-        en: "Paper Generals · Hand-drawn xiangqi & chess, free online",
+        en: "Paper Generals · Hand-drawn chess & xiangqi, free online",
       }),
       description: t({
         zh: "画在笔记本上的中国象棋和国际象棋，免费、打开浏览器就能玩：和电脑练、发个链接约朋友对弈、跟小老师一步一步学规则、亲手画棋子。",
-        en: "Xiangqi (Chinese chess) and chess on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
+        en: "Chess and xiangqi (Chinese chess) on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
       }),
       ogAlt: t({
         zh: "纸上谈兵：笔记本纸上的中国象棋和国际象棋棋盘，旁边贴着手绘的棋子小人",
-        en: "Paper Generals: xiangqi and chess boards on notebook paper, with hand-drawn piece characters",
+        en: "Paper Generals: chess and xiangqi boards on notebook paper, with hand-drawn piece characters",
       }),
     },
     facts: {
       intro: t({
         zh: "一个画在笔记本纸上的下棋网站：中国象棋和国际象棋都能下，棋子是彩色铅笔涂出来的小人。",
-        en: "A place to play xiangqi (Chinese chess) and chess, drawn on notebook paper, with little colored-pencil characters as pieces.",
+        en: "A place to play chess and xiangqi (Chinese chess), drawn on notebook paper, with little colored-pencil characters as pieces.",
       }),
       items: [
         {
@@ -80,7 +80,7 @@ const homePageContent = {
       features: [
         t({
           zh: "中国象棋和国际象棋",
-          en: "Xiangqi (Chinese chess) and chess",
+          en: "Chess and xiangqi (Chinese chess)",
         }),
         t({
           zh: "发链接、房间号或二维码约朋友对弈，可以围观",

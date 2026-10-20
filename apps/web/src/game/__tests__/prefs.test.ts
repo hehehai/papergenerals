@@ -22,13 +22,24 @@ beforeEach(() => {
 });
 
 describe("device preferences", () => {
-  it("remembers the variant of a new room (xiangqi by default)", () => {
+  it("remembers the variant of a new room (chess by default)", () => {
+    expect(loadLastVariant()).toBe("chess");
+    saveLastVariant("xiangqi");
+    expect(storage.getItem("pg-last-variant")).toBe("xiangqi");
     expect(loadLastVariant()).toBe("xiangqi");
     saveLastVariant("chess");
-    expect(storage.getItem("pg-last-variant")).toBe("chess");
     expect(loadLastVariant()).toBe("chess");
     storage.setItem("pg-last-variant", "go");
+    expect(loadLastVariant()).toBe("chess");
+  });
+
+  it("keeps xiangqi picked before chess became the default", () => {
+    // a device that chose 中国象棋 under the old default
+    storage.setItem("pg-last-variant", "xiangqi");
     expect(loadLastVariant()).toBe("xiangqi");
+    expect(loadWorkshopVariant()).toBe("xiangqi");
+    storage.setItem("pg-workshop-variant", "chess");
+    expect(loadWorkshopVariant()).toBe("chess");
   });
 
   it("the workshop falls back to the room's variant", () => {
@@ -59,8 +70,8 @@ describe("device preferences", () => {
 
   it("defaults when storage is disabled", () => {
     useDeniedStorage();
-    expect(loadLastVariant()).toBe("xiangqi");
-    expect(loadWorkshopVariant()).toBe("xiangqi");
+    expect(loadLastVariant()).toBe("chess");
+    expect(loadWorkshopVariant()).toBe("chess");
     expect(loadRoomFilter()).toBe("all");
     expect(hintSeen("checkHintSeen")).toBe(false);
     expect(() => markHintSeen("checkHintSeen")).not.toThrow();
