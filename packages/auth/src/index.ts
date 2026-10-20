@@ -159,10 +159,13 @@ export function createAuth() {
     databaseHooks: {
       user: {
         create: {
-          // Every new account gets a random hand-drawn avatar.
+          // Every new account gets a random hand-drawn avatar, and a name:
+          // accounts made by an email link or code have none, so they start
+          // with the part of the address before the @ (changeable later).
           before: async (user) => ({
             data: {
               ...user,
+              name: user.name?.trim() || user.email.split("@")[0] || "",
               avatar:
                 (user as { avatar?: string | null }).avatar ??
                 serializeAvatar(randomAvatar()),
