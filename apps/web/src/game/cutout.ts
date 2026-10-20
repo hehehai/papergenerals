@@ -168,3 +168,19 @@ export function preserveInteriorHoles(
     t.restore();
   }
 }
+
+/** Draw a cut-out where it sits on the drawing canvas (canvas coords). */
+export function drawCutout(
+  ctx: CanvasRenderingContext2D,
+  cutout: PaperCutout,
+  size: number
+) {
+  const { x0, x1, y0, y1 } = cutout.region;
+  ctx.drawImage(
+    cutout.front,
+    x0 * size,
+    (1 - y1) * size,
+    (x1 - x0) * size,
+    (y1 - y0) * size
+  );
+}

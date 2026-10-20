@@ -2,19 +2,11 @@
  * 我的套装 card of the workshop's 装饰 & 套装 tab (mockup 05): progress line,
  * the piece tiles of the workshop's game (xiangqi 7, chess 6 — the 5 shared
  * ones are the same designs) with their status and 角色 / 自绘 / AI switch,
- * the built-in set picker and the black-side preview row. Also the 2D piece
- * thumbnail shared with the rest of the workshop.
+ * the built-in set picker and the black-side preview row.
  */
 import {
   type BuiltinArtId,
   builtinArtOf,
-  drawingDisplayOf,
-  hasDrawing,
-  aiArtUrlOf,
-  paperArtOf,
-  type PieceArt,
-  type PieceDesign,
-  pieceLookOf,
   type PieceSetDesigns,
   type PieceSounds,
   type SetPieceType,
@@ -22,7 +14,6 @@ import {
   type Side,
   stickersOf,
 } from "@papergenerals/game";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import {
   DoodleBadge,
@@ -30,219 +21,24 @@ import {
   DoodleProgress,
   StickyNote,
 } from "@/components/doodle";
-import { INK, sideColor } from "@/game/art";
-import {
-  drawClassicPiece,
-  drawSlotMark,
-  drawStrokes,
-} from "@/game/draw-strokes";
-import type { PaperCutout } from "@/game/cutout";
+import { sideColor } from "@/game/art";
 import { useGameVariant } from "@/game/game-variant";
-import { useGameWords } from "@/game/game-words";
-import { slotChar, slotShortName } from "@/game/piece-names";
+import { slotChar } from "@/game/piece-names";
 import { usePieceSetText } from "@/game/sets/set-text";
-import { sketchCutout } from "@/game/sketch-cutout";
-import { drawStickers } from "@/game/stickers";
 import { cn } from "@/lib/utils";
+import { SlotMark } from "../common/slot-mark";
+import {
+  type PieceStatus,
+  pieceStatusOf,
+  useDrawnLabel,
+  useSlotName,
+} from "./piece-labels";
 import {
   type PieceSourcePick,
   PieceSourceToggle,
   SetGallery,
 } from "./piece-set-picker";
-import { SlotMark } from "../common/slot-mark";
-
-/** What a tile shows as its status. */
-export type PieceStatus = "drawn" | "ai" | "builtin" | "classic";
-
-export function pieceStatusOf(d: PieceDesign | null): PieceStatus {
-  if (d?.collage || d?.art?.kind === "custom") return "drawn";
-  if (builtinArtOf(d)) return "builtin";
-  if (paperArtOf(d)?.kind === "paper") return "ai";
-  return hasDrawing(d) ? "drawn" : "classic";
-}
-
-/**
- * A piece type for labels in the page's language and the current game
- * (`GameVariantProvider`): 「马」「帅/将」 on Chinese pages, "Horse (马)" on
- * English ones; chess 「王」「后」 / "King", "Queen".
- */
-export function usePieceLabel() {
-  const words = useGameWords();
-  const variant = useGameVariant();
-  return useCallback(
-    (t: SetPieceType) =>
-      variant === "chess"
-        ? words.piece(t)
-        : words.locale === "en"
-          ? `${words.piece(t)} (${slotChar(t, "r")})`
-          : slotShortName(t),
-    [words, variant]
-  );
-}
-
-/** 「自绘纸片」 / 「自绘铁丝」: a drawn piece's label (its display style). */
-export function useDrawnLabel() {
-  const { setCard: c } = useIntlayer("workshop");
-  return useCallback(
-    (d: PieceDesign | null) =>
-      drawingDisplayOf(d) === "wire" ? c.drawnWire.value : c.drawnPaper.value,
-    [c]
-  );
-}
-
-/**
- * The 2D cut-out of a piece's picture: a built-in character (drawn on the
- * client) or an AI picture (loaded lazily with three.js).
- */
-export function usePaperCutout(
-  art: PieceArt | null,
-  type: SetPieceType,
-  side: Side
-) {
-  const key = !art
-    ? null
-    : art.kind === "builtin"
-      ? `builtin|${art.id}|${type}|${side}`
-      : aiArtUrlOf(art, side);
-  const [cut, setCut] = useState<{ key: string; cutout: PaperCutout } | null>(
-    null
-  );
-  useEffect(() => {
-    if (!art || !key) return;
-    let live = true;
-    const load =
-      art.kind === "builtin"
-        ? Promise.all([
-            import("@/game/sets"),
-            import("@/game/sets/cutout"),
-          ]).then(async ([{ loadSet }, { characterCutout }]) =>
-            characterCutout(await loadSet(art.id), type, side)
-          )
-        : import("@/game/paper3d")
-            .then(({ loadPaperArt }) => loadPaperArt(key))
-            .then((a) => a.cutout);
-    void load
-      .then((cutout) => live && setCut({ key, cutout }))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-    // `key` covers art, type and side
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return key && cut?.key === key ? cut.cutout : null;
-}
-
-/** Draw a cut-out where it sits on the drawing canvas (canvas coords). */
-export function drawCutout(
-  ctx: CanvasRenderingContext2D,
-  cutout: PaperCutout,
-  size: number
-) {
-  const { x0, x1, y0, y1 } = cutout.region;
-  ctx.drawImage(
-    cutout.front,
-    x0 * size,
-    (1 - y1) * size,
-    (x1 - x0) * size,
-    (y1 - y0) * size
-  );
-}
-
-/**
- * Draw a drawing's paper cut-out (纸片) where it sits on the drawing canvas;
- * false if it could not be cut out (then draw the strokes instead).
- */
-export function drawSketchCutout(
-  ctx: CanvasRenderingContext2D,
-  design: PieceDesign,
-  side: Side,
-  size: number
-) {
-  try {
-    drawCutout(ctx, sketchCutout(design.strokes, side), size);
-    return true;
-  } catch (error) {
-    console.warn("[paper] drawing cut-out failed", error);
-    return false;
-  }
-}
-
-/**
- * A piece as it looks now (paper cut-out of the drawing, wire strokes,
- * picture or classic disc) + stickers.
- */
-export function Thumb({
-  design,
-  side,
-  type,
-  ready,
-  className,
-  faint,
-}: {
-  design: PieceDesign | null;
-  side: Side;
-  type: SetPieceType;
-  ready: boolean;
-  className?: string;
-  /** Classic pieces as a faint dashed outline (未绘制). */
-  faint?: boolean;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const variant = useGameVariant();
-  const paper = paperArtOf(design);
-  const cutout = usePaperCutout(paper, type, side);
-  useEffect(() => {
-    const cv = ref.current;
-    if (!cv) return;
-    const ctx = cv.getContext("2d")!;
-    const S = cv.width;
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillRect(0, 0, S, S);
-    ctx.restore();
-    const stickers = stickersOf(design);
-    const sketched =
-      !paper &&
-      !!design &&
-      pieceLookOf(design) === "sketch" &&
-      drawSketchCutout(ctx, design, side, S);
-    if (paper && cutout) drawCutout(ctx, cutout, S);
-    else if (sketched) {
-      // the drawing's paper cut-out is drawn
-    } else if (hasDrawing(design)) drawStrokes(ctx, design, side, S, 1.6);
-    else if (stickers.length) drawClassicPiece(ctx, variant, type, side, S);
-    else {
-      ctx.save();
-      ctx.strokeStyle = faint ? "#b8b2bc" : sideColor(side);
-      ctx.lineWidth = S * 0.028;
-      if (faint) ctx.setLineDash([S * 0.04, S * 0.05]);
-      ctx.beginPath();
-      ctx.arc(S / 2, S / 2, S * 0.38, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-      drawSlotMark(
-        ctx,
-        variant,
-        type,
-        side,
-        S / 2,
-        S / 2 + S * 0.03,
-        S * 0.45,
-        faint ? "#c9c4cc" : side === "r" ? INK.rDeep : INK.bDeep
-      );
-    }
-    drawStickers(ctx, stickers, side, S);
-  }, [design, side, type, ready, paper, cutout, faint, variant]);
-  return (
-    <canvas
-      ref={ref}
-      width={200}
-      height={200}
-      className={cn("size-20", className)}
-    />
-  );
-}
+import { PieceThumb } from "./piece-thumb";
 
 const STATUS_TONE: Record<
   PieceStatus,
@@ -282,7 +78,7 @@ export function SetCard({
   const { setCard: c } = useIntlayer("workshop");
   const names = usePieceSetText();
   const drawnLabel = useDrawnLabel();
-  const pieceLabel = usePieceLabel();
+  const pieceLabel = useSlotName();
   const variant = useGameVariant();
   const chess = variant === "chess";
   const slots = setPieceTypesOf(variant);
@@ -354,7 +150,7 @@ export function SetCard({
                 title={art ? `${names.setName(art.id)} · ${sub}` : undefined}
                 className="dd-focus relative flex w-full flex-col items-center rounded-lg"
               >
-                <Thumb
+                <PieceThumb
                   design={d}
                   side={side}
                   type={t}
@@ -449,7 +245,7 @@ export function SetCard({
                 t === type && "bg-crayon-blue-light"
               )}
             >
-              <Thumb
+              <PieceThumb
                 design={d}
                 side="b"
                 type={t}

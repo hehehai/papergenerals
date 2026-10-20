@@ -20,7 +20,7 @@ import { sideColor } from "@/game/art";
 import { drawStrokes } from "@/game/draw-strokes";
 import { useGameVariant } from "@/game/game-variant";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
-import { usePieceLabel } from "./workshop-set-card";
+import { useSlotName } from "./piece-labels";
 
 const STYLES: AiPolishStyle[] = ["pencil", "crayon", "ink"];
 
@@ -116,7 +116,7 @@ export function AiPolishPanel({
   });
   const c = useIntlayer("ai-polish");
   const subjects = usePieceSubjects();
-  const pieceName = usePieceLabel();
+  const pieceName = useSlotName();
   const [style, setStyle] = useState<AiPolishStyle>("pencil");
   const [hint, setHint] = useState<string>(subjects[type]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -515,7 +515,7 @@ function ResultCard({
   onDismiss: () => void;
 }) {
   const { result: c } = useIntlayer("ai-polish");
-  const pieceName = usePieceLabel();
+  const pieceName = useSlotName();
   const pictures: {
     side: Side;
     label: string;

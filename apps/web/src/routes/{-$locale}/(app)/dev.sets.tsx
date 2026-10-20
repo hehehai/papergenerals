@@ -12,7 +12,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DoodleCard, DoodleSegmented, Underline } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/common/piece-character";
-import { Thumb } from "@/components/features/game/workshop/workshop-set-card";
+import { PieceThumb } from "@/components/features/game/workshop/piece-thumb";
 import { loadGameFonts, sideColor } from "@/game/art";
 import { slotChar } from "@/game/piece-names";
 import { CHARACTER_SET_IDS, CHARACTER_SETS } from "@/game/sets";
@@ -247,7 +247,7 @@ function ThemeRow({
         {theme.emoji} {useStickerText().theme(theme.id)}
       </span>
       {SET_PIECE_TYPES.map((t, i) => (
-        <Thumb
+        <PieceThumb
           key={t}
           design={designs[i] ?? null}
           side={side}

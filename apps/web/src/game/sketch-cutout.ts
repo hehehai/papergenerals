@@ -14,7 +14,7 @@
  */
 import type { PieceDesign, Side, Stroke } from "@papergenerals/game";
 import { cpuCanvas } from "./canvas";
-import { cutoutLayers, type PaperCutout } from "./cutout";
+import { cutoutLayers, drawCutout, type PaperCutout } from "./cutout";
 import { drawStrokes } from "./draw-strokes";
 
 /**
@@ -399,4 +399,23 @@ export function sketchCutout(strokes: Stroke[], side: Side): PaperCutout {
   cache.set(key, out);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   return out;
+}
+
+/**
+ * Draw a drawing's paper cut-out (纸片) where it sits on the drawing canvas;
+ * false if it could not be cut out (then draw the strokes instead).
+ */
+export function drawSketchCutout(
+  ctx: CanvasRenderingContext2D,
+  design: PieceDesign,
+  side: Side,
+  size: number
+) {
+  try {
+    drawCutout(ctx, sketchCutout(design.strokes, side), size);
+    return true;
+  } catch (error) {
+    console.warn("[paper] drawing cut-out failed", error);
+    return false;
+  }
 }

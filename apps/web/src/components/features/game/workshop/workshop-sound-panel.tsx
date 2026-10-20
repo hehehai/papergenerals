@@ -12,7 +12,7 @@ import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, RoughBox } from "@/components/doodle";
 import { audio, useAudioSettings } from "@/game/audio";
-import { usePieceLabel } from "./workshop-set-card";
+import { useSlotName } from "./piece-labels";
 
 /** Name + description of every voice preset, and what 默认 is per piece. */
 export function useSoundPresetText() {
@@ -49,7 +49,7 @@ export function PieceSoundControls({
   const s = useAudioSettings();
   const { sound: c } = useIntlayer("workshop");
   const presets = useSoundPresetText();
-  const pieceLabel = usePieceLabel();
+  const pieceLabel = useSlotName();
   const silent = !s.enabled || !s.voice.on || s.voice.volume === 0;
   return (
     <section className="mt-4" data-testid="sound-panel">
