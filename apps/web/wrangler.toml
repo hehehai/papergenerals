@@ -46,6 +46,20 @@ class_name = "PlayerRooms"
 # Workers Rate Limiting (counters per Cloudflare location; period must be 10 or 60 s).
 # namespace_id: any integer string, unique per account and per limit. Missing
 # bindings (e.g. a platform without them) degrade to "allow".
+# Password and code checks (sign-in, codes, resets) per IP — Better Auth's own
+# limiter is off (packages/auth/src/plugins/send-limits.ts). Email sends are
+# counted in D1 (usage_counters), not here.
+[[ratelimits]]
+name = "RL_AUTH"
+namespace_id = "41010"
+simple = { limit = 30, period = 60 }
+
+# CSP violation reports (POST /api/csp-report) per IP.
+[[ratelimits]]
+name = "RL_CSP"
+namespace_id = "41011"
+simple = { limit = 20, period = 60 }
+
 # AI polish: per signed-in user (the real budget is the daily quota).
 [[ratelimits]]
 name = "RL_AI"
@@ -110,6 +124,16 @@ migrations_dir = "../../packages/db/src/migrations"
 [[env.development.r2_buckets]]
 binding = "R2"
 bucket_name = "papergenerals-dev"
+
+[[env.development.ratelimits]]
+name = "RL_AUTH"
+namespace_id = "43010"
+simple = { limit = 30, period = 60 }
+
+[[env.development.ratelimits]]
+name = "RL_CSP"
+namespace_id = "43011"
+simple = { limit = 20, period = 60 }
 
 [[env.development.ratelimits]]
 name = "RL_AI"

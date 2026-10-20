@@ -6,8 +6,10 @@ import {
 import { createDb } from "@papergenerals/db";
 import * as schema from "@papergenerals/db/schema/auth";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
+import { NICKNAME_MAX, sanitizeNickname } from "@papergenerals/common";
 import { randomAvatar, serializeAvatar } from "@papergenerals/game";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
 import { getAppBaseUrl } from "./env";
@@ -162,15 +164,34 @@ export function createAuth() {
           // Every new account gets a random hand-drawn avatar, and a name:
           // accounts made by an email link or code have none, so they start
           // with the part of the address before the @ (changeable later).
+          // Names are cleaned and cut to NICKNAME_MAX on every path (sign-up,
+          // Google / GitHub profiles, email links).
           before: async (user) => ({
             data: {
               ...user,
-              name: user.name?.trim() || user.email.split("@")[0] || "",
+              name:
+                sanitizeNickname(user.name) ||
+                sanitizeNickname(user.email.split("@")[0]) ||
+                "",
               avatar:
                 (user as { avatar?: string | null }).avatar ??
                 serializeAvatar(randomAvatar()),
             },
           }),
+        },
+        update: {
+          // Better Auth's /update-user (and app.user.updateProfile, which
+          // validates first): 1–20 characters after cleaning.
+          before: async (data) => {
+            if (!("name" in data) || data.name === undefined) return { data };
+            const name = sanitizeNickname(data.name);
+            if (!name)
+              throw new APIError("BAD_REQUEST", {
+                code: "NAME_INVALID",
+                message: `昵称要 1–${NICKNAME_MAX} 个字`,
+              });
+            return { data: { ...data, name } };
+          },
         },
       },
     },
@@ -187,9 +208,12 @@ export function createAuth() {
       modelName: "account",
     },
 
+    // Off: our own limits instead (plugins/send-limits.ts explains why).
+    rateLimit: { enabled: false },
+
     advanced: {
       // Cloudflare puts the visitor's address here (used for Turnstile's
-      // remoteip and Better Auth's own rate limiter).
+      // remoteip and the session list).
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
     },
 

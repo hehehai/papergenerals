@@ -4,6 +4,7 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useRouter,
   useRouterState,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -107,6 +108,8 @@ function RootDocument() {
   // en pages have no prefix, zh pages live under /zh (see intlayer.config.ts);
   // /panel is outside {-$locale} and always zh.
   const locale = useUrlLocale();
+  // The page's CSP nonce, for the theme's inline script (server only).
+  const nonce = useRouter().options.ssr?.nonce;
   return (
     <html dir="ltr" lang={HTML_LANG[locale]} suppressHydrationWarning>
       <head>
@@ -122,6 +125,7 @@ function RootDocument() {
             defaultTheme="system"
             enableSystem
             forcedTheme={paper ? "light" : undefined}
+            nonce={nonce}
           >
             <Outlet />
             {/* askConfirm(): the hand-drawn confirm box of user pages. */}

@@ -1,3 +1,4 @@
+import { GUEST_NAME_MAX, sanitizeNickname } from "@papergenerals/common";
 import { getBinding } from "@papergenerals/common/runtime-env";
 import { and, desc, eq, gt, or, sql } from "@papergenerals/db";
 import { games, pieceSets } from "@papergenerals/db/schema/game";
@@ -94,7 +95,7 @@ export const gameRouter = {
       const host: RoomIdentity | null = sessionUser
         ? {
             id: sessionUser.id,
-            name: sessionUser.name,
+            name: sanitizeNickname(sessionUser.name) || "棋手",
             image: sessionUser.image ?? null,
             avatar: avatarOf(sessionUser),
             guest: false,
@@ -102,7 +103,7 @@ export const gameRouter = {
         : input.guestId
           ? {
               id: `guest:${input.guestId}`,
-              name: input.guestName || "游客",
+              name: sanitizeNickname(input.guestName, GUEST_NAME_MAX) || "游客",
               image: null,
               avatar: avatarFromSeed(guestAvatarSeed(input.guestId)),
               guest: true,

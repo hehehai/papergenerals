@@ -24,6 +24,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/local-designs";
 import { pruneImageBlobs } from "@/game/image-assets";
 import { saveCollages } from "@/game/save-collages";
+import { isUploadQuotaError } from "@/lib/app-error";
 import { isOnline } from "@/pwa/online";
 import {
   blobsInUse,
@@ -62,6 +63,8 @@ export function useSetEditor({
   const [designs, setDesigns] = useState<PieceSetDesigns>(emptyPieceSet);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState<SaveState>("idle");
+  /** Why the last save failed (an API error: e.g. the daily upload quota). */
+  const [saveError, setSaveError] = useState<unknown>(null);
   const [history, setHistory] = useState<History>({
     type,
     past: [],
@@ -268,6 +271,7 @@ export function useSetEditor({
     if (saving === "saving") return;
     const snapshot = live.current;
     setSaving("saving");
+    setSaveError(null);
     if (!isOnline()) {
       // Offline: pictures can't be uploaded nor the account reached — keep
       // the set on this device (saving again online finishes the job).
@@ -289,7 +293,11 @@ export function useSetEditor({
         setDirty(false);
         setSaving("saved");
       } else setSaving("idle");
-    } catch {
+    } catch (error) {
+      // Out of today's uploads: keep the work on this device at least (like
+      // offline); saving again tomorrow uploads the pictures.
+      if (isUploadQuotaError(error)) saveLocalDesigns(snapshot);
+      setSaveError(error);
       setSaving("error");
     }
   };
@@ -300,6 +308,7 @@ export function useSetEditor({
     current,
     dirty,
     saving,
+    saveError,
     canUndo,
     canRedo,
     beginGesture,

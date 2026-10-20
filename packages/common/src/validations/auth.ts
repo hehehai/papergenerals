@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   makeEmailSchema,
+  makeNicknameSchema,
   makePasswordSchema,
   makeSimplePasswordSchema,
   type ValidationMessages,
@@ -27,7 +28,7 @@ export function makeAuthSchemas(m: ValidationMessages) {
   // Sign up
   const signUpSchema = z
     .object({
-      name: z.string().trim().min(1, m.nameRequired).max(20, m.nameTooLong),
+      name: makeNicknameSchema(m),
       email,
       password,
       passwordConfirmation: z.string().min(1, m.passwordConfirmRequired),

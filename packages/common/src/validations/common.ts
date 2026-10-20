@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { charCount, cleanNickname, NICKNAME_MAX } from "../nickname";
 
 /**
  * Common reusable Zod validators
@@ -27,6 +28,24 @@ export type ValidationMessages = Record<
   keyof typeof zhValidationMessages,
   string
 >;
+
+/**
+ * A nickname: invisible characters dropped and spaces folded
+ * (`cleanNickname`), then 1–NICKNAME_MAX characters. Parses to the cleaned
+ * name.
+ */
+export const makeNicknameSchema = (
+  m: Pick<ValidationMessages, "nameRequired" | "nameTooLong">
+) =>
+  z
+    .string()
+    .transform(cleanNickname)
+    .pipe(
+      z
+        .string()
+        .min(1, m.nameRequired)
+        .refine((name) => charCount(name) <= NICKNAME_MAX, m.nameTooLong)
+    );
 
 export const makeEmailSchema = (m: ValidationMessages) =>
   z.email(m.emailInvalid);

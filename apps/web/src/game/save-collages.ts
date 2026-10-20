@@ -1,5 +1,6 @@
 import type { PieceSetDesigns, SetPieceType } from "@papergenerals/game";
 import { client } from "@/lib/orpc";
+import { getGuestIdentity } from "./guest";
 import { getImageBlob, putImageBlob, sourceBlob } from "./image-assets";
 import { renderCollageArt } from "./image-layers";
 
@@ -27,12 +28,15 @@ export async function saveCollages(
       });
       if (uploaded.id !== id) throw new Error("Source upload mismatch");
     }
+  // Guests' daily upload quota is counted per device id (and per IP).
+  const guestId = signedIn ? undefined : getGuestIdentity().id;
   for (const url of renders) {
     const id = url.split("/").at(-1)!.slice(0, -4);
     const blob = await getImageBlob(id);
     if (!blob) throw new Error("Render missing");
     const uploaded = await client.app.workshop.publish({
       file: new File([blob], `${id}.png`, { type: "image/png" }),
+      guestId,
     });
     if (uploaded.url !== url) throw new Error("Render upload mismatch");
     await putImageBlob(blob);

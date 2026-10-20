@@ -1,4 +1,4 @@
-import type { SocialLink } from "@papergenerals/common";
+import { makeNicknameSchema, type SocialLink } from "@papergenerals/common";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -23,6 +23,7 @@ import { SocialLinksField } from "./social-links-field";
 
 const makeProfileFormSchema = (m: {
   nameRequired: string;
+  nameTooLong: string;
   bioTooLong: string;
   tooManyLinks: string;
   duplicatePlatform: string;
@@ -30,7 +31,7 @@ const makeProfileFormSchema = (m: {
   linkInvalid: string;
 }) =>
   z.object({
-    name: z.string().min(1, m.nameRequired),
+    name: makeNicknameSchema(m),
     image: z.string().nullable(),
     bio: z.string().max(500, m.bioTooLong),
     socialLinks: z
@@ -59,6 +60,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     () =>
       makeProfileFormSchema({
         nameRequired: e.nameRequired.value,
+        nameTooLong: e.nameTooLong.value,
         bioTooLong: e.bioTooLong.value,
         tooManyLinks: e.tooManyLinks.value,
         duplicatePlatform: e.duplicatePlatform.value,

@@ -39,6 +39,10 @@ const accountProfileContent = {
       saved: t({ zh: "个人资料已更新", en: "Profile updated" }),
       errors: {
         nameRequired: t({ zh: "请填写昵称", en: "Please pick a nickname" }),
+        nameTooLong: t({
+          zh: "昵称最多 20 个字",
+          en: "Nicknames can be at most 20 characters",
+        }),
         bioTooLong: t({
           zh: "个人简介不能超过 500 个字符",
           en: "“About me” can be at most 500 characters",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { makeNicknameSchema, zhValidationMessages } from "./common";
 
 // ============ User Profile Schemas ============
 
@@ -15,7 +16,7 @@ export const socialLinkSchema = z.object({
 });
 
 export const updateProfileSchema = z.object({
-  name: z.string().min(1, "请填写名称").optional(),
+  name: makeNicknameSchema(zhValidationMessages).optional(),
   image: z.url("图片链接格式不正确").nullable().optional(),
   bio: z.string().max(500, "个人简介不能超过 500 个字符").optional(),
   socialLinks: z

@@ -84,9 +84,38 @@ export async function handleMediaRequest(
       },
     });
   }
+  // Feedback screenshots (api common.upload): their owner and admins only.
+  const feedback =
+    /^\/media\/(feedback\/([A-Za-z0-9_-]+)\/[A-Za-z0-9_-]+\.(?:png|jpeg|webp))$/.exec(
+      pathname
+    );
+  if (feedback) {
+    const session = await getAuth().api.getSession({
+      headers: request.headers,
+    });
+    if (
+      !session ||
+      (session.user.id !== feedback[2] &&
+        (session.user as { role?: string }).role !== "ADMIN")
+    )
+      return new Response("Unauthorized", { status: 401 });
+    const object = await env.R2.get(feedback[1]!);
+    if (!object) return new Response("Not found", { status: 404 });
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set("x-content-type-options", "nosniff");
+    headers.set("cache-control", "private, max-age=86400");
+    return new Response(request.method === "HEAD" ? null : object.body, {
+      headers,
+    });
+  }
   const match =
     MEDIA_PATH.exec(pathname) ??
-    /^\/media\/(custom\/[a-f0-9]{64}\.png)$/.exec(pathname);
+    /^\/media\/(custom\/[a-f0-9]{64}\.png)$/.exec(pathname) ??
+    // Admin uploads (api common.adminUpload), public.
+    /^\/media\/(uploads\/[A-Za-z0-9_-]+\.(?:png|jpeg|webp|mp4|webm))$/.exec(
+      pathname
+    );
   if (!match) return null;
   const object = await env.R2.get(match[1]!);
   if (!object) return new Response("Not found", { status: 404 });

@@ -1,9 +1,9 @@
 import type React from "react";
-import { useAdminUpload, usePublicUpload, useUpload } from "@/hooks/use-upload";
+import { useAdminUpload, useUpload } from "@/hooks/use-upload";
 
 export type MediaType = "image" | "video";
 export type AspectRatio = "og" | "cover" | "mobile";
-export type UploadType = "user" | "admin" | "public";
+export type UploadType = "user" | "admin";
 
 export interface MediaUploadProps {
   value?: string | null;
@@ -33,8 +33,6 @@ export const acceptTypes: Record<MediaType, string> = {
 
 export function getUploadHook(uploadType: UploadType) {
   switch (uploadType) {
-    case "public":
-      return usePublicUpload;
     case "admin":
       return useAdminUpload;
     default:

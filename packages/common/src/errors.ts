@@ -31,6 +31,12 @@ export const APP_ERROR_CODES = [
   "password_already_set",
   "billing_disabled",
   "billing_needs_email",
+  "name_invalid",
+  // uploads (UPLOAD_LIMITS)
+  "upload_rate_limited",
+  "upload_quota_guest",
+  "upload_quota_user",
+  "upload_quota_site",
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
@@ -42,4 +48,6 @@ export interface AppErrorData {
   limit?: number;
   /** too_many_waiting_rooms: the codes of the waiting rooms. */
   rooms?: string[];
+  /** Rate limits and quotas: seconds until it can be tried again. */
+  retryAfter?: number;
 }
