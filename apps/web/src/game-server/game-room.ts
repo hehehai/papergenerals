@@ -142,6 +142,8 @@ export class GameRoom extends DurableObject<Env> {
   /** Bench reactions waiting for the next merged broadcast, and the recent ones (pollers). */
   private pendingEmotes = new Map<string, EmoteReaction>();
   private emoteTimer: ReturnType<typeof setTimeout> | null = null;
+  /** When the last merged broadcast went out (0: not since waking up). */
+  private lastEmoteFlush = 0;
   private recentEmotes: (EmoteReaction & { at: number })[] = [];
   /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
@@ -960,23 +962,31 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /**
-   * Bench reactions are merged for EMOTE_FLUSH_MS and then sent to everyone
-   * at once (「👏×5」): one message a second however many come in.
+   * Bench reactions go out merged (「👏×5」), at most one broadcast per
+   * EMOTE_FLUSH_MS however many come in. The first one after a quiet
+   * EMOTE_FLUSH_MS goes out at once; later ones wait for the end of that
+   * second. (A pending timer keeps the room from hibernating — billed
+   * duration — so a lone reaction does not start one.)
    */
   private queueReaction(key: string, id: EmoteId) {
     const k = `${key}|${id}`;
     const item = this.pendingEmotes.get(k);
     if (item) item.n++;
     else this.pendingEmotes.set(k, { key, id, n: 1 });
-    this.emoteTimer ??= setTimeout(() => this.flushReactions(), EMOTE_FLUSH_MS);
+    if (this.emoteTimer) return;
+    const wait = this.lastEmoteFlush + EMOTE_FLUSH_MS - Date.now();
+    if (wait <= 0) return this.flushReactions();
+    this.emoteTimer = setTimeout(() => this.flushReactions(), wait);
   }
 
   private flushReactions() {
+    if (this.emoteTimer) clearTimeout(this.emoteTimer);
     this.emoteTimer = null;
     const items = [...this.pendingEmotes.values()];
     this.pendingEmotes.clear();
     if (!items.length) return;
     const at = Date.now();
+    this.lastEmoteFlush = at;
     this.recentEmotes = [
       ...this.recentEmotes.filter((r) => at - r.at < RECENT_EMOTES_MS),
       ...items.map((r) => ({ ...r, at })),

@@ -83,8 +83,9 @@ export class PlayerRooms extends DurableObject<Env> {
   private async save() {
     const storage = this.ctx.storage;
     if (isEmpty(this.rec)) {
-      // Nothing left: forget the object entirely (storage and alarm).
-      await storage.deleteAlarm();
+      // Nothing left: forget the object entirely. deleteAll() removes the
+      // alarm too (compatibility date ≥ 2026-02-24, wrangler.toml), so no
+      // deleteAlarm() first — one row write less each time someone leaves.
       await storage.deleteAll();
       this.alarmAt = null;
       return;

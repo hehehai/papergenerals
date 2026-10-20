@@ -73,6 +73,8 @@ class FakeStorage {
   }
   async deleteAll() {
     this.map.clear();
+    // Like the runtime at our compatibility date (≥ 2026-02-24).
+    this.alarm = null;
   }
   async setAlarm(at: number) {
     this.alarm = at;

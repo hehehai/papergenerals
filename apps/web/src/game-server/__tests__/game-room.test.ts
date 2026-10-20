@@ -815,32 +815,60 @@ describe("坐下来下一盘 / 继续看下一局 (观战 W2)", () => {
 });
 
 describe("贴图表情 (观战 W2)", () => {
-  it("bench reactions: merged a second, to everyone; only ids", async () => {
-    vi.useFakeTimers({ toFake: ["Date", "setTimeout"] });
+  it("bench reactions: the first at once, then merged a second, to everyone; only ids", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     vi.setSystemTime(1_000_000);
     const w = world();
     const { h } = await playing(w);
     const s1 = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
     const s2 = await w.join("ABCD", fans[1]!, { ip: "10.1.0.2" });
+    const s3 = await w.join("ABCD", fans[2]!, { ip: "10.1.0.3" });
+    const emotes = () => h.messages().filter((m) => m.t === "emotes");
+    // a reaction after a quiet second: out at once (no timer keeps the room awake)
     await w.say("ABCD", s1, { t: "emote", id: "clap" });
-    vi.setSystemTime(1_004_000); // (1 every 3 s)
-    await w.say("ABCD", s1, { t: "emote", id: "clap" });
+    expect(emotes()).toHaveLength(1);
+    expect(h.last("emotes")!.items).toEqual([
+      { key: stateOf(s1).you.key, id: "clap", n: 1 },
+    ]);
+    // more within that second: merged into one broadcast at its end
+    await vi.advanceTimersByTimeAsync(300);
     await w.say("ABCD", s2, { t: "emote", id: "wow" });
-    expect(h.last("emotes")).toBeUndefined();
-    await vi.advanceTimersByTimeAsync(1000);
-    const sent = h.messages().filter((m) => m.t === "emotes");
-    expect(sent).toHaveLength(1);
+    await w.say("ABCD", s3, { t: "emote", id: "clap" });
+    expect(emotes()).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(699);
+    expect(emotes()).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(emotes()).toHaveLength(2);
     const items = h.last("emotes")!.items;
     expect(items).toEqual([
-      { key: stateOf(s1).you.key, id: "clap", n: 2 },
       { key: stateOf(s2).you.key, id: "wow", n: 1 },
+      { key: stateOf(s3).you.key, id: "clap", n: 1 },
     ]);
     expect(s2.last("emotes")?.items).toEqual(items);
+    // later: quiet again, so the next one is out at once; the same person
+    // on two pages within that second: one item, n = 2
+    await vi.advanceTimersByTimeAsync(3000);
+    const s1b = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    await w.say("ABCD", s2, { t: "emote", id: "wow" });
+    expect(emotes()).toHaveLength(3);
+    await w.say("ABCD", s1, { t: "emote", id: "boom" });
+    await w.say("ABCD", s1b, { t: "emote", id: "boom" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(emotes()).toHaveLength(4);
+    expect(h.last("emotes")!.items).toEqual([
+      { key: stateOf(s1).you.key, id: "boom", n: 2 },
+    ]);
     // a polling client gets the recent ones with its state
     const polled = (await (
-      await w.poll("ABCD", fans[2]!, { watch: true, ip: "10.1.0.3" })
+      await w.poll("ABCD", fans[3]!, { watch: true, ip: "10.1.0.4" })
     ).json()) as RoomPollResponse;
-    expect(polled.emotes?.map((r) => r.id)).toEqual(["clap", "wow"]);
+    expect(polled.emotes?.map((r) => r.id)).toEqual([
+      "clap",
+      "wow",
+      "clap",
+      "wow",
+      "boom",
+    ]);
   });
 
   it("one emote every 3 seconds; players don't react on the bench", async () => {
