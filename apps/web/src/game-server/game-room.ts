@@ -54,8 +54,6 @@ import {
   startRematch,
 } from "./room-data";
 
-export { type Identity, IDENTITY_HEADER };
-
 interface Attachment {
   identity: Identity;
 }

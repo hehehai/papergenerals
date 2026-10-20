@@ -1,6 +1,6 @@
 import { type Dictionary, insert, t } from "intlayer";
 
-/** A game room (/r/$code): room-view.tsx and room-waiting.tsx. */
+/** A game room (/r/$code): the files of room/ (room view, waiting page, result). */
 const roomContent = {
   key: "room",
   content: {

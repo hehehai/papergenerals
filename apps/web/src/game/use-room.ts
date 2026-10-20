@@ -79,7 +79,7 @@ function initialTransport(): RoomTransport {
 
 /**
  * Something to tell the player (shown as a HUD toast, translated by code in
- * room-view.tsx). `text` is the server's Chinese message, a fallback for
+ * room/notice-text.ts). `text` is the server's Chinese message, a fallback for
  * codes the page doesn't know.
  */
 export interface RoomNotice {

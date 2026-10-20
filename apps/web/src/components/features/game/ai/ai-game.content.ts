@@ -1,6 +1,6 @@
 import { type Dictionary, insert, t } from "intlayer";
 
-/** 人机对战 (/ai): setup page, HUD, level picker, result (ai-game-view.tsx). */
+/** 人机对战 (/ai): setup page, HUD, level picker, new game panel, result (ai/). */
 const aiGameContent = {
   key: "ai-game",
   content: {

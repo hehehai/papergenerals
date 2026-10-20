@@ -1,8 +1,8 @@
 import { type Dictionary, insert, t } from "intlayer";
 
 /**
- * In-game HUD shared by rooms and 人机对战 (game-hud.tsx): player cards,
- * move list, chat, sticky notes, mobile dock.
+ * In-game HUD shared by rooms and 人机对战 (hud/): player cards, move
+ * list, chat, sticky notes, mobile dock.
  */
 const gameHudContent = {
   key: "game-hud",

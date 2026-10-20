@@ -1,8 +1,9 @@
 import { type Dictionary, insert, plural, t } from "intlayer";
 
 /**
- * 棋子工坊 (/workshop): workshop-view.tsx, workshop-set-card.tsx,
- * piece-set-picker.tsx, workshop-decor-panel.tsx, workshop-sound-panel.tsx.
+ * 棋子工坊 (/workshop): the files of components/features/game/workshop/
+ * (workshop-view, workshop-draw-tools, workshop-set-card, piece-set-picker,
+ * workshop-decor-panel, workshop-sound-panel, piece-labels).
  * Set, sticker and theme names: game/sets/sets.content.ts,
  * game/stickers/stickers.content.ts.
  */
