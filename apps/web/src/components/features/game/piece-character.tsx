@@ -5,20 +5,41 @@ import { slotChar } from "@/game/piece-names";
 
 /**
  * PNG data URL of a built-in character (paper cut-out with its white
- * border), 森林套装 by default. Drawn on the client once per set + type +
- * side and cached; loads rough.js and the set's chunk lazily.
+ * border), 森林套装 by default, at most `px` device pixels on its longer
+ * side. Drawn on the client once per set + type + side (+ size) and cached;
+ * loads rough.js and the set's chunk lazily.
  */
 export async function pieceCharacterUrl(
   type: SetPieceType,
   side: Side,
-  set: BuiltinArtId = "forest"
+  set: BuiltinArtId = "forest",
+  px?: number
 ): Promise<string> {
   const [{ loadSet }, { characterUrl }] = await Promise.all([
     import("@/game/sets"),
     import("@/game/sets/kit"),
   ]);
-  return characterUrl(await loadSet(set), type, side);
+  return characterUrl(await loadSet(set), type, side, px);
 }
+
+/** The character's paper cut-out itself (to draw on another canvas). */
+export async function pieceCharacterCanvas(
+  type: SetPieceType,
+  side: Side,
+  set: BuiltinArtId = "forest"
+): Promise<HTMLCanvasElement> {
+  const [{ loadSet }, { characterCutout }] = await Promise.all([
+    import("@/game/sets"),
+    import("@/game/sets/kit"),
+  ]);
+  return characterCutout(await loadSet(set), type, side).front;
+}
+
+/** Device pixels for a box of `size` CSS px (× DPR, at most 2, in steps). */
+const characterPx = (size: number) => {
+  const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  return Math.ceil((size * dpr) / 16) * 16;
+};
 
 export interface PieceCharacterProps {
   type: SetPieceType;
@@ -49,11 +70,13 @@ export function PieceCharacter({
   const chessWords = useGameWords("chess");
   useEffect(() => {
     let live = true;
-    void pieceCharacterUrl(type, side, set).then((u) => live && setSrc(u));
+    void pieceCharacterUrl(type, side, set, characterPx(size)).then(
+      (u) => live && setSrc(u)
+    );
     return () => {
       live = false;
     };
-  }, [type, side, set]);
+  }, [type, side, set, size]);
   return (
     <span
       className={`inline-flex shrink-0 items-end justify-center ${className ?? ""}`}

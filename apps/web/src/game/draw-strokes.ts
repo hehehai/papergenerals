@@ -6,6 +6,7 @@ import {
   type Variant,
 } from "@papergenerals/game";
 import { chessPieceFace, FONTS, pencil, pieceFace, sideColor } from "./art";
+import { withoutExt } from "./canvas-fonts";
 import { chessGlyphSvgPaths } from "./chess-glyphs";
 import { chessTypeOf, slotChar } from "./piece-names";
 
@@ -21,7 +22,7 @@ function cachedFace(char: string, side: Side) {
   if (c) return c;
   c = pieceFace(char, side, 256);
   // Only cache once the brush font is in (otherwise it's a fallback glyph).
-  if (document.fonts?.check(`40px ${FONTS.brush}`, char))
+  if (document.fonts?.check(`40px ${withoutExt(FONTS.brush)}`, char))
     faces.set(side + char, c);
   return c;
 }

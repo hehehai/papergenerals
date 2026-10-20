@@ -112,6 +112,23 @@ const MARK_COLORS: Record<BoardMarkColor, string> = {
 };
 
 const NO_LABELS: PaperLabels = { title: "", motto: "", redFirst: "" };
+/**
+ * On-demand rendering. A board where nothing moves still "boils" (the pencil
+ * lines jitter 8 times a second) and its pieces idle (sway, breathe, bounce):
+ * it is redrawn at the boil rate or at the rate its idle animation needs to
+ * look smooth (sway / breathe move well under a pixel per frame at these
+ * rates), instead of at the display rate. Moves, captures, the camera
+ * moving, a piece lifting or a finger on the board run at the display rate.
+ */
+const BOIL_MS = 125;
+const IDLE_FPS: Record<IdleAnim, number> = {
+  still: 0,
+  sway: 15,
+  breathe: 20,
+  bounce: 30,
+};
+/** A selected piece hopping, lesson targets pulsing. */
+const LIVELY_FPS = 30;
 const MAX_RENDER_PIXEL_RATIO = 1.5;
 const MAX_GAME_RENDER_PIXEL_RATIO = 1.25;
 const SHADOW_MAP_SIZE = 1024;
@@ -216,7 +233,25 @@ export class BoardScene {
   private flip = 0;
   private loop: SceneLoop;
   private lastBoil = 0;
-  private idleRenderFrame = false;
+  /** Something changed since the last frame drawn: draw the next one. */
+  private dirty = true;
+  private lastRender = 0;
+  /**
+   * Shaders: bumped when materials may be new (pieces, figures, a variant);
+   * they compile in the background (KHR_parallel_shader_compile) before the
+   * next frame instead of stalling the page inside it.
+   */
+  private shaderEpoch = 0;
+  private compiledEpoch = -1;
+  private compiling = false;
+  /** KHR_parallel_shader_compile: without it compiling ahead gains nothing. */
+  private parallelCompile: boolean;
+  private rendered = false;
+  private firstFrameDone!: () => void;
+  /** Resolves when the board is first drawn (keep a loading note until then). */
+  readonly firstFrame = new Promise<void>((resolve) => {
+    this.firstFrameDone = resolve;
+  });
   private timer = new THREE.Timer();
   private faceTextures = new Map<string, THREE.CanvasTexture>();
   private sideTextures = new Map<Side, THREE.CanvasTexture>();
@@ -273,9 +308,18 @@ export class BoardScene {
     );
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // The light never moves: the shadow map is redrawn only when pieces
+    // move (see frame), not when the camera turns.
+    this.renderer.shadowMap.autoUpdate = false;
+    this.parallelCompile = this.renderer.extensions.has(
+      "KHR_parallel_shader_compile"
+    );
     this.renderer.localClippingEnabled = true;
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.touchAction = "none";
+    // Paper until the first frame is drawn (a fresh canvas shows black).
+    this.renderer.setClearColor(Art.INK.paper);
+    this.renderer.clear();
     container.appendChild(this.renderer.domElement);
 
     this.scene.background = new THREE.Color(Art.INK.paper);
@@ -375,6 +419,9 @@ export class BoardScene {
     el.addEventListener("dblclick", this.onDoubleClick);
     el.addEventListener("contextmenu", this.onContextMenu);
     this.loop = new SceneLoop(container, this.frame);
+    // Dragging / zooming / arrow keys: draw at once, even mid-sleep.
+    this.controls.addEventListener("start", this.loop.wake);
+    this.controls.addEventListener("change", this.loop.wake);
   }
 
   // ------------------------------------------------------------ public API
@@ -395,6 +442,7 @@ export class BoardScene {
     if (variant === this.geo.variant && labels === this.labels) return;
     this.geo = boardGeometry(variant);
     this.labels = labels;
+    this.shaderEpoch++;
     // Stop running moves / capture effects: their pieces are gone.
     this.epoch++;
     this.tweens.clear();
@@ -551,6 +599,7 @@ export class BoardScene {
     this.board = cloneBoard(board);
     this.lost = { r: [...lost.r], b: [...lost.b] };
     this.epoch++;
+    this.invalidate();
     const seen = new Set<number>();
     const { files, ranks } = this.geo;
     for (let y = 0; y < ranks; y++)
@@ -1201,6 +1250,7 @@ export class BoardScene {
       if (existing.type !== type) this.setPieceType(existing, type);
       return existing;
     }
+    this.shaderEpoch++;
     const root = new THREE.Group();
     const lift = new THREE.Group();
     root.add(lift);
@@ -1248,6 +1298,8 @@ export class BoardScene {
   }
 
   private refreshFigure(v: PieceView) {
+    this.invalidate();
+    this.shaderEpoch++;
     if (v.figure) {
       v.holder.remove(v.figure);
       disposeFigure(v.figure);
@@ -1312,6 +1364,7 @@ export class BoardScene {
   }
 
   private composeOverlay() {
+    this.invalidate();
     wipe(this.ovCtx);
     this.ovCtx.drawImage(this.markCanvas, 0, 0);
     this.ovCtx.drawImage(this.trailCanvas, 0, 0);
@@ -1421,7 +1474,16 @@ export class BoardScene {
   }
 
   private tween(dur: number, fn: (t: number) => void) {
-    return this.tweens.add(dur, fn);
+    const done = this.tweens.add(dur, fn);
+    this.invalidate();
+    return done;
+  }
+
+  /** The scene changed: draw it on the next display frame. */
+  private invalidate() {
+    this.dirty = true;
+    // (Constructor: the loop starts with a frame of its own.)
+    this.loop?.wake();
   }
 
   private resize() {
@@ -1447,6 +1509,7 @@ export class BoardScene {
    * (portrait ↔ landscape picks another camera tilt).
    */
   private reframe(fresh: boolean) {
+    this.invalidate();
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     if (!w || !h) return;
@@ -1672,23 +1735,48 @@ export class BoardScene {
     return paperSquare;
   }
 
-  private frame = (now: number) => {
-    if (this.disposed) return;
+  /** Redraw rate of the idle animations on the board (0: boil only). */
+  private idleFps() {
+    let fps = 0;
+    for (const side of ["r", "b"] as const)
+      fps = Math.max(fps, IDLE_FPS[this.idleAnim(side)]);
+    return this.pieces.size ? fps : 0;
+  }
+
+  /** One display frame: returns how long the scene may sleep (ms). */
+  private frame = (now: number): number => {
+    if (this.disposed) return 0;
     this.timer.update(now);
+    const tweening = this.tweens.size > 0;
     this.tweens.advance(now);
     const controlsChanged = this.controls.update();
     this.clampNudge();
-    // Full-screen game scenes are GPU-bound. Keep timers, tweens and camera
-    // damping on every RAF, but update/render idle poses at half rate. Camera
-    // interaction and piece tweens stay at the display refresh rate.
-    if (this.canNudge && !controlsChanged && this.tweens.size === 0) {
-      this.idleRenderFrame = !this.idleRenderFrame;
-      if (this.idleRenderFrame) return;
+    let lifting = false;
+    let lively = this.pulsing;
+    for (const v of this.pieces.values()) {
+      if (Math.abs(v.liftTarget - v.lift.position.y) > 1e-3) lifting = true;
+      if (v.liftTarget) lively = true;
     }
+    const active =
+      tweening ||
+      this.tweens.size > 0 ||
+      controlsChanged ||
+      lifting ||
+      this.pointers.size > 0;
+    const fps = Math.max(lively ? LIVELY_FPS : 0, this.idleFps());
+    const nextIdle = () =>
+      Math.min(
+        this.lastBoil + BOIL_MS,
+        fps ? this.lastRender + 1000 / fps : Infinity
+      ) - now;
+    const boilTick = now - this.lastBoil >= BOIL_MS;
+    const animDue = fps > 0 && now - this.lastRender >= 1000 / fps - 4;
+    if (!active && !this.dirty && !boilTick && !animDue)
+      return Math.max(0, nextIdle());
+
     const t = this.timer.getElapsed();
     if (this.pulsing)
       this.pulseMesh.material.opacity = 0.5 + 0.5 * Math.sin(t * 4.2) ** 2;
-    const boilTick = now - this.lastBoil > 125;
     if (boilTick) {
       this.lastBoil = now;
       this.boil.value = Math.floor(Math.random() * 100);
@@ -1723,6 +1811,33 @@ export class BoardScene {
           v.figure.scale.setScalar(1 + (Math.random() - 0.5) * 0.02);
       }
     }
+    if (this.parallelCompile && this.compiledEpoch !== this.shaderEpoch) {
+      // New materials: compile their shaders off the main thread first, and
+      // keep the last frame on screen meanwhile (moves and effects are
+      // time-based, they just skip ahead).
+      if (!this.compiling) {
+        this.compiling = true;
+        const epoch = this.shaderEpoch;
+        const done = () => {
+          this.compiling = false;
+          this.compiledEpoch = epoch;
+          this.invalidate();
+        };
+        this.renderer.compileAsync(this.scene, this.camera).then(done, done);
+      }
+      return 16;
+    }
+    // Shadows follow the pieces: every frame while they move, else with
+    // the boil (idle poses drift by far less than a pixel in between).
+    if (tweening || lifting || this.dirty || boilTick || lively)
+      this.renderer.shadowMap.needsUpdate = true;
+    this.dirty = false;
+    this.lastRender = now;
     this.renderer.render(this.scene, this.camera);
+    if (!this.rendered) {
+      this.rendered = true;
+      this.firstFrameDone();
+    }
+    return active ? 0 : Math.max(0, nextIdle());
   };
 }

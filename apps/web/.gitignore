@@ -66,3 +66,6 @@ dev-dist
 
 # 新手教程配音: generated mp3 files (scripts/tutorial-audio.mjs); the manifest is committed
 /.tutorial-audio
+
+# performance scripts output (scripts/perf)
+/perf-results

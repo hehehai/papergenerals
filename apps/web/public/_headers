@@ -1,0 +1,13 @@
+# Cloudflare static assets (docs/性能.md §缓存). Built files under /assets/
+# have a content hash in their name: cache them for good. The rest keeps a
+# fixed name: a day, then revalidated in the background.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/audio/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/cursors/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/favicon.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

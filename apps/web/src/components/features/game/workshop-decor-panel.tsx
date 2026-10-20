@@ -54,7 +54,8 @@ export interface DecorControlsProps {
   stickers: Sticker[];
   armed: StickerId | null;
   onArm: (id: StickerId | null) => void;
-  thumbs: Record<StickerId, string> | null;
+  /** Palette thumbnail of a sticker, null while it is being drawn. */
+  thumbOf: (id: StickerId) => string | null;
   selected: Sticker | null;
   onPatch: (patch: Partial<Sticker>) => void;
   onRemove: () => void;
@@ -76,7 +77,7 @@ export function DecorControls({
   stickers,
   armed,
   onArm,
-  thumbs,
+  thumbOf,
   selected: sel,
   onPatch,
   onRemove,
@@ -217,9 +218,9 @@ export function DecorControls({
                   stroke={on ? "#e0572e" : "#4a4558"}
                   strokeWidth={on ? 2.4 : 1.3}
                 />
-                {thumbs && (
+                {thumbOf(id) && (
                   <img
-                    src={thumbs[id]}
+                    src={thumbOf(id)!}
                     alt=""
                     className="size-full object-contain"
                     draggable={false}

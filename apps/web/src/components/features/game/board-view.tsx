@@ -81,11 +81,14 @@ export function BoardView({
     (async () => {
       try {
         const { labels } = paperRef.current;
-        await loadGameFonts(
-          paperRef.current.locale,
-          labels.title + labels.motto + labels.redFirst
-        );
-        const { BoardScene } = await import("@/game/board-scene");
+        // The fonts and the 3D code (three.js) download side by side.
+        const [{ BoardScene }] = await Promise.all([
+          import("@/game/board-scene"),
+          loadGameFonts(
+            paperRef.current.locale,
+            labels.title + labels.motto + labels.redFirst
+          ),
+        ]);
         if (cancelled || !containerRef.current) return;
         const scene = new BoardScene(containerRef.current, {
           variant,
@@ -100,8 +103,12 @@ export function BoardView({
         // Panning once is proof enough that the player found it.
         scene.onNudge = () => dismissRef.current();
         sceneRef.current = scene;
-        setLoading(false);
         readyRef.current(scene);
+        // 「正在削铅笔…」 until the board is drawn (its shaders compile in the
+        // background first).
+        void scene.firstFrame.then(() => {
+          if (!cancelled) setLoading(false);
+        });
       } catch (error) {
         console.error(error);
         setFailed(true);

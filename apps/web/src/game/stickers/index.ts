@@ -10,12 +10,7 @@
  * ./stickers.content.ts. A new category: a new `cat-<id>.ts` + one line in
  * `STICKER_CATEGORIES` below + its tab name in ./stickers.content.ts.
  */
-import {
-  type Side,
-  type Sticker,
-  STICKER_IDS,
-  type StickerId,
-} from "@papergenerals/game";
+import { type Side, type Sticker, type StickerId } from "@papergenerals/game";
 import { setSeed, sideColor } from "../art";
 import accessory from "./cat-accessory";
 import face from "./cat-face";
@@ -91,9 +86,11 @@ export function stickerColor(s: Pick<Sticker, "id" | "color">, side: Side) {
 }
 
 // ---------------------------------------------------------------- cut-out
+/** CPU-backed (drawn once, read back for thumbnails; see sets/kit.ts `canvas`). */
 function blank() {
   const c = document.createElement("canvas");
   c.width = c.height = STICKER_PX;
+  c.getContext("2d", { willReadFrequently: true });
   return c;
 }
 
@@ -171,11 +168,20 @@ export function stickerCanvases(id: StickerId, color: string): StickerCanvases {
 /** Thumbnail data URLs for the palette (own colour), drawn so far. */
 const thumbUrls = new Map<StickerId, string>();
 
+/** Palette thumbnails are shown ≤ 64 CSS px: 128 device px is plenty. */
+const THUMB_PX = 128;
+
 /** A sticker's palette thumbnail (data URL, own colour; drawn once). */
 export function stickerThumb(id: StickerId) {
   let u = thumbUrls.get(id);
   if (!u) {
-    u = stickerCanvases(id, STICKER_INFO[id].color).front.toDataURL();
+    const front = stickerCanvases(id, STICKER_INFO[id].color).front;
+    const c = document.createElement("canvas");
+    c.width = c.height = THUMB_PX;
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(front, 0, 0, THUMB_PX, THUMB_PX);
+    u = c.toDataURL();
     thumbUrls.set(id, u);
   }
   return u;
@@ -183,15 +189,6 @@ export function stickerThumb(id: StickerId) {
 
 /** Is this sticker's thumbnail drawn already? */
 export const hasStickerThumb = (id: StickerId) => thumbUrls.has(id);
-
-/** Every palette thumbnail (draws the missing ones now: ~1–3 s for all). */
-let allThumbs: Record<StickerId, string> | null = null;
-export function stickerThumbs() {
-  allThumbs ??= Object.fromEntries(
-    STICKER_IDS.map((id) => [id, stickerThumb(id)])
-  ) as Record<StickerId, string>;
-  return allThumbs;
-}
 
 /**
  * Size of a scale-1 sticker (the whole cut-out texture) in drawing-canvas

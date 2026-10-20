@@ -291,7 +291,13 @@ export function drawAvatar(
 export function renderAvatar(config: AvatarConfig, px: number) {
   const c = document.createElement("canvas");
   c.width = c.height = Math.max(8, Math.round(px));
-  drawAvatar(c.getContext("2d")!, config, c.width);
+  // CPU-backed: it is read back as a PNG at once; a GPU canvas would wait
+  // for the WebGL work queued in the GPU process (see sets/kit.ts `canvas`).
+  drawAvatar(
+    c.getContext("2d", { willReadFrequently: true })!,
+    config,
+    c.width
+  );
   return c;
 }
 

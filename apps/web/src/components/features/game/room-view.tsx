@@ -54,6 +54,7 @@ import { ResultPanel, verdictFor } from "./result-panel";
 import { RoomWaiting } from "./room-waiting";
 import { shareOrCopy, useFlag, useRoomLink } from "./share";
 import { SoundButton } from "./sound-settings";
+import { testHooks } from "@/lib/test-hooks";
 
 export function RoomView({ code }: { code: string }) {
   const myDesigns = useMyDesigns();
@@ -255,7 +256,7 @@ export function RoomView({ code }: { code: string }) {
 
   // Test hook (dev only): click a board square without raycasting.
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
+    if (!testHooks()) return;
     (window as unknown as { __pg?: unknown }).__pg = {
       click: onSquareClick,
       state: () => stateRef.current,

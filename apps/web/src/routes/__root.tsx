@@ -6,6 +6,7 @@ import {
   Scripts,
   useRouterState,
 } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { IntlayerProvider } from "react-intlayer";
 import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
@@ -15,6 +16,7 @@ import {
   createOrganizationSchema,
   createWebSiteSchema,
 } from "@/lib/json-ld";
+import { loadExtFontsWhenIdle } from "@/lib/ext-fonts";
 import { HTML_LANG, toLocale, useUrlLocale } from "@/lib/i18n";
 import type { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
@@ -69,6 +71,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 });
 
 function RootDocument() {
+  useEffect(loadExtFontsWhenIdle, []);
   // Everything except the admin panel is drawn on notebook paper (always light).
   const paper = useRouterState({
     select: (s) => !s.location.pathname.startsWith("/panel"),

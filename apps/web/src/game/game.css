@@ -8,16 +8,26 @@
   --pg-sticky: #fff3a8;
   --pg-sticky-blue: #d0ebff;
   --pg-muted: #8a7a6a;
-  --pg-font-hand: "Long Cang", "Ma Shan Zheng", "Noto Serif SC", serif;
-  --pg-font-brush: "Ma Shan Zheng", "Long Cang", "Noto Serif SC", serif;
-  --pg-font-cute: "ZCOOL KuaiLe", "Long Cang", sans-serif;
+  --pg-font-hand:
+    "Long Cang", "Long Cang Ext", "Ma Shan Zheng", "Ma Shan Zheng Ext",
+    "Noto Serif SC", serif;
+  --pg-font-brush:
+    "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext",
+    "Noto Serif SC", serif;
+  --pg-font-cute:
+    "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext", "Long Cang", "Long Cang Ext", sans-serif;
 }
 
 /* English pages: same swap as the doodle fonts (doodle.css). */
 :root:lang(en) {
-  --pg-font-hand: "Caveat", "Long Cang", "Ma Shan Zheng", cursive;
-  --pg-font-brush: "Caveat Brush", "Ma Shan Zheng", "Long Cang", serif;
-  --pg-font-cute: "Patrick Hand", "ZCOOL KuaiLe", sans-serif;
+  --pg-font-hand:
+    "Caveat", "Long Cang Glyphs", "Long Cang Ext", "Ma Shan Zheng Glyphs",
+    "Ma Shan Zheng Ext", cursive;
+  --pg-font-brush:
+    "Caveat Brush", "Ma Shan Zheng Glyphs", "Ma Shan Zheng Ext",
+    "Long Cang Glyphs", "Long Cang Ext", serif;
+  --pg-font-cute:
+    "Patrick Hand", "ZCOOL KuaiLe Glyphs", "ZCOOL KuaiLe Ext", sans-serif;
 }
 
 .pg-hand {

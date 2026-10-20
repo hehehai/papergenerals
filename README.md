@@ -274,6 +274,8 @@ pnpm run db:migrate                       # 应用迁移到本地 D1
 pnpm run cf-typegen                       # 生成 Cloudflare 绑定类型
 pnpm run build                            # 生产构建
 pnpm --filter web tutorial:audio          # 新手教程配音（两门课）：生成有变化的台词并上传到本地 R2（见 docs/教程开发.md）
+pnpm --filter web fonts                   # 改了中文文案后：重新生成中文字体子集（见 docs/性能.md §3.1）
+node apps/web/scripts/perf/load.mjs       # 性能测量（加载 / 对局 / 跳转，见 docs/性能.md §1）
 ```
 
 ---
@@ -363,6 +365,7 @@ papergenerals/
 | [docs/棋种开发.md](docs/棋种开发.md)                                                 | 棋种抽象（规则、协议、存档、棋盘几何）、国际象棋的规则 / 电脑 / 界面与怎么加一种棋 |
 | [docs/教程开发.md](docs/教程开发.md)                                                 | 新手教程：课程数据、步骤引擎、棋盘标记、配音生成与上传、读音覆盖、怎么加一步       |
 | [docs/需求-新手教程.md](docs/需求-新手教程.md)                                       | 新手教程的需求（页面、步骤类型、课程大纲、配音）                                   |
+| [docs/性能.md](docs/性能.md)                                                         | 性能：测量脚本和方法、前后对比、字体子集、按需渲染、给后续的建议                   |
 | [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 已完成：AI 润色换 doubao、隐藏付费、手绘组合头像                                   |
 | [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                                                       |
 | [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                                                     |
