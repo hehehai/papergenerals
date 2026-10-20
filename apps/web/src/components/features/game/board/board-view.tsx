@@ -14,6 +14,7 @@ import { viewport } from "@/game/view-framing";
 import { cn } from "@/lib/utils";
 import { useBoardInsets } from "./board-insets";
 import { BoardNudgeHint, useBoardNudgeHint } from "./board-nudge-hint";
+import { usePaperLabels } from "./paper-labels";
 
 interface BoardViewProps {
   /** 棋种: the board drawn (a new scene when it changes). */
@@ -65,17 +66,13 @@ export function BoardView({
   const { locale } = useLocale();
   const canvasLocale = toCanvasLocale(locale);
   // Read when the scene is created (once per variant).
-  const paper = variant === "chess" ? c.paperChess : c.paper;
+  const labels = usePaperLabels()[variant];
   const paperRef = useRef({
     locale: canvasLocale,
-    labels: { title: "", motto: "", redFirst: "" },
+    labels,
     aria: c.ariaBoard.value,
   });
-  paperRef.current.labels = {
-    title: paper.title.value,
-    motto: paper.motto.value,
-    redFirst: paper.redFirst.value,
-  };
+  paperRef.current.labels = labels;
 
   useEffect(() => {
     let cancelled = false;

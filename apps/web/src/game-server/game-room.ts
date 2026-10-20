@@ -1,31 +1,32 @@
-import { createDb, eq } from "@papergenerals/db";
-import { openRooms } from "@papergenerals/db/schema/rooms";
-import { games } from "@papergenerals/db/schema/game";
+/**
+ * GameRoom: one Durable Object per room (Cloudflare). It seats players,
+ * checks every move with the game rules, runs the clocks and chat, and
+ * talks to clients over WebSockets (hibernation: keep-alive pings are
+ * answered by the runtime) or the HTTP polling fallback. One alarm drives
+ * clocks, reconnect deadlines, poller sweeps and the idle TTL.
+ *
+ * Its parts: the stored record and its rules (room-data.ts), the polling
+ * clients (room-pollers.ts), the D1 writes (room-records.ts).
+ */
 import {
   avatarOf,
   publicPieceSet,
   type ChatLine,
   type ClientMessage,
-  type Clocks,
   clientMessageSchemaFor,
   createGame,
   type EndReason,
-  encodeStoredMoves,
   gameFromMoves,
   type GameResult,
-  type Move,
-  type PieceSetDesigns,
   type PlayerInfo,
   QUICK_CHAT_FALLBACK,
   ROOM_PING,
-  ROOM_POLL_TIMEOUT_MS,
   ROOM_PONG,
   type RoomErrorCode,
   type RoomPollResponse,
   type RoomSettings,
   type RoomState,
   roomSettingsSchema,
-  serializeAvatar,
   type ServerMessage,
   type Side,
   normalizeRoomSettings,
@@ -35,10 +36,25 @@ import {
 } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
 import { decodeIdentity, type Identity, IDENTITY_HEADER } from "./identity";
+import { POLL_PERSIST_GAP_MS, RoomPollers } from "./room-pollers";
+import { recordGame, syncOpenRoom } from "./room-records";
+import {
+  CHAT_HISTORY,
+  ChatThrottle,
+  flaggedSide,
+  freshRoom,
+  nextAlarmAt,
+  RECONNECT_GRACE_MS,
+  type RoomData,
+  ROOM_TTL_MS,
+  type Seat,
+  seatFor,
+  sideOf,
+  startGame,
+  startRematch,
+} from "./room-data";
 
 export { type Identity, IDENTITY_HEADER };
-
-interface Seat extends Identity {}
 
 interface Attachment {
   identity: Identity;
@@ -49,66 +65,14 @@ interface Conn {
   send(msg: ServerMessage): void;
 }
 
-/** A client on the HTTP polling fallback (`GET /state` + `POST /send`). */
-interface Poller {
-  identity: Identity;
-  lastSeen: number;
-}
-
-interface Persisted {
-  code: string;
-  hostId: string | null;
-  /** `variant` (棋种) lives here; rooms stored before variants get xiangqi on load. */
-  settings: RoomSettings;
-  status: RoomState["status"];
-  seats: Record<Side, Seat | null>;
-  moves: Move[];
-  clocks: Clocks | null;
-  result: GameResult | null;
-  reason: EndReason | null;
-  designs: Record<Side, PieceSetDesigns | null>;
-  drawOffer: Side | null;
-  rematch: Record<Side, boolean>;
-  round: number;
-  startedAt: number | null;
-  chat: ChatLine[];
-  /** When a seated player disconnected mid-game: deadline to come back. */
-  awayDeadline: Record<Side, number | null>;
-  createdAt: number;
-  /** Non-playing rooms are forgotten at this time if nobody is connected. */
-  expiresAt?: number;
-  /** Whether this room currently has a row in the public room list (D1). */
-  inDirectory?: boolean;
-}
-
-const RECONNECT_GRACE_MS = 90_000;
-/** Chat throttle per player: at most one line a second and 20 a minute. */
-const CHAT_MIN_INTERVAL_MS = 1_000;
-const CHAT_PER_MINUTE = 20;
-const CHAT_HISTORY = 30;
-/** Empty rooms are forgotten after a day. */
-const ROOM_TTL_MS = 24 * 60 * 60_000;
-/**
- * While polling clients exist, the room alarm re-checks them this often
- * (alarm-driven, not a timer: timers keep a Durable Object out of hibernation
- * and bill duration the whole time).
- */
-const POLL_SWEEP_MS = 30_000;
-/** Persist a poller's lastSeen on polls this far apart (slow/hidden polling). */
-const POLL_PERSIST_GAP_MS = 8_000;
-
 export const ROOM_HEADER = "x-pg-room";
 
 export class GameRoom extends DurableObject<Env> {
-  private data: Persisted | null = null;
+  private data: RoomData | null = null;
   private game: VariantGame = createGame();
-  /**
-   * Polling clients. Persisted on join/leave and on slow polls (≥ 8 s apart,
-   * when the object may hibernate in between) — not on every 5 s poll.
-   */
-  private pollers = new Map<string, Poller>();
-  /** Recent chat timestamps per player (throttle; reset by hibernation). */
-  private chatTimes = new Map<string, number[]>();
+  /** Polling clients (compatibility mode). */
+  private pollers: RoomPollers;
+  private chat = new ChatThrottle();
   /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
   /** Since this instance woke up (dev diagnostics, see debugInfo). */
@@ -118,20 +82,20 @@ export class GameRoom extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    this.pollers = new RoomPollers(ctx.storage);
     // Keep-alive pings are answered by the runtime without waking the room.
     ctx.setWebSocketAutoResponse(
       new WebSocketRequestResponsePair(ROOM_PING, ROOM_PONG)
     );
     ctx.blockConcurrencyWhile(async () => {
-      const stored = (await ctx.storage.get<Persisted>("room")) ?? null;
+      const stored = (await ctx.storage.get<RoomData>("room")) ?? null;
       if (stored) {
         // Rooms stored before variants: xiangqi.
         stored.settings = normalizeRoomSettings(stored.settings);
         this.game = gameFromMoves(stored.settings.variant, stored.moves);
       }
       this.data = stored;
-      for (const p of (await ctx.storage.get<Poller[]>("pollers")) ?? [])
-        if (p?.identity?.id) this.pollers.set(p.identity.id, p);
+      await this.pollers.load();
     });
   }
 
@@ -146,7 +110,7 @@ export class GameRoom extends DurableObject<Env> {
   async init(code: string, settings: RoomSettings, host: Identity) {
     if (this.data && (this.data.status !== "waiting" || this.data.moves.length))
       throw new Error("room_in_use");
-    this.data = this.fresh(code, roomSettingsSchema.parse(settings), host.id);
+    this.data = freshRoom(code, roomSettingsSchema.parse(settings), host.id);
     this.game = createGame(this.data.settings.variant);
     await this.save();
     await this.scheduleAlarm();
@@ -210,7 +174,7 @@ export class GameRoom extends DurableObject<Env> {
           { status: 404 }
         );
       // Opening an unknown code creates a private friendly room hosted by the visitor.
-      this.data = this.fresh(
+      this.data = freshRoom(
         code,
         roomSettingsSchema.parse({ listed: false }),
         identity.id
@@ -265,12 +229,11 @@ export class GameRoom extends DurableObject<Env> {
   private async pollState(identity: Identity): Promise<Response> {
     const messages: ServerMessage[] = [];
     const now = Date.now();
-    const prev = this.pollers.get(identity.id);
-    this.pollers.set(identity.id, { identity, lastSeen: now });
+    const prev = this.pollers.seen(identity, now);
     if (!prev) {
       const notice = await this.seat(identity);
       await this.save();
-      await this.savePollers();
+      await this.pollers.save();
       if (notice)
         messages.push({ t: "error", code: "notice", message: notice });
       this.broadcastPresence();
@@ -278,7 +241,7 @@ export class GameRoom extends DurableObject<Env> {
     } else if (now - prev.lastSeen >= POLL_PERSIST_GAP_MS) {
       // Slow polling (hidden tab / ended game): the object may hibernate
       // between polls and lose memory, so keep lastSeen in storage too.
-      await this.savePollers();
+      await this.pollers.save();
     }
     return this.pollResponse(identity, messages);
   }
@@ -331,11 +294,6 @@ export class GameRoom extends DurableObject<Env> {
     });
   }
 
-  private activePoller(id: string, now = Date.now()) {
-    const p = this.pollers.get(id);
-    return !!p && now - p.lastSeen <= ROOM_POLL_TIMEOUT_MS;
-  }
-
   /**
    * Polling clients that stopped polling leave like a closed socket. Runs from
    * the room alarm (every ~30 s while pollers exist); presence in states is
@@ -343,20 +301,10 @@ export class GameRoom extends DurableObject<Env> {
    * seat/grace bookkeeping wait for the sweep.
    */
   private async sweepPollers() {
-    const now = Date.now();
-    const gone = [...this.pollers.values()].filter(
-      (p) => !this.activePoller(p.identity.id, now)
-    );
+    const gone = this.pollers.removeGone();
     if (!gone.length) return;
-    for (const p of gone) this.pollers.delete(p.identity.id);
-    await this.savePollers();
+    await this.pollers.save();
     for (const p of gone) await this.onGone(p.identity);
-  }
-
-  private async savePollers() {
-    if (this.pollers.size)
-      await this.ctx.storage.put("pollers", [...this.pollers.values()]);
-    else await this.ctx.storage.delete("pollers");
   }
 
   // ------------------------------------------------------------ client messages
@@ -443,7 +391,7 @@ export class GameRoom extends DurableObject<Env> {
       }
       case "chat":
       case "quick": {
-        if (!this.allowChat(identity.id))
+        if (!this.chat.allow(identity.id))
           return this.reject(
             conn,
             "rate_limited",
@@ -490,25 +438,6 @@ export class GameRoom extends DurableObject<Env> {
     await this.onLeave(ws);
   }
 
-  /** Simple per-player chat throttle (no Rate Limiting binding needed). */
-  private allowChat(id: string) {
-    const now = Date.now();
-    const recent = (this.chatTimes.get(id) ?? []).filter(
-      (t) => now - t < 60_000
-    );
-    const last = recent[recent.length - 1];
-    if (
-      (last !== undefined && now - last < CHAT_MIN_INTERVAL_MS) ||
-      recent.length >= CHAT_PER_MINUTE
-    ) {
-      this.chatTimes.set(id, recent);
-      return false;
-    }
-    recent.push(now);
-    this.chatTimes.set(id, recent);
-    return true;
-  }
-
   /**
    * The room's single alarm: clock flags and reconnect deadlines while
    * playing, poller sweeps while pollers exist, and the idle TTL otherwise.
@@ -538,33 +467,6 @@ export class GameRoom extends DurableObject<Env> {
 
   // ------------------------------------------------------------ seating
 
-  private fresh(
-    code: string,
-    settings: RoomSettings,
-    hostId: string
-  ): Persisted {
-    return {
-      code,
-      hostId,
-      settings,
-      status: "waiting",
-      seats: { r: null, b: null },
-      moves: [],
-      clocks: null,
-      result: null,
-      reason: null,
-      designs: { r: null, b: null },
-      drawOffer: null,
-      rematch: { r: false, b: false },
-      round: 1,
-      startedAt: null,
-      chat: [],
-      awayDeadline: { r: null, b: null },
-      createdAt: Date.now(),
-      expiresAt: Date.now() + ROOM_TTL_MS,
-    };
-  }
-
   /** Seat the visitor if possible. Returns a notice for the visitor, if any. */
   private async seat(identity: Identity): Promise<string | null> {
     const d = this.data!;
@@ -582,19 +484,7 @@ export class GameRoom extends DurableObject<Env> {
         d.seats[existing] = { ...old, name: seat.name, avatar: seat.avatar };
       return null;
     }
-    if (d.status !== "waiting") return null; // spectator
-    let side: Side | null = null;
-    const coin = (): Side => (Math.random() < 0.5 ? "r" : "b");
-    if (identity.id === d.hostId) {
-      const pref = d.settings.hostSide;
-      side = pref === "random" ? coin() : pref;
-      if (d.seats[side]) side = d.seats[other(side)] ? null : other(side);
-    } else if (!d.seats.r && !d.seats.b) {
-      // The host has not arrived yet: keep their preferred side free.
-      const hostPref = d.settings.hostSide === "b" ? "b" : "r";
-      side = other(hostPref);
-    } else if (!d.seats.r) side = "r";
-    else if (!d.seats.b) side = "b";
+    const side = seatFor(d, identity.id);
     if (!side) return null;
     d.seats[side] = seat;
     if (d.seats.r && d.seats.b) this.startGame();
@@ -603,36 +493,20 @@ export class GameRoom extends DurableObject<Env> {
 
   private startGame() {
     const d = this.data!;
-    const now = Date.now();
     this.game = createGame(d.settings.variant);
-    d.moves = [];
-    d.status = "playing";
-    d.startedAt = now;
-    d.result = null;
-    d.reason = null;
-    d.drawOffer = null;
-    d.rematch = { r: false, b: false };
-    d.awayDeadline = { r: null, b: null };
-    const tc = d.settings.timeControl;
-    d.clocks = tc ? { r: tc.initialMs, b: tc.initialMs, since: now } : null;
+    startGame(d);
   }
 
   private startRematch() {
     const d = this.data!;
-    d.seats = { r: d.seats.b, b: d.seats.r };
-    d.designs = { r: d.designs.b, b: d.designs.r };
-    d.round += 1;
-    this.startGame();
+    this.game = createGame(d.settings.variant);
+    startRematch(d);
     // Re-attach sockets' sides happens implicitly via sideOf(identity.id).
     void this.scheduleAlarm();
   }
 
   private sideOf(id: string): Side | null {
-    const d = this.data;
-    if (!d) return null;
-    if (d.seats.r?.id === id) return "r";
-    if (d.seats.b?.id === id) return "b";
-    return null;
+    return sideOf(this.data, id);
   }
 
   private async onLeave(ws: WebSocket) {
@@ -645,7 +519,7 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     if (!d) return;
     const stillHere =
-      this.activePoller(identity.id) ||
+      this.pollers.active(identity.id) ||
       this.ctx
         .getWebSockets(identity.id)
         .some((s) => s !== ws && s.readyState === WebSocket.OPEN);
@@ -665,10 +539,7 @@ export class GameRoom extends DurableObject<Env> {
   // ------------------------------------------------------------ clocks & deadlines
 
   private flagged(now: number): Side | null {
-    const c = this.data?.clocks;
-    if (!c || c.since === null) return null;
-    const side = this.game.turn;
-    return c[side] - (now - c.since) <= 0 ? side : null;
+    return flaggedSide(this.data?.clocks, this.game.turn, now);
   }
 
   private async checkDeadlines() {
@@ -692,24 +563,8 @@ export class GameRoom extends DurableObject<Env> {
   private async scheduleAlarm() {
     const d = this.data;
     if (!d) return;
-    const times: number[] = [];
-    if (d.status === "playing") {
-      if (d.clocks?.since != null)
-        times.push(d.clocks.since + d.clocks[this.game.turn] + 50);
-      for (const t of Object.values(d.awayDeadline)) if (t) times.push(t + 50);
-    } else times.push(d.expiresAt ?? Date.now() + ROOM_TTL_MS);
-    if (this.pollers.size) {
-      const oldest = Math.min(
-        ...[...this.pollers.values()].map((p) => p.lastSeen)
-      );
-      times.push(
-        Math.max(
-          oldest + ROOM_POLL_TIMEOUT_MS + 500,
-          Date.now() + POLL_SWEEP_MS
-        )
-      );
-    }
-    if (times.length) await this.armAlarm(Math.min(...times));
+    const at = nextAlarmAt(d, this.game.turn, this.pollers.oldest());
+    if (at !== null) await this.armAlarm(at);
   }
 
   /**
@@ -747,7 +602,7 @@ export class GameRoom extends DurableObject<Env> {
     d.awayDeadline = { r: null, b: null };
     d.expiresAt = now + ROOM_TTL_MS;
     try {
-      await this.record(result, reason, now);
+      await recordGame(this.env.DB, d, result, reason, now);
     } catch (error) {
       console.error("Failed to record game", error);
     }
@@ -757,38 +612,12 @@ export class GameRoom extends DurableObject<Env> {
     await this.scheduleAlarm();
   }
 
-  /** Persist the finished game to D1 (战绩) when a registered player took part. */
-  private async record(result: GameResult, reason: EndReason, now: number) {
-    const d = this.data!;
-    const red = d.seats.r;
-    const black = d.seats.b;
-    if (!red || !black) return;
-    if ((red.guest && black.guest) || d.moves.length === 0) return;
-    const db = createDb(this.env.DB);
-    await db.insert(games).values({
-      id: crypto.randomUUID(),
-      variant: d.settings.variant,
-      roomCode: d.code,
-      round: d.round,
-      redUserId: red.guest ? null : red.id,
-      blackUserId: black.guest ? null : black.id,
-      redName: red.name,
-      blackName: black.name,
-      result,
-      reason,
-      moves: encodeStoredMoves(d.moves),
-      plyCount: d.moves.length,
-      startedAt: new Date(d.startedAt ?? now),
-      endedAt: new Date(now),
-    });
-  }
-
   // ------------------------------------------------------------ messaging
 
   private playerInfos(): Record<Side, PlayerInfo | null> {
     const d = this.data!;
     const connected = (id: string) =>
-      this.activePoller(id) ||
+      this.pollers.active(id) ||
       this.ctx.getWebSockets(id).some((s) => s.readyState === WebSocket.OPEN);
     const info = (s: Seat | null): PlayerInfo | null =>
       s && {
@@ -811,8 +640,8 @@ export class GameRoom extends DurableObject<Env> {
         .filter((s) => s.readyState === WebSocket.OPEN)
         .map((s) => (s.deserializeAttachment() as Attachment).identity.id)
     );
-    for (const id of this.pollers.keys())
-      if (this.activePoller(id)) ids.add(id);
+    for (const id of this.pollers.ids())
+      if (this.pollers.active(id)) ids.add(id);
     return [...ids].filter((id) => !seated.has(id)).length;
   }
 
@@ -892,56 +721,9 @@ export class GameRoom extends DurableObject<Env> {
     await this.ctx.storage.put("room", this.data);
   }
 
-  /**
-   * Keep the public room list (D1 `open_rooms`) in sync: a room is listed only
-   * while it is waiting with exactly one seated player and `settings.listed`.
-   * Writes only when the listed state changes (cheap: ~2 D1 writes per room).
-   */
+  /** The public room list (D1 `open_rooms`), see room-records.ts. */
   private async syncDirectory(forceRemove = false) {
-    const d = this.data;
-    if (!d) return;
-    const host = d.seats.r ?? d.seats.b;
-    const openSide: Side | null = d.seats.r
-      ? d.seats.b
-        ? null
-        : "b"
-      : d.seats.b
-        ? "r"
-        : null;
-    const want =
-      !forceRemove &&
-      d.status === "waiting" &&
-      d.settings.listed !== false &&
-      !!host &&
-      !!openSide;
-    if (want === !!d.inDirectory) return;
-    try {
-      const db = createDb(this.env.DB);
-      if (want && host && openSide) {
-        const tc = d.settings.timeControl;
-        const values = {
-          variant: d.settings.variant,
-          hostName: host.name,
-          hostImage: host.image,
-          hostAvatar: serializeAvatar(avatarOf(host)),
-          openSide,
-          timeControl: tc
-            ? `${tc.initialMs / 60_000}+${tc.incrementMs / 1000}`
-            : null,
-          allowCustomPieces: d.settings.allowCustomPieces,
-          updatedAt: new Date(),
-        };
-        await db
-          .insert(openRooms)
-          .values({ code: d.code, ...values })
-          .onConflictDoUpdate({ target: openRooms.code, set: values });
-      } else {
-        await db.delete(openRooms).where(eq(openRooms.code, d.code));
-      }
-      d.inDirectory = want;
-    } catch (error) {
-      console.error("room directory sync failed", error);
-    }
+    if (this.data) await syncOpenRoom(this.env.DB, this.data, forceRemove);
   }
 }
 

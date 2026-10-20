@@ -1,38 +1,26 @@
-import type { Variant } from "@papergenerals/game";
+/**
+ * 首页: the title and menu (create / join a room, 人机, workshop), the
+ * player's or guest's card, the demo board, the login card for guests and
+ * the list of public rooms waiting for an opponent.
+ */
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import {
-  Cloud,
   DoodleButton,
   DoodleCard,
-  Flower,
-  Grass,
-  Heart,
   PaperPage,
-  PaperPlane,
   Pencil,
-  Rainbow,
-  Star,
-  StarGarland,
-  StickyNote,
-  Sun,
-  Whale,
 } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import type { BoardScene } from "@/game/board-scene";
-import { toCanvasLocale } from "@/game/canvas-fonts";
-import type { HomeDemo } from "@/game/home-demo";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
-import { BoardView } from "../board/board-view";
+import { PieceCharacter } from "../common/piece-character";
 import { CreateRoomButton } from "../room/create-room";
-import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
 import { JoinRoomButton } from "../room/join-room";
 import { OpenRoomsList } from "../room/open-rooms";
-import { PieceCharacter } from "../common/piece-character";
-import { VariantChips } from "../common/variant-ui";
-import { exposeTestHook } from "@/lib/test-hooks";
+import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
+import { DemoBoard } from "./home-demo-board";
+import { PageDecor, TitleSwoosh } from "./home-decor";
 
 export interface HomeUser {
   name: string;
@@ -59,109 +47,6 @@ export function HomeView({ user }: { user: HomeUser | null }) {
       .getElementById("open-rooms")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
-  // Autoplaying demo board: 中国象棋 and 国际象棋 take turns (home-demo.ts).
-  const board = useIntlayer("board");
-  const labelsRef = useRef({
-    xiangqi: {
-      title: board.paper.title.value,
-      motto: board.paper.motto.value,
-      redFirst: board.paper.redFirst.value,
-    },
-    chess: {
-      title: board.paperChess.title.value,
-      motto: board.paperChess.motto.value,
-      redFirst: board.paperChess.redFirst.value,
-    },
-  });
-  useEffect(() => {
-    labelsRef.current = {
-      xiangqi: {
-        title: board.paper.title.value,
-        motto: board.paper.motto.value,
-        redFirst: board.paper.redFirst.value,
-      },
-      chess: {
-        title: board.paperChess.title.value,
-        motto: board.paperChess.motto.value,
-        redFirst: board.paperChess.redFirst.value,
-      },
-    };
-  }, [
-    board.paper.title.value,
-    board.paper.motto.value,
-    board.paper.redFirst.value,
-    board.paperChess.title.value,
-    board.paperChess.motto.value,
-    board.paperChess.redFirst.value,
-  ]);
-  const [demoVariant, setDemoVariant] = useState<Variant>("xiangqi");
-  const demoSectionRef = useRef<HTMLElement>(null);
-  const coverRef = useRef<HTMLCanvasElement>(null);
-  const demo = useRef<HomeDemo | null>(null);
-  const demoPaused = useRef(false);
-  const alive = useRef(true);
-  const onReady = useCallback(
-    (scene: BoardScene) => {
-      void (async () => {
-        const { startHomeDemo } = await import("@/game/home-demo");
-        if (!alive.current || !coverRef.current) return;
-        // Reduced motion: no page turning and no switching by itself (the
-        // chips still switch the game).
-        const still = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
-        demo.current?.stop();
-        // Room for the chips at the bottom of the card.
-        scene.setSafeInsets({ left: 0, right: 0, top: 0, bottom: 40 });
-        demo.current = startHomeDemo({
-          scene,
-          cover: coverRef.current,
-          labels: labelsRef.current,
-          locale: toCanvasLocale(locale),
-          auto: !still,
-          animate: !still,
-          onVariant: setDemoVariant,
-        });
-        demo.current.setPaused(demoPaused.current);
-        exposeTestHook("__pgHomeDemo", demo.current);
-      })();
-    },
-    [locale]
-  );
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-      demo.current?.stop();
-      demo.current = null;
-    };
-  }, []);
-  useEffect(() => {
-    const section = demoSectionRef.current;
-    if (!section) return;
-    const update = () => {
-      demoPaused.current = document.hidden || !visible;
-      demo.current?.setPaused(demoPaused.current);
-    };
-    const rect = section.getBoundingClientRect();
-    let visible =
-      rect.bottom > 0 &&
-      rect.top < window.innerHeight &&
-      rect.width > 0 &&
-      rect.height > 0;
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = !!entry?.isIntersecting;
-      update();
-    });
-    observer.observe(section);
-    document.addEventListener("visibilitychange", update);
-    update();
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
 
   return (
     <PaperPage
@@ -256,53 +141,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
         </section>
 
         {/* middle: the demo board */}
-        <section
-          ref={demoSectionRef}
-          aria-label={c.demo.value}
-          className="relative flex min-w-0 flex-col max-lg:order-last max-lg:mt-4 lg:pt-36"
-        >
-          <BoardDecor variant={demoVariant} />
-          <DoodleCard
-            className="relative h-[clamp(340px,92vw,460px)] p-2 sm:h-[480px] lg:h-auto lg:max-h-[max(420px,calc(100dvh-19rem))] lg:w-full lg:max-w-[50rem] lg:self-center lg:aspect-[0.95] xl:aspect-[0.92]"
-            rotate={0.8}
-            seed="home-board"
-            tape="corners"
-            tone="white"
-          >
-            <div className="relative h-full overflow-hidden rounded-[6px]">
-              <BoardView
-                onReady={onReady}
-                onSquareClick={() => undefined}
-                orientation="r"
-              />
-              {/* the page that turns over when the demo changes games */}
-              <canvas
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                hidden
-                ref={coverRef}
-              />
-              <div className="absolute inset-x-0 bottom-1.5 z-10 flex justify-center">
-                <VariantChips
-                  aria-label={c.demoSwitch.value}
-                  onValueChange={(v) => demo.current?.show(v)}
-                  value={demoVariant}
-                />
-              </div>
-            </div>
-          </DoodleCard>
-          <Whale
-            animate="bob"
-            className="pointer-events-none absolute -right-2 -bottom-10 z-10 w-28 sm:w-36 lg:-bottom-12 lg:w-40"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-8 left-2 z-10 flex items-end"
-          >
-            <Grass className="w-10" />
-            <Flower className="-ml-1 w-8" />
-          </div>
-        </section>
+        <DemoBoard />
 
         {/* right: login card for guests */}
         {!signedIn && (
@@ -341,73 +180,5 @@ export function HomeView({ user }: { user: HomeUser | null }) {
         </section>
       </div>
     </PaperPage>
-  );
-}
-
-/** The thick red brush swoosh under the title (mockup 01). */
-function TitleSwoosh() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="-mt-1 block h-auto w-[min(26rem,92%)] overflow-visible"
-      fill="none"
-      viewBox="0 0 420 26"
-    >
-      <path
-        d="M4 13 C 70 5, 150 10, 230 7 S 360 6, 416 9"
-        stroke="#e0572e"
-        strokeLinecap="round"
-        strokeWidth="5"
-      />
-      <path
-        d="M34 20 C 120 15, 220 19, 300 15 S 380 15, 396 14"
-        stroke="#e0572e"
-        strokeLinecap="round"
-        strokeWidth="3"
-      />
-    </svg>
-  );
-}
-
-/** Decorations scattered on the page (behind the content). */
-function PageDecor() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <StarGarland className="absolute top-[-6px] left-[40%] hidden w-[30rem] lg:block" />
-      <Sun
-        animate="spin"
-        className="absolute top-0 right-1 w-14 sm:top-2 sm:right-3 sm:w-24 lg:top-3 lg:right-6 lg:w-28"
-      />
-      <PaperPlane className="absolute top-[9rem] left-[36rem] hidden w-20 lg:block" />
-      <Star className="absolute top-[18rem] left-[33rem] hidden w-6 lg:block" />
-      <Heart className="absolute top-[19rem] right-[24rem] hidden w-7 xl:block" />
-    </div>
-  );
-}
-
-/** Rainbow, cloud and the note above the demo board (it names the game). */
-function BoardDecor({ variant }: { variant: Variant }) {
-  const c = useIntlayer("home");
-  const chess = variant === "chess";
-  return (
-    <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-6 left-[8%] hidden w-[min(15rem,60%)] lg:block"
-      >
-        <Rainbow className="w-full" />
-      </div>
-      <Cloud className="pointer-events-none absolute top-[5.5rem] right-[6%] hidden w-20 lg:block" />
-      <StickyNote
-        aria-hidden="true"
-        className="pg-note-swap absolute -top-5 -left-2 z-20 px-4 py-1 text-[1.6rem] whitespace-nowrap lg:top-[7.2rem] lg:left-[38%]"
-        data-variant={variant}
-        key={variant}
-        rotate={chess ? 5 : -7}
-        tone={chess ? "pink" : "yellow"}
-      >
-        {chess ? c.demoNote.chess : c.demoNote.xiangqi}
-      </StickyNote>
-    </>
   );
 }
