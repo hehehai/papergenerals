@@ -6,6 +6,7 @@ import babel from "@rolldown/plugin-babel";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 import tsconfigPaths from "vite-tsconfig-paths";
+import { appVersion, serviceWorker } from "./plugins/pwa";
 
 export default defineConfig({
   optimizeDeps: {
@@ -43,5 +44,9 @@ export default defineConfig({
     }),
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
+    // The installable app: the version label, /sw.js and /offline.html
+    // (production builds; docs/部署指南.md §PWA).
+    appVersion(),
+    serviceWorker(),
   ],
 });

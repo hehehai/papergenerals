@@ -16,6 +16,7 @@ import {
   Whale,
 } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/common/piece-character";
+import { AppCard } from "@/components/features/pwa/app-card";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
@@ -109,6 +110,8 @@ function AboutComponent() {
             </li>
           ))}
         </ul>
+
+        <AppCard className="mt-12" />
 
         <div className="mt-12 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
           <StickyNote className="max-w-md text-xl" rotate={-2} tone="yellow">

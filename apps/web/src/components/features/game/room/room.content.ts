@@ -33,7 +33,14 @@ const roomContent = {
     actions: {
       drawOffered: t({ zh: "已提和…", en: "Draw offered…" }),
       offerDraw: t({ zh: "求和", en: "Offer draw" }),
-      confirmResign: t({ zh: "确定认输吗？", en: "Really resign?" }),
+      confirmResign: {
+        title: t({ zh: "认输吗？", en: "Resign?" }),
+        text: t({
+          zh: "这一盘就算对手赢啦。",
+          en: "Your opponent wins this game.",
+        }),
+        no: t({ zh: "再想想", en: "Keep playing" }),
+      },
       resign: t({ zh: "认输", en: "Resign" }),
       view: t({ zh: "◎ 视角", en: "◎ Reset view" }),
       classicOn: t({ zh: "✓ 只看经典棋子", en: "✓ Classic pieces only" }),

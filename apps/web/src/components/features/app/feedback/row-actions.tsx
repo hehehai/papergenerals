@@ -1,6 +1,5 @@
 import { useIntlayer } from "react-intlayer";
-import { confirmDialog } from "@/components/shared/confirm-dialog";
-import { DoodleButton } from "@/components/doodle";
+import { askConfirm, DoodleButton } from "@/components/doodle";
 import type { FeedbackRow } from "./types";
 import { useFeedbackActions } from "./use-submit-actions";
 
@@ -14,19 +13,19 @@ export function FeedbackRowActions({
   onEdit,
 }: FeedbackRowActionsProps) {
   const c = useIntlayer("feedback");
+  const { confirm: confirmText } = useIntlayer("ui-common");
   const actions = useFeedbackActions();
 
   const handleDelete = () => {
-    confirmDialog.openWithPayload({
+    void askConfirm({
       title: c.deleteTitle.value,
       description: c.deleteConfirm({
         title: <strong key="title">{feedback.title}</strong>,
       }),
       confirmText: c.delete.value,
-      variant: "destructive",
-      onConfirm: async () => {
-        await actions.remove.mutateAsync({ id: feedback.id });
-      },
+      busyText: confirmText.deleting.value,
+      tone: "danger",
+      onConfirm: () => actions.remove.mutateAsync({ id: feedback.id }),
     });
   };
 

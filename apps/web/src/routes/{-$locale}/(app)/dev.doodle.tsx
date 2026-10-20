@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { type ReactNode, useState } from "react";
 import {
+  askConfirm,
   Cloud,
   DoodleAvatar,
   DoodleBadge,
@@ -10,6 +11,7 @@ import {
   DoodleDivider,
   DoodleFace,
   DoodleInput,
+  DoodleLoader,
   DoodleProgress,
   DoodleSegmented,
   DoodleTab,
@@ -23,6 +25,7 @@ import {
   Heart,
   Highlight,
   Mushroom,
+  PageLoader,
   PaperPage,
   PaperPlane,
   Pencil,
@@ -413,6 +416,31 @@ function StyleGuide() {
       </Section>
 
       <Section
+        code={`const ok = await askConfirm({ title: "认输吗？", description: "这一盘就算电脑赢啦。", confirmText: "认输", tone: "danger", onConfirm? })`}
+        title="确认框"
+      >
+        <ConfirmDemo />
+      </Section>
+
+      <Section
+        code={`<PageLoader label="正在进入房间…" />  <DoodleLoader label="电脑思考中…" delay={false} />  <DoodleButton loading>保存</DoodleButton>`}
+        title="加载"
+      >
+        <div className="flex flex-wrap items-center gap-10">
+          <PageLoader />
+          <PageLoader label="正在进入房间…" />
+          <div className="grid gap-3 text-xl">
+            <DoodleLoader delay={false} label="电脑思考中…" />
+            <DoodleLoader delay={false} label="重连中…" tone="red" />
+            <DoodleLoader delay={false} label="读取战绩中…" tone="blue" />
+            <DoodleButton loading tone="green">
+              保存中…
+            </DoodleButton>
+          </div>
+        </div>
+      </Section>
+
+      <Section
         code={`<Underline color="#e0572e">纸上谈兵</Underline>  <Scribble>马5进4</Scribble>  <Highlight>积分赛</Highlight>  <DoodleDivider label="或者" />`}
         title="手绘强调"
       >
@@ -455,6 +483,67 @@ function StyleGuide() {
         </PaperPage>
         <StarGarland className="w-full max-w-xl" />
       </Section>
+    </div>
+  );
+}
+
+function ConfirmDemo() {
+  const [answer, setAnswer] = useState<string>("—");
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DoodleButton
+        onClick={async () =>
+          setAnswer(
+            String(
+              await askConfirm({
+                title: "认输吗？",
+                description: "这一盘就算电脑赢啦。",
+                confirmText: "认输",
+                cancelText: "再想想",
+                tone: "danger",
+              })
+            )
+          )
+        }
+        tone="red"
+      >
+        危险：认输
+      </DoodleButton>
+      <DoodleButton
+        onClick={async () =>
+          setAnswer(
+            String(
+              await askConfirm({
+                title: "换成「森林小队」？",
+                description: "会替换现在整套棋子。",
+                confirmText: "换上",
+              })
+            )
+          )
+        }
+        tone="blue"
+      >
+        普通
+      </DoodleButton>
+      <DoodleButton
+        onClick={async () =>
+          setAnswer(
+            String(
+              await askConfirm({
+                title: "删除这条反馈？",
+                description: "删除后不能恢复。",
+                confirmText: "删除",
+                busyText: "删除中…",
+                tone: "danger",
+                onConfirm: () => new Promise((r) => setTimeout(r, 1500)),
+              })
+            )
+          )
+        }
+      >
+        带异步 onConfirm
+      </DoodleButton>
+      <span className="font-hand text-2xl text-ink-soft">回答：{answer}</span>
     </div>
   );
 }

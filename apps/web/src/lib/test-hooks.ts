@@ -6,7 +6,8 @@
  *
  * The hooks: `__pg` (人机 / room: click, state, scene, engine),
  * `__pgLesson` (lessons: scene, …), `__pgHomeDemo` (the home page's demo
- * board), `__pgPreview` (the workshop's 3D preview).
+ * board), `__pgPreview` (the workshop's 3D preview), `__pgPwa` (the update
+ * prompt's state, the build version).
  */
 function testHooks(): boolean {
   if (import.meta.env.DEV) return true;
@@ -20,7 +21,8 @@ export type TestHookName =
   | "__pg"
   | "__pgLesson"
   | "__pgHomeDemo"
-  | "__pgPreview";
+  | "__pgPreview"
+  | "__pgPwa";
 
 /** Put `value` on `window[name]` when test hooks are on. */
 export function exposeTestHook(name: TestHookName, value: unknown): void {

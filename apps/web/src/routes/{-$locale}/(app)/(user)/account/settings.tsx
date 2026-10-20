@@ -7,6 +7,7 @@ import {
 } from "@/components/features/app/account/settings-panel";
 import { DataManagementTab } from "@/components/features/app/profile/data-management-tab";
 import { SoundSettingsPanel } from "@/components/features/game/common/sound-settings";
+import { AppInfo } from "@/components/features/pwa/app-card";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
 
@@ -25,6 +26,7 @@ export const Route = createFileRoute(
 
 function AccountSettingsPage() {
   const c = useIntlayer("account-settings-page");
+  const { about: app } = useIntlayer("pwa");
   return (
     <div className="space-y-8">
       <AccountPageHeader
@@ -35,6 +37,11 @@ function AccountSettingsPage() {
       {/* The sound controls themselves are translated in phase 2. */}
       <SettingsPanel description={c.soundHint} title={c.sound}>
         <SoundSettingsPanel className="max-w-[560px]" />
+      </SettingsPanel>
+      <SettingsPanel title={app.title}>
+        <div className="max-w-[560px]" data-testid="settings-app">
+          <AppInfo />
+        </div>
       </SettingsPanel>
       <SettingsPanel title={c.data}>
         <DataManagementTab />

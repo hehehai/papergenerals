@@ -1,0 +1,95 @@
+{
+  "id": "/",
+  "name": "纸上谈兵 · Paper Generals",
+  "short_name": "纸上谈兵",
+  "description": "手绘纸张风格的 3D 棋类小游戏：中国象棋和国际象棋，和朋友开房间对战、和电脑下棋、跟小老师学下棋，还能自己画棋子。免费，打开网页就能玩，离线也能和电脑下。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#f4efe3",
+  "background_color": "#f4efe3",
+  "categories": ["games", "education", "kids"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "人机对战",
+      "short_name": "人机对战",
+      "description": "和电脑下一盘（离线也能玩）",
+      "url": "/ai",
+      "icons": [
+        {
+          "src": "/icons/shortcut-ai.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "创建房间",
+      "short_name": "开房间",
+      "description": "开一个房间，把链接发给朋友",
+      "url": "/?create=room",
+      "icons": [
+        {
+          "src": "/icons/shortcut-room.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "学下棋",
+      "short_name": "学下棋",
+      "description": "两位小老师一步一步教你",
+      "url": "/learn",
+      "icons": [
+        {
+          "src": "/icons/shortcut-learn.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "棋子工坊",
+      "short_name": "工坊",
+      "description": "画一套自己的棋子",
+      "url": "/workshop",
+      "icons": [
+        {
+          "src": "/icons/shortcut-workshop.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

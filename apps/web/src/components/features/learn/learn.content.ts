@@ -7,6 +7,8 @@ import { type Dictionary, insert, t } from "intlayer";
 const learnContent = {
   key: "learn",
   content: {
+    /** Screen readers: a line's recording is still loading (teacher-line). */
+    voiceLoading: t({ zh: "配音加载中", en: "Loading the voice" }),
     teachers: {
       a: t({ zh: "豆豆", en: "Doudou" }),
       b: t({ zh: "米粒", en: "Mili" }),

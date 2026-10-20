@@ -7,7 +7,12 @@ import {
   getPaginationRowModel,
   useReactTable,
 } from "@/lib/react-table";
-import { DoodleBadge, DoodleButton, DoodleCard } from "@/components/doodle";
+import {
+  DoodleBadge,
+  DoodleButton,
+  DoodleCard,
+  DoodleLoader,
+} from "@/components/doodle";
 import { cn } from "@/lib/utils";
 import { FeedbackRowActions } from "./row-actions";
 import type { FeedbackRow, FeedbackStatus } from "./types";
@@ -52,9 +57,11 @@ export function FeedbackDataTable({
         shadow={false}
         tone="ghost"
       >
-        <p className="font-hand text-2xl text-faint">
-          {isLoading ? c.loading : c.empty}
-        </p>
+        {isLoading ? (
+          <DoodleLoader className="text-2xl" label={c.loading.value} />
+        ) : (
+          <p className="font-hand text-2xl text-faint">{c.empty}</p>
+        )}
       </DoodleCard>
     );
   }

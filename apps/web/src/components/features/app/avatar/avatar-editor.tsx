@@ -199,7 +199,8 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
       </DoodleButton>
       <DoodleButton
         data-testid="avatar-save"
-        disabled={!dirty || saving}
+        disabled={!dirty && !saving}
+        loading={saving}
         onClick={() => void onSave(draft)}
         size={size}
         tone="green"

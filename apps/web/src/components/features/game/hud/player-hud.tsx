@@ -251,31 +251,3 @@ function ClockDisplay({
     </div>
   );
 }
-
-/** Tiny wiggling pencil, for 思考中… */
-export function PencilWiggle({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      className={cn("pg-wiggle inline-block size-5 align-[-4px]", className)}
-      style={{ animationDuration: "0.5s" }}
-      viewBox="0 0 32 32"
-    >
-      <path
-        d="M6 25 L8.5 18.5 L22 5 Q24.5 3.2 26.6 5.4 Q28.6 7.6 26.8 9.8 L13.3 23.4 Z"
-        fill="#ffd43b"
-        stroke="#2f2b3a"
-        strokeLinejoin="round"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M6 25 L8.5 18.5 L13.3 23.4 Z"
-        fill="#f3d9b1"
-        stroke="#2f2b3a"
-        strokeLinejoin="round"
-        strokeWidth="1.6"
-      />
-      <path d="M6 25 L7.2 21.9 L9.1 23.8 Z" fill="#2f2b3a" />
-    </svg>
-  );
-}

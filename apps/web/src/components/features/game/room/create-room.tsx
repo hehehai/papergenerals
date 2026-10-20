@@ -4,8 +4,10 @@ import {
   type Variant,
 } from "@papergenerals/game";
 import { useMutation } from "@tanstack/react-query";
+import { useOnline } from "@/hooks/use-online";
+import { OfflineNotice } from "../../pwa/lazy";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
@@ -22,8 +24,11 @@ import { VariantChips } from "../common/variant-ui";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
 
-/** Home page 「创建房间」: menu button + options popover → /r/CODE. */
-export function CreateRoomButton() {
+/**
+ * Home page 「创建房间」: menu button + options popover → /r/CODE.
+ * `autoOpen`: opened right away (the installed app's 「创建房间」 shortcut, `/?create=room`).
+ */
+export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
   const { create: c } = useIntlayer("home");
   const timeOptions: { value: TimeKey; label: string }[] = [
     { value: "5+3", label: "5+3" },
@@ -33,6 +38,7 @@ export function CreateRoomButton() {
   ];
   const navigate = useLocalizedNavigate();
   const ids = useId();
+  const online = useOnline();
   const [time, setTime] = useState<TimeKey>("10+5");
   const [allowCustom, setAllowCustom] = useState(true);
   const [hostSide, setHostSide] = useState<RoomSettings["hostSide"]>("r");
@@ -40,6 +46,15 @@ export function CreateRoomButton() {
   // 棋种: the last one picked here (localStorage; xiangqi the first time).
   // Read when the popover opens (it is not rendered on the server).
   const [variant, setVariant] = useState<Variant>("xiangqi");
+  const [open, setOpen] = useState(false);
+  const openChange = (next: boolean) => {
+    if (next) setVariant(loadLastVariant());
+    setOpen(next);
+  };
+  useEffect(() => {
+    if (autoOpen) openChange(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpen]);
   const pickVariant = (v: Variant) => {
     setVariant(v);
     saveLastVariant(v);
@@ -64,7 +79,7 @@ export function CreateRoomButton() {
   });
 
   return (
-    <Popover onOpenChange={(open) => open && setVariant(loadLastVariant())}>
+    <Popover onOpenChange={openChange} open={open}>
       <PopoverTrigger
         render={
           <DoodleButton
@@ -133,16 +148,20 @@ export function CreateRoomButton() {
           label={c.listed}
           onCheckedChange={setListed}
         />
-        <DoodleButton
-          block
-          loading={create.isPending}
-          onClick={() => create.mutate()}
-          seed="home-create-go"
-          size="lg"
-          tone="yellow"
-        >
-          {create.isPending ? c.going : c.go}
-        </DoodleButton>
+        {online ? (
+          <DoodleButton
+            block
+            loading={create.isPending}
+            onClick={() => create.mutate()}
+            seed="home-create-go"
+            size="lg"
+            tone="yellow"
+          >
+            {create.isPending ? c.going : c.go}
+          </DoodleButton>
+        ) : (
+          <OfflineNotice what="create" />
+        )}
         {create.error && (
           <p className="font-hand text-crayon-red text-lg" role="alert">
             {create.error.message}

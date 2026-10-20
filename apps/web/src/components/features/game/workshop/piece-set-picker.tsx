@@ -21,7 +21,7 @@ import {
 } from "@papergenerals/game";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { RoughBox } from "@/components/doodle";
+import { askConfirm, RoughBox } from "@/components/doodle";
 import {
   Popover,
   PopoverContent,
@@ -232,7 +232,15 @@ export function SetGallery({
   );
   const pick = async (s: (typeof starters)[number]) => {
     if (current === s.id) return;
-    if (current === null && !window.confirm(c.confirm({ set: s.name }).value))
+    if (
+      current === null &&
+      !(await askConfirm({
+        title: c.confirm.title({ set: s.name }).value,
+        description: c.confirm.text.value,
+        confirmText: c.confirm.yes.value,
+        tone: "danger",
+      }))
+    )
       return;
     const sounds = isCharacterSetId(s.id)
       ? await loadSet(s.id).then(

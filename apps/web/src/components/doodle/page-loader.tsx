@@ -1,14 +1,24 @@
+import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 import { cn } from "@/lib/utils";
+import { LoaderDots, stripEllipsis } from "./loader";
 
 /**
  * Full-page loading doodle: a colored pencil circles the page and sketches a
  * piece disc (兵) that it then chases away again, with a handwritten
- * 「正在削铅笔…」 under it. Plain SVG + CSS (it is also what the server sends
- * for `ssr: false` pages), shown after a short delay so quick loads don't
- * flash it; static under `prefers-reduced-motion`.
+ * 「正在削铅笔…」 (or `label`: 「正在进入房间…」) under it. Plain SVG + CSS
+ * (it is also what the server sends for `ssr: false` pages), shown after a
+ * short delay so quick loads don't flash it; static under
+ * `prefers-reduced-motion`.
  */
-export function PageLoader({ className }: { className?: string }) {
+export function PageLoader({
+  className,
+  label,
+}: {
+  className?: string;
+  /** What we wait for (a trailing 「…」 becomes the bouncing dots). */
+  label?: ReactNode;
+}) {
   const { pageLoading } = useIntlayer("ui-common");
   return (
     <div
@@ -87,12 +97,8 @@ export function PageLoader({ className }: { className?: string }) {
         </g>
       </svg>
       <p className="dd-page-loader-text">
-        {pageLoading}
-        <span aria-hidden="true" className="dd-page-loader-dots">
-          <span />
-          <span />
-          <span />
-        </span>
+        {label === undefined ? pageLoading : stripEllipsis(label)}
+        <LoaderDots />
       </p>
     </div>
   );

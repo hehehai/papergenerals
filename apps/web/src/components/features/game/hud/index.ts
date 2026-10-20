@@ -22,4 +22,4 @@ export {
   HudToast,
   useFirstCheckHint,
 } from "./notes";
-export { PencilWiggle, PlayerHud, type PlayerHudProps } from "./player-hud";
+export { PlayerHud, type PlayerHudProps } from "./player-hud";

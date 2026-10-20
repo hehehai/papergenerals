@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { useState } from "react";
-import { confirmDialog } from "@/components/shared/confirm-dialog";
+import { askConfirm } from "@/components/doodle/confirm-store";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -112,13 +112,12 @@ function MediaCarouselRemoveButton({
       aria-label={text.remove.value}
       disabled={disabled}
       onClick={() => {
-        confirmDialog.openWithPayload({
+        void askConfirm({
           title: text.removeTitle.value,
           description: text.removeDescription.value,
           confirmText: text.remove.value,
-          variant: "destructive",
-          onConfirm,
-        });
+          tone: "danger",
+        }).then((ok) => ok && onConfirm());
       }}
       size="icon"
       type="button"

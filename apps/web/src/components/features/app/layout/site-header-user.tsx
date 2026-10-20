@@ -17,6 +17,7 @@ import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
+import { forgetCachedPages } from "@/pwa/register";
 
 interface SiteHeaderUserProps {
   initialUser: {
@@ -149,6 +150,8 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
               authClient.signOut({
                 fetchOptions: {
                   onSuccess: () => {
+                    // Pages kept for offline use show the account.
+                    void forgetCachedPages();
                     localizedNavigate({ to: "/" });
                   },
                 },

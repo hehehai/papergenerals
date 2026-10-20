@@ -8,6 +8,8 @@ import {
 } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { IntlayerProvider } from "react-intlayer";
+import { ConfirmHost } from "@/components/doodle/confirm-dialog";
+import { PwaLayer } from "@/components/features/pwa/pwa-layer";
 import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,6 +23,7 @@ import { loadExtFontsWhenIdle } from "@/lib/ext-fonts";
 import { HTML_LANG, toLocale, useUrlLocale } from "@/lib/i18n";
 import type { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
+import { INSTALL_CAPTURE } from "@/pwa/install";
 import { cn } from "@/lib/utils";
 import appCss from "../index.css?url";
 
@@ -47,6 +50,15 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           name: "viewport",
           content: "width=device-width, initial-scale=1",
         },
+        // The installable app (manifest per language; iOS reads the meta).
+        { name: "theme-color", content: "#f4efe3" },
+        { name: "mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+        {
+          name: "apple-mobile-web-app-title",
+          content: locale === "en" ? "Paper Generals" : "纸上谈兵",
+        },
         ...defaultMeta.meta,
       ],
       links: [
@@ -56,12 +68,22 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           href: "/favicon.svg",
         },
         {
+          rel: "manifest",
+          href:
+            locale === "en"
+              ? "/manifest.en.webmanifest"
+              : "/manifest.webmanifest",
+        },
+        { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
+        {
           rel: "stylesheet",
           href: appCss,
         },
         ...defaultMeta.links,
       ],
       scripts: [
+        // Chrome's install offer can come before the app is up: keep it.
+        { children: INSTALL_CAPTURE },
         createJsonLdScript(organizationSchema),
         createJsonLdScript(createWebSiteSchema(locale)),
       ],
@@ -99,6 +121,9 @@ function RootDocument() {
             forcedTheme={paper ? "light" : undefined}
           >
             <Outlet />
+            {/* askConfirm(): the hand-drawn confirm box of user pages. */}
+            {paper && <PageConfirmHost />}
+            {paper && <PwaLayer locale={locale} />}
             <Toaster richColors {...(paper && { theme: "light" as const })} />
           </ThemeProvider>
         </IntlayerProvider>
@@ -108,4 +133,10 @@ function RootDocument() {
       </body>
     </html>
   );
+}
+
+/** The confirm box; a question still open when the page changes is cancelled. */
+function PageConfirmHost() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  return <ConfirmHost resetKey={pathname} />;
 }

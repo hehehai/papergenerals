@@ -2,8 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { toast } from "sonner";
-import { confirmDialog } from "@/components/shared/confirm-dialog";
-import { DoodleBadge, DoodleButton } from "@/components/doodle";
+import { askConfirm, DoodleBadge, DoodleButton } from "@/components/doodle";
 import {
   PanelHeading,
   PanelRow,
@@ -38,14 +37,12 @@ export function SessionTab() {
   });
 
   const handleRevokeSession = (sessionId: string) => {
-    confirmDialog.openWithPayload({
+    void askConfirm({
       title: c.sessions.confirmTitle.value,
       description: c.sessions.confirmText.value,
       confirmText: c.sessions.signOut.value,
-      variant: "destructive",
-      onConfirm: async () => {
-        await revokeSessionMutation.mutateAsync(sessionId);
-      },
+      tone: "danger",
+      onConfirm: () => revokeSessionMutation.mutateAsync(sessionId),
     });
   };
 

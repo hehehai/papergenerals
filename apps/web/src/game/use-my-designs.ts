@@ -30,7 +30,13 @@ export function useMyDesigns(): PieceSetDesigns | null {
     };
   }, []);
 
-  if (isPending || (signedIn && remote.isPending)) return null;
+  // Offline the account's set can't load (the query waits, "paused"): this
+  // device's set meanwhile.
+  if (
+    isPending ||
+    (signedIn && remote.isPending && remote.fetchStatus !== "paused")
+  )
+    return null;
   if (signedIn && remote.data) return remote.data.designs;
   return local;
 }

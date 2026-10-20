@@ -24,6 +24,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadLocalDesigns, saveLocalDesigns } from "@/game/local-designs";
 import { pruneImageBlobs } from "@/game/image-assets";
 import { saveCollages } from "@/game/save-collages";
+import { isOnline } from "@/pwa/online";
 import {
   blobsInUse,
   editPiece,
@@ -40,7 +41,8 @@ interface History {
   future: (PieceDesign | null)[];
 }
 
-export type SaveState = "idle" | "saving" | "saved" | "error";
+/** `local`: offline, kept on this device only (the account / uploads wait). */
+export type SaveState = "idle" | "saving" | "saved" | "local" | "error";
 
 export function useSetEditor({
   type,
@@ -266,6 +268,14 @@ export function useSetEditor({
     if (saving === "saving") return;
     const snapshot = live.current;
     setSaving("saving");
+    if (!isOnline()) {
+      // Offline: pictures can't be uploaded nor the account reached — keep
+      // the set on this device (saving again online finishes the job).
+      saveLocalDesigns(snapshot);
+      setDirty(false);
+      setSaving("local");
+      return;
+    }
     try {
       const finished = await saveCollages(snapshot, signedIn);
       if (onSaveRemote) await onSaveRemote(finished);

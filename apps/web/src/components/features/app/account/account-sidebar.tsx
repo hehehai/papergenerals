@@ -16,6 +16,7 @@ import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
 import { authQueryOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { forgetCachedPages } from "@/pwa/register";
 
 const dashboardItems = [
   {
@@ -99,6 +100,8 @@ export function AccountSidebar() {
 
   const signOut = async () => {
     await authClient.signOut();
+    // The pages kept for offline use show the account: forget them.
+    await forgetCachedPages();
     await navigate({ to: "/" });
   };
 

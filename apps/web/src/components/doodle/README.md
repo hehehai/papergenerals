@@ -85,6 +85,17 @@ than two lines `font-read`. Keep KuaiLe ≥ 15px.
 <DoodleRange value={v} min={0} max={1} step={0.05} onChange={setV} aria-label="音量" />   // paper track, pencil thumb; onCommit on release
 <Swatch color="#e03131" label="红色" selected={c === "#e03131"} onClick={() => setC("#e03131")} /> // hatched colour dot (workshop, avatars)
 
+// Ask (instead of window.confirm / alert — those are banned on user pages)
+const ok = await askConfirm({ title: "认输吗？", description: "这一盘就算电脑赢啦。", confirmText: "认输", tone: "danger" });
+await askConfirm({ title: "删除？", tone: "danger", onConfirm: () => mutation.mutateAsync() }); // busy until done
+await askConfirm({ title: "添加到主屏幕", description: <Steps />, onlyConfirm: true });      // one button
+// <ConfirmHost /> is mounted once in routes/__root.tsx (user pages)
+
+// Loading (SVG + CSS, invisible for the first 250 ms, still under reduced motion)
+<PageLoader />  <PageLoader label="正在进入房间…" />          // full page: the pencil drawing a 兵 disc
+<DoodleLoader label="电脑思考中…" delay={false} />           // inline; tone ink | red | blue
+<DoodleButton loading>保存</DoodleButton>                   // LoaderMark in the icon slot
+
 // Status
 <DoodleProgress value={72} max={100} bonus={18} label="距书生还差 102 分" height={36} />
 <DoodleAvatar src={user.image} name={user.name} size={44} tone="red" />   // falls back to initial / doodle face / `fallback`

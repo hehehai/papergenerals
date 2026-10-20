@@ -11,3 +11,16 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon.svg
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# The installable app (docs/部署指南.md §PWA): the service worker and the
+# offline page are checked on every update (the browser revalidates /sw.js
+# itself too); manifests can change with a deploy.
+/sw.js
+  Cache-Control: no-cache
+/offline
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600
+/manifest.en.webmanifest
+  Cache-Control: public, max-age=3600
