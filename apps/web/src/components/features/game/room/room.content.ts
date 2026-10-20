@@ -301,6 +301,10 @@ const roomContent = {
         zh: "贴图发得太快啦，3 秒一个～",
         en: "One sticker every 3 seconds~",
       }),
+      chat_refused: t({
+        zh: "不能发网址、联系方式或广告哦，这条没有发出去",
+        en: "Links, contact details and ads can’t be sent — that message didn’t go out",
+      }),
       poll_too_fast: t({
         zh: "刷新太快啦",
         en: "Refreshing too fast",

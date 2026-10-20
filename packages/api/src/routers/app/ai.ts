@@ -31,6 +31,7 @@ import { allOrNothing, mockFailingSides } from "../../lib/ai-sides";
 import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 import { appError } from "../../lib/errors";
+import { assertCleanText } from "../../lib/moderation";
 
 /** Max decoded input size (the panel sends 512×512 PNGs). */
 const MAX_INPUT_BYTES = 400 * 1024;
@@ -229,6 +230,8 @@ export const aiRouter = {
       const sides = AI_POLISH_SIDES.filter((side) => sources[side]);
       const cost = sides.length;
       const hint = sanitizeAiHint(input.hint?.slice(0, AI_POLISH_HINT_MAX));
+      // 内容安全: no listed words in what the AI is asked to draw.
+      if (hint) await assertCleanText(context.db, hint);
 
       const id = generateId();
       const bucket = getBinding<R2Bucket>("R2");

@@ -21,6 +21,7 @@ import {
 } from "@papergenerals/game";
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../../index";
+import { assertCleanName, shownName } from "../../lib/moderation";
 import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 import { appError } from "../../lib/errors";
@@ -92,10 +93,19 @@ export const gameRouter = {
     )
     .handler(async ({ input, context }) => {
       const sessionUser = context.session?.user;
+      // 内容安全: a guest picks a name right here, so a bad one is refused;
+      // an account's old name is shown masked (docs/内容安全.md §4).
+      const guestName = sanitizeNickname(input.guestName, GUEST_NAME_MAX);
+      if (!sessionUser && guestName)
+        await assertCleanName(context.db, guestName);
       const host: RoomIdentity | null = sessionUser
         ? {
             id: sessionUser.id,
-            name: sanitizeNickname(sessionUser.name) || "棋手",
+            name: await shownName(
+              context.db,
+              sanitizeNickname(sessionUser.name) || "棋手",
+              "棋手"
+            ),
             image: sessionUser.image ?? null,
             avatar: avatarOf(sessionUser),
             guest: false,
@@ -103,7 +113,7 @@ export const gameRouter = {
         : input.guestId
           ? {
               id: `guest:${input.guestId}`,
-              name: sanitizeNickname(input.guestName, GUEST_NAME_MAX) || "游客",
+              name: guestName || "游客",
               image: null,
               avatar: avatarFromSeed(guestAvatarSeed(input.guestId)),
               guest: true,

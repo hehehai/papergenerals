@@ -4,6 +4,7 @@ import {
   isDevelopment,
 } from "@papergenerals/common/runtime-env";
 import { createDb } from "@papergenerals/db";
+import { serverTextFilter } from "@papergenerals/db/moderation";
 import * as schema from "@papergenerals/db/schema/auth";
 import { feedbacks } from "@papergenerals/db/schema/feedback";
 import { NICKNAME_MAX, sanitizeNickname } from "@papergenerals/common";
@@ -13,6 +14,7 @@ import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
 import { getAppBaseUrl } from "./env";
+import { checkChangedName, newAccountName } from "./names";
 import { requestLocale } from "./locale";
 import { createAuthPlugins } from "./plugins";
 
@@ -166,18 +168,22 @@ export function createAuth() {
           // with the part of the address before the @ (changeable later).
           // Names are cleaned and cut to NICKNAME_MAX on every path (sign-up,
           // Google / GitHub profiles, email links).
-          before: async (user) => ({
-            data: {
-              ...user,
-              name:
-                sanitizeNickname(user.name) ||
-                sanitizeNickname(user.email.split("@")[0]) ||
-                "",
-              avatar:
-                (user as { avatar?: string | null }).avatar ??
-                serializeAvatar(randomAvatar()),
-            },
-          }),
+          // 内容安全 (docs/内容安全.md §4): a name typed at sign-up with a
+          // listed word or contact details is refused (NAME_BLOCKED); a
+          // name that came from elsewhere (Google / GitHub, the address)
+          // is replaced instead — signing in must not fail over it.
+          before: async (user, ctx) => {
+            const filter = await serverTextFilter(createDb());
+            return {
+              data: {
+                ...user,
+                name: newAccountName(filter, user, ctx?.path),
+                avatar:
+                  (user as { avatar?: string | null }).avatar ??
+                  serializeAvatar(randomAvatar()),
+              },
+            };
+          },
         },
         update: {
           // Better Auth's /update-user (and app.user.updateProfile, which
@@ -190,6 +196,7 @@ export function createAuth() {
                 code: "NAME_INVALID",
                 message: `昵称要 1–${NICKNAME_MAX} 个字`,
               });
+            checkChangedName(await serverTextFilter(createDb()), name);
             return { data: { ...data, name } };
           },
         },

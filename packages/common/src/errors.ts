@@ -32,6 +32,9 @@ export const APP_ERROR_CODES = [
   "billing_disabled",
   "billing_needs_email",
   "name_invalid",
+  // 内容安全 (word filter)
+  "name_blocked",
+  "text_blocked",
   // uploads (UPLOAD_LIMITS)
   "upload_rate_limited",
   "upload_quota_guest",

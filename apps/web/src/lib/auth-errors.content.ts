@@ -221,6 +221,10 @@ const authErrorsContent = {
         zh: "昵称要 1–20 个字",
         en: "Nicknames are 1–20 characters",
       }),
+      NAME_BLOCKED: t({
+        zh: "这个名字不太合适，换一个吧",
+        en: "That name isn’t quite right — try another one?",
+      }),
     },
     /** Added to a rate-limit message: how long to wait. */
     waitSeconds: insert(

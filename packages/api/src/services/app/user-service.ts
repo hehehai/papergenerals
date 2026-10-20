@@ -23,6 +23,7 @@ import type {
 import { generateId, hashPassword } from "../../lib/utils";
 import { buildProfileUpdateData } from "./user-shared";
 import { appError } from "../../lib/errors";
+import { assertCleanName, assertCleanText } from "../../lib/moderation";
 
 type PublicProfileOutput = {
   user: {
@@ -304,6 +305,9 @@ export async function updateProfileService(
   const { db } = context;
 
   const updateData = buildProfileUpdateData(input);
+  // 内容安全: refused, not masked (docs/内容安全.md §4).
+  if (updateData.name) await assertCleanName(db, updateData.name);
+  if (updateData.bio) await assertCleanText(db, updateData.bio);
   if (Object.keys(updateData).length === 0) {
     return (
       (await db.query.user.findFirst({

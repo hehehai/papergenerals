@@ -101,6 +101,14 @@ const appErrorsContent = {
         zh: "昵称要 1–20 个字",
         en: "Nicknames are 1–20 characters",
       }),
+      name_blocked: t({
+        zh: "这个名字不太合适，换一个吧",
+        en: "That name isn’t quite right — try another one?",
+      }),
+      text_blocked: t({
+        zh: "这段文字里有不合适的内容，改一改吧",
+        en: "Some of that isn’t quite right — could you change it?",
+      }),
       upload_rate_limited: t({
         zh: "传得太快啦，歇一分钟再试",
         en: "Uploading too fast! Take a minute’s break and try again.",
