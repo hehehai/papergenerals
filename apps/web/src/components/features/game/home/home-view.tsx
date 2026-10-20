@@ -1,16 +1,11 @@
 /**
  * 首页: the title and menu (create / join a room, 人机, workshop), the
  * player's or guest's card, the demo board, the login card for guests and
- * the list of public rooms waiting for an opponent.
+ * the public rooms (waiting for an opponent / 正在对局).
  */
 import { useQuery } from "@tanstack/react-query";
 import { useIntlayer, useLocale } from "react-intlayer";
-import {
-  DoodleButton,
-  DoodleCard,
-  PaperPage,
-  Pencil,
-} from "@/components/doodle";
+import { DoodleButton, PaperPage, Pencil } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -18,7 +13,7 @@ import { PieceCharacter } from "../common/piece-character";
 import { InstallEntry } from "../../pwa/lazy";
 import { CreateRoomButton } from "../room/create-room";
 import { JoinRoomButton } from "../room/join-room";
-import { OpenRoomsList } from "../room/open-rooms";
+import { RoomsSection } from "../room/rooms-section";
 import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
 import { DemoBoard } from "./home-demo-board";
 import { HomeFacts } from "./home-facts";
@@ -162,31 +157,8 @@ export function HomeView({
           </aside>
         )}
 
-        {/* public rooms waiting for an opponent */}
-        <section
-          aria-labelledby="open-rooms-title"
-          className="min-w-0 scroll-mt-24 lg:col-span-full lg:mt-6"
-          id="open-rooms"
-        >
-          <DoodleCard
-            className="px-4 pt-5 pb-3 sm:px-7"
-            rotate={-0.3}
-            seed="home-open-rooms"
-            tape="top-left"
-            tone="white"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2
-                className="font-hand text-[1.875rem] leading-tight sm:text-[2.25rem]"
-                id="open-rooms-title"
-              >
-                {c.rooms.title}
-              </h2>
-              <p className="font-hand text-faint text-lg">{c.rooms.hint}</p>
-            </div>
-            <OpenRoomsList />
-          </DoodleCard>
-        </section>
+        {/* public rooms: waiting for an opponent / being played (观战 W3) */}
+        <RoomsSection />
 
         {/* what the site is: for newcomers (and crawlers) */}
         <HomeFacts />

@@ -56,6 +56,9 @@ describe("routeRequest", () => {
       "/api/rpc/app/game/createRoom",
       "/api/rooms/7K3P/ws",
       "/api/rooms/7K3P/state",
+      // 「正在对局」 (W3): always the network (the edge caches it 15 s)
+      "/api/live-games",
+      "/api/live-games?variant=chess",
       "/api/auth/get-session",
       "/_serverFn/abc",
       "/panel",

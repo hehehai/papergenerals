@@ -175,9 +175,9 @@ describe("route search checks agree with the zod schemas they replaced", () => {
 
 describe("/r/$code", () => {
   it("watch link: ?watch=1 (parsed as a number) or true; nothing else", () => {
-    expect(roomSearch({ watch: 1 })).toEqual({ watch: true });
-    expect(roomSearch({ watch: "1" })).toEqual({ watch: true });
-    expect(roomSearch({ watch: true })).toEqual({ watch: true });
+    expect(roomSearch({ watch: 1 })).toEqual({ watch: 1 });
+    expect(roomSearch({ watch: "1" })).toEqual({ watch: 1 });
+    expect(roomSearch({ watch: true })).toEqual({ watch: 1 });
     expect(roomSearch({})).toEqual({});
     expect(roomSearch({ watch: 0 })).toEqual({});
     expect(roomSearch({ watch: "yes" })).toEqual({});

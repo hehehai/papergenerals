@@ -1,30 +1,20 @@
-import {
-  type AvatarConfig,
-  type Side,
-  type Variant,
-  VARIANTS,
-} from "@papergenerals/game";
-import { useQuery } from "@tanstack/react-query";
+import type { AvatarConfig, Side, Variant } from "@papergenerals/game";
 import { useOnline } from "@/hooks/use-online";
 import { OfflineNotice } from "../../pwa/lazy";
-import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import { orpc } from "@/lib/orpc";
 import {
   DoodleBadge,
   DoodleButton,
-  DoodleSegmented,
   Pencil,
   PgAvatar,
 } from "@/components/doodle";
-import { useGameWords } from "@/game/game-words";
-import { loadRoomFilter, type RoomFilter, saveRoomFilter } from "@/game/prefs";
+import type { RoomFilter } from "@/game/prefs";
 import { PieceCharacter } from "../common/piece-character";
-import { VariantBadge, VariantIcon } from "../common/variant-ui";
+import { VariantBadge } from "../common/variant-ui";
 
 /** One public room waiting for an opponent (房间列表). */
-interface OpenRoom {
+export interface OpenRoom {
   code: string;
   /** 棋种 (rows from before variants: xiangqi). */
   variant?: Variant;
@@ -89,58 +79,29 @@ function OpenRoomRow({ room }: { room: OpenRoom }) {
 }
 
 /**
- * 房间列表 · 等人来下: public rooms waiting for an opponent (D1 `open_rooms`,
- * kept in sync by the GameRoom Durable Objects). Refreshes every 30 s while
- * the tab is visible — cheap, and rooms rarely wait long.
+ * 房间列表 · 等人中: public rooms waiting for an opponent (D1 `open_rooms`,
+ * kept in sync by the GameRoom Durable Objects), of the picked 棋种. The
+ * query and the filter live in RoomsSection (rooms-section.tsx).
  */
-export function OpenRoomsList() {
+export function OpenRoomsList({
+  all,
+  filter,
+  liveCount,
+  onShowLive,
+}: {
+  /** Every waiting room (any 棋种). */
+  all: OpenRoom[];
+  filter: RoomFilter;
+  /** Games on now (「正在对局」), when known: offered when nobody waits. */
+  liveCount: number;
+  onShowLive: () => void;
+}) {
   const { rooms: c } = useIntlayer("home");
-  const query = useQuery({
-    ...orpc.app.game.openRooms.queryOptions(),
-    refetchInterval: 30_000,
-    refetchOnWindowFocus: true,
-    staleTime: 10_000,
-  });
-  const all: OpenRoom[] = query.data ?? [];
   const online = useOnline();
-  const words = useGameWords();
-  // 按棋种筛选 (remembered on this device).
-  // No room data during SSR / hydration (client query), so reading the
-  // saved filter right away renders the same as the server.
-  const [filter, setFilter] = useState<RoomFilter>(loadRoomFilter);
-  const pick = (v: RoomFilter) => {
-    setFilter(v);
-    saveRoomFilter(v);
-  };
   const rooms =
     filter === "all"
       ? all
       : all.filter((r) => (r.variant ?? "xiangqi") === filter);
-  // Only worth filtering when both games are waiting.
-  const mixed = new Set(all.map((r) => r.variant ?? "xiangqi")).size > 1;
-  const filterRow =
-    mixed || filter !== "all" ? (
-      <DoodleSegmented
-        aria-label={c.filter.value}
-        className="mt-2 gap-1.5"
-        onValueChange={pick}
-        options={[
-          { value: "all" as const, label: c.all.value },
-          ...VARIANTS.map((v) => ({
-            value: v,
-            label: (
-              <span className="inline-flex items-center gap-1">
-                <VariantIcon variant={v} />
-                {words.variantName(v)}
-              </span>
-            ),
-          })),
-        ]}
-        size="sm"
-        tone="purple"
-        value={filter}
-      />
-    ) : null;
 
   // Offline: the list can't refresh (rooms need the network anyway).
   if (!online && all.length === 0)
@@ -148,12 +109,9 @@ export function OpenRoomsList() {
 
   if (all.length > 0 && rooms.length === 0)
     return (
-      <>
-        {filterRow}
-        <p className="px-4 py-6 text-center font-hand text-2xl text-pencil">
-          {c.emptyVariant}
-        </p>
-      </>
+      <p className="px-4 py-6 text-center font-hand text-2xl text-pencil">
+        {c.emptyVariant}
+      </p>
     );
 
   if (rooms.length === 0)
@@ -170,20 +128,30 @@ export function OpenRoomsList() {
           <PieceCharacter className="opacity-40" side="b" size={60} type="P" />
         </div>
         <p className="font-hand text-2xl text-pencil">{c.empty}</p>
+        {liveCount > 0 && (
+          <button
+            className="dd-focus font-hand text-xl text-ink-soft underline decoration-crayon-red decoration-dashed underline-offset-4 hover:text-ink"
+            data-testid="open-rooms-live-instead"
+            onClick={onShowLive}
+            type="button"
+          >
+            👀{" "}
+            {liveCount === 1
+              ? c.liveInsteadOne
+              : c.liveInstead({ n: String(liveCount) })}
+          </button>
+        )}
       </div>
     );
 
   return (
-    <>
-      {filterRow}
-      <ul
-        className="grid gap-x-8 divide-y divide-dashed divide-[rgb(47_43_58/0.18)] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3 [&>li]:border-[rgb(47_43_58/0.18)] [&>li]:border-dashed md:[&>li]:border-b"
-        data-testid="open-rooms"
-      >
-        {rooms.map((r) => (
-          <OpenRoomRow key={r.code} room={r} />
-        ))}
-      </ul>
-    </>
+    <ul
+      className="grid gap-x-8 divide-y divide-dashed divide-[rgb(47_43_58/0.18)] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3 [&>li]:border-[rgb(47_43_58/0.18)] [&>li]:border-dashed md:[&>li]:border-b"
+      data-testid="open-rooms"
+    >
+      {rooms.map((r) => (
+        <OpenRoomRow key={r.code} room={r} />
+      ))}
+    </ul>
   );
 }

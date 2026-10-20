@@ -183,13 +183,15 @@ export function usersPanelSearch(
 
 export interface RoomSearch {
   /** 观战链接: never take a seat. */
-  watch?: boolean;
+  watch?: 1;
 }
 
-/** /r/$code: `?watch=1` (also `true`) opens the room as a spectator; anything else is ignored. */
+/**
+ * /r/$code: `?watch=1` (also `true`) opens the room as a spectator; anything
+ * else is ignored. Kept as `1`, so links built by the router read `?watch=1`
+ * like the shared ones.
+ */
 export function roomSearch(input: Search): RoomSearch {
   const v = input.watch;
-  return v === 1 || v === "1" || v === true || v === "true"
-    ? { watch: true }
-    : {};
+  return v === 1 || v === "1" || v === true || v === "true" ? { watch: 1 } : {};
 }

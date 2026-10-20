@@ -175,6 +175,28 @@ const homeContent = {
         zh: "暂时没有等人的房间，自己开一个吧",
         en: "No one is waiting right now — open a room yourself!",
       }),
+      /** The card's title above the two tabs. */
+      heading: t({ zh: "房间列表", en: "Rooms" }),
+      tabWaiting: t({ zh: "等人中", en: "Waiting" }),
+      tabLive: t({ zh: "正在对局", en: "Live games" }),
+      /** The waiting list is empty but games are on. */
+      liveInstead: insert(
+        t({
+          zh: "不过有 {{n}} 局正在下，去看看？",
+          en: "But {{n}} games are on right now — take a look?",
+        })
+      ),
+      liveInsteadOne: t({
+        zh: "不过有一局正在下，去看看？",
+        en: "But a game is on right now — take a look?",
+      }),
+    },
+    /** 「正在对局」 tab hint (the list's words: live-games.content.ts). */
+    live: {
+      hint: t({
+        zh: "公开的房间开局后会出现在这里，点进去就是观战",
+        en: "Public games show up here once they start — open one to watch",
+      }),
     },
   },
 } satisfies Dictionary;

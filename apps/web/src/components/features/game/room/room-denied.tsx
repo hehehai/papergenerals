@@ -16,6 +16,7 @@ import {
   RoughBox,
 } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
+import { LIVE_GAMES_HASH } from "@/game/live-games";
 import { leaveRoomElsewhere } from "@/game/use-room";
 
 export function RoomDenied({
@@ -82,7 +83,21 @@ export function RoomDenied({
               {denied.code === "left" ? c.reenter : c.retry}
             </DoodleButton>
           )}
-          <DoodleButton render={<LocalizedLink to="/" />} size="md">
+          <DoodleButton
+            render={
+              <LocalizedLink
+                // A full / closed room: straight to 「正在对局」 on the home page.
+                hash={
+                  denied.code === "spectators_full" ||
+                  denied.code === "no_spectators"
+                    ? LIVE_GAMES_HASH
+                    : undefined
+                }
+                to="/"
+              />
+            }
+            size="md"
+          >
             {c.lobby}
           </DoodleButton>
         </div>
