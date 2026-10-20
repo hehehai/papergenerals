@@ -1,4 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useIntlayer } from "react-intlayer";
+import { LoaderMark } from "@/components/doodle/loader";
 import type { Narrator } from "@/game/learn/narrator";
 import type { Line } from "@/game/learn/text";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,7 @@ export function TeacherLine({
   tone?: "bad" | "good";
 }) {
   const names = useTeacherNames();
+  const { voiceLoading } = useIntlayer("learn");
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
     if (speaking)
@@ -33,6 +36,15 @@ export function TeacherLine({
         ? Math.round(chars.length * narrator.state.progress)
         : 0,
     () => 0
+  );
+  // The recording is still on its way (slow network): a pencil by the name.
+  const loading = useSyncExternalStore(
+    narrator.subscribe,
+    () =>
+      speaking &&
+      narrator.getLine().key === line.key &&
+      narrator.getLine().loading,
+    () => false
   );
   return (
     <li
@@ -71,6 +83,16 @@ export function TeacherLine({
           )}
         >
           {names[line.who]}
+          {loading && (
+            <span
+              className="ml-1.5 inline-flex align-[-2px] text-crayon-blue"
+              data-testid="voice-loading"
+              role="status"
+            >
+              <LoaderMark />
+              <span className="sr-only">{voiceLoading}</span>
+            </span>
+          )}
         </p>
         <p className="font-read text-[16px] leading-relaxed text-ink">
           {speaking ? (

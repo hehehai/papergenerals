@@ -2,7 +2,12 @@ import { type Side, other, variantOf } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton } from "@/components/doodle";
+import {
+  askConfirm,
+  DoodleButton,
+  DoodleLoader,
+  PageLoader,
+} from "@/components/doodle";
 import {
   playCue,
   resultCue,
@@ -31,7 +36,6 @@ import {
   MobileDock,
   MoreMenu,
   MoveStrip,
-  PencilWiggle,
   PlayerHud,
   roundOf,
   useFirstCheckHint,
@@ -40,6 +44,9 @@ import {
 } from "../hud";
 import { PromotionPicker } from "../board/promotion-picker";
 import { InviteButton } from "./invite-button";
+import { useOnline } from "@/hooks/use-online";
+import { OfflineRoomPanel } from "../../pwa/lazy";
+import { useHoldUpdates } from "../../pwa/use-pwa";
 import { useNoticeText } from "./notice-text";
 import { RoomResult } from "./room-result";
 import { RoomWaiting } from "./room-waiting";
@@ -145,6 +152,9 @@ export function RoomView({ code }: { code: string }) {
   const records = replayed.game.moves;
   const last = records[records.length - 1];
   const playing = state?.status === "playing";
+  const online = useOnline();
+  // Players aren't interrupted by 「有新版本啦」 (spectators may see it).
+  useHoldUpdates(!!playing && !!mySide);
   const inCheck = !!(playing && last?.check);
   const checkHint = useFirstCheckHint(inCheck && turn === mySide);
   const [resultPeek, setResultPeek] = useState(false);
@@ -160,12 +170,26 @@ export function RoomView({ code }: { code: string }) {
     state ? (lastChat ? `${lastChat.at}|${lastChat.name}` : null) : undefined,
     "chat"
   );
+  if (!state && !online) {
+    return (
+      <div className="paper-grid grid h-dvh place-items-center p-4">
+        <OfflineRoomPanel />
+      </div>
+    );
+  }
   if (!state) {
     return (
-      <div className="paper-grid grid h-dvh place-items-center font-hand text-3xl text-ink-soft">
-        {room.status === "reconnecting"
-          ? c.loading.reconnecting
-          : c.loading.entering}
+      <div
+        className="paper-grid grid h-dvh place-items-center"
+        data-testid="room-loading"
+      >
+        <PageLoader
+          label={
+            room.status === "reconnecting"
+              ? c.loading.reconnecting.value
+              : c.loading.entering.value
+          }
+        />
       </div>
     );
   }
@@ -216,16 +240,18 @@ export function RoomView({ code }: { code: string }) {
       captured: caps[side],
       status:
         mySide === side && offline ? (
-          c.player.reconnecting
+          <DoodleLoader
+            delay={false}
+            label={c.player.reconnecting.value}
+            tone="red"
+          />
         ) : p && !p.connected ? (
           <span className="text-faint">{c.player.offline}</span>
         ) : active ? (
           mySide === side ? (
             c.player.yourTurn
           ) : (
-            <>
-              <PencilWiggle /> {c.player.thinking}
-            </>
+            <DoodleLoader delay={false} label={c.player.thinking.value} />
           )
         ) : null,
     };
@@ -243,9 +269,16 @@ export function RoomView({ code }: { code: string }) {
           {drawPending ? c.actions.drawOffered : c.actions.offerDraw}
         </DoodleButton>
         <DoodleButton
-          onClick={() =>
-            confirm(c.actions.confirmResign.value) && room.send({ t: "resign" })
-          }
+          onClick={async () => {
+            const ok = await askConfirm({
+              title: c.actions.confirmResign.title.value,
+              description: c.actions.confirmResign.text.value,
+              confirmText: c.actions.resign.value,
+              cancelText: c.actions.confirmResign.no.value,
+              tone: "danger",
+            });
+            if (ok) room.send({ t: "resign" });
+          }}
           size={size}
           tone="red"
         >

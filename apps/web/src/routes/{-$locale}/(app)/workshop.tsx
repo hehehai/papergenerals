@@ -7,6 +7,7 @@ import { WorkshopView } from "@/components/features/game/workshop/workshop-view"
 import { toLocale } from "@/lib/i18n";
 import { client, orpc } from "@/lib/orpc";
 import { createPageMeta, metaOf } from "@/lib/seo";
+import { PageLoader } from "@/components/doodle/page-loader";
 
 export const Route = createFileRoute("/{-$locale}/(app)/workshop")({
   component: WorkshopComponent,
@@ -31,8 +32,8 @@ function WorkshopComponent() {
   const remoteDesigns: PieceSetDesigns | null = remote.data?.designs ?? null;
   if (signedIn && remote.isLoading)
     return (
-      <div className="grid min-h-[60vh] place-items-center font-hand text-3xl text-pencil">
-        {c.loading}
+      <div className="grid min-h-[calc(100svh-4rem)] place-items-center">
+        <PageLoader label={c.loading.value} />
       </div>
     );
   return (

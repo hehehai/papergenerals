@@ -33,6 +33,7 @@ import {
   saveAiSettings,
   settingsOf,
 } from "@/game/ai-game";
+import { askConfirm } from "@/components/doodle/confirm-store";
 import { resultCue, useCueOnChange, useVoicePreset } from "@/game/audio";
 import type { Designs } from "@/game/board-scene";
 import { settleClocks, sideToMove } from "@/game/clock";
@@ -45,6 +46,7 @@ import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { useGameBoard } from "../board/use-game-board";
 import { useToast } from "../hud";
+import { useHoldUpdates } from "../../pwa/use-pwa";
 import { useLevelText } from "./level-text";
 
 /** The computer never answers faster than this (feels less robotic). */
@@ -144,6 +146,8 @@ export function useAiGame() {
     : null;
   const over = !!outcome;
   const playing = !!game && !over && !setupOpen;
+  // 「有新版本啦」 waits until the game ends (a started game: moves played).
+  useHoldUpdates(playing && (game?.moves.length ?? 0) > 0);
 
   // ------------------------------------------------------------ designs
   const myDesigns = useMyDesigns();
@@ -328,9 +332,18 @@ export function useAiGame() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, flash, hinting, setGame]);
 
-  const resign = () => {
+  const resign = async () => {
+    if (!gameRef.current) return;
+    const ok = await askConfirm({
+      title: t.confirmResign.title.value,
+      description: t.confirmResign.text.value,
+      confirmText: t.confirmResign.yes.value,
+      cancelText: t.confirmResign.no.value,
+      tone: "danger",
+    });
+    // The game may have ended (or changed) while the box was open.
     const s = gameRef.current;
-    if (!s || !confirm(t.confirmResign.value)) return;
+    if (!ok || !s || s.ended) return;
     engine.cancel();
     setGame({
       ...s,

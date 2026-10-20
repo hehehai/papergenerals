@@ -20,6 +20,8 @@ export interface NarratorState {
   progress: number;
   /** The browser refused to play before a click. */
   blocked: boolean;
+  /** The line's recording is still being fetched (shown as a small loader). */
+  loading: boolean;
 }
 
 const IDLE: NarratorState = {
@@ -27,6 +29,7 @@ const IDLE: NarratorState = {
   key: null,
   progress: 0,
   blocked: false,
+  loading: false,
 };
 
 /** Pause between two lines (ms). */
@@ -65,12 +68,14 @@ export class Narrator {
     if (
       l.playing !== next.playing ||
       l.key !== next.key ||
-      l.blocked !== next.blocked
+      l.blocked !== next.blocked ||
+      l.loading !== next.loading
     )
       this.line = {
         playing: next.playing,
         key: next.key,
         blocked: next.blocked,
+        loading: next.loading,
       };
     for (const fn of this.listeners) fn();
   }
@@ -111,19 +116,28 @@ export class Narrator {
       const item = items[i]!;
       if (token !== this.token) return "stopped";
       if (!item.src) continue;
-      this.set({ playing: true, key: item.key, progress: 0, blocked: false });
+      this.set({
+        playing: true,
+        key: item.key,
+        progress: 0,
+        blocked: false,
+        loading: true,
+      });
       audio.src = item.src;
       try {
         await audio.play();
       } catch (error) {
         if (token !== this.token) return "stopped";
+        this.set({ loading: false });
         if ((error as Error)?.name === "NotAllowedError") {
           this.set({ playing: false, key: null, progress: 0, blocked: true });
           return "blocked";
         }
-        // A missing / broken file: skip the line.
+        // A missing / broken file (or offline and not cached): skip the line.
         continue;
       }
+      if (token !== this.token) return "stopped";
+      this.set({ loading: false });
       this.track(token);
       const ended = await new Promise<boolean>((resolve) => {
         const done = (ok: boolean) => {
@@ -168,7 +182,7 @@ export class Narrator {
     cancelAnimationFrame(this.raf);
     if (this.audio && !this.audio.paused) this.audio.pause();
     if (this.state.playing || this.state.key)
-      this.set({ playing: false, key: null, progress: 0 });
+      this.set({ playing: false, key: null, progress: 0, loading: false });
   }
 
   dispose() {

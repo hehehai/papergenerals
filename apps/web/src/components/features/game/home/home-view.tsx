@@ -15,6 +15,7 @@ import { LocalizedLink } from "@/components/i18n/localized-link";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { PieceCharacter } from "../common/piece-character";
+import { InstallEntry } from "../../pwa/lazy";
 import { CreateRoomButton } from "../room/create-room";
 import { JoinRoomButton } from "../room/join-room";
 import { OpenRoomsList } from "../room/open-rooms";
@@ -27,7 +28,14 @@ export interface HomeUser {
   image?: string | null;
 }
 
-export function HomeView({ user }: { user: HomeUser | null }) {
+export function HomeView({
+  user,
+  openCreate = false,
+}: {
+  user: HomeUser | null;
+  /** Open 「创建房间」 right away (`/?create=room`, the app shortcut). */
+  openCreate?: boolean;
+}) {
   const c = useIntlayer("home");
   const { locale } = useLocale();
   const signedIn = Boolean(user);
@@ -83,7 +91,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
             aria-label={c.startPlaying.value}
             className="mt-6 flex flex-col gap-3.5"
           >
-            <CreateRoomButton />
+            <CreateRoomButton autoOpen={openCreate} />
             <JoinRoomButton />
             <DoodleButton
               align="start"
@@ -138,6 +146,7 @@ export function HomeView({ user }: { user: HomeUser | null }) {
               {c.learnLink}
             </span>
           </LocalizedLink>
+          <InstallEntry className="mt-2.5" variant="link" withHint />
         </section>
 
         {/* middle: the demo board */}

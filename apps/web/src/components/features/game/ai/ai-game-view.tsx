@@ -1,7 +1,7 @@
 import { ROBOT_AVATAR, type Side } from "@papergenerals/game";
 import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton } from "@/components/doodle";
+import { DoodleButton, DoodleLoader } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { aiRemainingMs, settingsOf } from "@/game/ai-game";
 import { useMyAvatar } from "@/game/avatar/use-my-avatar";
@@ -21,7 +21,6 @@ import {
   MobileDock,
   MoreMenu,
   MoveStrip,
-  PencilWiggle,
   PlayerHud,
   roundOf,
   useFirstCheckHint,
@@ -134,9 +133,7 @@ export function AiGameView() {
               side={top}
               status={
                 thinking ? (
-                  <>
-                    <PencilWiggle /> {t.player.thinking}
-                  </>
+                  <DoodleLoader delay={false} label={t.player.thinking.value} />
                 ) : null
               }
             />

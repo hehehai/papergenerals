@@ -8,8 +8,9 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import {
   DoodleButton,
   DoodleCard,
-  type StickyNoteProps,
+  DoodleLoader,
   StickyNote,
+  type StickyNoteProps,
 } from "@/components/doodle";
 import { AccountPageHeader } from "@/components/features/app/account/settings-panel";
 import { VariantIcon } from "@/components/features/game/common/variant-ui";
@@ -145,7 +146,7 @@ function VariantRecord({ variant }: { variant: Variant }) {
         {words.variantName(variant)}
       </h3>
       {!d ? (
-        <p className="mt-2 font-hand text-faint text-lg">{c.loading}</p>
+        <DoodleLoader className="mt-2 text-lg" label={c.loading.value} />
       ) : total === 0 ? (
         <p className="mt-2 font-hand text-lg text-pencil">{c.none}</p>
       ) : (

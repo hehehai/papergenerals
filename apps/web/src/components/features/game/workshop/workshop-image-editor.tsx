@@ -5,7 +5,7 @@ import {
 } from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton } from "@/components/doodle";
+import { DoodleButton, DoodleLoader } from "@/components/doodle";
 import { decodeImage, sourceBlob } from "@/game/image-assets";
 import { imageMask, maskedImage, paintMask } from "@/game/image-layers";
 
@@ -249,7 +249,9 @@ export function WorkshopImageEditor({
           />
         </label>
       </div>
-      {loading && <output>{c.loading}</output>}
+      {loading && (
+        <DoodleLoader className="text-base" label={c.loading.value} />
+      )}
       <div
         className="my-3 max-h-[60vh] overflow-auto rounded-sm border border-ink-soft/20"
         style={checker}

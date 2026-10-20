@@ -11,7 +11,12 @@ describe("Narrator", () => {
     n.subscribe(() => calls++);
     set(n, { playing: true, key: "a", progress: 0 });
     const line = n.getLine();
-    expect(line).toEqual({ playing: true, key: "a", blocked: false });
+    expect(line).toEqual({
+      playing: true,
+      key: "a",
+      blocked: false,
+      loading: false,
+    });
     for (let i = 1; i <= 10; i++) set(n, { progress: i / 10 });
     // subtitles still hear every step…
     expect(calls).toBe(11);
@@ -21,5 +26,15 @@ describe("Narrator", () => {
     set(n, { key: "b", progress: 0 });
     expect(n.getLine()).not.toBe(line);
     expect(n.getLine().key).toBe("b");
+  });
+
+  it("a line is loading until its recording starts", () => {
+    const n = new Narrator();
+    set(n, { playing: true, key: "a", loading: true });
+    const loading = n.getLine();
+    expect(loading.loading).toBe(true);
+    set(n, { loading: false });
+    expect(n.getLine()).not.toBe(loading);
+    expect(n.getLine()).toMatchObject({ key: "a", loading: false });
   });
 });

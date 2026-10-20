@@ -9,8 +9,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useMemo, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
+import { useOnline } from "@/hooks/use-online";
+import { OfflineNotice } from "../../pwa/lazy";
 import {
   DoodleButton,
+  DoodleLoader,
   DoodleInput,
   DoodleSegmented,
   StickyNote,
@@ -92,6 +95,7 @@ export function AiPolishPanel({
     refetchInterval: (q) => (q.state.data?.busy ? 5000 : false),
   });
   const c = useIntlayer("ai-polish");
+  const online = useOnline();
   const subjects = usePieceSubjects();
   const pieceName = useSlotName();
   const [style, setStyle] = useState<AiPolishStyle>("pencil");
@@ -215,7 +219,7 @@ export function AiPolishPanel({
         <PanelTitle />
         <span className="font-hand text-lg text-pencil" data-testid="ai-quota">
           {remaining === undefined
-            ? c.quota.loading
+            ? online && <DoodleLoader label={c.quota.loading.value} />
             : remaining > 0
               ? c.quota.left({ remaining, limit: limit ?? remaining })
               : quota.data?.globalExhausted
@@ -293,11 +297,14 @@ export function AiPolishPanel({
             </StickyNote>
           )}
 
+          <OfflineNotice className="mt-3" what="polish" />
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <DoodleButton
               tone="purple"
               data-testid="ai-polish"
-              disabled={!strokes.length || noQuota || generating || otherBusy}
+              disabled={
+                !online || !strokes.length || noQuota || generating || otherBusy
+              }
               onClick={generate}
             >
               {c.start}

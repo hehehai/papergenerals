@@ -299,6 +299,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pg-note-swap,
+  .pg-wiggle,
   .pg-scribble,
   .pg-pencil-track,
   .pg-pencil {

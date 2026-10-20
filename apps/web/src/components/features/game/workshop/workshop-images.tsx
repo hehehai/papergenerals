@@ -1,7 +1,7 @@
 import { MAX_IMAGE_LAYERS, type ImageLayer } from "@papergenerals/game";
 import { useEffect, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton, DoodleRange } from "@/components/doodle";
+import { DoodleButton, DoodleLoader, DoodleRange } from "@/components/doodle";
 import { cpuCanvas } from "@/game/canvas";
 import { canvasBlob, decodeImage, putImageBlob } from "@/game/image-assets";
 import { loadImageLayer } from "@/game/image-layers";
@@ -199,7 +199,9 @@ export function WorkshopImages({
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-soft">{c.hint}</p>
       <p className="mt-1 text-xs text-faint">{c.limit}</p>
-      {busy && <output className="mt-2 block">{c.loading}</output>}
+      {busy && (
+        <DoodleLoader className="mt-2 flex text-base" label={c.loading.value} />
+      )}
       {error && (
         <p className="mt-2 text-sm text-crayon-red" role="alert">
           {error}

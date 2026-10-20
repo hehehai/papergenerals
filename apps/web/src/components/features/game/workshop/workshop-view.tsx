@@ -29,6 +29,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import {
+  askConfirm,
   DoodleButton,
   DoodleCard,
   DoodleSegmented,
@@ -315,21 +316,30 @@ function WorkshopEditor({
    * 一键装扮: a theme's stickers on every piece of the set — both games' (null
    * = remove them all).
    */
-  const dressUp = (theme: DecorTheme | null) => {
+  const dressUp = async (theme: DecorTheme | null) => {
     const placed = SET_PIECE_TYPES.reduce(
       (n, t) => n + stickersOf(designs.pieces[t] ?? null).length,
       0
     );
     if (
       placed > 0 &&
-      !window.confirm(
+      !(await askConfirm(
         theme
-          ? c.decor.confirmTheme({
-              theme: stickerText.theme(theme.id),
-              count: placed,
-            }).value
-          : c.decor.confirmClear({ count: placed }).value
-      )
+          ? {
+              title: c.decor.confirmTheme.title({
+                theme: stickerText.theme(theme.id),
+              }).value,
+              description: c.decor.confirmTheme.text({ count: placed }).value,
+              confirmText: c.decor.confirmTheme.yes.value,
+              tone: "danger",
+            }
+          : {
+              title: c.decor.confirmClear.title.value,
+              description: c.decor.confirmClear.text({ count: placed }).value,
+              confirmText: c.decor.confirmClear.yes.value,
+              tone: "danger",
+            }
+      ))
     )
       return;
     for (const t of SET_PIECE_TYPES) {
@@ -418,11 +428,15 @@ function WorkshopEditor({
         ? signedIn
           ? c.save.savedAccount
           : c.save.savedLocal
-        : editor.saving === "error"
-          ? c.save.failed
-          : editor.dirty
-            ? c.save.dirty
-            : "";
+        : editor.saving === "local"
+          ? signedIn
+            ? c.save.savedOffline
+            : c.save.savedLocal
+          : editor.saving === "error"
+            ? c.save.failed
+            : editor.dirty
+              ? c.save.dirty
+              : "";
   const sideColorCss = sideColor(side);
   const canvasCursor =
     mode === "draw"

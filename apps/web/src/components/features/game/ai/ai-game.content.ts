@@ -42,7 +42,15 @@ const aiGameContent = {
       en: "The computer zoned out. Try “New game” or refresh the page.",
     }),
     hintToast: insert(t({ zh: "提示：{{move}}", en: "Hint: {{move}}" })),
-    confirmResign: t({ zh: "确定认输吗？", en: "Really resign?" }),
+    confirmResign: {
+      title: t({ zh: "认输吗？", en: "Resign?" }),
+      text: t({
+        zh: "这一盘就算电脑赢啦。",
+        en: "The computer wins this game.",
+      }),
+      yes: t({ zh: "认输", en: "Resign" }),
+      no: t({ zh: "再想想", en: "Keep playing" }),
+    },
     levelChanged: insert(
       t({
         zh: "换成「{{level}}」电脑",

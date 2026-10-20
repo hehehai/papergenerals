@@ -7,6 +7,7 @@ import {
   DoodleCard,
   DoodleDivider,
   DoodleInput,
+  DoodleLoader,
   PgAvatar,
   Underline,
 } from "@/components/doodle";
@@ -118,7 +119,7 @@ export function PlayerCard({
               <div className="font-hand text-lg text-pencil">{c.noGames}</div>
             )
           ) : (
-            <div className="font-hand text-faint text-lg">{c.loading}</div>
+            <DoodleLoader className="text-lg" label={c.loading.value} />
           )}
         </div>
       </div>

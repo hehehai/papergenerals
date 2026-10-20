@@ -5,7 +5,12 @@
  */
 import { createPortal } from "react-dom";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton, DoodleToggle, StickyNote } from "@/components/doodle";
+import {
+  DoodleButton,
+  DoodleLoader,
+  DoodleToggle,
+  StickyNote,
+} from "@/components/doodle";
 import type { LessonStep as Step } from "@/game/learn/types";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
@@ -225,15 +230,17 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
               className="mt-1 font-hand text-[16px] text-pencil"
               data-testid="lesson-battle-status"
             >
-              {result === "win"
-                ? l.won
-                : result === "lose"
-                  ? l.lost
-                  : thinking
-                    ? l.thinking
-                    : variant === "chess"
-                      ? l.yourMoveWhite
-                      : l.yourMove}
+              {result === "win" ? (
+                l.won
+              ) : result === "lose" ? (
+                l.lost
+              ) : thinking ? (
+                <DoodleLoader delay={false} label={l.thinking.value} />
+              ) : variant === "chess" ? (
+                l.yourMoveWhite
+              ) : (
+                l.yourMove
+              )}
             </p>
           )}
         </StickyNote>

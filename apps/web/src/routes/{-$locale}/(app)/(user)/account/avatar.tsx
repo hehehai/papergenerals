@@ -8,7 +8,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayerAsync } from "intlayer";
 import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
-import { Spinner } from "@/components/doodle";
+import { PageLoader } from "@/components/doodle";
 import {
   AccountPageHeader,
   SettingsPanel,
@@ -85,8 +85,8 @@ function AccountAvatarPage() {
             saving={save.isPending}
           />
         ) : (
-          <div className="flex justify-center py-16">
-            {isPending ? <Spinner /> : null}
+          <div className="flex justify-center py-10">
+            {isPending ? <PageLoader /> : null}
           </div>
         )}
       </SettingsPanel>

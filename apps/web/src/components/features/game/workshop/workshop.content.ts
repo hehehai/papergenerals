@@ -19,6 +19,10 @@ const workshopContent = {
       saving: t({ zh: "保存中…", en: "Saving…" }),
       savedAccount: t({ zh: "已保存到账号 ✓", en: "Saved to your account ✓" }),
       savedLocal: t({ zh: "已保存到本机 ✓", en: "Saved on this device ✓" }),
+      savedOffline: t({
+        zh: "离线中：先存在这台设备上，联网后再保存到账号",
+        en: "Offline: saved on this device; save to your account once you’re online",
+      }),
       failed: t({ zh: "保存失败，请重试", en: "Couldn’t save. Try again?" }),
       dirty: t({ zh: "有未保存的修改", en: "Unsaved changes" }),
       toMyPieces: t({ zh: "保存到我的棋子", en: "Save to my pieces" }),
@@ -175,18 +179,28 @@ const workshopContent = {
         zh: " · 白方 / 黑方同款，自动换色",
         en: " · same look for White and Black, colors swap",
       }),
-      confirmTheme: insert(
-        t({
-          zh: "「{{theme}}」会换掉全部棋子上已经贴的 {{count}} 张贴纸，确定吗？",
-          en: "“{{theme}}” replaces the {{count}} stickers already on your pieces. OK?",
-        })
-      ),
-      confirmClear: insert(
-        t({
-          zh: "撕掉全部棋子上的 {{count}} 张贴纸，确定吗？",
-          en: "Peel off all {{count}} stickers from your pieces?",
-        })
-      ),
+      confirmTheme: {
+        title: insert(
+          t({ zh: "换上「{{theme}}」？", en: "Dress up as “{{theme}}”?" })
+        ),
+        text: insert(
+          t({
+            zh: "会换掉全部棋子上已经贴的 {{count}} 张贴纸。",
+            en: "It replaces the {{count}} stickers already on your pieces.",
+          })
+        ),
+        yes: t({ zh: "换上", en: "Dress up" }),
+      },
+      confirmClear: {
+        title: t({ zh: "撕掉全部贴纸？", en: "Peel off every sticker?" }),
+        text: insert(
+          t({
+            zh: "全部棋子上的 {{count}} 张贴纸都会撕掉。",
+            en: "All {{count}} stickers come off your pieces.",
+          })
+        ),
+        yes: t({ zh: "撕掉", en: "Peel off" }),
+      },
       themes: t({ zh: "一键装扮", en: "Dress-up themes" }),
       themesNote: t({
         zh: "全部棋子（含后）一起换上，再逐个微调",
@@ -425,12 +439,16 @@ const workshopContent = {
       linesHint: t({ zh: "会转的 3D 线条", en: "Spinning 3D lines" }),
       classic: t({ zh: "经典棋子", en: "Classic Pieces" }),
       classicHint: t({ zh: "朴素的木头棋子", en: "Plain wooden discs" }),
-      confirm: insert(
-        t({
-          zh: "换成「{{set}}」会替换现在整套棋子（两种棋的全部棋子：自绘、贴纸、AI 图的选择都会换掉），确定吗？",
-          en: "Switching to “{{set}}” replaces your whole set (the pieces of both games: drawings, stickers and AI pictures). OK?",
-        })
-      ),
+      confirm: {
+        title: insert(
+          t({ zh: "换成「{{set}}」？", en: "Switch to “{{set}}”?" })
+        ),
+        text: t({
+          zh: "会替换现在整套棋子（两种棋的全部棋子：自绘、贴纸、AI 图的选择都会换掉）。",
+          en: "It replaces your whole set (the pieces of both games: drawings, stickers and AI pictures).",
+        }),
+        yes: t({ zh: "换上", en: "Switch" }),
+      },
     },
     source: {
       label: t({ zh: "显示方式", en: "Shown as" }),

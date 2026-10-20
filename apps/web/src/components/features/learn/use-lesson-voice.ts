@@ -24,6 +24,7 @@ const IDLE_NARRATION: NarratorLine = {
   playing: false,
   key: null,
   blocked: false,
+  loading: false,
 };
 
 export function useLessonVoice(entry: CourseEntry, autoplay: boolean) {

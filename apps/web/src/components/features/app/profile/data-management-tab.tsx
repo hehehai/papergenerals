@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
-import { confirmDialog } from "@/components/shared/confirm-dialog";
-import { DoodleButton, DoodleCard } from "@/components/doodle";
+import { askConfirm, DoodleButton, DoodleCard } from "@/components/doodle";
 import { PanelHeading } from "@/components/features/app/account/settings-panel";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
@@ -11,6 +10,7 @@ import { client, orpc } from "@/lib/orpc";
 
 export function DataManagementTab() {
   const { data: d } = useIntlayer("account-profile");
+  const { confirm: confirmText } = useIntlayer("ui-common");
   const { authError } = useAuthErrors();
   const navigate = useLocalizedNavigate();
   const queryClient = useQueryClient();
@@ -42,14 +42,13 @@ export function DataManagementTab() {
   });
 
   const handleDeleteAccount = () => {
-    confirmDialog.openWithPayload({
+    void askConfirm({
       title: d.deleteAccount.value,
       description: d.deleteAccountConfirm.value,
       confirmText: d.deleteAccount.value,
-      variant: "destructive",
-      onConfirm: async () => {
-        await deleteAccountMutation.mutateAsync();
-      },
+      busyText: confirmText.deleting.value,
+      tone: "danger",
+      onConfirm: () => deleteAccountMutation.mutateAsync(),
     });
   };
 
@@ -60,14 +59,13 @@ export function DataManagementTab() {
         <DoodleButton
           loading={deleteFeedbackMutation.isPending}
           onClick={() =>
-            confirmDialog.openWithPayload({
+            void askConfirm({
               title: d.deleteFeedback.value,
               description: d.deleteFeedbackConfirm.value,
               confirmText: d.deleteAll.value,
-              variant: "destructive",
-              onConfirm: async () => {
-                await deleteFeedbackMutation.mutateAsync();
-              },
+              busyText: confirmText.deleting.value,
+              tone: "danger",
+              onConfirm: () => deleteFeedbackMutation.mutateAsync(),
             })
           }
           size="sm"

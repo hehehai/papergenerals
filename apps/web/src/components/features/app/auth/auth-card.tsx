@@ -11,6 +11,7 @@ import {
   type LocalizedLinkProps,
 } from "@/components/i18n/localized-link";
 import { cn } from "@/lib/utils";
+import { OfflineNotice } from "@/components/features/pwa/lazy";
 
 /** Taped paper sheet used by every auth page (mockup 01 登录 / 注册 card). */
 export function AuthCard({
@@ -43,6 +44,8 @@ export function AuthCard({
           </p>
         )}
       </header>
+      {/* Signing in / up needs the network: say so before the form fails. */}
+      <OfflineNotice className="mb-5" what="signIn" />
       {children}
       {footer && (
         <footer className="mt-6 space-y-1.5 border-ink/15 border-t-2 border-dashed pt-4 font-cute text-[0.9375rem] text-pencil-muted">

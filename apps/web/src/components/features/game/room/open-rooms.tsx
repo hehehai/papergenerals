@@ -1,5 +1,7 @@
 import type { AvatarConfig, Side, Variant } from "@papergenerals/game";
 import { useQuery } from "@tanstack/react-query";
+import { useOnline } from "@/hooks/use-online";
+import { OfflineNotice } from "../../pwa/lazy";
 import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { LocalizedLink } from "@/components/i18n/localized-link";
@@ -95,6 +97,7 @@ export function OpenRoomsList() {
     staleTime: 10_000,
   });
   const all: OpenRoom[] = query.data ?? [];
+  const online = useOnline();
   const words = useGameWords();
   // 按棋种筛选 (remembered on this device).
   // No room data during SSR / hydration (client query), so reading the
@@ -133,6 +136,10 @@ export function OpenRoomsList() {
         value={filter}
       />
     ) : null;
+
+  // Offline: the list can't refresh (rooms need the network anyway).
+  if (!online && all.length === 0)
+    return <OfflineNotice className="my-5" what="create" />;
 
   if (all.length > 0 && rooms.length === 0)
     return (
