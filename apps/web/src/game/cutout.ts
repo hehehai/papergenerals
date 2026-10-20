@@ -29,7 +29,7 @@ export interface PaperCutout {
 }
 
 /** The opaque pixels of `src` in one flat colour. */
-export function silhouette(src: HTMLCanvasElement, color: string) {
+function silhouette(src: HTMLCanvasElement, color: string) {
   const c = cpuCanvas(src.width, src.height);
   const ctx = c.getContext("2d")!;
   ctx.drawImage(src, 0, 0);
@@ -40,7 +40,7 @@ export function silhouette(src: HTMLCanvasElement, color: string) {
 }
 
 /** Union of the shape shifted around discs of radius r (hand-cut wobble). */
-export function dilate(
+function dilate(
   ctx: CanvasRenderingContext2D,
   sil: HTMLCanvasElement,
   r: number,
