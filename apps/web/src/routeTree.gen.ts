@@ -19,6 +19,7 @@ import { Route as Char123LocaleChar125authRouteRouteImport } from './routes/{-$l
 import { Route as Char123LocaleChar125AiRouteImport } from './routes/{-$locale}/ai'
 import { Route as adminPanelIndexRouteImport } from './routes/(admin)/panel/index'
 import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/feedback'
+import { Route as adminPanelStorageRouteImport } from './routes/(admin)/panel/storage'
 import { Route as adminPanelUsersRouteImport } from './routes/(admin)/panel/users'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc/$'
@@ -99,6 +100,11 @@ const adminPanelIndexRoute = adminPanelIndexRouteImport.update({
 const adminPanelFeedbackRoute = adminPanelFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => adminPanelRouteRoute,
+} as any)
+const adminPanelStorageRoute = adminPanelStorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
   getParentRoute: () => adminPanelRouteRoute,
 } as any)
 const adminPanelUsersRoute = adminPanelUsersRouteImport.update({
@@ -287,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/panel': typeof adminPanelRouteRouteWithChildren
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
+  '/panel/storage': typeof adminPanelStorageRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
@@ -326,6 +333,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
+  '/panel/storage': typeof adminPanelStorageRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
@@ -367,6 +375,7 @@ export interface FileRoutesById {
   '/{-$locale}/(auth)': typeof Char123LocaleChar125authRouteRouteWithChildren
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
+  '/(admin)/panel/storage': typeof adminPanelStorageRoute
   '/(admin)/panel/users': typeof adminPanelUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
@@ -409,6 +418,7 @@ export interface FileRouteTypes {
     | '/panel'
     | '/{-$locale}/ai'
     | '/panel/feedback'
+    | '/panel/storage'
     | '/panel/users'
     | '/api/auth/$'
     | '/api/rpc/$'
@@ -448,6 +458,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{-$locale}/ai'
     | '/panel/feedback'
+    | '/panel/storage'
     | '/panel/users'
     | '/api/auth/$'
     | '/api/rpc/$'
@@ -488,6 +499,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(auth)'
     | '/{-$locale}/ai'
     | '/(admin)/panel/feedback'
+    | '/(admin)/panel/storage'
     | '/(admin)/panel/users'
     | '/api/auth/$'
     | '/api/rpc/$'
@@ -601,6 +613,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/panel/feedback'
       preLoaderRoute: typeof adminPanelFeedbackRouteImport
+      parentRoute: typeof adminPanelRouteRoute
+    }
+    '/(admin)/panel/storage': {
+      id: '/(admin)/panel/storage'
+      path: '/storage'
+      fullPath: '/panel/storage'
+      preLoaderRoute: typeof adminPanelStorageRouteImport
       parentRoute: typeof adminPanelRouteRoute
     }
     '/(admin)/panel/users': {
@@ -943,12 +962,14 @@ const Char123LocaleChar125RouteRouteWithChildren =
 
 interface adminPanelRouteRouteChildren {
   adminPanelFeedbackRoute: typeof adminPanelFeedbackRoute
+  adminPanelStorageRoute: typeof adminPanelStorageRoute
   adminPanelUsersRoute: typeof adminPanelUsersRoute
   adminPanelIndexRoute: typeof adminPanelIndexRoute
 }
 
 const adminPanelRouteRouteChildren: adminPanelRouteRouteChildren = {
   adminPanelFeedbackRoute: adminPanelFeedbackRoute,
+  adminPanelStorageRoute: adminPanelStorageRoute,
   adminPanelUsersRoute: adminPanelUsersRoute,
   adminPanelIndexRoute: adminPanelIndexRoute,
 }

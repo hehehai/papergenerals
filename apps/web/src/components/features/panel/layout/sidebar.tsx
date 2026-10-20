@@ -31,6 +31,11 @@ const data = {
       url: "/panel/feedback",
       icon: "i-hugeicons-chat-feedback-01",
     },
+    {
+      title: "存储",
+      url: "/panel/storage",
+      icon: "i-hugeicons-database-01",
+    },
   ],
 };
 

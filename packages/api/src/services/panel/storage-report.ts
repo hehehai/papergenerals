@@ -113,7 +113,7 @@ export interface StorageReport {
 /** Account sets read for references (an admin tool; raise if it's hit). */
 const MAX_SETS = 20_000;
 
-async function loadReferences(db: DbType) {
+export async function loadReferences(db: DbType) {
   const refs: References = { keys: new Set(), sources: new Set() };
   const sets = await db
     .select({ userId: pieceSets.userId, designs: pieceSets.designs })
@@ -137,6 +137,72 @@ async function loadReferences(db: DbType) {
   return { refs, setsTruncated: sets.length > MAX_SETS };
 }
 
+/** The upload log rows of these keys (D1: 100 bound values a statement). */
+async function uploadLogs(db: DbType, keys: string[]) {
+  const logs = new Map<string, UploadLog>();
+  for (let i = 0; i < keys.length; i += 90) {
+    const rows = await db
+      .select({
+        key: uploads.key,
+        userId: uploads.userId,
+        guestId: uploads.guestId,
+        lastSeenAt: uploads.lastSeenAt,
+      })
+      .from(uploads)
+      .where(inArray(uploads.key, keys.slice(i, i + 90)));
+    for (const r of rows) logs.set(r.key, r);
+  }
+  return logs;
+}
+
+/** AI pictures are logged in ai_generations, not uploads: count as accounts'. */
+const aiLog = (key: string): UploadLog | undefined => {
+  const owner = /^ai\/([^/]+)\//.exec(key)?.[1];
+  return owner
+    ? { key, userId: owner, guestId: null, lastSeenAt: 0 }
+    : undefined;
+};
+
+export interface ClassifiedObject extends StorageObject {
+  group: StorageGroup;
+  /** `uploads.last_seen_at` (null: no log). */
+  lastSeenAt: number | null;
+  /** A cleanup could remove it: not referenced, not seen since `before`. */
+  candidate: boolean;
+}
+
+/** Sort one page of objects into groups; candidates: last seen before `before`. */
+export async function classifyObjects(
+  db: DbType,
+  objects: StorageObject[],
+  refs: References,
+  before: number
+): Promise<ClassifiedObject[]> {
+  const logs = await uploadLogs(
+    db,
+    objects.map((o) => o.key)
+  );
+  return objects.map((object) => {
+    const logged = logs.get(object.key);
+    const log = logged ?? aiLog(object.key);
+    const group = classify(object, refs, log);
+    const lastSeen = log?.lastSeenAt || object.uploaded;
+    return {
+      ...object,
+      group,
+      lastSeenAt: logged?.lastSeenAt ?? null,
+      candidate: group !== "referenced" && lastSeen < before,
+    };
+  });
+}
+
+export const emptyGroups = (): Record<StorageGroup, GroupTotal> => ({
+  referenced: { files: 0, bytes: 0 },
+  guest_only: { files: 0, bytes: 0 },
+  unreferenced: { files: 0, bytes: 0 },
+  unknown: { files: 0, bytes: 0 },
+});
+
 export async function storageReport(
   db: DbType,
   input: { prefix: StoragePrefix; cursor?: string; olderThanDays: number },
@@ -154,49 +220,16 @@ export async function storageReport(
     uploaded: o.uploaded.getTime(),
   }));
   const { refs, setsTruncated } = await loadReferences(db);
-  const logs = new Map<string, UploadLog>();
-  // D1 allows 100 bound values per statement.
-  for (let i = 0; i < objects.length; i += 90) {
-    const keys = objects.slice(i, i + 90).map((o) => o.key);
-    const rows = await db
-      .select({
-        key: uploads.key,
-        userId: uploads.userId,
-        guestId: uploads.guestId,
-        lastSeenAt: uploads.lastSeenAt,
-      })
-      .from(uploads)
-      .where(inArray(uploads.key, keys));
-    for (const r of rows) logs.set(r.key, r);
-  }
-  // AI pictures are logged in ai_generations, not uploads: count as accounts'.
-  const aiLog = (key: string): UploadLog | undefined => {
-    const owner = /^ai\/([^/]+)\//.exec(key)?.[1];
-    return owner
-      ? { key, userId: owner, guestId: null, lastSeenAt: 0 }
-      : undefined;
-  };
-
-  const groups: StorageReport["groups"] = {
-    referenced: { files: 0, bytes: 0 },
-    guest_only: { files: 0, bytes: 0 },
-    unreferenced: { files: 0, bytes: 0 },
-    unknown: { files: 0, bytes: 0 },
-  };
   const before = now - input.olderThanDays * 24 * 60 * 60_000;
+  const groups = emptyGroups();
   const candidates: StorageReport["candidates"] = [];
-  for (const object of objects) {
-    const log = logs.get(object.key) ?? aiLog(object.key);
-    const group = classify(object, refs, log);
-    groups[group].files++;
-    groups[group].bytes += object.size;
-    const lastSeen = log?.lastSeenAt || object.uploaded;
-    if (group !== "referenced" && lastSeen < before && candidates.length < 200)
-      candidates.push({
-        ...object,
-        group,
-        lastSeenAt: logs.get(object.key)?.lastSeenAt ?? null,
-      });
+  for (const o of await classifyObjects(db, objects, refs, before)) {
+    groups[o.group].files++;
+    groups[o.group].bytes += o.size;
+    if (o.candidate && candidates.length < 200) {
+      const { candidate: _, ...rest } = o;
+      candidates.push(rest);
+    }
   }
   return {
     prefix: input.prefix,
