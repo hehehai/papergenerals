@@ -68,6 +68,15 @@ const homeContent = {
         zh: "只有你们两个",
         en: "Just the two of you",
       }),
+      emotes: t({ zh: "观众可以发贴图", en: "Spectators can send stickers" }),
+      emotesOn: t({
+        zh: "在观众席上冒出来，也能贴在聊天里",
+        en: "They pop up on the audience bench and in the chat",
+      }),
+      emotesOff: t({
+        zh: "观众只能打字聊天",
+        en: "Spectators can only type",
+      }),
       waitingRooms: t({
         zh: "等人的房间：",
         en: "Rooms waiting:",

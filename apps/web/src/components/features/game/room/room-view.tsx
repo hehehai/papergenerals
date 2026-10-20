@@ -54,6 +54,16 @@ import { RoomResult } from "./room-result";
 import { RoomWaiting } from "./room-waiting";
 import { SoundButton } from "../common/sound-settings";
 import { exposeTestHook } from "@/lib/test-hooks";
+import { resolveFocus } from "@/game/focus-prefs";
+import { useClassicOnly } from "@/game/game-prefs";
+import { cn } from "@/lib/utils";
+import { ChatClip, ChatTabBadge, ChatTopNote } from "./chat-clip";
+import { FocusButton } from "./focus-button";
+import { ReplayBar } from "./replay-bar";
+import { useFocusPrefs } from "./use-focus-prefs";
+import { useRoomChat } from "./use-room-chat";
+import { EmoteButton } from "../emotes/emote-button";
+import { audio } from "@/game/audio";
 
 /**
  * A room (/r/$code): waiting for the opponent, the game, the result.
@@ -69,7 +79,7 @@ export function RoomView({
   const myDesigns = useMyDesigns();
   const room = useRoom(code, { myDesigns, watch });
   const { state } = room;
-  const [classicOnly, setClassicOnly] = useState(false);
+  const [classicOnly, setClassicOnly] = useClassicOnly();
   const [toast, showToast] = useToast();
   const c = useIntlayer("room");
   // 棋种 of the room (rooms from before variants: xiangqi).
@@ -90,6 +100,16 @@ export function RoomView({
   const turn = replayed.game.turn;
   const stateRef = useRef(state);
   stateRef.current = state;
+  const c2 = useIntlayer("room-focus");
+
+  // ------------------------------------------------------------ 回看棋步
+  // Spectators (and players once the game is over) look back at an earlier
+  // move on this page only; new moves wait behind 「回到最新」.
+  const canReplay = !!state && (!state.you.side || state.status !== "playing");
+  const [viewPly, setViewPly] = useState<number | null>(null);
+  const [behind, setBehind] = useState(false);
+  const viewRef = useRef(viewPly);
+  viewRef.current = viewPly;
 
   const designs: Designs = useMemo(() => {
     if (!state || classicOnly || !state.settings.allowCustomPieces)
@@ -105,7 +125,12 @@ export function RoomView({
     designs,
     position: () => {
       const s = stateRef.current;
-      return s ? { moves: s.moves, variant: variantOf(s.settings) } : null;
+      if (!s) return null;
+      const view = viewRef.current;
+      return {
+        moves: view === null ? s.moves : s.moves.slice(0, view),
+        variant: variantOf(s.settings),
+      };
     },
     player: () => {
       const s = stateRef.current;
@@ -128,6 +153,11 @@ export function RoomView({
         if (e.type === "resync") {
           board.resync();
         } else if (e.type === "moved") {
+          // Looking back: the board stays, 「回到最新」 says there is more.
+          if (viewRef.current !== null) {
+            setBehind(true);
+            return;
+          }
           board.clearPromotion();
           const s = room.getState();
           const after = s
@@ -163,6 +193,44 @@ export function RoomView({
   );
 
   const records = replayed.game.moves;
+  /** Look at the position after `ply` (null / the last one: live). */
+  const view = (ply: number | null) => {
+    const live = ply === null || ply >= records.length;
+    const prev = viewRef.current ?? records.length;
+    const next = live ? null : Math.max(0, ply);
+    viewRef.current = next;
+    setViewPly(next);
+    if (live) setBehind(false);
+    const to = next ?? records.length;
+    const s = stateRef.current;
+    if (s && to === prev + 1 && records[prev]) {
+      const after = cache.get(s.moves.slice(0, to), variantOf(s.settings)).game;
+      board.animateMove(records[prev], after);
+    } else board.resync();
+  };
+  const viewRound = state?.round;
+  useEffect(() => {
+    if (viewRef.current === null) return;
+    viewRef.current = null;
+    setViewPly(null);
+    setBehind(false);
+    board.resync();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewRound, canReplay]);
+  useEffect(() => {
+    if (!canReplay) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, [contenteditable]")) return;
+      const at = viewRef.current ?? records.length;
+      if (e.key === "ArrowLeft" && at > 0) view(at - 1);
+      else if (e.key === "ArrowRight" && viewRef.current !== null) view(at + 1);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const last = records[records.length - 1];
   const playing = state?.status === "playing";
   const online = useOnline();
@@ -172,17 +240,33 @@ export function RoomView({
   const checkHint = useFirstCheckHint(inCheck && turn === mySide);
   const [resultPeek, setResultPeek] = useState(false);
   const wide = useWideLayout();
+  const [prefs, updatePrefs] = useFocusPrefs();
+  const focus = resolveFocus(prefs, {
+    player: !!mySide,
+    live: state?.status === "playing",
+  });
+  const chatState = useRoomChat({
+    lines: room.chat,
+    state,
+    focus,
+    wide,
+    serverNow: () => Date.now() + room.clockOffset,
+  });
+  const [movesOpen, setMovesOpen] = useState(false);
+  // a reaction's sound (贴图音效; 观众的贴图 off: neither seen nor heard)
+  const lastReaction = room.reactions[room.reactions.length - 1];
+  const reactionSeq = useRef(0);
+  useEffect(() => {
+    if (!lastReaction || lastReaction.seq <= reactionSeq.current) return;
+    reactionSeq.current = lastReaction.seq;
+    if (focus.emotes) audio.emote(lastReaction.id);
+  }, [lastReaction, focus.emotes]);
   const round = state?.round;
   useEffect(() => setResultPeek(false), [round]);
 
   // `undefined` until the room is loaded: no sounds for what was already there.
   const foe = state && mySide ? state.players[other(mySide)] : null;
   useCueOnChange(state ? (foe?.id ?? null) : undefined, "join");
-  const lastChat = room.chat[room.chat.length - 1];
-  useCueOnChange(
-    state ? (lastChat ? `${lastChat.at}|${lastChat.name}` : null) : undefined,
-    "chat"
-  );
   if (room.denied)
     return <RoomDenied denied={room.denied} onRetry={room.retry} />;
   if (!state && !online) {
@@ -304,7 +388,35 @@ export function RoomView({
 
   const spectating = !mySide;
   const allowSpectators = state.settings.allowSpectators !== false;
-  const bench = state.spectators > 0;
+  const bench = state.spectators > 0 && focus.bench;
+  const focusButton = (block = false) => (
+    <FocusButton
+      block={block}
+      focus={focus}
+      onChange={updatePrefs}
+      emotes
+      player={!!mySide}
+      prefs={prefs}
+      wide={wide}
+    />
+  );
+  // 贴图表情: spectators react on the bench (if the room allows), everyone
+  // can stick one in their chat channel.
+  const allowEmotes = state.settings.allowEmotes !== false;
+  const benchReact =
+    !mySide && allowEmotes && room.status === "open" ? (
+      <EmoteButton
+        label="👏"
+        onSend={(id) => room.sendEmote(id)}
+        testId="bench-emote"
+      />
+    ) : undefined;
+  const benchProps = {
+    onKick: room.kick,
+    reactions: focus.emotes ? room.reactions : undefined,
+    react: benchReact,
+    state,
+  };
   const tools = (size: "xs" | "sm", block = false) => (
     <>
       {allowSpectators && (
@@ -338,15 +450,60 @@ export function RoomView({
     </>
   );
 
+  const chatHint =
+    chatState.tab === "game" && !mySide
+      ? c2.hints.playersOnly
+      : chatState.tab === "audience" && mySide
+        ? c2.hints.audienceOnly
+        : chatState.tab === "audience" && state.status === "playing"
+          ? c2.hints.hidden
+          : undefined;
   const chat = (bare = false) => (
     <ChatPanel
       bare={bare}
       canChat={room.status === "open"}
+      channels={{
+        tabs: chatState.tabs,
+        tab: chatState.tab,
+        onTab: chatState.setTab,
+        unread: chatState.unread,
+        canSpeak: chatState.canSpeak,
+        hint: chatHint,
+      }}
       className={bare ? "flex-1" : "max-h-[600px] min-h-0 flex-1"}
-      lines={room.chat}
+      focusAt={chatState.focusAt}
+      isMine={chatState.isMine}
+      lines={chatState.lines}
       mySide={mySide}
+      onFold={bare ? undefined : () => chatState.setOpen(false)}
       onQuick={(id) => room.send({ t: "quick", id })}
       onSend={(text) => room.send({ t: "chat", text })}
+      speakerOf={chatState.speakerOf}
+      emoteButton={
+        chatState.canSpeak &&
+        room.status === "open" &&
+        (mySide || allowEmotes) ? (
+          <EmoteButton onSend={(id) => room.sendEmote(id, true)} />
+        ) : undefined
+      }
+      stillEmote={(l) => l.channel === "audience" && !focus.emotes}
+    />
+  );
+  const strip = (props: { className: string; title?: boolean }) => (
+    <MoveStrip
+      {...props}
+      onPick={canReplay ? view : undefined}
+      ongoing={!!playing}
+      records={records}
+      viewPly={viewPly}
+    />
+  );
+  const replayBar = viewPly !== null && (
+    <ReplayBar
+      behind={behind}
+      onView={view}
+      ply={viewPly}
+      total={records.length}
     />
   );
 
@@ -378,11 +535,7 @@ export function RoomView({
               {...boardInset("left")}
             >
               <PlayerHud {...playerProps(top)} />
-              <MoveStrip
-                className="max-h-[480px] min-h-[120px] flex-1"
-                ongoing={!!playing}
-                records={records}
-              />
+              {strip({ className: "max-h-[480px] min-h-[120px] flex-1" })}
               <div className="pointer-events-auto flex gap-2 pl-1">
                 {actions("sm")}
               </div>
@@ -393,16 +546,20 @@ export function RoomView({
                 className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 justify-center"
                 {...boardInset("bottom")}
               >
-                <AudienceBench
-                  layout="bench"
-                  onKick={room.kick}
-                  state={state}
-                />
+                <AudienceBench layout="bench" {...benchProps} />
+              </div>
+            )}
+            {replayBar && (
+              <div className="pointer-events-none absolute top-[92px] left-1/2 flex -translate-x-1/2 justify-center">
+                {replayBar}
               </div>
             )}
             <div
-              className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3"
-              {...boardInset("right")}
+              className={cn(
+                "pointer-events-none absolute top-4 right-4 bottom-[180px] flex flex-col gap-3",
+                chatState.open ? "w-[262px]" : "w-[262px] items-end"
+              )}
+              {...(chatState.open ? boardInset("right") : {})}
             >
               <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
                 <DoodleButton
@@ -414,8 +571,22 @@ export function RoomView({
                 </DoodleButton>
                 {tools("xs")}
                 <SoundButton />
+                {focusButton()}
               </div>
-              {chat()}
+              {chatState.open ? (
+                chat()
+              ) : (
+                <div
+                  className="flex flex-1 items-center"
+                  {...boardInset("right")}
+                >
+                  <ChatClip
+                    chat={chatState}
+                    className="-mr-4"
+                    notify={focus.notify}
+                  />
+                </div>
+              )}
             </div>
           </>
         )}
@@ -432,6 +603,7 @@ export function RoomView({
                 />
                 <div className="flex flex-col gap-1.5 pt-1">
                   <SoundButton />
+                  {focusButton()}
                   <MoreMenu>
                     <DoodleButton
                       block
@@ -445,27 +617,29 @@ export function RoomView({
                 </div>
               </div>
               <HudHeadline className="mt-1" sub={sub} title={headline} />
+              {replayBar && (
+                <div className="flex justify-center">{replayBar}</div>
+              )}
             </div>
+            <ChatTopNote chat={chatState} />
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
               {...boardInset("bottom")}
             >
-              {bench && (
-                <AudienceBench layout="row" onKick={room.kick} state={state} />
-              )}
+              {bench && <AudienceBench layout="row" {...benchProps} />}
               <PlayerHud {...playerProps(bottom, true)} />
               <MobileDock
                 actions={actions("xs")}
                 chat={chat(true)}
-                chatCount={room.chat.length}
-                moves={
-                  <MoveStrip
-                    className="flex-1"
-                    ongoing={!!playing}
-                    records={records}
-                    title={false}
-                  />
+                chatBadge={
+                  <ChatTabBadge chat={chatState} notify={focus.notify} />
                 }
+                moves={strip({ className: "flex-1", title: false })}
+                onTabChange={(t) => {
+                  chatState.setOpen(t === "chat");
+                  setMovesOpen(t === "moves");
+                }}
+                tab={chatState.open ? "chat" : movesOpen ? "moves" : null}
               />
             </div>
           </>
@@ -499,12 +673,13 @@ export function RoomView({
         )}
 
         {state.status === "waiting" && (
-          <RoomWaiting onKick={room.kick} state={state} />
+          <RoomWaiting onKick={room.kick} onSit={room.sit} state={state} />
         )}
         {state.status === "ended" && (
           <RoomResult
             onPeekChange={setResultPeek}
             onRematch={() => room.send({ t: "rematch" })}
+            onSit={room.sit}
             peek={resultPeek}
             state={state}
           />

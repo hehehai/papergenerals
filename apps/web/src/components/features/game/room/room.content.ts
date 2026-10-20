@@ -297,6 +297,10 @@ const roomContent = {
         zh: "只有房主能请观众离开",
         en: "Only the host can ask spectators to leave",
       }),
+      emote_too_fast: t({
+        zh: "贴图发得太快啦，3 秒一个～",
+        en: "One sticker every 3 seconds~",
+      }),
       poll_too_fast: t({
         zh: "刷新太快啦",
         en: "Refreshing too fast",
@@ -423,6 +427,15 @@ const roomContent = {
       spectateOff: t({
         zh: "坐满后谁也进不来",
         en: "Nobody else gets in once both seats are taken",
+      }),
+      emotes: t({ zh: "观众贴图", en: "Spectator stickers" }),
+      emotesOn: t({
+        zh: "观众可以发贴图",
+        en: "Spectators can send stickers",
+      }),
+      emotesOff: t({
+        zh: "观众只能打字聊天",
+        en: "Spectators can only type",
       }),
       side: t({ zh: "执子", en: "Host plays" }),
       red: t({ zh: "红方先手", en: "Red (moves first)" }),

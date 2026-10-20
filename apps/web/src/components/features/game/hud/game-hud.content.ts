@@ -20,6 +20,14 @@ const gameHudContent = {
       title: t({ zh: "聊天", en: "Chat" }),
       empty: t({ zh: "打个招呼吧～", en: "Say hi~" }),
       spectatorTag: t({ zh: " · 观战", en: " · watching" }),
+      /** The two channels of a room (docs/方案-观战.md §5.4). */
+      tabGame: t({ zh: "对局", en: "Players" }),
+      tabAudience: t({ zh: "观众席", en: "Audience" }),
+      emptyAudience: t({
+        zh: "观众们还没说话～",
+        en: "The audience is quiet~",
+      }),
+      fold: t({ zh: "收起", en: "Fold" }),
       label: t({ zh: "聊天内容", en: "Chat message" }),
       send: t({ zh: "发送", en: "Send" }),
       placeholder: t({ zh: "说点什么… ✎", en: "Say something… ✎" }),

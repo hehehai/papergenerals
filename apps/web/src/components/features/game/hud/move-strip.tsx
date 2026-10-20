@@ -11,19 +11,26 @@ export function MoveStrip({
   ongoing,
   className,
   title = true,
+  onPick,
+  viewPly = null,
 }: {
   records: readonly MoveRecord[];
   /** Show the 「N. ✎ …」 row for the next move. */
   ongoing: boolean;
   className?: string;
   title?: boolean;
+  /** 回看: a move was clicked (the position after it, 1-based ply). */
+  onPick?: (ply: number) => void;
+  /** The ply looked at (null: the latest). */
+  viewPly?: number | null;
 }) {
   const ref = useRef<HTMLOListElement>(null);
   const { moves: c } = useIntlayer("game-hud");
   const words = useGameWords();
   useEffect(() => {
-    ref.current?.scrollTo({ top: ref.current.scrollHeight });
-  }, [records.length]);
+    if (viewPly === null)
+      ref.current?.scrollTo({ top: ref.current.scrollHeight });
+  }, [records.length, viewPly]);
   const last = records.length - 1;
   const cell = (i: number) => {
     const m = records[i];
@@ -35,12 +42,27 @@ export function MoveStrip({
       );
     }
     const side: Side = i % 2 === 0 ? "r" : "b";
-    const text = (
+    const viewed = viewPly === i + 1;
+    const text = onPick ? (
+      <button
+        aria-current={viewed ? "step" : undefined}
+        className={cn(
+          "-mx-1 rounded px-1 text-left whitespace-nowrap hover:bg-[#f6e7b8]",
+          viewed && "bg-[#fde38e]"
+        )}
+        data-ply={i + 1}
+        onClick={() => onPick(i + 1)}
+        style={{ color: PAPER_INK[side] }}
+        type="button"
+      >
+        {words.move(m)}
+      </button>
+    ) : (
       <span className="whitespace-nowrap" style={{ color: PAPER_INK[side] }}>
         {words.move(m)}
       </span>
     );
-    return i === last ? (
+    return i === last && !viewPly ? (
       <Scribble color={PAPER_INK[side]} seed={i + 3}>
         {text}
       </Scribble>

@@ -132,6 +132,18 @@ export function Settings({ state }: { state: RoomState }) {
           size="sm"
         />
       </SettingRow>
+      {s.allowSpectators !== false && (
+        <SettingRow label={c.emotes.value}>
+          <DoodleToggle
+            checked={s.allowEmotes !== false}
+            disabled
+            hint={s.allowEmotes !== false ? c.emotesOn : c.emotesOff}
+            label={s.allowEmotes !== false ? c.allowed : c.notAllowed}
+            onCheckedChange={() => {}}
+            size="sm"
+          />
+        </SettingRow>
+      )}
       <SettingRow label={c.side.value}>
         <StaticChips
           options={[

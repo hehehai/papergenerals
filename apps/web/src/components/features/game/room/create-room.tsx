@@ -55,6 +55,7 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
   const [hostSide, setHostSide] = useState<RoomSettings["hostSide"]>("r");
   const [listed, setListed] = useState(true);
   const [allowSpectators, setAllowSpectators] = useState(true);
+  const [allowEmotes, setAllowEmotes] = useState(true);
   // 棋种: the last one picked here (localStorage; chess the first time).
   // Read when the popover opens (it is not rendered on the server).
   const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
@@ -83,6 +84,7 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
           hostSide,
           listed,
           allowSpectators,
+          allowEmotes,
         },
         guestId: guest.id,
         guestName: guest.name,
@@ -168,6 +170,15 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
           label={c.spectate}
           onCheckedChange={setAllowSpectators}
         />
+        {allowSpectators && (
+          <DoodleToggle
+            checked={allowEmotes}
+            data-testid="create-allow-emotes"
+            hint={allowEmotes ? c.emotesOn : c.emotesOff}
+            label={c.emotes}
+            onCheckedChange={setAllowEmotes}
+          />
+        )}
         {online ? (
           <DoodleButton
             block

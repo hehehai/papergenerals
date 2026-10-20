@@ -7,6 +7,7 @@ import {
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { thinkingTime } from "@/game/clock";
 import { useGameWords } from "@/game/game-words";
 import { replay } from "@/game/replay";
@@ -28,18 +29,23 @@ function roomDuration(state: RoomState) {
 export function RoomResult({
   state,
   onRematch,
+  onSit,
   peek,
   onPeekChange,
 }: {
   state: RoomState;
   onRematch: () => void;
+  /** 「坐下来下一盘」 (spectators, when a seat is vacant). */
+  onSit: () => void;
   peek: boolean;
   onPeekChange: (peek: boolean) => void;
 }) {
   const link = useRoomLink(state.code);
   const c = useIntlayer("room");
+  const n = useIntlayer("room-focus").next;
   const words = useGameWords();
   const me = state.you.side;
+  const vacant = !me && !!state.vacant?.length;
   const result = state.result ?? "draw";
   const verdict = verdictFor(result, me);
   const winner = result === "draw" ? null : result;
@@ -81,11 +87,15 @@ export function RoomResult({
       onPeekChange={onPeekChange}
       peek={peek}
       note={
-        me && foe && state.rematch[foe] && !state.rematch[me]
-          ? c.result.wantsRematch({ name: opponentName })
-          : me && state.rematch[me]
-            ? c.result.invitedRematch({ name: opponentName })
-            : null
+        !me
+          ? vacant
+            ? n.seatFree
+            : n.waiting
+          : me && foe && state.rematch[foe] && !state.rematch[me]
+            ? c.result.wantsRematch({ name: opponentName })
+            : me && state.rematch[me]
+              ? c.result.invitedRematch({ name: opponentName })
+              : null
       }
       primary={
         me ? (
@@ -101,7 +111,37 @@ export function RoomResult({
                 ? c.result.accept
                 : c.result.rematch}
           </DoodleButton>
-        ) : null
+        ) : vacant ? (
+          <DoodleButton
+            data-testid="sit-down"
+            onClick={onSit}
+            size="lg"
+            tone="red"
+          >
+            {n.sit}
+          </DoodleButton>
+        ) : (
+          <DoodleButton
+            data-testid="watch-next"
+            onClick={() => onPeekChange(true)}
+            size="lg"
+            tone="red"
+          >
+            {n.watch}
+          </DoodleButton>
+        )
+      }
+      extra={
+        me ? undefined : (
+          <DoodleButton
+            data-testid="play-too"
+            render={<LocalizedLink search={{ create: "room" }} to="/" />}
+            size="sm"
+            tone="ghost"
+          >
+            {n.playToo}
+          </DoodleButton>
+        )
       }
       reason={state.reason}
       reasonText={words.reason(state.reason, verdict)}

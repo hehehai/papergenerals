@@ -6,10 +6,19 @@
  */
 import {
   type AudienceMember,
+  type EmoteId,
   type RoomState,
   SPECTATOR_LIMIT,
 } from "@papergenerals/game";
-import { useState } from "react";
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import type { ShownReaction } from "@/game/use-room";
 import { useIntlayer } from "react-intlayer";
 import {
   askConfirm,
@@ -26,17 +35,28 @@ import { cn } from "@/lib/utils";
 
 type Layout = "bench" | "row" | "strip";
 
+// The sticker bubble and its sprites load with the first reaction.
+const EmoteBubble = lazy(() => import("../emotes/emote-bubble"));
+/** A reaction stays this long over the avatar. */
+const BUBBLE_MS = 2500;
+
 export function AudienceBench({
   state,
   onKick,
   layout,
   className,
+  reactions,
+  react,
 }: {
   state: RoomState;
   /** The host's 「请出房间」 (after confirming). */
   onKick: (key: string) => void;
   layout: Layout;
   className?: string;
+  /** Bench reactions to show (none: 观众的贴图 off). */
+  reactions?: readonly ShownReaction[];
+  /** My 贴图 button at the end of the bench (spectators). */
+  react?: ReactNode;
 }) {
   const c = useIntlayer("room").bench;
   const [folded, setFolded] = useState(false);
@@ -44,6 +64,12 @@ export function AudienceBench({
   const count = state.spectators;
   const host = !!state.you.host;
   const me = state.you.key;
+  // the latest reaction of each person
+  const latest = useMemo(() => {
+    const map = new Map<string, ShownReaction>();
+    for (const r of reactions ?? []) map.set(r.key, r);
+    return map;
+  }, [reactions]);
   const avatars = (size: number) =>
     members.map((m) => (
       <Member
@@ -52,6 +78,7 @@ export function AudienceBench({
         me={m.key === me}
         member={m}
         onKick={onKick}
+        reaction={latest.get(m.key)}
         size={size}
       />
     ));
@@ -78,10 +105,11 @@ export function AudienceBench({
           <RoughBox bg="#fffdf6" radius={10} strokeWidth={1.3} />👀 {count}
         </button>
         {!folded && (
-          <div className="flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 [scrollbar-width:none]">
+          <div className="flex min-w-0 items-center gap-1 py-0.5">
             {avatars(24)}
           </div>
         )}
+        {react && <span className="ml-auto shrink-0">{react}</span>}
       </div>
     );
 
@@ -130,6 +158,7 @@ export function AudienceBench({
         </span>
       </span>
       <div className="flex items-center gap-1.5">{avatars(30)}</div>
+      {react}
     </div>
   );
 }
@@ -154,18 +183,46 @@ function BenchLegs() {
   );
 }
 
+/** The reaction bubble over an avatar, gone after BUBBLE_MS. */
+function Bubble({
+  reaction,
+  size,
+}: {
+  reaction: ShownReaction | undefined;
+  size: number;
+}) {
+  const [shown, setShown] = useState<{ id: EmoteId; n: number; seq: number }>();
+  useEffect(() => {
+    if (!reaction) return;
+    setShown(reaction);
+    const t = setTimeout(
+      () => setShown((s) => (s?.seq === reaction.seq ? undefined : s)),
+      BUBBLE_MS
+    );
+    return () => clearTimeout(t);
+  }, [reaction]);
+  if (!shown) return null;
+  return (
+    <Suspense fallback={null}>
+      <EmoteBubble id={shown.id} key={shown.seq} n={shown.n} size={size} />
+    </Suspense>
+  );
+}
+
 function Member({
   member,
   me,
   host,
   size,
   onKick,
+  reaction,
 }: {
   member: AudienceMember;
   me: boolean;
   host: boolean;
   size: number;
   onKick: (key: string) => void;
+  reaction?: ShownReaction;
 }) {
   const c = useIntlayer("room").bench;
   const [open, setOpen] = useState(false);
@@ -181,54 +238,57 @@ function Member({
     if (ok) onKick(member.key);
   };
   return (
-    <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger
-        render={
-          <button
-            aria-label={member.name}
-            className={cn(
-              "dd-focus shrink-0 rounded-full transition-transform hover:-translate-y-0.5",
-              me && "ring-2 ring-crayon-blue ring-offset-1"
-            )}
-            data-audience={member.key}
-            title={member.name}
-            type="button"
-          />
-        }
-      >
-        <PgAvatar config={member.avatar} name={member.name} size={size} />
-      </PopoverTrigger>
-      <PopoverContent
-        className="relative isolate w-auto max-w-[16rem] gap-2 bg-transparent px-4 py-3 font-cute shadow-none ring-0"
-        data-testid="audience-menu"
-        side="top"
-        sideOffset={8}
-      >
-        <RoughBox bg="#fffdf6" radius={12} strokeWidth={1.6} />
-        <div className="flex items-center gap-2">
-          <PgAvatar config={member.avatar} size={40} />
-          <div className="min-w-0">
-            <div className="truncate text-[17px] text-ink">
-              {member.name}
-              {me && c.me}
-            </div>
-            <div className="text-[14px] text-pencil">
-              {member.guest ? `${c.guest.value} · ` : ""}
-              {c.watching}
+    <span className="relative">
+      <Bubble reaction={reaction} size={Math.max(48, size * 1.8)} />
+      <Popover onOpenChange={setOpen} open={open}>
+        <PopoverTrigger
+          render={
+            <button
+              aria-label={member.name}
+              className={cn(
+                "dd-focus shrink-0 rounded-full transition-transform hover:-translate-y-0.5",
+                me && "ring-2 ring-crayon-blue ring-offset-1"
+              )}
+              data-audience={member.key}
+              title={member.name}
+              type="button"
+            />
+          }
+        >
+          <PgAvatar config={member.avatar} name={member.name} size={size} />
+        </PopoverTrigger>
+        <PopoverContent
+          className="relative isolate w-auto max-w-[16rem] gap-2 bg-transparent px-4 py-3 font-cute shadow-none ring-0"
+          data-testid="audience-menu"
+          side="top"
+          sideOffset={8}
+        >
+          <RoughBox bg="#fffdf6" radius={12} strokeWidth={1.6} />
+          <div className="flex items-center gap-2">
+            <PgAvatar config={member.avatar} size={40} />
+            <div className="min-w-0">
+              <div className="truncate text-[17px] text-ink">
+                {member.name}
+                {me && c.me}
+              </div>
+              <div className="text-[14px] text-pencil">
+                {member.guest ? `${c.guest.value} · ` : ""}
+                {c.watching}
+              </div>
             </div>
           </div>
-        </div>
-        {host && !me && (
-          <DoodleButton
-            data-testid="audience-kick"
-            onClick={kick}
-            size="xs"
-            tone="red"
-          >
-            {c.kick}
-          </DoodleButton>
-        )}
-      </PopoverContent>
-    </Popover>
+          {host && !me && (
+            <DoodleButton
+              data-testid="audience-kick"
+              onClick={kick}
+              size="xs"
+              tone="red"
+            >
+              {c.kick}
+            </DoodleButton>
+          )}
+        </PopoverContent>
+      </Popover>
+    </span>
   );
 }

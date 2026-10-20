@@ -1,6 +1,8 @@
 import {
   type ChatLine,
   type ClientMessage,
+  type EmoteId,
+  type EmoteReaction,
   type MoveRecord,
   normalizePieceSet,
   publicPieceSet,
@@ -23,6 +25,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { runningClock, sideToMove } from "./clock";
 import { getGuestIdentity } from "./guest";
+import { CHAT_KEEP, chatLineKey, mergeChat } from "./room-chat";
 
 export type ConnectionStatus =
   | "connecting"
@@ -35,6 +38,11 @@ export type ConnectionStatus =
  * WebSockets (some mobile networks in mainland China, corporate proxies).
  */
 export type RoomTransport = "websocket" | "polling";
+
+/** A bench reaction as shown (`seq` tells repeated ones apart). */
+export interface ShownReaction extends EmoteReaction {
+  seq: number;
+}
 
 export type RoomEvent =
   | { type: "moved"; move: MoveRecord; ply: number }
@@ -98,7 +106,7 @@ export interface RoomNotice {
   text?: string;
 }
 
-const chatKey = (l: ChatLine) => `${l.at}|${l.name}|${l.text}`;
+const chatKey = chatLineKey;
 
 /** Query string of the room endpoints: guest identity (+ the watch link). */
 function roomQuery(watch: boolean) {
@@ -137,6 +145,8 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [transport, setTransport] = useState<RoomTransport>("websocket");
   const [chat, setChat] = useState<ChatLine[]>([]);
+  /** Bench reactions (贴图表情), newest last. */
+  const [reactions, setReactions] = useState<ShownReaction[]>([]);
   const [notice, setNotice] = useState<RoomNotice | null>(null);
   const [clockOffset, setClockOffset] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
@@ -186,7 +196,12 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     let lastServerTime = 0;
     const wsFailures: number[] = [];
     const chatSeen = new Set<string>();
-    let chatPrimed = false;
+    const emotesSeen = new Set<string>();
+    let reactionSeq = 0;
+    const addReactions = (items: EmoteReaction[]) =>
+      setReactions((r) =>
+        [...r, ...items.map((x) => ({ ...x, seq: ++reactionSeq }))].slice(-24)
+      );
     /** Raw JSON of the last designs per side (to keep object identity). */
     const designsJson: Record<Side, string | null> = { r: null, b: null };
 
@@ -451,9 +466,15 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
       // Chat has no push channel here: show lines we have not seen yet.
       const fresh = body.chat.filter((l) => !chatSeen.has(chatKey(l)));
       for (const l of fresh) chatSeen.add(chatKey(l));
-      if (chatPrimed && fresh.length)
-        setChat((c) => [...c, ...fresh].slice(-50));
-      chatPrimed = true;
+      // (The first poll is the log so far, like `chat_log` on a socket.)
+      if (fresh.length) setChat((c) => mergeChat(c, fresh));
+      // Bench reactions of the last seconds (no push channel either).
+      const newEmotes = (body.emotes ?? []).filter(
+        (r) => !emotesSeen.has(`${r.at}|${r.key}|${r.id}`)
+      );
+      for (const r of newEmotes) emotesSeen.add(`${r.at}|${r.key}|${r.id}`);
+      if (newEmotes.length)
+        addReactions(newEmotes.map(({ key, id, n }) => ({ key, id, n })));
     };
 
     /** Diff a polled state against the current one and emit the same events as the socket. */
@@ -556,7 +577,14 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
           break;
         case "chat":
           chatSeen.add(chatKey(msg.line));
-          setChat((c) => [...c, msg.line].slice(-50));
+          setChat((c) => [...c, msg.line].slice(-CHAT_KEEP));
+          break;
+        case "emotes":
+          addReactions(msg.items);
+          break;
+        case "chat_log":
+          for (const l of msg.lines) chatSeen.add(chatKey(l));
+          setChat((c) => mergeChat(c, msg.lines));
           break;
         case "draw_offer":
           setState((s) => s && { ...s, drawOffer: msg.from });
@@ -686,6 +714,16 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
   /** The host's 「请出房间」 (a bench key). */
   const kick = useCallback((key: string) => send({ t: "kick", key }), [send]);
 
+  /** 贴图表情: a bench reaction, or (`chat`) a sticker line. */
+  const sendEmote = useCallback(
+    (id: EmoteId, chat = false) =>
+      send(chat ? { t: "emote", id, chat: true } : { t: "emote", id }),
+    [send]
+  );
+
+  /** 「坐下来下一盘」: take a vacant seat (RoomState.vacant). */
+  const sit = useCallback(() => send({ t: "sit" }), [send]);
+
   return {
     state,
     getState,
@@ -701,6 +739,9 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     denied,
     retry,
     kick,
+    sit,
+    reactions,
+    sendEmote,
   };
 }
 

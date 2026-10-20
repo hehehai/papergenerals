@@ -41,10 +41,13 @@ import {
 export function RoomWaiting({
   state,
   onKick,
+  onSit,
 }: {
   state: RoomState;
   /** The host's 「请出房间」 on the audience strip. */
   onKick: (key: string) => void;
+  /** A watcher (watch link) takes the free seat. */
+  onSit?: () => void;
 }) {
   const link = useRoomLink(state.code);
   const watchLink = useRoomLink(state.code, true);
@@ -54,6 +57,8 @@ export function RoomWaiting({
   const [wechat] = useState(isWeChat);
   const [webShare] = useState(canWebShare);
   const { share, waiting: c } = useIntlayer("room");
+  const n = useIntlayer("room-focus").next;
+  const canSit = !seated && !!state.vacant?.length && !!onSit;
   const { locale } = useLocale();
   const chess = variantOf(state.settings) === "chess";
   const shareData = {
@@ -270,9 +275,21 @@ export function RoomWaiting({
               <DoodleButton render={<LocalizedLink to="/" />} size="md">
                 {seated ? c.cancel : c.lobby}
               </DoodleButton>
-              <DoodleButton className="min-w-0 flex-1" disabled size="md">
-                {c.start}
-              </DoodleButton>
+              {canSit ? (
+                <DoodleButton
+                  className="min-w-0 flex-1"
+                  data-testid="sit-now"
+                  onClick={onSit}
+                  size="md"
+                  tone="red"
+                >
+                  {n.sitNow}
+                </DoodleButton>
+              ) : (
+                <DoodleButton className="min-w-0 flex-1" disabled size="md">
+                  {c.start}
+                </DoodleButton>
+              )}
             </div>
           </DoodleCard>
         </div>

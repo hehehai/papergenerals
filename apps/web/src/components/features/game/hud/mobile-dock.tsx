@@ -15,23 +15,33 @@ export function MobileDock({
   moves,
   chat,
   chatCount = 0,
+  chatBadge,
+  tab,
+  onTabChange,
   actions,
   className,
 }: {
   moves: ReactNode;
   chat?: ReactNode;
   chatCount?: number;
+  /** Shown on the chat tab instead of the unread count (rooms). */
+  chatBadge?: ReactNode;
+  /** Controlled open tab (rooms open the chat from a note). */
+  tab?: SheetTab | null;
+  onTabChange?: (tab: SheetTab | null) => void;
   actions?: ReactNode;
   className?: string;
 }) {
-  const [open, setOpen] = useState<SheetTab | null>(null);
+  const [own, setOwn] = useState<SheetTab | null>(null);
+  const open = tab === undefined ? own : tab;
   const [seen, setSeen] = useState(0);
   const { dock: c } = useIntlayer("game-hud");
   const unread = open === "chat" ? 0 : Math.max(0, chatCount - seen);
-  const show = (tab: SheetTab | null) => {
+  const show = (next: SheetTab | null) => {
     // Lines read while the chat tab was open count as seen.
-    if (open === "chat" || tab === "chat") setSeen(chatCount);
-    setOpen(tab);
+    if (open === "chat" || next === "chat") setSeen(chatCount);
+    setOwn(next);
+    onTabChange?.(next);
   };
   return (
     <>
@@ -55,11 +65,13 @@ export function MobileDock({
             tone={open === "chat" ? "yellow" : "plain"}
           >
             {c.chat}
-            {unread > 0 && (
-              <span className="ml-1 inline-grid size-4 place-items-center rounded-full bg-crayon-red text-[11px] text-white">
-                {unread > 9 ? "9+" : unread}
-              </span>
-            )}
+            {chatBadge !== undefined
+              ? chatBadge
+              : unread > 0 && (
+                  <span className="ml-1 inline-grid size-4 place-items-center rounded-full bg-crayon-red text-[11px] text-white">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
           </DoodleButton>
         )}
         <span className="flex-1" />
