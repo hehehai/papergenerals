@@ -1,0 +1,305 @@
+<html>
+  <head>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Caveat+Brush&family=Long+Cang&family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      #og {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #f6f0e2;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0 33px,
+          rgba(110, 140, 190, 0.22) 33px 34px
+        );
+      }
+      .margin {
+        position: absolute;
+        left: 92px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: rgba(225, 110, 110, 0.55);
+      }
+      .hole {
+        position: absolute;
+        left: 34px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #e9e1cc;
+        box-shadow: inset 2px 2px 3px rgba(0, 0, 0, 0.12);
+      }
+      .title {
+        position: absolute;
+        left: 122px;
+        top: 58px;
+        font-family: "Ma Shan Zheng";
+        font-size: 104px;
+        line-height: 1;
+        color: #2f2b3a;
+        letter-spacing: 2px;
+      }
+      .title b {
+        color: #d9532c;
+        font-weight: normal;
+      }
+      .under {
+        position: absolute;
+        left: 118px;
+        top: 176px;
+      }
+      .en {
+        position: absolute;
+        left: 128px;
+        top: 196px;
+        font-family: "Caveat Brush";
+        font-size: 64px;
+        color: #3c4fae;
+        line-height: 1;
+      }
+      .en b {
+        color: #d9532c;
+        font-weight: normal;
+      }
+      .chips {
+        position: absolute;
+        left: 124px;
+        top: 290px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 20px 8px 10px;
+        border: 3px solid;
+        border-radius: 16px 7px 14px 6px/7px 14px 6px 16px;
+        font-family: "ZCOOL KuaiLe";
+        font-size: 30px;
+        line-height: 1;
+        width: max-content;
+        box-shadow: 3px 4px 0 rgba(47, 43, 58, 0.14);
+      }
+      .chip .en2 {
+        font-family: "Patrick Hand";
+        font-size: 28px;
+        opacity: 0.85;
+      }
+      .chip.xq {
+        color: #8f3a20;
+        border-color: #8f3a20;
+        background: #fde6d4;
+        transform: rotate(-2deg);
+      }
+      .chip.ch {
+        color: #232b6e;
+        border-color: #232b6e;
+        background: #e6eafb;
+        transform: rotate(1.5deg);
+        margin-left: 22px;
+      }
+      .disc {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: "Ma Shan Zheng";
+        font-size: 28px;
+        border: 3px solid currentColor;
+        background: #fbf7ec;
+      }
+      .tag {
+        position: absolute;
+        left: 126px;
+        top: 452px;
+        font-family: "Long Cang";
+        font-size: 34px;
+        color: #4a4558;
+        line-height: 1.25;
+      }
+      .tag .e {
+        font-family: "Patrick Hand";
+        font-size: 27px;
+        color: #6a6470;
+      }
+      .card {
+        position: absolute;
+        background: #fffdf6;
+        padding: 10px 10px 12px;
+        box-shadow:
+          4px 7px 0 rgba(47, 43, 58, 0.12),
+          3px 10px 22px rgba(80, 60, 30, 0.18);
+        border: 2px solid #2f2b3a;
+        border-radius: 6px 3px 7px 4px;
+      }
+      .card img {
+        display: block;
+      }
+      .card .lab {
+        font-family: "Caveat Brush";
+        font-size: 24px;
+        color: #4a4558;
+        text-align: center;
+        margin-top: 4px;
+      }
+      .tape {
+        position: absolute;
+        width: 96px;
+        height: 28px;
+        background: rgba(243, 214, 140, 0.75);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+      .st {
+        position: absolute;
+        filter: drop-shadow(2px 4px 2px rgba(60, 40, 20, 0.22));
+      }
+    </style>
+  </head>
+  <body>
+    <div id="og">
+      <div class="margin"></div>
+      <div class="hole" style="top: 110px"></div>
+      <div class="hole" style="top: 302px"></div>
+      <div class="hole" style="top: 494px"></div>
+
+      <!-- doodles -->
+      <svg
+        style="position: absolute; right: 26px; top: 16px"
+        width="112"
+        height="112"
+        viewBox="0 0 100 100"
+      >
+        <g stroke="#e8a92c" stroke-width="4" stroke-linecap="round">
+          <path
+            d="M50 6v14M50 80v14M6 50h14M80 50h14M19 19l10 10M71 71l10 10M81 19 71 29M29 71 19 81"
+          />
+        </g>
+        <circle
+          cx="50"
+          cy="50"
+          r="24"
+          fill="#ffe27a"
+          stroke="#e8a92c"
+          stroke-width="3"
+        />
+        <path
+          d="M41 47q3-4 6 0M53 47q3-4 6 0M42 57q8 7 16 0"
+          stroke="#8a6a10"
+          stroke-width="2.6"
+          fill="none"
+          stroke-linecap="round"
+        />
+      </svg>
+      <svg
+        style="position: absolute; left: 560px; top: 22px"
+        width="330"
+        height="54"
+        viewBox="0 0 330 54"
+      >
+        <path
+          d="M4 10Q165 50 326 8"
+          stroke="#6a6470"
+          stroke-width="2"
+          fill="none"
+        />
+        <g font-size="26" text-anchor="middle">
+          <text x="40" y="34" fill="#e0572e">★</text>
+          <text x="100" y="44" fill="#3c4fae">★</text>
+          <text x="165" y="48" fill="#e8a92c">★</text>
+          <text x="230" y="44" fill="#7fae5a">★</text>
+          <text x="290" y="34" fill="#e0572e">★</text>
+        </g>
+      </svg>
+
+      <div class="title">纸上<b>谈</b>兵</div>
+      <svg class="under" width="400" height="22" viewBox="0 0 400 22">
+        <path
+          d="M6 12Q120 2 230 10T394 8"
+          stroke="#d9532c"
+          stroke-width="5"
+          fill="none"
+          stroke-linecap="round"
+        />
+        <path
+          d="M30 18Q160 10 300 16"
+          stroke="#d9532c"
+          stroke-width="2.5"
+          fill="none"
+          stroke-linecap="round"
+          opacity=".6"
+        />
+      </svg>
+      <div class="en">Paper <b>G</b>enerals</div>
+
+      <div class="chips">
+        <div class="chip xq">
+          <span class="disc">帅</span>中国象棋 <span class="en2">Xiangqi</span>
+        </div>
+        <div class="chip ch">
+          <span class="disc" style="font-family: serif; font-size: 30px">♞</span
+          >国际象棋 <span class="en2">Chess</span>
+        </div>
+      </div>
+      <div class="tag">
+        亲手画棋子，发个链接就对弈<br /><span class="e"
+          >Draw your own pieces · play a friend with a link</span
+        >
+      </div>
+
+      <!-- boards -->
+      <div
+        class="card"
+        style="left: 612px; top: 96px; transform: rotate(-5deg)"
+      >
+        <img src="xq.jpg" width="360" />
+        <div class="lab">中国象棋 · Xiangqi</div>
+        <div
+          class="tape"
+          style="left: -26px; top: -8px; transform: rotate(-32deg)"
+        ></div>
+      </div>
+      <div
+        class="card"
+        style="left: 800px; top: 290px; transform: rotate(5deg)"
+      >
+        <img src="chess.jpg" width="356" />
+        <div class="lab">国际象棋 · Chess</div>
+        <div
+          class="tape"
+          style="right: -24px; top: -6px; transform: rotate(30deg)"
+        ></div>
+      </div>
+
+      <!-- stickers -->
+      <img
+        class="st"
+        src="owl-red.png"
+        style="left: 646px; top: 446px; width: 104px; transform: rotate(-8deg)"
+      />
+      <img
+        class="st"
+        src="queen-red.png"
+        style="left: 1070px; top: 140px; width: 118px; transform: rotate(9deg)"
+      />
+      <img
+        class="st"
+        src="horse-blue.png"
+        style="left: 738px; top: 512px; width: 100px; transform: rotate(6deg)"
+      />
+    </div>
+  </body>
+</html>
