@@ -9,7 +9,6 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
 import {
   DoodleButton,
   DoodleCard,
@@ -25,6 +24,7 @@ import { useAuthErrors } from "@/lib/auth-errors";
 import { client, orpc } from "@/lib/orpc";
 import { getIntlayer } from "intlayer";
 import { toLocale } from "@/lib/i18n";
+import { pricesSearch } from "@/lib/search-params";
 import { createPageMeta } from "@/lib/seo";
 import {
   BILLING_CYCLE_OPTIONS,
@@ -40,16 +40,12 @@ import {
   getSessionSubscriptionSnapshot,
 } from "@/lib/subscription-snapshot";
 
-const pricingSearchSchema = z.object({
-  checkout_id: z.string().optional(),
-});
-
 export const Route = createFileRoute("/{-$locale}/(app)/prices")({
   // Paid plans are hidden for now: the site 404 (see site.billingEnabled).
   beforeLoad: () => {
     if (!site.billingEnabled) throw notFound();
   },
-  validateSearch: pricingSearchSchema,
+  validateSearch: pricesSearch,
   component: PricingPage,
   head: ({ params }) => {
     const { prices } = getIntlayer("billing-meta", toLocale(params.locale));

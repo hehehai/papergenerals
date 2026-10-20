@@ -21,7 +21,7 @@ import {
   type Stroke,
 } from "@papergenerals/game";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { loadLocalDesigns, saveLocalDesigns } from "@/game/guest";
+import { loadLocalDesigns, saveLocalDesigns } from "@/game/local-designs";
 import { pruneImageBlobs } from "@/game/image-assets";
 import { saveCollages } from "@/game/save-collages";
 import {

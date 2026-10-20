@@ -1,4 +1,4 @@
-import { roomCodeSchema } from "@papergenerals/game";
+import { isRoomCode } from "@papergenerals/game";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -18,7 +18,7 @@ export function JoinRoomButton() {
   const join = (e: React.FormEvent) => {
     e.preventDefault();
     const c = code.trim().toUpperCase().replace(/^XQ-?/, "");
-    if (!roomCodeSchema.safeParse(c).success) return setError(t.invalid.value);
+    if (!isRoomCode(c)) return setError(t.invalid.value);
     setError(null);
     navigate({ to: "/r/$code", params: { code: c } });
   };

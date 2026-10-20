@@ -1,28 +1,21 @@
-import { z } from "zod";
+/**
+ * The room protocol: settings, the messages between a client and its room
+ * (WebSocket or the polling fallback), the room state, quick chat. Plain
+ * types and data; their validation (zod) is in protocol-schema.ts.
+ */
 import type { AvatarConfig } from "./avatar";
-import { pieceSetDesignsSchema, type PieceSetDesigns } from "./design";
-import { PROMOTION_PIECE_TYPES, type Side } from "./board";
+import type { PieceSetDesigns } from "./design";
+import type { Side } from "./board";
 import type { EndReason, GameResult, MoveRecord } from "./game";
-import {
-  DEFAULT_VARIANT,
-  MAX_FILES,
-  MAX_RANKS,
-  squareSchemaFor,
-  type Variant,
-  variantInfo,
-  variantOf,
-  variantSchema,
-} from "./variant";
+import { variantOf } from "./variant";
+import type {
+  clientMessageSchema,
+  roomSettingsSchema,
+  timeControlSchema,
+} from "./protocol-schema";
+import type { z } from "zod";
 
 // ---------------------------------------------------------------- settings
-export const timeControlSchema = z.object({
-  initialMs: z
-    .number()
-    .int()
-    .min(60_000)
-    .max(60 * 60_000),
-  incrementMs: z.number().int().min(0).max(60_000),
-});
 export type TimeControl = z.infer<typeof timeControlSchema>;
 
 export const TIME_CONTROLS = {
@@ -31,22 +24,6 @@ export const TIME_CONTROLS = {
   "15+10": { initialMs: 15 * 60_000, incrementMs: 10_000 },
 } as const satisfies Record<string, TimeControl>;
 
-export const roomSettingsSchema = z.object({
-  /**
-   * 棋种. Older clients do not send it: xiangqi. Only playable variants
-   * (`variantInfo(v).playable`) are accepted.
-   */
-  variant: variantSchema
-    .default(DEFAULT_VARIANT)
-    .refine((v) => variantInfo(v).playable, {
-      message: "Variant not available yet",
-    }),
-  timeControl: timeControlSchema.nullable().default(TIME_CONTROLS["10+5"]),
-  allowCustomPieces: z.boolean().default(true),
-  hostSide: z.enum(["r", "b", "random"]).default("r"),
-  /** Show the room in the public 房间列表 while it waits for an opponent. */
-  listed: z.boolean().default(true),
-});
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;
 
 /**
@@ -60,9 +37,11 @@ export function normalizeRoomSettings(
 }
 
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const roomCodeSchema = z
-  .string()
-  .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]{4,8}$`));
+const ROOM_CODE_RE = new RegExp(`^[${ROOM_CODE_ALPHABET}]{4,8}$`);
+
+/** A room code: 4–8 characters of ROOM_CODE_ALPHABET (upper case, no 0 O 1 I). */
+export const isRoomCode = (code: unknown): code is string =>
+  typeof code === "string" && ROOM_CODE_RE.test(code);
 
 export function randomRoomCode(length = 4) {
   const bytes = globalThis.crypto.getRandomValues(new Uint8Array(length));
@@ -97,83 +76,8 @@ export const QUICK_CHAT_FALLBACK: Record<QuickChatId, string> = {
 };
 
 // ---------------------------------------------------------------- client → server
-/** Any square of any variant (the room checks its own board: `clientMessageSchemaFor`). */
-const anySquare = z.tuple([
-  z
-    .number()
-    .int()
-    .min(0)
-    .max(MAX_FILES - 1),
-  z
-    .number()
-    .int()
-    .min(0)
-    .max(MAX_RANKS - 1),
-]);
-
-const otherClientMessages = [
-  z.object({ t: z.literal("resign") }),
-  z.object({ t: z.literal("draw_offer") }),
-  z.object({ t: z.literal("draw_answer"), accept: z.boolean() }),
-  z.object({ t: z.literal("rematch") }),
-  z.object({ t: z.literal("chat"), text: z.string().trim().min(1).max(60) }),
-  /** A 快捷聊天 phrase by id (shown in each player's language). */
-  z.object({ t: z.literal("quick"), id: z.enum(QUICK_CHAT_IDS) }),
-  z.object({
-    t: z.literal("designs"),
-    designs: pieceSetDesignsSchema.nullable(),
-  }),
-  // Explicit clock sync. Keep-alives use ROOM_PING instead (answered by the
-  // runtime without waking the room up).
-  z.object({ t: z.literal("ping"), at: z.number().optional() }),
-] as const;
-
-const moveMessage = <S extends z.ZodType, P extends z.ZodType>(
-  square: S,
-  promotion: P
-) =>
-  z.object({
-    t: z.literal("move"),
-    from: square,
-    to: square,
-    /** Chess: the piece a pawn promotes to. Must be absent in xiangqi. */
-    promotion,
-    ply: z.number().int().min(0),
-  });
-
-/**
- * Any client message of any variant (squares within the largest board,
- * `promotion` allowed). Rooms parse with `clientMessageSchemaFor(variant)`.
- */
-export const clientMessageSchema = z.discriminatedUnion("t", [
-  moveMessage(anySquare, z.enum(PROMOTION_PIECE_TYPES).optional()),
-  ...otherClientMessages,
-]);
+/** Validated by `clientMessageSchemaFor(variant)` (protocol-schema.ts). */
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
-
-const schemaByVariant = new Map<Variant, z.ZodType<ClientMessage>>();
-
-/**
- * Client messages in a room of this variant: squares on its board (xiangqi
- * x 0–8 / y 0–9, chess 0–7 / 0–7), `promotion` only where moves promote.
- */
-export function clientMessageSchemaFor(
-  variant: Variant
-): z.ZodType<ClientMessage> {
-  let schema = schemaByVariant.get(variant);
-  if (!schema) {
-    const square = squareSchemaFor(variant);
-    const promotion = variantInfo(variant).promotion
-      ? z.enum(PROMOTION_PIECE_TYPES).optional()
-      : z.undefined().optional();
-    schema = z.discriminatedUnion("t", [
-      moveMessage(square, promotion),
-      ...otherClientMessages,
-    ]) as z.ZodType<ClientMessage>;
-    schemaByVariant.set(variant, schema);
-  }
-  return schema;
-}
 
 // ---------------------------------------------------------------- server → client
 export interface PlayerInfo {

@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { XiangqiGame } from "../game";
-import {
-  clientMessageSchema,
-  QUICK_CHAT_FALLBACK,
-  QUICK_CHAT_IDS,
-} from "../protocol";
+import { QUICK_CHAT_FALLBACK, QUICK_CHAT_IDS } from "../protocol";
+import { clientMessageSchema } from "../protocol-schema";
 import {
   type Board,
   emptyBoard,

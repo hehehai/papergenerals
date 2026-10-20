@@ -1,9 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { zodValidator } from "@tanstack/zod-adapter";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
-import { z } from "zod";
 import { NavMainHeader } from "@/components/features/panel/layout/nav-main-header";
 import { UserDataTable } from "@/components/features/panel/users/data-table";
 import { useUserActions } from "@/components/features/panel/users/use-user-actions";
@@ -13,6 +11,7 @@ import { DateRangeFilter } from "@/components/shared/data-table/date-range-filte
 import { StatusFilterSelect } from "@/components/shared/data-table/status-filter";
 import { Button } from "@/components/ui/button";
 import { orpc } from "@/lib/orpc";
+import { type UsersPanelSearch, usersPanelSearch } from "@/lib/search-params";
 import { createPageMeta } from "@/lib/seo";
 
 const STATUS_OPTIONS = [
@@ -23,17 +22,7 @@ const STATUS_OPTIONS = [
 
 const PAGE_SIZE = 10;
 
-const searchSchema = z.object({
-  search: z.string().catch(""),
-  role: z.enum(["ALL", "ADMIN", "USER"]).catch("ALL"),
-  status: z.enum(["all", "normal", "ban"]).catch("all"),
-  dateFrom: z.coerce.date().optional().catch(undefined),
-  dateTo: z.coerce.date().optional().catch(undefined),
-  sortOrder: z.enum(["asc", "desc"]).catch("desc"),
-  page: z.number().int().positive().catch(1),
-});
-
-type SearchParams = z.infer<typeof searchSchema>;
+type SearchParams = UsersPanelSearch;
 
 const usersMeta = createPageMeta({
   title: "用户管理",
@@ -44,7 +33,7 @@ const usersMeta = createPageMeta({
 
 export const Route = createFileRoute("/(admin)/panel/users")({
   component: RouteComponent,
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: usersPanelSearch,
   head: () => ({
     meta: usersMeta.meta,
     links: usersMeta.links,

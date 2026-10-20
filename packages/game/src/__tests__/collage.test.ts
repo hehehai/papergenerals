@@ -9,7 +9,7 @@ import {
   publicPieceSet,
   type ImageLayer,
 } from "../design";
-import { clientMessageSchema } from "../protocol";
+import { clientMessageSchema } from "../protocol-schema";
 
 const layer: ImageLayer = {
   id: "a3669600-96ab-441d-8b72-8769576149ed",

@@ -1,19 +1,6 @@
-import {
-  normalizePieceSet,
-  type PieceSetDesigns,
-  DEFAULT_SET,
-} from "@papergenerals/game";
+/** A guest's identity on this device: a random id and a funny name. */
 import { getIntlayer } from "intlayer";
-import {
-  readJson,
-  readString,
-  STORAGE_KEYS,
-  writeJson,
-  writeString,
-} from "@/lib/storage";
-
-/** Fired on this page when the local piece set changes (useMyDesigns). */
-export const DESIGNS_CHANGED_EVENT = "pg-designs-changed";
+import { readString, STORAGE_KEYS, writeString } from "@/lib/storage";
 
 export function getGuestIdentity(): { id: string; name: string } {
   let id = readString(STORAGE_KEYS.guestId);
@@ -36,23 +23,4 @@ export function getGuestIdentity(): { id: string; name: string } {
 
 export function setGuestName(name: string) {
   writeString(STORAGE_KEYS.guestName, name.trim().slice(0, 16));
-}
-
-/** Locally saved piece set (guests, or before saving to the account). */
-export function loadLocalDesigns(): PieceSetDesigns {
-  const raw = readJson(STORAGE_KEYS.designs);
-  if (raw === null) return DEFAULT_SET;
-  try {
-    // Also migrates sets saved before decorations existed.
-    return normalizePieceSet(raw) ?? DEFAULT_SET;
-  } catch {
-    return DEFAULT_SET;
-  }
-}
-
-/** Save the set on this device; throws when storage is disabled or full. */
-export function saveLocalDesigns(designs: PieceSetDesigns) {
-  if (!writeJson(STORAGE_KEYS.designs, designs))
-    throw new Error("The piece set could not be saved on this device");
-  window.dispatchEvent(new Event(DESIGNS_CHANGED_EVENT));
 }

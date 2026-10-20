@@ -1,19 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayerAsync } from "intlayer";
-import z from "zod";
 import { ResetPasswordForm } from "@/components/features/app/auth/reset-password-form";
 import { ResetPasswordInvalid } from "@/components/features/app/auth/reset-password-invalid";
 import { toLocale } from "@/lib/i18n";
+import { emailLinkSearch } from "@/lib/search-params";
 import { createPageMeta, metaOf } from "@/lib/seo";
-
-const searchSchema = z.object({
-  token: z.coerce.string(),
-  email: z.email(),
-});
 
 export const Route = createFileRoute("/{-$locale}/(auth)/reset-password")({
   component: RouteComponent,
-  validateSearch: searchSchema,
+  validateSearch: emailLinkSearch,
   errorComponent: ResetPasswordInvalid,
   loader: async ({ params }) =>
     metaOf(

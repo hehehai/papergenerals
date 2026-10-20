@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
-import { DESIGNS_CHANGED_EVENT, loadLocalDesigns } from "./guest";
+import { DESIGNS_CHANGED_EVENT, loadLocalDesigns } from "./local-designs";
 
 /**
  * The player's active custom piece set: the account's saved set for signed-in

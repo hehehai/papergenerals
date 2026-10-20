@@ -1,4 +1,4 @@
-import { roomCodeSchema } from "@papergenerals/game";
+import { isRoomCode } from "@papergenerals/game";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { RoomView } from "@/components/features/game/room/room-view";
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/{-$locale}/r/$code")({
   params: {
     parse: ({ code }) => {
       const normalized = code.toUpperCase();
-      if (!roomCodeSchema.safeParse(normalized).success) throw notFound();
+      if (!isRoomCode(normalized)) throw notFound();
       return { code: normalized };
     },
     stringify: ({ code }) => ({ code }),

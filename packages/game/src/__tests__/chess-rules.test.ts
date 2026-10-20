@@ -8,11 +8,8 @@ import { type Board, type Move, piecesOn, type Square } from "../board";
 import { ChessGame, CHESS_START_FEN } from "../chess/game";
 import { CHESS_RULES } from "../chess/index";
 import { squareName, squareOf } from "../chess/squares";
-import {
-  clientMessageSchemaFor,
-  normalizeRoomSettings,
-  roomSettingsSchema,
-} from "../protocol";
+import { normalizeRoomSettings } from "../protocol";
+import { clientMessageSchemaFor, roomSettingsSchema } from "../protocol-schema";
 import {
   decodeStoredMoves,
   encodeStoredMoves,
