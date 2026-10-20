@@ -14,9 +14,14 @@ import {
 } from "@/components/doodle";
 import { PencilError } from "@/components/features/common/form/paper-field";
 import { signInPassword } from "@/functions/sign-in-password";
+import { useCooldown } from "@/hooks/use-cooldown";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
-import { isBannedAuthError, useAuthErrors } from "@/lib/auth-errors";
+import {
+  isBannedAuthError,
+  retryAfterOf,
+  useAuthErrors,
+} from "@/lib/auth-errors";
 import { useLocalizedPath } from "@/lib/i18n";
 import { AuthCard, AuthLink, GuestLink } from "./auth-card";
 import { SigninEmail } from "./signin-email";
@@ -35,7 +40,9 @@ export const SignIn = () => {
   const c = useIntlayer("auth");
   const navigate = useLocalizedNavigate();
   const localizedPath = useLocalizedPath();
-  const { authError, thrownError } = useAuthErrors();
+  const { authError, thrownError, resendIn } = useAuthErrors();
+  // One sign-in link per address per minute (server: send-limits.ts).
+  const linkCooldown = useCooldown();
   const { mode, error, error_description } = signinApi.useSearch();
   const [isPending, setIsPending] = useState(false);
   /** Wrong email / password, shown in red pencil above the button. */
@@ -78,8 +85,11 @@ export const SignIn = () => {
         fetchOptions: captchaFetchOptions(token),
       });
       if (error) {
+        const wait = retryAfterOf(error);
+        if (wait) linkCooldown.start(wait);
         toast.error(authError(error, c.signIn.linkFailed.value));
       } else {
+        linkCooldown.start(60);
         toast.success(c.signIn.linkSent.value);
       }
     } catch (err) {
@@ -198,8 +208,19 @@ export const SignIn = () => {
   const submitButton = (
     <>
       {formError && <PencilError>{formError}</PencilError>}
-      <DoodleButton block loading={isPending} tone="red" type="submit">
-        {isPending ? c.signIn.working : activeMode.submitLabel}
+      <DoodleButton
+        block
+        data-testid="signin-submit"
+        disabled={activeKey === "email" && linkCooldown.remaining > 0}
+        loading={isPending}
+        tone="red"
+        type="submit"
+      >
+        {isPending
+          ? c.signIn.working
+          : activeKey === "email" && linkCooldown.remaining > 0
+            ? resendIn(linkCooldown.remaining)
+            : activeMode.submitLabel}
       </DoodleButton>
     </>
   );

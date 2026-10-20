@@ -12,8 +12,9 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { useCooldown } from "@/hooks/use-cooldown";
 import { authClient } from "@/lib/auth-client";
-import { useAuthErrors } from "@/lib/auth-errors";
+import { retryAfterOf, useAuthErrors } from "@/lib/auth-errors";
 import { useAuthSchemas } from "@/lib/validation";
 import {
   captchaFetchOptions,
@@ -40,9 +41,11 @@ export const SigninEmailOtp = ({
 }: SigninEmailOtpProps) => {
   const c = useIntlayer("auth");
   const schemas = useAuthSchemas();
-  const { authError, thrownError } = useAuthErrors();
+  const { authError, thrownError, resendIn } = useAuthErrors();
   const [otpSent, setOtpSent] = useState(false);
   const [sending, setSending] = useState(false);
+  // One code per address per minute (server: send-limits.ts).
+  const cooldown = useCooldown();
 
   const form = useForm({
     validators: {
@@ -75,9 +78,12 @@ export const SigninEmailOtp = ({
       });
 
       if (error) {
+        const wait = retryAfterOf(error);
+        if (wait) cooldown.start(wait);
         toast.error(authError(error, c.signIn.codeFailed.value));
       } else {
         setOtpSent(true);
+        cooldown.start(60);
         toast.success(c.signIn.codeSent.value);
       }
     } catch (err) {
@@ -169,18 +175,36 @@ export const SigninEmailOtp = ({
               }}
             </form.Field>
             {submitButton}
+            <DoodleButton
+              block
+              data-testid="otp-resend"
+              disabled={cooldown.remaining > 0}
+              loading={sending}
+              onClick={handleSendOtp}
+              size="sm"
+              tone="plain"
+            >
+              {cooldown.remaining > 0
+                ? resendIn(cooldown.remaining)
+                : c.signIn.resendCode}
+            </DoodleButton>
           </>
         ) : (
           <form.Subscribe<string> selector={(state) => state.values.email}>
             {(email) => (
               <DoodleButton
                 block
-                disabled={!email}
+                data-testid="otp-send"
+                disabled={!email || cooldown.remaining > 0}
                 loading={sending}
                 onClick={handleSendOtp}
                 tone="yellow"
               >
-                {sending ? c.sending : c.signIn.sendCode}
+                {sending
+                  ? c.sending
+                  : cooldown.remaining > 0
+                    ? resendIn(cooldown.remaining)
+                    : c.signIn.sendCode}
               </DoodleButton>
             )}
           </form.Subscribe>

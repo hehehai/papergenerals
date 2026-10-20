@@ -6,12 +6,15 @@ import { createCaptchaPlugin } from "./captcha";
 import { createEmailOtpPlugin } from "./email-otp";
 import { createMagicLinkPlugin } from "./magic-link";
 import { createPolarPlugin } from "./polar";
+import { createSendLimitsPlugin } from "./send-limits";
 
 export function createAuthPlugins() {
   const captcha = createCaptchaPlugin();
   return [
     createEmailOtpPlugin(),
     createMagicLinkPlugin(),
+    // Email send limits (D1) and the per-IP guard on password / code checks.
+    createSendLimitsPlugin(),
     createPolarPlugin(),
     // Refuses checkout / customer portal while site.billingEnabled is false.
     createBillingGatePlugin(),

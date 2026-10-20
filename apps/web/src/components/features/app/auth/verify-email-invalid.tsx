@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton } from "@/components/doodle";
+import { useCooldown } from "@/hooks/use-cooldown";
 import { authClient } from "@/lib/auth-client";
-import { useAuthErrors } from "@/lib/auth-errors";
+import { retryAfterOf, useAuthErrors } from "@/lib/auth-errors";
 import { AuthCard, AuthLink, GuestLink, MailNote } from "./auth-card";
 import { captchaFetchOptions, useTurnstile } from "./turnstile-widget";
 
@@ -13,7 +14,8 @@ interface VerifyEmailInvalidProps {
 
 export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
   const c = useIntlayer("auth");
-  const { authError, thrownError } = useAuthErrors();
+  const { authError, thrownError, resendIn } = useAuthErrors();
+  const cooldown = useCooldown();
   const [isPending, setIsPending] = useState(false);
   const [isResent, setIsResent] = useState(false);
   const turnstile = useTurnstile();
@@ -31,6 +33,8 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
         fetchOptions: captchaFetchOptions(token),
       });
       if (error) {
+        const wait = retryAfterOf(error);
+        if (wait) cooldown.start(wait);
         toast.error(authError(error, c.verify.failed.value));
       } else {
         setIsResent(true);
@@ -82,11 +86,16 @@ export const VerifyEmailInvalid = ({ email }: VerifyEmailInvalidProps) => {
       {email && (
         <DoodleButton
           block
+          disabled={cooldown.remaining > 0}
           loading={isPending}
           onClick={handleResend}
           tone="red"
         >
-          {isPending ? c.sending : c.verify.resend}
+          {isPending
+            ? c.sending
+            : cooldown.remaining > 0
+              ? resendIn(cooldown.remaining)
+              : c.verify.resend}
         </DoodleButton>
       )}
       <GuestLink className={email ? "mt-6" : undefined} />

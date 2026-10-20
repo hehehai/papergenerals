@@ -97,6 +97,10 @@ const authContent = {
         en: "That code didn’t work. Please try again.",
       }),
       sendCode: t({ zh: "发送验证码", en: "Send me a code" }),
+      resendCode: t({
+        zh: "没收到？再发一次",
+        en: "Didn’t get it? Send again",
+      }),
       enterEmailFirst: t({
         zh: "请先输入邮箱",
         en: "Please enter your email first",

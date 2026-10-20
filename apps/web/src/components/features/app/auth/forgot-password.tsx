@@ -3,9 +3,10 @@ import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton } from "@/components/doodle";
+import { useCooldown } from "@/hooks/use-cooldown";
 import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
-import { useAuthErrors } from "@/lib/auth-errors";
+import { retryAfterOf, useAuthErrors } from "@/lib/auth-errors";
 import { AuthCard, AuthLink, GuestLink, MailNote } from "./auth-card";
 import { ForgotPasswordEmail } from "./forgot-password-email";
 import { captchaFetchOptions, useTurnstile } from "./turnstile-widget";
@@ -13,7 +14,9 @@ import { captchaFetchOptions, useTurnstile } from "./turnstile-widget";
 export const ForgotPassword = () => {
   const c = useIntlayer("auth");
   const navigate = useLocalizedNavigate();
-  const { authError, thrownError } = useAuthErrors();
+  const { authError, thrownError, resendIn } = useAuthErrors();
+  // One code per address per minute (server: send-limits.ts).
+  const cooldown = useCooldown();
   const [emailSent, setEmailSent] = useState(false);
   const [email, setEmail] = useState("");
   const [isPending, setIsPending] = useState(false);
@@ -32,8 +35,11 @@ export const ForgotPassword = () => {
         fetchOptions: captchaFetchOptions(token),
       });
       if (error) {
+        const wait = retryAfterOf(error);
+        if (wait) cooldown.start(wait);
         toast.error(authError(error, c.signIn.codeFailed.value));
       } else {
+        cooldown.start(60);
         setEmailSent(true);
         toast.success(c.signIn.codeSent.value);
       }
@@ -75,8 +81,15 @@ export const ForgotPassword = () => {
           >
             {c.toSignIn}
           </DoodleButton>
-          <DoodleButton block onClick={() => setEmailSent(false)} tone="ghost">
-            {c.forgot.resend}
+          <DoodleButton
+            block
+            disabled={cooldown.remaining > 0}
+            onClick={() => setEmailSent(false)}
+            tone="ghost"
+          >
+            {cooldown.remaining > 0
+              ? resendIn(cooldown.remaining)
+              : c.forgot.resend}
           </DoodleButton>
         </div>
       </AuthCard>
@@ -97,8 +110,18 @@ export const ForgotPassword = () => {
     >
       <ForgotPasswordEmail onSubmit={handleEmailSubmit}>
         {turnstile.widget}
-        <DoodleButton block loading={isPending} tone="red" type="submit">
-          {isPending ? c.sending : c.signIn.sendCode}
+        <DoodleButton
+          block
+          disabled={cooldown.remaining > 0}
+          loading={isPending}
+          tone="red"
+          type="submit"
+        >
+          {isPending
+            ? c.sending
+            : cooldown.remaining > 0
+              ? resendIn(cooldown.remaining)
+              : c.signIn.sendCode}
         </DoodleButton>
       </ForgotPasswordEmail>
       <GuestLink className="mt-6" />

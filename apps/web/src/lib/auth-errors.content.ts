@@ -1,4 +1,4 @@
-import { type Dictionary, t } from "intlayer";
+import { type Dictionary, insert, t } from "intlayer";
 
 /**
  * Better Auth error codes → what we show. Codes come from
@@ -196,7 +196,41 @@ const authErrorsContent = {
         zh: "操作太频繁了，请稍后再试",
         en: "Slow down a little — please try again in a moment",
       }),
+      // Our own limits (packages/auth/src/plugins/send-limits.ts)
+      EMAIL_COOLDOWN: t({
+        zh: "发得太频繁了，过一会儿再试",
+        en: "That’s a lot of emails! Please wait a moment and try again.",
+      }),
+      EMAIL_IP_LIMIT: t({
+        zh: "发得太频繁了，过一会儿再试",
+        en: "That’s a lot of emails! Please wait a while and try again.",
+      }),
+      EMAIL_DAILY_LIMIT: t({
+        zh: "今天给这个邮箱发的信太多了，明天再试吧",
+        en: "This address has had a lot of emails today — try again tomorrow.",
+      }),
+      EMAIL_SITE_LIMIT: t({
+        zh: "今天的邮件发完啦，明天再试，或者用第三方账号登录",
+        en: "We’ve sent all our emails for today. Try again tomorrow, or log in with Google / GitHub.",
+      }),
+      AUTH_RATE_LIMITED: t({
+        zh: "试得太多了，歇一分钟再来吧",
+        en: "That’s a lot of tries — take a minute’s break.",
+      }),
+      NAME_INVALID: t({
+        zh: "昵称要 1–20 个字",
+        en: "Nicknames are 1–20 characters",
+      }),
     },
+    /** Added to a rate-limit message: how long to wait. */
+    waitSeconds: insert(
+      t({ zh: "（{{n}} 秒后可以再试）", en: " (try again in {{n}} s)" })
+    ),
+    waitMinutes: insert(
+      t({ zh: "（{{n}} 分钟后可以再试）", en: " (try again in {{n}} min)" })
+    ),
+    /** Send buttons while cooling down. */
+    resendIn: insert(t({ zh: "{{n}} 秒后可再发", en: "Resend in {{n}} s" })),
   },
 } satisfies Dictionary;
 
