@@ -4,6 +4,7 @@
  * types and data; their validation (zod) is in protocol-schema.ts.
  */
 import type { AvatarConfig } from "./avatar";
+import type { EmoteId } from "./emotes";
 import type { PieceSetDesigns } from "./design";
 import type { Side } from "./board";
 import type { EndReason, GameResult, MoveRecord } from "./game";
@@ -32,15 +33,20 @@ export type RoomSettings = z.infer<typeof roomSettingsSchema>;
  * Never throws; the rest is kept as stored.
  */
 export function normalizeRoomSettings(
-  settings: Omit<RoomSettings, "variant" | "allowSpectators"> & {
+  settings: Omit<
+    RoomSettings,
+    "variant" | "allowSpectators" | "allowEmotes"
+  > & {
     variant?: unknown;
     allowSpectators?: unknown;
+    allowEmotes?: unknown;
   }
 ): RoomSettings {
   return {
     ...settings,
     variant: variantOf(settings),
     allowSpectators: settings.allowSpectators !== false,
+    allowEmotes: settings.allowEmotes !== false,
   };
 }
 
@@ -173,6 +179,12 @@ export interface RoomState {
   spectators: number;
   /** The first SPECTATOR_LIMIT spectators (since 观战 W1; absent from older rooms). */
   audience?: AudienceMember[];
+  /**
+   * Seats a spectator may take now with `{ t: "sit" }` (「坐下来下一盘」,
+   * since 观战 W2): after a game whose player left, or a free seat while
+   * the room waits. Absent: none.
+   */
+  vacant?: Side[];
   moves: MoveRecord[];
   clocks: Clocks | null;
   result: GameResult | null;
@@ -194,13 +206,37 @@ export interface RoomState {
   serverTime: number;
 }
 
+/**
+ * Chat channels (docs/方案-观战.md §5.4): 「对局」 (`game`) — the two players
+ * speak, spectators read; 「观众席」 (`audience`) — spectators among
+ * themselves, hidden from the players while their game is on (the room
+ * does not even send it to them), readable once it ends.
+ */
+export type ChatChannel = "game" | "audience";
+
+/** One merged bench reaction (`emotes` message). */
+export interface EmoteReaction {
+  key: string;
+  id: EmoteId;
+  n: number;
+}
+
 export interface ChatLine {
   from: Side | null;
   name: string;
+  /**
+   * `audience`: a spectator's line (since 观战 W2). Absent: the 「对局」
+   * channel (and every line of older rooms).
+   */
+  channel?: "audience";
+  /** The speaker's key in this room (avatar lookup; since 观战 W2). */
+  key?: string;
   /** What was typed; for quick phrases the Chinese text (older clients). */
   text: string;
   /** Set for 快捷聊天: clients show the phrase in their own language. */
   quick?: QuickChatId;
+  /** A sticker line (贴图表情, since 观战 W2): `text` is its Chinese name. */
+  emote?: EmoteId;
   at: number;
 }
 
@@ -223,6 +259,8 @@ export type RoomErrorCode =
   | "too_fast"
   /** Only the host can ask someone to leave, and only spectators. */
   | "not_allowed"
+  /** Emotes: one every 3 seconds (since 观战 W2). */
+  | "emote_too_fast"
   | "notice";
 
 /**
@@ -254,6 +292,17 @@ export type ServerMessage =
       reason: EndReason;
     }
   | { t: "chat"; line: ChatLine }
+  /**
+   * Bench reactions of the last second, merged (since 观战 W2): who (bench
+   * key), which emote, how many times (「👏×5」). Older clients ignore it.
+   */
+  | { t: "emotes"; items: EmoteReaction[] }
+  /**
+   * The chat so far that this client may see (since 观战 W2): on joining,
+   * and to the players when their game ends (the 观众席 lines they did not
+   * get while playing). Clients merge it with what they have.
+   */
+  | { t: "chat_log"; lines: ChatLine[] }
   | { t: "draw_offer"; from: Side }
   | { t: "draw_declined"; by: Side }
   | {
@@ -293,6 +342,11 @@ export interface RoomPollResponse {
   chat: ChatLine[];
   /** Direct replies to this request: errors and notices. */
   messages: ServerMessage[];
+  /**
+   * Bench reactions of the last few seconds (no push channel here; since
+   * 观战 W2): clients show the ones they have not seen (`at`).
+   */
+  emotes?: (EmoteReaction & { at: number })[];
 }
 
 /** Polling clients fetch the state this often (visible tab, live room). */

@@ -34,9 +34,14 @@ export class TokenBucket {
   }
 }
 
-/** Chat (typed lines and quick phrases): 1 a second, bursts of 5. Other actions: 10 a second. */
+/**
+ * Chat (typed lines and quick phrases): 1 a second, bursts of 5. Emotes
+ * (bench reactions and chat stickers, 观战 W2): 1 every 3 seconds. Other
+ * actions: 10 a second.
+ */
 export const MESSAGE_LIMITS = {
   chat: { capacity: 5, perSecond: 1 },
+  emote: { capacity: 1, perSecond: 1 / 3 },
   other: { capacity: 10, perSecond: 10 },
 } as const;
 /** This many refused messages within REJECT_WINDOW_MS: cut the connection (and a cool-down). */
@@ -48,7 +53,11 @@ export const MAX_MESSAGE_BYTES = 512 * 1024;
 export type MessageKind = keyof typeof MESSAGE_LIMITS;
 
 export const messageKind = (msg: Pick<ClientMessage, "t">): MessageKind =>
-  msg.t === "chat" || msg.t === "quick" ? "chat" : "other";
+  msg.t === "chat" || msg.t === "quick"
+    ? "chat"
+    : msg.t === "emote"
+      ? "emote"
+      : "other";
 
 /** The limits of one connection (a socket, or one polling person). */
 export class ConnectionLimiter {
@@ -60,6 +69,11 @@ export class ConnectionLimiter {
       chat: new TokenBucket(
         MESSAGE_LIMITS.chat.capacity,
         MESSAGE_LIMITS.chat.perSecond,
+        now
+      ),
+      emote: new TokenBucket(
+        MESSAGE_LIMITS.emote.capacity,
+        MESSAGE_LIMITS.emote.perSecond,
         now
       ),
       other: new TokenBucket(

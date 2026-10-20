@@ -13,6 +13,9 @@
  */
 import {
   type AudienceMember,
+  EMOTE_FALLBACK,
+  type EmoteId,
+  type EmoteReaction,
   avatarOf,
   publicPieceSet,
   type ChatLine,
@@ -69,18 +72,22 @@ import {
 import { POLL_PERSIST_GAP_MS, RoomPollers } from "./room-pollers";
 import { recordGame, syncOpenRoom } from "./room-records";
 import {
-  CHAT_HISTORY,
+  appendChat,
+  chatVisible,
   flaggedSide,
   freshRoom,
   nextAlarmAt,
   RECONNECT_GRACE_MS,
   type RoomData,
   ROOM_TTL_MS,
+  SEAT_FREE_AFTER_MS,
   type Seat,
   seatFor,
   sideOf,
+  sitDown,
   startGame,
   startRematch,
+  vacantSeats,
 } from "./room-data";
 
 interface Attachment {
@@ -103,6 +110,10 @@ interface Conn {
 }
 
 export const ROOM_HEADER = "x-pg-room";
+/** Bench reactions are merged this long, then sent together. */
+export const EMOTE_FLUSH_MS = 1000;
+/** Polling clients get the reactions of this long (they poll every ~5 s). */
+const RECENT_EMOTES_MS = 6000;
 
 export class GameRoom extends DurableObject<Env> {
   private data: RoomData | null = null;
@@ -113,6 +124,10 @@ export class GameRoom extends DurableObject<Env> {
   private limiters = new Map<string, ConnectionLimiter>();
   /** The host's 「请出房间」 a minute. */
   private kicks = new SlidingWindow(KICKS_PER_MINUTE, 60_000);
+  /** Bench reactions waiting for the next merged broadcast, and the recent ones (pollers). */
+  private pendingEmotes = new Map<string, EmoteReaction>();
+  private emoteTimer: ReturnType<typeof setTimeout> | null = null;
+  private recentEmotes: (EmoteReaction & { at: number })[] = [];
   /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
   /** Since this instance woke up (dev diagnostics, see debugInfo). */
@@ -252,6 +267,8 @@ export class GameRoom extends DurableObject<Env> {
     const seated = await this.seat(identity, watch);
     await this.save();
     this.send(server, { t: "state", state: this.stateFor(identity) });
+    const log = this.chatFor(identity.id);
+    if (log.length) this.send(server, { t: "chat_log", lines: log });
     this.announce(seated, server);
     if (this.data.status === "playing") await this.scheduleAlarm();
     return new Response(null, { status: 101, webSocket: client });
@@ -300,7 +317,9 @@ export class GameRoom extends DurableObject<Env> {
       refusal =
         messageKind(msg) === "chat"
           ? ["rate_limited", "说话太快啦，歇一会儿再发吧"]
-          : ["too_fast", "操作太快啦，慢一点"];
+          : messageKind(msg) === "emote"
+            ? ["emote_too_fast", "贴图发得太快啦，3 秒一个"]
+            : ["too_fast", "操作太快啦，慢一点"];
     if (!refusal) return msg;
     conn.send({ t: "error", code: refusal[0], message: refusal[1] });
     if (limiter.refused(now)) await this.coolDown(identity);
@@ -396,10 +415,15 @@ export class GameRoom extends DurableObject<Env> {
     messages: ServerMessage[],
     status = 200
   ): Response {
+    const now = Date.now();
+    const emotes = this.recentEmotes.filter(
+      (r) => now - r.at < RECENT_EMOTES_MS
+    );
     const body: RoomPollResponse = {
       state: this.stateFor(identity),
-      chat: this.data!.chat,
+      chat: this.chatFor(identity.id),
       messages,
+      ...(emotes.length ? { emotes } : {}),
     };
     return Response.json(body, {
       status,
@@ -502,29 +526,66 @@ export class GameRoom extends DurableObject<Env> {
         this.broadcastState();
         return;
       }
+      case "emote": {
+        if (!side && d.settings.allowEmotes === false)
+          return this.reject(conn, "not_allowed", "这个房间观众不能发贴图");
+        if (msg.chat) {
+          // a sticker line in my channel (`text`: its name, older clients)
+          const line: ChatLine = {
+            from: side,
+            name: identity.name,
+            ...(side ? {} : { channel: "audience" as const }),
+            key: this.keyOf(identity.id),
+            text: `[${EMOTE_FALLBACK[msg.id]}]`,
+            emote: msg.id,
+            at: Date.now(),
+          };
+          d.chat = appendChat(d.chat, line);
+          await this.save();
+          this.broadcastChat(line);
+          return;
+        }
+        // a reaction over my avatar on the bench: spectators only
+        if (side) return this.reject(conn, "not_allowed", "棋手在聊天里发贴图");
+        this.queueReaction(this.keyOf(identity.id), msg.id);
+        return;
+      }
       case "chat":
       case "quick": {
         // (Rate: the connection's chat bucket, see checkMessage.)
         // Quick phrases travel as ids (each client shows its own language);
-        // `text` keeps the Chinese for clients from before.
-        const line: ChatLine =
-          msg.t === "quick"
-            ? {
-                from: side,
-                name: identity.name,
-                text: QUICK_CHAT_FALLBACK[msg.id],
-                quick: msg.id,
-                at: Date.now(),
-              }
-            : {
-                from: side,
-                name: identity.name,
-                text: msg.text,
-                at: Date.now(),
-              };
-        d.chat = [...d.chat, line].slice(-CHAT_HISTORY);
+        // `text` keeps the Chinese for clients from before. Players speak in
+        // 「对局」, spectators in 「观众席」.
+        const line: ChatLine = {
+          from: side,
+          name: identity.name,
+          ...(side ? {} : { channel: "audience" as const }),
+          key: this.keyOf(identity.id),
+          text: msg.t === "quick" ? QUICK_CHAT_FALLBACK[msg.id] : msg.text,
+          ...(msg.t === "quick" ? { quick: msg.id } : {}),
+          at: Date.now(),
+        };
+        d.chat = appendChat(d.chat, line);
         await this.save();
-        this.broadcast({ t: "chat", line });
+        this.broadcastChat(line);
+        return;
+      }
+      case "sit": {
+        if (side) return;
+        const free = this.vacant();
+        if (!free.length)
+          return this.reject(conn, "not_allowed", "现在没有空座");
+        if (d.status === "waiting") {
+          if (await this.seat(identity)) {
+            await this.save();
+            this.broadcastState();
+            if (this.data!.status === "playing") await this.scheduleAlarm();
+          }
+          return;
+        }
+        sitDown(d, free[0]!, { ...identity, avatar: avatarOf(identity) });
+        await this.save();
+        this.broadcastState();
         return;
       }
       case "kick":
@@ -561,7 +622,8 @@ export class GameRoom extends DurableObject<Env> {
     await this.sweepPollers();
     await this.reconcilePresence();
     if (d.status === "playing") await this.checkDeadlines();
-    else if (Date.now() >= (d.expiresAt ?? 0)) {
+    else if (d.status === "ended") await this.tellVacancy();
+    if (d.status !== "playing" && Date.now() >= (d.expiresAt ?? 0)) {
       // Idle room: forget it if nobody is connected.
       if (this.ctx.getWebSockets().length === 0 && this.pollers.size === 0) {
         await this.syncDirectory(true);
@@ -591,6 +653,7 @@ export class GameRoom extends DurableObject<Env> {
     const existing = this.sideOf(identity.id);
     if (existing) {
       d.awayDeadline[existing] = null;
+      if (d.leftAt) delete d.leftAt[existing];
       // Rejoining after changing the nickname / avatar: show the new ones.
       const old = d.seats[existing]!;
       if (
@@ -758,6 +821,10 @@ export class GameRoom extends DurableObject<Env> {
     if (side && d.status === "playing") {
       d.awayDeadline[side] = Date.now() + RECONNECT_GRACE_MS;
       await this.scheduleAlarm();
+    } else if (side && d.status === "ended") {
+      // 「坐下来下一盘」: the seat goes to the spectators if they stay away.
+      d.leftAt = { ...d.leftAt, [side]: Date.now() };
+      await this.scheduleAlarm();
     } else if (side && d.status === "waiting") {
       d.seats[side] = null; // free the seat before the game starts
       seatsChanged = true;
@@ -844,7 +911,85 @@ export class GameRoom extends DurableObject<Env> {
     await this.save();
     this.broadcast({ t: "ended", result, reason });
     this.broadcastState();
+    // The 「观众席」 they did not get while playing.
+    if (d.chat.some((l) => l.channel === "audience"))
+      for (const ws of this.ctx.getWebSockets()) {
+        const { identity } = ws.deserializeAttachment() as Attachment;
+        if (this.sideOf(identity.id))
+          this.send(ws, { t: "chat_log", lines: this.chatFor(identity.id) });
+      }
     await this.scheduleAlarm();
+  }
+
+  /**
+   * A player's seat has just become vacant (they left after the game):
+   * the full state, so spectators see 「坐下来下一盘」.
+   */
+  private async tellVacancy() {
+    const d = this.data!;
+    const now = Date.now();
+    const due = Object.values(d.leftAt ?? {})
+      .map((t) => t + SEAT_FREE_AFTER_MS)
+      .filter((t) => t <= now);
+    if (!due.length || Math.max(...due) <= (d.vacancyToldAt ?? 0)) return;
+    d.vacancyToldAt = now;
+    await this.save();
+    this.broadcastState();
+  }
+
+  /**
+   * Bench reactions are merged for EMOTE_FLUSH_MS and then sent to everyone
+   * at once (「👏×5」): one message a second however many come in.
+   */
+  private queueReaction(key: string, id: EmoteId) {
+    const k = `${key}|${id}`;
+    const item = this.pendingEmotes.get(k);
+    if (item) item.n++;
+    else this.pendingEmotes.set(k, { key, id, n: 1 });
+    this.emoteTimer ??= setTimeout(() => this.flushReactions(), EMOTE_FLUSH_MS);
+  }
+
+  private flushReactions() {
+    this.emoteTimer = null;
+    const items = [...this.pendingEmotes.values()];
+    this.pendingEmotes.clear();
+    if (!items.length) return;
+    const at = Date.now();
+    this.recentEmotes = [
+      ...this.recentEmotes.filter((r) => at - r.at < RECENT_EMOTES_MS),
+      ...items.map((r) => ({ ...r, at })),
+    ];
+    this.broadcast({ t: "emotes", items });
+  }
+
+  /** Seats a spectator may take now (RoomState.vacant). */
+  private vacant() {
+    return this.data ? vacantSeats(this.data, (id) => this.isHere(id)) : [];
+  }
+
+  /** The chat this person may see (the 「观众席」 is hidden from players mid-game). */
+  private chatFor(id: string): ChatLine[] {
+    const d = this.data!;
+    const seated = !!this.sideOf(id);
+    return d.chat.filter((l) => chatVisible(l, seated, d.status));
+  }
+
+  /** A new chat line to everyone who may see it. */
+  private broadcastChat(line: ChatLine) {
+    const d = this.data!;
+    if (chatVisible(line, true, d.status))
+      return this.broadcast({ t: "chat", line });
+    const text = JSON.stringify({ t: "chat", line } satisfies ServerMessage);
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws.readyState !== WebSocket.OPEN) continue;
+      const { identity } = ws.deserializeAttachment() as Attachment;
+      if (this.sideOf(identity.id)) continue;
+      try {
+        ws.send(text);
+      } catch {
+        // ignore
+      }
+    }
   }
 
   // ------------------------------------------------------------ messaging
@@ -931,6 +1076,12 @@ export class GameRoom extends DurableObject<Env> {
     }));
   }
 
+  /** `vacant` of the state, only when there is one (older clients ignore it). */
+  private vacantField(): Pick<RoomState, "vacant"> {
+    const vacant = this.vacant();
+    return vacant.length ? { vacant } : {};
+  }
+
   /** The state without `you` (computed once per broadcast). */
   private sharedState(): Omit<RoomState, "you"> {
     const d = this.data!;
@@ -942,6 +1093,7 @@ export class GameRoom extends DurableObject<Env> {
       players: this.playerInfos(),
       spectators: spectators.length,
       audience: this.audience(spectators),
+      ...this.vacantField(),
       moves: this.game.moves,
       clocks: d.clocks,
       result: d.result,

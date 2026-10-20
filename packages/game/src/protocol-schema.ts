@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { PROMOTION_PIECE_TYPES } from "./board";
 import { pieceSetDesignsSchema } from "./design";
+import { EMOTE_IDS } from "./emotes";
 import {
   type ClientMessage,
   QUICK_CHAT_IDS,
@@ -64,6 +65,8 @@ export const roomSettingsSchema = z.object({
   listed: z.boolean().default(true),
   /** 允许观战: people who don't get a seat may watch (older rooms: on). */
   allowSpectators: z.boolean().default(true),
+  /** 观众可以发贴图: spectators may send emotes (older rooms: on). */
+  allowEmotes: z.boolean().default(true),
 });
 
 export const roomCodeSchema = z
@@ -97,6 +100,17 @@ const otherClientMessages = [
     t: z.literal("designs"),
     designs: pieceSetDesignsSchema.nullable(),
   }),
+  /**
+   * 贴图表情 by id: a reaction over my avatar on the bench (spectators), or
+   * with `chat` a sticker line in my chat channel. Never a picture.
+   */
+  z.object({
+    t: z.literal("emote"),
+    id: z.enum(EMOTE_IDS),
+    chat: z.boolean().optional(),
+  }),
+  /** 「坐下来下一盘」: a spectator takes a vacant seat (RoomState.vacant). */
+  z.object({ t: z.literal("sit") }),
   /** The host asks a spectator (AudienceMember key) to leave. */
   z.object({ t: z.literal("kick"), key: z.string().min(1).max(32) }),
   // Explicit clock sync. Keep-alives use ROOM_PING instead (answered by the

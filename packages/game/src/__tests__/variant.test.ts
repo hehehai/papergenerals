@@ -103,6 +103,7 @@ describe("room settings", () => {
       hostSide: "b",
       listed: false,
       allowSpectators: true,
+      allowEmotes: true,
     });
     expect(roomSettingsSchema.parse({ allowSpectators: false })).toMatchObject({
       allowSpectators: false,
@@ -131,6 +132,7 @@ describe("room settings", () => {
       ...stored,
       variant: "xiangqi",
       allowSpectators: true,
+      allowEmotes: true,
     });
     expect(
       normalizeRoomSettings({ ...stored, allowSpectators: false })

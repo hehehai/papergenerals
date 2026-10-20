@@ -21,6 +21,8 @@ vi.mock("@papergenerals/auth", () => ({ getAuth: () => ({}) }));
 
 import {
   type ClientMessage,
+  clientMessageSchemaFor,
+  normalizeRoomSettings,
   ROOM_DENIED_CLOSE,
   type RoomPollResponse,
   type RoomSettings,
@@ -641,5 +643,240 @@ describe("older rooms", () => {
     expect(deniedOf(s)).toBeNull();
     // the old poller (no lastPoll / ip) counts as a spectator
     expect(stateOf(s).spectators).toBe(2);
+  });
+});
+
+describe("chat channels (观战 W2)", () => {
+  const lines = (ws: FakeSocket) =>
+    ws
+      .messages()
+      .filter((m) => m.t === "chat")
+      .map((m) => (m.t === "chat" ? m.line : null)!);
+
+  it("spectators talk in 观众席: hidden from the players during the game, shown after", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    const s1 = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    const s2 = await w.join("ABCD", fans[1]!, { ip: "10.1.0.2" });
+    await w.say("ABCD", s1, { t: "chat", text: "he will lose" });
+    await w.say("ABCD", h, { t: "quick", id: "hello" });
+    // spectators get both channels, players only 对局
+    expect(lines(s2).map((l) => [l.text, l.channel])).toEqual([
+      ["he will lose", "audience"],
+      ["你好！", undefined],
+    ]);
+    expect(lines(f).map((l) => l.text)).toEqual(["你好！"]);
+    expect(lines(h).map((l) => l.text)).toEqual(["你好！"]);
+    // lines carry the speaker's room key (avatar), never the id
+    expect(lines(s2)[0]!.key).toBe(stateOf(s1).you.key);
+    expect(JSON.stringify(s2.messages())).not.toContain(fans[0]!.id);
+    // a player reloading mid-game: the log has no 观众席 either
+    const h2 = await w.join("ABCD", host, { ip: "10.0.0.1" });
+    expect(h2.last("chat_log")?.lines.map((l) => l.text)).toEqual(["你好！"]);
+    // polling players: same
+    const polled = (await (
+      await w.poll("ABCD", foe, { ip: "10.0.0.2" })
+    ).json()) as RoomPollResponse;
+    expect(polled.chat.map((l) => l.text)).toEqual(["你好！"]);
+    // the game ends: players get the whole log
+    await w.say("ABCD", f, { t: "resign" });
+    expect(f.last("chat_log")?.lines.map((l) => l.text)).toEqual([
+      "he will lose",
+      "你好！",
+    ]);
+    await w.say("ABCD", s2, { t: "chat", text: "gg" });
+    expect(lines(h).at(-1)?.text).toBe("gg");
+  });
+
+  it("keeps 30 lines per channel", async () => {
+    const { appendChat } = await import("../room-data");
+    let chat: import("@papergenerals/game").ChatLine[] = [];
+    for (let i = 0; i < 40; i++)
+      chat = appendChat(chat, { from: "r", name: "A", text: `g${i}`, at: i });
+    chat = appendChat(chat, {
+      from: null,
+      name: "S",
+      channel: "audience",
+      text: "a",
+      at: 99,
+    });
+    expect(chat).toHaveLength(31);
+    expect(chat[0]!.text).toBe("g10");
+    expect(chat.at(-1)!.channel).toBe("audience");
+  });
+});
+
+describe("坐下来下一盘 / 继续看下一局 (观战 W2)", () => {
+  it("a player gone after the game leaves the seat to a spectator; the next game keeps sides", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    const s = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    const other = await w.join("ABCD", fans[1]!, { ip: "10.1.0.2" });
+    // no sitting during a game
+    await w.say("ABCD", s, { t: "sit" });
+    expect(s.last("error")?.code).toBe("not_allowed");
+    await w.say("ABCD", h, { t: "resign" });
+    expect(stateOf(s).vacant).toBeUndefined();
+    // the foe leaves; a reload (back within 15 s) keeps the seat
+    await w.close("ABCD", f);
+    vi.setSystemTime(1_000_000 + 5_000);
+    const back = await w.join("ABCD", foe, { ip: "10.0.0.2" });
+    expect(stateOf(back).you.side).toBe("b");
+    await w.close("ABCD", back);
+    const left = Date.now();
+    // 15 s later the room tells everyone (alarm)
+    const { room, ctx } = w.rooms.get("ABCD")!;
+    expect(ctx.storage.alarm).toBeLessThanOrEqual(left + 15_050);
+    vi.setSystemTime(left + 10_000);
+    await room.alarm(); // the first leave's alarm: nothing due yet
+    expect(stateOf(s).vacant).toBeUndefined();
+    expect(ctx.storage.alarm).toBe(left + 15_050);
+    vi.setSystemTime(left + 15_100);
+    await room.alarm();
+    expect(stateOf(s).vacant).toEqual(["b"]);
+    // a spectator sits down: they want to play, the host is asked
+    await w.say("ABCD", s, { t: "sit" });
+    let st = stateOf(h);
+    expect(st.players.b?.name).toBe(fans[0]!.name);
+    expect(st.rematch).toEqual({ r: false, b: true });
+    expect(st.status).toBe("ended");
+    expect(stateOf(s).you.side).toBe("b");
+    // nobody else can sit now
+    await w.say("ABCD", other, { t: "sit" });
+    expect(other.last("error")?.code).toBe("not_allowed");
+    // the host agrees: next game, same sides (a new pair)
+    await w.say("ABCD", h, { t: "rematch" });
+    st = stateOf(h);
+    expect(st.status).toBe("playing");
+    expect(st.round).toBe(2);
+    expect(st.you.side).toBe("r");
+    // 继续看下一局: the other spectator is still here and watching
+    expect(stateOf(other).status).toBe("playing");
+    expect(stateOf(other).you.side).toBeNull();
+    // the old foe comes back: a spectator now
+    const old = await w.join("ABCD", foe, { ip: "10.0.0.2" });
+    expect(stateOf(old).you.side).toBeNull();
+  });
+
+  it("the same two players swap sides on a rematch", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    await w.say("ABCD", h, { t: "resign" });
+    await w.say("ABCD", h, { t: "rematch" });
+    await w.say("ABCD", f, { t: "rematch" });
+    expect(stateOf(h).you.side).toBe("b");
+  });
+
+  it("an empty seat while waiting can be taken from a watch link", async () => {
+    const w = world();
+    await w.open("ABCD", host);
+    const h = await w.join("ABCD", host);
+    const s = await w.join("ABCD", fans[0]!, { watch: true });
+    expect(stateOf(s).vacant).toEqual(["b"]);
+    await w.say("ABCD", s, { t: "sit" });
+    expect(stateOf(h).status).toBe("playing");
+    expect(stateOf(s).you.side).toBe("b");
+  });
+
+  it("vacantSeats: never mid-game, after 15 s away after a game", async () => {
+    const { freshRoom, vacantSeats, SEAT_FREE_AFTER_MS } =
+      await import("../room-data");
+    const d = freshRoom("ABCD", roomSettingsSchema.parse({}), host.id, 0);
+    d.seats = {
+      r: { ...host, avatar: host.avatar },
+      b: { ...foe, avatar: foe.avatar },
+    };
+    const gone = () => false;
+    d.status = "playing";
+    expect(vacantSeats(d, gone, 0)).toEqual([]);
+    d.status = "ended";
+    expect(vacantSeats(d, gone, 0)).toEqual([]);
+    d.leftAt = { r: 0 };
+    expect(vacantSeats(d, gone, SEAT_FREE_AFTER_MS - 1)).toEqual([]);
+    expect(vacantSeats(d, gone, SEAT_FREE_AFTER_MS)).toEqual(["r"]);
+    expect(vacantSeats(d, () => true, SEAT_FREE_AFTER_MS)).toEqual([]);
+  });
+});
+
+describe("贴图表情 (观战 W2)", () => {
+  it("bench reactions: merged a second, to everyone; only ids", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout"] });
+    vi.setSystemTime(1_000_000);
+    const w = world();
+    const { h } = await playing(w);
+    const s1 = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    const s2 = await w.join("ABCD", fans[1]!, { ip: "10.1.0.2" });
+    await w.say("ABCD", s1, { t: "emote", id: "clap" });
+    vi.setSystemTime(1_004_000); // (1 every 3 s)
+    await w.say("ABCD", s1, { t: "emote", id: "clap" });
+    await w.say("ABCD", s2, { t: "emote", id: "wow" });
+    expect(h.last("emotes")).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1000);
+    const sent = h.messages().filter((m) => m.t === "emotes");
+    expect(sent).toHaveLength(1);
+    const items = h.last("emotes")!.items;
+    expect(items).toEqual([
+      { key: stateOf(s1).you.key, id: "clap", n: 2 },
+      { key: stateOf(s2).you.key, id: "wow", n: 1 },
+    ]);
+    expect(s2.last("emotes")?.items).toEqual(items);
+    // a polling client gets the recent ones with its state
+    const polled = (await (
+      await w.poll("ABCD", fans[2]!, { watch: true, ip: "10.1.0.3" })
+    ).json()) as RoomPollResponse;
+    expect(polled.emotes?.map((r) => r.id)).toEqual(["clap", "wow"]);
+  });
+
+  it("one emote every 3 seconds; players don't react on the bench", async () => {
+    const w = world();
+    const { h } = await playing(w);
+    const s = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    await w.say("ABCD", s, { t: "emote", id: "clap" });
+    await w.say("ABCD", s, { t: "emote", id: "clap", chat: true });
+    expect(s.last("error")?.code).toBe("emote_too_fast");
+    vi.setSystemTime(1_000_000 + 3_100);
+    await w.say("ABCD", s, { t: "emote", id: "nice", chat: true });
+    expect(s.last("chat")?.line).toMatchObject({
+      emote: "nice",
+      text: "[好棋]",
+      channel: "audience",
+    });
+    await w.say("ABCD", h, { t: "emote", id: "clap" });
+    expect(h.last("error")?.code).toBe("not_allowed");
+    vi.setSystemTime(1_000_000 + 6_200);
+    await w.say("ABCD", h, { t: "emote", id: "again", chat: true });
+    expect(h.last("chat")?.line).toMatchObject({ emote: "again", from: "r" });
+  });
+
+  it("「观众可以发贴图」 off: spectators can't, players still can", async () => {
+    const w = world();
+    await w.open("ABCD", host, { allowEmotes: false });
+    const h = await w.join("ABCD", host);
+    await w.join("ABCD", foe);
+    const s = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    await w.say("ABCD", s, { t: "emote", id: "clap", chat: true });
+    expect(s.last("error")?.code).toBe("not_allowed");
+    await w.say("ABCD", h, { t: "emote", id: "clap", chat: true });
+    expect(h.last("chat")?.line.emote).toBe("clap");
+  });
+
+  it("only known ids get through", () => {
+    const schema = clientMessageSchemaFor("chess");
+    expect(schema.safeParse({ t: "emote", id: "clap" }).success).toBe(true);
+    for (const id of ["Clap", "<img>", "", 3, "toString"])
+      expect(schema.safeParse({ t: "emote", id }).success).toBe(false);
+    expect(
+      normalizeRoomSettings(
+        roomSettingsSchema.parse({}) as unknown as Parameters<
+          typeof normalizeRoomSettings
+        >[0]
+      ).allowEmotes
+    ).toBe(true);
+    const old = { ...roomSettingsSchema.parse({}) } as Record<string, unknown>;
+    delete old.allowEmotes;
+    expect(
+      normalizeRoomSettings(old as Parameters<typeof normalizeRoomSettings>[0])
+        .allowEmotes
+    ).toBe(true);
   });
 });

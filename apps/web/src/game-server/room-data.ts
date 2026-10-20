@@ -5,6 +5,7 @@
  * public list. GameRoom (game-room.ts) applies them.
  */
 import {
+  type ChatChannel,
   type ChatLine,
   type Clocks,
   type EndReason,
@@ -60,10 +61,29 @@ export interface RoomData {
    * entries when their last connection goes. Absent in older rooms.
    */
   present?: Record<string, string>;
+  /**
+   * When a seated player left after the game ended (「坐下来下一盘」: their
+   * seat is vacant SEAT_FREE_AFTER_MS later, if they are not back). Absent
+   * in older rooms.
+   */
+  leftAt?: Partial<Record<Side, number>>;
+  /** Last time the room told everyone that a seat became vacant. */
+  vacancyToldAt?: number;
+  /**
+   * Someone new took a seat after the last game: the next game keeps the
+   * sides (a rematch between the same two swaps them).
+   */
+  newPair?: boolean;
 }
 
 export const RECONNECT_GRACE_MS = 90_000;
+/** Chat lines kept per channel (「对局」 and 「观众席」). */
 export const CHAT_HISTORY = 30;
+/**
+ * After a game, a player gone this long leaves their seat to the
+ * spectators (「坐下来下一盘」); a reload is much quicker than this.
+ */
+export const SEAT_FREE_AFTER_MS = 15_000;
 /** Empty rooms are forgotten after a day. */
 export const ROOM_TTL_MS = 24 * 60 * 60_000;
 /**
@@ -135,6 +155,69 @@ export function seatFor(
   return side;
 }
 
+// ---------------------------------------------------------------- chat channels
+
+/** A line's channel (lines without one are 「对局」). */
+export const chatChannel = (line: ChatLine): ChatChannel =>
+  line.channel === "audience" ? "audience" : "game";
+
+/**
+ * May this person see the line: the 「观众席」 is hidden from the players
+ * while their game is on (docs/方案-观战.md §5.4).
+ */
+export const chatVisible = (
+  line: ChatLine,
+  seated: boolean,
+  status: RoomData["status"]
+) => !(seated && status === "playing" && line.channel === "audience");
+
+/** The chat with a new line, CHAT_HISTORY lines kept per channel. */
+export function appendChat(chat: readonly ChatLine[], line: ChatLine) {
+  const all = [...chat, line];
+  const keep = new Set<ChatLine>();
+  for (const channel of ["game", "audience"] as const)
+    for (const l of all
+      .filter((x) => chatChannel(x) === channel)
+      .slice(-CHAT_HISTORY))
+      keep.add(l);
+  return all.filter((l) => keep.has(l));
+}
+
+// ---------------------------------------------------------------- 坐下来下一盘
+
+/**
+ * Seats a spectator may take now: while waiting, the free ones; after a
+ * game, those whose player is gone (not `here`) for SEAT_FREE_AFTER_MS, or
+ * empty. Never during a game.
+ */
+export function vacantSeats(
+  d: RoomData,
+  here: (id: string) => boolean,
+  now = Date.now()
+): Side[] {
+  if (d.status === "playing") return [];
+  return (["r", "b"] as const).filter((side) => {
+    const seat = d.seats[side];
+    if (!seat) return true;
+    if (d.status !== "ended" || here(seat.id)) return false;
+    const left = d.leftAt?.[side];
+    return left !== undefined && now - left >= SEAT_FREE_AFTER_MS;
+  });
+}
+
+/**
+ * A spectator sits down after a game (「坐下来下一盘」): they take `side`
+ * and want to play; the other player is asked again (like a rematch offer).
+ */
+export function sitDown(d: RoomData, side: Side, seat: Seat) {
+  d.seats[side] = seat;
+  d.designs[side] = null;
+  if (d.leftAt) delete d.leftAt[side];
+  d.rematch = { r: false, b: false };
+  d.rematch[side] = true;
+  d.newPair = true;
+}
+
 /** Both seated: the game starts (moves, result, offers, clocks reset). */
 export function startGame(d: RoomData, now = Date.now()) {
   d.moves = [];
@@ -145,14 +228,22 @@ export function startGame(d: RoomData, now = Date.now()) {
   d.drawOffer = null;
   d.rematch = { r: false, b: false };
   d.awayDeadline = { r: null, b: null };
+  delete d.leftAt;
+  delete d.vacancyToldAt;
   const tc = d.settings.timeControl;
   d.clocks = tc ? { r: tc.initialMs, b: tc.initialMs, since: now } : null;
 }
 
-/** Both want a rematch: swap sides (and sets), next round. */
+/**
+ * Both want another game: next round. The same two swap sides (and sets);
+ * after someone new sat down the sides stay.
+ */
 export function startRematch(d: RoomData, now = Date.now()) {
-  d.seats = { r: d.seats.b, b: d.seats.r };
-  d.designs = { r: d.designs.b, b: d.designs.r };
+  if (!d.newPair) {
+    d.seats = { r: d.seats.b, b: d.seats.r };
+    d.designs = { r: d.designs.b, b: d.designs.r };
+  }
+  delete d.newPair;
   d.round += 1;
   startGame(d, now);
 }
@@ -183,7 +274,12 @@ export function nextAlarmAt(
     if (d.clocks?.since != null)
       times.push(d.clocks.since + d.clocks[turn] + 50);
     for (const t of Object.values(d.awayDeadline)) if (t) times.push(t + 50);
-  } else times.push(d.expiresAt ?? now + ROOM_TTL_MS);
+  } else {
+    times.push(d.expiresAt ?? now + ROOM_TTL_MS);
+    // A seat becomes vacant: tell the spectators.
+    for (const t of Object.values(d.leftAt ?? {}))
+      if (t + SEAT_FREE_AFTER_MS > now) times.push(t + SEAT_FREE_AFTER_MS + 50);
+  }
   if (oldestPoll !== null)
     times.push(
       Math.max(oldestPoll + ROOM_POLL_TIMEOUT_MS + 500, now + POLL_SWEEP_MS)
