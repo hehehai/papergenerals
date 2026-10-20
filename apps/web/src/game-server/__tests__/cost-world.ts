@@ -72,7 +72,10 @@ class FakeD1 {
         sql
       );
       const verb = m?.[1]?.toLowerCase() ?? "?";
-      const table = m?.[2] ?? "?";
+      const table =
+        (verb === "select"
+          ? /\sfrom\s+"?(\w+)"?/i.exec(sql)?.[1]
+          : m?.[2]) ?? "?";
       const keys = rows.get(table) ?? new Set<string>();
       rows.set(table, keys);
       let kind = `${table} ${verb}`;

@@ -43,6 +43,13 @@
       "when": 1792513384905,
       "tag": "0005_live_games",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1792538842161,
+      "tag": "0006_moderation_words",
+      "breakpoints": true
     }
   ]
 }

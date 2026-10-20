@@ -16,6 +16,7 @@ import type { LiveGameRow } from "@papergenerals/db/schema/rooms";
 import {
   LIVE_KEY_GAP_MS,
   LIVE_POSITION_GAP_MS,
+  LIVE_POSITION_GRACE_MS,
   LIVE_REFRESH_MS,
   type LiveRecord,
   liveRow,
@@ -116,18 +117,33 @@ describe("planLive: the write throttle", () => {
       return plan;
     };
     expect(step(0).kind).toBe("write"); // game start
-    // a move every 2 s for 29 s: no write, a write waits for T0 + 30 s
+    // a move every 2 s for 29 s: no write; the alarm would write at
+    // T0 + 30 s + the grace period (C1 3A)
+    const due = T0 + LIVE_POSITION_GAP_MS + LIVE_POSITION_GRACE_MS;
     for (let ply = 1; ply <= 14; ply++) {
       now = T0 + ply * 2000;
       const plan = step(ply);
-      expect(plan).toEqual({ kind: "wait", due: T0 + LIVE_POSITION_GAP_MS });
+      expect(plan).toEqual({ kind: "wait", due });
     }
     expect(writes).toBe(1);
-    // the alarm at due writes the latest position
-    now = T0 + LIVE_POSITION_GAP_MS;
-    expect(step(14).kind).toBe("write");
+    // the next move after 30 s writes it (no alarm needed)…
+    now = T0 + LIVE_POSITION_GAP_MS + 2000;
+    expect(step(15).kind).toBe("write");
     expect(writes).toBe(2);
-    expect(rec!.pos).toContain("pos14");
+    expect(rec!.pos).toContain("pos15");
+    // …and in a long think, the alarm at the end of the grace period
+    const t1 = now;
+    now = t1 + 5000;
+    expect(step(16)).toEqual({
+      kind: "wait",
+      due: t1 + LIVE_POSITION_GAP_MS + LIVE_POSITION_GRACE_MS,
+    });
+    now = t1 + LIVE_POSITION_GAP_MS - 1;
+    expect(step(16).kind).toBe("wait");
+    now = t1 + LIVE_POSITION_GAP_MS + LIVE_POSITION_GRACE_MS;
+    expect(step(16).kind).toBe("write");
+    expect(writes).toBe(3);
+    expect(rec!.pos).toContain("pos16");
   });
 
   it("key moments: at most every 5 s", () => {

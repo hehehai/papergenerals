@@ -13,7 +13,10 @@
  * - key moments (players, spectator count, free seat): at most one write
  *   every LIVE_KEY_GAP_MS (the rest waits for the room alarm);
  * - the position: at most one write every LIVE_POSITION_GAP_MS — never on
- *   every move;
+ *   every move. The next move after that gap writes it (with the save it
+ *   makes anyway); only when no move comes does the alarm write it, a
+ *   grace period later (LIVE_POSITION_GRACE_MS, C1 decision 3A: one alarm
+ *   less per 30 s of play, docs/评估-成本.md §7.3);
  * - nothing changed: a refresh every LIVE_REFRESH_MS, so the list can drop
  *   rows whose room died without saying so (LIVE_STALE_MS).
  * A write that has to wait is left to the room alarm (one per 30 s at most
@@ -30,6 +33,12 @@ import { timeControlLabel } from "./room-data";
 
 /** The position is written at most this often while a game is on. */
 export const LIVE_POSITION_GAP_MS = 30_000;
+/**
+ * A changed position the moves did not write yet waits this much longer
+ * for the alarm (the thumbnail is then at most ~60 s behind in a long
+ * think, ~30 s while moves keep coming).
+ */
+export const LIVE_POSITION_GRACE_MS = 30_000;
 /** Key moments (players, spectators, free seat): at most this often. */
 export const LIVE_KEY_GAP_MS = 5_000;
 /**
@@ -149,7 +158,10 @@ export function planLive(
   if (pos !== rec.pos)
     return since >= LIVE_POSITION_GAP_MS
       ? { kind: "write" }
-      : { kind: "wait", due: rec.at + LIVE_POSITION_GAP_MS };
+      : {
+          kind: "wait",
+          due: rec.at + LIVE_POSITION_GAP_MS + LIVE_POSITION_GRACE_MS,
+        };
   return since >= LIVE_REFRESH_MS
     ? { kind: "write" }
     : { kind: "wait", due: rec.at + LIVE_REFRESH_MS };

@@ -6,6 +6,7 @@ import {
   avatarOf,
   guestAvatarSeed,
 } from "@papergenerals/game";
+import { displayName } from "./chat-filter";
 
 /** Who is on the other end of a socket. Set by the Worker after auth. */
 export interface Identity {
@@ -27,22 +28,27 @@ const GUEST_ID = /^[A-Za-z0-9_-]{8,40}$/;
 /**
  * Better Auth session → registered identity; otherwise a guest identity from
  * `?guest=<id>&name=<nickname>`. Null when neither is present/valid.
+ * Names go through the word filter (chat-filter.ts displayName): listed
+ * words masked, names with contact details replaced — whatever the
+ * database or the page says.
  */
 export async function resolveIdentity(
   request: Request,
-  url: URL
+  url: URL,
+  db?: D1Database
 ): Promise<Identity | null> {
   try {
     const session = await getAuth().api.getSession({
       headers: request.headers,
     });
     if (session?.user) {
+      const name =
+        sanitizeNickname(session.user.name) ||
+        sanitizeNickname(session.user.email.split("@")[0]) ||
+        "棋手";
       return {
         id: session.user.id,
-        name:
-          sanitizeNickname(session.user.name) ||
-          sanitizeNickname(session.user.email.split("@")[0]) ||
-          "棋手",
+        name: await displayName(db, name, "棋手"),
         image: session.user.image ?? null,
         avatar: avatarOf(session.user),
         guest: false,
@@ -55,9 +61,10 @@ export async function resolveIdentity(
   if (!guestId || !GUEST_ID.test(guestId)) return null;
   // Invisible characters dropped, cut to GUEST_NAME_MAX (common/nickname.ts).
   const name = sanitizeNickname(url.searchParams.get("name"), GUEST_NAME_MAX);
+  const fallback = `游客${guestId.slice(0, 4)}`;
   return {
     id: `guest:${guestId}`,
-    name: name || `游客${guestId.slice(0, 4)}`,
+    name: name ? await displayName(db, name, fallback) : fallback,
     image: null,
     avatar: avatarFromSeed(guestAvatarSeed(guestId)),
     guest: true,

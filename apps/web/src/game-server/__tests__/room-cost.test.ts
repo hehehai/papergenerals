@@ -28,6 +28,7 @@ import {
 
 vi.mock("@papergenerals/auth", () => ({ getAuth: () => ({}) }));
 
+import { forgetServerTextFilter } from "@papergenerals/db/moderation";
 import type { Identity } from "../identity";
 import { costWorld, scriptedGame, type Tally } from "./cost-world";
 import { type FakeSocket, installRuntime, who } from "./room-harness";
@@ -43,7 +44,13 @@ afterAll(() => {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(1_000_000);
+  // The word filter's cache is per isolate: each scenario starts cold.
+  forgetServerTextFilter();
 });
+
+/** The moderators' words, read for the chat filter (≤ 1 a minute per isolate). */
+const moderationReads = (c: Tally) =>
+  c["d1.kind.moderation_words select"] ?? 0;
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -342,7 +349,12 @@ describe("what one room costs", () => {
     expect(counts["do.room.wsIn"]).toBe(80 + 1 + 6);
     // the room's own storage: about one row per move and little else
     expect(counts["do.room.rowsWritten"]).toBeLessThanOrEqual(120);
-    expect(counts["d1.statements"] ?? 0).toBeLessThanOrEqual(2);
+    expect(
+      (counts["d1.statements"] ?? 0) - moderationReads(counts)
+    ).toBeLessThanOrEqual(2);
+    // free chat lines: at most one read of the word list a minute
+    expect(moderationReads(counts)).toBeGreaterThan(0);
+    expect(moderationReads(counts)).toBeLessThanOrEqual(2);
     expect(doRequests(counts)).toBeLessThanOrEqual(40);
   });
 
@@ -358,10 +370,13 @@ describe("what one room costs", () => {
       reconnects: 1,
     });
     expect(playedTo).toBe(80);
-    // 「正在对局」: a write per 30 s at most, not one per move
-    expect(counts["d1.kind.live_games update"] ?? 0).toBeLessThanOrEqual(70);
-    expect(counts["do.room.rowsWritten"]).toBeLessThanOrEqual(400);
+    // 「正在对局」: a write per 30 s at most, not one per move; the alarm
+    // only after a 30 s grace (C1 3A: 56 → 46 writes, 268 → 216 rows)
+    expect(counts["d1.kind.live_games update"] ?? 0).toBeLessThanOrEqual(55);
+    expect(counts["do.room.rowsWritten"]).toBeLessThanOrEqual(300);
     expect(counts["wait.timerMs"] ?? 0).toBeLessThanOrEqual(40 * SECOND);
+    // 34 free chat lines over 25 minutes: ≤ 1 word-list read a minute
+    expect(moderationReads(counts)).toBeLessThanOrEqual(25);
   });
 
   it("public game, no spectators", async () => {
@@ -371,7 +386,10 @@ describe("what one room costs", () => {
       playerChat: 6,
       reconnects: 1,
     });
-    expect(counts["d1.kind.live_games update"] ?? 0).toBeLessThanOrEqual(60);
+    // C1 3A: 50 → 37 writes, 206 → 155 rows, 54 → 34 alarms
+    expect(counts["d1.kind.live_games update"] ?? 0).toBeLessThanOrEqual(45);
+    expect(counts["do.room.rowsWritten"]).toBeLessThanOrEqual(190);
+    expect(counts["do.room.event.alarm"] ?? 0).toBeLessThanOrEqual(42);
   });
 
   it("2 players on the polling fallback (兼容模式)", async () => {

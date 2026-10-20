@@ -42,7 +42,8 @@ import {
   roomSettingsSchema,
   SPECTATOR_LIMIT,
 } from "@papergenerals/game";
-import type { Identity } from "../identity";
+import { forgetServerTextFilter } from "@papergenerals/db/moderation";
+import { type Identity, resolveIdentity } from "../identity";
 import { GameRoom } from "../game-room";
 import { PlayerRooms } from "../player-rooms";
 import { PRESENCE_TTL_MS } from "../player-rooms-data";
@@ -662,6 +663,137 @@ describe("older rooms", () => {
   });
 });
 
+/** A D1 with only the moderators' words table (drizzle reads it with raw()). */
+function wordsDb(rows: { word: string; kind: string; category: string }[]) {
+  const db = {
+    reads: 0,
+    prepare: () => {
+      const stmt = {
+        bind: () => stmt,
+        raw: async () => {
+          db.reads++;
+          return rows.map((r) => [r.word, r.kind, r.category]);
+        },
+        all: async () => {
+          db.reads++;
+          return { results: rows };
+        },
+      };
+      return stmt;
+    },
+  };
+  return db;
+}
+
+describe("word filter in rooms (内容安全 M1)", () => {
+  const lines = (ws: FakeSocket) =>
+    ws
+      .messages()
+      .filter((m) => m.t === "chat")
+      .map((m) => (m.t === "chat" ? m.line : null)!);
+
+  beforeEach(() => forgetServerTextFilter());
+
+  it("listed words are masked in both channels; quick phrases and stickers untouched", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    const s = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    await w.say("ABCD", h, { t: "chat", text: "you f.u.c.k.i.n.g noob" });
+    await w.say("ABCD", f, { t: "chat", text: "傻 逼" });
+    await w.say("ABCD", s, { t: "chat", text: "nice shiitake class" });
+    await w.say("ABCD", s, { t: "chat", text: "他媽的" });
+    await w.say("ABCD", h, { t: "quick", id: "nice_move" });
+    expect(lines(s).map((l) => [l.text, l.masked ?? false])).toEqual([
+      ["you *** noob", true],
+      ["***", true], // nothing but swearing: still sent, masked
+      ["nice shiitake class", false],
+      ["***", true],
+      ["好棋！", false],
+    ]);
+    // the 观众席 line is masked too, and still hidden from the players
+    expect(lines(h).map((l) => l.text)).toEqual(["you *** noob", "***", "好棋！"]);
+    // the stored log (reload, polling) has the masked text only
+    const s2 = await w.join("ABCD", fans[1]!, { ip: "10.1.0.2" });
+    const log = JSON.stringify(s2.last("chat_log"));
+    expect(log).not.toMatch(/fuck|f\.u\.c\.k|傻 逼|他媽/);
+  });
+
+  it("web addresses, contact details and spam are refused, only the sender is told", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    for (const text of ["visit evil.com", "加我微信 abc123", "qq 12345678", "代练上分"])
+      await w.say("ABCD", h, { t: "chat", text });
+    expect(lines(f)).toEqual([]);
+    expect(lines(h)).toEqual([]);
+    const errors = h.messages().filter((m) => m.t === "error");
+    expect(errors.map((e) => e.t === "error" && e.code)).toEqual([
+      "chat_refused",
+      "chat_refused",
+      "chat_refused",
+      "chat_refused",
+    ]);
+    // not counted as refused-too-fast (no cool-down for this)
+    expect(h.closeCode).toBeNull();
+    // our own links are fine
+    await w.say("ABCD", h, {
+      t: "chat",
+      text: "papergenerals.com/r/ABCD",
+    });
+    expect(lines(f).map((l) => l.text)).toEqual(["papergenerals.com/r/ABCD"]);
+    // polling: same answer
+    await w.poll("ABCD", fans[2]!, { ip: "10.1.0.3" });
+    const res = await w.post("ABCD", fans[2]!, {
+      t: "chat",
+      text: "www.spam.cn",
+    });
+    const body = (await res.json()) as RoomPollResponse;
+    expect(body.messages.map((m) => m.t === "error" && m.code)).toContain(
+      "chat_refused"
+    );
+  });
+
+  it("the moderators' words (D1) are read once a minute, not per line", async () => {
+    const w = world();
+    const db = wordsDb([
+      { word: "noob", kind: "block", category: "custom" },
+      { word: "牛逼", kind: "allow", category: "custom" },
+    ]);
+    (w.env as unknown as Record<string, unknown>).DB = db;
+    const { h, f } = await playing(w);
+    await w.say("ABCD", h, { t: "chat", text: "noob" });
+    await w.say("ABCD", h, { t: "chat", text: "牛逼" });
+    for (let i = 0; i < 3; i++)
+      await w.say("ABCD", f, { t: "chat", text: `hi noob ${i}` });
+    expect(lines(f).map((l) => l.text)).toEqual([
+      "***",
+      "牛逼",
+      "hi *** 0",
+      "hi *** 1",
+      "hi *** 2",
+    ]);
+    expect(db.reads).toBe(1);
+    // a minute later: read again (a new word shows up within 60 s)
+    vi.setSystemTime(1_000_000 + 60_000);
+    await w.say("ABCD", h, { t: "chat", text: "ok" });
+    expect(db.reads).toBe(2);
+  });
+
+  it("names: masked when shown, contact details replaced (identity.ts)", async () => {
+    const id = (name: string) =>
+      resolveIdentity(
+        new Request("https://x/api/rooms/ABCD/ws"),
+        new URL(
+          `https://x/api/rooms/ABCD/ws?guest=abcdefgh12&name=${encodeURIComponent(name)}`
+        )
+      );
+    expect((await id("小明"))?.name).toBe("小明");
+    expect((await id("fuck you"))?.name).toBe("*** you");
+    expect((await id("傻逼123"))?.name).toBe("***123");
+    expect((await id("加我vx abc123"))?.name).toBe("游客abcd");
+    expect((await id("Scunthorpe"))?.name).toBe("Scunthorpe");
+  });
+});
+
 describe("chat channels (观战 W2)", () => {
   const lines = (ws: FakeSocket) =>
     ws
@@ -959,9 +1091,9 @@ describe("「正在对局」 writes (观战 W3)", () => {
     }
     expect(h.messages().filter((m) => m.t === "moved")).toHaveLength(6);
     expect(live.writes).toHaveLength(1);
-    // the alarm is set for the position write
-    expect(ctx.storage.alarm).toBe(1_000_000 + 30_000);
-    vi.setSystemTime(1_000_000 + 30_000);
+    // the alarm is set for the position write: 30 s + 30 s grace (C1 3A)
+    expect(ctx.storage.alarm).toBe(1_000_000 + 60_000);
+    vi.setSystemTime(1_000_000 + 60_000);
     await room.alarm();
     expect(live.writes).toHaveLength(2);
     const last = rows()[1]!;

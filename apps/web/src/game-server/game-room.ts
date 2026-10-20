@@ -46,6 +46,7 @@ import {
   type VariantGame,
 } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
+import { filterChat } from "./chat-filter";
 import { closeDenied, deniedJson, deniedSocket } from "./denied";
 import {
   decodeIdentity,
@@ -572,14 +573,30 @@ export class GameRoom extends DurableObject<Env> {
         // (Rate: the connection's chat bucket, see checkMessage.)
         // Quick phrases travel as ids (each client shows its own language);
         // `text` keeps the Chinese for clients from before. Players speak in
-        // 「对局」, spectators in 「观众席」.
+        // 「对局」, spectators in 「观众席」. Free text goes through the word
+        // filter (chat-filter.ts): words masked, ads not sent at all.
+        let text: string;
+        let masked = false;
+        if (msg.t === "quick") text = QUICK_CHAT_FALLBACK[msg.id];
+        else {
+          const checked = await filterChat(this.env.DB, msg.text);
+          if (!checked.ok)
+            return this.reject(
+              conn,
+              "chat_refused",
+              "不能发网址、联系方式或广告哦"
+            );
+          text = checked.text;
+          masked = checked.masked;
+        }
         const line: ChatLine = {
           from: side,
           name: identity.name,
           ...(side ? {} : { channel: "audience" as const }),
           key: this.keyOf(identity.id),
-          text: msg.t === "quick" ? QUICK_CHAT_FALLBACK[msg.id] : msg.text,
+          text,
           ...(msg.t === "quick" ? { quick: msg.id } : {}),
+          ...(masked ? { masked: true as const } : {}),
           at: Date.now(),
         };
         d.chat = appendChat(d.chat, line);

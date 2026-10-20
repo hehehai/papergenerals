@@ -70,7 +70,7 @@ export async function handleRoomRequest(
       { status: 429, headers: { "cache-control": "no-store" } }
     );
 
-  const identity = await resolveIdentity(request, url);
+  const identity = await resolveIdentity(request, url, env.DB);
   if (!identity)
     return action === "ws"
       ? new Response("Missing identity", { status: 401 })

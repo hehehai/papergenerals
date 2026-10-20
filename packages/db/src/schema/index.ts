@@ -12,3 +12,5 @@ export * from "./rooms";
 export * from "./usage";
 // Re-export synced settings (偏好同步)
 export * from "./prefs";
+// Re-export the moderators' words (内容安全)
+export * from "./moderation";

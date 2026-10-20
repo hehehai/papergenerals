@@ -237,6 +237,11 @@ export interface ChatLine {
   quick?: QuickChatId;
   /** A sticker line (贴图表情, since 观战 W2): `text` is its Chinese name. */
   emote?: EmoteId;
+  /**
+   * Words in `text` were masked by the room's word filter (each one is
+   * `***`; since 内容安全 M1). Pages draw a scribble over them.
+   */
+  masked?: true;
   at: number;
 }
 
@@ -261,6 +266,11 @@ export type RoomErrorCode =
   | "not_allowed"
   /** Emotes: one every 3 seconds (since 观战 W2). */
   | "emote_too_fast"
+  /**
+   * A chat line with a web address, contact details or an ad: not sent
+   * (since 内容安全 M1; only the sender is told).
+   */
+  | "chat_refused"
   | "notice";
 
 /**
