@@ -56,6 +56,8 @@ const AREAS = [
   ["web/board", "apps/web/src/game/board/"],
   ["web/game", "apps/web/src/game/"],
   ["web/game-server", "apps/web/src/game-server/"],
+  ["web/sw", "apps/web/src/sw/"],
+  ["web/pwa", "apps/web/src/pwa/"],
   ["web/components/doodle", "apps/web/src/components/doodle/"],
   ["web/components/ui", "apps/web/src/components/ui/"],
   ["web/components/features", "apps/web/src/components/features/"],
@@ -119,6 +121,24 @@ const RULES = [
       !isTest(f),
     test: (dep) =>
       !dep.external && dep.file.startsWith("apps/web/src/game/board/"),
+  },
+  {
+    name: "the service worker stands alone",
+    why: "src/sw is bundled on its own into /sw.js (plugins/pwa.ts): only its own modules — no React, three.js, packages or app code",
+    from: (f) => areaOf(f) === "web/sw",
+    test: (dep) => dep.external || !dep.file.startsWith("apps/web/src/sw/"),
+    types: true,
+  },
+  {
+    name: "the PWA runtime has no UI",
+    why: "src/pwa (service worker registration, update / install / online state) is plain TypeScript; components/features/pwa draws it",
+    from: (f) => areaOf(f) === "web/pwa",
+    test: (dep) =>
+      ["react", "react-dom", "three"].includes(dep.external) ||
+      (!dep.external &&
+        (dep.file.startsWith("apps/web/src/components/") ||
+          dep.file.startsWith("apps/web/src/routes/") ||
+          dep.file.startsWith("apps/web/src/game/"))),
   },
   {
     name: "the server does not import UI",
@@ -216,6 +236,21 @@ function stripComments(src) {
     .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
 }
 
+/**
+ * The browser's own dialogs: user pages ask with the hand-drawn confirm box
+ * (`askConfirm`, components/doodle/confirm-store.ts); only /panel may still
+ * use them (it has shadcn dialogs anyway). `c.confirm(…)` (a dictionary
+ * field) is not a call of the global.
+ */
+const NATIVE_DIALOG_RE =
+  /(?<![\w$.])(?:(?:window|globalThis|self)\s*\.\s*)?(confirm|alert|prompt)\s*\(/g;
+const mayUseNativeDialogs = (file) =>
+  !file.startsWith(`${WEB}/`) ||
+  isTest(file) ||
+  file.startsWith(`${WEB}/components/features/panel/`) ||
+  file.startsWith(`${WEB}/routes/(admin)/`);
+const nativeDialogs = [];
+
 /** file → [{ dep, kind: "value" | "type" | "lazy" }] */
 const graph = new Map();
 const lines = new Map();
@@ -225,6 +260,14 @@ for (const file of files) {
   const raw = readFileSync(join(ROOT, file), "utf8");
   lines.set(file, raw.split("\n").length - (raw.endsWith("\n") ? 1 : 0));
   const src = stripComments(raw);
+  if (!mayUseNativeDialogs(file))
+    for (const m of src.matchAll(NATIVE_DIALOG_RE)) {
+      // `prompt(): Promise<void>` declares a method (a type), it calls nothing.
+      if (/^[^)\n]*\)\s*:/.test(src.slice(m.index + m[0].length))) continue;
+      nativeDialogs.push(
+        `${file}:${src.slice(0, m.index).split("\n").length}: ${m[0]}…)`
+      );
+    }
   const edges = [];
   for (const m of src.matchAll(STATIC_RE)) {
     const [, keyword, typeKw, clause, spec] = m;
@@ -429,10 +472,14 @@ if (args.has("--report")) {
   }
 }
 
-if (violations.length || runtimeCycles.length) {
+if (violations.length || runtimeCycles.length || nativeDialogs.length) {
   console.error(
-    `\narch: ${violations.length} layer violation(s), ${runtimeCycles.length} runtime import cycle(s)`
+    `\narch: ${violations.length} layer violation(s), ${runtimeCycles.length} runtime import cycle(s), ${nativeDialogs.length} native dialog(s)`
   );
+  for (const d of nativeDialogs)
+    console.error(
+      `  ✗ native dialog: ${rel(d)}\n      user pages use askConfirm() (components/doodle/confirm-store.ts), not the browser's confirm / alert / prompt`
+    );
   for (const v of violations) {
     const why = RULES.find((r) => r.name === v.rule)?.why;
     console.error(

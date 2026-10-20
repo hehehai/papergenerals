@@ -7,6 +7,19 @@ export default defineConfig({
   lint: {
     overrides: [
       {
+        // User pages ask with the hand-drawn confirm box (askConfirm from
+        // @/components/doodle), never the browser's confirm / alert / prompt.
+        // /panel keeps its shadcn dialogs.
+        files: ["apps/web/src/**"],
+        excludeFiles: [
+          "apps/web/src/components/features/panel/**",
+          "apps/web/src/routes/(admin)/**",
+        ],
+        rules: {
+          "no-alert": "error",
+        },
+      },
+      {
         files: ["packages/game/src/**"],
         rules: {
           "no-restricted-imports": [
@@ -73,6 +86,60 @@ export default defineConfig({
                   group: ["@/components/features/**", "@/routes/**"],
                   message:
                     "src/game is the runtime (board, audio, engine, rooms): components use it, not the reverse.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: ["apps/web/src/sw/**"],
+        excludeFiles: ["apps/web/src/sw/__tests__/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: [
+                    "react",
+                    "react-*",
+                    "react/*",
+                    "three",
+                    "three/*",
+                    "@/**",
+                    "@papergenerals/**",
+                    "intlayer",
+                    "*-intlayer",
+                  ],
+                  message:
+                    "src/sw is bundled alone into /sw.js: only its own modules (./…).",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: ["apps/web/src/pwa/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: [
+                    "react",
+                    "react-dom",
+                    "react/*",
+                    "three",
+                    "three/*",
+                    "@/components/**",
+                    "@/routes/**",
+                    "@/game/**",
+                  ],
+                  message:
+                    "src/pwa is plain TypeScript (no UI); components/features/pwa draws it.",
                 },
               ],
             },

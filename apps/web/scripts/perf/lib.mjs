@@ -109,6 +109,10 @@ export async function newContext(
 ) {
   const pr = PROFILES[profile];
   const ctx = await browser.newContext({
+    // SW=block: no service worker (cold loads only; by default the site's
+    // worker runs as for a first-time visitor and serves later pages of a
+    // run from its precache)
+    serviceWorkers: process.env.SW === "block" ? "block" : "allow",
     viewport: viewport ?? pr.viewport,
     deviceScaleFactor: pr.deviceScaleFactor,
     isMobile: pr.mobile,

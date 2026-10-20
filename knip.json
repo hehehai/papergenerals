@@ -9,7 +9,8 @@
         "src/**/__tests__/**/*.test.ts",
         "scripts/**/*.mjs",
         "intlayer.config.ts",
-        "src/routes/**/*.{ts,tsx}"
+        "src/routes/**/*.{ts,tsx}",
+        "src/sw/sw.ts"
       ],
       "project": ["src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
       "ignoreDependencies": [
