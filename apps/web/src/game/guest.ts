@@ -1,4 +1,8 @@
 /** A guest's identity on this device: a random id and a funny name. */
+import {
+  GUEST_NAME_MAX,
+  sanitizeNickname,
+} from "@papergenerals/common/nickname";
 import { getIntlayer } from "intlayer";
 import { readString, STORAGE_KEYS, writeString } from "@/lib/storage";
 
@@ -22,5 +26,5 @@ export function getGuestIdentity(): { id: string; name: string } {
 }
 
 export function setGuestName(name: string) {
-  writeString(STORAGE_KEYS.guestName, name.trim().slice(0, 16));
+  writeString(STORAGE_KEYS.guestName, sanitizeNickname(name, GUEST_NAME_MAX));
 }

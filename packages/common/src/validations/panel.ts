@@ -1,5 +1,16 @@
 import { z } from "zod";
-import { paginationSchema } from "./common";
+import {
+  makeNicknameSchema,
+  paginationSchema,
+  zhValidationMessages,
+} from "./common";
+
+const nickname = makeNicknameSchema(zhValidationMessages);
+/** An image link: absolute, or one of our files (`/media/uploads/…`, api common.adminUpload). */
+const imageUrl = z.union([
+  z.url(),
+  z.string().regex(/^\/media\/[A-Za-z0-9_./-]+$/),
+]);
 
 // User list query
 export const userListSchema = paginationSchema.extend({
@@ -13,30 +24,30 @@ export const userListSchema = paginationSchema.extend({
 
 // User create
 export const userCreateSchema = z.object({
-  name: z.string().min(1, "请填写名称"),
+  name: nickname,
   email: z.email("邮箱格式不正确"),
   role: z.enum(["ADMIN", "USER"]).default("USER"),
-  image: z.url().nullable().optional(),
+  image: imageUrl.nullable().optional(),
   password: z.string().min(8, "密码至少需要 8 位"),
 });
 
 // User update
 export const userUpdateSchema = z.object({
   id: z.string(),
-  name: z.string().min(1).optional(),
+  name: nickname.optional(),
   email: z.email().optional(),
   role: z.enum(["ADMIN", "USER"]).optional(),
-  image: z.url().nullable().optional(),
+  image: imageUrl.nullable().optional(),
   password: z.string().min(8).optional(),
 });
 
 // User form schema (for client-side validation)
 export const userFormSchema = z
   .object({
-    name: z.string().min(1, "请填写名称"),
+    name: nickname,
     email: z.email("邮箱格式不正确"),
     role: z.enum(["ADMIN", "USER"]),
-    image: z.url().nullable(),
+    image: imageUrl.nullable(),
     password: z.string(),
     mode: z.enum(["create", "edit"]),
   })

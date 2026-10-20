@@ -1,4 +1,5 @@
 import { getAuth } from "@papergenerals/auth";
+import { GUEST_NAME_MAX, sanitizeNickname } from "@papergenerals/common";
 import {
   type AvatarConfig,
   avatarFromSeed,
@@ -38,7 +39,10 @@ export async function resolveIdentity(
     if (session?.user) {
       return {
         id: session.user.id,
-        name: session.user.name || session.user.email.split("@")[0] || "棋手",
+        name:
+          sanitizeNickname(session.user.name) ||
+          sanitizeNickname(session.user.email.split("@")[0]) ||
+          "棋手",
         image: session.user.image ?? null,
         avatar: avatarOf(session.user),
         guest: false,
@@ -49,10 +53,11 @@ export async function resolveIdentity(
   }
   const guestId = url.searchParams.get("guest");
   if (!guestId || !GUEST_ID.test(guestId)) return null;
-  const rawName = (url.searchParams.get("name") ?? "").trim().slice(0, 16);
+  // Invisible characters dropped, cut to GUEST_NAME_MAX (common/nickname.ts).
+  const name = sanitizeNickname(url.searchParams.get("name"), GUEST_NAME_MAX);
   return {
     id: `guest:${guestId}`,
-    name: rawName || `游客${guestId.slice(0, 4)}`,
+    name: name || `游客${guestId.slice(0, 4)}`,
     image: null,
     avatar: avatarFromSeed(guestAvatarSeed(guestId)),
     guest: true,

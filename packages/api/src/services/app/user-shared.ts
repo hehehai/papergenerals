@@ -1,4 +1,4 @@
-import type { SocialLink } from "@papergenerals/common";
+import { sanitizeNickname, type SocialLink } from "@papergenerals/common";
 
 interface UpdateProfileInput {
   name?: string;
@@ -16,7 +16,8 @@ export function buildProfileUpdateData(input: UpdateProfileInput) {
   } = {};
 
   if (input.name !== undefined) {
-    updateData.name = input.name;
+    // Validated by updateProfileSchema; cleaned again as a last line.
+    updateData.name = sanitizeNickname(input.name);
   }
 
   if (input.image !== undefined) {
