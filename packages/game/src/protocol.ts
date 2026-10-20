@@ -28,12 +28,20 @@ export type RoomSettings = z.infer<typeof roomSettingsSchema>;
 
 /**
  * Settings stored before variants existed (a room's persisted state) lack
- * `variant`: they are xiangqi. Never throws; the rest is kept as stored.
+ * `variant`: they are xiangqi; before 观战 settings, `allowSpectators`: on.
+ * Never throws; the rest is kept as stored.
  */
 export function normalizeRoomSettings(
-  settings: Omit<RoomSettings, "variant"> & { variant?: unknown }
+  settings: Omit<RoomSettings, "variant" | "allowSpectators"> & {
+    variant?: unknown;
+    allowSpectators?: unknown;
+  }
 ): RoomSettings {
-  return { ...settings, variant: variantOf(settings) };
+  return {
+    ...settings,
+    variant: variantOf(settings),
+    allowSpectators: settings.allowSpectators !== false,
+  };
 }
 
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -75,6 +83,59 @@ export const QUICK_CHAT_FALLBACK: Record<QuickChatId, string> = {
   haha: "哈哈",
 };
 
+// ---------------------------------------------------------------- spectators (观战)
+/** At most this many spectators (different people) watch one room. */
+export const SPECTATOR_LIMIT = 8;
+/** One person (account, or guest id) is in at most this many rooms at once. */
+export const ROOMS_PER_PERSON = 3;
+
+/**
+ * Someone on the bench (观众席). No ids: a guest id is the guest's only
+ * credential, so spectators are told apart by `key`, an opaque per-room
+ * hash (also the target of the host's `kick`).
+ */
+export interface AudienceMember {
+  key: string;
+  name: string;
+  avatar: AvatarConfig;
+  guest: boolean;
+}
+
+/** A room someone is connected to (the 「每人最多 3 个房间」 list). */
+export interface PresenceRoom {
+  code: string;
+  /** Seated there when they came in (leaving a live game forfeits after 90 s). */
+  seated: boolean;
+}
+
+/**
+ * Why a room did not let you in (or sent you away): WebSocket `denied`
+ * (then the room closes the socket), HTTP 403 `{ denied }` when polling.
+ * Clients must not reconnect on their own after one.
+ */
+export type RoomDenial =
+  /** All SPECTATOR_LIMIT bench places are taken (no queue). */
+  | { code: "spectators_full"; limit: number }
+  /** The host turned 「允许观战」 off and both seats are taken. */
+  | { code: "no_spectators" }
+  /** The host asked you to leave: not before this game ends / the next starts. */
+  | { code: "kicked" }
+  /** Already in ROOMS_PER_PERSON rooms (leave one of `rooms` first). */
+  | { code: "too_many_rooms"; limit: number; rooms: PresenceRoom[] }
+  /** Too many room connections from this network. */
+  | { code: "too_many_rooms_ip" }
+  /** Too many joins a minute (per IP / per person). */
+  | { code: "join_rate_limited" }
+  /** Too many rejected messages: not back in this room until `until`. */
+  | { code: "cooldown"; until: number }
+  /** You left this room from another page (the 3-room list). */
+  | { code: "left" };
+
+export type RoomDenialCode = RoomDenial["code"];
+
+/** WebSocket close code after a `denied` message (clients don't reconnect). */
+export const ROOM_DENIED_CLOSE = 4001;
+
 // ---------------------------------------------------------------- client → server
 /** Validated by `clientMessageSchemaFor(variant)` (protocol-schema.ts). */
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
@@ -104,7 +165,10 @@ export interface RoomState {
   settings: RoomSettings;
   status: "waiting" | "playing" | "ended";
   players: Record<Side, PlayerInfo | null>;
+  /** Number of spectators (people, not pages). */
   spectators: number;
+  /** The first SPECTATOR_LIMIT spectators (since 观战 W1; absent from older rooms). */
+  audience?: AudienceMember[];
   moves: MoveRecord[];
   clocks: Clocks | null;
   result: GameResult | null;
@@ -114,7 +178,14 @@ export interface RoomState {
   rematch: Record<Side, boolean>;
   /** Number of games played in this room (rematches increment it). */
   round: number;
-  you: { side: Side | null; id: string };
+  you: {
+    side: Side | null;
+    id: string;
+    /** I created the room (may ask spectators to leave). */
+    host?: boolean;
+    /** My AudienceMember key (spectators: find myself on the bench). */
+    key?: string;
+  };
   serverTime: number;
 }
 
@@ -143,6 +214,10 @@ export type RoomErrorCode =
   | "illegal"
   | "rate_limited"
   | "custom_disabled"
+  /** Too many actions a second (not chat): the room's per-connection limit. */
+  | "too_fast"
+  /** Only the host can ask someone to leave, and only spectators. */
+  | "not_allowed"
   | "notice";
 
 /**
@@ -153,7 +228,11 @@ export type RoomHttpErrorCode =
   | "room_not_found"
   | "not_joined"
   | "too_large"
-  | "no_identity";
+  | "no_identity"
+  /** Polled again too soon (see ROOM_POLL_MIN_GAP_MS): try again later. */
+  | "poll_too_fast"
+  /** Not let in: the body has `denied` (RoomDenial). */
+  | "denied";
 
 export type ServerMessage =
   | { t: "state"; state: RoomState }
@@ -173,10 +252,16 @@ export type ServerMessage =
   | { t: "draw_offer"; from: Side }
   | { t: "draw_declined"; by: Side }
   | {
+      /**
+       * Someone came or went without a seat changing (seat changes send a
+       * full `state`). `audience` since 观战 W1.
+       */
       t: "presence";
       players: Record<Side, PlayerInfo | null>;
       spectators: number;
+      audience?: AudienceMember[];
     }
+  | { t: "denied"; denied: RoomDenial }
   | { t: "designs"; side: Side; designs: PieceSetDesigns | null }
   | { t: "error"; code: RoomErrorCode; message: string }
   | { t: "pong"; at?: number; serverTime?: number };
@@ -207,5 +292,10 @@ export interface RoomPollResponse {
 
 /** Polling clients fetch the state this often (visible tab, live room). */
 export const ROOM_POLL_INTERVAL_MS = 5_000;
+/**
+ * The room answers polls closer together than this with 429 (per person;
+ * players poll a little faster). Clients never poll faster on purpose.
+ */
+export const ROOM_POLL_MIN_GAP_MS = { player: 1_500, spectator: 3_000 };
 /** A polling client counts as connected if it polled this recently. */
 export const ROOM_POLL_TIMEOUT_MS = 15_000;

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { avatarFromSeed, normalizeRoomSettings } from "@papergenerals/game";
 import {
-  ChatThrottle,
   directoryEntry,
   flaggedSide,
   freshRoom,
@@ -108,17 +107,5 @@ describe("room data", () => {
       "5+3"
     );
     expect(timeControlLabel(null)).toBeNull();
-  });
-
-  it("chat: one line a second, twenty a minute", () => {
-    const chat = new ChatThrottle();
-    expect(chat.allow("a", 0)).toBe(true);
-    expect(chat.allow("a", 500)).toBe(false);
-    expect(chat.allow("b", 500)).toBe(true);
-    let t = 1000;
-    let ok = 1;
-    for (let i = 0; i < 30; i++, t += 1000) if (chat.allow("a", t)) ok++;
-    expect(ok).toBe(20);
-    expect(chat.allow("a", 70_000)).toBe(true);
   });
 });

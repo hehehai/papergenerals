@@ -38,6 +38,11 @@ bucket_name = "papergenerals"
 name = "GAME_ROOM"
 class_name = "GameRoom"
 
+# 观战 W1: which rooms one person / one IP is in right now (每人最多 3 个房间).
+[[durable_objects.bindings]]
+name = "PLAYER_ROOMS"
+class_name = "PlayerRooms"
+
 # Workers Rate Limiting (counters per Cloudflare location; period must be 10 or 60 s).
 # namespace_id: any integer string, unique per account and per limit. Missing
 # bindings (e.g. a platform without them) degrade to "allow".
@@ -59,9 +64,31 @@ name = "RL_WORKSHOP"
 namespace_id = "41003"
 simple = { limit = 70, period = 60 }
 
+# Room joins (WebSocket handshakes, 观战 W1): per person (account / guest id)…
+[[ratelimits]]
+name = "RL_JOIN"
+namespace_id = "41004"
+simple = { limit = 15, period = 60 }
+
+# …and per IP (one binding has one limit).
+[[ratelimits]]
+name = "RL_JOIN_IP"
+namespace_id = "41005"
+simple = { limit = 30, period = 60 }
+
+# Compatibility-mode polls (GET /api/rooms/:code/state) per IP.
+[[ratelimits]]
+name = "RL_POLL_IP"
+namespace_id = "41006"
+simple = { limit = 120, period = 60 }
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GameRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PlayerRooms"]
 
 [env.development]
 name = "papergenerals"
@@ -99,10 +126,29 @@ name = "RL_WORKSHOP"
 namespace_id = "43003"
 simple = { limit = 70, period = 60 }
 
+[[env.development.ratelimits]]
+name = "RL_JOIN"
+namespace_id = "43004"
+simple = { limit = 15, period = 60 }
+
+[[env.development.ratelimits]]
+name = "RL_JOIN_IP"
+namespace_id = "43005"
+simple = { limit = 30, period = 60 }
+
+[[env.development.ratelimits]]
+name = "RL_POLL_IP"
+namespace_id = "43006"
+simple = { limit = 120, period = 60 }
+
 # AI polish calls aihubmix over HTTPS (no binding). To try it locally, put
 # AIHUBMIX_API_KEY in apps/web/.env and set AI_MOCK="0".
 
 [[env.development.durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
+
+[[env.development.durable_objects.bindings]]
+name = "PLAYER_ROOMS"
+class_name = "PlayerRooms"
 

@@ -98,6 +98,10 @@ describe("room settings", () => {
       allowCustomPieces: false,
       hostSide: "b",
       listed: false,
+      allowSpectators: true,
+    });
+    expect(roomSettingsSchema.parse({ allowSpectators: false })).toMatchObject({
+      allowSpectators: false,
     });
   });
 
@@ -122,7 +126,12 @@ describe("room settings", () => {
     expect(normalizeRoomSettings(stored)).toEqual({
       ...stored,
       variant: "xiangqi",
+      allowSpectators: true,
     });
+    expect(
+      normalizeRoomSettings({ ...stored, allowSpectators: false })
+        .allowSpectators
+    ).toBe(false);
     expect(normalizeRoomSettings({ ...stored, variant: "chess" }).variant).toBe(
       "chess"
     );
@@ -343,5 +352,16 @@ describe("piece sets across variants", () => {
     expect(designOf(null, "K")).toBeNull();
     expect(soundPresetOf({ sounds: { N: "meow" } }, "N")).toBe("meow");
     expect(soundPresetOf({ sounds: { N: "meow" } }, "Q")).toBe("default");
+  });
+});
+
+describe("kick messages (观战)", () => {
+  it("carry a bench key, nothing else", () => {
+    const parse = (m: unknown) =>
+      clientMessageSchemaFor("xiangqi").safeParse(m).success;
+    expect(parse({ t: "kick", key: "abc123" })).toBe(true);
+    expect(parse({ t: "kick", key: "" })).toBe(false);
+    expect(parse({ t: "kick", key: "x".repeat(33) })).toBe(false);
+    expect(parse({ t: "kick" })).toBe(false);
   });
 });

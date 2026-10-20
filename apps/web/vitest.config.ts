@@ -7,7 +7,13 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   resolve: {
     // The app's `@/…` imports (tsconfig paths).
-    alias: { "@/": fileURLToPath(new URL("./src/", import.meta.url)) },
+    alias: {
+      "@/": fileURLToPath(new URL("./src/", import.meta.url)),
+      // Durable Object base class for the game-server tests.
+      "cloudflare:workers": fileURLToPath(
+        new URL("./src/game-server/__tests__/cf-stub.ts", import.meta.url)
+      ),
+    },
   },
   test: {
     include: ["src/**/__tests__/**/*.test.ts"],

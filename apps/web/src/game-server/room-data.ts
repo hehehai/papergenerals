@@ -18,6 +18,7 @@ import {
   type Side,
 } from "@papergenerals/game";
 import type { Identity } from "./identity";
+import type { Ban } from "./room-access";
 
 export type Seat = Identity;
 
@@ -45,6 +46,14 @@ export interface RoomData {
   expiresAt?: number;
   /** Whether this room currently has a row in the public room list (D1). */
   inDirectory?: boolean;
+  /** Kicked / cooling-down people (room-access.ts); absent in older rooms. */
+  bans?: Ban[];
+  /**
+   * People this room listed in their PlayerRooms (「每人最多 3 个房间」):
+   * id → the IP listed for them ("" none), so the room can remove both
+   * entries when their last connection goes. Absent in older rooms.
+   */
+  present?: Record<string, string>;
 }
 
 export const RECONNECT_GRACE_MS = 90_000;
@@ -204,28 +213,3 @@ export function directoryEntry(
 /** 「5+3」 of a time control (the room list's column), null untimed. */
 export const timeControlLabel = (tc: RoomSettings["timeControl"]) =>
   tc ? `${tc.initialMs / 60_000}+${tc.incrementMs / 1000}` : null;
-
-/** Chat throttle per player: at most one line a second and 20 a minute. */
-const CHAT_MIN_INTERVAL_MS = 1_000;
-const CHAT_PER_MINUTE = 20;
-
-/** Simple per-player chat throttle (no Rate Limiting binding needed). */
-export class ChatThrottle {
-  /** Recent chat timestamps per player (reset by hibernation). */
-  private times = new Map<string, number[]>();
-
-  allow(id: string, now = Date.now()) {
-    const recent = (this.times.get(id) ?? []).filter((t) => now - t < 60_000);
-    const last = recent[recent.length - 1];
-    if (
-      (last !== undefined && now - last < CHAT_MIN_INTERVAL_MS) ||
-      recent.length >= CHAT_PER_MINUTE
-    ) {
-      this.times.set(id, recent);
-      return false;
-    }
-    recent.push(now);
-    this.times.set(id, recent);
-    return true;
-  }
-}

@@ -55,6 +55,29 @@ const roomStub = (code: string) => {
   return ns.get(ns.idFromName(code));
 };
 
+/** Minimal view of the PlayerRooms Durable Object (apps/web game-server/player-rooms.ts). */
+interface PlayerRoomsStub {
+  hosting(): Promise<string[]>;
+  host(code: string): Promise<void>;
+}
+interface PlayerRoomsNamespace {
+  idFromName(name: string): unknown;
+  get(id: unknown): PlayerRoomsStub;
+}
+
+/** A person's PlayerRooms (same name as the rooms use: `p:<id>`), null without the binding. */
+const playerRooms = (id: string) => {
+  try {
+    const ns = getBinding<PlayerRoomsNamespace | undefined>("PLAYER_ROOMS");
+    return ns ? ns.get(ns.idFromName(`p:${id}`)) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Rooms one person may have waiting for an opponent at once. */
+export const WAITING_ROOMS_PER_PERSON = 3;
+
 const guestIdSchema = z.string().regex(/^[A-Za-z0-9_-]{8,40}$/);
 
 export const gameRouter = {
@@ -97,10 +120,27 @@ export const gameRouter = {
           "开房间太频繁啦，歇一分钟再来吧"
         );
 
+      // 「同时等人的房间每人最多 3 个」 (rooms created and not started yet;
+      // they stop counting when the game starts or the host walks away).
+      const presence = playerRooms(host.id);
+      const waiting = presence
+        ? await presence.hosting().catch(() => [] as string[])
+        : [];
+      if (waiting.length >= WAITING_ROOMS_PER_PERSON)
+        throw appError(
+          "TOO_MANY_REQUESTS",
+          "too_many_waiting_rooms",
+          `你已经有 ${waiting.length} 个房间在等人了，先去那边看看吧`,
+          { limit: WAITING_ROOMS_PER_PERSON, rooms: waiting }
+        );
+
       for (let attempt = 0; attempt < 6; attempt++) {
         const code = randomRoomCode(attempt < 3 ? 4 : 5);
         try {
           await roomStub(code).init(code, input.settings, host);
+          await presence?.host(code).catch((error: unknown) => {
+            console.warn("[presence] host failed", error);
+          });
           return { code };
         } catch (error) {
           if (

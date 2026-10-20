@@ -9,7 +9,12 @@ import type { Identity } from "./identity";
 
 export interface Poller {
   identity: Identity;
+  /** Last poll or send (presence). */
   lastSeen: number;
+  /** Last `GET /state` (the minimum gap between polls); absent in older records. */
+  lastPoll?: number;
+  /** IP of the latest poll ("" unknown); absent in older records. */
+  ip?: string;
 }
 
 /** Persist a poller's lastSeen on polls this far apart (slow/hidden polling). */
@@ -46,10 +51,22 @@ export class RoomPollers {
   }
 
   /** A poll from `identity` now; returns the poller as it was before (if any). */
-  seen(identity: Identity, now = Date.now()) {
+  seen(identity: Identity, now = Date.now(), ip = "") {
     const prev = this.map.get(identity.id);
-    this.map.set(identity.id, { identity, lastSeen: now });
+    this.map.set(identity.id, { identity, lastSeen: now, lastPoll: now, ip });
     return prev;
+  }
+
+  /** Forget one poller (sent away); true if it was there. */
+  remove(id: string) {
+    return this.map.delete(id);
+  }
+
+  /** The pollers polling now. */
+  activeOnes(now = Date.now()) {
+    return [...this.map.values()].filter((p) =>
+      this.active(p.identity.id, now)
+    );
   }
 
   /** Polled recently enough to count as here. */
