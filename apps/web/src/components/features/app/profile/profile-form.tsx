@@ -125,7 +125,9 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       }
 
       if (Object.keys(updates).length > 0) {
-        await updateProfileMutation.mutateAsync(updates);
+        // (Errors — e.g. 内容安全's name_blocked — are shown by the
+        // mutation cache's toast; nothing more to do here.)
+        await updateProfileMutation.mutateAsync(updates).catch(() => {});
       }
     },
   });
