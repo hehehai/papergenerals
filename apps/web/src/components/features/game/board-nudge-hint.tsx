@@ -1,27 +1,13 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { StickyNote } from "@/components/doodle";
+import { hintSeen, markHintSeen } from "@/game/prefs";
 import { cn } from "@/lib/utils";
 import { useIntlayer } from "react-intlayer";
 
-const SEEN_KEY = "pg-board-nudge-hint";
 const SHOW_AFTER_MS = 1500;
 const HIDE_AFTER_MS = 14000;
 
-const seen = () => {
-  try {
-    return localStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-
-export function markBoardNudgeHintSeen() {
-  try {
-    localStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    // storage disabled: shown once per page
-  }
-}
+const seen = () => hintSeen("nudgeHintSeen");
 
 /**
  * One-time 「右键拖动可以挪棋盘」 hint: true while it should show. It shows
@@ -43,7 +29,7 @@ export function useBoardNudgeHint(active: boolean) {
     return () => clearTimeout(t);
   }, [phase]);
   useEffect(() => {
-    if (phase === "done") markBoardNudgeHintSeen();
+    if (phase === "done") markHintSeen("nudgeHintSeen");
   }, [phase]);
   const dismiss = () => setPhase("done");
   return [phase === "show" && active, dismiss] as const;

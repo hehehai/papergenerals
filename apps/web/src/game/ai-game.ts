@@ -18,6 +18,14 @@ import {
   variantInfo,
   variantOf,
 } from "@papergenerals/game";
+import {
+  readJson,
+  readString,
+  removeKey,
+  STORAGE_KEYS,
+  writeJson,
+  writeString,
+} from "@/lib/storage";
 import { replay } from "./replay";
 
 export type SideChoice = Side | "random";
@@ -78,9 +86,10 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
  * Before that there was a single `pg-ai-game` (any variant, no `variant` =
  * xiangqi): it is moved to its variant's key on the first load.
  */
-const LEGACY_GAME_KEY = "pg-ai-game";
-export const aiGameKey = (variant: Variant) => `pg-ai-game:${variant}`;
-const SETTINGS_KEY = "pg-ai-settings";
+const LEGACY_GAME_KEY = STORAGE_KEYS.aiGameLegacy;
+export const aiGameKey = (variant: Variant) =>
+  `${STORAGE_KEYS.aiGamePrefix}${variant}`;
+const SETTINGS_KEY = STORAGE_KEYS.aiSettings;
 
 export function newAiGame(settings: AiSettings): AiGameState {
   const human: Side =
@@ -164,28 +173,18 @@ export function parseAiGame(raw: string | null): AiGameState | null {
  * variant already has a newer save there. Malformed old saves are dropped.
  */
 export function migrateLegacyAiGame() {
-  try {
-    const raw = localStorage.getItem(LEGACY_GAME_KEY);
-    if (raw === null) return;
-    const g = parseAiGame(raw);
-    if (g && localStorage.getItem(aiGameKey(variantOf(g))) === null)
-      localStorage.setItem(aiGameKey(variantOf(g)), JSON.stringify(g));
-    localStorage.removeItem(LEGACY_GAME_KEY);
-  } catch {
-    // storage disabled
-  }
+  const raw = readString(LEGACY_GAME_KEY);
+  if (raw === null) return;
+  const g = parseAiGame(raw);
+  if (g && readString(aiGameKey(variantOf(g))) === null)
+    writeString(aiGameKey(variantOf(g)), JSON.stringify(g));
+  removeKey(LEGACY_GAME_KEY);
 }
 
 /** The saved game of `variant` (finished or not), or null. */
 export function loadAiGame(variant: Variant): AiGameState | null {
   migrateLegacyAiGame();
-  let raw: string | null = null;
-  try {
-    raw = localStorage.getItem(aiGameKey(variant));
-  } catch {
-    return null;
-  }
-  const g = parseAiGame(raw);
+  const g = parseAiGame(readString(aiGameKey(variant)));
   if (!g || variantOf(g) !== variant) return null;
   // The clock was paused while the page was closed.
   return { ...g, turnStartedAt: Date.now() };
@@ -206,30 +205,18 @@ export function unfinishedAiGames(): AiGameState[] {
 
 /** Save `game` as its variant's game (replaces that variant's save). */
 export function saveAiGame(game: AiGameState) {
-  try {
-    localStorage.setItem(
-      aiGameKey(variantOf(game)),
-      JSON.stringify({ ...game, savedAt: Date.now() })
-    );
-  } catch {
-    // storage full / disabled: the game just won't survive a refresh
-  }
+  // (storage full / disabled: the game just won't survive a refresh)
+  writeJson(aiGameKey(variantOf(game)), { ...game, savedAt: Date.now() });
 }
 
 /** Forget the saved game of `variant` (「结束这一盘」). */
 export function clearAiGame(variant: Variant) {
-  try {
-    localStorage.removeItem(aiGameKey(variant));
-  } catch {
-    // storage disabled
-  }
+  removeKey(aiGameKey(variant));
 }
 
 export function loadAiSettings(): AiSettings {
+  const s = readJson(SETTINGS_KEY) as AiSettings | null;
   try {
-    const s = JSON.parse(
-      localStorage.getItem(SETTINGS_KEY) ?? "null"
-    ) as AiSettings | null;
     if (s && s.level in ENGINE_LEVELS)
       return {
         ...DEFAULT_AI_SETTINGS,
@@ -240,17 +227,13 @@ export function loadAiSettings(): AiSettings {
           : DEFAULT_VARIANT,
       };
   } catch {
-    // ignore
+    // not a settings object
   }
   return DEFAULT_AI_SETTINGS;
 }
 
 export function saveAiSettings(settings: AiSettings) {
-  try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  } catch {
-    // ignore
-  }
+  writeJson(SETTINGS_KEY, settings);
 }
 
 /** Remaining ms for `side` right now (null = untimed). */

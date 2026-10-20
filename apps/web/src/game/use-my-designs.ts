@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
-import { loadLocalDesigns } from "./guest";
+import { DESIGNS_CHANGED_EVENT, loadLocalDesigns } from "./guest";
 
 /**
  * The player's active custom piece set: the account's saved set for signed-in
@@ -22,10 +22,10 @@ export function useMyDesigns(): PieceSetDesigns | null {
   useEffect(() => {
     const load = () => setLocal(loadLocalDesigns());
     load();
-    window.addEventListener("pg-designs-changed", load);
+    window.addEventListener(DESIGNS_CHANGED_EVENT, load);
     window.addEventListener("storage", load);
     return () => {
-      window.removeEventListener("pg-designs-changed", load);
+      window.removeEventListener(DESIGNS_CHANGED_EVENT, load);
       window.removeEventListener("storage", load);
     };
   }, []);

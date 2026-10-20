@@ -3,6 +3,7 @@
  * not covered by HUD panels, plus the player's remembered "nudge" (pan).
  */
 import * as THREE from "three";
+import { readJson, removeKey, STORAGE_KEYS, writeJson } from "@/lib/storage";
 
 /** Pixels covered by HUD panels along each edge of the board canvas. */
 export interface SafeInsets {
@@ -154,34 +155,19 @@ function fit(
   return { target: new THREE.Vector3(0, 0, centred(hi)), distance: hi };
 }
 
-const NUDGE_KEY = "pg-board-nudge";
+const NUDGE_KEY = STORAGE_KEYS.boardNudge;
 
 export function loadNudge(): { x: number; z: number } {
-  try {
-    const raw = JSON.parse(localStorage.getItem(NUDGE_KEY) ?? "null") as {
-      x?: unknown;
-      z?: unknown;
-    } | null;
-    const num = (n: unknown, max: number) =>
-      typeof n === "number" && Number.isFinite(n)
-        ? THREE.MathUtils.clamp(n, -max, max)
-        : 0;
-    return { x: num(raw?.x, NUDGE_X), z: num(raw?.z, NUDGE_Z) };
-  } catch {
-    return { x: 0, z: 0 };
-  }
+  const raw = readJson(NUDGE_KEY) as { x?: unknown; z?: unknown } | null;
+  const num = (n: unknown, max: number) =>
+    typeof n === "number" && Number.isFinite(n)
+      ? THREE.MathUtils.clamp(n, -max, max)
+      : 0;
+  return { x: num(raw?.x, NUDGE_X), z: num(raw?.z, NUDGE_Z) };
 }
 
+/** (Storage disabled: the nudge lasts for this page only.) */
 export function saveNudge(n: { x: number; z: number }) {
-  try {
-    if (Math.abs(n.x) < 1e-3 && Math.abs(n.z) < 1e-3)
-      localStorage.removeItem(NUDGE_KEY);
-    else
-      localStorage.setItem(
-        NUDGE_KEY,
-        JSON.stringify({ x: +n.x.toFixed(3), z: +n.z.toFixed(3) })
-      );
-  } catch {
-    // storage disabled: the nudge lasts for this page only
-  }
+  if (Math.abs(n.x) < 1e-3 && Math.abs(n.z) < 1e-3) removeKey(NUDGE_KEY);
+  else writeJson(NUDGE_KEY, { x: +n.x.toFixed(3), z: +n.z.toFixed(3) });
 }

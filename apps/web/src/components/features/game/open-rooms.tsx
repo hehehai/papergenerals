@@ -12,6 +12,7 @@ import {
   PgAvatar,
 } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
+import { loadRoomFilter, type RoomFilter, saveRoomFilter } from "@/game/prefs";
 import { PieceCharacter } from "./piece-character";
 import { VariantBadge, VariantIcon } from "./variant-ui";
 
@@ -28,18 +29,6 @@ export interface OpenRoom {
   allowCustomPieces: boolean;
   /** The side the joining player gets. */
   openSide?: Side;
-}
-
-const FILTER_KEY = "pg-room-filter";
-
-function loadFilter(): "all" | Variant {
-  if (typeof window === "undefined") return "all";
-  try {
-    const v = localStorage.getItem(FILTER_KEY);
-    return v === "xiangqi" || v === "chess" ? v : "all";
-  } catch {
-    return "all";
-  }
 }
 
 /** A row: host, 计时, custom-pieces mark and 「加入」. */
@@ -110,14 +99,10 @@ export function OpenRoomsList() {
   // 按棋种筛选 (remembered on this device).
   // No room data during SSR / hydration (client query), so reading the
   // saved filter right away renders the same as the server.
-  const [filter, setFilter] = useState<"all" | Variant>(loadFilter);
-  const pick = (v: "all" | Variant) => {
+  const [filter, setFilter] = useState<RoomFilter>(loadRoomFilter);
+  const pick = (v: RoomFilter) => {
     setFilter(v);
-    try {
-      localStorage.setItem(FILTER_KEY, v);
-    } catch {
-      // storage disabled
-    }
+    saveRoomFilter(v);
   };
   const rooms =
     filter === "all"

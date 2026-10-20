@@ -17,7 +17,8 @@ import { getGuestIdentity } from "@/game/guest";
 import { client } from "@/lib/orpc";
 import { OptionRow, OptionsPopover } from "./match-options";
 import { PieceCharacter } from "./piece-character";
-import { loadLastVariant, saveLastVariant, VariantChips } from "./variant-ui";
+import { loadLastVariant, saveLastVariant } from "@/game/prefs";
+import { VariantChips } from "./variant-ui";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
 

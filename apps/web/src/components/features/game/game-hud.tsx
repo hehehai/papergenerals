@@ -31,6 +31,7 @@ import { ChessGlyphIcon } from "./chess-glyph-icon";
 import { useGameWords } from "@/game/game-words";
 import { formatClock } from "@/game/replay";
 import { useClockTick } from "@/game/audio";
+import { hintSeen, markHintSeen } from "@/game/prefs";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
@@ -694,30 +695,21 @@ export function CheckNote({
   );
 }
 
-const CHECK_HINT_KEY = "pg-check-hint-seen";
-
 /**
  * True while the viewer is in check for the first time on this device (the
  * 「只有能解将的走法会亮起」 hint).
  */
 export function useFirstCheckHint(inCheck: boolean) {
-  const [phase, setPhase] = useState<"idle" | "show" | "done">(() => {
-    try {
-      return localStorage.getItem(CHECK_HINT_KEY) === "1" ? "done" : "idle";
-    } catch {
-      return "idle";
-    }
-  });
+  const [phase, setPhase] = useState<"idle" | "show" | "done">(() =>
+    hintSeen("checkHintSeen") ? "done" : "idle"
+  );
   // Adjust during render: show for the first check, hide once it is solved.
   if (phase === "idle" && inCheck) setPhase("show");
   if (phase === "show" && !inCheck) setPhase("done");
   useEffect(() => {
     if (phase !== "show") return;
-    try {
-      localStorage.setItem(CHECK_HINT_KEY, "1");
-    } catch {
-      // storage disabled: shown once per page
-    }
+    // (storage disabled: shown once per page)
+    markHintSeen("checkHintSeen");
   }, [phase]);
   return phase === "show";
 }

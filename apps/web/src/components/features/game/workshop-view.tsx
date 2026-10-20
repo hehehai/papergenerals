@@ -84,11 +84,8 @@ import {
 } from "./piece-set-picker";
 import { DecorControls } from "./workshop-decor-panel";
 import { SlotMark } from "./slot-mark";
-import {
-  loadWorkshopVariant,
-  saveWorkshopVariant,
-  VariantChips,
-} from "./variant-ui";
+import { loadWorkshopVariant, saveWorkshopVariant } from "@/game/prefs";
+import { VariantChips } from "./variant-ui";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
   drawCutout,

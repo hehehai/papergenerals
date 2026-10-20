@@ -4,18 +4,24 @@ import {
   DEFAULT_SET,
 } from "@papergenerals/game";
 import { getIntlayer } from "intlayer";
+import {
+  readJson,
+  readString,
+  STORAGE_KEYS,
+  writeJson,
+  writeString,
+} from "@/lib/storage";
 
-const GUEST_ID_KEY = "pg-guest-id";
-const GUEST_NAME_KEY = "pg-guest-name";
-const DESIGNS_KEY = "pg-designs";
+/** Fired on this page when the local piece set changes (useMyDesigns). */
+export const DESIGNS_CHANGED_EVENT = "pg-designs-changed";
 
 export function getGuestIdentity(): { id: string; name: string } {
-  let id = localStorage.getItem(GUEST_ID_KEY);
+  let id = readString(STORAGE_KEYS.guestId);
   if (!id) {
     id = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
-    localStorage.setItem(GUEST_ID_KEY, id);
+    writeString(STORAGE_KEYS.guestId, id);
   }
-  let name = localStorage.getItem(GUEST_NAME_KEY);
+  let name = readString(STORAGE_KEYS.guestName);
   if (!name) {
     // Picked once, in the language of the page the guest first plays on.
     const { names } = getIntlayer(
@@ -23,28 +29,30 @@ export function getGuestIdentity(): { id: string; name: string } {
       document.documentElement.lang.startsWith("en") ? "en" : "zh"
     );
     name = `${names[Math.floor(Math.random() * names.length)]}${Math.floor(Math.random() * 90 + 10)}`;
-    localStorage.setItem(GUEST_NAME_KEY, name);
+    writeString(STORAGE_KEYS.guestName, name);
   }
   return { id, name };
 }
 
 export function setGuestName(name: string) {
-  localStorage.setItem(GUEST_NAME_KEY, name.trim().slice(0, 16));
+  writeString(STORAGE_KEYS.guestName, name.trim().slice(0, 16));
 }
 
 /** Locally saved piece set (guests, or before saving to the account). */
 export function loadLocalDesigns(): PieceSetDesigns {
+  const raw = readJson(STORAGE_KEYS.designs);
+  if (raw === null) return DEFAULT_SET;
   try {
-    const raw = localStorage.getItem(DESIGNS_KEY);
-    if (!raw) return DEFAULT_SET;
     // Also migrates sets saved before decorations existed.
-    return normalizePieceSet(JSON.parse(raw)) ?? DEFAULT_SET;
+    return normalizePieceSet(raw) ?? DEFAULT_SET;
   } catch {
     return DEFAULT_SET;
   }
 }
 
+/** Save the set on this device; throws when storage is disabled or full. */
 export function saveLocalDesigns(designs: PieceSetDesigns) {
-  localStorage.setItem(DESIGNS_KEY, JSON.stringify(designs));
-  window.dispatchEvent(new Event("pg-designs-changed"));
+  if (!writeJson(STORAGE_KEYS.designs, designs))
+    throw new Error("The piece set could not be saved on this device");
+  window.dispatchEvent(new Event(DESIGNS_CHANGED_EVENT));
 }

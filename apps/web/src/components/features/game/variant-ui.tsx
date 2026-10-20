@@ -1,65 +1,17 @@
 /**
  * 棋种 (variant) bits of the lobby: a little icon per game, the badge of
  * the room list / waiting page / records, the big picker of the 人机 setup
- * and the chip row of 「创建房间」 / the workshop, and the remembered choices.
+ * and the chip row of 「创建房间」 / the workshop (the remembered choices:
+ * game/prefs.ts).
  */
-import {
-  DEFAULT_VARIANT,
-  isVariant,
-  type Variant,
-  VARIANTS,
-  variantInfo,
-} from "@papergenerals/game";
+import { type Variant, VARIANTS, variantInfo } from "@papergenerals/game";
 import { useIntlayer } from "react-intlayer";
 import { DoodleBadge, DoodleSegmented, RoughBox } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
 import { ChessGlyphIcon } from "./chess-glyph-icon";
 
-const LAST_VARIANT_KEY = "pg-last-variant";
 const XIANGQI_EMBLEM = "帅"; // i18n-keep: the 帅 piece stands for xiangqi in every language
-
-/** The variant last picked when opening a room (default: xiangqi). */
-export function loadLastVariant(): Variant {
-  try {
-    const v = localStorage.getItem(LAST_VARIANT_KEY);
-    return isVariant(v) && variantInfo(v).playable ? v : DEFAULT_VARIANT;
-  } catch {
-    return DEFAULT_VARIANT;
-  }
-}
-
-export function saveLastVariant(variant: Variant) {
-  try {
-    localStorage.setItem(LAST_VARIANT_KEY, variant);
-  } catch {
-    // storage disabled: not remembered
-  }
-}
-
-const WORKSHOP_VARIANT_KEY = "pg-workshop-variant";
-
-/**
- * The game the workshop shows pieces for: the last one picked there, else
- * the one last picked for a room (default xiangqi).
- */
-export function loadWorkshopVariant(): Variant {
-  try {
-    const v = localStorage.getItem(WORKSHOP_VARIANT_KEY);
-    if (isVariant(v) && variantInfo(v).playable) return v;
-  } catch {
-    // storage disabled
-  }
-  return loadLastVariant();
-}
-
-export function saveWorkshopVariant(variant: Variant) {
-  try {
-    localStorage.setItem(WORKSHOP_VARIANT_KEY, variant);
-  } catch {
-    // storage disabled: not remembered
-  }
-}
 
 /** Tiny emblem: a 帅 disc for xiangqi, a knight for chess. */
 export function VariantIcon({

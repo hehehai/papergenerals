@@ -14,37 +14,15 @@ import {
   saveAiGame,
   unfinishedAiGames,
 } from "../ai-game";
-
-/** A Map-backed localStorage for Node. */
-class MemoryStorage {
-  private items = new Map<string, string>();
-  get length() {
-    return this.items.size;
-  }
-  getItem(key: string) {
-    return this.items.get(key) ?? null;
-  }
-  setItem(key: string, value: string) {
-    this.items.set(key, String(value));
-  }
-  removeItem(key: string) {
-    this.items.delete(key);
-  }
-  clear() {
-    this.items.clear();
-  }
-  key(i: number) {
-    return [...this.items.keys()][i] ?? null;
-  }
-  keys() {
-    return [...this.items.keys()].sort();
-  }
-}
+import {
+  type MemoryStorage,
+  useDeniedStorage,
+  useMemoryStorage,
+} from "../../test/memory-storage";
 
 let storage: MemoryStorage;
 beforeEach(() => {
-  storage = new MemoryStorage();
-  (globalThis as { localStorage?: unknown }).localStorage = storage;
+  storage = useMemoryStorage();
 });
 
 const mv = (fx: number, fy: number, tx: number, ty: number): Move => ({
@@ -221,17 +199,7 @@ describe("ai-game broken data", () => {
   });
 
   it("survives storage that throws", () => {
-    (globalThis as { localStorage?: unknown }).localStorage = {
-      getItem() {
-        throw new Error("denied");
-      },
-      setItem() {
-        throw new Error("denied");
-      },
-      removeItem() {
-        throw new Error("denied");
-      },
-    };
+    useDeniedStorage();
     expect(loadAiGame("xiangqi")).toBeNull();
     expect(unfinishedAiGames()).toEqual([]);
     expect(() => saveAiGame(game("chess", []))).not.toThrow();

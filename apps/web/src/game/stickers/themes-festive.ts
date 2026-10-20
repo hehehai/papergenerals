@@ -8,7 +8,7 @@
  * and classic discs.
  */
 import type { SetPieceType, Sticker, StickerId } from "@papergenerals/game";
-import { type DecorTheme, type PieceAnchors, placed } from "./themes";
+import { type DecorTheme, type PieceAnchors, placed } from "./themes-kit";
 
 type P = [number, number];
 type Dir = -1 | 1;

@@ -2,6 +2,7 @@
  * Sound settings: per device, in localStorage (never sent to the server).
  * A tiny external store so every 🔊 popover / settings page stays in sync.
  */
+import { readJson, STORAGE_KEYS, writeJson } from "@/lib/storage";
 
 /** 教程配音 `tutor`: the little teachers of the lessons (新手教程). */
 export type AudioBus = "sfx" | "voice" | "music" | "tutor";
@@ -39,7 +40,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
   classicVoices: false,
 });
 
-const KEY = "pg-audio-v1";
+const KEY = STORAGE_KEYS.audio;
 
 const clamp01 = (n: unknown, fallback: number) =>
   typeof n === "number" && Number.isFinite(n)
@@ -76,12 +77,7 @@ const listeners = new Set<() => void>();
 export function getAudioSettings(): AudioSettings {
   if (current) return current;
   if (typeof window === "undefined") return DEFAULT_AUDIO_SETTINGS;
-  try {
-    const raw = localStorage.getItem(KEY);
-    current = sanitizeAudioSettings(raw ? JSON.parse(raw) : null);
-  } catch {
-    current = DEFAULT_AUDIO_SETTINGS;
-  }
+  current = sanitizeAudioSettings(readJson(KEY));
   return current;
 }
 
@@ -92,11 +88,8 @@ export function setAudioSettings(
   current = sanitizeAudioSettings(
     typeof next === "function" ? next(prev) : { ...prev, ...next }
   );
-  try {
-    localStorage.setItem(KEY, JSON.stringify(current));
-  } catch {
-    // private mode / quota: settings just won't persist
-  }
+  // (private mode / quota: settings just won't persist)
+  writeJson(KEY, current);
   for (const fn of listeners) fn();
 }
 
