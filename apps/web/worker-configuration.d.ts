@@ -10,6 +10,7 @@ interface __BaseEnv_Env {
 	RL_JOIN: RateLimit;
 	RL_JOIN_IP: RateLimit;
 	RL_POLL_IP: RateLimit;
+	RL_LIVE_IP: RateLimit;
 	CORS_ORIGIN: "http://localhost:3020";
 	BETTER_AUTH_URL: "http://localhost:3020";
 	POLAR_ENVIRONMENT: "sandbox";

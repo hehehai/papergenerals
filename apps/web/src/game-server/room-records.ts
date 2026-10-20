@@ -1,10 +1,11 @@
 /**
- * What a room writes to D1: finished games (战绩) and its row in the public
- * room list (`open_rooms`, while it waits for an opponent).
+ * What a room writes to D1: finished games (战绩), its row in the public
+ * room list (`open_rooms`, while it waits for an opponent) and in
+ * 「正在对局」 (`live_games`, when live-games.ts says so).
  */
 import { createDb, eq } from "@papergenerals/db";
 import { games } from "@papergenerals/db/schema/game";
-import { openRooms } from "@papergenerals/db/schema/rooms";
+import { liveGames, openRooms } from "@papergenerals/db/schema/rooms";
 import {
   avatarOf,
   type EndReason,
@@ -12,6 +13,7 @@ import {
   type GameResult,
   serializeAvatar,
 } from "@papergenerals/game";
+import type { LiveRow } from "./live-games";
 import { directoryEntry, type RoomData, timeControlLabel } from "./room-data";
 
 /** Persist the finished game when a registered player took part. */
@@ -84,4 +86,39 @@ export async function syncOpenRoom(
   } catch (error) {
     console.error("room directory sync failed", error);
   }
+}
+
+/** Write (insert or replace) the room's 「正在对局」 row. Throws on failure. */
+export async function writeLiveGame(
+  db: D1Database,
+  code: string,
+  row: LiveRow
+) {
+  const { r, b } = row.players;
+  const values = {
+    variant: row.variant,
+    status: row.status,
+    redName: r?.name ?? null,
+    redAvatar: r ? serializeAvatar(r.avatar) : null,
+    blackName: b?.name ?? null,
+    blackAvatar: b ? serializeAvatar(b.avatar) : null,
+    board: row.board,
+    lastMove: row.lastMove,
+    ply: row.ply,
+    turn: row.turn,
+    timeControl: row.timeControl,
+    spectators: row.spectators,
+    vacant: row.vacant,
+    startedAt: new Date(row.startedAt),
+    updatedAt: new Date(),
+  };
+  await createDb(db)
+    .insert(liveGames)
+    .values({ code, ...values })
+    .onConflictDoUpdate({ target: liveGames.code, set: values });
+}
+
+/** Remove the room's 「正在对局」 row. Throws on failure. */
+export async function removeLiveGame(db: D1Database, code: string) {
+  await createDb(db).delete(liveGames).where(eq(liveGames.code, code));
 }

@@ -13,9 +13,22 @@ import {
   vi,
 } from "vite-plus/test";
 
+const live = vi.hoisted(() => ({
+  writes: [] as { code: string; row: unknown; at: number }[],
+  removes: [] as { code: string; at: number }[],
+  fail: false,
+}));
 vi.mock("../room-records", () => ({
   recordGame: async () => {},
   syncOpenRoom: async () => {},
+  writeLiveGame: async (_db: unknown, code: string, row: unknown) => {
+    if (live.fail) throw new Error("D1 down");
+    live.writes.push({ code, row: structuredClone(row), at: Date.now() });
+  },
+  removeLiveGame: async (_db: unknown, code: string) => {
+    if (live.fail) throw new Error("D1 down");
+    live.removes.push({ code, at: Date.now() });
+  },
 }));
 vi.mock("@papergenerals/auth", () => ({ getAuth: () => ({}) }));
 
@@ -166,6 +179,9 @@ async function playing(w: ReturnType<typeof world>, code = "ABCD") {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(1_000_000);
+  live.writes.length = 0;
+  live.removes.length = 0;
+  live.fail = false;
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -878,5 +894,194 @@ describe("贴图表情 (观战 W2)", () => {
       normalizeRoomSettings(old as Parameters<typeof normalizeRoomSettings>[0])
         .allowEmotes
     ).toBe(true);
+  });
+});
+
+describe("「正在对局」 writes (观战 W3)", () => {
+  type Row = import("../live-games").LiveRow;
+  const rows = () => live.writes.map((x) => x.row as Row);
+  const chessMoves = [
+    { from: [4, 1], to: [4, 3] },
+    { from: [4, 6], to: [4, 4] },
+    { from: [6, 0], to: [5, 2] },
+    { from: [1, 7], to: [2, 5] },
+    { from: [5, 0], to: [2, 3] },
+    { from: [6, 7], to: [5, 5] },
+  ] as const;
+
+  it("listed when the game starts; moves are written at most every 30 s (by the alarm), never per move", async () => {
+    const w = world();
+    await w.open("ABCD", host, { variant: "chess" });
+    const h = await w.join("ABCD", host, { ip: "10.0.0.1" });
+    const f = await w.join("ABCD", foe, { ip: "10.0.0.2" });
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]!.status).toBe("playing");
+    expect(rows()[0]!.ply).toBe(0);
+    const { room, ctx } = w.rooms.get("ABCD")!;
+    const [red, black] = stateOf(h).you.side === "r" ? [h, f] : [f, h];
+    // six moves in 12 s: no write
+    for (const [i, m] of chessMoves.entries()) {
+      vi.setSystemTime(1_000_000 + (i + 1) * 2000);
+      await w.say("ABCD", i % 2 ? black : red, {
+        t: "move",
+        from: [...m.from],
+        to: [...m.to],
+        ply: i,
+      });
+    }
+    expect(h.messages().filter((m) => m.t === "moved")).toHaveLength(6);
+    expect(live.writes).toHaveLength(1);
+    // the alarm is set for the position write
+    expect(ctx.storage.alarm).toBe(1_000_000 + 30_000);
+    vi.setSystemTime(1_000_000 + 30_000);
+    await room.alarm();
+    expect(live.writes).toHaveLength(2);
+    const last = rows()[1]!;
+    expect(last.ply).toBe(6);
+    expect(last.lastMove).toBe("6755");
+    expect(last.turn).toBe("r");
+    expect(last.board).toBe(
+      "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R"
+    );
+  });
+
+  it("spectators: a key moment, at most every 5 s; the game ending removes the row at once", async () => {
+    const w = world();
+    const { h } = await playing(w);
+    const fanSockets: FakeSocket[] = [];
+    for (let i = 0; i < 3; i++)
+      fanSockets.push(await w.join("ABCD", fans[i]!, { ip: `10.1.0.${i}` }));
+    expect(live.writes).toHaveLength(1); // within 5 s of the start
+    const { room, ctx } = w.rooms.get("ABCD")!;
+    expect(ctx.storage.alarm).toBe(1_000_000 + 5000);
+    vi.setSystemTime(1_000_000 + 5000);
+    await room.alarm();
+    expect(live.writes).toHaveLength(2);
+    expect(rows()[1]!.spectators).toBe(3);
+    // one leaves 10 s later: written right away (5 s passed)
+    vi.setSystemTime(1_000_000 + 15_000);
+    await w.close("ABCD", fanSockets[0]!);
+    expect(rows().at(-1)!.spectators).toBe(2);
+    // resign: removed now
+    await w.say("ABCD", h, { t: "resign" });
+    expect(live.removes).toHaveLength(1);
+  });
+
+  it("after the game: listed again when a seat is free (somebody still here), removed when everyone left", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    const s = await w.join("ABCD", fans[0]!, { ip: "10.1.0.1" });
+    await w.say("ABCD", h, { t: "resign" });
+    expect(live.removes).toHaveLength(1);
+    const writesBefore = live.writes.length;
+    await w.close("ABCD", f);
+    const left = Date.now();
+    vi.setSystemTime(left + 15_100);
+    await w.rooms.get("ABCD")!.room.alarm();
+    expect(stateOf(s).vacant).toEqual(["b"]);
+    expect(live.writes).toHaveLength(writesBefore + 1);
+    const row = rows().at(-1)!;
+    expect(row.status).toBe("ended");
+    expect(row.vacant).toBe(true);
+    // everyone goes: removed
+    await w.close("ABCD", s);
+    await w.close("ABCD", h);
+    expect(live.removes).toHaveLength(2);
+  });
+
+  it("private rooms and rooms without spectators never write", async () => {
+    for (const settings of [{ listed: false }, { allowSpectators: false }]) {
+      const w = world();
+      await w.open("ABCD", host, settings);
+      await w.join("ABCD", host);
+      await w.join("ABCD", foe);
+      expect(live.writes).toHaveLength(0);
+    }
+  });
+
+  it("costs: a move every 10 s for 200 s → a D1 write per 30 s, ≤ 2 extra room storage writes each", async () => {
+    const sq = (a: number, b: number, c: number, d: number) => ({
+      from: [a, b] as [number, number],
+      to: [c, d] as [number, number],
+    });
+    const moves = [
+      sq(4, 1, 4, 3),
+      sq(4, 6, 4, 4),
+      sq(6, 0, 5, 2),
+      sq(1, 7, 2, 5),
+      sq(5, 0, 2, 3),
+      sq(6, 7, 5, 5),
+      sq(3, 1, 3, 2),
+      sq(3, 6, 3, 5),
+      sq(1, 0, 2, 2),
+      sq(5, 7, 4, 6),
+      sq(7, 1, 7, 2),
+      sq(7, 6, 7, 5),
+      sq(0, 1, 0, 2),
+      sq(0, 6, 0, 5),
+      sq(1, 1, 1, 2),
+      sq(1, 6, 1, 5),
+      sq(6, 1, 6, 2),
+      sq(6, 6, 6, 5),
+      sq(0, 2, 0, 3),
+      sq(0, 5, 0, 4),
+    ];
+    const run = async (listed: boolean) => {
+      vi.setSystemTime(1_000_000);
+      live.writes.length = 0;
+      const w = world();
+      await w.open("ABCD", host, {
+        variant: "chess",
+        listed,
+        timeControl: { initialMs: 600_000, incrementMs: 5000 },
+      });
+      const h = await w.join("ABCD", host, { ip: "10.0.0.1" });
+      const f = await w.join("ABCD", foe, { ip: "10.0.0.2" });
+      const { room, ctx } = w.rooms.get("ABCD")!;
+      let writes = 0;
+      const put = ctx.storage.put.bind(ctx.storage);
+      const setAlarm = ctx.storage.setAlarm.bind(ctx.storage);
+      ctx.storage.put = async (k: string, v: unknown) => (writes++, put(k, v));
+      ctx.storage.setAlarm = async (at: number) => (writes++, setAlarm(at));
+      const [red, black] = stateOf(h).you.side === "r" ? [h, f] : [f, h];
+      for (const [i, m] of moves.entries()) {
+        const now = 1_000_000 + (i + 1) * 10_000;
+        // the runtime: an alarm due before this move fires first
+        while (ctx.storage.alarm !== null && ctx.storage.alarm <= now) {
+          vi.setSystemTime(ctx.storage.alarm);
+          ctx.storage.alarm = null;
+          await room.alarm();
+        }
+        vi.setSystemTime(now);
+        await w.say("ABCD", i % 2 ? black : red, { t: "move", ...m, ply: i });
+      }
+      expect(red.messages().filter((x) => x.t === "moved")).toHaveLength(20);
+      return { writes, d1: live.writes.length };
+    };
+    const quiet = await run(false);
+    const listed = await run(true);
+    // 200 s: the start + one every 30 s
+    expect(quiet.d1).toBe(0);
+    expect(listed.d1).toBeGreaterThanOrEqual(6);
+    expect(listed.d1).toBeLessThanOrEqual(8);
+    expect(listed.writes - quiet.writes).toBeLessThanOrEqual(2 * listed.d1);
+  });
+
+  it("a failed write is tried again (alarm), and carries no ids", async () => {
+    live.fail = true;
+    const w = world();
+    const member = who("member77", false);
+    await w.open("ABCD", member);
+    await w.join("ABCD", member);
+    await w.join("ABCD", foe);
+    expect(live.writes).toHaveLength(0);
+    const { room, ctx } = w.rooms.get("ABCD")!;
+    expect(ctx.storage.alarm).toBe(1_000_000 + 30_000);
+    live.fail = false;
+    vi.setSystemTime(1_000_000 + 30_000);
+    await room.alarm();
+    expect(live.writes).toHaveLength(1);
+    const text = JSON.stringify(live.writes);
+    for (const id of [member.id, foe.id]) expect(text).not.toContain(id);
   });
 });

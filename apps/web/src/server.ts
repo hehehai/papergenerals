@@ -1,5 +1,6 @@
 import { runWithRuntimeEnv } from "@papergenerals/common/runtime-env";
 import handler from "@tanstack/react-start/server-entry";
+import { handleLiveGamesRequest, liveListDeps } from "./game-server/live-list";
 import { handleMediaRequest } from "./game-server/media";
 import { handleRoomRequest } from "./game-server/router";
 import { CSP_NONCE_HEADER } from "./lib/csp-nonce";
@@ -29,13 +30,14 @@ async function render(request: Request) {
 }
 
 export default {
-  async fetch(request: Request, env: Env) {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext) {
     return runWithRuntimeEnv(
       env as unknown as Record<string, unknown>,
       async () => {
         const url = new URL(request.url);
         const early =
           (await handleRoomRequest(request, env)) ??
+          (await handleLiveGamesRequest(request, liveListDeps(env, ctx))) ??
           (await handleMediaRequest(request, env)) ??
           (await handleCspReport(request, env));
         if (early) return withSecurityHeaders(early, url);

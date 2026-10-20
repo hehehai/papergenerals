@@ -96,6 +96,13 @@ name = "RL_POLL_IP"
 namespace_id = "41006"
 simple = { limit = 120, period = 60 }
 
+# 「正在对局」 list (GET /api/live-games, 观战 W3) per IP; the list itself is
+# cached at the edge for 15 s.
+[[ratelimits]]
+name = "RL_LIVE_IP"
+namespace_id = "41007"
+simple = { limit = 60, period = 60 }
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GameRoom"]
@@ -164,6 +171,11 @@ simple = { limit = 30, period = 60 }
 name = "RL_POLL_IP"
 namespace_id = "43006"
 simple = { limit = 120, period = 60 }
+
+[[env.development.ratelimits]]
+name = "RL_LIVE_IP"
+namespace_id = "43007"
+simple = { limit = 60, period = 60 }
 
 # AI polish calls aihubmix over HTTPS (no binding). To try it locally, put
 # AIHUBMIX_API_KEY in apps/web/.env and set AI_MOCK="0".

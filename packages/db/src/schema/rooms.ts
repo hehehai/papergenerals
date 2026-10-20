@@ -34,3 +34,46 @@ export const openRooms = sqliteTable(
 );
 
 export type OpenRoom = typeof openRooms.$inferSelect;
+
+/**
+ * 「正在对局」 (观战 W3): public games being played that spectators may join
+ * (`settings.listed` and `allowSpectators`), plus finished ones with a free
+ * seat (「有空座，可以坐下来」). Written only by the GameRoom Durable Object,
+ * throttled (game-server/live-games.ts): the position at most every 30 s,
+ * key moments (start, players, spectator count, free seat) at most every
+ * 5 s, removed when the game ends / the room empties. No ids: names and
+ * avatar configs only.
+ */
+export const liveGames = sqliteTable(
+  "live_games",
+  {
+    code: text("code").primaryKey(),
+    variant: text("variant", { enum: VARIANTS }).notNull(),
+    /** "playing", or "ended" with a free seat. */
+    status: text("status", { enum: ["playing", "ended"] }).notNull(),
+    redName: text("red_name"),
+    /** 手绘组合头像 config (JSON). */
+    redAvatar: text("red_avatar"),
+    blackName: text("black_name"),
+    blackAvatar: text("black_avatar"),
+    /** The position (`boardText`, packages/game live-games.ts). */
+    board: text("board").notNull(),
+    /** The last move (`lastMoveText`), "" none. */
+    lastMove: text("last_move").default("").notNull(),
+    ply: integer("ply").default(0).notNull(),
+    turn: text("turn", { enum: ["r", "b"] })
+      .default("r")
+      .notNull(),
+    /** e.g. "10+5", or null for no clock. */
+    timeControl: text("time_control"),
+    spectators: integer("spectators").default(0).notNull(),
+    vacant: integer("vacant", { mode: "boolean" }).default(false).notNull(),
+    startedAt: timestampMs("started_at").notNull(),
+    updatedAt: timestampMs("updated_at")
+      .default(CURRENT_TIMESTAMP_MS)
+      .notNull(),
+  },
+  (table) => [index("live_games_updated_idx").on(table.updatedAt)]
+);
+
+export type LiveGameRow = typeof liveGames.$inferSelect;

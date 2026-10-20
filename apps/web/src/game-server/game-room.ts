@@ -13,6 +13,7 @@
  */
 import {
   type AudienceMember,
+  boardText,
   EMOTE_FALLBACK,
   type EmoteId,
   type EmoteReaction,
@@ -25,6 +26,7 @@ import {
   type EndReason,
   gameFromMoves,
   type GameResult,
+  lastMoveText,
   type PlayerInfo,
   QUICK_CHAT_FALLBACK,
   ROOM_PING,
@@ -51,6 +53,14 @@ import {
   IDENTITY_HEADER,
   IP_HEADER,
 } from "./identity";
+import {
+  LIVE_POSITION_GAP_MS,
+  liveRow,
+  type LiveView,
+  planLive,
+  removed,
+  written,
+} from "./live-games";
 import { enterRoom, leaveRoom, stopHosting } from "./presence";
 import {
   type Admission,
@@ -70,7 +80,12 @@ import {
   SlidingWindow,
 } from "./room-limits";
 import { POLL_PERSIST_GAP_MS, RoomPollers } from "./room-pollers";
-import { recordGame, syncOpenRoom } from "./room-records";
+import {
+  recordGame,
+  removeLiveGame,
+  syncOpenRoom,
+  writeLiveGame,
+} from "./room-records";
 import {
   appendChat,
   chatVisible,
@@ -623,10 +638,15 @@ export class GameRoom extends DurableObject<Env> {
     await this.reconcilePresence();
     if (d.status === "playing") await this.checkDeadlines();
     else if (d.status === "ended") await this.tellVacancy();
+    // 「正在对局」: a write that waited for its turn (or a refresh). Not
+    // stored here (a row write per alarm): the next save keeps it, and a
+    // room that forgot it just writes its D1 row once more.
+    if (this.data) await this.syncLive();
     if (d.status !== "playing" && Date.now() >= (d.expiresAt ?? 0)) {
       // Idle room: forget it if nobody is connected.
       if (this.ctx.getWebSockets().length === 0 && this.pollers.size === 0) {
         await this.syncDirectory(true);
+        await this.syncLive(true);
         await this.ctx.storage.deleteAll();
         this.alarmAt = null;
         this.data = null;
@@ -835,6 +855,8 @@ export class GameRoom extends DurableObject<Env> {
     const listed = d.present?.[identity.id] !== undefined;
     await this.unlist(identity.id);
     if (side || listed) await this.save();
+    // (A spectator count changed: 「正在对局」 too.)
+    else if (await this.syncLive()) await this.ctx.storage.put("room", d);
     this.announce(seatsChanged, ws);
   }
 
@@ -1189,7 +1211,60 @@ export class GameRoom extends DurableObject<Env> {
       else delete this.data.bans;
     }
     await this.syncDirectory();
+    await this.syncLive();
     await this.ctx.storage.put("room", this.data);
+  }
+
+  /** What 「正在对局」 shows of this room now (live-games.ts). */
+  private liveView(): LiveView {
+    const last = this.game.moves.at(-1);
+    return {
+      board: boardText(this.game.board),
+      lastMove: last ? lastMoveText(last.from, last.to) : "",
+      ply: this.game.moves.length,
+      turn: this.game.turn,
+      spectators: this.spectators().length,
+      vacant: this.vacant().length,
+      someoneHere: this.visitors().size > 0,
+    };
+  }
+
+  /**
+   * Keep the room's 「正在对局」 row (D1 `live_games`) in step, throttled
+   * (live-games.ts `planLive`: listing / removal now, key moments every 5 s,
+   * the position every 30 s — never a write per move). A write that must
+   * wait is left to the alarm (`d.live.due`). Returns whether `d.live`
+   * changed (the caller stores the room).
+   */
+  private async syncLive(forceRemove = false): Promise<boolean> {
+    const d = this.data;
+    if (!d) return false;
+    const now = Date.now();
+    const row = forceRemove ? null : liveRow(d, this.liveView());
+    const plan = planLive(d.live, row, now);
+    const before = d.live?.due;
+    try {
+      if (plan.kind === "write" && row) {
+        await writeLiveGame(this.env.DB, d.code, row);
+        d.live = written(row, now);
+      } else if (plan.kind === "remove") {
+        await removeLiveGame(this.env.DB, d.code);
+        d.live = removed(now);
+      } else if (plan.kind === "wait" && d.live) {
+        if (d.live.due === plan.due) return false;
+        d.live = { ...d.live, due: plan.due };
+      } else if (d.live?.due !== undefined) {
+        // Nothing to do (a failed write's retry no longer needed).
+        const { due: _, ...rest } = d.live;
+        d.live = rest;
+      } else return false;
+    } catch (error) {
+      console.error("live games sync failed", error);
+      // Try again with the next save, or the alarm in 30 s.
+      d.live = { ...(d.live ?? removed(now)), due: now + LIVE_POSITION_GAP_MS };
+    }
+    if (d.live.due !== before && !forceRemove) await this.scheduleAlarm();
+    return true;
   }
 
   /** The public room list (D1 `open_rooms`), see room-records.ts. */

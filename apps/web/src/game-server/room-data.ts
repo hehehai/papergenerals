@@ -19,6 +19,7 @@ import {
   type Side,
 } from "@papergenerals/game";
 import type { Identity } from "./identity";
+import type { LiveRecord } from "./live-games";
 import { newKeySalt } from "./person-key";
 import type { Ban } from "./room-access";
 
@@ -48,6 +49,11 @@ export interface RoomData {
   expiresAt?: number;
   /** Whether this room currently has a row in the public room list (D1). */
   inDirectory?: boolean;
+  /**
+   * Its row in 「正在对局」 (D1 `live_games`): what was written when, and
+   * a write waiting for the alarm (live-games.ts). Absent in older rooms.
+   */
+  live?: LiveRecord;
   /**
    * Secret salt of the per-room person keys (room-access.ts `personKey`);
    * rooms stored before it get one when they wake up.
@@ -280,6 +286,8 @@ export function nextAlarmAt(
     for (const t of Object.values(d.leftAt ?? {}))
       if (t + SEAT_FREE_AFTER_MS > now) times.push(t + SEAT_FREE_AFTER_MS + 50);
   }
+  // 「正在对局」: a throttled write (or refresh) of the room's row.
+  if (d.live?.due) times.push(d.live.due);
   if (oldestPoll !== null)
     times.push(
       Math.max(oldestPoll + ROOM_POLL_TIMEOUT_MS + 500, now + POLL_SWEEP_MS)

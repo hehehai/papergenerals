@@ -36,6 +36,13 @@
       "when": 1792505106602,
       "tag": "0004_user_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1792513384905,
+      "tag": "0005_live_games",
+      "breakpoints": true
     }
   ]
 }
