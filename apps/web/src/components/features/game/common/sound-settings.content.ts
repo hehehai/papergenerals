@@ -32,6 +32,11 @@ const soundSettingsContent = {
       zh: "不听对手自定义的叫声",
       en: "Don’t play your opponent’s custom sounds",
     }),
+    emotes: t({ zh: "贴图音效", en: "Sticker sounds" }),
+    emotesHint: t({
+      zh: "房间里有人发贴图时的短音效",
+      en: "A short sound when someone sends a sticker",
+    }),
     musicNote: t({
       zh: "背景音乐只在下棋时播放（首页、等人和结算时不放），进入对局后点一下页面才会响。",
       en: "Music only plays during a game (not on the home page, while waiting or on the result screen). Tap the page once the game starts to hear it.",

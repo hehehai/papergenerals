@@ -37,6 +37,9 @@ export const APP_ERROR_CODES = [
   "upload_quota_guest",
   "upload_quota_user",
   "upload_quota_site",
+  // synced settings (prefs.ts)
+  "prefs_rate_limited",
+  "prefs_too_large",
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];

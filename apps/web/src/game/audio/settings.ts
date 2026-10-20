@@ -1,8 +1,14 @@
 /**
- * Sound settings: per device, in localStorage (never sent to the server).
- * A tiny external store so every 🔊 popover / settings page stays in sync.
+ * Sound settings: in localStorage, and for signed-in people synced with
+ * their account (lib/prefs-sync.ts). A tiny external store so every 🔊
+ * popover / settings page stays in sync.
  */
-import { readJson, STORAGE_KEYS, writeJson } from "@/lib/storage";
+import {
+  PREFS_APPLIED_EVENT,
+  readJson,
+  STORAGE_KEYS,
+  writeJson,
+} from "@/lib/storage";
 
 /** 教程配音 `tutor`: the little teachers of the lessons (新手教程). */
 export type AudioBus = "sfx" | "voice" | "music" | "tutor";
@@ -29,6 +35,8 @@ export interface AudioSettings {
   tutor: BusSetting;
   /** 「棋子用经典声音」: ignore other players' custom piece voices. */
   classicVoices: boolean;
+  /** 贴图音效: the short sound of a sticker (emote) in rooms. */
+  emotes: boolean;
 }
 
 export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
@@ -38,6 +46,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
   music: { on: true, volume: 0.25 },
   tutor: { on: true, volume: 0.9 },
   classicVoices: false,
+  emotes: true,
 });
 
 const KEY = STORAGE_KEYS.audio;
@@ -68,6 +77,7 @@ function sanitizeAudioSettings(raw: unknown): AudioSettings {
     tutor: sanitizeBus(r.tutor, d.tutor),
     classicVoices:
       typeof r.classicVoices === "boolean" ? r.classicVoices : d.classicVoices,
+    emotes: typeof r.emotes === "boolean" ? r.emotes : d.emotes,
   };
 }
 
@@ -105,10 +115,18 @@ export function subscribeAudioSettings(fn: () => void) {
     current = null;
     fn();
   };
+  // The account's settings arrived (lib/prefs-sync.ts).
+  const onApplied = (e: Event) => {
+    if (!(e as CustomEvent<string[]>).detail?.includes(KEY)) return;
+    current = null;
+    fn();
+  };
   window.addEventListener("storage", onStorage);
+  window.addEventListener(PREFS_APPLIED_EVENT, onApplied);
   return () => {
     listeners.delete(fn);
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener(PREFS_APPLIED_EVENT, onApplied);
   };
 }
 

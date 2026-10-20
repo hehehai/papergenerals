@@ -87,6 +87,14 @@ export function SoundSettingsPanel({
         onCheckedChange={(on) => setAudioSettings({ classicVoices: on })}
         size="sm"
       />
+      <DoodleToggle
+        checked={s.emotes}
+        data-testid="sound-emotes"
+        hint={compact ? null : c.emotesHint}
+        label={<span className="text-[15px]">{c.emotes}</span>}
+        onCheckedChange={(on) => setAudioSettings({ emotes: on })}
+        size="sm"
+      />
       {!compact && (
         <p className="font-hand text-[17px] text-faint">{c.musicNote}</p>
       )}

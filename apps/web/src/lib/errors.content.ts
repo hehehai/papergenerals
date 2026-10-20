@@ -117,6 +117,14 @@ const appErrorsContent = {
         zh: "今天全站的上传名额用完啦，明天再来～",
         en: "The whole site is out of uploads for today. Come back tomorrow~",
       }),
+      prefs_rate_limited: t({
+        zh: "设置保存得太频繁啦，稍后会自动同步",
+        en: "Settings are saving too often; they’ll sync a bit later",
+      }),
+      prefs_too_large: t({
+        zh: "设置太多了，存不下",
+        en: "Too many settings to save",
+      }),
     },
     http: {
       BAD_REQUEST: t({

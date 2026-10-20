@@ -10,3 +10,5 @@ export * from "./ai";
 export * from "./rooms";
 // Re-export quota counters and the upload log
 export * from "./usage";
+// Re-export synced settings (偏好同步)
+export * from "./prefs";

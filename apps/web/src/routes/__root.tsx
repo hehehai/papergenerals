@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { IntlayerProvider } from "react-intlayer";
 import { ConfirmHost } from "@/components/doodle/confirm-dialog";
 import { PwaLayer } from "@/components/features/pwa/pwa-layer";
+import { PrefsSync } from "@/components/features/common/prefs-sync";
 import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -131,6 +132,7 @@ function RootDocument() {
             {/* askConfirm(): the hand-drawn confirm box of user pages. */}
             {paper && <PageConfirmHost />}
             {paper && <PwaLayer locale={locale} />}
+            {paper && <PrefsSync />}
             <Toaster richColors {...(paper && { theme: "light" as const })} />
           </ThemeProvider>
         </IntlayerProvider>

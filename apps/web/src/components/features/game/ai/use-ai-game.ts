@@ -5,6 +5,7 @@
  * the player's moves on the shared game board, clocks, hints, undo, resign,
  * new games and levels. AiGameView draws what this returns.
  */
+import { useClassicOnly } from "@/game/game-prefs";
 import {
   DEFAULT_SET,
   DEFAULT_VARIANT,
@@ -107,7 +108,7 @@ export function useAiGame() {
   const [hinting, setHinting] = useState(false);
   const [levelOpen, setLevelOpen] = useState(false);
   const [newGameOpen, setNewGameOpen] = useState(false);
-  const [classicOnly, setClassicOnly] = useState(false);
+  const [classicOnly, setClassicOnly] = useClassicOnly();
   const [lastInfo, setLastInfo] = useState<{
     depth: number;
     score: number;

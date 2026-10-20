@@ -6,7 +6,13 @@
  *
  * Every key the site writes is listed in `STORAGE_KEYS` (one place to see
  * what a device keeps, e.g. for an offline / reset feature).
+ *
+ * Settings that follow a signed-in person (SYNCED_PREF_KEYS of
+ * @papergenerals/common prefs.ts) get their change time recorded here on
+ * every write (`prefsMeta`), so a device's copy and the account's can be
+ * merged item by item (lib/prefs-sync.ts).
  */
+import { isSyncedPrefKey } from "@papergenerals/common/prefs";
 
 export const STORAGE_KEYS = {
   /** Guest id (16 hex) and name, picked once per device (game/guest.ts). */
@@ -32,7 +38,52 @@ export const STORAGE_KEYS = {
   lastVariant: "pg-last-variant",
   workshopVariant: "pg-workshop-variant",
   roomFilter: "pg-room-filter",
+  /** 专注设置 of rooms (chat panel, new-message notes, bench, sounds): game/focus-prefs.ts. */
+  roomFocus: "pg-room-focus",
+  /** 贴图表情 used last (the picker's 「常用」, game/emotes/recent.ts). */
+  emoteRecent: "pg-emote-recent",
+  /** Game screens: 只看经典棋子 (game/game-prefs.ts). */
+  gamePrefs: "pg-game-prefs",
+  /** When each synced setting last changed here, and whose account it last synced with (lib/prefs-sync.ts). */
+  prefsMeta: "pg-prefs-meta",
 } as const;
+
+/** `prefsMeta`: change times of synced settings on this device. */
+export interface PrefsMeta {
+  at: Record<string, number>;
+  /** The account these settings were last merged with. */
+  user?: string;
+}
+
+export function readPrefsMeta(): PrefsMeta {
+  const raw = readJson(STORAGE_KEYS.prefsMeta) as Partial<PrefsMeta> | null;
+  const at: Record<string, number> = {};
+  if (raw?.at && typeof raw.at === "object")
+    for (const [k, v] of Object.entries(raw.at))
+      if (typeof v === "number" && Number.isFinite(v)) at[k] = v;
+  return { at, user: typeof raw?.user === "string" ? raw.user : undefined };
+}
+
+export function writePrefsMeta(meta: PrefsMeta) {
+  write(STORAGE_KEYS.prefsMeta, JSON.stringify(meta));
+}
+
+type WriteListener = (key: string) => void;
+const writeListeners = new Set<WriteListener>();
+/** Called after a synced setting is written on this page (lib/prefs-sync.ts). */
+export function onPrefWrite(fn: WriteListener) {
+  writeListeners.add(fn);
+  return () => void writeListeners.delete(fn);
+}
+
+/** A synced setting changed here: record when, tell the sync. */
+function touched(key: string) {
+  if (!isSyncedPrefKey(key)) return;
+  const meta = readPrefsMeta();
+  meta.at[key] = Date.now();
+  writePrefsMeta(meta);
+  for (const fn of writeListeners) fn(key);
+}
 
 /** The stored string, or null (missing, or no storage). */
 export function readString(key: string): string | null {
@@ -54,14 +105,33 @@ export function readJson(key: string): unknown {
   }
 }
 
-/** Store a string; false when storage is disabled or full. */
-export function writeString(key: string, value: string): boolean {
+function write(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
     return true;
   } catch {
     return false;
   }
+}
+
+/** Store a string; false when storage is disabled or full. */
+export function writeString(key: string, value: string): boolean {
+  if (readString(key) === value) return true;
+  const ok = write(key, value);
+  if (ok) touched(key);
+  return ok;
+}
+
+/**
+ * Store a synced setting that came from the account (lib/prefs-sync.ts):
+ * its change time is the account's, and the sync is not told again.
+ */
+export function writeSyncedString(key: string, value: string, at: number) {
+  if (!write(key, value)) return false;
+  const meta = readPrefsMeta();
+  meta.at[key] = at;
+  writePrefsMeta(meta);
+  return true;
 }
 
 /** Store a value as JSON; false when storage is disabled or full. */
@@ -76,3 +146,6 @@ export function removeKey(key: string): void {
     // storage disabled
   }
 }
+
+/** Synced settings were replaced by the account's: pages reload them. */
+export const PREFS_APPLIED_EVENT = "pg-prefs-applied";
