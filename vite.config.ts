@@ -1,6 +1,103 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  // Layer rules (docs/架构.md): what each part of the code may import.
+  // scripts/arch.mjs checks the same and more (cycles) in `pnpm run check`;
+  // these give the error in the editor.
+  lint: {
+    overrides: [
+      {
+        files: ["packages/game/src/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: [
+                    "react",
+                    "react-*",
+                    "react/*",
+                    "three",
+                    "three/*",
+                    "roughjs",
+                    "roughjs/*",
+                    "@/**",
+                    "@papergenerals/**",
+                    "cloudflare:*",
+                  ],
+                  message:
+                    "packages/game is pure logic (rules, engines, protocol, design data): no UI, no 3D, no app code.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: [
+          "apps/web/src/components/**",
+          "apps/web/src/routes/**",
+          "apps/web/src/hooks/**",
+          "apps/web/src/lib/**",
+        ],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: ["three", "three/*"],
+                  message:
+                    "three.js stays in src/game (BoardScene, PiecePreview); pages use their methods.",
+                },
+                {
+                  group: ["@/game/board/*"],
+                  message:
+                    "The board's parts are BoardScene's: use @/game/board-scene.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: ["apps/web/src/game/**"],
+        excludeFiles: ["apps/web/src/game/**/__tests__/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: ["@/components/features/**", "@/routes/**"],
+                  message:
+                    "src/game is the runtime (board, audio, engine, rooms): components use it, not the reverse.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: ["apps/web/src/game-server/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: ["react", "react-*", "@/components/**", "@/routes/**"],
+                  message:
+                    "src/game-server runs in the Worker (Durable Object): no UI.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+    ],
+  },
   fmt: {
     ignorePatterns: [
       "**/convex/**/_*",
