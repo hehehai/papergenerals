@@ -69,15 +69,16 @@ export function ModerationView() {
           <p>
             英文按整词匹配：<code>word</code> 也匹配 s / es / ed / ing / er /
             ers；<code>word*</code> 开头是、<code>*word</code> 结尾是、
-            <code>*word*</code> 包含；空格分开的是连着的几个词。中文在任何位置匹配（跳过中间的空格和符号）。
+            <code>*word*</code>{" "}
+            包含；空格分开的是连着的几个词。中文在任何位置匹配（跳过中间的空格和符号）。
           </p>
           <p>
             误伤了：加到「白名单」（比如加「牛逼」就不再打码它；英文白名单是整词，例如
             Scunthorpe；网址形式如 lichess.org 表示这个网站可以发）。
           </p>
           <p>
-            改动在 {data?.ttlSeconds ?? 60} 秒内对所有房间和接口生效（每个 Worker
-            最多每分钟读一次词表）。
+            改动在 {data?.ttlSeconds ?? 60} 秒内对所有房间和接口生效（每个
+            Worker 最多每分钟读一次词表）。
           </p>
         </CardContent>
       </Card>
@@ -85,14 +86,11 @@ export function ModerationView() {
       <TestCard />
 
       {data && <BuiltinCard data={data} />}
-      {data && (
-        <CustomCard
-          onChange={invalidate}
-          rows={data.custom}
-        />
-      )}
+      {data && <CustomCard onChange={invalidate} rows={data.custom} />}
       {overview.isError && (
-        <p className="text-destructive text-sm">读取失败：{overview.error.message}</p>
+        <p className="text-destructive text-sm">
+          读取失败：{overview.error.message}
+        </p>
       )}
     </div>
   );
@@ -127,7 +125,10 @@ function TestCard() {
           {run.isPending ? "测试中…" : "测试"}
         </Button>
         {r && (
-          <div className="space-y-2 text-sm" data-testid="moderation-test-result">
+          <div
+            className="space-y-2 text-sm"
+            data-testid="moderation-test-result"
+          >
             <p>
               结果：
               {r.refuse ? (
@@ -140,7 +141,8 @@ function TestCard() {
             </p>
             {!r.refuse && (
               <p>
-                显示为：<code data-testid="moderation-test-masked">{r.masked}</code>
+                显示为：
+                <code data-testid="moderation-test-masked">{r.masked}</code>
               </p>
             )}
             {r.contact && (
@@ -168,7 +170,9 @@ function TestCard() {
 
 function BuiltinCard({ data }: { data: Overview }) {
   const [open, setOpen] = useState(false);
-  const cats = Object.keys(data.counts.en) as (keyof Overview["counts"]["en"])[];
+  const cats = Object.keys(
+    data.counts.en
+  ) as (keyof Overview["counts"]["en"])[];
   const total = (lang: "en" | "zh") =>
     cats.reduce((n, c) => n + data.counts[lang][c], 0);
   return (
@@ -367,12 +371,14 @@ function CustomCard({
                       <td className="py-1.5 font-medium">{r.word}</td>
                       <td className="text-muted-foreground">
                         {k === "block"
-                          ? CATEGORY_LABEL[r.category as Category] ??
-                            r.category
+                          ? (CATEGORY_LABEL[r.category as Category] ??
+                            r.category)
                           : ""}
                       </td>
                       <td className="text-muted-foreground">{r.note}</td>
-                      <td className="text-muted-foreground">{day(r.createdAt)}</td>
+                      <td className="text-muted-foreground">
+                        {day(r.createdAt)}
+                      </td>
                       <td className="text-right">
                         <Button
                           onClick={() => ask(r)}

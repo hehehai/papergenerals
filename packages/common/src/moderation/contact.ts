@@ -36,9 +36,11 @@ const DOMAIN = new RegExp(
   "g"
 );
 /** A spaced dot only counts before the common ones (「go . me」 is English). */
-const SPACED_DOMAIN = /([a-z0-9][a-z0-9-]{2,})\s+\.\s*(com|net|org|cn|xyz|top)(?![a-z0-9])/;
+const SPACED_DOMAIN =
+  /([a-z0-9][a-z0-9-]{2,})\s+\.\s*(com|net|org|cn|xyz|top)(?![a-z0-9])/;
 const SCHEME = /(?:https?|ftp)\s*:\s*\/\/|www\s*\.\s*[a-z0-9]/;
-const EMAIL = /[a-z0-9._%+-]+\s*(?:@|\(at\)|\[at\])\s*[a-z0-9-]+\s*\.\s*[a-z]{2,}/;
+const EMAIL =
+  /[a-z0-9._%+-]+\s*(?:@|\(at\)|\[at\])\s*[a-z0-9-]+\s*\.\s*[a-z]{2,}/;
 /** Seven digits or more in a row, or three groups of 3+ joined by - or . (「1500-1600」 is a rating). */
 const LONG_NUMBER = /\d{7,}|\d{3,}[-.]\d{3,}[-.]\d{3,}/;
 /** Chinese mobile numbers written in groups: 138 1234 5678. */
@@ -113,12 +115,15 @@ export function findContact(
     // 「https://papergenerals.com/…」 is fine; any other address is not.
     const rest = folded.slice(scheme.index!).replace(SCHEME, "");
     const host = rest.match(/^[a-z0-9.-]+/)?.[0] ?? "";
-    if (!own(host.replace(/^www\./, ""))) return { kind: "url", text: scheme[0] };
+    if (!own(host.replace(/^www\./, "")))
+      return { kind: "url", text: scheme[0] };
   }
   const spaced = folded.match(SPACED_DOMAIN);
   if (spaced && !own(`${spaced[1]}.${spaced[2]}`)) return hit("url", spaced);
   const phone =
-    folded.match(MOBILE) ?? folded.match(INTL_PHONE) ?? folded.match(LONG_NUMBER);
+    folded.match(MOBILE) ??
+    folded.match(INTL_PHONE) ??
+    folded.match(LONG_NUMBER);
   if (phone) return hit("phone", phone);
   const ask = folded.match(SOLICIT);
   if (ask) return hit("contact", ask);

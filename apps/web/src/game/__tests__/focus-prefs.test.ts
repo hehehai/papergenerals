@@ -91,9 +91,9 @@ describe("只看快捷语 (内容安全 M1)", () => {
     expect(writeFocusPrefs(prefs)).toBe(true);
     expect(readFocusPrefs().quickOnly).toBe(true);
     // the synced value is the same stored string (pg-room-focus)
-    expect(JSON.parse(storage.getItem(STORAGE_KEYS.roomFocus)!)).toMatchObject(
-      { quickOnly: true }
-    );
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.roomFocus)!)).toMatchObject({
+      quickOnly: true,
+    });
     for (const player of [true, false])
       expect(resolveFocus(prefs, { player, live: true }).quickOnly).toBe(true);
     // 一键专注 keeps it as set

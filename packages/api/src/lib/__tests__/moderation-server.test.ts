@@ -107,9 +107,7 @@ describe("names and public text in the API", () => {
     expect(await codeOf(assertCleanName(db(), "小明"))).toBeNull();
     expect(await codeOf(assertCleanName(db(), "Scunthorpe"))).toBeNull();
     expect(await codeOf(assertCleanName(db(), "傻逼"))).toBe("name_blocked");
-    expect(await codeOf(assertCleanName(db(), "f u c k"))).toBe(
-      "name_blocked"
-    );
+    expect(await codeOf(assertCleanName(db(), "f u c k"))).toBe("name_blocked");
     expect(await codeOf(assertCleanName(db(), "加我vx123456"))).toBe(
       "name_blocked"
     );
@@ -163,7 +161,11 @@ describe("account names (Better Auth hooks)", () => {
       )
     ).toBe("kid");
     expect(
-      newAccountName(f, { name: "", email: "shithead@x.com" }, "/magic-link/verify")
+      newAccountName(
+        f,
+        { name: "", email: "shithead@x.com" },
+        "/magic-link/verify"
+      )
     ).toBe("棋手");
     // a QQ address: the number is not a name (contact details)
     expect(

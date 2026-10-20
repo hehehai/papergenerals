@@ -711,7 +711,11 @@ describe("word filter in rooms (内容安全 M1)", () => {
       ["好棋！", false],
     ]);
     // the 观众席 line is masked too, and still hidden from the players
-    expect(lines(h).map((l) => l.text)).toEqual(["you *** noob", "***", "好棋！"]);
+    expect(lines(h).map((l) => l.text)).toEqual([
+      "you *** noob",
+      "***",
+      "好棋！",
+    ]);
     // the stored log (reload, polling) has the masked text only
     const s2 = await w.join("ABCD", fans[1]!, { ip: "10.1.0.2" });
     const log = JSON.stringify(s2.last("chat_log"));
@@ -721,7 +725,12 @@ describe("word filter in rooms (内容安全 M1)", () => {
   it("web addresses, contact details and spam are refused, only the sender is told", async () => {
     const w = world();
     const { h, f } = await playing(w);
-    for (const text of ["visit evil.com", "加我微信 abc123", "qq 12345678", "代练上分"])
+    for (const text of [
+      "visit evil.com",
+      "加我微信 abc123",
+      "qq 12345678",
+      "代练上分",
+    ])
       await w.say("ABCD", h, { t: "chat", text });
     expect(lines(f)).toEqual([]);
     expect(lines(h)).toEqual([]);

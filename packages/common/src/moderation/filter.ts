@@ -182,7 +182,13 @@ export class TextFilter {
     const stem = latinize(raw.replace(/^\*|\*$/g, ""));
     if (!stem || /\*/.test(stem)) return;
     const mode: Mode =
-      starts && ends ? "contains" : ends ? "prefix" : starts ? "suffix" : "exact";
+      starts && ends
+        ? "contains"
+        : ends
+          ? "prefix"
+          : starts
+            ? "suffix"
+            : "exact";
     const entry: LatinEntry = { ...e, mode, stem };
     if (mode === "exact") {
       if (!this.exact.has(stem)) this.exact.set(stem, entry);
@@ -398,7 +404,7 @@ function latinTokens(units: Unit[]) {
   }
   // Letter by letter: single letters with at most 3 symbols / spaces between.
   const spelled: Token[] = [];
-  for (let k = 0; k < tokens.length; ) {
+  for (let k = 0; k < tokens.length;) {
     let n = k;
     while (
       n + 1 < tokens.length &&

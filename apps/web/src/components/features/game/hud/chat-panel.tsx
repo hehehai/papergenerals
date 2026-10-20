@@ -201,9 +201,7 @@ export function ChatPanel({
                 className="self-start px-1 font-cute text-[14px] text-faint hover:text-ink"
                 data-testid="chat-hidden"
                 key={`hidden-${item.key}`}
-                onClick={() =>
-                  setRevealed((r) => new Set([...r, item.key]))
-                }
+                onClick={() => setRevealed((r) => new Set([...r, item.key]))}
                 type="button"
               >
                 ✎ {c.hiddenLines(item.lines.length)} ·{" "}

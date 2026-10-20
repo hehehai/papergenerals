@@ -49,8 +49,7 @@ beforeEach(() => {
 });
 
 /** The moderators' words, read for the chat filter (≤ 1 a minute per isolate). */
-const moderationReads = (c: Tally) =>
-  c["d1.kind.moderation_words select"] ?? 0;
+const moderationReads = (c: Tally) => c["d1.kind.moderation_words select"] ?? 0;
 afterEach(() => {
   vi.useRealTimers();
 });
