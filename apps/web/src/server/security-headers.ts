@@ -20,6 +20,9 @@ const GA_BEACONS = [
   "https://*.google-analytics.com",
   "https://*.analytics.google.com",
   "https://www.googletagmanager.com",
+  // GA4 also sends some hits (with Google signals / consent mode) to
+  // google.com/g/collect — seen on the live site.
+  "https://www.google.com",
 ];
 const TURNSTILE = "https://challenges.cloudflare.com";
 

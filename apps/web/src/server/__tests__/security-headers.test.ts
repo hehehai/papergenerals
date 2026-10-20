@@ -32,6 +32,7 @@ describe("security headers", () => {
     const csp = h.get("content-security-policy-report-only")!;
     expect(csp).toContain(`'nonce-${nonce}'`);
     expect(csp).toContain("https://www.googletagmanager.com");
+    expect(csp).toContain("https://www.google.com");
     expect(csp).toContain("frame-src https://challenges.cloudflare.com");
     expect(csp).toContain("wss://papergenerals.com");
     expect(csp).toContain("worker-src 'self' blob:");
