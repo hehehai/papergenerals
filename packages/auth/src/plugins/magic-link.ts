@@ -53,6 +53,7 @@ export function createMagicLinkPlugin() {
             name: existingUser?.name || name,
             verifyUrl: url,
             baseUrl: getAppBaseUrl(),
+            newUser: !existingUser,
             locale,
           }),
         });

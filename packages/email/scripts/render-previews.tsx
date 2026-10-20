@@ -44,6 +44,19 @@ for (const locale of ["zh", "en"] as EmailLocale[]) {
       baseUrl,
       locale,
     }),
+    "magic-link-new": MagicLinkEmail({
+      name,
+      verifyUrl: `${baseUrl}/api/auth/magic-link/verify?token=xxxx`,
+      baseUrl,
+      newUser: true,
+      locale,
+    }),
+    "verify-link": VerificationEmail({
+      name,
+      verifyUrl: `${baseUrl}/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.xxxx&callbackURL=${pre || "/"}`,
+      baseUrl,
+      locale,
+    }),
   };
   for (const [key, el] of Object.entries(emails)) {
     const file = join(out, `${key}-${locale}.html`);

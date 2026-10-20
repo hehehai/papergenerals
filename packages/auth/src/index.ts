@@ -73,8 +73,8 @@ export function createAuth() {
           fromName: EMAIL_TEXT[locale].brand,
           renderData: VerificationEmail({
             name: userName,
+            // `token` is a long signed string, not a code to type: link only.
             verifyUrl: url,
-            verifyCode: token,
             baseUrl: getAppBaseUrl(),
             locale,
           }),
