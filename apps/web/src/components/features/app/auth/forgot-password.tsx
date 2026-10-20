@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { AuthCard, AuthLink, GuestLink, MailNote } from "./auth-card";
 import { ForgotPasswordEmail } from "./forgot-password-email";
+import { captchaFetchOptions, useTurnstile } from "./turnstile-widget";
 
 export const ForgotPassword = () => {
   const c = useIntlayer("auth");
@@ -16,15 +17,19 @@ export const ForgotPassword = () => {
   const [emailSent, setEmailSent] = useState(false);
   const [email, setEmail] = useState("");
   const [isPending, setIsPending] = useState(false);
+  const turnstile = useTurnstile();
 
   const handleEmailSubmit = async (data: ResetPasswordEmailFormData) => {
     setEmail(data.email);
     setIsPending(true);
 
     try {
+      const token = await turnstile.getToken();
+      if (token === null) return;
       const { error } = await authClient.emailOtp.sendVerificationOtp({
         email: data.email,
         type: "forget-password",
+        fetchOptions: captchaFetchOptions(token),
       });
       if (error) {
         toast.error(authError(error, c.signIn.codeFailed.value));
@@ -36,6 +41,7 @@ export const ForgotPassword = () => {
       toast.error(thrownError(err, c.signIn.codeFailed.value));
     } finally {
       setIsPending(false);
+      turnstile.consumeToken();
     }
   };
 
@@ -90,6 +96,7 @@ export const ForgotPassword = () => {
       title={c.forgot.title}
     >
       <ForgotPasswordEmail onSubmit={handleEmailSubmit}>
+        {turnstile.widget}
         <DoodleButton block loading={isPending} tone="red" type="submit">
           {isPending ? c.sending : c.signIn.sendCode}
         </DoodleButton>

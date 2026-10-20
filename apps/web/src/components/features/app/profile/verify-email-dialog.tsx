@@ -14,6 +14,7 @@ import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { useLocalizedPath } from "@/lib/i18n";
 import { verifyEmailDialog } from "@/stores/handlers";
+import { captchaFetchOptions, useTurnstile } from "../auth/turnstile-widget";
 
 export function VerifyEmailDialog() {
   return (
@@ -29,6 +30,7 @@ function VerifyEmailContent({ email }: { email: string }) {
   const localizedPath = useLocalizedPath();
   const [isSending, setIsSending] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const turnstile = useTurnstile();
 
   const handleSendVerification = async () => {
     if (!email) {
@@ -38,9 +40,12 @@ function VerifyEmailContent({ email }: { email: string }) {
 
     setIsSending(true);
     try {
+      const token = await turnstile.getToken();
+      if (token === null) return;
       const { error } = await authClient.sendVerificationEmail({
         email,
         callbackURL: localizedPath("/"),
+        fetchOptions: captchaFetchOptions(token),
       });
 
       if (error) {
@@ -53,6 +58,7 @@ function VerifyEmailContent({ email }: { email: string }) {
       toast.error(thrownError(err, c.verifyMailFailed.value));
     } finally {
       setIsSending(false);
+      turnstile.consumeToken();
     }
   };
 
@@ -111,6 +117,7 @@ function VerifyEmailContent({ email }: { email: string }) {
           {c.verifyEmail.almost}
         </StickyNote>
       </div>
+      {turnstile.widget}
       <DialogFooter className="border-ink/15 border-t-2 border-dashed bg-transparent">
         <DoodleButton onClick={handleClose} size="sm" tone="ghost">
           {c.cancel}

@@ -182,7 +182,7 @@ const authErrorsContent = {
         zh: "你的账号已被封禁，如有疑问请联系我们",
         en: "Your account has been banned. Contact us if you think this is a mistake.",
       }),
-      // Captcha plugin (Cloudflare Turnstile on sign-up)
+      // Captcha plugin (Cloudflare Turnstile on sign-up, sign-in and emails)
       VERIFICATION_FAILED: t({
         zh: "人机验证没通过，请刷新页面后再试",
         en: "The robot check didn’t pass. Please refresh the page and try again.",

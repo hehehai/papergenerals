@@ -1,5 +1,6 @@
 /**
- * Cloudflare Turnstile (bot check on email sign-up).
+ * Cloudflare Turnstile (bot check on sign-up, sign-in and every auth
+ * endpoint that sends an email; see packages/auth/src/plugins/captcha.ts).
  *
  * Site key: `VITE_TURNSTILE_SITE_KEY` (build time, public). In development
  * without one, Cloudflare's documented always-pass test key is used so local
