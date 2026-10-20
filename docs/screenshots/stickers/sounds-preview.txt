@@ -1,0 +1,32 @@
+贴图音效试听 sounds-preview.mp3（Web Audio 代码合成，生产构建里的同一段代码离线渲染；音量已归一化）
+起始秒数	编号	中文名	English	id	音效
+0.3	1	好棋	Nice move	nice	ding
+2.0	2	鼓掌	Clap clap	clap	clap
+3.7	3	妙手	Genius	genius	ding
+5.4	4	厉害	You rule	crown	fanfare
+7.1	5	666	666	666	bounce
+8.8	6	稳	Rock solid	solid	thud
+10.5	7	加油	Go go go	cheer	bounce
+12.2	8	哇	Wow	wow	ooh
+13.9	9	吓一跳	Yikes	jump	boing
+15.6	10	啊这	Uh…	sweat	drip
+17.3	11	不会吧	No way	no-way	gasp
+19.0	12	问号	Huh?	huh	huh
+20.7	13	吃瓜	Grab a melon	melon	crunch
+22.4	14	喝茶	Sipping tea	tea	sip
+24.1	15	爆米花	Popcorn	popcorn	pop
+25.8	16	偷笑	Hehe	giggle	giggle
+27.5	17	哈哈哈	LOL	lol	giggle
+29.2	18	将军	Check!	check	checkmate
+30.9	19	吃掉啦	Chomp	chomp	crunch
+32.6	20	炮来了	Boom	boom	boom
+34.3	21	马跳日	Leap!	leap	whoosh
+36.0	22	王车易位	Castle!	castle	whoosh
+37.7	23	升变	Promotion	promote	fanfare
+39.4	24	握手言和	Draw?	handshake	chime
+41.1	25	再来一局	Again!	again	chime
+42.8	26	好紧张	So tense	nervous	ticktock
+44.5	27	哭哭	Sob	cry	sob
+46.2	28	生气	Grr	angry	grumble
+47.9	29	比心	Love it	love	heartbeat
+49.6	30	困了	Zzz	sleepy	snore

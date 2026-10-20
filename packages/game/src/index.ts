@@ -12,6 +12,7 @@ export * from "./stored-moves";
 export * from "./ai-polish";
 export * from "./avatar";
 export * from "./avatar-schema";
+export * from "./emotes";
 export * from "./chess/index";
 export * from "./tutor";
 export * from "./xiangqi/explain";

@@ -21,6 +21,7 @@
     "test": "vp test run",
     "tutorial:audio": "node scripts/tutorial-audio.mjs",
     "fonts": "node scripts/fonts.mjs",
+    "emotes": "node scripts/emotes.mjs",
     "fonts:check": "node scripts/fonts.mjs --check"
   },
   "dependencies": {

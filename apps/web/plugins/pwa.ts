@@ -14,7 +14,7 @@
  * the font files pages ask for (the CJK subsets go to Chinese visitors only,
  * see `locale`), and the public/ files with fixed names (sounds, icons,
  * cursors, manifests). The rest of /assets is cached the first time it is
- * used. A hand-written worker instead of vite-plugin-pwa / Workbox: pages are
+ * used (e.g. the sticker sheets, emotes-0/1/2.webp). A hand-written worker instead of vite-plugin-pwa / Workbox: pages are
  * rendered by the Worker per language (no index.html to fall back to), the
  * build runs in Vite's environments (client + ssr) with the Cloudflare plugin,
  * and the update must wait for games to end — see the handoff of P3.
@@ -169,6 +169,10 @@ export function serviceWorker(): Plugin {
             /-glyphs-[\w-]+\.woff2$|-latin-\d+-normal-[\w-]+\.woff2$/.test(n)
           )
             precache.push(url(n));
+          // the sticker sheets (贴图) are cached the first time a room
+          // shows one, like the other /assets files: not every visitor needs
+          // their ~400 KB
+          else if (/\/emotes-\d-[\w-]+\.webp$/.test(n)) continue;
           else if (
             /\.(svg|png|webp|avif|jpe?g|mp3)$/.test(n) &&
             (typeof f.source === "string"

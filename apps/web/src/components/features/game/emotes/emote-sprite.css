@@ -1,0 +1,212 @@
+/*
+ * An emote from the sprite sheets (emote-sprite.tsx): three stacked layers,
+ * one per flipbook frame, shown in turn (the pencil lines boil, things hop
+ * or fall), and a motion preset on the whole sticker (game/emotes/motion.ts).
+ * Nothing moves with prefers-reduced-motion.
+ */
+.pg-emote {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  --n: infinite;
+}
+.pg-emote[data-play="once"] {
+  --n: 3;
+  --m: 1;
+}
+.pg-emote > i {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: calc(var(--s) * 6) calc(var(--s) * 5);
+  background-position: calc(var(--x) * var(--s) * -1)
+    calc(var(--y) * var(--s) * -1);
+}
+.pg-emote > i + i {
+  opacity: 0;
+}
+.pg-emote[data-play] > i {
+  animation: pg-emote-f0 0.48s step-end var(--n);
+}
+.pg-emote[data-play] > i:nth-child(2) {
+  animation-name: pg-emote-f1;
+}
+.pg-emote[data-play] > i:nth-child(3) {
+  animation-name: pg-emote-f2;
+}
+@keyframes pg-emote-f0 {
+  0% {
+    opacity: 1;
+  }
+  33.333% {
+    opacity: 0;
+  }
+}
+@keyframes pg-emote-f1 {
+  0% {
+    opacity: 0;
+  }
+  33.333% {
+    opacity: 1;
+  }
+  66.666% {
+    opacity: 0;
+  }
+}
+@keyframes pg-emote-f2 {
+  0% {
+    opacity: 0;
+  }
+  66.666% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.pg-emote[data-play] {
+  animation: 0.96s ease-in-out var(--m, var(--n));
+}
+.pg-emote[data-play][data-motion="pulse"] {
+  animation-name: pg-emote-pulse;
+}
+.pg-emote[data-play][data-motion="shake"] {
+  animation-name: pg-emote-shake;
+  animation-duration: 0.48s;
+}
+.pg-emote[data-play][data-motion="hop"] {
+  animation-name: pg-emote-hop;
+}
+.pg-emote[data-play][data-motion="float"] {
+  animation-name: pg-emote-float;
+  animation-duration: 1.92s;
+}
+.pg-emote[data-play][data-motion="wiggle"] {
+  animation-name: pg-emote-wiggle;
+}
+.pg-emote[data-play][data-motion="sway"] {
+  animation-name: pg-emote-sway;
+  animation-duration: 1.44s;
+}
+@keyframes pg-emote-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.1);
+  }
+  50% {
+    transform: scale(0.97);
+  }
+}
+@keyframes pg-emote-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3%) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(3%) rotate(2deg);
+  }
+}
+@keyframes pg-emote-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  35% {
+    transform: translateY(-12%) scale(0.97, 1.04);
+  }
+  60% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+  75% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes pg-emote-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5%);
+  }
+}
+@keyframes pg-emote-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes pg-emote-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-emote,
+  .pg-emote > i {
+    animation: none !important;
+  }
+  .pg-emote > i + i {
+    display: none;
+  }
+}
+
+/* A bench reaction: pops up, stays, fades (2.5 s in all). */
+.pg-emote-bubble {
+  animation: pg-emote-bubble 2.5s ease-out both;
+}
+@keyframes pg-emote-bubble {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 30%) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -6%) scale(1.08);
+  }
+  20% {
+    transform: translate(-50%, 0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -8%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -30%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-emote-bubble {
+    animation: pg-emote-fade 2.5s linear both;
+  }
+  @keyframes pg-emote-fade {
+    0%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}

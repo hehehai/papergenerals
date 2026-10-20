@@ -36,6 +36,7 @@ const EXCLUDED = {
   "routes/{-$locale}/(app)/dev.doodle.tsx": "dev preview page",
   "routes/{-$locale}/(app)/dev.sets.tsx": "dev preview page",
   "routes/{-$locale}/(app)/dev.avatars.tsx": "dev preview page",
+  "routes/{-$locale}/(app)/dev.stickers.tsx": "dev preview page",
   // paid plans are hidden (site.billingEnabled = false): /prices and
   // /account/subscription are 404; translate them when billing comes back
   "routes/{-$locale}/(app)/prices.tsx": "hidden billing",

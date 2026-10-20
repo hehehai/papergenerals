@@ -5,7 +5,13 @@
  * settings. Sample files (a few KB each, /audio/*.mp3) are fetched only once
  * sound is enabled and cached decoded. Nothing runs on the server.
  */
-import type { SetPieceType, Side, SoundPresetId } from "@papergenerals/game";
+import type {
+  EmoteId,
+  SetPieceType,
+  Side,
+  SoundPresetId,
+} from "@papergenerals/game";
+import { EMOTE_STYLE } from "../emotes/motion";
 import { MusicLoop } from "./music";
 import {
   type AudioBus,
@@ -74,6 +80,9 @@ class AudioEngine {
   private installed = false;
   private lastGesture = -Infinity;
   private settings: AudioSettings = getAudioSettings();
+  /** Emote sounds (loaded with the first one) and when the last ones played. */
+  private emoteSounds: Promise<typeof import("./emote-sounds")> | null = null;
+  private emoteTimes: number[] = [];
   readonly log: LogEntry[] = [];
 
   /** Client only: listen for gestures and settings changes (idempotent). */
@@ -292,6 +301,36 @@ class AudioEngine {
     }
   }
 
+  /**
+   * A sticker's sound (贴图音效): sfx bus, only with 贴图音效 on. Never a
+   * crowd: at most one every EMOTE_GAP_MS and EMOTE_BURST in 3 s (a burst
+   * of stickers sounds like one).
+   */
+  emote(id: EmoteId, { preview = false } = {}) {
+    if (preview) this.unlock();
+    if (!this.settings.emotes && !preview) return;
+    const now = performance.now();
+    this.emoteTimes = this.emoteTimes.filter((t) => now - t < 3000);
+    const last = this.emoteTimes.at(-1);
+    if (
+      !preview &&
+      ((last !== undefined && now - last < EMOTE_GAP_MS) ||
+        this.emoteTimes.length >= EMOTE_BURST)
+    )
+      return;
+    if (!this.canPlay("sfx", `emote:${id}`) && !preview) return;
+    this.emoteTimes.push(now);
+    this.emoteSounds ??= import("./emote-sounds");
+    void this.emoteSounds.then((m) => {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      const play = () =>
+        m.EMOTE_SOUNDS[EMOTE_STYLE[id].sound](this.voiceAt("sfx", 1));
+      if (ctx.state === "running") play();
+      else if (preview) void ctx.resume().then(play);
+    });
+  }
+
   /** A piece's voice (棋子语音 bus). */
   pieceVoice(
     type: SetPieceType,
@@ -358,6 +397,9 @@ class AudioEngine {
     }
   }
 }
+
+const EMOTE_GAP_MS = 350;
+const EMOTE_BURST = 4;
 
 /** The one engine (inert on the server). */
 export const audio = new AudioEngine();

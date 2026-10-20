@@ -17,7 +17,7 @@ export interface Voice {
 
 // ---------------------------------------------------------------- primitives
 
-interface ToneOpts {
+export interface ToneOpts {
   type?: OscillatorType;
   /** Frequency at start (Hz, before the pitch multiplier). */
   f: number;
@@ -36,7 +36,7 @@ interface ToneOpts {
   lp?: number;
 }
 
-function tone(v: Voice, o: ToneOpts) {
+export function tone(v: Voice, o: ToneOpts) {
   const { ctx } = v;
   const t0 = v.t + (o.at ?? 0);
   const t1 = t0 + o.dur;
@@ -97,7 +97,7 @@ function noiseBuffer(ctx: BaseAudioContext) {
   return b;
 }
 
-interface NoiseOpts {
+export interface NoiseOpts {
   at?: number;
   dur: number;
   gain: number;
@@ -107,7 +107,7 @@ interface NoiseOpts {
   attack?: number;
 }
 
-function noise(v: Voice, o: NoiseOpts) {
+export function noise(v: Voice, o: NoiseOpts) {
   const { ctx } = v;
   const t0 = v.t + (o.at ?? 0);
   const t1 = t0 + o.dur;
@@ -127,7 +127,7 @@ function noise(v: Voice, o: NoiseOpts) {
 }
 
 /** A woody "tok" (木鱼 / hoof). */
-function tok(v: Voice, at: number, f: number, gain: number) {
+export function tok(v: Voice, at: number, f: number, gain: number) {
   tone(v, { f, at, dur: 0.09, gain, attack: 0.002 });
   tone(v, { f: f * 2.7, at, dur: 0.04, gain: gain * 0.35, attack: 0.002 });
   noise(v, { at, dur: 0.025, gain: gain * 0.25, f: f * 3, q: 2 });
