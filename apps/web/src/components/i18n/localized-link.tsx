@@ -41,8 +41,8 @@ export const toLocaleRoute = (to: LocalizedTo) =>
     : `/${LOCALE_ROUTE}${to}`) as LinkComponentProps["to"];
 
 /**
- * `<Link>` that keeps the current language: `/about` becomes `/en/about` on
- * English pages and stays `/about` on Chinese ones. Use it (and
+ * `<Link>` that keeps the current language: `/about` becomes `/zh/about` on
+ * Chinese pages and stays `/about` on English ones. Use it (and
  * `useLocalizedNavigate`) for every link to a user page.
  */
 export function LocalizedLink({

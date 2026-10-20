@@ -14,7 +14,7 @@ export interface SwBuild {
   locale: Record<"zh" | "en", string[]>;
   /** Files of public/ (fixed names) → content revision. */
   statics: Record<string, string>;
-  /** Pages kept for offline use after the first visit (without /en). */
+  /** Pages kept for offline use after the first visit (English paths: /zh is added for Chinese). */
   pages: string[];
 }
 

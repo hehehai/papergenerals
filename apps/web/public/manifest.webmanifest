@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "纸上谈兵 · Paper Generals",
-  "short_name": "纸上谈兵",
-  "description": "手绘纸张风格的 3D 棋类小游戏：中国象棋和国际象棋，和朋友开房间对战、和电脑下棋、跟小老师学下棋，还能自己画棋子。免费，打开网页就能玩，离线也能和电脑下。",
-  "lang": "zh-CN",
+  "name": "Paper Generals",
+  "short_name": "Paper Generals",
+  "description": "A hand-drawn 3D board game on notebook paper: chess and xiangqi (Chinese chess). Play friends in a room, play the computer, learn with two little teachers, and draw your own pieces. Free, right in the browser — and the computer plays offline too.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
@@ -40,9 +40,9 @@
   ],
   "shortcuts": [
     {
-      "name": "人机对战",
-      "short_name": "人机对战",
-      "description": "和电脑下一盘（离线也能玩）",
+      "name": "Play the computer",
+      "short_name": "vs Computer",
+      "description": "A game against the computer (works offline)",
       "url": "/ai",
       "icons": [
         {
@@ -53,9 +53,9 @@
       ]
     },
     {
-      "name": "创建房间",
-      "short_name": "开房间",
-      "description": "开一个房间，把链接发给朋友",
+      "name": "Create a room",
+      "short_name": "New room",
+      "description": "Open a room and send the link to a friend",
       "url": "/?create=room",
       "icons": [
         {
@@ -66,9 +66,9 @@
       ]
     },
     {
-      "name": "学下棋",
-      "short_name": "学下棋",
-      "description": "两位小老师一步一步教你",
+      "name": "Learn to play",
+      "short_name": "Learn",
+      "description": "Two little teachers show you step by step",
       "url": "/learn",
       "icons": [
         {
@@ -79,9 +79,9 @@
       ]
     },
     {
-      "name": "棋子工坊",
-      "short_name": "工坊",
-      "description": "画一套自己的棋子",
+      "name": "Piece workshop",
+      "short_name": "Workshop",
+      "description": "Draw your own set of pieces",
       "url": "/workshop",
       "icons": [
         {

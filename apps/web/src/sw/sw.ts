@@ -345,12 +345,13 @@ async function warmPages(urls: string[]) {
     urls.filter((u) => !have.has(pageKey(new URL(u)))),
     2,
     async (u) => {
-      // The page's language (the server would otherwise pick one from the
-      // browser's: a Chinese page asked for in the background must stay one).
-      const en = /^\/en(\/|$)/.test(new URL(u).pathname);
+      // The page's language: /zh pages are Chinese anyway; for the English
+      // ones (no prefix) the server would otherwise pick one from the
+      // browser's and redirect a Chinese browser (a redirect isn't stored).
+      const zh = /^\/zh(\/|$)/.test(new URL(u).pathname);
       const res = await fetch(u, {
         credentials: "same-origin",
-        headers: { "accept-language": en ? "en" : "zh-CN,zh;q=0.9" },
+        headers: { "accept-language": zh ? "zh-CN,zh;q=0.9" : "en" },
       });
       if (storable(res, pageKey(new URL(u))))
         await cache.put(pageKey(new URL(u)), res);

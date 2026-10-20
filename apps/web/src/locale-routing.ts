@@ -1,64 +1,124 @@
 /**
- * Locale routing for the Worker (zh default without prefix, en under /en).
+ * Locale routing for the Worker: English is the default language and has no
+ * prefix, Chinese lives under /zh (docs/多语言开发.md §1). Runs in the Worker
+ * entry (src/server.ts) before the router, so `vite dev`, `vite preview` and
+ * production behave the same (Intlayer's own proxy is a Vite / Nitro
+ * middleware, and there is no Nitro on Cloudflare Workers — see
+ * intlayer.config.ts `routing.enableProxy`).
  *
- * Intlayer's official TanStack Start setup runs this as a Vite dev/preview
- * middleware plus a Nitro server middleware in production. This app runs on
- * Cloudflare Workers through @cloudflare/vite-plugin — there is no Nitro, so
- * the production middleware would never run, and the Vite one would only run
- * in `vite dev` (with different, URL-only behaviour). Instead the Worker entry
- * (src/server.ts) calls Intlayer's own Fetch-API proxy handler
- * (`vite-intlayer/web-proxy-handler`, the same code the Nitro handler wraps)
- * for page requests, so dev, `vite preview` and production behave the same:
+ * - `/zh/...`              → Chinese, served as is; the INTLAYER_LOCALE
+ *                            cookie becomes zh (when it isn't already).
+ * - `/en/...`              → 301 to `/...` (English has no prefix any more;
+ *                            links shared before keep working) and the cookie
+ *                            becomes en.
+ * - `/...` (no prefix)     → the cookie's language (the visitor picked one in
+ *                            the header switcher or followed a /zh or /en
+ *                            link), else the browser's Accept-Language:
+ *                            Chinese → 302 to `/zh/...`, everything else
+ *                            (crawlers too) → English, served as is.
  *
- * - `/en/...`                → English, served as is.
- * - `/zh/...`                → 302 to `/...` (default language has no prefix)
- *                              and the INTLAYER_LOCALE cookie is set to zh.
- * - `/...` (no prefix)       → language from the INTLAYER_LOCALE cookie, else
- *                              the browser's Accept-Language, else zh; English
- *                              → 302 to `/en/...`, Chinese → served as is.
+ * The query string is kept on every redirect (`/r/CODE?watch=1`).
  *
- * The cookie is written when the visitor picks a language in the header
- * switcher (client side) or follows a `/zh/...` link, so the choice sticks.
- *
- * Not localized (never redirected): /api (oRPC, auth, room WebSockets),
- * /panel (admin, Chinese only), /media, TanStack internals (/_serverFn…)
- * and files (anything with an extension).
+ * Not localized (never redirected): non-GET/HEAD requests, WebSocket
+ * upgrades, /api (oRPC, auth, rooms), /panel (admin, Chinese only), /media,
+ * TanStack internals (/_serverFn…), /dev-sw, and files (a last segment with
+ * an extension: /sitemap.xml, /llms.txt, /sw.js…). Static files of public/
+ * and the build are answered by Cloudflare's asset layer before the Worker.
  */
-import * as configuration from "@intlayer/config/built";
-import { createIntlayerWebProxyHandler } from "vite-intlayer/web-proxy-handler";
-
-const proxy = createIntlayerWebProxyHandler({
-  configuration: configuration as never,
-});
+import {
+  browserLocale,
+  cookieLocale,
+  LOCALE_COOKIE,
+  type SiteLocale,
+} from "@papergenerals/common/locale";
 
 const UNLOCALIZED = /^\/(?:api|panel|media|dev-sw|_[^/]*)(?:\/|$)/;
+const FILE = /\/[^/]*\.[a-z0-9]{1,12}$/i;
+/** The language prefix of a path: `/zh`, `/zh/...`, `/en`, `/en/...`. */
+const PREFIX = /^\/(zh|en)(?=\/|$)/;
+
+/** One year, like the cookie the header switcher writes (intlayer.config.ts). */
+const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 
 export type LocaleRouting =
   | { kind: "response"; response: Response }
   | { kind: "next"; request: Request; headers: Headers };
 
+export const localeCookie = (locale: SiteLocale) =>
+  `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax`;
+
+function redirect(location: string, status: 301 | 302, cookie?: SiteLocale) {
+  const headers = new Headers({
+    location,
+    // The answer depends on the cookie and the browser's language (302), or
+    // sets the cookie (301): don't let a cache keep it.
+    "cache-control": "private, no-cache",
+    vary: "Cookie, Accept-Language",
+  });
+  if (cookie) headers.append("set-cookie", localeCookie(cookie));
+  return new Response(null, { status, headers });
+}
+
 export function routeLocale(request: Request): LocaleRouting {
   const url = new URL(request.url);
+  const path = url.pathname;
   const page =
     (request.method === "GET" || request.method === "HEAD") &&
-    !UNLOCALIZED.test(url.pathname) &&
+    !UNLOCALIZED.test(path) &&
+    !FILE.test(path) &&
     request.headers.get("upgrade")?.toLowerCase() !== "websocket";
   if (!page) return { kind: "next", request, headers: new Headers() };
 
-  const outcome = proxy({ url, headers: request.headers });
-  if (outcome.kind === "response") return outcome;
-  const next = outcome.rewrittenPath
-    ? new Request(new URL(outcome.rewrittenPath, url.origin), request)
-    : request;
-  return { kind: "next", request: next, headers: outcome.headers };
+  const saved = cookieLocale(request.headers.get("cookie"));
+  const prefix = PREFIX.exec(path)?.[1] as SiteLocale | undefined;
+
+  if (prefix === "en") {
+    // Old English address: the same page without the prefix, for good.
+    const rest = path.slice(3) || "/";
+    return {
+      kind: "response",
+      response: redirect(
+        rest + url.search,
+        301,
+        saved === "en" ? undefined : "en"
+      ),
+    };
+  }
+
+  if (prefix === "zh") {
+    const headers = new Headers();
+    if (saved !== "zh") headers.append("set-cookie", localeCookie("zh"));
+    return { kind: "next", request, headers };
+  }
+
+  // No prefix: English unless this visitor wants Chinese.
+  const locale = saved ?? browserLocale(request.headers.get("accept-language"));
+  if (locale === "zh")
+    return {
+      kind: "response",
+      response: redirect(
+        (path === "/" ? "/zh" : `/zh${path}`) + url.search,
+        302
+      ),
+    };
+  return {
+    kind: "next",
+    request,
+    headers: new Headers({ vary: "Cookie, Accept-Language" }),
+  };
 }
 
-/** Adds the proxy's outgoing headers (e.g. Set-Cookie) to a response. */
+/** Adds the routing's outgoing headers (Set-Cookie, Vary) to a response. */
 export function withLocaleHeaders(response: Response, headers: Headers) {
   if ([...headers.keys()].length === 0) return response;
   // A WebSocket upgrade response can't be re-wrapped (never localized anyway).
   if (response.status === 101) return response;
   const out = new Response(response.body, response);
-  for (const [name, value] of headers) out.headers.append(name, value);
+  for (const [name, value] of headers) {
+    if (name === "vary") {
+      const have = out.headers.get("vary");
+      out.headers.set("vary", have ? `${have}, ${value}` : value);
+    } else out.headers.append(name, value);
+  }
   return out;
 }

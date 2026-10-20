@@ -47,6 +47,29 @@ export const ORIGIN = (process.env.ORIGIN || "http://localhost:3036").replace(
   ""
 );
 
+/**
+ * The address of a page in a language. Pages are written without a prefix
+ * (`/learn`); English has none, Chinese is under /zh. PATHS=legacy measures
+ * a build from before English became the default (Chinese without a
+ * prefix, English under /en) with the same page list.
+ */
+export function langPath(p, lang, scheme = process.env.PATHS) {
+  const legacy = scheme === "legacy";
+  const prefix = legacy
+    ? lang === "en"
+      ? "/en"
+      : ""
+    : lang === "zh"
+      ? "/zh"
+      : "";
+  if (!prefix) return p;
+  return p === "/"
+    ? prefix
+    : p.startsWith("/?")
+      ? prefix + p.slice(1)
+      : prefix + p;
+}
+
 export async function launch(extraArgs = []) {
   return chromium.launch({
     executablePath: CHROME,
@@ -105,7 +128,7 @@ PROFILES.slow = {
 export async function newContext(
   browser,
   profile,
-  { lang = "zh", viewport } = {}
+  { lang = "en", viewport } = {}
 ) {
   const pr = PROFILES[profile];
   const ctx = await browser.newContext({

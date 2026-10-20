@@ -17,7 +17,7 @@ export const ResetPasswordEmail = ({
   verifyCode,
   verifyUrl,
   baseUrl,
-  locale = "zh",
+  locale = "en",
 }: ResetPasswordEmailProps) => {
   const t = EMAIL_TEXT[locale].reset;
   return (

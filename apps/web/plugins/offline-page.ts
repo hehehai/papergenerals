@@ -1,8 +1,8 @@
 /**
  * /offline.html: what the service worker shows for a page that was never
  * opened before and can't be loaded now. One static page for both
- * languages (English under /en/…, picked from the address it stands in
- * for), the site's CSS (fonts, paper) and hand-drawn SVG; links to the two
+ * languages (Chinese under /zh/…, English without a prefix — picked from the
+ * address it stands in for), the site's CSS (fonts, paper) and hand-drawn SVG; links to the two
  * things that work offline. Words come from pwa.content.ts `offlinePage`.
  */
 
@@ -30,26 +30,26 @@ export function offlineHtml({
   css: string[];
   words: Record<"zh" | "en", OfflineWords>;
 }): string {
-  const zh = words.zh;
+  const en = words.en;
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f4efe3">
-<title>${esc(zh.title)} · 纸上谈兵</title>
+<title>${esc(en.title)} · Paper Generals</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
 <script>
 (function () {
   var W = ${JSON.stringify(words)};
-  var en = /^\\/en(\\/|$)/.test(location.pathname);
-  var w = en ? W.en : W.zh;
-  document.documentElement.lang = en ? "en" : "zh-CN";
-  document.title = w.title + (en ? " · Paper Generals" : " · 纸上谈兵");
+  var zh = /^\\/zh(\\/|$)/.test(location.pathname);
+  var w = zh ? W.zh : W.en;
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.title = w.title + (zh ? " · 纸上谈兵" : " · Paper Generals");
   document.addEventListener("DOMContentLoaded", function () {
-    var p = en ? "/en" : "";
+    var p = zh ? "/zh" : "";
     document.querySelectorAll("[data-w]").forEach(function (el) {
       el.textContent = w[el.getAttribute("data-w")];
     });
@@ -92,13 +92,13 @@ ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
     <g class="zz" stroke="#8a9ae0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M118 14h10l-10 11h10"/><path d="M134 2h7l-7 8h7"/></g>
     <g transform="translate(8 92)" stroke-linecap="round"><path d="M0 8h34" stroke="#5a5560" stroke-width="2.6" stroke-dasharray="5 6"/><path d="M38 1l10 14M48 1L38 15" stroke="#e0572e" stroke-width="3"/></g>
   </svg>
-  <h1 data-w="title">${esc(zh.title)}</h1>
-  <p data-w="text">${esc(zh.text)}</p>
+  <h1 data-w="title">${esc(en.title)}</h1>
+  <p data-w="text">${esc(en.text)}</p>
   <div class="row">
-    <a class="btn ai" id="ai" href="/ai"><span data-w="ai">${esc(zh.ai)}</span></a>
-    <a class="btn learn" id="learn" href="/learn"><span data-w="learn">${esc(zh.learn)}</span></a>
+    <a class="btn ai" id="ai" href="/ai"><span data-w="ai">${esc(en.ai)}</span></a>
+    <a class="btn learn" id="learn" href="/learn"><span data-w="learn">${esc(en.learn)}</span></a>
   </div>
-  <button class="retry" id="retry" type="button" data-w="retry">${esc(zh.retry)}</button>
+  <button class="retry" id="retry" type="button" data-w="retry">${esc(en.retry)}</button>
 </main>
 </body>
 </html>

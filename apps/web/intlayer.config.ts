@@ -3,15 +3,17 @@ import { type IntlayerConfig, Locales } from "intlayer";
 /**
  * 中英双语（Intlayer）。约定见 docs/多语言开发.md。
  *
- * - 中文是默认语言，网址不带前缀（/、/workshop）；英文走 /en/...
- * - 语言判断与重定向在 Worker 入口 src/server.ts 里做（Cloudflare Workers
+ * - 英文是默认语言，网址不带前缀（/、/workshop）；中文走 /zh/...
+ *   （旧的 /en/... 网址 301 到不带前缀的地址）
+ * - 语言判断与重定向在 Worker 入口 src/server.ts → src/locale-routing.ts
+ *   里做（Cloudflare Workers
  *   上没有 Nitro，vite-intlayer 自带的 dev/preview 中间件因此关闭，
  *   开发和生产走同一段代码）。
  */
 const config: IntlayerConfig = {
   internationalization: {
-    locales: [Locales.CHINESE, Locales.ENGLISH],
-    defaultLocale: Locales.CHINESE,
+    locales: [Locales.ENGLISH, Locales.CHINESE],
+    defaultLocale: Locales.ENGLISH,
     // Every `t()` must have both zh and en — a missing one is a type error.
     strictMode: "strict",
   },

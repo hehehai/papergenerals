@@ -18,7 +18,7 @@ describe("analytics scope", () => {
     expect(isUntrackedPath("/panel")).toBe(true);
     expect(isUntrackedPath("/panel/users")).toBe(true);
     expect(isUntrackedPath("/")).toBe(false);
-    expect(isUntrackedPath("/en/ai")).toBe(false);
+    expect(isUntrackedPath("/zh/ai")).toBe(false);
     expect(isUntrackedPath("/panelists")).toBe(false);
   });
 });

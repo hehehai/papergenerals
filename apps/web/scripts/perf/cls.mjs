@@ -7,7 +7,7 @@
  * Prints every layout-shift entry (time, value) with the elements that
  * moved and their rectangles before → after.
  */
-import { arg, BASE, launch, newContext, throttle } from "./lib.mjs";
+import { arg, BASE, langPath, launch, newContext, throttle } from "./lib.mjs";
 
 const path = process.argv[2] ?? "/";
 const profile = arg("profile", "mobile");
@@ -38,7 +38,10 @@ await ctx.addInitScript(() => {
 });
 const p = await ctx.newPage();
 await throttle(p, profile);
-await p.goto(`${BASE}${path}`, { waitUntil: "load", timeout: 90000 });
+await p.goto(`${BASE}${langPath(path, lang)}`, {
+  waitUntil: "load",
+  timeout: 90000,
+});
 await p.waitForTimeout(profile === "mobile" ? 25000 : 8000);
 const shifts = await p.evaluate(() => window.__shifts);
 let total = 0;

@@ -3,11 +3,18 @@
  *
  * 1. `x-pg-locale` header — the web app's auth client sends the page
  *    language with every Better Auth request (apps/web lib/auth-client.ts);
- * 2. the Referer's path (`/en/...`);
+ * 2. the Referer's path (`/zh/...` → zh; old `/en/...` → en);
  * 3. the `INTLAYER_LOCALE` cookie (the language the visitor picked);
- * 4. `Accept-Language` (English first → en);
- * otherwise Chinese.
+ * 4. `Accept-Language` (Chinese wanted more than English → zh);
+ * otherwise English (the site's default language).
  */
+import {
+  browserLocale,
+  cookieLocale,
+  DEFAULT_SITE_LOCALE,
+  isSiteLocale,
+} from "@papergenerals/common/locale";
+
 export type RequestLocale = "zh" | "en";
 
 export const LOCALE_HEADER = "x-pg-locale";
@@ -21,26 +28,24 @@ export function requestLocale(
       : source && "headers" in source
         ? (source.headers ?? null)
         : null;
-  if (!headers) return "zh";
+  if (!headers) return DEFAULT_SITE_LOCALE;
   const explicit = headers.get(LOCALE_HEADER);
-  if (explicit === "en" || explicit === "zh") return explicit;
+  if (isSiteLocale(explicit)) return explicit;
   const referer = headers.get("referer");
   if (referer) {
     try {
-      const path = new URL(referer).pathname;
-      if (path === "/en" || path.startsWith("/en/")) return "en";
+      const prefix = /^\/(zh|en)(?:\/|$)/.exec(new URL(referer).pathname)?.[1];
+      if (isSiteLocale(prefix)) return prefix;
     } catch {
       // not a URL
     }
   }
-  const cookie = /(?:^|;\s*)INTLAYER_LOCALE=(\w+)/.exec(
-    headers.get("cookie") ?? ""
-  )?.[1];
-  if (cookie === "en" || cookie === "zh") return cookie;
-  const accept = headers.get("accept-language")?.trim().toLowerCase() ?? "";
-  return accept.startsWith("en") ? "en" : "zh";
+  return (
+    cookieLocale(headers.get("cookie")) ??
+    browserLocale(headers.get("accept-language"))
+  );
 }
 
-/** A page path in the email's language (`/reset-password` → `/en/reset-password`). */
+/** A page path in the email's language (`/reset-password` → `/zh/reset-password`). */
 export const localizedPagePath = (path: string, locale: RequestLocale) =>
-  locale === "en" ? `/en${path}` : path;
+  locale === "zh" ? `/zh${path}` : path;

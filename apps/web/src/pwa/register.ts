@@ -18,7 +18,7 @@ type Locale = "zh" | "en";
 let registration: ServiceWorkerRegistration | null = null;
 let started = false;
 let reloading = false;
-let currentLocale: Locale = "zh";
+let currentLocale: Locale = "en";
 
 const supported = () =>
   typeof navigator !== "undefined" &&

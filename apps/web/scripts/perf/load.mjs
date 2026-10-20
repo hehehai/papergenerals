@@ -10,6 +10,9 @@
  * hydration, first WebGL draw (the 3D board's first frame), bytes on the
  * wire by type, request count, JS heap. Prints medians; writes all runs.
  *
+ * Paths are written without the language (lib.mjs `langPath`; PATHS=legacy
+ * for a build from before English became the default).
+ *
  * BASE (default http://localhost:3037) should be the compressing proxy in
  * front of `vite preview` (scripts/perf/cfproxy.mjs) so sizes and throttled
  * timings are what a CDN would serve.
@@ -19,6 +22,7 @@ import {
   BASE,
   cdpMetrics,
   kb,
+  langPath,
   launch,
   median,
   ms,
@@ -50,7 +54,7 @@ const aiSave = (variant) => ({
 /** name → { path, lang, board: has a 3D board, seed(ctx): local state } */
 export const PAGES = {
   home: { path: "/", lang: "zh", board: true },
-  "home-en": { path: "/en", lang: "en", board: true },
+  "home-en": { path: "/", lang: "en", board: true },
   "ai-setup": { path: "/ai", lang: "zh" },
   "ai-game": {
     path: "/ai?play=xiangqi",
@@ -59,7 +63,7 @@ export const PAGES = {
     seed: { "pg-ai-game:xiangqi": JSON.stringify(aiSave("xiangqi")) },
   },
   "ai-chess-en": {
-    path: "/en/ai?play=chess",
+    path: "/ai?play=chess",
     lang: "en",
     board: true,
     seed: { "pg-ai-game:chess": JSON.stringify(aiSave("chess")) },
@@ -67,7 +71,7 @@ export const PAGES = {
   room: { path: "/r/{code}", lang: "zh", board: true, room: true },
   workshop: { path: "/workshop", lang: "zh", board: true },
   "learn-xq": { path: "/learn/xiangqi", lang: "zh", board: true },
-  "learn-chess-en": { path: "/en/learn/chess", lang: "en", board: true },
+  "learn-chess-en": { path: "/learn/chess", lang: "en", board: true },
   about: { path: "/about", lang: "zh" },
 };
 
@@ -81,7 +85,8 @@ export async function measurePage(browser, name, profile) {
   const page = PAGES[name];
   const ctx = await newContext(browser, profile, { lang: page.lang });
   let room = null;
-  let path = page.path;
+  // (paths without the language: langPath adds /zh, or /en with PATHS=legacy)
+  let path = langPath(page.path, page.lang);
   const seed = { ...page.seed };
   if (page.room) {
     room = await liveRoom("xiangqi", 4);

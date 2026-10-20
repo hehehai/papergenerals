@@ -22,7 +22,7 @@ const baseUrl = process.env.BASE_URL ?? "https://papergenerals.com";
 
 for (const locale of ["zh", "en"] as EmailLocale[]) {
   const name = EMAIL_TEXT[locale].previewName;
-  const pre = locale === "en" ? "/en" : "";
+  const pre = locale === "zh" ? "/zh" : "";
   const emails = {
     verification: VerificationEmail({
       name,

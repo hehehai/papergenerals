@@ -41,8 +41,8 @@ describe("routeRequest", () => {
       key: `${O}/ai`,
     });
     expect(
-      route("/en/learn/xiangqi/?step=horse", { mode: "navigate" })
-    ).toEqual({ kind: "page", key: `${O}/en/learn/xiangqi` });
+      route("/zh/learn/xiangqi/?step=horse", { mode: "navigate" })
+    ).toEqual({ kind: "page", key: `${O}/zh/learn/xiangqi` });
     expect(route("/", { mode: "navigate" })).toEqual({
       kind: "page",
       key: `${O}/`,
@@ -152,28 +152,28 @@ describe("routeRequest", () => {
 
 describe("cache keys", () => {
   it("pageKey drops search and trailing slashes", () => {
-    expect(pageKey(new URL(`${O}/en/?x=1`))).toBe(`${O}/en`);
+    expect(pageKey(new URL(`${O}/zh/?x=1`))).toBe(`${O}/zh`);
     expect(pageKey(new URL(`${O}/`))).toBe(`${O}/`);
   });
 
   it("which pages are kept for offline use", () => {
-    for (const p of ["/", "/ai", "/en/learn/chess", "/workshop", "/about"])
+    for (const p of ["/", "/ai", "/zh/learn/chess", "/workshop", "/about"])
       expect([p, keepPage(p)]).toEqual([p, true]);
     for (const p of [
       "/r/7K3P",
-      "/en/r/7K3P",
+      "/zh/r/7K3P",
       "/verify-email",
-      "/en/reset-password",
+      "/zh/reset-password",
     ])
       expect([p, keepPage(p)]).toEqual([p, false]);
   });
 
   it("offline pages per language", () => {
-    expect(offlinePages(build.pages, "zh")).toEqual(["/", "/ai", "/learn"]);
-    expect(offlinePages(build.pages, "en")).toEqual([
-      "/en",
-      "/en/ai",
-      "/en/learn",
+    expect(offlinePages(build.pages, "en")).toEqual(["/", "/ai", "/learn"]);
+    expect(offlinePages(build.pages, "zh")).toEqual([
+      "/zh",
+      "/zh/ai",
+      "/zh/learn",
     ]);
   });
 

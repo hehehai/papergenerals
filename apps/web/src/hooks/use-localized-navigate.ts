@@ -21,8 +21,8 @@ export type LocalizedNavigateOptions = Omit<
 };
 
 /**
- * `navigate()` that keeps the current language (`/signin` → `/en/signin` on
- * English pages).
+ * `navigate()` that keeps the current language (`/signin` → `/zh/signin` on
+ * Chinese pages).
  */
 export function useLocalizedNavigate() {
   const navigate = useNavigate();

@@ -40,7 +40,7 @@ interface BaseLayoutProps {
  * small footer.
  */
 export const BaseLayout = ({
-  locale = "zh",
+  locale = "en",
   previewText,
   baseUrl,
   title,
@@ -52,7 +52,7 @@ export const BaseLayout = ({
   const fonts = FONTS[locale];
   const img = emailAssets(baseUrl);
   const stickerImg = img.sticker(sticker);
-  const home = `${baseUrl}${locale === "en" ? "/en" : ""}`;
+  const home = `${baseUrl}${locale === "zh" ? "/zh" : ""}`;
 
   return (
     <Html

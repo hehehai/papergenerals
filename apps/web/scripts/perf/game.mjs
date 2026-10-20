@@ -28,6 +28,7 @@ import {
   BASE,
   browserPid,
   cdpMetrics,
+  langPath,
   launch,
   median,
   newContext,
@@ -99,7 +100,7 @@ async function open(
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   // Load unthrottled (we measure the game, not the network), then slow the CPU.
-  await p.goto(`${BASE}${path}`, { waitUntil: "load" });
+  await p.goto(`${BASE}${langPath(path, lang)}`, { waitUntil: "load" });
   if (board) {
     // The board must be on screen to draw (small windows: scroll to it).
     await p.waitForSelector("canvas:not([hidden])", { timeout: 60000 });

@@ -3,19 +3,24 @@
  * SEO check of a running build (docs/SEO.md). Fetches every page the way a
  * crawler that doesn't run JavaScript does and checks:
  *
- * - public pages (src/lib/seo-pages.ts) × zh / en: status 200, <html lang>,
+ * - public pages (src/lib/seo-pages.ts) × en / zh (English without a prefix,
+ *   Chinese under /zh): status 200, <html lang>,
  *   title / description (present, unique, length), canonical, hreflang
- *   zh / en / x-default, robots, Open Graph + Twitter card (the image
+ *   en / zh / x-default (= English), robots, Open Graph + Twitter card (the image
  *   exists, is a 1200×630 JPEG), one <h1>, no skipped heading levels,
  *   server-rendered text, <img alt>, JSON-LD (parses, schema.org types
  *   with their required fields, the types each page should carry, FAQ
  *   answers visible on the page);
  * - pages that must stay out of search (rooms, sign-in, offline, 404…):
  *   noindex, no canonical;
+ * - language redirects: old /en/... addresses 301 to the address without
+ *   the prefix, a Chinese browser is sent to /zh/... (302), a crawler
+ *   without Accept-Language gets the English page;
  * - /sitemap.xml = the public pages in both languages, lastmod, alternates;
  * - every route file is either public (seo-pages.ts) or noindex;
- * - /robots.txt allows every public page, disallows the noindex ones,
- *   points to the sitemap;
+ * - /robots.txt allows every public page and the old /en/... addresses
+ *   (so their 301 can be followed), disallows the noindex ones, points to
+ *   the sitemap;
  * - /llms.txt, /llms-full.txt: served as text, link every public page.
  *
  * Usage:  node scripts/seo-check.mjs [--base http://localhost:3044] [--json]
@@ -41,11 +46,14 @@ const { SEO_PAGES, NOINDEX_PREFIXES } = await import(
   path.join(webDir, "src/lib/seo-pages.ts")
 );
 const SITE = "https://papergenerals.com";
-const LOCALES = ["zh", "en"];
+const LOCALES = ["en", "zh"];
+/** The default language: no prefix, and the hreflang x-default. */
+const DEFAULT_LOCALE = "en";
 const HTML_LANG = { zh: "zh-CN", en: "en" };
 const OG_LOCALE = { zh: "zh_CN", en: "en_US" };
+const ACCEPT = { en: "en-US,en;q=0.9", zh: "zh-CN,zh;q=0.9" };
 const localized = (p, locale) =>
-  locale === "zh" ? p : p === "/" ? "/en" : `/en${p}`;
+  locale === DEFAULT_LOCALE ? p : p === "/" ? `/${locale}` : `/${locale}${p}`;
 const absolute = (p, locale) => SITE + localized(p, locale);
 /** A site URL fetched from the build under test. */
 const local = (url) =>
@@ -62,16 +70,18 @@ const EXPECTED_LD = {
 /** Pages that must answer noindex (examples of each kind). */
 const NOINDEX_PAGES = [
   "/r/7K3P",
-  "/en/r/7K3P",
+  "/zh/r/7K3P",
   "/signin?mode=email",
-  "/en/signin?mode=email",
+  "/zh/signin?mode=email",
   "/signup",
-  "/en/signup",
+  "/zh/signup",
   "/forget-password",
   "/404",
-  "/en/404",
+  "/zh/404",
   "/learn/nope",
-  "/en/no-such-page",
+  "/zh/learn/nope",
+  "/no-such-page",
+  "/zh/no-such-page",
 ];
 
 const failures = [];
@@ -412,7 +422,7 @@ for (const page of SEO_PAGES)
     const url = localized(page.path, locale);
     const where = url;
     const { res, body } = await get(BASE + url, {
-      headers: { "accept-language": locale === "en" ? "en" : "zh-CN" },
+      headers: { "accept-language": ACCEPT[locale] },
     });
     if (res.status !== 200) {
       fail(where, `status ${res.status} ${res.headers.get("location") ?? ""}`);
@@ -452,7 +462,7 @@ for (const page of SEO_PAGES)
     for (const l of LOCALES)
       if (alternates[l] !== absolute(page.path, l))
         fail(where, `hreflang ${l} = ${alternates[l]}`);
-    if (alternates["x-default"] !== absolute(page.path, "zh"))
+    if (alternates["x-default"] !== absolute(page.path, DEFAULT_LOCALE))
       fail(where, `hreflang x-default = ${alternates["x-default"]}`);
     const robots = metaOf(doc, "robots") ?? "";
     if (/noindex/.test(robots)) fail(where, `robots "${robots}"`);
@@ -514,6 +524,62 @@ for (const page of SEO_PAGES)
     });
   }
 
+// ------------------------------------------------------------- language redirects
+{
+  const expect = async (where, url, headers, status, location) => {
+    const { res } = await get(BASE + url, { headers });
+    const got = res.headers.get("location");
+    if (res.status !== status || (location !== undefined && got !== location))
+      fail(
+        where,
+        `${url} → ${res.status} ${got ?? ""} (expected ${status} ${location ?? ""})`
+      );
+  };
+  for (const page of SEO_PAGES) {
+    const old = page.path === "/" ? "/en" : `/en${page.path}`;
+    // old English address (shared links, the old index) → the new one, for good
+    await expect(
+      "redirects",
+      old,
+      { "accept-language": ACCEPT.zh },
+      301,
+      page.path
+    );
+    // a Chinese browser opening an English address → the Chinese page
+    await expect(
+      "redirects",
+      page.path,
+      { "accept-language": ACCEPT.zh },
+      302,
+      localized(page.path, "zh")
+    );
+    // a crawler (no Accept-Language) → the English page as is
+    await expect("redirects", page.path, {}, 200);
+  }
+  await expect("redirects", "/en/r/7K3P?watch=1", {}, 301, "/r/7K3P?watch=1");
+  await expect(
+    "redirects",
+    "/r/7K3P?watch=1",
+    { "accept-language": ACCEPT.zh },
+    302,
+    "/zh/r/7K3P?watch=1"
+  );
+  // the language picked in the header wins over the browser's
+  await expect(
+    "redirects",
+    "/learn",
+    { "accept-language": ACCEPT.zh, cookie: "INTLAYER_LOCALE=en" },
+    200
+  );
+  await expect(
+    "redirects",
+    "/learn",
+    { "accept-language": ACCEPT.en, cookie: "INTLAYER_LOCALE=zh" },
+    302,
+    "/zh/learn"
+  );
+}
+
 // ------------------------------------------------------------- noindex pages
 for (const url of NOINDEX_PAGES) {
   const { res, body } = await get(BASE + url);
@@ -558,7 +624,9 @@ const expectedUrls = new Set(
       if (page)
         for (const l of [...LOCALES, "x-default"]) {
           const href = alts.find((a) => a[1] === l)?.[2];
-          if (href !== absolute(page.path, l === "x-default" ? "zh" : l))
+          if (
+            href !== absolute(page.path, l === "x-default" ? DEFAULT_LOCALE : l)
+          )
             fail("/sitemap.xml", `${loc}: hreflang ${l} = ${href}`);
         }
     }
@@ -643,10 +711,16 @@ const expectedUrls = new Set(
             `blocks the public page ${localized(page.path, l)}`
           );
     for (const p of NOINDEX_PREFIXES)
-      for (const l of p === "/offline" ? ["zh"] : LOCALES)
+      for (const l of p === "/offline" ? [DEFAULT_LOCALE] : LOCALES)
         // one offline page for both
         if (allowed(localized(p, l)))
           fail("/robots.txt", `doesn't disallow ${localized(p, l)}`);
+    // Old English addresses must stay crawlable: they 301 to the new ones.
+    for (const page of SEO_PAGES) {
+      const old = page.path === "/" ? "/en" : `/en${page.path}`;
+      if (!allowed(old))
+        fail("/robots.txt", `blocks ${old} (its 301 can't be followed)`);
+    }
     for (const p of ["/panel", "/api/", "/llms.txt", "/sitemap.xml"])
       if (allowed(p) !== !/^\/(panel|api)/.test(p))
         fail(

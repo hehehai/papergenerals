@@ -16,7 +16,7 @@ export const authClient = createAuthClient({
       if (typeof document !== "undefined")
         context.headers.set(
           "x-pg-locale",
-          document.documentElement.lang.startsWith("en") ? "en" : "zh"
+          document.documentElement.lang.startsWith("zh") ? "zh" : "en"
         );
       return context;
     },

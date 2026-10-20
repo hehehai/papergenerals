@@ -46,7 +46,7 @@ export function ogImageUrl(name: OgImage, locale: AppLocale): string {
 }
 
 interface PageMetaOptions {
-  /** Language of the page (route param); default zh. */
+  /** Language of the page (route param); default en. */
   locale?: string;
   title?: string;
   description?: string;
@@ -63,7 +63,7 @@ interface PageMetaOptions {
   type?: "website" | "article";
   /** Keep the page out of search results (rooms, account, 404). */
   noIndex?: boolean;
-  /** The title as is, without « · 纸上谈兵 » (the home page). */
+  /** The title as is, without « · Paper Generals » (the home page). */
   fullTitle?: boolean;
 }
 
@@ -154,7 +154,7 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
   return { meta, links };
 }
 
-/** `<link rel="alternate" hreflang>` for every language + x-default (zh). */
+/** `<link rel="alternate" hreflang>` for every language + x-default (en, no prefix). */
 function hreflangLinks(path: string): LinkTag[] {
   return [
     ...(locales as string[]).map((l) => ({

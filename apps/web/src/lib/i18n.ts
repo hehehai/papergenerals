@@ -1,28 +1,35 @@
 import { site } from "@papergenerals/common";
-import { useParams } from "@tanstack/react-router";
+import { useParams, useRouterState } from "@tanstack/react-router";
 import { defaultLocale, getLocalizedUrl, type Locale, locales } from "intlayer";
 import { useCallback } from "react";
 import { useLocale } from "react-intlayer";
 
 export type AppLocale = "zh" | "en";
 
-/** Narrow a route param / string to a supported locale (default: zh). */
+/** Narrow a route param / string to a supported locale (default: en). */
 export function toLocale(value: string | undefined | null): AppLocale {
   return (locales as string[]).includes(value ?? "")
     ? (value as AppLocale)
     : (defaultLocale as AppLocale);
 }
 
+/** The admin panel: outside `{-$locale}`, Chinese only. */
+export const isAdminPath = (pathname: string) =>
+  pathname === "/panel" || pathname.startsWith("/panel/");
+
 /**
- * Locale of the current URL, readable anywhere (also outside
- * `{-$locale}`, e.g. /panel, where it is always zh).
+ * Locale of the current URL, readable anywhere: the `{-$locale}` param
+ * (none = English, `/zh/...` = Chinese); /panel is always zh.
  */
 export function useUrlLocale(): AppLocale {
   const params = useParams({ strict: false }) as { locale?: string };
-  return toLocale(params.locale);
+  const admin = useRouterState({
+    select: (s) => isAdminPath(s.location.pathname),
+  });
+  return admin ? "zh" : toLocale(params.locale);
 }
 
-/** Path in a language: `localizedPath("/about", "en")` → `/en/about`. */
+/** Path in a language: `localizedPath("/about", "zh")` → `/zh/about`. */
 export function localizedPath(path: string, locale: Locale | string) {
   return getLocalizedUrl(path, locale as Locale);
 }

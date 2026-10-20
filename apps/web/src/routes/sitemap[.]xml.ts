@@ -5,7 +5,7 @@ import { SEO_PAGES } from "@/lib/seo-pages";
 
 /**
  * /sitemap.xml: every public page (lib/seo-pages.ts) in each language — the
- * Chinese address (no prefix) and the English one (/en) — each listing all
+ * English address (no prefix) and the Chinese one (/zh) — each listing all
  * languages as hreflang alternates (+ x-default), with its lastmod.
  */
 function sitemap(): string {

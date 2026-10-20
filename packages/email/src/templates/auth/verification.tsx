@@ -21,7 +21,7 @@ export const VerificationEmail = ({
   verifyCode,
   verifyUrl,
   baseUrl,
-  locale = "zh",
+  locale = "en",
 }: VerificationEmailProps) => {
   const t = EMAIL_TEXT[locale].verification;
   return (

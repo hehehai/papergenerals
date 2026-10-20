@@ -34,7 +34,7 @@ import type { SwBuild } from "../src/sw/build-info";
 import { type OfflineWords, offlineHtml } from "./offline-page";
 import { buildVersion } from "./version";
 
-/** Pages kept for offline use after the first visit (zh paths; /en added). */
+/** Pages kept for offline use after the first visit (en paths; /zh added). */
 const OFFLINE_PAGES = ["/", "/ai", "/learn", "/learn/xiangqi", "/learn/chess"];
 
 /**

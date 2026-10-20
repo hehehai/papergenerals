@@ -15,7 +15,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { arg, launch, PROFILES } from "./lib.mjs";
+import { arg, langPath, launch, PROFILES } from "./lib.mjs";
 import { GUEST_A, liveRoom } from "./rooms.mjs";
 
 const A = arg("a", "https://localhost:3039").replace(/\/$/, "");
@@ -60,7 +60,7 @@ const save = (variant, moves) =>
 const CASES = [
   ["home-d-zh", "/", "zh", "desktop"],
   ["home-m-zh", "/", "zh", "mobile"],
-  ["home-d-en", "/en", "en", "desktop"],
+  ["home-d-en", "/", "en", "desktop"],
   [
     "ai-xq-d-zh",
     "/ai?play=xiangqi",
@@ -77,7 +77,7 @@ const CASES = [
   ],
   [
     "ai-chess-d-en",
-    "/en/ai?play=chess",
+    "/ai?play=chess",
     "en",
     "desktop",
     { seed: { "pg-ai-game:chess": save("chess", chessMoves) } },
@@ -92,13 +92,13 @@ const CASES = [
     "desktop",
     { click: "decorate" },
   ],
-  ["workshop-m-en", "/en/workshop", "en", "mobile"],
+  ["workshop-m-en", "/workshop", "en", "mobile"],
   ["learn-d-zh", "/learn", "zh", "desktop"],
   ["learn-horse-d-zh", "/learn/xiangqi?step=horse", "zh", "desktop"],
   ["learn-horse-m-zh", "/learn/xiangqi?step=horse", "zh", "mobile"],
-  ["learn-castling-d-en", "/en/learn/chess?step=castling", "en", "desktop"],
+  ["learn-castling-d-en", "/learn/chess?step=castling", "en", "desktop"],
   ["about-d-zh", "/about", "zh", "desktop"],
-  ["about-m-en", "/en/about", "en", "mobile"],
+  ["about-m-en", "/about", "en", "mobile"],
 ];
 
 async function shot(
@@ -134,7 +134,12 @@ async function shot(
       if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
   }, seed);
   const page = await ctx.newPage();
-  await page.goto(`${base}${p}`, { waitUntil: "load", timeout: 90000 });
+  // PATHS_A / PATHS_B=legacy: that build is from before English became the default
+  const scheme = base === A ? process.env.PATHS_A : process.env.PATHS_B;
+  await page.goto(`${base}${langPath(p, lang, scheme)}`, {
+    waitUntil: "load",
+    timeout: 90000,
+  });
   await page
     .waitForLoadState("networkidle", { timeout: 30000 })
     .catch(() => {});

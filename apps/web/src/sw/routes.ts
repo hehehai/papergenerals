@@ -126,10 +126,10 @@ export function keepPage(pathname: string): boolean {
   return !/\/r\/[^/]+$|\/(verify-email|reset-password)$/.test(pathname);
 }
 
-/** The pages kept for offline use in a language (`/en` prefix for English). */
+/** The pages kept for offline use in a language (`/zh` prefix for Chinese). */
 export function offlinePages(pages: string[], locale: "zh" | "en"): string[] {
   return pages.map((p) =>
-    locale === "en" ? (p === "/" ? "/en" : `/en${p}`) : p
+    locale === "zh" ? (p === "/" ? "/zh" : `/zh${p}`) : p
   );
 }
 

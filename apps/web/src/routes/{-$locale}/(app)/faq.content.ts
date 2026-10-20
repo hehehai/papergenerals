@@ -16,7 +16,7 @@ const faqPageContent = {
       }),
       ogAlt: t({
         zh: "纸上谈兵：画在笔记本上的中国象棋和国际象棋",
-        en: "Paper Generals: xiangqi and chess drawn on notebook paper",
+        en: "Paper Generals: chess and xiangqi drawn on notebook paper",
       }),
     },
     title: t({ zh: "常见问题", en: "Questions & answers" }),
@@ -36,7 +36,7 @@ const faqPageContent = {
             }),
             answer: t({
               zh: "纸上谈兵（英文名 Paper Generals）是一个免费的下棋网站，画面像画在笔记本纸上：可以下中国象棋和国际象棋，和朋友对弈、和电脑练习、跟着新手教程学规则，还能亲手画自己的棋子。网站有中文和英文两种语言。",
-              en: "Paper Generals (纸上谈兵 in Chinese) is a free website for playing xiangqi (Chinese chess) and chess, drawn as if on notebook paper. You can play a friend, practice against the computer, learn the rules with beginner lessons and draw your own pieces. The site is in English and Chinese.",
+              en: "Paper Generals (纸上谈兵 in Chinese) is a free website for playing chess and xiangqi (Chinese chess), drawn as if on notebook paper. You can play a friend, practice against the computer, learn the rules with beginner lessons and draw your own pieces. The site is in English and Chinese.",
             }),
             more: "/about",
           },
@@ -90,7 +90,7 @@ const faqPageContent = {
             }),
             answer: t({
               zh: "能。人机对战有新手、普通、高手、大师四个难度，中国象棋和国际象棋都能下，可以悔棋、要提示。没下完的那一盘会自动保存，下次回来接着下。电脑就在你的浏览器里思考，不用联网。",
-              en: "Yes. There are four levels — Beginner, Normal, Expert and Master — for both xiangqi and chess, and you can take back moves and ask for hints. An unfinished game is saved, so you can come back to it later. The computer thinks right inside your browser, without the internet.",
+              en: "Yes. There are four levels — Beginner, Normal, Expert and Master — for both chess and xiangqi, and you can take back moves and ask for hints. An unfinished game is saved, so you can come back to it later. The computer thinks right inside your browser, without the internet.",
             }),
             more: "/ai",
           },
@@ -174,8 +174,8 @@ const faqPageContent = {
               en: "Which languages does it support?",
             }),
             answer: t({
-              zh: "中文和英文。页面右上角可以切换，英文页面的网址在 /en 下面。英文界面里，象棋棋子上的汉字（帅、车、马……）会保留。",
-              en: "English and Chinese. Switch at the top of the page; English pages live under /en. In English, the Chinese characters on xiangqi pieces (帅, 车, 马…) stay, as on a real set.",
+              zh: "英文和中文。页面右上角可以切换，中文页面的网址在 /zh 下面。英文界面里，象棋棋子上的汉字（帅、车、马……）会保留。",
+              en: "English and Chinese. Switch at the top of the page; Chinese pages live under /zh. In English, the Chinese characters on xiangqi pieces (帅, 车, 马…) stay, as on a real set.",
             }),
           },
           {

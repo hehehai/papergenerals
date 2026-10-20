@@ -33,11 +33,14 @@ const organization = jsonLdScript(organizationSchema());
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: ({ matches }) => {
     // Root head has no params of its own: read the locale of the page.
-    const locale = toLocale(
-      (matches.at(-1)?.params as { locale?: string } | undefined)?.locale
-    );
-    // The admin panel is never indexed (also Disallowed in robots.txt).
+    // The admin panel is never indexed (also Disallowed in robots.txt) and
+    // is Chinese only.
     const admin = matches.some((m) => m.routeId.startsWith("/(admin)"));
+    const locale = admin
+      ? "zh"
+      : toLocale(
+          (matches.at(-1)?.params as { locale?: string } | undefined)?.locale
+        );
     const defaultMeta = createPageMeta({ locale, noIndex: admin });
     return {
       meta: [
@@ -70,8 +73,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         {
           rel: "manifest",
           href:
-            locale === "en"
-              ? "/manifest.en.webmanifest"
+            locale === "zh"
+              ? "/manifest.zh.webmanifest"
               : "/manifest.webmanifest",
         },
         { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
@@ -101,8 +104,8 @@ function RootDocument() {
   const paper = useRouterState({
     select: (s) => !s.location.pathname.startsWith("/panel"),
   });
-  // zh pages have no prefix, en pages live under /en (see intlayer.config.ts);
-  // /panel and /api are outside {-$locale} and always zh.
+  // en pages have no prefix, zh pages live under /zh (see intlayer.config.ts);
+  // /panel is outside {-$locale} and always zh.
   const locale = useUrlLocale();
   return (
     <html dir="ltr" lang={HTML_LANG[locale]} suppressHydrationWarning>

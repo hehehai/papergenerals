@@ -44,7 +44,7 @@ interface SendEmailOptions {
   subject: string;
   renderData: ReactElement<any, string | JSXElementConstructor<any>>;
   renderOptions?: import("@react-email/render").Options;
-  /** Sender name (default: the Chinese site name). */
+  /** Sender name (default: the site name, English first). */
   fromName?: string;
 }
 
@@ -53,7 +53,7 @@ export async function sendEmail({
   subject,
   renderData,
   renderOptions,
-  fromName = site.nameZh,
+  fromName = site.name,
 }: SendEmailOptions): Promise<{ messageId: string | null }> {
   const email = emailBinding();
   if (!email) {

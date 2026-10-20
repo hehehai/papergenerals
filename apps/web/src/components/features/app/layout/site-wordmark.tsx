@@ -1,3 +1,4 @@
+import { site } from "@papergenerals/common";
 import { useLocale } from "react-intlayer";
 import Logo from "@/components/shared/logo";
 
@@ -9,8 +10,11 @@ export function SiteWordmark({ className }: { className?: string }) {
   const { locale } = useLocale();
   return (
     <span className={className}>
-      <Logo className="size-9 shrink-0 -rotate-6 transition-transform group-hover:rotate-6 motion-reduce:transition-none" />
-      {locale === "en" ? (
+      <Logo
+        title={locale === "zh" ? site.nameZh : site.name}
+        className="size-9 shrink-0 -rotate-6 transition-transform group-hover:rotate-6 motion-reduce:transition-none"
+      />
+      {locale !== "zh" ? (
         <span className="whitespace-nowrap font-brush text-[1.4rem] leading-none sm:text-[1.625rem]">
           Paper <span className="text-crayon-red">G</span>enerals
         </span>

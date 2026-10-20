@@ -52,7 +52,7 @@ function TurnstileWidget({
         widgetId = api.render(container, {
           sitekey: turnstileSiteKey!,
           action: TURNSTILE_ACTION,
-          language: locale === "en" ? "en" : "zh-cn",
+          language: locale === "zh" ? "zh-cn" : "en",
           theme: "light",
           size: "flexible",
           // Shown only when Cloudflare asks the visitor to interact, as

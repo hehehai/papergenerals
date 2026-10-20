@@ -12,6 +12,7 @@
 import {
   arg,
   BASE,
+  langPath,
   launch,
   median,
   ms,
@@ -40,12 +41,15 @@ async function navRun(browser, profile) {
   const p = await ctx.newPage();
   const cdp = await throttle(p, profile);
   const net = netTracker(cdp);
-  await p.goto(`${BASE}/`, { waitUntil: "load", timeout: 90000 });
+  await p.goto(`${BASE}${langPath("/", "zh")}`, {
+    waitUntil: "load",
+    timeout: 90000,
+  });
   await waitQuiet(net, { quiet: 2500, max: 90000 });
   await p.waitForTimeout(1500);
   const rows = [];
   for (const [href, ready] of TARGETS) {
-    const link = p.locator(`header a[href="${href}"]`).first();
+    const link = p.locator(`header a[href="${langPath(href, "zh")}"]`).first();
     const visible = await link.isVisible().catch(() => false);
     const before = net.reqs.size;
     const t0 = Date.now();
@@ -67,7 +71,10 @@ async function navRun(browser, profile) {
     } else throw new Error(`no header link to ${href}`);
     await waitQuiet(net, { quiet: 1500, max: 30000 });
     // back home for the next one
-    await p.goto(`${BASE}/`, { waitUntil: "load", timeout: 90000 });
+    await p.goto(`${BASE}${langPath("/", "zh")}`, {
+      waitUntil: "load",
+      timeout: 90000,
+    });
     await waitQuiet(net, { quiet: 2000, max: 90000 });
     await p.waitForTimeout(1000);
   }

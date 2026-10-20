@@ -18,7 +18,7 @@ function useSwitchTargets() {
     search: Record<string, unknown>;
   };
   const { availableLocales, locale } = useLocale();
-  // Same page in the other language: /about ↔ /en/about (search kept).
+  // Same page in the other language: /about ↔ /zh/about (search kept).
   const to = getPathWithoutLocale(pathname) as LocalizedTo;
   return { availableLocales, locale, to, search };
 }

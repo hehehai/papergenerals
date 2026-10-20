@@ -4,7 +4,10 @@ import type { SVGProps } from "react";
  * Placeholder mark: a hand-drawn red 兵 piece on notebook paper.
  * Keep in sync with public/favicon.svg and public/images/logo.{svg,png}.
  */
-function Logo(props: SVGProps<SVGSVGElement>) {
+function Logo({
+  title = "Paper Generals",
+  ...props
+}: SVGProps<SVGSVGElement> & { title?: string }) {
   return (
     <svg
       fill="none"
@@ -14,7 +17,7 @@ function Logo(props: SVGProps<SVGSVGElement>) {
       xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
-      <title>纸上谈兵</title>
+      <title>{title}</title>
       <path
         d="M60 7C89 6 114 30 113 59C112 89 90 113 60 113C30 114 7 90 8 60C8 31 31 8 60 7Z"
         fill="#FBF3DF"

@@ -1,13 +1,17 @@
-# 纸上谈兵 · Paper Generals — https://papergenerals.com
+# Paper Generals · 纸上谈兵 — https://papergenerals.com
 # Public pages are open to every crawler, AI assistants included
 # (a summary for them: /llms.txt, the long version: /llms-full.txt).
 # Kept in sync with apps/web/src/lib/seo-pages.ts (docs/SEO.md).
 User-agent: *
 Allow: /
 
-# Rooms between friends (invite links), Chinese and English
+# English pages have no prefix, Chinese ones live under /zh/. (Old /en/...
+# addresses answer 301 to the same page without the prefix: not blocked, so
+# crawlers can follow the redirect.)
+
+# Rooms between friends (invite links), English and Chinese
 Disallow: /r/
-Disallow: /en/r/
+Disallow: /zh/r/
 
 # Accounts and sign-in
 Disallow: /signin
@@ -19,22 +23,22 @@ Disallow: /verify-email
 Disallow: /feedback
 Disallow: /account
 Disallow: /prices
-Disallow: /en/signin
-Disallow: /en/signup
-Disallow: /en/login
-Disallow: /en/forget-password
-Disallow: /en/reset-password
-Disallow: /en/verify-email
-Disallow: /en/feedback
-Disallow: /en/account
-Disallow: /en/prices
+Disallow: /zh/signin
+Disallow: /zh/signup
+Disallow: /zh/login
+Disallow: /zh/forget-password
+Disallow: /zh/reset-password
+Disallow: /zh/verify-email
+Disallow: /zh/feedback
+Disallow: /zh/account
+Disallow: /zh/prices
 
 # The offline page of the installed app, the 404 page, development pages
 Disallow: /offline
 Disallow: /404
-Disallow: /en/404
+Disallow: /zh/404
 Disallow: /dev
-Disallow: /en/dev
+Disallow: /zh/dev
 
 # Admin, API, server functions, uploaded pictures and lesson audio
 Disallow: /panel

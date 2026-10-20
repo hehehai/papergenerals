@@ -18,7 +18,7 @@ export const MagicLinkEmail = ({
   verifyUrl,
   baseUrl,
   newUser = false,
-  locale = "zh",
+  locale = "en",
 }: MagicLinkEmailProps) => {
   const t = EMAIL_TEXT[locale].magicLink;
   return (

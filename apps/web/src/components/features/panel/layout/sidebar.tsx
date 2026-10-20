@@ -49,7 +49,7 @@ export function AppSidebar({
               className="[&_svg]:size-9"
               render={
                 <LocalizedLink to="/">
-                  <Logo />
+                  <Logo title="纸上谈兵" />
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">纸上谈兵</span>
                     <span className="truncate text-xs">管理后台</span>
