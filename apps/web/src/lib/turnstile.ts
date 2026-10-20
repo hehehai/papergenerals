@@ -9,9 +9,18 @@
  */
 export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
 
+/**
+ * The papergenerals.com widget's site key (public by design; its secret is
+ * the Worker secret TURNSTILE_SECRET_KEY). Used by production builds that
+ * don't set VITE_TURNSTILE_SITE_KEY, e.g. Cloudflare Workers Builds.
+ */
+export const TURNSTILE_PRODUCTION_SITE_KEY = "0x4AAAAAAFcchk6Jlu_FLUcM";
+
 export const turnstileSiteKey: string | null =
   (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ||
-  (import.meta.env.DEV ? TURNSTILE_TEST_SITE_KEY : null);
+  (import.meta.env.DEV
+    ? TURNSTILE_TEST_SITE_KEY
+    : TURNSTILE_PRODUCTION_SITE_KEY);
 
 export interface TurnstileRenderOptions {
   sitekey: string;

@@ -313,7 +313,7 @@ node apps/web/scripts/perf/load.mjs       # 性能测量（加载 / 对局 / 跳
 
 ## 部署
 
-部署到 Cloudflare Workers（Worker 名 `papergenerals-web`）。完整中文步骤（创建 D1 / R2、Turnstile、限流绑定、密钥、自定义域名、API Token 权限、国内访问、免费额度测算）见 **[docs/部署指南.md](docs/部署指南.md)**。简要：
+部署到 Cloudflare Workers（Worker 名 `papergenerals`）。完整中文步骤（创建 D1 / R2、Turnstile、限流绑定、密钥、自定义域名、API Token 权限、国内访问、免费额度测算）见 **[docs/部署指南.md](docs/部署指南.md)**。简要：
 
 ```bash
 pnpm --filter web exec wrangler d1 create papergenerals   # 把 database_id 填进 wrangler.toml

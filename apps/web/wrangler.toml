@@ -1,4 +1,4 @@
-name = "papergenerals-web"
+name = "papergenerals"
 compatibility_date = "2026-04-10"
 compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 main = "src/server.ts"
@@ -7,6 +7,7 @@ main = "src/server.ts"
 enabled = true
 
 [vars]
+NODE_ENV = "production"
 CORS_ORIGIN = "https://papergenerals.com"
 BETTER_AUTH_URL = "https://papergenerals.com"
 POLAR_ENVIRONMENT = "sandbox"
@@ -22,12 +23,11 @@ EMAIL_FROM = "noreply@mail.papergenerals.com"
 [[send_email]]
 name = "EMAIL"
 
-# Production D1: create with `pnpm --filter web exec wrangler d1 create papergenerals`
-# and paste the returned id below.
+# Production D1 (created 2026-10-20, location hint APAC).
 [[d1_databases]]
 binding = "DB"
 database_name = "papergenerals"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "1ff4742f-a19d-4efa-8339-335b5ff0ab92"
 migrations_dir = "../../packages/db/src/migrations"
 
 [[r2_buckets]]
@@ -64,7 +64,7 @@ tag = "v1"
 new_sqlite_classes = ["GameRoom"]
 
 [env.development]
-name = "papergenerals-web"
+name = "papergenerals"
 
 [env.development.vars]
 CORS_ORIGIN = "http://localhost:3020"
