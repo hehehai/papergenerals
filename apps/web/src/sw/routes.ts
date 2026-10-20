@@ -16,7 +16,8 @@
  *             non-GET, other origins (Google Analytics / Tag Manager,
  *             Turnstile…), /api (incl. room sockets and polling),
  *             server functions, /panel, private workshop sources,
- *             the SW itself, sitemap / robots, dev server internals
+ *             the SW itself, crawler files (sitemap, robots, llms.txt),
+ *             dev server internals
  */
 import type { SwBuild } from "./build-info";
 
@@ -52,6 +53,8 @@ const NETWORK_ONLY_EXACT = new Set([
   "/sw.js",
   "/sitemap.xml",
   "/robots.txt",
+  "/llms.txt",
+  "/llms-full.txt",
 ]);
 
 const BYPASS: SwRoute = { kind: "bypass" };

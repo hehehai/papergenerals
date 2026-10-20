@@ -49,6 +49,8 @@ const siteLayoutContent = {
       start: t({ zh: "开始", en: "Start" }),
       about: t({ zh: "关于", en: "About" }),
       aboutSite: t({ zh: "关于纸上谈兵", en: "About Paper Generals" }),
+      faq: t({ zh: "常见问题", en: "FAQ" }),
+      madeBy: t({ zh: "作者", en: "Made by" }),
       motto: t({
         zh: "落子无悔，纸上谈兵。",
         en: "No take-backs — it’s all on paper.",

@@ -38,14 +38,14 @@ import { buildVersion } from "./version";
 const OFFLINE_PAGES = ["/", "/ai", "/learn", "/learn/xiangqi", "/learn/chess"];
 
 /**
- * public/ files not worth precaching: the share image, crawler files, CF
+ * public/ files not worth precaching: the share images, crawler files, CF
  * config, and the pictures of account emails (read by mail clients only).
  */
 const SKIP_STATIC = [
   /^\/_headers$/,
   /^\/\.assetsignore$/,
   /^\/robots\.txt$/,
-  /^\/images\/og\./,
+  /^\/images\/og[./]/,
   /^\/images\/email\//,
 ];
 

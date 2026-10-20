@@ -16,6 +16,10 @@ const roomPageContent = {
         zh: "来纸上谈兵杀一盘！打开链接就能坐到对面。",
         en: "Come play a game on Paper Generals! Open the link and take the other seat.",
       }),
+      ogAlt: t({
+        zh: "纸上谈兵的邀请：来下一盘！打开链接就能坐到对面",
+        en: "An invitation from Paper Generals: come play! Open the link to take a seat",
+      }),
     },
   },
 } satisfies Dictionary;

@@ -59,6 +59,9 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/about">
                 {c.footer.aboutSite}
               </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/faq">
+                {c.footer.faq}
+              </LocalizedLink>
               {site.billingEnabled && (
                 <LocalizedLink className={linkClassName} to="/prices">
                   {c.nav.pricing}
@@ -67,20 +70,16 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/feedback">
                 {c.nav.feedback}
               </LocalizedLink>
-              <a
-                className={linkClassName}
-                href={site.githubUrl}
-                rel="noreferrer"
-                target="_blank"
-              >
-                GitHub
-              </a>
             </FooterColumn>
           </div>
 
           <div className="relative mt-10 flex flex-wrap items-end justify-between gap-x-5 gap-y-2 border-[rgb(47_43_58/0.25)] border-t-[1.5px] border-dashed pt-5 text-pencil-muted text-sm">
-            <p className="font-cute">
-              © {currentYear} {site.nameZh} · {site.name}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-cute">
+              <span>
+                © {currentYear} {site.nameZh} · {site.name}
+              </span>
+              <span aria-hidden="true">·</span>
+              <AuthorLinks label={c.footer.madeBy.value} />
             </p>
             <p className="pr-32 font-hand text-pencil text-xl sm:pr-40 md:pr-64">
               {c.footer.motto}
@@ -100,6 +99,35 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** 「作者」: the author's X and GitHub (site.authorLinks). */
+function AuthorLinks({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span>{label}</span>
+      {site.authorLinks.map((link) => (
+        <a
+          className="dd-focus inline-flex items-center gap-1 text-ink-soft underline decoration-dashed underline-offset-4 transition-colors hover:text-crayon-red"
+          href={link.url}
+          key={link.url}
+          rel="me noopener noreferrer"
+          target="_blank"
+        >
+          <span
+            aria-hidden="true"
+            className={
+              link.name === "X"
+                ? "i-hugeicons-new-twitter"
+                : "i-hugeicons-github"
+            }
+          />
+          <span className="sr-only">{link.name} </span>
+          {link.handle}
+        </a>
+      ))}
+    </span>
   );
 }
 

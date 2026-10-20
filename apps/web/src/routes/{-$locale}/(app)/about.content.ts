@@ -6,8 +6,12 @@ const aboutPageContent = {
     meta: {
       title: t({ zh: "关于", en: "About" }),
       description: t({
-        zh: "画在笔记本上的中国象棋和国际象棋——亲手画棋子，发个链接就能和朋友对弈。",
-        en: "Chinese chess and chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
+        zh: "纸上谈兵（Paper Generals）是什么：免费的手绘中国象棋和国际象棋网站，可以约朋友对弈、和电脑练习、跟新手教程学规则、亲手画棋子，能装到桌面、离线玩。",
+        en: "What Paper Generals (纸上谈兵) is: a free, hand-drawn xiangqi and chess site — play friends or the computer, learn the rules, draw your own pieces, install it and play offline.",
+      }),
+      ogAlt: t({
+        zh: "纸上谈兵：笔记本纸上的中国象棋和国际象棋棋盘，旁边贴着手绘的棋子小人",
+        en: "Paper Generals: xiangqi and chess boards on notebook paper, with hand-drawn piece characters",
       }),
     },
     titlePrefix: t({ zh: "关于", en: "About" }),
@@ -32,9 +36,76 @@ const aboutPageContent = {
         en: "In the Workshop you can draw every piece — general, advisor, elephant, horse, chariot, cannon and soldier, plus the chess queen — and they stand on the board when you play.",
       }),
       computerTitle: t({ zh: "和电脑练练", en: "Practice with the computer" }),
+      learnTitle: t({ zh: "跟小老师学", en: "Learn the rules" }),
+      learnText: t({
+        zh: "不会下也没关系：两位小老师带配音一步一步教，象棋 19 步、国际象棋 20 步，最后下一盘拿毕业证书。",
+        en: "Never played? Two little teachers explain it all out loud — 19 steps for xiangqi, 20 for chess — then you win a game for your certificate.",
+      }),
       computerText: t({
         zh: "没人陪的时候，就和电脑下一盘；登录后，每一盘的胜负都会记进战绩里。",
         en: "Nobody around? Play the computer. Log in and every win and loss goes into your record.",
+      }),
+    },
+    facts: {
+      title: t({ zh: "一眼看懂", en: "At a glance" }),
+      rows: [
+        {
+          label: t({ zh: "名字", en: "Name" }),
+          value: t({
+            zh: "纸上谈兵，英文名 Paper Generals",
+            en: "Paper Generals (纸上谈兵 in Chinese)",
+          }),
+        },
+        {
+          label: t({ zh: "能下什么", en: "Games" }),
+          value: t({
+            zh: "中国象棋、国际象棋",
+            en: "Xiangqi (Chinese chess) and chess",
+          }),
+        },
+        {
+          label: t({ zh: "怎么玩", en: "Ways to play" }),
+          value: t({
+            zh: "发链接约朋友对弈；和电脑下（四个难度）；跟新手教程学规则；在工坊里画自己的棋子",
+            en: "Play a friend with a link; play the computer (four levels); learn with beginner lessons; draw your own pieces in the Workshop",
+          }),
+        },
+        {
+          label: t({ zh: "价格", en: "Price" }),
+          value: t({
+            zh: "免费；只有 AI 润色需要登录，每天有次数限制",
+            en: "Free; only AI touch-up needs an account and has a daily limit",
+          }),
+        },
+        {
+          label: t({ zh: "在哪儿玩", en: "Where" }),
+          value: t({
+            zh: "浏览器里（手机、平板、电脑），不用下载；可以装到桌面，打开过一次以后人机对战和学过的课能离线玩",
+            en: "In the browser on phones, tablets and computers — nothing to download. Installable; after the first visit, computer games and lessons you’ve opened work offline",
+          }),
+        },
+        {
+          label: t({ zh: "语言", en: "Languages" }),
+          value: t({ zh: "中文、英文", en: "English and Chinese" }),
+        },
+        {
+          label: t({ zh: "账号", en: "Account" }),
+          value: t({
+            zh: "不注册也能当游客玩；登录后可以保存战绩和画的棋子",
+            en: "Not needed — play as a guest; log in to keep your record and your pieces",
+          }),
+        },
+        {
+          label: t({ zh: "适合谁", en: "Who it’s for" }),
+          value: t({
+            zh: "小朋友和家长，想学下棋或者想轻松下一盘的大人",
+            en: "Kids and parents, and grown-ups who want to learn or just enjoy a relaxed game",
+          }),
+        },
+      ],
+      faq: t({
+        zh: "还有疑问？看看常见问题 →",
+        en: "More questions? Read the FAQ →",
       }),
     },
     note: t({
@@ -42,6 +113,7 @@ const aboutPageContent = {
       en: "Questions or ideas? Pass us a little note ✎",
     }),
     feedback: t({ zh: "意见反馈", en: "Send feedback" }),
+    madeBy: t({ zh: "作者：", en: "Made by" }),
   },
 } satisfies Dictionary;
 

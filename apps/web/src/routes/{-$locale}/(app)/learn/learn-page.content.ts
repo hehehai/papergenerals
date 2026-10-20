@@ -5,21 +5,36 @@ const learnPageContent = {
   key: "learn-page",
   content: {
     meta: {
-      title: t({ zh: "学下棋", en: "Learn to play" }),
+      title: t({
+        zh: "学下棋：象棋和国际象棋新手教程",
+        en: "Learn to play xiangqi & chess",
+      }),
       description: t({
         zh: "新手教程：两位小老师一步一步教你中国象棋和国际象棋，每一步都有配音、练习和小测验，最后和教学电脑下一盘拿毕业证书。",
         en: "Lessons for beginners: two little teachers show you Xiangqi and chess step by step, with voices, practice and quizzes, then a real game for your certificate.",
       }),
+      ogAlt: t({
+        zh: "纸上谈兵新手教程：两位小老师豆豆和米粒一步一步教你下棋",
+        en: "Paper Generals lessons: little teachers Doudou and Mili show you how to play",
+      }),
+    },
+    /** Breadcrumbs (structured data of /learn/<game>). */
+    crumbs: {
+      home: t({ zh: "首页", en: "Home" }),
+      learn: t({ zh: "学下棋", en: "Learn" }),
     },
     xiangqi: {
-      title: t({ zh: "中国象棋新手教程", en: "Learn Xiangqi" }),
+      title: t({
+        zh: "中国象棋新手教程",
+        en: "Learn Xiangqi (Chinese chess)",
+      }),
       description: t({
         zh: "认识棋盘和七种棋子，学会将军、将死，做一步杀小练习，最后和教学电脑下一盘拿毕业证书。",
         en: "Meet the board and the seven pieces, learn check and checkmate, solve mate-in-one puzzles and win a game for your certificate.",
       }),
     },
     chess: {
-      title: t({ zh: "国际象棋新手教程", en: "Learn chess" }),
+      title: t({ zh: "国际象棋新手教程", en: "Learn chess for beginners" }),
       description: t({
         zh: "认识棋盘和六种棋子，学会王车易位、吃过路兵、升变、将军和将死，分清逼和，做一步杀小练习，最后和教学电脑下一盘拿毕业证书。",
         en: "Meet the board and the six pieces, learn castling, en passant, promotion, check, checkmate and stalemate, solve mate-in-one puzzles and win a game for your certificate.",

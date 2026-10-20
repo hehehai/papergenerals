@@ -1,0 +1,454 @@
+<!doctype html>
+<!--
+  Share cards per page and language (1200×630): og-pages.html?page=learn&lang=zh
+  Rendered by shot-pages.mjs into apps/web/public/images/og/<page>-<lang>.jpg.
+  Same notebook page as og.html (the original bilingual card).
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Caveat+Brush&family=Caveat:wght@500&family=Long+Cang&family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      #og {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #f6f0e2;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0 33px,
+          rgba(110, 140, 190, 0.22) 33px 34px
+        );
+      }
+      .margin {
+        position: absolute;
+        left: 92px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: rgba(225, 110, 110, 0.55);
+      }
+      .hole {
+        position: absolute;
+        left: 34px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #e9e1cc;
+        box-shadow: inset 2px 2px 3px rgba(0, 0, 0, 0.12);
+      }
+      .left {
+        position: absolute;
+        left: 122px;
+        top: 52px;
+        width: 520px;
+      }
+      .title {
+        font-family: "Ma Shan Zheng";
+        font-size: 100px;
+        line-height: 1.02;
+        color: #2f2b3a;
+        letter-spacing: 2px;
+        white-space: nowrap;
+        display: inline-block;
+      }
+      .en .title {
+        font-family: "Caveat Brush";
+        font-size: 92px;
+        letter-spacing: 0;
+      }
+      .title b,
+      .sub b {
+        color: #d9532c;
+        font-weight: normal;
+      }
+      .under {
+        display: block;
+        margin: 2px 0 0 -4px;
+      }
+      .sub {
+        margin-top: 4px;
+        font-family: "Caveat Brush";
+        font-size: 50px;
+        color: #3c4fae;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+      .zh .sub.cn,
+      .en .sub.cn {
+        font-family: "Ma Shan Zheng";
+        font-size: 46px;
+      }
+      .chips {
+        margin-top: 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 7px 20px 7px 10px;
+        border: 3px solid;
+        border-radius: 16px 7px 14px 6px/7px 14px 6px 16px;
+        font-family: "ZCOOL KuaiLe";
+        font-size: 29px;
+        line-height: 1;
+        width: max-content;
+        box-shadow: 3px 4px 0 rgba(47, 43, 58, 0.14);
+      }
+      .en .chip {
+        font-family: "Patrick Hand";
+        font-size: 31px;
+      }
+      .chip.a {
+        color: #8f3a20;
+        border-color: #8f3a20;
+        background: #fde6d4;
+        transform: rotate(-2deg);
+      }
+      .chip.b {
+        color: #232b6e;
+        border-color: #232b6e;
+        background: #e6eafb;
+        transform: rotate(1.5deg);
+        margin-left: 22px;
+      }
+      .disc {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: "Ma Shan Zheng";
+        font-size: 27px;
+        border: 3px solid currentColor;
+        background: #fbf7ec;
+        flex: none;
+      }
+      .disc.knight {
+        font-family: serif;
+        font-size: 29px;
+      }
+      .tag {
+        margin-top: 30px;
+        font-family: "Long Cang";
+        font-size: 34px;
+        color: #4a4558;
+        line-height: 1.25;
+      }
+      .en .tag {
+        font-family: "Caveat";
+        font-weight: 500;
+        font-size: 36px;
+      }
+      .small {
+        margin-top: 6px;
+        font-family: "Patrick Hand";
+        font-size: 24px;
+        color: #6a6470;
+      }
+      .zh .small {
+        font-family: "ZCOOL KuaiLe";
+        font-size: 22px;
+      }
+      .card {
+        position: absolute;
+        background: #fffdf6;
+        padding: 10px 10px 12px;
+        box-shadow:
+          4px 7px 0 rgba(47, 43, 58, 0.12),
+          3px 10px 22px rgba(80, 60, 30, 0.18);
+        border: 2px solid #2f2b3a;
+        border-radius: 6px 3px 7px 4px;
+      }
+      .card img {
+        display: block;
+      }
+      .card .lab {
+        font-family: "Caveat Brush";
+        font-size: 24px;
+        color: #4a4558;
+        text-align: center;
+        margin-top: 4px;
+      }
+      .zh .card .lab {
+        font-family: "ZCOOL KuaiLe";
+        font-size: 22px;
+      }
+      .tape {
+        position: absolute;
+        width: 96px;
+        height: 28px;
+        background: rgba(243, 214, 140, 0.75);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+      .st {
+        position: absolute;
+        filter: drop-shadow(2.5px 0 0 #fffdf6) drop-shadow(-2.5px 0 0 #fffdf6)
+          drop-shadow(0 2.5px 0 #fffdf6) drop-shadow(0 -2.5px 0 #fffdf6)
+          drop-shadow(2px 4px 2px rgba(60, 40, 20, 0.25));
+      }
+      .name {
+        position: absolute;
+        font-family: "ZCOOL KuaiLe";
+        font-size: 26px;
+        color: #2f2b3a;
+        background: #fff6c2;
+        padding: 2px 12px;
+        border: 2px solid #2f2b3a;
+        border-radius: 10px 4px 9px 5px;
+        box-shadow: 2px 3px 0 rgba(47, 43, 58, 0.15);
+      }
+      .en .name {
+        font-family: "Patrick Hand";
+        font-size: 28px;
+      }
+      .bubble {
+        position: absolute;
+        font-family: "Long Cang";
+        font-size: 30px;
+        color: #2f2b3a;
+        background: #fffdf6;
+        border: 2.5px solid #2f2b3a;
+        border-radius: 18px 10px 20px 8px;
+        padding: 8px 18px;
+        box-shadow: 3px 4px 0 rgba(47, 43, 58, 0.12);
+      }
+      .en .bubble {
+        font-family: "Caveat";
+        font-weight: 500;
+        font-size: 34px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="og">
+      <div class="margin"></div>
+      <div class="hole" style="top: 110px"></div>
+      <div class="hole" style="top: 302px"></div>
+      <div class="hole" style="top: 494px"></div>
+      <div class="left">
+        <div class="title"></div>
+        <svg class="under" width="420" height="22" viewBox="0 0 420 22">
+          <path
+            d="M6 12Q120 2 240 10T414 8"
+            stroke="#d9532c"
+            stroke-width="5"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <path
+            d="M30 18Q170 10 310 16"
+            stroke="#d9532c"
+            stroke-width="2.5"
+            fill="none"
+            stroke-linecap="round"
+            opacity=".6"
+          />
+        </svg>
+        <div class="sub"></div>
+        <div class="chips"></div>
+        <div class="tag"></div>
+        <div class="small"></div>
+      </div>
+      <div id="right"></div>
+    </div>
+    <script>
+      const q = new URLSearchParams(location.search);
+      const page = q.get("page") || "home";
+      const lang = q.get("lang") || "zh";
+      document.getElementById("og").className = lang;
+
+      const XQ = '<span class="disc">帅</span>';
+      const KN = '<span class="disc knight">♞</span>';
+      const BRAND_ZH = "纸上<b>谈</b>兵";
+      const BRAND_EN = "Paper <b>G</b>enerals";
+
+      // Left side: title, small line under it, two chips, a tagline.
+      const TEXT = {
+        home: {
+          zh: [
+            BRAND_ZH,
+            "Paper <b>G</b>enerals",
+            [XQ + "中国象棋", KN + "国际象棋"],
+            "亲手画棋子，发个链接就对弈",
+            "免费 · 打开浏览器就能玩 · 中文 / English",
+          ],
+          en: [
+            BRAND_EN,
+            "纸上谈兵",
+            [XQ + "Xiangqi (Chinese chess)", KN + "Chess"],
+            "Draw your pieces, play a friend with a link",
+            "Free · in your browser · English / 中文",
+          ],
+        },
+        learn: {
+          zh: [
+            "学下棋",
+            "纸上谈兵 · 新手教程",
+            [XQ + "中国象棋 · 19 步", KN + "国际象棋 · 20 步"],
+            "两位小老师一步一步教",
+            "每一步都有配音 · 有练习 · 拿毕业证书",
+          ],
+          en: [
+            "Learn to play",
+            "Paper Generals lessons",
+            [XQ + "Xiangqi · 19 steps", KN + "Chess · 20 steps"],
+            "Two little teachers, one step at a time",
+            "Every step read aloud · practice · a certificate",
+          ],
+        },
+        ai: {
+          zh: [
+            "人机对战",
+            "纸上谈兵",
+            [XQ + "四个难度：新手 → 大师", KN + "悔棋 · 提示 · 没网也能下"],
+            "和纸上的小电脑杀一盘",
+            "中国象棋 / 国际象棋 · 免费",
+          ],
+          en: [
+            "Play the computer",
+            "Paper Generals",
+            [
+              XQ + "Four levels: Beginner → Master",
+              KN + "Take-backs · hints · offline",
+            ],
+            "Beat the little paper computer",
+            "Xiangqi or chess · free",
+          ],
+        },
+        workshop: {
+          zh: [
+            "棋子工坊",
+            "纸上谈兵",
+            [XQ + "亲手画你的棋子", KN + "贴纸 · 叫声 · AI 润色"],
+            "画一笔，它就站上 3D 棋盘",
+            "两种棋共用一套 · 免费",
+          ],
+          en: [
+            "Piece Workshop",
+            "Paper Generals",
+            [
+              XQ + "Draw your own pieces",
+              KN + "Stickers · sounds · AI touch-up",
+            ],
+            "Draw it, and it stands on the 3D board",
+            "One set for both games · free",
+          ],
+        },
+        room: {
+          zh: [
+            "来下一盘！",
+            "纸上谈兵 · 房间邀请",
+            [XQ + "打开链接就能坐下", KN + "不用下载 App"],
+            "朋友给你留了对面的位置",
+            "中国象棋 / 国际象棋",
+          ],
+          en: [
+            "Come play!",
+            "A seat for you · Paper Generals",
+            [XQ + "Open the link to sit down", KN + "Nothing to install"],
+            "Your friend saved you a seat",
+            "Xiangqi or chess",
+          ],
+        },
+      };
+
+      const card = (src, w, x, y, rot, lab, tape = "left") =>
+        `<div class="card" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">` +
+        `<img src="${src}" width="${w}" />` +
+        (lab ? `<div class="lab">${lab}</div>` : "") +
+        (tape === "left"
+          ? '<div class="tape" style="left:-26px;top:-8px;transform:rotate(-32deg)"></div>'
+          : '<div class="tape" style="right:-24px;top:-6px;transform:rotate(30deg)"></div>') +
+        "</div>";
+      const sticker = (src, w, x, y, rot) =>
+        `<img class="st" src="${src}" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg)" />`;
+      const tag = (cls, text, x, y, rot = 0) =>
+        `<div class="${cls}" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">${text}</div>`;
+      const twoBoards = (zh) =>
+        card("xq.jpg", 360, 640, 96, -5, zh ? "中国象棋" : "Xiangqi") +
+        card("chess.jpg", 356, 812, 290, 5, zh ? "国际象棋" : "Chess", "right");
+
+      // Right side per page.
+      const RIGHT = {
+        home: (zh) =>
+          twoBoards(zh) +
+          sticker("owl-red.png", 96, 660, 450, -8) +
+          sticker("queen-red.png", 120, 1068, 132, 9) +
+          sticker("horse-blue.png", 104, 740, 508, 6),
+        learn: (zh) =>
+          card(
+            zh ? "learn-xq.jpg" : "learn-chess.jpg",
+            400,
+            700,
+            60,
+            3,
+            "",
+            "right"
+          ) +
+          sticker("teacher-a.png", 150, 640, 360, -6) +
+          sticker("teacher-b.png", 150, 1020, 390, 6) +
+          tag("name", zh ? "豆豆" : "Doudou", 662, 510, -4) +
+          tag("name", zh ? "米粒" : "Mili", 1050, 542, 4),
+        ai: (zh) =>
+          card(zh ? "xq.jpg" : "chess.jpg", 420, 690, 120, 4, "", "right") +
+          sticker("robot.png", 190, 610, 340, -6) +
+          tag("bubble", zh ? "该你啦！" : "Your move!", 640, 290, -5) +
+          sticker("owl-red.png", 92, 1080, 470, 8),
+        workshop: (zh) =>
+          card(
+            zh ? "workshop.jpg" : "workshop-en.jpg",
+            540,
+            640,
+            110,
+            -3,
+            "",
+            "left"
+          ) +
+          sticker("horse-blue.png", 120, 1040, 410, 8) +
+          sticker("owl-red.png", 100, 660, 440, -10),
+        room: (zh) =>
+          twoBoards(zh) +
+          sticker("horse-blue.png", 112, 700, 500, 6) +
+          sticker("owl-red.png", 96, 1076, 120, 9) +
+          tag("bubble", zh ? "等你来下！" : "Your turn to join!", 652, 36, -3),
+      };
+
+      const [title, sub, chips, tagline, small, enLayout] = TEXT[page][lang];
+      const $ = (s) => document.querySelector(s);
+      $(".title").innerHTML = title;
+      $(".sub").innerHTML = sub;
+      if (/[一-鿿]/.test(sub) && !/[a-z]/i.test(sub))
+        $(".sub").classList.add("cn");
+      $(".chips").innerHTML = chips
+        .map((c, i) => `<div class="chip ${i ? "b" : "a"}">${c}</div>`)
+        .join("");
+      $(".tag").textContent = tagline;
+      $(".small").textContent = small;
+      $("#right").innerHTML = RIGHT[page](lang === "zh");
+      // Long English titles: shrink to fit the left column.
+      const t = $(".title");
+      let size = parseFloat(getComputedStyle(t).fontSize);
+      while (t.offsetWidth > 510 && size > 40)
+        t.style.fontSize = `${(size -= 2)}px`;
+      const sb = $(".sub");
+      sb.style.display = "inline-block";
+      let subSize = parseFloat(getComputedStyle(sb).fontSize);
+      while (sb.offsetWidth > 510 && subSize > 24)
+        sb.style.fontSize = `${(subSize -= 2)}px`;
+    </script>
+  </body>
+</html>

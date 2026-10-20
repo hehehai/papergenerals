@@ -230,7 +230,7 @@ export function AiGameView() {
 
   return (
     <GameVariantProvider value={variant}>
-      <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
+      <main className="paper-grid relative h-dvh w-full overflow-hidden select-none">
         <BoardView
           className="absolute inset-0"
           game
@@ -414,7 +414,7 @@ export function AiGameView() {
             onStart={startGame}
           />
         )}
-      </div>
+      </main>
     </GameVariantProvider>
   );
 }

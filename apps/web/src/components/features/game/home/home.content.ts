@@ -16,6 +16,12 @@ const homeContent = {
       en: "Grab a notebook, beat a friend",
     }),
     startPlaying: t({ zh: "开始下棋", en: "Start playing" }),
+    /** 「纸上谈兵是什么？」 (the rest of it: `home-page`). */
+    facts: {
+      title: t({ zh: "纸上谈兵是什么？", en: "What is Paper Generals?" }),
+      faq: t({ zh: "常见问题 →", en: "Questions? Read the FAQ →" }),
+      about: t({ zh: "关于纸上谈兵", en: "About Paper Generals" }),
+    },
     demo: t({ zh: "对局演示", en: "Demo game" }),
     /** The note above the demo board, per game on it. */
     demoNote: {

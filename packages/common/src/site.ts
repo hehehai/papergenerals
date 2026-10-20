@@ -4,34 +4,46 @@ export const site = {
   nameZh: "纸上谈兵",
   siteName: "Paper Generals",
   description:
-    "Chinese chess and chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
+    "Xiangqi (Chinese chess) and chess on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
   descriptionZh:
-    "画在笔记本上的中国象棋和国际象棋——亲手画棋子，发个链接就能和朋友对弈。",
+    "画在笔记本上的中国象棋和国际象棋，免费、打开浏览器就能玩：和电脑练、发个链接约朋友对弈、跟小老师一步一步学规则、亲手画棋子。",
   tagline: [
     "Chinese chess and chess, doodled on notebook paper",
     "纸上谈兵，落子无悔",
   ],
-  keywords: [
-    "Paper Generals",
+  /** `<meta name="keywords">` (Baidu / Bing read it; Google ignores it). */
+  keywordsZh: [
     "纸上谈兵",
-    "xiangqi",
-    "Chinese chess",
     "中国象棋",
     "象棋",
-    "online xiangqi",
-    "在线象棋",
-    "chess",
     "国际象棋",
-    "play with friends",
-    "custom chess pieces",
-    "hand-drawn",
+    "在线象棋",
+    "象棋人机对战",
+    "象棋入门",
+    "少儿象棋",
     "手绘棋子",
+  ],
+  keywordsEn: [
+    "Paper Generals",
+    "xiangqi",
+    "Chinese chess",
+    "chess",
+    "play chess online",
+    "learn chess",
+    "chess for kids",
+    "hand-drawn chess pieces",
   ],
   author: "Paper Generals",
   authorUrl: "https://papergenerals.com",
-  // Placeholder until the public repository exists.
-  githubUrl: "https://github.com/hehehai/papergenerals",
-  ogImage: "https://papergenerals.com/images/og.jpg",
+  /**
+   * The author's pages: 「作者 / Made by」 in the footer and on the about
+   * page, the Organization's `sameAs` (structured data) and /llms.txt. (The
+   * source repository is private: don't link it.)
+   */
+  authorLinks: [
+    { name: "X", handle: "@York_981", url: "https://x.com/York_981" },
+    { name: "GitHub", handle: "hehehai", url: "https://github.com/hehehai" },
+  ],
   icons: [{ rel: "icon", url: "/favicon.svg", type: "image/svg+xml" }],
   /**
    * Paid plans (会员 / 订阅 / 价格) are hidden while this is false: no price

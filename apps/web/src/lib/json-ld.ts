@@ -1,70 +1,201 @@
+/**
+ * Structured data (schema.org JSON-LD). Which page carries what: docs/SEO.md.
+ * Every text here comes from the page's dictionary, so it is the same as
+ * what the page shows (FAQ answers must be visible on the page).
+ */
 import { site } from "@papergenerals/common";
+import { type AppLocale, absoluteUrl } from "@/lib/i18n";
+import { OG_SIZE, type OgImage, ogImageUrl } from "@/lib/seo";
 
-interface ScriptTag {
-  type: string;
-  children: string;
+type Schema = Record<string, unknown>;
+
+const CONTEXT = "https://schema.org";
+const ORG_ID = `${site.url}/#organization`;
+const IN_LANGUAGE: Record<AppLocale, string> = { zh: "zh-CN", en: "en" };
+const FREE = {
+  "@type": "Offer",
+  price: "0",
+  priceCurrency: "USD",
+  category: "Free",
+  availability: "https://schema.org/InStock",
+};
+
+const websiteId = (locale: AppLocale) => `${absoluteUrl("/", locale)}#website`;
+const gameId = (locale: AppLocale) => `${absoluteUrl("/", locale)}#game`;
+
+function image(name: OgImage, locale: AppLocale, caption?: string) {
+  return {
+    "@type": "ImageObject",
+    url: ogImageUrl(name, locale),
+    width: OG_SIZE.width,
+    height: OG_SIZE.height,
+    ...(caption && { caption }),
+  };
 }
 
-/**
- * Organization schema for the website
- */
-export function createOrganizationSchema() {
+/** The site's maker (every page, from the root head). */
+export function organizationSchema(): Schema {
   return {
-    "@context": "https://schema.org",
+    "@context": CONTEXT,
     "@type": "Organization",
+    "@id": ORG_ID,
     name: site.siteName,
     alternateName: site.nameZh,
     url: site.url,
     logo: {
       "@type": "ImageObject",
-      url: `${site.url}/images/logo.png`,
+      url: `${site.url}/icons/icon-512.png`,
+      width: 512,
+      height: 512,
     },
-    sameAs: [site.githubUrl],
+    sameAs: site.authorLinks.map((link) => link.url),
   };
 }
 
-/**
- * WebSite schema
- */
-export function createWebSiteSchema(locale: "zh" | "en" = "zh") {
+/** The website in one language (every page, from the root head). */
+export function websiteSchema(locale: AppLocale): Schema {
   return {
-    "@context": "https://schema.org",
+    "@context": CONTEXT,
     "@type": "WebSite",
-    name: site.siteName,
-    alternateName: site.nameZh,
-    url: locale === "en" ? `${site.url}/en` : site.url,
+    "@id": websiteId(locale),
+    name: locale === "en" ? site.name : site.nameZh,
+    alternateName: locale === "en" ? site.nameZh : site.name,
+    url: absoluteUrl("/", locale),
     description: locale === "en" ? site.description : site.descriptionZh,
-    inLanguage: locale === "en" ? "en" : "zh-CN",
+    inLanguage: IN_LANGUAGE[locale],
+    publisher: { "@id": ORG_ID },
   };
 }
 
-interface BreadcrumbItem {
-  name: string;
-  url: string;
+export interface GameTexts {
+  description: string;
+  /** Comma-separated (`棋类游戏, 中国象棋, 国际象棋`). */
+  genre: string;
+  features: string[];
+  audience: string;
 }
 
-/**
- * BreadcrumbList schema
- */
-export function createBreadcrumbSchema(items: BreadcrumbItem[]) {
+/** The game itself (home page, about page). */
+export function videoGameSchema(locale: AppLocale, t: GameTexts): Schema {
   return {
-    "@context": "https://schema.org",
+    "@context": CONTEXT,
+    "@type": "VideoGame",
+    "@id": gameId(locale),
+    name: locale === "en" ? site.name : site.nameZh,
+    alternateName: locale === "en" ? site.nameZh : site.name,
+    url: absoluteUrl("/", locale),
+    description: t.description,
+    image: image("home", locale),
+    inLanguage: ["zh-CN", "en"],
+    genre: t.genre.split(/,\s*/),
+    gamePlatform: ["Web browser", "PWA"],
+    applicationCategory: "GameApplication",
+    operatingSystem: "Any (web browser: Windows, macOS, Linux, Android, iOS)",
+    playMode: ["SinglePlayer", "MultiPlayer"],
+    numberOfPlayers: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2 },
+    isAccessibleForFree: true,
+    offers: FREE,
+    featureList: t.features,
+    audience: { "@type": "Audience", audienceType: t.audience },
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+export interface CourseTexts {
+  name: string;
+  description: string;
+  /** What the course teaches (one item per topic). */
+  teaches?: string[];
+}
+
+/** A beginner course (/learn, /learn/<game>). */
+export function courseSchema(
+  variant: "xiangqi" | "chess",
+  locale: AppLocale,
+  t: CourseTexts
+): Schema {
+  const url = absoluteUrl(`/learn/${variant}`, locale);
+  return {
+    "@context": CONTEXT,
+    "@type": "Course",
+    "@id": `${url}#course`,
+    name: t.name,
+    description: t.description,
+    url,
+    inLanguage: IN_LANGUAGE[locale],
+    availableLanguage: ["zh-CN", "en"],
+    ...(t.teaches && { teaches: t.teaches }),
+    educationalLevel: "Beginner",
+    isAccessibleForFree: true,
+    image: image("learn", locale),
+    provider: { "@id": ORG_ID },
+    offers: FREE,
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: "Online",
+      courseWorkload: "PT1H",
+      inLanguage: IN_LANGUAGE[locale],
+    },
+  };
+}
+
+/** The courses of /learn, as a list (Google's course list). */
+export function courseListSchema(courses: Schema[]): Schema {
+  return {
+    "@context": CONTEXT,
+    "@type": "ItemList",
+    itemListElement: courses.map((course, index) => {
+      // (one @context for the whole list)
+      const item = { ...course };
+      delete item["@context"];
+      return { "@type": "ListItem", position: index + 1, item };
+    }),
+  };
+}
+
+/** A FAQ page: only questions and answers shown on the page. */
+export function faqSchema(
+  locale: AppLocale,
+  path: string,
+  items: { question: string; answer: string }[]
+): Schema {
+  return {
+    "@context": CONTEXT,
+    "@type": "FAQPage",
+    "@id": `${absoluteUrl(path, locale)}#faq`,
+    inLanguage: IN_LANGUAGE[locale],
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+/** Breadcrumbs: `[{ name: "首页", path: "/" }, { name: "学下棋", path: "/learn" }]`. */
+export function breadcrumbSchema(
+  locale: AppLocale,
+  items: { name: string; path: string }[]
+): Schema {
+  return {
+    "@context": CONTEXT,
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: `${site.url}${item.url}`,
+      item: absoluteUrl(item.path, locale),
     })),
   };
 }
 
-/**
- * Helper to create script tag for head config
- */
-export function createJsonLdScript(schema: object): ScriptTag {
-  return {
-    type: "application/ld+json",
-    children: JSON.stringify(schema),
-  };
+/** JSON for a `<script type="application/ld+json">` (`<` escaped). */
+export function jsonLdText(schema: Schema | Schema[]): string {
+  return JSON.stringify(schema).replace(/</g, "\\u003c");
+}
+
+/** A head `scripts` entry. */
+export function jsonLdScript(schema: Schema | Schema[]) {
+  return { type: "application/ld+json", children: jsonLdText(schema) };
 }

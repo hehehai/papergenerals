@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as adminPanelRouteRouteImport } from './routes/(admin)/panel/route'
@@ -24,6 +26,7 @@ import { Route as Char123LocaleChar125appIndexRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125appSplatRouteImport } from './routes/{-$locale}/(app)/$'
 import { Route as Char123LocaleChar125app404RouteImport } from './routes/{-$locale}/(app)/404'
 import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$locale}/(app)/about'
+import { Route as Char123LocaleChar125appFaqRouteImport } from './routes/{-$locale}/(app)/faq'
 import { Route as Char123LocaleChar125appPricesRouteImport } from './routes/{-$locale}/(app)/prices'
 import { Route as Char123LocaleChar125appWorkshopRouteImport } from './routes/{-$locale}/(app)/workshop'
 import { Route as Char123LocaleChar125authForgetPasswordRouteImport } from './routes/{-$locale}/(auth)/forget-password'
@@ -46,6 +49,16 @@ import { Route as Char123LocaleChar125appuserAccountProfileRouteImport } from '.
 import { Route as Char123LocaleChar125appuserAccountSettingsRouteImport } from './routes/{-$locale}/(app)/(user)/account/settings'
 import { Route as Char123LocaleChar125appuserAccountSubscriptionRouteImport } from './routes/{-$locale}/(app)/(user)/account/subscription'
 
+const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
+  id: '/llms-full.txt',
+  path: '/llms-full.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -124,6 +137,12 @@ const Char123LocaleChar125appAboutRoute =
   Char123LocaleChar125appAboutRouteImport.update({
     id: '/about',
     path: '/about',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appFaqRoute =
+  Char123LocaleChar125appFaqRouteImport.update({
+    id: '/faq',
+    path: '/faq',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appPricesRoute =
@@ -255,6 +274,8 @@ const Char123LocaleChar125appuserAccountSubscriptionRoute =
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125authRouteRouteWithChildren
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/panel': typeof adminPanelRouteRouteWithChildren
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
@@ -265,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
@@ -291,6 +313,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/{-$locale}': typeof Char123LocaleChar125appIndexRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
@@ -300,6 +324,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
@@ -325,6 +350,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/(admin)/panel': typeof adminPanelRouteRouteWithChildren
   '/{-$locale}/(app)': typeof Char123LocaleChar125appRouteRouteWithChildren
@@ -337,6 +364,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/(app)/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/(app)/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/(app)/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/(app)/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/(app)/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/(auth)/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
@@ -365,6 +393,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/{-$locale}'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/panel'
     | '/{-$locale}/ai'
@@ -375,6 +405,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/404'
     | '/{-$locale}/about'
+    | '/{-$locale}/faq'
     | '/{-$locale}/prices'
     | '/{-$locale}/workshop'
     | '/{-$locale}/forget-password'
@@ -401,6 +432,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/{-$locale}'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/{-$locale}/ai'
     | '/panel/feedback'
@@ -410,6 +443,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/404'
     | '/{-$locale}/about'
+    | '/{-$locale}/faq'
     | '/{-$locale}/prices'
     | '/{-$locale}/workshop'
     | '/{-$locale}/forget-password'
@@ -434,6 +468,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/{-$locale}'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/(admin)/panel'
     | '/{-$locale}/(app)'
@@ -446,6 +482,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/$'
     | '/{-$locale}/(app)/404'
     | '/{-$locale}/(app)/about'
+    | '/{-$locale}/(app)/faq'
     | '/{-$locale}/(app)/prices'
     | '/{-$locale}/(app)/workshop'
     | '/{-$locale}/(auth)/forget-password'
@@ -473,6 +510,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
+  LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   adminPanelRouteRoute: typeof adminPanelRouteRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -481,6 +520,20 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/llms-full.txt': {
+      id: '/llms-full.txt'
+      path: '/llms-full.txt'
+      fullPath: '/llms-full.txt'
+      preLoaderRoute: typeof LlmsFullDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -584,6 +637,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/{-$locale}/about'
       preLoaderRoute: typeof Char123LocaleChar125appAboutRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/faq': {
+      id: '/{-$locale}/(app)/faq'
+      path: '/faq'
+      fullPath: '/{-$locale}/faq'
+      preLoaderRoute: typeof Char123LocaleChar125appFaqRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/prices': {
@@ -767,6 +827,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appSplatRoute: typeof Char123LocaleChar125appSplatRoute
   Char123LocaleChar125app404Route: typeof Char123LocaleChar125app404Route
   Char123LocaleChar125appAboutRoute: typeof Char123LocaleChar125appAboutRoute
+  Char123LocaleChar125appFaqRoute: typeof Char123LocaleChar125appFaqRoute
   Char123LocaleChar125appPricesRoute: typeof Char123LocaleChar125appPricesRoute
   Char123LocaleChar125appWorkshopRoute: typeof Char123LocaleChar125appWorkshopRoute
   Char123LocaleChar125appIndexRoute: typeof Char123LocaleChar125appIndexRoute
@@ -784,6 +845,7 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appSplatRoute: Char123LocaleChar125appSplatRoute,
     Char123LocaleChar125app404Route: Char123LocaleChar125app404Route,
     Char123LocaleChar125appAboutRoute: Char123LocaleChar125appAboutRoute,
+    Char123LocaleChar125appFaqRoute: Char123LocaleChar125appFaqRoute,
     Char123LocaleChar125appPricesRoute: Char123LocaleChar125appPricesRoute,
     Char123LocaleChar125appWorkshopRoute: Char123LocaleChar125appWorkshopRoute,
     Char123LocaleChar125appIndexRoute: Char123LocaleChar125appIndexRoute,
@@ -874,6 +936,8 @@ const adminPanelRouteRouteWithChildren = adminPanelRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
+  LlmsFullDottxtRoute: LlmsFullDottxtRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   adminPanelRouteRoute: adminPanelRouteRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

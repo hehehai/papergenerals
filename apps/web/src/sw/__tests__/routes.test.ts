@@ -64,6 +64,8 @@ describe("routeRequest", () => {
       "/sw.js",
       "/sitemap.xml",
       "/robots.txt",
+      "/llms.txt",
+      "/llms-full.txt",
       "/@vite/client",
     ])
       expect([path, route(path)]).toEqual([path, { kind: "bypass" }]);
