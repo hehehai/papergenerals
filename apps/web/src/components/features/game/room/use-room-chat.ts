@@ -3,7 +3,8 @@
  * tab is open, whether the chat is open (desktop panel / phone sheet),
  * what is unread, the note about a new message while the chat is folded
  * (avatar + its first words, then a dot), the chat sound, and jumping to a
- * line from its note.
+ * line from its note. With 只看快捷语 on, others' typed lines are hidden:
+ * no note, no sound, not unread (the panel folds them into 「N 条消息已隐藏」).
  */
 import type {
   AvatarConfig,
@@ -14,7 +15,12 @@ import type {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { audio, useCueOnChange } from "@/game/audio";
 import type { Focus } from "@/game/focus-prefs";
-import { chatLineKey, lineChannel, shownLines } from "@/game/room-chat";
+import {
+  chatLineKey,
+  hiddenByQuickOnly,
+  lineChannel,
+  shownLines,
+} from "@/game/room-chat";
 
 /** How long a note stays out before it folds into a dot. */
 const NOTE_MS = { wide: 3000, narrow: 2500 };
@@ -50,6 +56,8 @@ export interface RoomChat {
   /** Line to scroll to and highlight (its `at`). */
   focusAt: number | null;
   isMine: (line: ChatLine) => boolean;
+  /** Hidden by 只看快捷语 (the panel shows a fold instead). */
+  hidden: (line: ChatLine) => boolean;
   speakerOf: (line: ChatLine) => { avatar: AvatarConfig | null; seed: string };
 }
 
@@ -80,6 +88,15 @@ export function useRoomChat({
       l.key ? l.key === myKey : l.from !== null && l.from === mySide,
     [myKey, mySide]
   );
+  const hidden = useCallback(
+    (l: ChatLine) => hiddenByQuickOnly(l, focus.quickOnly, isMine(l)),
+    [focus.quickOnly, isMine]
+  );
+  /** What notes, unread counts, speakers and the sound go by. */
+  const visible = useMemo(
+    () => (focus.quickOnly ? lines.filter((l) => !hidden(l)) : lines),
+    [lines, hidden, focus.quickOnly]
+  );
 
   // ---------------------------------------------------------- open / folded
   // Folding by hand lasts until the game starts / ends (then the prefs decide).
@@ -105,13 +122,13 @@ export function useRoomChat({
   useEffect(() => {
     if (state && seenAt === null) setSeenAt(state.serverTime);
   }, [state, seenAt]);
-  const newest = lines.at(-1)?.at ?? 0;
+  const newest = visible.at(-1)?.at ?? 0;
   useEffect(() => {
     if (open && newest > (seenAt ?? 0)) setSeenAt(newest);
   }, [open, newest, seenAt]);
   const unreadLines = useMemo(
-    () => lines.filter((l) => l.at > (seenAt ?? Infinity) && !isMine(l)),
-    [lines, seenAt, isMine]
+    () => visible.filter((l) => l.at > (seenAt ?? Infinity) && !isMine(l)),
+    [visible, seenAt, isMine]
   );
   const unread = {
     game: unreadLines.filter((l) => lineChannel(l) === "game").length,
@@ -135,8 +152,8 @@ export function useRoomChat({
   );
   const speakers = useMemo(() => {
     const out: ChatSpeaker[] = [];
-    for (let i = lines.length - 1; i >= 0 && out.length < 3; i--) {
-      const l = lines[i]!;
+    for (let i = visible.length - 1; i >= 0 && out.length < 3; i--) {
+      const l = visible[i]!;
       if (isMine(l)) continue;
       const key = l.key ?? l.name;
       if (out.some((s) => s.key === key)) continue;
@@ -148,7 +165,7 @@ export function useRoomChat({
       });
     }
     return out;
-  }, [lines, isMine, speakerOf, unreadLines]);
+  }, [visible, isMine, speakerOf, unreadLines]);
 
   // ---------------------------------------------------------- notes + sound
   const [note, setNote] = useState<ChatLine | null>(null);
@@ -156,12 +173,12 @@ export function useRoomChat({
   const [fresh, setFresh] = useState<ChatLine | null>(null);
   useEffect(() => {
     if (!state) return;
-    const keys = new Set(lines.map(chatLineKey));
+    const keys = new Set(visible.map(chatLineKey));
     const before = known.current;
     known.current = keys;
     if (!before) return; // the history on load
     const now = serverNow();
-    const arrived = lines.filter(
+    const arrived = visible.filter(
       (l) => !before.has(chatLineKey(l)) && !isMine(l) && now - l.at < FRESH_MS
     );
     const last = arrived.at(-1);
@@ -169,7 +186,7 @@ export function useRoomChat({
     setFresh(last);
     if (!open && focus.notify === "full") setNote(last);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lines]);
+  }, [visible]);
   useEffect(() => {
     if (!note) return;
     const t = setTimeout(
@@ -226,6 +243,7 @@ export function useRoomChat({
     jumpTo,
     focusAt,
     isMine,
+    hidden,
     speakerOf,
   };
 }

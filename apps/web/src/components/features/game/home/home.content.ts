@@ -126,6 +126,10 @@ const homeContent = {
         en: "Log in to keep your record",
       }),
       signIn: t({ zh: "登录", en: "Log in" }),
+      nameBlocked: t({
+        zh: "这个名字不太合适，换一个吧",
+        en: "That name isn’t quite right — try another one?",
+      }),
     },
     login: {
       title: t({ zh: "登录 / 注册", en: "Log in / Sign up" }),

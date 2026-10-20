@@ -36,6 +36,11 @@ const roomFocusContent = {
       emotes: t({ zh: "观众的贴图", en: "Audience stickers" }),
       show: t({ zh: "显示", en: "Show" }),
       hide: t({ zh: "隐藏", en: "Hide" }),
+      quickOnly: t({ zh: "只看快捷语", en: "Quick phrases only" }),
+      quickOnlyHint: t({
+        zh: "隐藏别人打的字，只显示快捷语和贴图",
+        en: "Hide what others type; show quick phrases and stickers",
+      }),
       sound: t({ zh: "聊天提示音", en: "Chat sound" }),
       on: t({ zh: "开", en: "On" }),
       off: t({ zh: "关", en: "Off" }),

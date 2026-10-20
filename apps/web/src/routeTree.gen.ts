@@ -19,6 +19,7 @@ import { Route as Char123LocaleChar125authRouteRouteImport } from './routes/{-$l
 import { Route as Char123LocaleChar125AiRouteImport } from './routes/{-$locale}/ai'
 import { Route as adminPanelIndexRouteImport } from './routes/(admin)/panel/index'
 import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/feedback'
+import { Route as adminPanelModerationRouteImport } from './routes/(admin)/panel/moderation'
 import { Route as adminPanelStorageRouteImport } from './routes/(admin)/panel/storage'
 import { Route as adminPanelUsersRouteImport } from './routes/(admin)/panel/users'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -100,6 +101,11 @@ const adminPanelIndexRoute = adminPanelIndexRouteImport.update({
 const adminPanelFeedbackRoute = adminPanelFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => adminPanelRouteRoute,
+} as any)
+const adminPanelModerationRoute = adminPanelModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
   getParentRoute: () => adminPanelRouteRoute,
 } as any)
 const adminPanelStorageRoute = adminPanelStorageRouteImport.update({
@@ -293,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/panel': typeof adminPanelRouteRouteWithChildren
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
+  '/panel/moderation': typeof adminPanelModerationRoute
   '/panel/storage': typeof adminPanelStorageRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -333,6 +340,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
+  '/panel/moderation': typeof adminPanelModerationRoute
   '/panel/storage': typeof adminPanelStorageRoute
   '/panel/users': typeof adminPanelUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -375,6 +383,7 @@ export interface FileRoutesById {
   '/{-$locale}/(auth)': typeof Char123LocaleChar125authRouteRouteWithChildren
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
+  '/(admin)/panel/moderation': typeof adminPanelModerationRoute
   '/(admin)/panel/storage': typeof adminPanelStorageRoute
   '/(admin)/panel/users': typeof adminPanelUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -418,6 +427,7 @@ export interface FileRouteTypes {
     | '/panel'
     | '/{-$locale}/ai'
     | '/panel/feedback'
+    | '/panel/moderation'
     | '/panel/storage'
     | '/panel/users'
     | '/api/auth/$'
@@ -458,6 +468,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{-$locale}/ai'
     | '/panel/feedback'
+    | '/panel/moderation'
     | '/panel/storage'
     | '/panel/users'
     | '/api/auth/$'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(auth)'
     | '/{-$locale}/ai'
     | '/(admin)/panel/feedback'
+    | '/(admin)/panel/moderation'
     | '/(admin)/panel/storage'
     | '/(admin)/panel/users'
     | '/api/auth/$'
@@ -613,6 +625,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/panel/feedback'
       preLoaderRoute: typeof adminPanelFeedbackRouteImport
+      parentRoute: typeof adminPanelRouteRoute
+    }
+    '/(admin)/panel/moderation': {
+      id: '/(admin)/panel/moderation'
+      path: '/moderation'
+      fullPath: '/panel/moderation'
+      preLoaderRoute: typeof adminPanelModerationRouteImport
       parentRoute: typeof adminPanelRouteRoute
     }
     '/(admin)/panel/storage': {
@@ -962,6 +981,7 @@ const Char123LocaleChar125RouteRouteWithChildren =
 
 interface adminPanelRouteRouteChildren {
   adminPanelFeedbackRoute: typeof adminPanelFeedbackRoute
+  adminPanelModerationRoute: typeof adminPanelModerationRoute
   adminPanelStorageRoute: typeof adminPanelStorageRoute
   adminPanelUsersRoute: typeof adminPanelUsersRoute
   adminPanelIndexRoute: typeof adminPanelIndexRoute
@@ -969,6 +989,7 @@ interface adminPanelRouteRouteChildren {
 
 const adminPanelRouteRouteChildren: adminPanelRouteRouteChildren = {
   adminPanelFeedbackRoute: adminPanelFeedbackRoute,
+  adminPanelModerationRoute: adminPanelModerationRoute,
   adminPanelStorageRoute: adminPanelStorageRoute,
   adminPanelUsersRoute: adminPanelUsersRoute,
   adminPanelIndexRoute: adminPanelIndexRoute,

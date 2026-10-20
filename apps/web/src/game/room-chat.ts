@@ -40,3 +40,57 @@ export const shownLines = (
   lines: readonly ChatLine[],
   who: { seated: boolean; live: boolean }
 ) => lines.filter((l) => channelShown(lineChannel(l), who));
+
+/** Typed by someone (not a quick phrase, not a sticker). */
+export const isTypedLine = (l: ChatLine) => !l.quick && !l.emote;
+
+/**
+ * 只看快捷语 (内容安全 M1): with it on, others' typed lines are hidden —
+ * mine, quick phrases and stickers never are.
+ */
+export const hiddenByQuickOnly = (
+  l: ChatLine,
+  quickOnly: boolean,
+  mine: boolean
+) => quickOnly && !mine && isTypedLine(l);
+
+/**
+ * The lines in display order, runs of hidden ones folded into one item
+ * (「2 条消息已隐藏」). `revealed`: keys of runs opened by hand (a run's key
+ * is its first line's).
+ */
+export type ChatItem =
+  | { kind: "line"; line: ChatLine }
+  | { kind: "hidden"; key: string; lines: ChatLine[] };
+
+export function chatItems(
+  lines: readonly ChatLine[],
+  hidden: (l: ChatLine) => boolean,
+  revealed: ReadonlySet<string>
+): ChatItem[] {
+  const out: ChatItem[] = [];
+  for (const line of lines) {
+    if (!hidden(line)) {
+      out.push({ kind: "line", line });
+      continue;
+    }
+    const last = out.at(-1);
+    if (last?.kind === "hidden") last.lines.push(line);
+    else out.push({ kind: "hidden", key: chatLineKey(line), lines: [line] });
+  }
+  return out.flatMap((item) =>
+    item.kind === "hidden" && revealed.has(item.key)
+      ? item.lines.map((line) => ({ kind: "line" as const, line }))
+      : [item]
+  );
+}
+
+/** A masked line's text in parts: the words between the `***` masks. */
+export function maskedParts(text: string): { text: string; mask: boolean }[] {
+  const out: { text: string; mask: boolean }[] = [];
+  for (const [i, part] of text.split("***").entries()) {
+    if (i > 0) out.push({ text: "***", mask: true });
+    if (part) out.push({ text: part, mask: false });
+  }
+  return out;
+}

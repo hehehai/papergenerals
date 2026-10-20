@@ -1,7 +1,7 @@
 /**
  * 专注设置 (docs/方案-观战.md §3.3): what a room shows around the board —
  * the chat panel, notes about new messages, the audience bench, the
- * spectators' emotes, the chat sound. Kept on this device (STORAGE_KEYS
+ * spectators' emotes, the chat sound, 只看快捷语 (内容安全 M1). Kept on this device (STORAGE_KEYS
  * .roomFocus), one set for every room; defaults depend on whether I play
  * or watch, so unset values stay unset (`"auto"` / `null`).
  */
@@ -23,6 +23,11 @@ export interface FocusPrefs {
   emotes: boolean;
   /** 聊天提示音; null: on for players, off for spectators. */
   sound: boolean | null;
+  /**
+   * 只看快捷语: others' typed lines are hidden (quick phrases and stickers
+   * stay); each hidden run can be opened by hand.
+   */
+  quickOnly: boolean;
 }
 
 export const DEFAULT_FOCUS: FocusPrefs = {
@@ -32,6 +37,7 @@ export const DEFAULT_FOCUS: FocusPrefs = {
   bench: true,
   emotes: true,
   sound: null,
+  quickOnly: false,
 };
 
 const CHAT: readonly ChatPanelPref[] = ["auto", "closed", "open"];
@@ -55,6 +61,7 @@ export function parseFocusPrefs(raw: unknown): FocusPrefs {
     bench: bool(o.bench, DEFAULT_FOCUS.bench),
     emotes: bool(o.emotes, DEFAULT_FOCUS.emotes),
     sound: typeof o.sound === "boolean" ? o.sound : null,
+    quickOnly: bool(o.quickOnly, DEFAULT_FOCUS.quickOnly),
   };
 }
 
@@ -72,6 +79,8 @@ export interface Focus {
   bench: boolean;
   emotes: boolean;
   sound: boolean;
+  /** Others' typed lines hidden (只看快捷语). */
+  quickOnly: boolean;
 }
 
 /**
@@ -90,6 +99,7 @@ export function resolveFocus(
       bench: false,
       emotes: false,
       sound: false,
+      quickOnly: prefs.quickOnly,
     };
   return {
     chatOpen: prefs.chat === "auto" ? !(player && live) : prefs.chat === "open",
@@ -97,5 +107,6 @@ export function resolveFocus(
     bench: prefs.bench,
     emotes: prefs.emotes,
     sound: prefs.sound ?? player,
+    quickOnly: prefs.quickOnly,
   };
 }

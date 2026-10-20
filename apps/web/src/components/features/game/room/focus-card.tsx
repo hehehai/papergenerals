@@ -114,6 +114,13 @@ export default function FocusCard({
             )}
           </Row>
         )}
+        <DoodleToggle
+          checked={prefs.quickOnly}
+          data-testid="focus-quick-only"
+          hint={c.quickOnlyHint}
+          label={c.quickOnly}
+          onCheckedChange={(v) => onChange({ quickOnly: v })}
+        />
         <Row label={c.sound}>
           <DoodleSegmented
             aria-label={c.sound.value}

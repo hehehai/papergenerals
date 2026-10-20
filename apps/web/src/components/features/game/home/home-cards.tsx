@@ -131,10 +131,21 @@ export function PlayerCard({
 export function GuestCard({ className }: { className?: string }) {
   const { guest: c } = useIntlayer("home");
   const [name, setName] = useState("");
+  const [blocked, setBlocked] = useState(false);
   const { avatar } = useMyAvatar();
   useEffect(() => {
     setName(getGuestIdentity().name);
   }, []);
+  // 内容安全: a name with a listed word or contact details is not kept
+  // (the built-in lists, loaded on the first edit; the room API checks too).
+  const save = async () => {
+    const clean = name.trim();
+    if (!clean) return;
+    const { builtinFilter } = await import("@papergenerals/common/moderation");
+    const ok = builtinFilter().check(clean).clean;
+    setBlocked(!ok);
+    if (ok) setGuestName(clean);
+  };
   return (
     <DoodleCard
       className={cn("px-4 py-3.5", className)}
@@ -153,15 +164,29 @@ export function GuestCard({ className }: { className?: string }) {
               className="min-w-0"
               frameClassName="min-w-0 flex-1"
               maxLength={16}
-              onBlur={() => name.trim() && setGuestName(name)}
-              onChange={(e) => setName(e.target.value)}
+              aria-invalid={blocked || undefined}
+              onBlur={() => void save()}
+              onChange={(e) => {
+                setName(e.target.value);
+                setBlocked(false);
+              }}
               size="sm"
               value={name}
             />
           </div>
-          <p className="mt-1 font-hand text-base text-pencil leading-snug">
-            {c.saveRecord}
-          </p>
+          {blocked ? (
+            <p
+              className="mt-1 font-hand text-base text-crayon-red leading-snug"
+              data-testid="guest-name-blocked"
+              role="alert"
+            >
+              {c.nameBlocked}
+            </p>
+          ) : (
+            <p className="mt-1 font-hand text-base text-pencil leading-snug">
+              {c.saveRecord}
+            </p>
+          )}
         </div>
         <DoodleButton
           render={<LocalizedLink to="/signin" />}

@@ -36,6 +36,11 @@ const data = {
       url: "/panel/storage",
       icon: "i-hugeicons-database-01",
     },
+    {
+      title: "敏感词",
+      url: "/panel/moderation",
+      icon: "i-hugeicons-shield-ban",
+    },
   ],
 };
 

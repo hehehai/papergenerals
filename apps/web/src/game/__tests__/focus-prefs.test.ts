@@ -75,10 +75,32 @@ describe("专注设置", () => {
       bench: false,
       emotes: false,
       sound: false,
+      quickOnly: false,
     });
     expect(resolveFocus(prefs, { player: false, live: true }).chatOpen).toBe(
       true
     );
+  });
+});
+
+describe("只看快捷语 (内容安全 M1)", () => {
+  it("off by default; stored, read back, applied for players and spectators", () => {
+    expect(DEFAULT_FOCUS.quickOnly).toBe(false);
+    expect(parseFocusPrefs({ quickOnly: "yes" }).quickOnly).toBe(false);
+    const prefs = { ...DEFAULT_FOCUS, quickOnly: true };
+    expect(writeFocusPrefs(prefs)).toBe(true);
+    expect(readFocusPrefs().quickOnly).toBe(true);
+    // the synced value is the same stored string (pg-room-focus)
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.roomFocus)!)).toMatchObject(
+      { quickOnly: true }
+    );
+    for (const player of [true, false])
+      expect(resolveFocus(prefs, { player, live: true }).quickOnly).toBe(true);
+    // 一键专注 keeps it as set
+    expect(
+      resolveFocus({ ...prefs, focus: true }, { player: true, live: true })
+        .quickOnly
+    ).toBe(true);
   });
 });
 

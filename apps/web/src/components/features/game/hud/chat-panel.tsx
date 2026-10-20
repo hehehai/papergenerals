@@ -24,7 +24,9 @@ import {
   RoughBox,
   Underline,
 } from "@/components/doodle";
+import { chatItems } from "@/game/room-chat";
 import { cn } from "@/lib/utils";
+import { MaskedText } from "./masked-text";
 
 // Sticker lines: the sprite code and sheets load with the first one.
 const EmoteSprite = lazy(() =>
@@ -76,6 +78,7 @@ export function ChatPanel({
   speakerOf,
   emoteButton,
   stillEmote,
+  hidden,
 }: {
   lines: readonly ChatLine[];
   mySide: Side | null;
@@ -98,6 +101,8 @@ export function ChatPanel({
   emoteButton?: ReactNode;
   /** Show this sticker line still (观众的贴图 off, or old lines). */
   stillEmote?: (line: ChatLine) => boolean;
+  /** Hidden lines (只看快捷语): folded into 「N 条消息已隐藏」, openable. */
+  hidden?: (line: ChatLine) => boolean;
   /** Small avatar next to others' names. */
   speakerOf?: (line: ChatLine) => {
     avatar: AvatarConfig | null;
@@ -109,6 +114,7 @@ export function ChatPanel({
   const { chat: c } = useIntlayer("game-hud");
   const quick = useQuickChat();
   const tab = channels?.tab;
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const shown = useMemo(
     () =>
       tab
@@ -117,6 +123,10 @@ export function ChatPanel({
           )
         : lines,
     [lines, tab]
+  );
+  const items = useMemo(
+    () => chatItems(shown, hidden ?? (() => false), revealed),
+    [shown, hidden, revealed]
   );
   useEffect(() => {
     const box = ref.current;
@@ -184,7 +194,25 @@ export function ChatPanel({
             {tab === "audience" ? c.emptyAudience : c.empty}
           </p>
         )}
-        {shown.map((l) => {
+        {items.map((item) => {
+          if (item.kind === "hidden")
+            return (
+              <button
+                className="self-start px-1 font-cute text-[14px] text-faint hover:text-ink"
+                data-testid="chat-hidden"
+                key={`hidden-${item.key}`}
+                onClick={() =>
+                  setRevealed((r) => new Set([...r, item.key]))
+                }
+                type="button"
+              >
+                ✎ {c.hiddenLines(item.lines.length)} ·{" "}
+                <span className="underline decoration-dotted underline-offset-2">
+                  {c.showHidden}
+                </span>
+              </button>
+            );
+          const l = item.line;
           const mine = isMine
             ? isMine(l)
             : l.from !== null && l.from === mySide;
@@ -246,7 +274,13 @@ export function ChatPanel({
                     stroke={tint.stroke}
                     strokeWidth={1.5}
                   />
-                  {l.quick ? (quick[l.quick] ?? l.text) : l.text}
+                  {l.quick ? (
+                    (quick[l.quick] ?? l.text)
+                  ) : l.masked ? (
+                    <MaskedText text={l.text} />
+                  ) : (
+                    l.text
+                  )}
                 </div>
               )}
             </div>

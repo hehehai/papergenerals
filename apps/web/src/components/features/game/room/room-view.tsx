@@ -487,6 +487,7 @@ export function RoomView({
         ) : undefined
       }
       stillEmote={(l) => l.channel === "audience" && !focus.emotes}
+      hidden={chatState.hidden}
     />
   );
   const strip = (props: { className: string; title?: boolean }) => (

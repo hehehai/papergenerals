@@ -1,4 +1,4 @@
-import { type Dictionary, t } from "intlayer";
+import { type Dictionary, plural, t } from "intlayer";
 
 /**
  * In-game HUD shared by rooms and 人机对战 (hud/): player cards, move
@@ -31,6 +31,19 @@ const gameHudContent = {
       label: t({ zh: "聊天内容", en: "Chat message" }),
       send: t({ zh: "发送", en: "Send" }),
       placeholder: t({ zh: "说点什么… ✎", en: "Say something… ✎" }),
+      /** 内容安全 M1: a masked word (screen readers), 只看快捷语's fold. */
+      masked: t({ zh: "（已屏蔽）", en: "(hidden word)" }),
+      hiddenLines: t({
+        zh: plural({
+          one: "{{count}} 条消息已隐藏",
+          other: "{{count}} 条消息已隐藏",
+        }),
+        en: plural({
+          one: "{{count}} message hidden",
+          other: "{{count}} messages hidden",
+        }),
+      }),
+      showHidden: t({ zh: "点开看", en: "Show" }),
       /** 快捷聊天 (QUICK_CHAT_IDS in @papergenerals/game). */
       quick: {
         hello: t({ zh: "你好！", en: "Hi!" }),
