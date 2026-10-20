@@ -60,7 +60,6 @@ describe("routeRequest", () => {
       "/_serverFn/abc",
       "/panel",
       "/panel/users",
-      "/media/ai/u1/x.jpeg",
       "/media/workshop-source/" + "a".repeat(64) + ".png",
       "/sw.js",
       "/sitemap.xml",
@@ -133,6 +132,19 @@ describe("routeRequest", () => {
       kind: "media",
     });
     expect(route("/media/custom/short.png")).toEqual({ kind: "bypass" });
+    // AI pictures of a set (immutable names): cached for offline games
+    expect(route("/media/ai/u_1-x/abc123.jpeg")).toEqual({ kind: "media" });
+    expect(route("/media/ai/u1/abc-b.jpeg")).toEqual({ kind: "media" });
+    expect(route("/media/ai/u1/abc.png")).toEqual({ kind: "media" });
+    // …but never an upload, nor anything else under /media/ai
+    expect(route("/media/ai/u1/abc.jpeg", { method: "POST" })).toEqual({
+      kind: "bypass",
+    });
+    expect(route("/media/ai/u1/abc.jpeg", { method: "PUT" })).toEqual({
+      kind: "bypass",
+    });
+    expect(route("/media/ai/upload")).toEqual({ kind: "bypass" });
+    expect(route("/media/ai/u1/../x.jpeg")).not.toEqual({ kind: "media" });
   });
 });
 

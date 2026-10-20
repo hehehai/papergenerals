@@ -8,11 +8,14 @@
  *   asset     other hashed files (/assets/…): cache first (immutable names)
  *   tutorial  教程配音 (/media/tutorial/…): cache first on first play, byte
  *             ranges answered from the cached file (audio elements ask for them)
- *   media     workshop pictures (/media/custom/<sha256>.png): cache first
+ *   media     pictures of piece sets: workshop pictures
+ *             (/media/custom/<sha256>.png) and AI pictures
+ *             (/media/ai/<user>/<id>.<ext>): cache first (names never change;
+ *             only GET — uploads are POSTs and never reach a cache)
  *   bypass    the browser goes to the network as if there were no SW:
  *             non-GET, other origins (Google Analytics / Tag Manager,
  *             Turnstile…), /api (incl. room sockets and polling),
- *             server functions, /panel, AI pictures, private workshop sources,
+ *             server functions, /panel, private workshop sources,
  *             the SW itself, sitemap / robots, dev server internals
  */
 import type { SwBuild } from "./build-info";
@@ -37,7 +40,6 @@ const NETWORK_ONLY = [
   "/api/",
   "/_serverFn/",
   "/panel/",
-  "/media/ai/",
   "/media/workshop-source/",
   "/cdn-cgi/",
   "/@",
@@ -96,7 +98,13 @@ export function routeRequest(
   if (path.startsWith("/assets/"))
     return precached.has(path) ? { kind: "precache", key: path } : ASSET;
   if (path.startsWith("/media/tutorial/")) return TUTORIAL;
-  if (/^\/media\/custom\/[a-f0-9]{64}\.png$/.test(path)) return MEDIA;
+  if (
+    /^\/media\/custom\/[a-f0-9]{64}\.png$/.test(path) ||
+    /^\/media\/ai\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$/.test(
+      path
+    )
+  )
+    return MEDIA;
   const revision = build.statics[path];
   if (revision) return { kind: "precache", key: staticKey(path, revision) };
   return BYPASS;
