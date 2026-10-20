@@ -1,0 +1,436 @@
+import { type Side, other, variantOf } from "@papergenerals/game";
+import { LocalizedLink } from "@/components/i18n/localized-link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
+import { DoodleButton } from "@/components/doodle";
+import {
+  playCue,
+  resultCue,
+  useCueOnChange,
+  useGameAudio,
+  useVoicePreset,
+} from "@/game/audio";
+import type { Designs } from "@/game/board-scene";
+import { GameVariantProvider } from "@/game/game-variant";
+import { useGameWords } from "@/game/game-words";
+import { ReplayCache } from "@/game/replay-cache";
+import { useMyDesigns } from "@/game/use-my-designs";
+import { remainingMs, useRoom } from "@/game/use-room";
+import { boardInset } from "../board/board-insets";
+import { BoardView } from "../board/board-view";
+import { useGameBoard } from "../board/use-game-board";
+import { ConnectionModeBadge } from "./connection-badge";
+import {
+  capturesBy,
+  ChatPanel,
+  CheckHintNote,
+  CheckNote,
+  DrawOfferNote,
+  HudHeadline,
+  HudToast,
+  MobileDock,
+  MoreMenu,
+  MoveStrip,
+  PencilWiggle,
+  PlayerHud,
+  roundOf,
+  useFirstCheckHint,
+  useToast,
+  useWideLayout,
+} from "../hud";
+import { PromotionPicker } from "../board/promotion-picker";
+import { InviteButton } from "./invite-button";
+import { useNoticeText } from "./notice-text";
+import { RoomResult } from "./room-result";
+import { RoomWaiting } from "./room-waiting";
+import { SoundButton } from "../common/sound-settings";
+import { exposeTestHook } from "@/lib/test-hooks";
+
+/** A room (/r/$code): waiting for the opponent, the game, the result. */
+export function RoomView({ code }: { code: string }) {
+  const myDesigns = useMyDesigns();
+  const room = useRoom(code, { myDesigns });
+  const { state } = room;
+  const [classicOnly, setClassicOnly] = useState(false);
+  const [toast, showToast] = useToast();
+  const c = useIntlayer("room");
+  // 棋种 of the room (rooms from before variants: xiangqi).
+  const variant = variantOf(state?.settings);
+  const words = useGameWords(variant);
+  const noticeText = useNoticeText();
+
+  const mySide = state?.you.side ?? null;
+  const orientation: Side = mySide ?? "r";
+  // Incremental: one new move plays one move, not the whole game.
+  const cache = useMemo(() => new ReplayCache(), []);
+  const replayed = useMemo(
+    () => cache.get(state?.moves ?? [], variant),
+    [cache, state?.moves, variant]
+  );
+  const turn = replayed.game.turn;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const designs: Designs = useMemo(() => {
+    if (!state || classicOnly || !state.settings.allowCustomPieces)
+      return { r: null, b: null };
+    return state.designs;
+  }, [classicOnly, state]);
+
+  // ------------------------------------------------------------ board
+  useGameAudio(state?.status === "playing");
+  const voiceOf = useVoicePreset(designs, mySide);
+  const board = useGameBoard({
+    cache,
+    designs,
+    position: () => {
+      const s = stateRef.current;
+      return s ? { moves: s.moves, variant: variantOf(s.settings) } : null;
+    },
+    player: () => {
+      const s = stateRef.current;
+      if (!s || s.status !== "playing" || !s.you.side) return null;
+      return {
+        moves: s.moves,
+        variant: variantOf(s.settings),
+        side: s.you.side,
+      };
+    },
+    play: (m, ply) =>
+      room.move([m.from[0], m.from[1]], [m.to[0], m.to[1]], ply, m.promotion),
+    voiceOf,
+  });
+  const { sceneRef, animating, promo } = board;
+
+  useEffect(
+    () =>
+      room.subscribe((e) => {
+        if (e.type === "resync") {
+          board.resync();
+        } else if (e.type === "moved") {
+          board.clearPromotion();
+          const s = room.getState();
+          const after = s
+            ? cache.get(s.moves.slice(0, e.ply), variantOf(s.settings)).game
+            : null;
+          board.animateMove(e.move, after);
+        } else if (e.type === "ended") {
+          const s = room.getState();
+          if (s?.result) {
+            const cue = resultCue(s.result, s.you.side);
+            animating.current = animating.current.then(() => playCue(cue));
+          }
+        }
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [room.subscribe, cache]
+  );
+
+  useEffect(() => {
+    if (room.notice) showToast(noticeText(room.notice));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.notice]);
+
+  // Test hook (dev only): click a board square without raycasting.
+  useEffect(
+    () =>
+      exposeTestHook("__pg", {
+        click: board.onSquareClick,
+        state: () => stateRef.current,
+        scene: () => sceneRef.current,
+      }),
+    [board.onSquareClick, sceneRef]
+  );
+
+  const records = replayed.game.moves;
+  const last = records[records.length - 1];
+  const playing = state?.status === "playing";
+  const inCheck = !!(playing && last?.check);
+  const checkHint = useFirstCheckHint(inCheck && turn === mySide);
+  const [resultPeek, setResultPeek] = useState(false);
+  const wide = useWideLayout();
+  const round = state?.round;
+  useEffect(() => setResultPeek(false), [round]);
+
+  // `undefined` until the room is loaded: no sounds for what was already there.
+  const foe = state && mySide ? state.players[other(mySide)] : null;
+  useCueOnChange(state ? (foe?.id ?? null) : undefined, "join");
+  const lastChat = room.chat[room.chat.length - 1];
+  useCueOnChange(
+    state ? (lastChat ? `${lastChat.at}|${lastChat.name}` : null) : undefined,
+    "chat"
+  );
+  if (!state) {
+    return (
+      <div className="paper-grid grid h-dvh place-items-center font-hand text-3xl text-ink-soft">
+        {room.status === "reconnecting"
+          ? c.loading.reconnecting
+          : c.loading.entering}
+      </div>
+    );
+  }
+
+  const top: Side = other(orientation);
+  const bottom: Side = orientation;
+  const caps = capturesBy(records);
+  const offline = room.status !== "open";
+  const tc = words.tc(state.settings.timeControl);
+
+  const headline =
+    state.status === "ended"
+      ? c.headline.over
+      : turn === mySide
+        ? c.headline.yourTurn({ move: words.toMove(turn) })
+        : mySide
+          ? c.headline.waitFoe({ move: words.toMove(turn) })
+          : words.toMove(turn);
+  // Chess games say so (xiangqi is the default game).
+  const variantTag =
+    variant === "chess" ? `${words.variantName(variant)} · ` : "";
+  const sub = (
+    <>
+      {variantTag}
+      {words.round(roundOf(records.length))} · {tc}
+      {mySide ? "" : c.headline.watching}
+      <ConnectionModeBadge transport={room.transport} />
+    </>
+  );
+
+  const playerProps = (side: Side, compact = false) => {
+    const p = state.players[side];
+    const active = playing && turn === side;
+    return {
+      side,
+      compact,
+      name: p?.name ?? c.player.empty.value,
+      avatar: p?.avatar ?? null,
+      avatarSeed: p?.id ?? null,
+      you: mySide === side,
+      meta: p ? (p.guest ? c.player.guest : null) : c.player.waitingSeat,
+      clock: remainingMs(state, side, room.clockOffset),
+      clockBase:
+        active && state.clocks?.since != null ? state.clocks[side] : undefined,
+      clockStartedAt: active ? state.clocks?.since : null,
+      clockOffset: room.clockOffset,
+      active,
+      captured: caps[side],
+      status:
+        mySide === side && offline ? (
+          c.player.reconnecting
+        ) : p && !p.connected ? (
+          <span className="text-faint">{c.player.offline}</span>
+        ) : active ? (
+          mySide === side ? (
+            c.player.yourTurn
+          ) : (
+            <>
+              <PencilWiggle /> {c.player.thinking}
+            </>
+          )
+        ) : null,
+    };
+  };
+
+  const drawPending = !!state.drawOffer && state.drawOffer === mySide;
+  const actions = (size: "xs" | "sm") =>
+    playing && mySide ? (
+      <>
+        <DoodleButton
+          disabled={!!state.drawOffer}
+          onClick={() => room.send({ t: "draw_offer" })}
+          size={size}
+        >
+          {drawPending ? c.actions.drawOffered : c.actions.offerDraw}
+        </DoodleButton>
+        <DoodleButton
+          onClick={() =>
+            confirm(c.actions.confirmResign.value) && room.send({ t: "resign" })
+          }
+          size={size}
+          tone="red"
+        >
+          {c.actions.resign}
+        </DoodleButton>
+      </>
+    ) : null;
+
+  const tools = (size: "xs" | "sm", block = false) => (
+    <>
+      <InviteButton block={block} code={state.code} size={size} />
+      <DoodleButton
+        block={block}
+        onClick={() => sceneRef.current?.resetView()}
+        size={size}
+      >
+        {c.actions.view}
+      </DoodleButton>
+      <DoodleButton
+        block={block}
+        onClick={() => setClassicOnly((v) => !v)}
+        size={size}
+        tone={classicOnly ? "green" : "plain"}
+      >
+        {classicOnly ? c.actions.classicOn : c.actions.classicOff}
+      </DoodleButton>
+    </>
+  );
+
+  const chat = (bare = false) => (
+    <ChatPanel
+      bare={bare}
+      canChat={room.status === "open"}
+      className={bare ? "flex-1" : "max-h-[600px] min-h-0 flex-1"}
+      lines={room.chat}
+      mySide={mySide}
+      onQuick={(id) => room.send({ t: "quick", id })}
+      onSend={(text) => room.send({ t: "chat", text })}
+      spectators={state.spectators}
+    />
+  );
+
+  const showHud =
+    state.status === "playing" || (state.status === "ended" && resultPeek);
+
+  return (
+    <GameVariantProvider value={variant}>
+      <div className="paper-grid relative h-dvh w-full overflow-hidden select-none">
+        <BoardView
+          className="absolute inset-0"
+          game
+          variant={variant}
+          hint={showHud && playing}
+          onReady={board.onReady}
+          onSquareClick={board.onSquareClick}
+          orientation={orientation}
+        />
+
+        {showHud && wide && (
+          <>
+            <HudHeadline
+              className="absolute top-3 left-1/2 -translate-x-1/2"
+              sub={sub}
+              title={headline}
+            />
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
+              {...boardInset("left")}
+            >
+              <PlayerHud {...playerProps(top)} />
+              <MoveStrip
+                className="max-h-[480px] min-h-[120px] flex-1"
+                ongoing={!!playing}
+                records={records}
+              />
+              <div className="pointer-events-auto flex gap-2 pl-1">
+                {actions("sm")}
+              </div>
+              <PlayerHud className="mt-auto" {...playerProps(bottom)} />
+            </div>
+            <div
+              className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3"
+              {...boardInset("right")}
+            >
+              <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
+                <DoodleButton
+                  render={<LocalizedLink to="/" />}
+                  size="xs"
+                  tone="ghost"
+                >
+                  {c.actions.lobby}
+                </DoodleButton>
+                {tools("xs")}
+                <SoundButton />
+              </div>
+              {chat()}
+            </div>
+          </>
+        )}
+        {showHud && !wide && (
+          <>
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1.5 p-2.5"
+              {...boardInset("top")}
+            >
+              <div className="flex items-start gap-2">
+                <PlayerHud
+                  className="min-w-0 flex-1"
+                  {...playerProps(top, true)}
+                />
+                <div className="flex flex-col gap-1.5 pt-1">
+                  <SoundButton />
+                  <MoreMenu>
+                    <DoodleButton
+                      block
+                      render={<LocalizedLink to="/" />}
+                      size="xs"
+                    >
+                      {c.actions.backToLobby}
+                    </DoodleButton>
+                    {tools("xs", true)}
+                  </MoreMenu>
+                </div>
+              </div>
+              <HudHeadline className="mt-1" sub={sub} title={headline} />
+            </div>
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+              {...boardInset("bottom")}
+            >
+              <PlayerHud {...playerProps(bottom, true)} />
+              <MobileDock
+                actions={actions("xs")}
+                chat={chat(true)}
+                chatCount={room.chat.length}
+                moves={
+                  <MoveStrip
+                    className="flex-1"
+                    ongoing={!!playing}
+                    records={records}
+                    title={false}
+                  />
+                }
+              />
+            </div>
+          </>
+        )}
+        {showHud && (
+          <>
+            {/* ------------------------------------------------ notes */}
+            {inCheck && (
+              <CheckNote
+                at={turn === orientation ? "bottom" : "top"}
+                compact={!wide}
+              />
+            )}
+            {checkHint && <CheckHintNote compact={!wide} />}
+            {playing && mySide && state.drawOffer === other(mySide) && (
+              <DrawOfferNote
+                className="top-[24%] left-1/2 -translate-x-1/2 lg:top-[30%] lg:left-[calc(50%-250px)] lg:translate-x-0"
+                onAnswer={(accept) => room.send({ t: "draw_answer", accept })}
+              />
+            )}
+            {toast && <HudToast key={toast.id} text={toast.text} />}
+          </>
+        )}
+        {promo && playing && mySide && (
+          <PromotionPicker
+            compact={!wide}
+            onCancel={board.cancelPromotion}
+            onPick={board.pickPromotion}
+            side={mySide}
+          />
+        )}
+
+        {state.status === "waiting" && <RoomWaiting state={state} />}
+        {state.status === "ended" && (
+          <RoomResult
+            onPeekChange={setResultPeek}
+            onRematch={() => room.send({ t: "rematch" })}
+            peek={resultPeek}
+            state={state}
+          />
+        )}
+      </div>
+    </GameVariantProvider>
+  );
+}

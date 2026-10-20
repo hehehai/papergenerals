@@ -9,6 +9,7 @@ import {
   ROOM_PING,
   ROOM_POLL_INTERVAL_MS,
   ROOM_PONG,
+  sameMove,
   type RoomErrorCode,
   type RoomHttpErrorCode,
   type RoomPollResponse,
@@ -17,6 +18,7 @@ import {
   type Side,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { runningClock, sideToMove } from "./clock";
 import { getGuestIdentity } from "./guest";
 
 export type ConnectionStatus =
@@ -75,17 +77,9 @@ function initialTransport(): RoomTransport {
   return "websocket";
 }
 
-const sameMove = (a: MoveRecord, b: MoveRecord | undefined) =>
-  !!b &&
-  a.from[0] === b.from[0] &&
-  a.from[1] === b.from[1] &&
-  a.to[0] === b.to[0] &&
-  a.to[1] === b.to[1] &&
-  a.promotion === b.promotion;
-
 /**
  * Something to tell the player (shown as a HUD toast, translated by code in
- * room-view.tsx). `text` is the server's Chinese message, a fallback for
+ * room/notice-text.ts). `text` is the server's Chinese message, a fallback for
  * codes the page doesn't know.
  */
 export interface RoomNotice {
@@ -407,7 +401,9 @@ export function useRoom(code: string, { myDesigns }: Options) {
         !!prev &&
         prev.round === next.round &&
         next.moves.length >= prev.moves.length &&
-        prev.moves.every((m, i) => sameMove(m, next.moves[i]));
+        prev.moves.every(
+          (m, i) => !!next.moves[i] && sameMove(m, next.moves[i])
+        );
       setState(next);
       if (!prev || !continues) {
         emit({ type: "resync" });
@@ -610,8 +606,8 @@ export function remainingMs(
 ) {
   const c = state.clocks;
   if (!c) return null;
-  const turn: Side = state.moves.length % 2 === 0 ? "r" : "b";
+  const turn = sideToMove(state.moves.length);
   if (c.since === null || side !== turn || state.status !== "playing")
     return c[side];
-  return Math.max(0, c[side] - (now + clockOffset - c.since));
+  return runningClock(c[side], c.since, now, clockOffset);
 }

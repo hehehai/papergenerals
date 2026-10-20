@@ -82,6 +82,8 @@ than two lines `font-read`. Keep KuaiLe ≥ 15px.
 <DoodleInput placeholder="输入房间号" start={<span>🔗</span>} end={<DoodleButton size="sm">复制</DoodleButton>} />
 <DoodleTextarea rows={3} />                                         // aria-invalid → red pencil
 <DoodleToggle checked={on} onCheckedChange={setOn} label="允许对方用自定义棋子" hint="关掉则双方都用经典棋子" />
+<DoodleRange value={v} min={0} max={1} step={0.05} onChange={setV} aria-label="音量" />   // paper track, pencil thumb; onCommit on release
+<Swatch color="#e03131" label="红色" selected={c === "#e03131"} onClick={() => setC("#e03131")} /> // hatched colour dot (workshop, avatars)
 
 // Status
 <DoodleProgress value={72} max={100} bonus={18} label="距书生还差 102 分" height={36} />

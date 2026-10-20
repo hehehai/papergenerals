@@ -5,6 +5,7 @@
  * edge, then the stickers on top. 100-unit box centred on (0, 0), y down.
  * Browser only; results are cached per config and size.
  */
+import { cpuCanvas } from "../canvas";
 import {
   type AvatarBg,
   type AvatarConfig,
@@ -289,15 +290,10 @@ export function drawAvatar(
 
 /** A fresh canvas with the avatar drawn at `px` × `px`. */
 export function renderAvatar(config: AvatarConfig, px: number) {
-  const c = document.createElement("canvas");
-  c.width = c.height = Math.max(8, Math.round(px));
-  // CPU-backed: it is read back as a PNG at once; a GPU canvas would wait
-  // for the WebGL work queued in the GPU process (see sets/kit.ts `canvas`).
-  drawAvatar(
-    c.getContext("2d", { willReadFrequently: true })!,
-    config,
-    c.width
-  );
+  // CPU-backed: it is read back as a PNG at once (see canvas.ts).
+  const size = Math.max(8, Math.round(px));
+  const c = cpuCanvas(size, size);
+  drawAvatar(c.getContext("2d")!, config, c.width);
   return c;
 }
 

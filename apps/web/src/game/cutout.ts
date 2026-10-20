@@ -5,6 +5,7 @@
  * the card-edge silhouette. Built-in characters (sets/kit.ts) draw the same
  * layers from their own silhouette code. No three.js here.
  */
+import { cpuCanvas } from "./canvas";
 
 export const PAPER_WHITE = "#fffdf8";
 export const PAPER_BACK = "#efe6d2";
@@ -27,18 +28,9 @@ export interface PaperCutout {
   scale?: number;
 }
 
-/** A CPU-backed canvas: cut-outs are scanned and read back (see sets/kit.ts `canvas`). */
-export function canvas(w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
-  c.getContext("2d", { willReadFrequently: true });
-  return c;
-}
-
 /** The opaque pixels of `src` in one flat colour. */
-export function silhouette(src: HTMLCanvasElement, color: string) {
-  const c = canvas(src.width, src.height);
+function silhouette(src: HTMLCanvasElement, color: string) {
+  const c = cpuCanvas(src.width, src.height);
   const ctx = c.getContext("2d")!;
   ctx.drawImage(src, 0, 0);
   ctx.globalCompositeOperation = "source-in";
@@ -48,7 +40,7 @@ export function silhouette(src: HTMLCanvasElement, color: string) {
 }
 
 /** Union of the shape shifted around discs of radius r (hand-cut wobble). */
-export function dilate(
+function dilate(
   ctx: CanvasRenderingContext2D,
   sil: HTMLCanvasElement,
   r: number,
@@ -87,13 +79,13 @@ export function cutoutLayers(
   }
 ) {
   const { width: cw, height: ch } = shape;
-  const front = canvas(cw, ch);
+  const front = cpuCanvas(cw, ch);
   const fctx = front.getContext("2d")!;
   dilate(fctx, silhouette(shape, CUT_INK), border + outline, seed);
   dilate(fctx, silhouette(shape, PAPER_WHITE), border, seed);
   fctx.drawImage(art, 0, 0);
 
-  const back = canvas(cw, ch);
+  const back = cpuCanvas(cw, ch);
   const bctx = back.getContext("2d")!;
   bctx.translate(cw, 0);
   bctx.scale(-1, 1);
@@ -111,7 +103,7 @@ export function cutoutLayers(
     bctx.stroke();
   }
 
-  const edge = canvas(cw, ch);
+  const edge = cpuCanvas(cw, ch);
   dilate(
     edge.getContext("2d")!,
     silhouette(shape, PAPER_EDGE),
@@ -158,7 +150,7 @@ export function preserveInteriorHoles(
     if (p >= w) add(p - w);
     if (p + w < n) add(p + w);
   }
-  const holes = canvas(w, h),
+  const holes = cpuCanvas(w, h),
     ctx = holes.getContext("2d")!,
     data = ctx.createImageData(w, h);
   for (let p = 0; p < n; p++)
@@ -175,4 +167,20 @@ export function preserveInteriorHoles(
     t.drawImage(holes, 0, 0);
     t.restore();
   }
+}
+
+/** Draw a cut-out where it sits on the drawing canvas (canvas coords). */
+export function drawCutout(
+  ctx: CanvasRenderingContext2D,
+  cutout: PaperCutout,
+  size: number
+) {
+  const { x0, x1, y0, y1 } = cutout.region;
+  ctx.drawImage(
+    cutout.front,
+    x0 * size,
+    (1 - y1) * size,
+    (x1 - x0) * size,
+    (y1 - y0) * size
+  );
 }

@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { zodValidator } from "@tanstack/zod-adapter";
-import { z } from "zod";
 import { FeedbackDataTable } from "@/components/features/panel/feedback";
 import { NavMainHeader } from "@/components/features/panel/layout/nav-main-header";
 import { UserFilterSelect } from "@/components/features/panel/users/user-filter-select";
@@ -10,6 +8,10 @@ import {
   StatusFilterSelect,
 } from "@/components/shared/data-table";
 import { orpc } from "@/lib/orpc";
+import {
+  type FeedbackPanelSearch,
+  feedbackPanelSearch,
+} from "@/lib/search-params";
 import { createPageMeta } from "@/lib/seo";
 
 const STATUS_OPTIONS = [
@@ -20,16 +22,7 @@ const STATUS_OPTIONS = [
 
 const PAGE_SIZE = 10;
 
-const searchSchema = z.object({
-  search: z.string().catch(""),
-  status: z.enum(["ALL", "PENDING", "REPLIED"]).catch("PENDING"),
-  userId: z.string().optional().catch(undefined),
-  sortBy: z.enum(["createdAt", "updatedAt"]).catch("createdAt"),
-  sortOrder: z.enum(["asc", "desc"]).catch("desc"),
-  page: z.number().int().positive().catch(1),
-});
-
-type SearchParams = z.infer<typeof searchSchema>;
+type SearchParams = FeedbackPanelSearch;
 
 const feedbackMeta = createPageMeta({
   title: "反馈管理",
@@ -40,7 +33,7 @@ const feedbackMeta = createPageMeta({
 
 export const Route = createFileRoute("/(admin)/panel/feedback")({
   component: RouteComponent,
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: feedbackPanelSearch,
   head: () => ({
     meta: feedbackMeta.meta,
     links: feedbackMeta.links,

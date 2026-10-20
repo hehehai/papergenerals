@@ -1,5 +1,4 @@
 import type { ColumnDef, RowData } from "@/lib/react-table";
-import type { ReactNode } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export function createSelectionColumn<
@@ -28,23 +27,5 @@ export function createSelectionColumn<
     },
     id: "select",
     size: 20,
-  };
-}
-
-interface ActionsColumnOptions<TData extends RowData> {
-  render: (row: TData) => ReactNode;
-  size?: number;
-}
-
-export function createActionsColumn<TData extends RowData>({
-  render,
-  size = 60,
-}: ActionsColumnOptions<TData>): ColumnDef<TData> {
-  return {
-    cell: ({ row }) => render(row.original),
-    enableSorting: false,
-    header: "操作",
-    id: "actions",
-    size,
   };
 }

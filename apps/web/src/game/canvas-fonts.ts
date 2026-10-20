@@ -27,7 +27,7 @@ export const toCanvasLocale = (locale: string | undefined): CanvasLocale =>
   locale === "en" ? "en" : "zh";
 
 /** Font family stack of a role in a language. */
-export function fontFamily(role: FontRole, locale: string | undefined) {
+function fontFamily(role: FontRole, locale: string | undefined) {
   return CANVAS_FONTS[toCanvasLocale(locale)][role];
 }
 

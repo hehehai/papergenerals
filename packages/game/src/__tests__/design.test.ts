@@ -32,7 +32,7 @@ import {
   setPieceTypeOf,
   setPieceTypesOf,
 } from "../design";
-import { clientMessageSchema } from "../protocol";
+import { clientMessageSchema } from "../protocol-schema";
 
 const stroke = {
   pts: [

@@ -4,6 +4,7 @@
  * when a step opens).
  */
 import type { Variant } from "@papergenerals/game";
+import { readJson, removeKey, STORAGE_KEYS, writeJson } from "@/lib/storage";
 
 export interface LessonProgress {
   v: 1;
@@ -22,10 +23,10 @@ export const EMPTY_PROGRESS: LessonProgress = Object.freeze({
   graduated: null,
 }) as LessonProgress;
 
-const key = (variant: Variant) => `pg-learn:${variant}`;
+const key = (variant: Variant) => `${STORAGE_KEYS.learnPrefix}${variant}`;
 
 /** Validate stored progress (anything else → empty). */
-export function parseProgress(
+function parseProgress(
   raw: unknown,
   stepIds: readonly string[]
 ): LessonProgress {
@@ -61,12 +62,7 @@ export function loadProgress(
   variant: Variant,
   stepIds: readonly string[]
 ): LessonProgress {
-  try {
-    const raw = localStorage.getItem(key(variant));
-    return parseProgress(raw ? JSON.parse(raw) : null, stepIds);
-  } catch {
-    return { ...EMPTY_PROGRESS, done: [] };
-  }
+  return parseProgress(readJson(key(variant)), stepIds);
 }
 
 /**
@@ -78,19 +74,12 @@ export function hasGraduated(variant: Variant): boolean {
 }
 
 export function saveProgress(variant: Variant, p: LessonProgress) {
-  try {
-    localStorage.setItem(key(variant), JSON.stringify(p));
-  } catch {
-    // private mode / quota: progress just won't persist
-  }
+  // (private mode / quota: progress just won't persist)
+  writeJson(key(variant), p);
 }
 
 export function clearProgress(variant: Variant) {
-  try {
-    localStorage.removeItem(key(variant));
-  } catch {
-    // ignore
-  }
+  removeKey(key(variant));
 }
 
 export interface LessonPrefs {
@@ -100,27 +89,17 @@ export interface LessonPrefs {
   classic: boolean;
 }
 
-const PREFS = "pg-learn-prefs";
+const PREFS = STORAGE_KEYS.learnPrefs;
 export const DEFAULT_PREFS: LessonPrefs = { autoplay: true, classic: false };
 
 export function loadPrefs(): LessonPrefs {
-  try {
-    const raw = JSON.parse(
-      localStorage.getItem(PREFS) ?? "null"
-    ) as Partial<LessonPrefs> | null;
-    return {
-      autoplay: typeof raw?.autoplay === "boolean" ? raw.autoplay : true,
-      classic: raw?.classic === true,
-    };
-  } catch {
-    return { autoplay: true, classic: false };
-  }
+  const raw = readJson(PREFS) as Partial<LessonPrefs> | null;
+  return {
+    autoplay: typeof raw?.autoplay === "boolean" ? raw.autoplay : true,
+    classic: raw?.classic === true,
+  };
 }
 
 export function savePrefs(p: LessonPrefs) {
-  try {
-    localStorage.setItem(PREFS, JSON.stringify(p));
-  } catch {
-    // ignore
-  }
+  writeJson(PREFS, p);
 }

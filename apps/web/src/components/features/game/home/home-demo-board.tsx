@@ -1,0 +1,144 @@
+/**
+ * The home page's demo board: 中国象棋 and 国际象棋 take turns playing by
+ * themselves (game/home-demo.ts), the page turning over between them; the
+ * chips below switch the game. Paused while off screen or hidden.
+ */
+import type { Variant } from "@papergenerals/game";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
+import { DoodleCard, Flower, Grass, Whale } from "@/components/doodle";
+import type { BoardScene } from "@/game/board-scene";
+import { toCanvasLocale } from "@/game/canvas-fonts";
+import type { HomeDemo } from "@/game/home-demo";
+import { exposeTestHook } from "@/lib/test-hooks";
+import { BoardView } from "../board/board-view";
+import { usePaperLabels } from "../board/paper-labels";
+import { VariantChips } from "../common/variant-ui";
+import { BoardDecor } from "./home-decor";
+
+export function DemoBoard() {
+  const c = useIntlayer("home");
+  const { locale } = useLocale();
+  const labels = usePaperLabels();
+  const labelsRef = useRef(labels);
+  useEffect(() => {
+    labelsRef.current = labels;
+  }, [labels]);
+  const [demoVariant, setDemoVariant] = useState<Variant>("xiangqi");
+  const demoSectionRef = useRef<HTMLElement>(null);
+  const coverRef = useRef<HTMLCanvasElement>(null);
+  const demo = useRef<HomeDemo | null>(null);
+  const demoPaused = useRef(false);
+  const alive = useRef(true);
+  const onReady = useCallback(
+    (scene: BoardScene) => {
+      void (async () => {
+        const { startHomeDemo } = await import("@/game/home-demo");
+        if (!alive.current || !coverRef.current) return;
+        // Reduced motion: no page turning and no switching by itself (the
+        // chips still switch the game).
+        const still = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        demo.current?.stop();
+        // Room for the chips at the bottom of the card.
+        scene.setSafeInsets({ left: 0, right: 0, top: 0, bottom: 40 });
+        demo.current = startHomeDemo({
+          scene,
+          cover: coverRef.current,
+          labels: labelsRef.current,
+          locale: toCanvasLocale(locale),
+          auto: !still,
+          animate: !still,
+          onVariant: setDemoVariant,
+        });
+        demo.current.setPaused(demoPaused.current);
+        exposeTestHook("__pgHomeDemo", demo.current);
+      })();
+    },
+    [locale]
+  );
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      demo.current?.stop();
+      demo.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    const section = demoSectionRef.current;
+    if (!section) return;
+    const update = () => {
+      demoPaused.current = document.hidden || !visible;
+      demo.current?.setPaused(demoPaused.current);
+    };
+    const rect = section.getBoundingClientRect();
+    let visible =
+      rect.bottom > 0 &&
+      rect.top < window.innerHeight &&
+      rect.width > 0 &&
+      rect.height > 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      update();
+    });
+    observer.observe(section);
+    document.addEventListener("visibilitychange", update);
+    update();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  return (
+    <section
+      ref={demoSectionRef}
+      aria-label={c.demo.value}
+      className="relative flex min-w-0 flex-col max-lg:order-last max-lg:mt-4 lg:pt-36"
+    >
+      <BoardDecor variant={demoVariant} />
+      <DoodleCard
+        className="relative h-[clamp(340px,92vw,460px)] p-2 sm:h-[480px] lg:h-auto lg:max-h-[max(420px,calc(100dvh-19rem))] lg:w-full lg:max-w-[50rem] lg:self-center lg:aspect-[0.95] xl:aspect-[0.92]"
+        rotate={0.8}
+        seed="home-board"
+        tape="corners"
+        tone="white"
+      >
+        <div className="relative h-full overflow-hidden rounded-[6px]">
+          <BoardView
+            onReady={onReady}
+            onSquareClick={() => undefined}
+            orientation="r"
+          />
+          {/* the page that turns over when the demo changes games */}
+          <canvas
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            hidden
+            ref={coverRef}
+          />
+          <div className="absolute inset-x-0 bottom-1.5 z-10 flex justify-center">
+            <VariantChips
+              aria-label={c.demoSwitch.value}
+              onValueChange={(v) => demo.current?.show(v)}
+              value={demoVariant}
+            />
+          </div>
+        </div>
+      </DoodleCard>
+      <Whale
+        animate="bob"
+        className="pointer-events-none absolute -right-2 -bottom-10 z-10 w-28 sm:w-36 lg:-bottom-12 lg:w-40"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-8 left-2 z-10 flex items-end"
+      >
+        <Grass className="w-10" />
+        <Flower className="-ml-1 w-8" />
+      </div>
+    </section>
+  );
+}

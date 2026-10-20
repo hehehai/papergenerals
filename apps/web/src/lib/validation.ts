@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 /** Form rule messages in the page's language (plain strings for zod). */
-export function useValidationMessages(): ValidationMessages {
+function useValidationMessages(): ValidationMessages {
   const c = useIntlayer("validation");
   return useMemo(
     () => ({

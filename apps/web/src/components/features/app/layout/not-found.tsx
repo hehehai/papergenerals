@@ -6,7 +6,7 @@ import {
   Mushroom,
   StickyNote,
 } from "@/components/doodle";
-import { PieceCharacter } from "@/components/features/game/piece-character";
+import { PieceCharacter } from "@/components/features/game/common/piece-character";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 
 /** 404: a lost mushroom soldier on notebook paper. */

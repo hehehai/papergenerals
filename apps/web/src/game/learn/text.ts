@@ -12,7 +12,7 @@ export interface Line {
   text: string;
 }
 
-export interface StepText {
+interface StepText {
   title: string;
   say: Line[];
   task: string | null;
@@ -39,7 +39,7 @@ export interface CourseText {
 type Node = unknown;
 
 /** The string of an Intlayer node / plain string. */
-export function str(v: Node): string {
+function str(v: Node): string {
   if (typeof v === "string") return v;
   if (v && typeof v === "object" && "value" in v)
     return String((v as { value: unknown }).value ?? "");

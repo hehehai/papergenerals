@@ -42,7 +42,7 @@ export const LESSON_VOICES: Record<
 };
 
 /** 53-bit string hash (cyrb53), as 11 base-36 characters. */
-export function hashText(text: string): string {
+function hashText(text: string): string {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {
@@ -241,7 +241,7 @@ export function voicedLines(
 }
 
 /** One generated line in the manifest. */
-export interface ManifestLine {
+interface ManifestLine {
   file: string;
   /** Duration (ms). */
   ms: number;

@@ -1,19 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
-import z from "zod";
 import { VerifyEmailInvalid } from "@/components/features/app/auth/verify-email-invalid";
 import { VerifyEmailSuccess } from "@/components/features/app/auth/verify-email-success";
 import { client } from "@/lib/orpc";
 import { toLocale } from "@/lib/i18n";
+import { emailLinkSearch } from "@/lib/search-params";
 import { createPageMeta, metaOf } from "@/lib/seo";
 
-const searchSchema = z.object({
-  token: z.coerce.string(),
-  email: z.email(),
-});
-
 export const Route = createFileRoute("/{-$locale}/(auth)/verify-email")({
-  validateSearch: searchSchema,
+  validateSearch: emailLinkSearch,
   beforeLoad: async ({ search }) => {
     const { token } = search;
     const result = await client.auth.verifyEmail({ token });

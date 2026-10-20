@@ -19,7 +19,7 @@ import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useGameWords } from "@/game/game-words";
 import { COURSES } from "@/game/learn/courses";
 import { type LessonProgress, loadProgress } from "@/game/learn/progress";
-import { VariantIcon } from "../game/variant-ui";
+import { VariantIcon } from "../game/common/variant-ui";
 import { TeacherAvatar, useTeacherNames } from "./teachers";
 
 export function LearnChooser() {

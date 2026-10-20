@@ -72,7 +72,7 @@ export function PaperLabel({
   );
 }
 
-export function PaperHint({
+function PaperHint({
   className,
   children,
 }: {

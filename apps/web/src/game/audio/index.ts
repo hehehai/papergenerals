@@ -1,4 +1,4 @@
-export { audio, type Cue, SAMPLES } from "./engine";
+export { audio, type Cue } from "./engine";
 export {
   moveSounds,
   movingPieceOf,
@@ -15,7 +15,6 @@ export {
   AUDIO_BUSES,
   type AudioBus,
   type AudioSettings,
-  DEFAULT_AUDIO_SETTINGS,
   setAudioSettings,
   setBus,
 } from "./settings";

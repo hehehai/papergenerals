@@ -7,7 +7,6 @@
  * `variantRules(variant)` (variant-rules.ts); how to add a variant is in
  * docs/棋种开发.md.
  */
-import { z } from "zod";
 import type { PieceType, Square } from "./board";
 import type { EndReason } from "./game";
 
@@ -16,8 +15,6 @@ export type Variant = (typeof VARIANTS)[number];
 
 /** Rooms, 人机 games and stored games without a variant are xiangqi. */
 export const DEFAULT_VARIANT: Variant = "xiangqi";
-
-export const variantSchema = z.enum(VARIANTS);
 
 export interface VariantInfo {
   id: Variant;
@@ -112,18 +109,3 @@ export const MAX_FILES = Math.max(
 export const MAX_RANKS = Math.max(
   ...VARIANTS.map((v) => VARIANT_INFO[v].ranks)
 );
-
-/** A `[x, y]` square of this variant's board (zod). */
-export const squareSchemaFor = (variant: Variant) =>
-  z.tuple([
-    z
-      .number()
-      .int()
-      .min(0)
-      .max(VARIANT_INFO[variant].files - 1),
-    z
-      .number()
-      .int()
-      .min(0)
-      .max(VARIANT_INFO[variant].ranks - 1),
-  ]);

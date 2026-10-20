@@ -64,6 +64,12 @@ export const at = (board: Board, [x, y]: Square): Piece | null =>
 export const sameSquare = (a: Square, b: Square) =>
   a[0] === b[0] && a[1] === b[1];
 
+/** The same move: squares and promotion. */
+export const sameMove = (a: Move, b: Move) =>
+  sameSquare(a.from, b.from) &&
+  sameSquare(a.to, b.to) &&
+  a.promotion === b.promotion;
+
 export const cloneBoard = (board: Board): Board =>
   board.map((row) => row.slice());
 

@@ -30,11 +30,3 @@ export function replay(
   }
   return { game, lost };
 }
-
-export function formatClock(ms: number | null) {
-  if (ms === null) return "∞";
-  const total = Math.ceil(ms / 1000);
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}

@@ -12,5 +12,6 @@
     "./tsconfig.base.json": "./tsconfig.base.json"
   },
   "type": "module",
+  "sideEffects": false,
   "scripts": {}
 }

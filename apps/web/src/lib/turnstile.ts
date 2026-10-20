@@ -7,7 +7,7 @@
  * (then also leave TURNSTILE_SECRET_KEY unset, or sign-up will be rejected).
  * https://developers.cloudflare.com/turnstile/troubleshooting/testing/
  */
-export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
+const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
 
 /**
  * The papergenerals.com widget's site key (public by design; its secret is
@@ -22,7 +22,7 @@ export const turnstileSiteKey: string | null =
     ? TURNSTILE_TEST_SITE_KEY
     : TURNSTILE_PRODUCTION_SITE_KEY);
 
-export interface TurnstileRenderOptions {
+interface TurnstileRenderOptions {
   sitekey: string;
   action?: string;
   language?: string;

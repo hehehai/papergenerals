@@ -6,7 +6,7 @@ import type {
   SetPieceType,
   CustomPieceArt,
 } from "@papergenerals/game";
-import { canvas } from "./cutout";
+import { cpuCanvas } from "./canvas";
 import { drawStrokes } from "./draw-strokes";
 import {
   canvasBlob,
@@ -41,7 +41,7 @@ export function paintMask(
   ctx.restore();
 }
 export function imageMask(img: HTMLImageElement, strokes: ImageMaskStroke[]) {
-  const mask = canvas(img.width, img.height);
+  const mask = cpuCanvas(img.width, img.height);
   const m = mask.getContext("2d")!;
   m.fillStyle = "#fff";
   m.fillRect(0, 0, mask.width, mask.height);
@@ -50,7 +50,7 @@ export function imageMask(img: HTMLImageElement, strokes: ImageMaskStroke[]) {
 }
 export function maskedImage(img: HTMLImageElement, strokes: ImageMaskStroke[]) {
   const mask = imageMask(img, strokes);
-  const result = canvas(img.width, img.height);
+  const result = cpuCanvas(img.width, img.height);
   const ctx = result.getContext("2d")!;
   ctx.drawImage(img, 0, 0);
   ctx.globalCompositeOperation = "destination-in";
@@ -75,7 +75,7 @@ export function loadImageLayer(layer: Pick<ImageLayer, "source" | "mask">) {
 export function imageHeight(layer: ImageLayer) {
   return ((layer.width / layer.aspect) * layer.crop.h) / layer.crop.w;
 }
-export function imageLocalPoint(layer: ImageLayer, x: number, y: number) {
+function imageLocalPoint(layer: ImageLayer, x: number, y: number) {
   const dx = x - layer.x,
     dy = y - layer.y;
   const c = Math.cos(layer.rot),
@@ -89,7 +89,7 @@ export function hitImage(layer: ImageLayer, x: number, y: number) {
   const p = imageLocalPoint(layer, x, y);
   return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
 }
-export function drawImageLayer(
+function drawImageLayer(
   ctx: CanvasRenderingContext2D,
   layer: ImageLayer,
   img: HTMLCanvasElement,
@@ -126,7 +126,7 @@ export async function prepareCollage(
   size = 840
 ): Promise<PreparedCollage> {
   if (!design.collage) throw new Error("Missing collage");
-  const baseCanvas = canvas(size, size),
+  const baseCanvas = cpuCanvas(size, size),
     ctx = baseCanvas.getContext("2d")!;
   const base = design.collage.base;
   if (base) {
@@ -163,22 +163,22 @@ export function drawCollageImages(
       drawImageLayer(ctx, layer, prepared.images[i]!, size);
   });
 }
-export async function renderCollagePlanes(
+async function renderCollagePlanes(
   design: PieceDesign,
   type: SetPieceType,
   side: Side,
   size = 840
 ) {
   const prepared = await prepareCollage(design, type, side, size);
-  const under = canvas(size, size),
+  const under = cpuCanvas(size, size),
     ctx = under.getContext("2d")!;
   ctx.drawImage(prepared.base, 0, 0);
   drawCollageImages(ctx, design, prepared, size, false);
-  const over = canvas(size, size);
+  const over = cpuCanvas(size, size);
   drawCollageImages(over.getContext("2d")!, design, prepared, size, true);
   return { under, over };
 }
-export async function renderCollage(
+async function renderCollage(
   design: PieceDesign,
   type: SetPieceType,
   side: Side,

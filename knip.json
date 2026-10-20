@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignore": ["docs/**", "apps/web/src/components/ui/**"],
+  "workspaces": {
+    ".": { "entry": ["scripts/*.mjs"] },
+    "apps/web": {
+      "entry": [
+        "src/**/*.content.ts",
+        "src/**/__tests__/**/*.test.ts",
+        "scripts/**/*.mjs",
+        "intlayer.config.ts",
+        "src/routes/**/*.{ts,tsx}"
+      ],
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
+      "ignoreDependencies": [
+        "@fontsource/long-cang",
+        "@fontsource/ma-shan-zheng",
+        "@fontsource/zcool-kuaile",
+        "@iconify-json/hugeicons"
+      ]
+    },
+    "packages/*": {
+      "entry": ["src/**/__tests__/**/*.test.ts", "scripts/**/*.ts"]
+    }
+  }
+}

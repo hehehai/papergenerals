@@ -13,7 +13,7 @@ import {
   type PieceType,
 } from "../rules";
 import { XiangqiGame } from "../game";
-import { clientMessageSchema } from "../protocol";
+import { clientMessageSchema } from "../protocol-schema";
 import { pieceDesignSchema, SAMPLE_SET } from "../design";
 
 function perft(board: Board, side: Side, depth: number): number {

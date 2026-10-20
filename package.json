@@ -7,7 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "check": "pnpm lint && pnpm format:check && pnpm --filter web check:i18n",
+    "check": "pnpm lint && pnpm format:check && pnpm arch && pnpm --filter web check:i18n",
+    "arch": "node scripts/arch.mjs",
+    "arch:report": "node scripts/arch.mjs --report",
     "lint": "vp lint --react-plugin --jsx-a11y-plugin",
     "format": "vp fmt",
     "format:check": "vp fmt --check",

@@ -19,7 +19,7 @@ function db() {
     };
   }));
 }
-export async function imageHash(blob: Blob) {
+async function imageHash(blob: Blob) {
   const digest = await crypto.subtle.digest(
     "SHA-256",
     await blob.arrayBuffer()

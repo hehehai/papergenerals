@@ -1,12 +1,7 @@
 import type { SocialLink } from "@papergenerals/common";
 import { z } from "zod";
 
-export const SOCIAL_PLATFORMS = [
-  "x",
-  "website",
-  "facebook",
-  "instagram",
-] as const;
+const SOCIAL_PLATFORMS = ["x", "website", "facebook", "instagram"] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
 export const SOCIAL_PLATFORM_OPTIONS: Array<{

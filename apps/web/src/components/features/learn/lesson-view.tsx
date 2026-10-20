@@ -9,15 +9,8 @@
  * the step, so moving to another step starts it fresh.
  */
 import { DEFAULT_SET, type Square, type Variant } from "@papergenerals/game";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleCard } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import {
@@ -27,31 +20,24 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
-import { useAudioSettings, useGameAudio } from "@/game/audio";
-import { busGain } from "@/game/audio/settings";
 import type { BoardScene } from "@/game/board-scene";
 import { GameVariantProvider } from "@/game/game-variant";
-import { COURSES, type CourseEntry, lineUrl } from "@/game/learn/courses";
-import { Narrator, type NarratorLine } from "@/game/learn/narrator";
+import { COURSES, type CourseEntry } from "@/game/learn/courses";
 import {
-  clearProgress,
   DEFAULT_PREFS,
-  EMPTY_PROGRESS,
   type LessonPrefs,
-  type LessonProgress,
   loadPrefs,
-  loadProgress,
-  saveProgress,
   savePrefs,
 } from "@/game/learn/progress";
-import { type CourseText, courseText, type Line } from "@/game/learn/text";
-import type { AudioManifest, LessonLocale } from "@/game/learn/voices";
+import { type CourseText, courseText } from "@/game/learn/text";
+import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
-import { BoardView } from "../game/board-view";
+import { BoardView } from "../game/board/board-view";
+import type { LessonContext } from "./lesson-context";
 import { LessonStep } from "./lesson-step";
 import { LessonSteps } from "./lesson-steps";
-import { testHooks } from "@/lib/test-hooks";
+import { useLessonProgress } from "./use-lesson-progress";
+import { useLessonVoice } from "./use-lesson-voice";
 
 /** The route's component: a course, or 「not available yet」. */
 export function LessonPage({
@@ -103,50 +89,6 @@ function NotAvailable() {
   );
 }
 
-const IDLE_NARRATION: NarratorLine = {
-  playing: false,
-  key: null,
-  blocked: false,
-};
-
-/** Everything a step needs from the page. */
-export interface LessonContext {
-  variant: Variant;
-  entry: CourseEntry;
-  text: CourseText;
-  index: number;
-  total: number;
-  scene: BoardScene | null;
-  /** The board's box: overlays over the board (the promotion picker) go here. */
-  boardEl: HTMLDivElement | null;
-  /** Bumped when a (new) scene is ready: steps re-sync the board. */
-  sceneVersion: number;
-  /** The step's handler for clicks on the board. */
-  setBoardClick: (fn: ((sq: Square) => void) | null) => void;
-  /** Which line plays (not how far: TeacherLine follows `narrator` for that). */
-  narration: NarratorLine;
-  narrator: Narrator;
-  /** Speak these lines now (stops what was playing). */
-  speak: (lines: Line[]) => void;
-  /** A step opened: speak its lines if auto-play is on and allowed. */
-  intro: (lines: Line[]) => void;
-  stopSpeech: () => void;
-  /** No sound: lesson voices off or everything muted. */
-  muted: boolean;
-  /** The browser wants a click before the first line. */
-  needsTap: boolean;
-  prefs: LessonPrefs;
-  setPrefs: (p: LessonPrefs) => void;
-  progress: LessonProgress;
-  markDone: (id: string) => void;
-  graduate: (name: string) => void;
-  go: (index: number) => void;
-  openSteps: () => void;
-  /** Phones: the card shows only the title, task and buttons. */
-  collapsed: boolean;
-  setCollapsed: (v: boolean) => void;
-}
-
 function LessonView({
   entry,
   text,
@@ -158,153 +100,18 @@ function LessonView({
 }) {
   const { course } = entry;
   const variant = course.variant;
-  const ids = useMemo(() => course.steps.map((s) => s.id), [course]);
-  const navigate = useLocalizedNavigate();
-  const { locale } = useLocale();
-  const lessonLocale: LessonLocale = String(locale).startsWith("en")
-    ? "en"
-    : "zh";
 
-  // ------------------------------------------------------------ progress
-  const [progress, setProgressState] = useState<LessonProgress | null>(null);
-  useEffect(() => setProgressState(loadProgress(variant, ids)), [variant, ids]);
-  const setProgress = useCallback(
-    (fn: (p: LessonProgress) => LessonProgress) =>
-      setProgressState((prev) => {
-        const next = fn(prev ?? { ...EMPTY_PROGRESS, done: [] });
-        saveProgress(variant, next);
-        return next;
-      }),
-    [variant]
-  );
+  const { progress, index, step, go, markDone, graduate, startOver } =
+    useLessonProgress(course, stepParam);
 
-  const paramIndex = stepParam ? ids.indexOf(stepParam) : -1;
-  const savedIndex = progress?.step ? ids.indexOf(progress.step) : -1;
-  const index = paramIndex >= 0 ? paramIndex : Math.max(0, savedIndex);
-  const step = course.steps[index]!;
-
-  // The address names the step on screen (refresh / share).
-  useEffect(() => {
-    if (!progress) return;
-    if (stepParam !== step.id)
-      void navigate({
-        to: "/learn/$variant",
-        params: { variant },
-        search: { step: step.id },
-        replace: true,
-      });
-    if (progress.step !== step.id)
-      setProgress((p) => ({ ...p, step: step.id }));
-  }, [progress, stepParam, step.id, navigate, variant, setProgress]);
-
-  const go = useCallback(
-    (i: number) => {
-      const target =
-        course.steps[Math.max(0, Math.min(course.steps.length - 1, i))]!;
-      void navigate({
-        to: "/learn/$variant",
-        params: { variant },
-        search: { step: target.id },
-      });
-    },
-    [course, navigate, variant]
-  );
-  const markDone = useCallback(
-    (id: string) =>
-      setProgress((p) =>
-        p.done.includes(id) ? p : { ...p, done: [...p.done, id] }
-      ),
-    [setProgress]
-  );
-  const graduate = useCallback(
-    (name: string) =>
-      setProgress((p) => ({ ...p, graduated: { at: Date.now(), name } })),
-    [setProgress]
-  );
-  const startOver = useCallback(() => {
-    clearProgress(variant);
-    setProgressState({ ...EMPTY_PROGRESS, done: [] });
-    go(0);
-  }, [variant, go]);
-
-  // ------------------------------------------------------------ voices
-  const [manifest, setManifest] = useState<AudioManifest | null>(null);
-  useEffect(() => {
-    let live = true;
-    void entry.manifest().then((m) => live && setManifest(m));
-    return () => {
-      live = false;
-    };
-  }, [entry]);
-  const narrator = useMemo(() => new Narrator(), []);
-  useEffect(() => () => narrator.dispose(), [narrator]);
-  const narration = useSyncExternalStore(
-    narrator.subscribe,
-    narrator.getLine,
-    () => IDLE_NARRATION
-  );
-  const settings = useAudioSettings();
-  const volume = busGain(settings, "tutor");
-  const muted = volume <= 0;
-  useEffect(() => narrator.setVolume(volume), [narrator, volume]);
-  useGameAudio(false);
   const [prefs, setPrefsState] = useState<LessonPrefs>(DEFAULT_PREFS);
   useEffect(() => setPrefsState(loadPrefs()), []);
   const setPrefs = useCallback((p: LessonPrefs) => {
     setPrefsState(p);
     savePrefs(p);
   }, []);
-  const [needsTap, setNeedsTap] = useState(false);
-  const manifestRef = useRef(manifest);
-  useEffect(() => {
-    manifestRef.current = manifest;
-  }, [manifest]);
-  const pendingIntro = useRef<Line[] | null>(null);
-
-  const speak = useCallback(
-    (lines: Line[]) => {
-      const m = manifestRef.current;
-      if (!m) {
-        pendingIntro.current = lines;
-        return;
-      }
-      const items = lines.map((l) => ({
-        key: l.key,
-        src: lineUrl(m, variant, lessonLocale, l.key),
-      }));
-      void narrator.play(items).then((r) => {
-        if (r === "blocked") setNeedsTap(true);
-        else setNeedsTap(false);
-      });
-    },
-    [narrator, variant, lessonLocale]
-  );
-  // Lines asked for before the manifest arrived.
-  useEffect(() => {
-    if (manifest && pendingIntro.current) {
-      const lines = pendingIntro.current;
-      pendingIntro.current = null;
-      speak(lines);
-    }
-  }, [manifest, speak]);
-  const intro = useCallback(
-    (lines: Line[]) => {
-      narrator.stop();
-      if (!prefs.autoplay || muted || !lines.length) return;
-      // Before any click the browser refuses to play: offer the button.
-      const active =
-        typeof navigator !== "undefined" &&
-        (navigator as { userActivation?: { hasBeenActive: boolean } })
-          .userActivation?.hasBeenActive;
-      if (active === false) {
-        setNeedsTap(true);
-        return;
-      }
-      speak(lines);
-    },
-    [narrator, prefs.autoplay, muted, speak]
-  );
-  const stopSpeech = useCallback(() => narrator.stop(), [narrator]);
+  const { narrator, narration, muted, needsTap, speak, intro, stopSpeech } =
+    useLessonVoice(entry, prefs.autoplay);
 
   // ------------------------------------------------------------ board
   const sceneRef = useRef<BoardScene | null>(null);
@@ -334,13 +141,14 @@ function LessonView({
   }, [designs]);
   const onSquareClick = useCallback((sq: Square) => clickRef.current?.(sq), []);
   // Dev hook for browser checks: where a point is on screen.
-  useEffect(() => {
-    if (testHooks())
-      (window as unknown as { __pgLesson?: unknown }).__pgLesson = {
+  useEffect(
+    () =>
+      exposeTestHook("__pgLesson", {
         scene: () => sceneRef.current,
         narrator,
-      };
-  }, [narrator]);
+      }),
+    [narrator]
+  );
 
   const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const [stepsOpen, setStepsOpen] = useState(false);

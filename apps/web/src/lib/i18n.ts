@@ -1,12 +1,6 @@
 import { site } from "@papergenerals/common";
 import { useParams } from "@tanstack/react-router";
-import {
-  defaultLocale,
-  getLocalizedUrl,
-  getPrefix,
-  type Locale,
-  locales,
-} from "intlayer";
+import { defaultLocale, getLocalizedUrl, type Locale, locales } from "intlayer";
 import { useCallback } from "react";
 import { useLocale } from "react-intlayer";
 
@@ -41,11 +35,6 @@ export function localizedPath(path: string, locale: Locale | string) {
 export function useLocalizedPath() {
   const { locale } = useLocale();
   return useCallback((path: string) => localizedPath(path, locale), [locale]);
-}
-
-/** `locale` route param for a redirect / link to a given language. */
-export function localeParam(locale: string | undefined) {
-  return getPrefix(toLocale(locale)).localePrefix;
 }
 
 /** Absolute URL of a path in a language (canonical / hreflang / og:url). */

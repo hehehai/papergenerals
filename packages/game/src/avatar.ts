@@ -1,5 +1,12 @@
-import { z } from "zod";
-import { type Sticker, type StickerId, stickerSchema } from "./design";
+import type { z } from "zod";
+import type { avatarConfigSchema } from "./avatar-schema";
+import {
+  type Sticker,
+  STICKER_IDS,
+  STICKER_SCALE_MAX,
+  STICKER_SCALE_MIN,
+  type StickerId,
+} from "./design";
 
 /**
  * 手绘组合头像: a player's avatar is a tiny config — a character (base), an
@@ -62,17 +69,11 @@ export const MAX_AVATAR_STICKERS = 3;
 export const AVATAR_JSON_MAX = 1000;
 
 /**
- * Stickers use the piece-sticker shape: centre in 0..1 of the avatar square,
- * y up; scale 1 = 30% of the avatar's width.
+ * A player's avatar. Stickers use the piece-sticker shape: centre in 0..1
+ * of the avatar square, y up; scale 1 = 30% of the avatar's width.
+ * Validated by `parseAvatar` (here: no zod, it runs on every page) and by
+ * `avatarConfigSchema` (avatar-schema.ts: the API), which agree.
  */
-export const avatarConfigSchema = z.object({
-  v: z.literal(1),
-  base: z.enum(AVATAR_BASES),
-  expr: z.enum(AVATAR_EXPRS),
-  bg: z.enum(AVATAR_BGS),
-  color: z.enum(AVATAR_COLORS).optional(),
-  stickers: z.array(stickerSchema).max(MAX_AVATAR_STICKERS).default([]),
-});
 export type AvatarConfig = z.infer<typeof avatarConfigSchema>;
 
 /**
@@ -120,8 +121,68 @@ export function parseAvatar(raw: unknown): AvatarConfig | null {
       return null;
     }
   }
-  const parsed = avatarConfigSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  return avatarConfigOf(value);
+}
+
+// The checks of `avatarConfigSchema` without zod (same results, tested in
+// avatar.test.ts): the header and every avatar on every page parse with it.
+type Obj = Record<string, unknown>;
+const isObject = (v: unknown): v is Obj =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isNumberIn = (v: unknown, min: number, max: number): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is T =>
+  typeof v === "string" && (list as readonly string[]).includes(v);
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+function stickerOf(v: unknown): Sticker | null {
+  if (!isObject(v)) return null;
+  const { id, x, y, scale, rot, color } = v;
+  if (
+    !isOneOf(STICKER_IDS, id) ||
+    !isNumberIn(x, 0, 1) ||
+    !isNumberIn(y, 0, 1) ||
+    !isNumberIn(scale, STICKER_SCALE_MIN, STICKER_SCALE_MAX) ||
+    !isNumberIn(rot, -Math.PI * 2, Math.PI * 2)
+  )
+    return null;
+  if (
+    color !== undefined &&
+    color !== "auto" &&
+    !(typeof color === "string" && HEX_COLOR.test(color))
+  )
+    return null;
+  const out: Sticker = { id, x, y, scale, rot };
+  if ("color" in v) out.color = color as Sticker["color"];
+  return out;
+}
+
+function avatarConfigOf(v: unknown): AvatarConfig | null {
+  if (!isObject(v)) return null;
+  const { base, expr, bg, color, stickers } = v;
+  if (
+    v.v !== 1 ||
+    !isOneOf(AVATAR_BASES, base) ||
+    !isOneOf(AVATAR_EXPRS, expr) ||
+    !isOneOf(AVATAR_BGS, bg) ||
+    (color !== undefined && !isOneOf(AVATAR_COLORS, color))
+  )
+    return null;
+  const list: Sticker[] = [];
+  if (stickers !== undefined) {
+    if (!Array.isArray(stickers) || stickers.length > MAX_AVATAR_STICKERS)
+      return null;
+    for (const s of stickers) {
+      const sticker = stickerOf(s);
+      if (!sticker) return null;
+      list.push(sticker);
+    }
+  }
+  // Keys in the schema's order; an optional key given as undefined stays.
+  const out = { v: 1, base, expr, bg } as AvatarConfig;
+  if ("color" in v) out.color = color as AvatarConfig["color"];
+  out.stickers = list;
+  return out;
 }
 
 /** Compact JSON for storage (fixed key order, rounded numbers). */

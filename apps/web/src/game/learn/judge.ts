@@ -8,6 +8,7 @@ import {
   ChessGame,
   createGame,
   gameFromMoves,
+  sameSquare,
   type Move,
   type Square,
   type Variant,
@@ -17,9 +18,9 @@ import {
 } from "@papergenerals/game";
 import type { LessonStep, PracticeGoal, PracticeStep, QuizStep } from "./types";
 
-const same = (a: Square, b: Square) => a[0] === b[0] && a[1] === b[1];
-export const sameMove = (a: Move, b: Move) =>
-  same(a.from, b.from) && same(a.to, b.to);
+/** The same squares (a goal's move matches whatever piece a pawn promotes to). */
+const sameFromTo = (a: Move, b: Move) =>
+  sameSquare(a.from, b.from) && sameSquare(a.to, b.to);
 
 /** A step's game after `moves` from its position. */
 export const stepGame = (
@@ -58,7 +59,7 @@ export function goalReached(
   move: Move,
   after: VariantGame
 ): boolean {
-  if ("moves" in goal) return goal.moves.some((m) => sameMove(m, move));
+  if ("moves" in goal) return goal.moves.some((m) => sameFromTo(m, move));
   switch (goal.kind) {
     case "any":
       return true;
@@ -100,7 +101,7 @@ export function judgePractice(
   const after = gameFromMoves(variant, [...game.moves, played], step.fen);
   if (goalReached(goal, move, after)) return { ok: true, after };
   // A lesson about one piece: another piece moved.
-  if ("moves" in goal && !goal.moves.some((m) => same(m.from, move.from)))
+  if ("moves" in goal && !goal.moves.some((m) => sameSquare(m.from, move.from)))
     return { ok: false, reason: "wrong_piece" };
   if ("kind" in goal && goal.kind === "check")
     return { ok: false, reason: "not_check" };
@@ -122,22 +123,6 @@ export function quizRight(
     return "choice" in answer && answer.choice === step.answer.choice;
   return (
     "square" in answer &&
-    step.answer.squares.some((s) => same(s, answer.square))
+    step.answer.squares.some((s) => sameSquare(s, answer.square))
   );
-}
-
-/**
- * The dictionary path (audio key) of the line explaining a mistake: the
- * step's own `wrong.<reason>` when it has one, else the course's shared
- * line. `hasOwn` tells whether the step has its own line for the reason.
- */
-export function mistakeKey(
-  stepId: string,
-  reason: string,
-  hasOwn: boolean
-): string {
-  if (hasOwn) return `steps-${stepId}-wrong-${reason}`;
-  if (reason === "not_mate") return "notMate";
-  if (reason === "not_check") return "notCheck";
-  return `why-${reason}`;
 }

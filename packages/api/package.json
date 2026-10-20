@@ -17,17 +17,12 @@
     "vite-plus": "^1.1.0"
   },
   "dependencies": {
-    "@orpc/client": "catalog:",
-    "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
-    "@orpc/zod": "catalog:",
     "@papergenerals/auth": "workspace:*",
     "@papergenerals/db": "workspace:*",
     "@papergenerals/game": "workspace:*",
-    "@types/pg": "catalog:",
     "date-fns": "catalog:",
     "dotenv": "catalog:",
-    "es-toolkit": "catalog:",
     "slug": "^12.0.1",
     "zod": "catalog:"
   }

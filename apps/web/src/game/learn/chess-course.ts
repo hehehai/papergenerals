@@ -78,8 +78,7 @@ export function pos(
   return `${rows.join("/")} ${turn} ${castling} ${ep} 0 1`;
 }
 
-export const CHESS_START =
-  "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const CHESS_START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 /** 应将: how the player got out of check (`outcomes.<key>` lines). */
 function escapeOutcome(move: Move, board: Board): string {

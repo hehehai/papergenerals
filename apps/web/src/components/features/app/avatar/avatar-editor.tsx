@@ -10,7 +10,6 @@
  * preview sticks under the header once the big one scrolls away.
  */
 import {
-  AVATAR_ANCHORS,
   AVATAR_BASES,
   AVATAR_BGS,
   AVATAR_COLORS,
@@ -24,253 +23,24 @@ import {
   type StickerId,
   serializeAvatar,
 } from "@papergenerals/game";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
-import { DoodleButton, PgAvatar, RoughBox } from "@/components/doodle";
-import { DoodleRange, Swatch } from "@/components/features/game/workshop-ui";
-import { AvatarCanvas } from "@/game/avatar/avatar-canvas";
+import {
+  DoodleButton,
+  DoodleRange,
+  PgAvatar,
+  RoughBox,
+  Swatch,
+} from "@/components/doodle";
 import { preloadAvatarRenderer } from "@/game/avatar/use-avatar-url";
 import { useAvatarText } from "@/game/avatar/avatar-text";
-import { AVATAR_FURS } from "@/game/avatar/meta";
-import {
-  STICKER_CATEGORIES,
-  STICKER_COLORS,
-  STICKER_INFO,
-  stickerCanvases,
-  stickerCategoryOf,
-  stickerIdsOf,
-} from "@/game/stickers";
+import { STICKER_CATEGORIES, stickerIdsOf } from "@/game/stickers";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { useStickerThumbs } from "@/game/stickers/use-sticker-thumbs";
 import { cn } from "@/lib/utils";
 
-/**
- * Sticker tints on avatars (undefined = the sticker's own colour): the
- * workshop's swatches without 阵营色 (avatars have no side).
- */
-const AVATAR_STICKER_COLORS = STICKER_COLORS.filter(([c]) => c !== "auto");
-
-/** Preset spots (0..1, y up) — handier than dragging on a phone. */
-const SPOTS = [
-  { id: "top", x: 0.5, y: AVATAR_ANCHORS.top[1] + 0.04 },
-  { id: "tl", x: 0.24, y: 0.78 },
-  { id: "tr", x: 0.76, y: 0.78 },
-  { id: "face", x: 0.5, y: AVATAR_ANCHORS.eyes[1] },
-  { id: "chest", x: 0.5, y: 0.2 },
-  { id: "bl", x: 0.2, y: 0.2 },
-  { id: "br", x: 0.8, y: 0.2 },
-] as const;
-
-/** Where a new sticker goes, by its category. */
-function placeNew(id: StickerId, taken: Sticker[]): Sticker {
-  const cat = stickerCategoryOf(id).id;
-  const spot =
-    cat === "headwear"
-      ? SPOTS[0]!
-      : cat === "face"
-        ? SPOTS[3]!
-        : cat === "accessory"
-          ? SPOTS[4]!
-          : (SPOTS.slice(1).find(
-              (s) =>
-                !taken.some((t) => Math.hypot(t.x - s.x, t.y - s.y) < 0.12) &&
-                s.id !== "face" &&
-                s.id !== "chest"
-            ) ?? SPOTS[6]!);
-  return {
-    id,
-    x: spot.x,
-    y: spot.y,
-    scale: cat === "headwear" ? 1.6 : cat === "face" ? 1.2 : 0.9,
-    rot: 0,
-  };
-}
-
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
-
-// ---------------------------------------------------------------- pieces
-
-function Row({
-  title,
-  note,
-  children,
-}: {
-  title: ReactNode;
-  note?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="mt-4 first:mt-0">
-      <h3 className="mb-1.5 flex flex-wrap items-baseline gap-x-2.5 font-hand text-[26px] leading-tight text-ink-soft">
-        {title}
-        {note && (
-          <small className="font-cute text-[15px] text-faint">{note}</small>
-        )}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-function Choice({
-  selected,
-  label,
-  onClick,
-  children,
-  testId,
-}: {
-  selected: boolean;
-  label: string;
-  onClick: () => void;
-  children: ReactNode;
-  testId?: string;
-}) {
-  return (
-    <button
-      aria-label={label}
-      aria-pressed={selected}
-      className="dd-focus relative isolate flex flex-col items-center gap-0.5 px-0.5 pt-1 pb-0.5 transition-transform hover:-rotate-2"
-      data-choice={testId}
-      onClick={onClick}
-      title={label}
-      type="button"
-    >
-      <RoughBox
-        bg={selected ? "#fdeee2" : "transparent"}
-        radius={12}
-        stroke={selected ? "#e0572e" : "transparent"}
-        strokeWidth={selected ? 2.2 : 0}
-      />
-      {children}
-      <span
-        className={cn(
-          "max-w-full truncate font-cute text-[13px] leading-tight",
-          selected ? "text-ink" : "text-pencil"
-        )}
-      >
-        {label}
-      </span>
-    </button>
-  );
-}
-
-const tinted = new Map<string, string>();
-function stickerUrl(s: Sticker, config: AvatarConfig) {
-  const fur = config.color ? AVATAR_FURS[config.color].fill : "#e8643a";
-  const color = !s.color
-    ? STICKER_INFO[s.id].color
-    : s.color === "auto"
-      ? fur
-      : s.color;
-  const key = `${s.id}|${color}`;
-  let u = tinted.get(key);
-  if (!u) {
-    u = stickerCanvases(s.id, color).front.toDataURL();
-    tinted.set(key, u);
-  }
-  return u;
-}
-
-/**
- * Big preview: the avatar without stickers (drawn at once on a canvas) +
- * draggable sticker images (client only).
- */
-function Preview({
-  config,
-  size,
-  selected,
-  onSelect,
-  onMove,
-  onDrawn,
-  stickers,
-  testId = "avatar-preview",
-}: {
-  config: AvatarConfig;
-  size: number;
-  selected: number | null;
-  onSelect: (i: number | null) => void;
-  onMove: (i: number, x: number, y: number) => void;
-  onDrawn?: () => void;
-  /** Show the stickers (after hydration: they are drawn in the browser). */
-  stickers: boolean;
-  testId?: string;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const stickerText = useStickerText();
-  const bare = useMemo(
-    () => ({ ...config, stickers: [] }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [config.base, config.expr, config.bg, config.color]
-  );
-  const drag = useRef<{ i: number; dx: number; dy: number } | null>(null);
-  const toUnit = (e: React.PointerEvent) => {
-    const r = box.current!.getBoundingClientRect();
-    return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height];
-  };
-  return (
-    <div
-      className="relative touch-none select-none"
-      data-testid={testId}
-      // stickers stop propagation: anything else deselects
-      onPointerDown={() => onSelect(null)}
-      ref={box}
-      style={{ width: size, height: size }}
-    >
-      <AvatarCanvas config={bare} onDrawn={onDrawn} size={size} />
-      {(stickers ? config.stickers : []).map((s, i) => {
-        const w = 0.3 * s.scale * size;
-        return (
-          <img
-            alt={stickerText.sticker(s.id)}
-            className={cn(
-              "absolute cursor-grab active:cursor-grabbing",
-              selected === i &&
-                "rounded-full outline-2 outline-[#e0572e] outline-dashed outline-offset-[-6px]"
-            )}
-            data-sticker={s.id}
-            draggable={false}
-            key={`${s.id}-${i}`}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              onSelect(i);
-              e.currentTarget.setPointerCapture(e.pointerId);
-              const [ux, uy] = toUnit(e);
-              drag.current = { i, dx: s.x - ux!, dy: s.y - uy! };
-            }}
-            onPointerMove={(e) => {
-              const d = drag.current;
-              if (!d || d.i !== i) return;
-              const [ux, uy] = toUnit(e);
-              onMove(
-                i,
-                r3(Math.min(1, Math.max(0, ux! + d.dx))),
-                r3(Math.min(1, Math.max(0, uy! + d.dy)))
-              );
-            }}
-            onPointerUp={() => {
-              drag.current = null;
-            }}
-            src={stickerUrl(s, config)}
-            style={{
-              width: w,
-              height: w,
-              left: s.x * size - w / 2,
-              top: (1 - s.y) * size - w / 2,
-              transform: `rotate(${-s.rot}rad)`,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
+import { Choice, Preview, Row } from "./avatar-editor-parts";
+import { AVATAR_STICKER_COLORS, placeNew, r3, SPOTS } from "./avatar-stickers";
 
 // ---------------------------------------------------------------- editor
 

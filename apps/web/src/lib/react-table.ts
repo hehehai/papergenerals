@@ -1,9 +1,7 @@
 export { flexRender } from "@tanstack/react-table";
 export {
   getCoreRowModel,
-  getExpandedRowModel,
   getPaginationRowModel,
-  getSortedRowModel,
   useLegacyTable as useReactTable,
 } from "@tanstack/react-table/legacy";
 export type {
@@ -11,7 +9,6 @@ export type {
   LegacyReactTable as Table,
 } from "@tanstack/react-table/legacy";
 export type {
-  ExpandedState,
   PaginationState,
   RowData,
   RowSelectionState,

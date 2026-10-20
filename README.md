@@ -242,6 +242,7 @@
 - **棋种（variant）**：规则、对局、记谱、引擎、协议、存档和 3D 棋盘几何都按棋种分派（`Variant = "xiangqi" | "chess"`，两种都已实现）：服务端和页面只用 `createGame(variant)` / `VariantGame`、`engineSearch(variant, …)`、`boardGeometry(variant)`；房间设置、`games` / `open_rooms` 记录棋种，没有棋种的旧数据都当中国象棋。一套棋子两种棋共用（帅↔王、车、马、相↔象、兵）。怎么加一种棋见 [docs/棋种开发.md](docs/棋种开发.md)
 - `apps/web/src/game-server`：依赖 Cloudflare 的部分 —— 房间 DO、路由、身份、媒体
 - `apps/web/src/game`：浏览器端渲染 —— 3D 棋盘、线稿转 3D、纸片立牌、森林套装、贴纸、动画、房间连接
+- 分层、每个目录管什么、谁可以依赖谁（lint 和 `pnpm arch` 检查）、BoardScene 等关键接口：见 [docs/架构.md](docs/架构.md)
 
 省额度的设计（心跳不唤醒、单 alarm、房间列表每房约 2 次写入、AI 全站日上限）和免费额度测算见 [docs/部署指南.md](docs/部署指南.md)。
 
@@ -268,7 +269,8 @@ pnpm run dev:web                          # 启动 web（:3020）
 pnpm --filter @papergenerals/game test    # 规则 / 引擎 / 棋子设计测试
 pnpm --filter @papergenerals/game selfplay # 引擎自对弈强度测试
 pnpm run check-types                      # 类型检查（tsgo）
-pnpm run check                            # lint + 格式检查 + 漏翻检查（先 pnpm run format）
+pnpm run check                            # lint + 格式检查 + 层规则 / 循环依赖（pnpm arch）+ 漏翻检查（先 pnpm run format）
+pnpm arch:report                          # 模块地图（见 docs/架构.md）
 pnpm run db:generate                      # 由 Drizzle schema 生成迁移
 pnpm run db:migrate                       # 应用迁移到本地 D1
 pnpm run cf-typegen                       # 生成 Cloudflare 绑定类型
@@ -335,12 +337,12 @@ papergenerals/
 │   ├── src/locale-routing.ts    # 语言判断与重定向（Worker 入口里跑）；文案在各组件旁的 *.content.ts（check-i18n 扫整个 src）
 │   ├── intlayer.config.ts       # Intlayer 配置（zh 默认 / en）
 │   ├── src/components/doodle/   # 手绘设计系统
-│   ├── src/components/features/ # 页面组件（game/ 对局与工坊，app/ 账号，panel/ 后台）
-│   ├── src/game/                # 3D 棋盘、棋子渲染、房间客户端、引擎 Worker
+│   ├── src/components/features/ # 页面组件（game/ 按页面分 ai room home workshop，共用的 board hud common；learn/ 教程，app/ 账号，panel/ 后台）
+│   ├── src/game/                # 渲染与运行时：BoardScene（部件在 board/）、2D 手绘 art/、套装 / 贴纸 / 头像、音频、引擎 Worker、房间客户端、存档
 │   ├── src/game-server/         # GameRoom Durable Object、路由、身份、媒体
 │   └── wrangler.toml            # Cloudflare 绑定配置
 ├── packages/
-│   ├── game/                    # 棋种（variant.ts）、规则与引擎（xiangqi/，chess/ 待加）、协议、棋子设计（平台无关，含测试）
+│   ├── game/                    # 纯逻辑：棋种（variant.ts）、规则与引擎（xiangqi/、chess/）、协议、棋子设计（design/）、头像（平台无关，含测试）
 │   ├── api/                     # oRPC 路由
 │   ├── auth/                    # Better Auth 配置
 │   ├── db/                      # Drizzle schema 与迁移
@@ -366,6 +368,7 @@ papergenerals/
 | [docs/教程开发.md](docs/教程开发.md)                                                 | 新手教程：课程数据、步骤引擎、棋盘标记、配音生成与上传、读音覆盖、怎么加一步       |
 | [docs/需求-新手教程.md](docs/需求-新手教程.md)                                       | 新手教程的需求（页面、步骤类型、课程大纲、配音）                                   |
 | [docs/性能.md](docs/性能.md)                                                         | 性能：测量脚本和方法、前后对比、字体子集、按需渲染、给后续的建议                   |
+| [docs/架构.md](docs/架构.md)                                                         | 代码地图：分层、目录职责、边界规则（lint + `pnpm arch`）、BoardScene 等关键接口    |
 | [docs/需求-下一批功能.md](docs/需求-下一批功能.md)                                   | 已完成：AI 润色换 doubao、隐藏付费、手绘组合头像                                   |
 | [apps/web/src/components/doodle/README.md](apps/web/src/components/doodle/README.md) | 手绘组件用法                                                                       |
 | [docs/design/mockups](docs/design/mockups)                                           | 原型 HTML 源码                                                                     |

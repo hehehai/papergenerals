@@ -38,6 +38,7 @@ export type { DoodleTone, DoodleToneInput } from "./lib/tones";
 export { PaperOverlay, PaperPage } from "./paper";
 export type { PaperVariant } from "./paper";
 export { DoodleProgress } from "./progress";
+export { DoodleRange } from "./range";
 export type { DoodleProgressProps } from "./progress";
 export { RoughBox, useElementSize, useStableSeed } from "./rough-box";
 export type { RoughBoxProps } from "./rough-box";
@@ -53,6 +54,7 @@ export type {
   DoodleTabProps,
   SegmentOption,
 } from "./segmented";
+export { Swatch } from "./swatch";
 export { DoodleToggle } from "./toggle";
 export type { DoodleToggleProps } from "./toggle";
 export { DoodleDivider, Highlight, Scribble, Underline } from "./underline";

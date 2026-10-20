@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import { allLegalMoves, legalMoves, type Move } from "../rules";
 import { XiangqiGame } from "../game";
+import { normalizeRoomSettings } from "../protocol";
 import {
   clientMessageSchema,
   clientMessageSchemaFor,
-  normalizeRoomSettings,
   roomSettingsSchema,
-} from "../protocol";
+} from "../protocol-schema";
 import {
   DEFAULT_VARIANT,
   isOnBoard,

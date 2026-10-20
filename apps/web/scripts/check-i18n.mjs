@@ -29,12 +29,8 @@ const EXCLUDED = {
   "components/features/panel": "/panel is Chinese only",
   "components/shared/data-table": "tables of /panel",
   "components/shared/reason-dialog.tsx": "ban reason dialog of /panel",
-  "components/shared/date-picker.tsx": "used by /panel only",
-  "components/shared/theme-toggle.tsx": "used by /panel only",
   "components/ui/sidebar.tsx": "/panel sidebar",
   "components/ui/pagination.tsx": "tables of /panel",
-  "components/ui/command.tsx": "unused shadcn default",
-  "components/ui/rating.tsx": "unused shadcn default",
   "hooks/use-copy.ts": "used by /panel only",
   // dev-only preview pages (404 in production)
   "routes/{-$locale}/(app)/dev.doodle.tsx": "dev preview page",

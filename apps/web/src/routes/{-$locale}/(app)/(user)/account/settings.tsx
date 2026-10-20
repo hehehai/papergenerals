@@ -6,7 +6,7 @@ import {
   SettingsPanel,
 } from "@/components/features/app/account/settings-panel";
 import { DataManagementTab } from "@/components/features/app/profile/data-management-tab";
-import { SoundSettingsPanel } from "@/components/features/game/sound-settings";
+import { SoundSettingsPanel } from "@/components/features/game/common/sound-settings";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
 
