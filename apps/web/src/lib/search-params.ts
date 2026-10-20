@@ -178,3 +178,18 @@ export function usersPanelSearch(
   out.page = positiveInt(input.page);
   return out as unknown as UsersPanelSearch;
 }
+
+// ---------------------------------------------------------------- 房间
+
+export interface RoomSearch {
+  /** 观战链接: never take a seat. */
+  watch?: boolean;
+}
+
+/** /r/$code: `?watch=1` (also `true`) opens the room as a spectator; anything else is ignored. */
+export function roomSearch(input: Search): RoomSearch {
+  const v = input.watch;
+  return v === 1 || v === "1" || v === true || v === "true"
+    ? { watch: true }
+    : {};
+}

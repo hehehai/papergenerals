@@ -55,6 +55,8 @@ export function getErrorMessage(
   const appCode = data?.code;
   if (appCode === "ai_quota")
     return String(c.codes.ai_quota({ limit: data?.limit ?? 7 }));
+  if (appCode === "too_many_waiting_rooms")
+    return String(c.codes.too_many_waiting_rooms({ limit: data?.limit ?? 3 }));
   if (appCode && appCode in c.codes) {
     // Runtime error codes: the one dynamic lookup (like lib/auth-errors.ts).
     const text = (c.codes as Record<string, unknown>)[appCode];

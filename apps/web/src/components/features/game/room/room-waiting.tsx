@@ -27,17 +27,28 @@ import { VariantBadge } from "../common/variant-ui";
 
 import { QrCode, saveQrPng } from "./room-qr";
 import { Settings } from "./room-settings-card";
+import { AudienceBench } from "./audience-bench";
 import {
   Decorations,
   DownloadIcon,
+  EyeIcon,
   LinkIcon,
   RoundAction,
   Seat,
   ShareIcon,
 } from "./waiting-parts";
 
-export function RoomWaiting({ state }: { state: RoomState }) {
+export function RoomWaiting({
+  state,
+  onKick,
+}: {
+  state: RoomState;
+  /** The host's 「请出房间」 on the audience strip. */
+  onKick: (key: string) => void;
+}) {
   const link = useRoomLink(state.code);
+  const watchLink = useRoomLink(state.code, true);
+  const allowSpectators = state.settings.allowSpectators !== false;
   const seated = state.you.side;
   // Client-only route (ssr: false), so the browser can be asked right away.
   const [wechat] = useState(isWeChat);
@@ -53,6 +64,16 @@ export function RoomWaiting({ state }: { state: RoomState }) {
   };
   const [copied, flagCopied] = useFlag();
   const [invited, flagInvited] = useFlag();
+  const [watchCopied, flagWatch] = useFlag();
+  const inviteWatch = async () => {
+    const r = await shareOrCopy({
+      title: share.title.value,
+      text: (chess ? share.watchChess : share.watch)({ code: state.code })
+        .value,
+      url: watchLink,
+    });
+    if (r === "copied") flagWatch();
+  };
   const invite = async () => {
     const r = await shareOrCopy(shareData);
     if (r === "copied") flagInvited();
@@ -180,6 +201,15 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                   }
                   tone="blue"
                 />
+                {allowSpectators && (
+                  <RoundAction
+                    icon={<EyeIcon />}
+                    label={watchCopied ? c.copied.value : c.inviteWatch.value}
+                    onClick={inviteWatch}
+                    testId="invite-watch"
+                    tone="red"
+                  />
+                )}
               </div>
               <StickyNote
                 className="ml-auto w-fit max-w-[250px] font-hand text-[20px] leading-snug text-[#3a3020]"
@@ -201,11 +231,6 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                 {c.waitingFoe}
                 <span className="pg-wiggle inline-block">…</span>
               </h2>
-              {state.spectators > 0 && (
-                <span className="font-cute text-[15px] text-faint">
-                  {c.spectators({ count: state.spectators })}
-                </span>
-              )}
             </div>
 
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-4">
@@ -229,6 +254,15 @@ export function RoomWaiting({ state }: { state: RoomState }) {
                 you={seated === second}
               />
             </div>
+
+            {state.spectators > 0 && (
+              <AudienceBench
+                className="mt-4"
+                layout="strip"
+                onKick={onKick}
+                state={state}
+              />
+            )}
 
             <Settings state={state} />
 

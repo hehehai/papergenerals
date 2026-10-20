@@ -53,6 +53,19 @@ const homeContent = {
       listed: t({ zh: "公开到房间列表", en: "Show in the room list" }),
       listedOn: t({ zh: "陌生人也能加入", en: "Anyone can join" }),
       listedOff: t({ zh: "仅凭链接进入", en: "Only people with the link" }),
+      spectate: t({ zh: "允许观战", en: "Allow watching" }),
+      spectateOn: t({
+        zh: "最多 8 人可以来看",
+        en: "Up to 8 people can watch",
+      }),
+      spectateOff: t({
+        zh: "只有你们两个",
+        en: "Just the two of you",
+      }),
+      waitingRooms: t({
+        zh: "等人的房间：",
+        en: "Rooms waiting:",
+      }),
       go: t({ zh: "创建房间并邀请朋友", en: "Create room & invite" }),
       going: t({ zh: "正在铺纸…", en: "Laying out the paper…" }),
     },

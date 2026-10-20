@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
  * Absolute link of a room (the game routes render on the client only) — the
  * invite link. Deliberately without a language prefix: the friend who opens
  * it gets their own language (cookie / browser), see src/locale-routing.ts.
+ * `watch`: the 观战链接 (`?watch=1`, never takes a seat).
  */
-export function useRoomLink(code: string) {
-  return typeof location === "undefined"
-    ? `/r/${code}`
-    : `${location.origin}/r/${code}`;
+export function useRoomLink(code: string, watch = false) {
+  const path = `/r/${code}${watch ? "?watch=1" : ""}`;
+  return typeof location === "undefined" ? path : `${location.origin}${path}`;
 }
 
 export function isWeChat() {

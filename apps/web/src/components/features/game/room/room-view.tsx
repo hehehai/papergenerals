@@ -48,15 +48,26 @@ import { useOnline } from "@/hooks/use-online";
 import { OfflineRoomPanel } from "../../pwa/lazy";
 import { useHoldUpdates } from "../../pwa/use-pwa";
 import { useNoticeText } from "./notice-text";
+import { AudienceBench } from "./audience-bench";
+import { RoomDenied } from "./room-denied";
 import { RoomResult } from "./room-result";
 import { RoomWaiting } from "./room-waiting";
 import { SoundButton } from "../common/sound-settings";
 import { exposeTestHook } from "@/lib/test-hooks";
 
-/** A room (/r/$code): waiting for the opponent, the game, the result. */
-export function RoomView({ code }: { code: string }) {
+/**
+ * A room (/r/$code): waiting for the opponent, the game, the result.
+ * `watch`: opened with the 观战链接 (`?watch=1`) — never takes a seat.
+ */
+export function RoomView({
+  code,
+  watch = false,
+}: {
+  code: string;
+  watch?: boolean;
+}) {
   const myDesigns = useMyDesigns();
-  const room = useRoom(code, { myDesigns });
+  const room = useRoom(code, { myDesigns, watch });
   const { state } = room;
   const [classicOnly, setClassicOnly] = useState(false);
   const [toast, showToast] = useToast();
@@ -67,7 +78,9 @@ export function RoomView({ code }: { code: string }) {
   const noticeText = useNoticeText();
 
   const mySide = state?.you.side ?? null;
-  const orientation: Side = mySide ?? "r";
+  // Spectators may turn the board around (default: the side moving first below).
+  const [flipped, setFlipped] = useState(false);
+  const orientation: Side = mySide ?? (flipped ? "b" : "r");
   // Incremental: one new move plays one move, not the whole game.
   const cache = useMemo(() => new ReplayCache(), []);
   const replayed = useMemo(
@@ -170,6 +183,8 @@ export function RoomView({ code }: { code: string }) {
     state ? (lastChat ? `${lastChat.at}|${lastChat.name}` : null) : undefined,
     "chat"
   );
+  if (room.denied)
+    return <RoomDenied denied={room.denied} onRetry={room.retry} />;
   if (!state && !online) {
     return (
       <div className="paper-grid grid h-dvh place-items-center p-4">
@@ -287,9 +302,24 @@ export function RoomView({ code }: { code: string }) {
       </>
     ) : null;
 
+  const spectating = !mySide;
+  const allowSpectators = state.settings.allowSpectators !== false;
+  const bench = state.spectators > 0;
   const tools = (size: "xs" | "sm", block = false) => (
     <>
-      <InviteButton block={block} code={state.code} size={size} />
+      {allowSpectators && (
+        <InviteButton block={block} code={state.code} size={size} watch />
+      )}
+      {spectating && (
+        <DoodleButton
+          block={block}
+          data-testid="flip-board"
+          onClick={() => setFlipped((v) => !v)}
+          size={size}
+        >
+          {c.actions.flip}
+        </DoodleButton>
+      )}
       <DoodleButton
         block={block}
         onClick={() => sceneRef.current?.resetView()}
@@ -317,7 +347,6 @@ export function RoomView({ code }: { code: string }) {
       mySide={mySide}
       onQuick={(id) => room.send({ t: "quick", id })}
       onSend={(text) => room.send({ t: "chat", text })}
-      spectators={state.spectators}
     />
   );
 
@@ -359,6 +388,18 @@ export function RoomView({ code }: { code: string }) {
               </div>
               <PlayerHud className="mt-auto" {...playerProps(bottom)} />
             </div>
+            {bench && (
+              <div
+                className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 justify-center"
+                {...boardInset("bottom")}
+              >
+                <AudienceBench
+                  layout="bench"
+                  onKick={room.kick}
+                  state={state}
+                />
+              </div>
+            )}
             <div
               className="pointer-events-none absolute top-4 right-4 bottom-[180px] flex w-[262px] flex-col gap-3"
               {...boardInset("right")}
@@ -409,6 +450,9 @@ export function RoomView({ code }: { code: string }) {
               className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
               {...boardInset("bottom")}
             >
+              {bench && (
+                <AudienceBench layout="row" onKick={room.kick} state={state} />
+              )}
               <PlayerHud {...playerProps(bottom, true)} />
               <MobileDock
                 actions={actions("xs")}
@@ -454,7 +498,9 @@ export function RoomView({ code }: { code: string }) {
           />
         )}
 
-        {state.status === "waiting" && <RoomWaiting state={state} />}
+        {state.status === "waiting" && (
+          <RoomWaiting onKick={room.kick} state={state} />
+        )}
         {state.status === "ended" && (
           <RoomResult
             onPeekChange={setResultPeek}

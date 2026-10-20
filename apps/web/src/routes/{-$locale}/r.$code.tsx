@@ -3,6 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { RoomView } from "@/components/features/game/room/room-view";
 import { toLocale } from "@/lib/i18n";
+import { roomSearch } from "@/lib/search-params";
 import { createPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/{-$locale}/r/$code")({
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/{-$locale}/r/$code")({
     },
     stringify: ({ code }) => ({ code }),
   },
+  validateSearch: roomSearch,
   // Static meta dictionary (ssr: false skips loaders on the server).
   head: ({ params }) => {
     const { meta } = getIntlayer("room-page", toLocale(params.locale));
@@ -39,5 +41,6 @@ export const Route = createFileRoute("/{-$locale}/r/$code")({
 
 function RoomRoute() {
   const { code } = Route.useParams();
-  return <RoomView code={code} />;
+  const { watch } = Route.useSearch();
+  return <RoomView code={code} watch={!!watch} />;
 }
