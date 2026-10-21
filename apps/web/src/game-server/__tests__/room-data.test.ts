@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import { avatarFromSeed, normalizeRoomSettings } from "@papergenerals/game";
 import {
+  awayInfo,
   directoryEntry,
+  endableBy,
+  markAway,
   flaggedSide,
   freshRoom,
   nextAlarmAt,
@@ -107,5 +110,27 @@ describe("room data", () => {
       "5+3"
     );
     expect(timeControlLabel(null)).toBeNull();
+  });
+
+  it("away: a 3-minute deadline, the earliest kept; 「结束对局」 from 1.5 minutes", () => {
+    const d = room();
+    markAway(d, "b", 2000); // not playing: nothing
+    expect(d.awayDeadline.b).toBeNull();
+    d.seats = { r: who("host"), b: who("guest") };
+    startGame(d, 5000);
+    markAway(d, "b", 10_000);
+    markAway(d, "b", 20_000); // a later goodbye keeps the first deadline
+    expect(d.awayDeadline.b).toBe(190_000);
+    expect(awayInfo(d)).toEqual({
+      b: { since: 10_000, until: 190_000, endFrom: 100_000 },
+    });
+    expect(endableBy(d, "r", 99_999)).toBeNull();
+    expect(endableBy(d, "r", 100_000)).toBe("b");
+    expect(endableBy(d, "b", 100_000)).toBeNull(); // the one away
+    // both away: nobody here to end it
+    markAway(d, "r", 50_000);
+    expect(endableBy(d, "r", 150_000)).toBeNull();
+    d.status = "ended";
+    expect(awayInfo(d)).toEqual({});
   });
 });

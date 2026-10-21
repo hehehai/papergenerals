@@ -33,8 +33,11 @@ vi.mock("../room-records", () => ({
 vi.mock("@papergenerals/auth", () => ({ getAuth: () => ({}) }));
 
 import {
+  AWAY_END_AFTER_MS,
   type ClientMessage,
   clientMessageSchemaFor,
+  RECONNECT_GRACE_MS,
+  ROOM_POLL_TIMEOUT_MS,
   normalizeRoomSettings,
   ROOM_DENIED_CLOSE,
   type RoomPollResponse,
@@ -1252,5 +1255,126 @@ describe("「正在对局」 writes (观战 W3)", () => {
     expect(live.writes).toHaveLength(1);
     const text = JSON.stringify(live.writes);
     for (const id of [member.id, foe.id]) expect(text).not.toContain(id);
+  });
+});
+
+describe("离开与结束对局 (G1)", () => {
+  it("leaving starts a 3-minute countdown both players (and spectators) see; coming back says welcome", async () => {
+    expect(RECONNECT_GRACE_MS).toBe(180_000);
+    expect(AWAY_END_AFTER_MS).toBe(90_000);
+    const w = world();
+    const { h, f } = await playing(w);
+    const fan = await w.join("ABCD", fans[0]!, { watch: true });
+    const left = Date.now();
+    await w.close("ABCD", f);
+    const away = {
+      since: left,
+      until: left + RECONNECT_GRACE_MS,
+      endFrom: left + AWAY_END_AFTER_MS,
+    };
+    expect(h.last("presence")?.away).toEqual({ b: away });
+    expect(fan.last("presence")?.away).toEqual({ b: away });
+    // a page opened now gets it in the state
+    const late = await w.join("ABCD", fans[1]!, { watch: true });
+    expect(stateOf(late).away).toEqual({ b: away });
+    // still on at 2:59; back: the countdown is gone, and they are welcomed
+    vi.setSystemTime(left + RECONNECT_GRACE_MS - 1000);
+    await w.rooms.get("ABCD")!.room.alarm();
+    expect(stateOf(h).status).toBe("playing");
+    const back = await w.join("ABCD", foe, { ip: "10.0.0.2" });
+    expect(back.last("welcome_back")).toBeTruthy();
+    expect(stateOf(back).away).toBeUndefined();
+    expect(h.last("presence")?.away).toEqual({});
+    // the host never got a welcome (never left), nor do spectators
+    expect(h.last("welcome_back")).toBeUndefined();
+    expect(fan.last("welcome_back")).toBeUndefined();
+  });
+
+  it("a second page / a reload before the old socket closes is not 「away」", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    const again = await w.join("ABCD", foe, { ip: "10.0.0.2" });
+    expect(again.last("welcome_back")).toBeUndefined();
+    await w.close("ABCD", f);
+    expect(h.last("presence")?.away ?? {}).toEqual({});
+  });
+
+  it("after 3 minutes away the game ends (abandon)", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    const left = Date.now();
+    await w.close("ABCD", f);
+    vi.setSystemTime(left + RECONNECT_GRACE_MS + 60);
+    await w.rooms.get("ABCD")!.room.alarm();
+    expect(h.last("ended")).toEqual({ t: "ended", result: "r", reason: "abandon" });
+    expect(stateOf(h).away).toBeUndefined();
+  });
+
+  it("「结束对局」: only the player who stayed, only after 1.5 minutes", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    const fan = await w.join("ABCD", fans[0]!, { watch: true });
+    // nobody is away: nothing to end
+    await w.say("ABCD", h, { t: "end_game" });
+    expect(h.last("error")?.code).toBe("cannot_end");
+    const left = Date.now();
+    await w.close("ABCD", f);
+    vi.setSystemTime(left + AWAY_END_AFTER_MS - 1);
+    await w.say("ABCD", h, { t: "end_game" });
+    expect(h.messages().filter((m) => m.t === "error")).toHaveLength(2);
+    expect(stateOf(h).status).toBe("playing");
+    // a spectator can't
+    vi.setSystemTime(left + AWAY_END_AFTER_MS);
+    await w.say("ABCD", fan, { t: "end_game" });
+    expect(fan.last("error")?.code).toBe("cannot_end");
+    expect(h.last("ended")).toBeUndefined();
+    // the host can now: the one who left loses
+    await w.say("ABCD", h, { t: "end_game" });
+    expect(h.last("ended")).toEqual({ t: "ended", result: "r", reason: "abandon" });
+    // once over, nothing more to end
+    await w.say("ABCD", h, { t: "end_game" });
+    expect(h.last("error")?.code).toBe("cannot_end");
+  });
+
+  it("a polling player counts as gone from their last poll", async () => {
+    const w = world();
+    await w.open("ABCD", host);
+    const h = await w.join("ABCD", host, { ip: "10.0.0.1" });
+    const first = Date.now();
+    const res = await w.poll("ABCD", foe, { ip: "10.0.0.2" });
+    expect(((await res.json()) as RoomPollResponse).state.status).toBe(
+      "playing"
+    );
+    // stops polling; the sweep comes 40 s later
+    vi.setSystemTime(first + 40_000);
+    await w.rooms.get("ABCD")!.room.alarm();
+    const gone = first + ROOM_POLL_TIMEOUT_MS;
+    expect(h.last("presence")?.away?.b).toEqual({
+      since: gone,
+      until: gone + RECONNECT_GRACE_MS,
+      endFrom: gone + AWAY_END_AFTER_MS,
+    });
+    // polls again: welcomed back in the reply
+    vi.setSystemTime(first + 60_000);
+    const again = (await (
+      await w.poll("ABCD", foe, { ip: "10.0.0.2" })
+    ).json()) as RoomPollResponse;
+    expect(again.messages).toContainEqual({ t: "welcome_back" });
+    expect(again.state.away).toBeUndefined();
+    // and `end_game` over the polling endpoint is refused like a socket's
+    const sent = (await (
+      await w.post("ABCD", foe, { t: "end_game" })
+    ).json()) as RoomPollResponse;
+    expect(sent.messages[0]).toMatchObject({ t: "error", code: "cannot_end" });
+  });
+
+  it("older clients: `end_game` parses, the new fields are optional", () => {
+    expect(
+      clientMessageSchemaFor("chess").safeParse({ t: "end_game" }).success
+    ).toBe(true);
+    expect(
+      clientMessageSchemaFor("xiangqi").safeParse({ t: "end_game", x: 1 })
+        .success
+    ).toBe(true);
   });
 });

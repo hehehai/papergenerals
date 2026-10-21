@@ -5,6 +5,8 @@
  * public list. GameRoom (game-room.ts) applies them.
  */
 import {
+  type AwayInfo,
+  AWAY_END_AFTER_MS,
   type ChatChannel,
   type ChatLine,
   type Clocks,
@@ -13,6 +15,7 @@ import {
   type Move,
   other,
   type PieceSetDesigns,
+  RECONNECT_GRACE_MS,
   ROOM_POLL_TIMEOUT_MS,
   type RoomSettings,
   type RoomState,
@@ -82,7 +85,6 @@ export interface RoomData {
   newPair?: boolean;
 }
 
-export const RECONNECT_GRACE_MS = 90_000;
 /** Chat lines kept per channel (「对局」 and 「观众席」). */
 export const CHAT_HISTORY = 30;
 /**
@@ -159,6 +161,47 @@ export function seatFor(
   } else if (!d.seats.r) side = "r";
   else if (!d.seats.b) side = "b";
   return side;
+}
+
+// ---------------------------------------------------------------- leaving a live game (G1)
+
+/**
+ * A seated player left the live game at `at` (their last connection went;
+ * for a polling client, when it stopped polling): the seat waits
+ * RECONNECT_GRACE_MS, then the game ends. Keeps an earlier deadline.
+ */
+export function markAway(d: RoomData, side: Side, at: number) {
+  if (d.status !== "playing") return;
+  d.awayDeadline[side] ??= at + RECONNECT_GRACE_MS;
+}
+
+/** Players away from the live game and their countdowns (RoomState.away). */
+export function awayInfo(d: RoomData): Partial<Record<Side, AwayInfo>> {
+  const away: Partial<Record<Side, AwayInfo>> = {};
+  if (d.status !== "playing") return away;
+  for (const side of ["r", "b"] as const) {
+    const until = d.awayDeadline[side];
+    if (!until) continue;
+    const since = until - RECONNECT_GRACE_MS;
+    away[side] = { since, until, endFrom: since + AWAY_END_AFTER_MS };
+  }
+  return away;
+}
+
+/**
+ * May the player on `side` end the live game now (「不等了，结束对局」)?
+ * Only while the other one has been away for AWAY_END_AFTER_MS (and the
+ * asker is not away themselves). Returns the side that loses, or null.
+ */
+export function endableBy(
+  d: RoomData,
+  side: Side,
+  now = Date.now()
+): Side | null {
+  if (d.status !== "playing" || d.awayDeadline[side]) return null;
+  const foe = other(side);
+  const info = awayInfo(d)[foe];
+  return info && now >= info.endFrom ? foe : null;
 }
 
 // ---------------------------------------------------------------- chat channels

@@ -29,6 +29,7 @@ import {
   lastMoveText,
   type PlayerInfo,
   QUICK_CHAT_FALLBACK,
+  ROOM_POLL_TIMEOUT_MS,
   ROOM_PING,
   ROOM_PONG,
   type RoomDenial,
@@ -89,11 +90,13 @@ import {
 } from "./room-records";
 import {
   appendChat,
+  awayInfo,
   chatVisible,
+  endableBy,
   flaggedSide,
   freshRoom,
+  markAway,
   nextAlarmAt,
-  RECONNECT_GRACE_MS,
   type RoomData,
   ROOM_TTL_MS,
   SEAT_FREE_AFTER_MS,
@@ -282,9 +285,11 @@ export class GameRoom extends DurableObject<Env> {
       cid: crypto.randomUUID(),
     } satisfies Attachment);
 
+    const back = this.awayNow(identity.id);
     const seated = await this.seat(identity, watch);
     await this.save();
     this.send(server, { t: "state", state: this.stateFor(identity) });
+    if (back) this.send(server, { t: "welcome_back" });
     const log = this.chatFor(identity.id);
     if (log.length) this.send(server, { t: "chat_log", lines: log });
     this.announce(seated, server);
@@ -381,6 +386,7 @@ export class GameRoom extends DurableObject<Env> {
     }
     const prev = this.pollers.seen(identity, now, ip);
     if (!prev) {
+      if (this.awayNow(identity.id)) messages.push({ t: "welcome_back" });
       const seated = await this.seat(identity, watch);
       await this.save();
       await this.pollers.save();
@@ -459,7 +465,13 @@ export class GameRoom extends DurableObject<Env> {
     const gone = this.pollers.removeGone();
     if (!gone.length) return;
     await this.pollers.save();
-    for (const p of gone) await this.onGone(p.identity);
+    // Gone since they stopped polling (not since this sweep).
+    for (const p of gone)
+      await this.onGone(
+        p.identity,
+        undefined,
+        p.lastSeen + ROOM_POLL_TIMEOUT_MS
+      );
   }
 
   // ------------------------------------------------------------ client messages
@@ -520,6 +532,14 @@ export class GameRoom extends DurableObject<Env> {
         if (side && d.status === "playing")
           await this.end(other(side), "resign");
         return;
+      case "end_game": {
+        // 「不等了，结束对局」: the other player has been away long enough.
+        const loser = side ? endableBy(d, side) : null;
+        if (!loser)
+          return this.reject(conn, "cannot_end", "现在还不能结束对局", identity);
+        await this.end(other(loser), "abandon");
+        return;
+      }
       case "draw_offer":
         if (!side || d.status !== "playing" || d.drawOffer) return;
         d.drawOffer = side;
@@ -850,15 +870,18 @@ export class GameRoom extends DurableObject<Env> {
     await this.onGone(identity, ws);
   }
 
-  /** A socket closed or a poller timed out: free the seat or start the grace period. */
-  private async onGone(identity: Identity, ws?: WebSocket) {
+  /**
+   * A socket closed or a poller timed out (`at`: when it stopped polling):
+   * free the seat or start the grace period.
+   */
+  private async onGone(identity: Identity, ws?: WebSocket, at = Date.now()) {
     const d = this.data;
     if (!d) return;
     if (this.isHere(identity.id, ws)) return;
     const side = this.sideOf(identity.id);
     let seatsChanged = false;
     if (side && d.status === "playing") {
-      d.awayDeadline[side] = Date.now() + RECONNECT_GRACE_MS;
+      markAway(d, side, Math.min(at, Date.now()));
       await this.scheduleAlarm();
     } else if (side && d.status === "ended") {
       // 「坐下来下一盘」: the seat goes to the spectators if they stay away.
@@ -1011,6 +1034,19 @@ export class GameRoom extends DurableObject<Env> {
     this.broadcast({ t: "emotes", items });
   }
 
+  /** A seated player away from the live game (coming back now: 欢迎回来). */
+  private awayNow(id: string) {
+    const d = this.data;
+    const side = this.sideOf(id);
+    return !!d && !!side && d.status === "playing" && !!d.awayDeadline[side];
+  }
+
+  /** `away` of the state, only when someone is (older clients ignore it). */
+  private awayField(): Pick<RoomState, "away"> {
+    const away = awayInfo(this.data!);
+    return Object.keys(away).length ? { away } : {};
+  }
+
   /** Seats a spectator may take now (RoomState.vacant). */
   private vacant() {
     return this.data ? vacantSeats(this.data, (id) => this.isHere(id)) : [];
@@ -1142,6 +1178,7 @@ export class GameRoom extends DurableObject<Env> {
       players: this.playerInfos(),
       spectators: spectators.length,
       audience: this.audience(spectators),
+      ...this.awayField(),
       ...this.vacantField(),
       moves: this.game.moves,
       clocks: d.clocks,
@@ -1212,6 +1249,7 @@ export class GameRoom extends DurableObject<Env> {
         players: this.playerInfos(),
         spectators: spectators.length,
         audience: this.audience(spectators),
+        away: awayInfo(this.data),
       },
       except
     );

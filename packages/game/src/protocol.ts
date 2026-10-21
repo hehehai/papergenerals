@@ -110,8 +110,28 @@ export interface AudienceMember {
 /** A room someone is connected to (the 「每人最多 3 个房间」 list). */
 export interface PresenceRoom {
   code: string;
-  /** Seated there when they came in (leaving a live game forfeits after 90 s). */
+  /** Seated there when they came in (leaving a live game ends it after RECONNECT_GRACE_MS). */
   seated: boolean;
+}
+
+// ---------------------------------------------------------------- leaving a game (离开与结束对局)
+/**
+ * A player who leaves a live game (closed page, lost connection, phone in
+ * the background) keeps the seat this long; then the game ends (abandon).
+ * docs/方案-离开与结束对局.md §5: 3 minutes (90 s before G1).
+ */
+export const RECONNECT_GRACE_MS = 3 * 60_000;
+/** Away this long, the player who stayed may end the game (「不等了，结束对局」). */
+export const AWAY_END_AFTER_MS = RECONNECT_GRACE_MS / 2;
+
+/** A seated player who left a live game (RoomState.away, server times). */
+export interface AwayInfo {
+  /** When they left. */
+  since: number;
+  /** The game ends at this time unless they come back. */
+  until: number;
+  /** From this time the other player may end the game (`end_game`). */
+  endFrom: number;
 }
 
 /**
@@ -179,6 +199,11 @@ export interface RoomState {
   spectators: number;
   /** The first SPECTATOR_LIMIT spectators (since 观战 W1; absent from older rooms). */
   audience?: AudienceMember[];
+  /**
+   * Players who left the live game and the countdown until it ends (since
+   * G1). Absent: nobody is away (and in older rooms).
+   */
+  away?: Partial<Record<Side, AwayInfo>>;
   /**
    * Seats a spectator may take now with `{ t: "sit" }` (「坐下来下一盘」,
    * since 观战 W2): after a game whose player left, or a free seat while
@@ -264,6 +289,11 @@ export type RoomErrorCode =
   | "too_fast"
   /** Only the host can ask someone to leave, and only spectators. */
   | "not_allowed"
+  /**
+   * `end_game` too early (the other player is not away long enough) or
+   * when there is nothing to end (since G1).
+   */
+  | "cannot_end"
   /** Emotes: one every 3 seconds (since 观战 W2). */
   | "emote_too_fast"
   /**
@@ -324,7 +354,14 @@ export type ServerMessage =
       players: Record<Side, PlayerInfo | null>;
       spectators: number;
       audience?: AudienceMember[];
+      /** Who is away from the live game (since G1; `{}`: nobody). */
+      away?: Partial<Record<Side, AwayInfo>>;
     }
+  /**
+   * To a player coming back to their live game while it still runs (since
+   * G1): 「欢迎回来，对局还在继续」. Older clients ignore it.
+   */
+  | { t: "welcome_back" }
   | { t: "denied"; denied: RoomDenial }
   | { t: "designs"; side: Side; designs: PieceSetDesigns | null }
   | { t: "error"; code: RoomErrorCode; message: string }

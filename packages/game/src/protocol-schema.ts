@@ -109,6 +109,11 @@ const otherClientMessages = [
     id: z.enum(EMOTE_IDS),
     chat: z.boolean().optional(),
   }),
+  /**
+   * 「不等了，结束对局」: the player who stayed ends the game once the other
+   * one is away long enough (RoomState.away `endFrom`; since G1).
+   */
+  z.object({ t: z.literal("end_game") }),
   /** 「坐下来下一盘」: a spectator takes a vacant seat (RoomState.vacant). */
   z.object({ t: z.literal("sit") }),
   /** The host asks a spectator (AudienceMember key) to leave. */
