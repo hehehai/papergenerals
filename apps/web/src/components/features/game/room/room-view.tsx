@@ -733,7 +733,7 @@ export function RoomView({
                 <StallNote
                   className={
                     turn === mySide
-                      ? "bottom-[14%] left-1/2 -translate-x-1/2"
+                      ? "top-[13%] left-1/2 -translate-x-1/2"
                       : wide
                         ? "top-[30%] left-[calc(50%+190px)]"
                         : "top-[30%] left-1/2 -translate-x-1/2"
