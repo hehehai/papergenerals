@@ -1940,3 +1940,21 @@ describe("作废、长考上限、计不计入胜率 (G1 phase 3)", () => {
     });
   });
 });
+
+describe("races around claiming a game (G1 phase 2 fix)", () => {
+  it("two 「再来一局」 at once start one game, not two", async () => {
+    const w = world();
+    const { h, f } = await opened(w);
+    await w.say("ABCD", h, { t: "resign" });
+    await w.say("ABCD", f, { t: "rematch" });
+    const room = w.rooms.get("ABCD")!.room;
+    // the same player's two clicks, handled together
+    await Promise.all([
+      w.say("ABCD", h, { t: "rematch" }),
+      w.say("ABCD", h, { t: "rematch" }),
+    ]);
+    expect(room["data"]!.round).toBe(2);
+    expect(room["data"]!.status).toBe("playing");
+    expect(stateOf(h).you.side).toBe("b"); // swapped once
+  });
+});

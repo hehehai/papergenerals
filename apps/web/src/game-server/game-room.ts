@@ -637,7 +637,14 @@ export class GameRoom extends DurableObject<Env> {
       case "rematch": {
         if (!side || d.status !== "ended") return;
         d.rematch[side] = true;
-        if (d.rematch.r && d.rematch.b && (await this.claimSeats(true)))
+        // (Re-checked after the claim: a second 「再来一局」 may have
+        // started it meanwhile — never twice.)
+        if (
+          d.rematch.r &&
+          d.rematch.b &&
+          (await this.claimSeats(true)) &&
+          d.status === "ended"
+        )
           this.startRematch();
         await this.save();
         this.broadcastState();
@@ -819,7 +826,12 @@ export class GameRoom extends DurableObject<Env> {
     if (!side) return false;
     d.seats[side] = seat;
     this.notePlayers();
-    if (d.seats.r && d.seats.b && (await this.claimSeats())) {
+    if (
+      d.seats.r &&
+      d.seats.b &&
+      (await this.claimSeats()) &&
+      d.status === "waiting"
+    ) {
       this.startGame();
       // No longer one of the host's waiting rooms.
       if (d.hostId) await stopHosting(this.env, d.hostId, d.code);
