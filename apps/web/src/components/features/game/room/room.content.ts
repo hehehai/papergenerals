@@ -163,8 +163,8 @@ const roomContent = {
       confirmTitle: t({ zh: "结束这盘对局？", en: "End this game?" }),
       confirmText: insert(
         t({
-          zh: "记作「对手离开」：{{name}} 输了这一盘。",
-          en: "It counts as “Opponent left”: {{name}} loses this game.",
+          zh: "记作「对手离开」：{{name}} 输了这一盘，你这盘不计胜场。",
+          en: "It counts as “Opponent left”: {{name}} loses this game; the win doesn’t count for you.",
         })
       ),
       confirmYes: t({ zh: "结束对局", en: "End the game" }),
