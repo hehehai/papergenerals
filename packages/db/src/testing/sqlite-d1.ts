@@ -2,16 +2,13 @@
  * A tiny D1 stand-in over node:sqlite for tests of real SQL (G1 phase 3:
  * the 0007 migration and the room's game record): `prepare / bind / all /
  * raw / run / first`, `batch`, `exec`. Migrations are applied from
- * packages/db/src/migrations like wrangler does.
+ * packages/db/src/migrations like wrangler does. Tests only (node:sqlite).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const MIGRATIONS = resolve(
-  import.meta.dirname,
-  "../../../../../packages/db/src/migrations"
-);
+const MIGRATIONS = resolve(import.meta.dirname, "../migrations");
 
 const value = (v: unknown) =>
   typeof v === "boolean" ? (v ? 1 : 0) : v === undefined ? null : v;

@@ -1,7 +1,7 @@
 import { GUEST_NAME_MAX, sanitizeNickname } from "@papergenerals/common";
 import { getBinding } from "@papergenerals/common/runtime-env";
-import { and, desc, eq, gt, or, sql } from "@papergenerals/db";
-import { games, pieceSets } from "@papergenerals/db/schema/game";
+import { and, desc, eq, gt } from "@papergenerals/db";
+import { pieceSets } from "@papergenerals/db/schema/game";
 import { openRooms } from "@papergenerals/db/schema/rooms";
 import {
   type AvatarConfig,
@@ -28,6 +28,7 @@ import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 import { appError } from "../../lib/errors";
 import { gameInProgress, myGames } from "../../services/app/my-game";
+import { myRecord } from "../../services/app/my-record";
 
 interface RoomIdentity {
   id: string;
@@ -259,61 +260,17 @@ export const gameRouter = {
     .handler(async ({ input }) => roomStub(input.code).summary()),
 
   /**
-   * 战绩: wins / losses / draws and the latest games of the signed-in player,
-   * of one variant (棋种) or of all games when `variant` is left out (the
-   * page shows all for now).
+   * 战绩 of the signed-in player, of one variant (棋种) or of all games when
+   * `variant` is left out. Since G1 phase 3 (防刷胜率, docs/方案-离开与结束对局.md
+   * §3.E) wins / losses / draws and the win rate are of the games that count
+   * for me; `games` is every game; games against guests are listed apart;
+   * each recent game says whether it counts and why not.
    */
   me: protectedProcedure
     .input(z.object({ variant: variantSchema.optional() }).optional())
-    .handler(async ({ input, context }) => {
-      const userId = context.session.user.id;
-      const { db } = context;
-      const mineAnyVariant = or(
-        eq(games.redUserId, userId),
-        eq(games.blackUserId, userId)
-      );
-      const mine = input?.variant
-        ? and(mineAnyVariant, eq(games.variant, input.variant))
-        : mineAnyVariant;
-      const won = or(
-        and(eq(games.redUserId, userId), eq(games.result, "r")),
-        and(eq(games.blackUserId, userId), eq(games.result, "b"))
-      );
-      const row = await db
-        .select({
-          games: sql<number>`count(*)`,
-          wins: sql<number>`coalesce(sum(case when ${won} then 1 else 0 end), 0)`,
-          draws: sql<number>`coalesce(sum(case when ${games.result} = 'draw' then 1 else 0 end), 0)`,
-        })
-        .from(games)
-        .where(mine)
-        .get();
-      const total = Number(row?.games ?? 0);
-      const wins = Number(row?.wins ?? 0);
-      const draws = Number(row?.draws ?? 0);
-      const recent = await db
-        .select()
-        .from(games)
-        .where(mine)
-        .orderBy(desc(games.endedAt))
-        .limit(10);
-      return {
-        games: total,
-        wins,
-        losses: total - wins - draws,
-        draws,
-        recent: recent.map((g) => ({
-          id: g.id,
-          variant: variantOf(g),
-          side: g.redUserId === userId ? ("r" as const) : ("b" as const),
-          opponent: g.redUserId === userId ? g.blackName : g.redName,
-          result: g.result,
-          reason: g.reason,
-          plyCount: g.plyCount,
-          endedAt: g.endedAt,
-        })),
-      };
-    }),
+    .handler(({ input, context }) =>
+      myRecord(context.db, context.session.user.id, input?.variant)
+    ),
 
   pieceSet: {
     get: protectedProcedure.handler(async ({ context }) => {

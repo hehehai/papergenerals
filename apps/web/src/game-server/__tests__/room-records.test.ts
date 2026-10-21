@@ -10,7 +10,11 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vite-plus/test";
 import { freshRoom, type RoomData, startGame } from "../room-data";
 import { pairFacts, recordGame } from "../room-records";
-import { applyMigration, migrate, sqliteD1 } from "./sqlite-d1";
+import {
+  applyMigration,
+  migrate,
+  sqliteD1,
+} from "@papergenerals/db/testing/sqlite-d1";
 
 const DAY = 24 * 60 * 60_000;
 const T = 1_800_000_000_000;
