@@ -23,8 +23,6 @@ export const SYNCED_PREF_KEYS = [
   "pg-room-focus",
   /** Game screens: 只看经典棋子… */
   "pg-game-prefs",
-  /** 画质 of the board (auto / high / mid / low / 2d); 自动's measurement stays per device. */
-  "pg-board-quality",
   /** 新手教程: voice / board preferences. */
   "pg-learn-prefs",
   /** 人机: the setup page's settings. */

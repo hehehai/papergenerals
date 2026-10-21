@@ -44,7 +44,7 @@ export const STORAGE_KEYS = {
   emoteRecent: "pg-emote-recent",
   /** Game screens: 只看经典棋子 (game/game-prefs.ts). */
   gamePrefs: "pg-game-prefs",
-  /** 画质 of the board: auto / high / mid / low / 2d (game/quality.ts, synced). */
+  /** 画质 of the board: auto / high / mid / low / 2d (game/quality.ts). Per device, not synced: a phone's 「低」 must not follow the person to their computer. */
   boardQuality: "pg-board-quality",
   /** What 「自动」 measured on this device (tier, when, why; not synced: game/quality.ts). */
   boardQualityAuto: "pg-board-quality-auto",
