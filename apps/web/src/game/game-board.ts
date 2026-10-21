@@ -19,7 +19,8 @@ import type {
 } from "@papergenerals/game";
 import { moveSounds, movingPieceOf, playCue } from "./audio";
 import { boardClick } from "./board-click";
-import type { BoardScene, Designs } from "./board-scene";
+import type { Designs } from "./board-scene";
+import type { BoardSurface } from "./board-surface";
 import { checkSquare, type ReplayCache } from "./replay-cache";
 
 export interface GamePosition {
@@ -59,9 +60,9 @@ export interface GameBoardSounds {
   moveSounds: typeof moveSounds;
 }
 
-/** What the controller needs of a BoardScene. */
+/** What the controller needs of a board (3D BoardScene or the 2D board). */
 export type GameBoardScene = Pick<
-  BoardScene,
+  BoardSurface,
   | "variant"
   | "setDesigns"
   | "setPosition"
@@ -73,7 +74,7 @@ export type GameBoardScene = Pick<
   | "shake"
 >;
 
-export class GameBoard<S extends GameBoardScene = BoardScene> {
+export class GameBoard<S extends GameBoardScene = BoardSurface> {
   /** The scene, once ready. */
   readonly sceneRef: { current: S | null } = { current: null };
   /** Moves animate one after another; snaps (and result jingles) wait for them. */

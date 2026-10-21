@@ -1,7 +1,7 @@
 /**
  * The home page's demo board: plays a few opening moves of 中国象棋, turns
  * the notebook page over to 国际象棋 (Italian Game, both sides castle), and
- * back, on one BoardScene (setVariant redraws the paper in place — no new
+ * back, on one board (BoardScene or the 2D board; setVariant redraws the paper in place — no new
  * WebGL context per switch). Loaded lazily with the rules (chess.js), so the
  * home page's first screen does not carry them.
  */
@@ -14,7 +14,8 @@ import {
   type Variant,
 } from "@papergenerals/game";
 import { loadGameFonts } from "./art";
-import type { BoardScene, PaperLabels } from "./board-scene";
+import type { PaperLabels } from "./board-scene";
+import type { BoardSurface } from "./board-surface";
 import type { CanvasLocale } from "./canvas-fonts";
 
 /** 中国象棋: 炮二平五 马8进7 马二进三 车9平8 车一平二 马2进3 炮五进四 象7进5. */
@@ -79,7 +80,7 @@ function demoGame(variant: Variant): DemoGame {
 }
 
 export interface HomeDemoOptions {
-  scene: BoardScene;
+  scene: BoardSurface;
   /** A canvas laid over the board (hidden): the page that turns. */
   cover: HTMLCanvasElement;
   /** The words on the paper per variant (board.content.ts). */
@@ -103,7 +104,7 @@ export interface HomeDemo {
   turnMs: number;
   /** Pages turned so far (tests). */
   switches: number;
-  scene: BoardScene;
+  scene: BoardSurface;
 }
 
 const MOVE_GAP = 1300;

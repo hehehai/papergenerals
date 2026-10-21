@@ -1,7 +1,8 @@
 /**
  * Sound settings UI: the panel (master switch, 音效 / 棋子语音 / 背景音乐
  * switches + volume, 「棋子用经典声音」) shared by the in-game 🔊 popover and
- * the account 设置 page. Settings are per device (localStorage).
+ * the account 设置 page. Settings are per device (localStorage). The popover
+ * also holds 画质 (board-quality-setting.tsx).
  */
 import { useEffect, useState } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -20,6 +21,7 @@ import {
   useAudioSettings,
 } from "@/game/audio";
 import { cn } from "@/lib/utils";
+import { BoardQualitySetting } from "./board-quality-setting";
 
 /** Bus names and hints (static field reads). */
 function useBusText(bus: AudioBus) {
@@ -171,12 +173,14 @@ export function SoundButton({ size = "xs" }: { size?: "xs" | "sm" }) {
             type="button"
           />
           <DoodleCard
-            className="absolute top-full right-0 z-40 mt-2 w-[min(290px,calc(100vw-24px))] p-3.5"
+            className="absolute top-full right-0 z-40 mt-2 max-h-[calc(100dvh-96px)] w-[min(290px,calc(100vw-24px))] overflow-y-auto p-3.5"
             data-testid="sound-popover"
             rotate={-0.6}
             tone="white"
           >
             <SoundSettingsPanel compact />
+            <div className="my-3 border-t border-dashed border-pencil/40" />
+            <BoardQualitySetting compact />
           </DoodleCard>
         </>
       )}

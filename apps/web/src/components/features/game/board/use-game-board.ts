@@ -5,7 +5,7 @@
  */
 import type { PromotionPieceType, Square } from "@papergenerals/game";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import type { BoardScene } from "@/game/board-scene";
+import type { BoardSurface } from "@/game/board-surface";
 import {
   GameBoard,
   type GameBoardOptions,
@@ -26,7 +26,7 @@ export function useGameBoard(options: GameBoardOptions) {
   }, [board, options.designs]);
 
   const onReady = useCallback(
-    (scene: BoardScene) => board.attach(scene),
+    (scene: BoardSurface) => board.attach(scene),
     [board]
   );
   const onSquareClick = useCallback(

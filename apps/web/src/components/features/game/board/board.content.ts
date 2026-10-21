@@ -1,20 +1,42 @@
 import { type Dictionary, t } from "intlayer";
 
 /**
- * The 3D board and its helpers: board-view.tsx (loading, words drawn on the
- * paper), board-nudge-hint.tsx, connection-badge.tsx.
+ * The board and its helpers: board-view.tsx (loading, words drawn on the
+ * paper), the 2D board's note (flat-board-note.tsx), board-nudge-hint.tsx,
+ * connection-badge.tsx.
  */
 const boardContent = {
   key: "board",
   content: {
     noWebgl: t({
-      zh: "这台设备画不出 3D 棋盘（需要 WebGL）。",
-      en: "This device can’t draw the 3D board (it needs WebGL).",
+      zh: "棋盘没加载出来，检查一下网络再刷新试试。",
+      en: "The board didn’t load. Check your connection and refresh.",
     }),
     ariaBoard: t({
       zh: "棋盘（方向键可以挪动视角）",
       en: "Board (arrow keys move the view)",
     }),
+    ariaBoard2d: t({
+      zh: "棋盘（方向键选格子，回车键走棋）",
+      en: "Board (arrow keys pick a square, Enter plays)",
+    }),
+    /** The 2D board's note when the page switched to it by itself. */
+    flat: {
+      slow: t({
+        zh: "3D 画面有点卡，先换成了平面棋盘。",
+        en: "The 3D board was struggling, so here’s the flat one.",
+      }),
+      noWebgl: t({
+        zh: "这台设备画不了 3D，先用平面棋盘。",
+        en: "This device can’t draw 3D, so here’s the flat board.",
+      }),
+      contextLost: t({
+        zh: "3D 画面出了点小问题，先换成了平面棋盘。",
+        en: "The 3D view hiccuped, so here’s the flat board.",
+      }),
+      back3d: t({ zh: "换回 3D", en: "Back to 3D" }),
+      close: t({ zh: "知道了", en: "Got it" }),
+    },
     /** Handwriting on the notebook page next to the board (canvas). */
     paper: {
       title: t({ zh: "纸上谈兵", en: "Paper Generals" }),

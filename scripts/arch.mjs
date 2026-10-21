@@ -114,13 +114,29 @@ const RULES = [
   },
   {
     name: "the board's internals stay behind BoardScene",
-    why: "src/game/board/* are the parts of BoardScene (overlay, pieces, camera, input, loop); only board-scene.ts and the board's own modules use them",
+    why: "src/game/board/* are the parts of BoardScene (overlay, pieces, camera, input, loop); only board-scene.ts, the 2D board (flat-board.ts, three-free parts) and the board's own modules use them",
     from: (f) =>
       areaOf(f) !== "web/board" &&
       f !== "apps/web/src/game/board-scene.ts" &&
+      f !== "apps/web/src/game/flat-board.ts" &&
       !isTest(f),
     test: (dep) =>
       !dep.external && dep.file.startsWith("apps/web/src/game/board/"),
+  },
+  {
+    name: "the 2D board has no three.js",
+    why: "src/game/flat-board.ts is the board for devices without (good) WebGL: it may use the board's flat parts (marks, move-diff) but never three.js or modules that load it",
+    from: (f) => f === "apps/web/src/game/flat-board.ts",
+    test: (dep) =>
+      dep.external === "three" ||
+      (!dep.external &&
+        [
+          "apps/web/src/game/board-scene.ts",
+          "apps/web/src/game/board-geometry.ts",
+        ].includes(dep.file)) ||
+      (!dep.external &&
+        dep.file.startsWith("apps/web/src/game/board/") &&
+        !/\/(marks|move-diff|frame-policy)\.ts$/.test(dep.file)),
   },
   {
     name: "the service worker stands alone",

@@ -1,6 +1,6 @@
 /**
  * /learn/<game>: the lessons. Left: the step list (desktop) and the card of
- * the step on screen (lesson-step.tsx); right: the 3D board (BoardScene).
+ * the step on screen (lesson-step.tsx); right: the board (3D BoardScene or the 2D board).
  * Phones: board on top, card below, the step list in a drawer.
  *
  * This file owns what lives across steps: the board scene, progress
@@ -20,7 +20,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import type { BoardScene } from "@/game/board-scene";
+import type { BoardSurface } from "@/game/board-surface";
 import { GameVariantProvider } from "@/game/game-variant";
 import { COURSES, type CourseEntry } from "@/game/learn/courses";
 import {
@@ -114,8 +114,8 @@ function LessonView({
     useLessonVoice(entry, prefs.autoplay);
 
   // ------------------------------------------------------------ board
-  const sceneRef = useRef<BoardScene | null>(null);
-  const [scene, setScene] = useState<BoardScene | null>(null);
+  const sceneRef = useRef<BoardSurface | null>(null);
+  const [scene, setScene] = useState<BoardSurface | null>(null);
   const [sceneVersion, setSceneVersion] = useState(0);
   const clickRef = useRef<((sq: Square) => void) | null>(null);
   const setBoardClick = useCallback((fn: ((sq: Square) => void) | null) => {
@@ -130,7 +130,7 @@ function LessonView({
   useEffect(() => {
     designsRef.current = designs;
   }, [designs]);
-  const onReady = useCallback((ready: BoardScene) => {
+  const onReady = useCallback((ready: BoardSurface) => {
     sceneRef.current = ready;
     ready.setDesigns(designsRef.current);
     setScene(ready);

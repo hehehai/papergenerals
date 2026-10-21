@@ -32,6 +32,8 @@ export interface Paper {
   texture: THREE.CanvasTexture;
   /** The page itself (clicks are found on it). */
   mesh: THREE.Mesh;
+  /** Catches the pieces' shadows (hidden when 画质 has none). */
+  shadow: THREE.Mesh;
 }
 
 /** Build the page (drawn for `geo`) and its shadow catcher into `world`. */
@@ -41,15 +43,21 @@ export function createPaper(
   boil: BoilSeed,
   geo: BoardGeometry,
   locale: CanvasLocale,
-  labels: PaperLabels
+  labels: PaperLabels,
+  /** 画质: canvas px per world unit (default 96) and the anisotropy cap. */
+  quality: { paperPx?: number; anisotropy?: number } = {}
 ): Paper {
   const canvas = document.createElement("canvas");
-  canvas.width = PAPER_W * PAPER_PX;
-  canvas.height = PAPER_H * PAPER_PX;
+  const px = quality.paperPx ?? PAPER_PX;
+  canvas.width = PAPER_W * px;
+  canvas.height = PAPER_H * px;
   drawPaper(canvas, geo, locale, labels);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.anisotropy = Math.min(
+    quality.anisotropy ?? Infinity,
+    renderer.capabilities.getMaxAnisotropy()
+  );
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(PAPER_W, PAPER_H),
     boilMaterial(texture, boil)
@@ -64,7 +72,7 @@ export function createPaper(
   shadow.position.y = 0.004;
   shadow.receiveShadow = true;
   world.add(shadow);
-  return { canvas, texture, mesh };
+  return { canvas, texture, mesh, shadow };
 }
 
 /** Draw the notebook page: grain, lines, doodles, the board and the words. */
@@ -76,9 +84,11 @@ export function drawPaper(
 ) {
   const ctx = c.getContext("2d")!;
   wipe(ctx);
+  // Canvas px per world unit (画质 may build a smaller page).
+  const PX = c.width / PAPER_W;
   Art.setSeed(11);
   Art.paperGrain(ctx, c.width, c.height);
-  const s = PAPER_PX / 128;
+  const s = PX / 128;
   for (let y = 60 * s; y < c.height; y += 64 * s)
     Art.pencil(
       ctx,
@@ -96,12 +106,12 @@ export function drawPaper(
     ],
     { color: "#e8838a", width: 3, alpha: 0.45, passes: 1, amp: 0.6 }
   );
-  const W = (x: number) => c.width / 2 + x * PAPER_PX;
-  const H = (z: number) => c.height / 2 + z * PAPER_PX;
+  const W = (x: number) => c.width / 2 + x * PX;
+  const H = (z: number) => c.height / 2 + z * PX;
   ctx.fillStyle = "rgba(255,253,246,0.75)";
   const [bx, bz, bw, bd] = geo.backing;
-  ctx.fillRect(W(bx), H(bz), PAPER_PX * bw, PAPER_PX * bd);
-  geo.draw(ctx, W(0), H(0), PAPER_PX, locale);
+  ctx.fillRect(W(bx), H(bz), PX * bw, PX * bd);
+  geo.draw(ctx, W(0), H(0), PX, locale);
   Art.doodleSun(ctx, W(-8.3), H(-6.2), 95 * s);
   Art.doodleCloud(ctx, W(-9.2), H(-3.2), 70 * s);
   Art.doodleCloud(ctx, W(8.2), H(-6.6), 60 * s, "#6b84c9");

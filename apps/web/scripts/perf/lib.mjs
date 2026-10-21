@@ -70,13 +70,47 @@ export function langPath(p, lang, scheme = process.env.PATHS) {
       : prefix + p;
 }
 
+/**
+ * GL=swiftshader (default): WebGL on SwiftShader (software). GL=none: no
+ * WebGL at all (`--disable-webgl`, the 2D fallback board). GL=nogpu:
+ * `--disable-gpu` (Chromium may still offer SwiftShader WebGL, the way a
+ * blocklisted GPU does).
+ */
+export const GL = process.env.GL || "swiftshader";
+const GL_ARGS = {
+  swiftshader: [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+  ],
+  none: ["--disable-webgl", "--disable-3d-apis"],
+  nogpu: ["--disable-gpu"],
+};
+
+/**
+ * CORES=2: run Chromium on two CPU cores only (taskset). The CPU slowdown
+ * of the profiles only slows the page's main thread; SwiftShader (the
+ * "GPU") would still draw on every core of this machine. Two cores make
+ * software rendering about as slow as a cheap phone's GPU feels.
+ */
+function executable() {
+  const cores = Number(process.env.CORES || 0);
+  if (!cores) return CHROME;
+  const list = Array.from({ length: cores }, (_, i) => i).join(",");
+  const wrapper = path.join(os.tmpdir(), `pg-chrome-${cores}cores.sh`);
+  fs.writeFileSync(
+    wrapper,
+    `#!/bin/sh\nexec taskset -c ${list} "${CHROME}" "$@"\n`,
+    { mode: 0o755 }
+  );
+  return wrapper;
+}
+
 export async function launch(extraArgs = []) {
   return chromium.launch({
-    executablePath: CHROME,
+    executablePath: executable(),
     args: [
-      "--use-gl=angle",
-      "--use-angle=swiftshader",
-      "--enable-unsafe-swiftshader",
+      ...(GL_ARGS[GL] ?? GL_ARGS.swiftshader),
       // cfproxy.mjs serves HTTP/2 over a self-signed certificate.
       "--ignore-certificate-errors",
       "--autoplay-policy=no-user-gesture-required",
@@ -116,8 +150,22 @@ export const PROFILES = {
   },
 };
 
+/**
+ * A cheap Android phone (L2, docs/低配与大陆网络.md): 6× CPU slowdown,
+ * Slow 4G, a 360×780 @2x screen, 2 GB `navigator.deviceMemory`, 4 cores.
+ * Only the CPU, the network and what the page can read are emulated: the
+ * GPU is still SwiftShader on this machine's CPU, memory is not limited.
+ */
+PROFILES.lowend = {
+  ...PROFILES.mobile,
+  viewport: { width: 360, height: 780 },
+  cpu: 6,
+  device: { deviceMemory: 2, hardwareConcurrency: 4 },
+};
+
 /** The mobile screen and CPU slowdown without network throttling (game runtime). */
 PROFILES["mobile-cpu"] = { ...PROFILES.mobile, net: null };
+PROFILES["lowend-cpu"] = { ...PROFILES.lowend, net: null };
 /** A desktop window on a phone's CPU and network (navigation: header links). */
 PROFILES.slow = {
   ...PROFILES.desktop,
@@ -148,6 +196,21 @@ export async function newContext(
     },
   });
   await ctx.addCookies([{ name: "INTLAYER_LOCALE", value: lang, url: BASE }]);
+  if (pr.device)
+    await ctx.addInitScript((d) => {
+      for (const [k, v] of Object.entries(d))
+        Object.defineProperty(Navigator.prototype, k, {
+          configurable: true,
+          get: () => v,
+        });
+    }, pr.device);
+  // QUALITY=low|mid|high|2d: force the board quality (as the setting does).
+  if (process.env.QUALITY)
+    await ctx.addInitScript((q) => {
+      try {
+        localStorage.setItem("pg-board-quality", q);
+      } catch {}
+    }, process.env.QUALITY);
   await ctx.addInitScript(INSTRUMENT);
   return ctx;
 }
@@ -363,6 +426,30 @@ export function processTreeCpu(rootPid) {
   let total = 0;
   const walk = (pid) => {
     total += stat.get(pid) || 0;
+    for (const c of children.get(pid) || []) walk(c);
+  };
+  walk(rootPid);
+  return total;
+}
+
+/** Resident memory (MB) of the browser and all its child processes. */
+export function processTreeRss(rootPid) {
+  const children = new Map();
+  const rss = new Map();
+  for (const d of fs.readdirSync("/proc")) {
+    if (!/^\d+$/.test(d)) continue;
+    try {
+      const s = fs.readFileSync(`/proc/${d}/stat`, "utf8");
+      const rest = s.slice(s.lastIndexOf(")") + 2).split(" ");
+      const ppid = Number(rest[1]);
+      rss.set(Number(d), (Number(rest[21]) * 4096) / 1048576);
+      if (!children.has(ppid)) children.set(ppid, []);
+      children.get(ppid).push(Number(d));
+    } catch {}
+  }
+  let total = 0;
+  const walk = (pid) => {
+    total += rss.get(pid) || 0;
     for (const c of children.get(pid) || []) walk(c);
   };
   walk(rootPid);

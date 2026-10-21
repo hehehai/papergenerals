@@ -43,7 +43,7 @@ const soundSettingsContent = {
     }),
     button: t({ zh: "声音", en: "Sound" }),
     buttonMuted: t({ zh: "声音（已静音）", en: "Sound (muted)" }),
-    buttonTitle: t({ zh: "声音设置", en: "Sound settings" }),
+    buttonTitle: t({ zh: "声音和画质", en: "Sound and graphics" }),
   },
 } satisfies Dictionary;
 

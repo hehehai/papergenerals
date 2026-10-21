@@ -34,6 +34,7 @@ import {
   newContext,
   pct,
   processTreeCpu,
+  processTreeRss,
   throttle,
   writeJson,
 } from "./lib.mjs";
@@ -116,7 +117,7 @@ async function open(
   if (hook) await p.waitForFunction(hook, null, { timeout: 60000 });
   const cdp = await throttle(
     p,
-    profile === "mobile" ? "mobile-cpu" : "desktop"
+    profile === "mobile" || profile === "lowend" ? `${profile}-cpu` : profile
   );
   await p.waitForTimeout(3000); // let textures, sets and fonts settle
   return { ctx, p, cdp, errors };
@@ -162,6 +163,8 @@ async function measure(browser, page, cdp, action, ms = WINDOW) {
     longCount: long.length,
     longTotal: long.reduce((a, [, d]) => a + d, 0),
     heap: m1.JSHeapUsedSize,
+    rss: pid ? processTreeRss(pid) : NaN,
+    quality: await page.evaluate(() => window.__pgQuality?.() ?? null),
   };
 }
 
@@ -368,8 +371,8 @@ async function soak(browser, profile, seconds = 90) {
 
 function table(results) {
   const rows = [
-    "| scenario | profile | WebGL frames/s | rAF/s | rAF p50 | p95 | max | >50ms | main busy | browser CPU | long tasks (ms) | React commits/s | heap MB |",
-    "| --- | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
+    "| scenario | profile | WebGL frames/s | rAF/s | rAF p50 | p95 | max | >50ms | main busy | browser CPU | long tasks (ms) | React commits/s | heap MB | browser RSS MB | quality |",
+    "| --- | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --- |",
   ];
   const groups = new Map();
   for (const r of results) {
@@ -397,7 +400,7 @@ function table(results) {
       )} | ${f(med((r) => r.max))} | ${f(100 * med((r) => r.janky))}% | ${f(100 * med((r) => r.busy))}% | ${f(100 * med((r) => r.cpu))}% | ${f(med((r) => r.longTotal))} | ${f(
         med((r) => r.commitsPerSec),
         1
-      )} | ${f(med((r) => r.heap) / 1048576, 1)} |`
+      )} | ${f(med((r) => r.heap) / 1048576, 1)} | ${f(med((r) => r.rss))} | ${rs.map((r) => r.quality?.tier ?? r.quality ?? "–").join(" ")} |`
     );
   }
   return rows.join("\n");

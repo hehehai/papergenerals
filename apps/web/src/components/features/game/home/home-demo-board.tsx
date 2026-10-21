@@ -7,7 +7,7 @@ import { DEFAULT_VARIANT, type Variant } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleCard, Flower, Grass, Whale } from "@/components/doodle";
-import type { BoardScene } from "@/game/board-scene";
+import type { BoardSurface } from "@/game/board-surface";
 import { toCanvasLocale } from "@/game/canvas-fonts";
 import type { HomeDemo } from "@/game/home-demo";
 import { exposeTestHook } from "@/lib/test-hooks";
@@ -32,7 +32,7 @@ export function DemoBoard() {
   const demoPaused = useRef(false);
   const alive = useRef(true);
   const onReady = useCallback(
-    (scene: BoardScene) => {
+    (scene: BoardSurface) => {
       void (async () => {
         const { startHomeDemo } = await import("@/game/home-demo");
         if (!alive.current || !coverRef.current) return;
@@ -109,6 +109,7 @@ export function DemoBoard() {
       >
         <div className="relative h-full overflow-hidden rounded-[6px]">
           <BoardView
+            note={false}
             onReady={onReady}
             onSquareClick={() => undefined}
             orientation="r"

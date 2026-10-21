@@ -44,6 +44,12 @@ export const STORAGE_KEYS = {
   emoteRecent: "pg-emote-recent",
   /** Game screens: 只看经典棋子 (game/game-prefs.ts). */
   gamePrefs: "pg-game-prefs",
+  /** 画质 of the board: auto / high / mid / low / 2d (game/quality.ts, synced). */
+  boardQuality: "pg-board-quality",
+  /** What 「自动」 measured on this device (tier, when, why; not synced: game/quality.ts). */
+  boardQualityAuto: "pg-board-quality-auto",
+  /** Rooms fell back to polling on this device lately: start there (game/room-transport.ts). */
+  roomTransport: "pg-room-transport",
   /** When each synced setting last changed here, and whose account it last synced with (lib/prefs-sync.ts). */
   prefsMeta: "pg-prefs-meta",
 } as const;

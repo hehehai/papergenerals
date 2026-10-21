@@ -26,7 +26,12 @@ import * as THREE from "three";
 import * as Art from "./art";
 import { type BoardGeometry, boardGeometry } from "./board-geometry";
 import { BoardCamera } from "./board/camera";
-import { animDue, boilDue, idleSleep, LIVELY_FPS } from "./board/frame-policy";
+import {
+  animDue,
+  boilDue,
+  idleSleep,
+  LIVELY_FPS,
+} from "./board/frame-policy";
 import { BoardInput } from "./board/input";
 import type { BoardMark } from "./board/marks";
 import { moveChanges } from "./board/move-diff";
@@ -39,9 +44,16 @@ import {
 } from "./board/paper";
 import type { Paper } from "./board/paper";
 import { BoardPieces, type Designs, type PieceView } from "./board/pieces";
+import type { BoardSurface } from "./board-surface";
 import type { CanvasLocale } from "./canvas-fonts";
 import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
 import { disposeScene } from "./dispose-scene";
+import {
+  type GpuSignals,
+  medianFrameMs,
+  type QualityProfile,
+  qualityProfile,
+} from "./quality";
 import { SceneLoop } from "./scene-loop";
 import { TweenQueue } from "./tween-queue";
 import type { SafeInsets } from "./view-framing";
@@ -71,15 +83,41 @@ export interface BoardSceneOptions {
   labels?: PaperLabels;
   /** Accessible name of the board (game screens). */
   ariaLabel?: string;
+  /** 画质 (game/quality.ts; default high). setQuality() changes it live. */
+  quality?: QualityProfile;
+  /**
+   * Frame times measured (median ms between frames drawn back to back): a
+   * short probe after the first frame, then while things move.
+   */
+  onFrameTimes?: (medianMs: number) => void;
+  /** The WebGL context was lost (the page switches to the 2D board). */
+  onContextLost?: () => void;
 }
 
-const MAX_RENDER_PIXEL_RATIO = 1.5;
-const MAX_GAME_RENDER_PIXEL_RATIO = 1.25;
-const SHADOW_MAP_SIZE = 1024;
+/** Frames drawn back to back in one frame-time report. */
+const METER_FRAMES = 24;
+/** The start-up probe begins this long after the first frame (shaders, fonts settle). */
+const PROBE_AFTER_MS = 1500;
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-export class BoardScene {
+/** What the context says about the GPU (for 画质 自动). */
+function gpuSignals(r: THREE.WebGLRenderer, caveat: boolean): GpuSignals {
+  let renderer = "";
+  try {
+    const gl = r.getContext();
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    renderer = String(
+      gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""
+    );
+  } catch {
+    // unknown
+  }
+  return { renderer, maxTextureSize: r.capabilities.maxTextureSize, caveat };
+}
+
+export class BoardScene implements BoardSurface {
+  readonly kind = "3d" as const;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private world = new THREE.Group();
@@ -121,6 +159,17 @@ export class BoardScene {
   private disposed = false;
   /** Legal targets of the selected piece (clicks prefer them, see input.ts). */
   private targets: Square[] = [];
+  private quality: QualityProfile;
+  private sun: THREE.DirectionalLight;
+  private canNudge: boolean;
+  /** What the WebGL context says about the GPU (game/quality.ts gpuTier). */
+  readonly gpu: GpuSignals;
+  /** Frame meter: intervals of frames drawn back to back; the probe's frames left. */
+  private meter: number[] = [];
+  private prevActive = 0;
+  private probeAt = 0;
+  private probeLeft = 0;
+  private onFrameTimes?: (medianMs: number) => void;
   onSquareClick?: (square: Square) => void;
 
   private locale: CanvasLocale;
@@ -134,18 +183,33 @@ export class BoardScene {
   ) {
     this.onSquareClick = options.onSquareClick;
     const canNudge = !!options.nudge;
+    this.canNudge = canNudge;
     this.locale = options.locale ?? "zh";
     this.labels = options.labels ?? NO_LABELS;
     this.geo = boardGeometry(options.variant);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    this.quality = options.quality ?? qualityProfile("high");
+    this.onFrameTimes = options.onFrameTimes;
+    // A context that would be slow (software rendering, a blocklisted GPU)
+    // is refused first: then 画质 自动 knows to go low.
+    let caveat = false;
+    const make = (failIfMajorPerformanceCaveat: boolean) =>
+      new THREE.WebGLRenderer({
+        antialias: this.quality.antialias,
+        alpha: false,
+        failIfMajorPerformanceCaveat,
+      });
+    try {
+      this.renderer = make(true);
+    } catch {
+      caveat = true;
+      // No WebGL at all throws here too (BoardView shows the 2D board).
+      this.renderer = make(false);
+    }
+    this.gpu = gpuSignals(this.renderer, caveat);
     // Paper strokes stay crisp at 1.5x; a higher backing resolution costs
-    // substantial fill-rate on Retina displays for very little visible gain.
-    this.renderer.setPixelRatio(
-      Math.min(
-        window.devicePixelRatio,
-        canNudge ? MAX_GAME_RENDER_PIXEL_RATIO : MAX_RENDER_PIXEL_RATIO
-      )
-    );
+    // substantial fill-rate on Retina displays for very little visible gain
+    // (画质 sets the caps).
+    this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     // The light never moves: the shadow map is redrawn only when pieces
@@ -158,6 +222,11 @@ export class BoardScene {
     const el = this.renderer.domElement;
     el.style.display = "block";
     el.style.touchAction = "none";
+    const onLost = options.onContextLost;
+    if (onLost)
+      el.addEventListener("webglcontextlost", () => {
+        if (!this.disposed) onLost();
+      });
     // Paper until the first frame is drawn (a fresh canvas shows black).
     this.renderer.setClearColor(Art.INK.paper);
     this.renderer.clear();
@@ -179,9 +248,11 @@ export class BoardScene {
 
     this.scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb8a98f, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+    this.sun = sun;
     sun.position.set(-5, 12, 6);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
+    sun.castShadow = this.quality.shadowMap > 0;
+    const shadowSize = this.quality.shadowMap || 512;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
     Object.assign(sun.shadow.camera, {
       left: -9,
       right: 9,
@@ -200,8 +271,10 @@ export class BoardScene {
       this.boil,
       this.geo,
       this.locale,
-      this.labels
+      this.labels,
+      this.quality
     );
+    this.paper.shadow.visible = this.quality.shadowMap > 0;
     this.overlay = new BoardOverlay(this.world, this.geo, this.boil, () =>
       this.invalidate()
     );
@@ -209,6 +282,7 @@ export class BoardScene {
       changed: () => this.invalidate(),
       newMaterials: () => this.shaderEpoch++,
     });
+    this.pieces.idleCap = this.quality.idleFps;
 
     this.flip = options.orientation === "b" ? Math.PI : 0;
     this.world.rotation.y = this.flip;
@@ -274,6 +348,37 @@ export class BoardScene {
     // The overlay (trails, hints, check ring) is sized to the board.
     this.overlay.setGeometry(this.geo);
     this.cam.reframe(true);
+  }
+
+  /**
+   * 画质 changed (the setting, or 自动 stepped down): pixel ratio, shadows,
+   * jitter and idle animations change now; MSAA and the paper's resolution
+   * stay as built.
+   */
+  setQuality(quality: QualityProfile) {
+    const before = this.quality;
+    this.quality = quality;
+    this.renderer.setPixelRatio(this.pixelRatio());
+    this.resize();
+    const shadows = quality.shadowMap > 0;
+    if (shadows !== before.shadowMap > 0) {
+      this.sun.castShadow = shadows;
+      this.paper.shadow.visible = shadows;
+      // The lights' shadow count is part of every lit shader.
+      this.shaderEpoch++;
+    }
+    if (shadows && quality.shadowMap !== this.sun.shadow.mapSize.x) {
+      this.sun.shadow.mapSize.set(quality.shadowMap, quality.shadowMap);
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+    }
+    this.pieces.idleCap = quality.idleFps;
+    this.invalidate();
+  }
+
+  /** The 画质 the board runs at. */
+  get qualityTier() {
+    return this.quality.tier;
   }
 
   /** Live WebGL objects and pieces (tests: leaks across variant switches). */
@@ -595,6 +700,26 @@ export class BoardScene {
     return done;
   }
 
+  private pixelRatio() {
+    const { game, other } = this.quality.maxDpr;
+    return Math.min(window.devicePixelRatio || 1, this.canNudge ? game : other);
+  }
+
+  /**
+   * Frame meter: an interval between two frames drawn back to back (both
+   * `active`); every METER_FRAMES of them, report the median.
+   */
+  private meterFrame(now: number, active: boolean) {
+    if (!this.onFrameTimes) return;
+    if (this.prevActive) this.meter.push(now - this.prevActive);
+    this.prevActive = active ? now : 0;
+    if (this.meter.length >= METER_FRAMES) {
+      const ms = medianFrameMs(this.meter);
+      this.meter = [];
+      if (Number.isFinite(ms)) this.onFrameTimes(ms);
+    }
+  }
+
   /** The scene changed: draw it on the next display frame. */
   private invalidate() {
     this.dirty = true;
@@ -621,21 +746,30 @@ export class BoardScene {
     const controlsChanged = this.cam.update();
     const { lifting, lifted } = this.pieces.motion();
     const lively = this.overlay.pulsing || lifted;
+    // The start-up probe: a few frames back to back (frame meter).
+    if (this.probeAt && now >= this.probeAt && !this.compiling) {
+      this.probeAt = 0;
+      this.probeLeft = METER_FRAMES + 1;
+    }
+    const probing = this.probeLeft > 0;
     const active =
       tweening ||
       this.tweens.size > 0 ||
       controlsChanged ||
       lifting ||
-      this.input.pressed;
+      this.input.pressed ||
+      probing;
     const fps = Math.max(lively ? LIVELY_FPS : 0, this.pieces.idleFps());
-    const boilTick = boilDue(now, this.lastBoil);
+    const boilTick = boilDue(now, this.lastBoil, this.quality.boilMs);
     if (
       !active &&
       !this.dirty &&
       !boilTick &&
       !animDue(now, this.lastRender, fps)
-    )
-      return idleSleep(now, this.lastBoil, this.lastRender, fps);
+    ) {
+      this.prevActive = 0;
+      return this.sleepFor(now, fps);
+    }
 
     const t = this.timer.getElapsed();
     this.overlay.breathe(t);
@@ -662,6 +796,8 @@ export class BoardScene {
           .compileAsync(this.scene, this.cam.camera)
           .then(done, done);
       }
+      // (Not a frame drawn: the meter starts again after it.)
+      this.prevActive = 0;
       return 16;
     }
     // Shadows follow the pieces: every frame while they move, else with
@@ -671,10 +807,27 @@ export class BoardScene {
     this.dirty = false;
     this.lastRender = now;
     this.renderer.render(this.scene, this.cam.camera);
+    if (probing) this.probeLeft--;
+    this.meterFrame(now, active);
     if (!this.rendered) {
       this.rendered = true;
       this.firstFrameDone();
+      if (this.onFrameTimes) this.probeAt = now + PROBE_AFTER_MS;
     }
-    return active ? 0 : idleSleep(now, this.lastBoil, this.lastRender, fps);
+    return active ? 0 : this.sleepFor(now, fps);
   };
+
+  /** How long an idle board may sleep (until the next jitter, idle frame or the probe). */
+  private sleepFor(now: number, fps: number) {
+    const sleep = idleSleep(
+      now,
+      this.lastBoil,
+      this.lastRender,
+      fps,
+      this.quality.boilMs
+    );
+    return this.probeAt
+      ? Math.min(sleep, Math.max(0, this.probeAt - now))
+      : sleep;
+  }
 }

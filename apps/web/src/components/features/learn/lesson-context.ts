@@ -1,5 +1,5 @@
 import type { Square, Variant } from "@papergenerals/game";
-import type { BoardScene } from "@/game/board-scene";
+import type { BoardSurface } from "@/game/board-surface";
 import type { CourseEntry } from "@/game/learn/courses";
 import type { Narrator, NarratorLine } from "@/game/learn/narrator";
 import type { LessonPrefs, LessonProgress } from "@/game/learn/progress";
@@ -12,7 +12,7 @@ export interface LessonContext {
   text: CourseText;
   index: number;
   total: number;
-  scene: BoardScene | null;
+  scene: BoardSurface | null;
   /** The board's box: overlays over the board (the promotion picker) go here. */
   boardEl: HTMLDivElement | null;
   /** Bumped when a (new) scene is ready: steps re-sync the board. */

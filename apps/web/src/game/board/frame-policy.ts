@@ -30,9 +30,9 @@ export function idleFps(anims: readonly IdleAnim[], pieces: number): number {
   return pieces ? fps : 0;
 }
 
-/** Time for the next jitter of the lines. */
-export const boilDue = (now: number, lastBoil: number) =>
-  now - lastBoil >= BOIL_MS;
+/** Time for the next jitter of the lines (every `boilMs`; 0: never, 画质 low / reduced motion). */
+export const boilDue = (now: number, lastBoil: number, boilMs = BOIL_MS) =>
+  boilMs > 0 && now - lastBoil >= boilMs;
 
 /** Time for the next frame of an idle animation at `fps` (a few ms early is fine). */
 export const animDue = (now: number, lastRender: number, fps: number) =>
@@ -43,10 +43,16 @@ export function idleSleep(
   now: number,
   lastBoil: number,
   lastRender: number,
-  fps: number
+  fps: number,
+  boilMs = BOIL_MS
 ): number {
-  return Math.max(
-    0,
-    Math.min(lastBoil + BOIL_MS, fps ? lastRender + 1000 / fps : Infinity) - now
+  // Nothing due at all (no boil, no idle animation): sleep until woken.
+  const next = Math.min(
+    boilMs > 0 ? lastBoil + boilMs : Infinity,
+    fps ? lastRender + 1000 / fps : Infinity
   );
+  return Number.isFinite(next) ? Math.max(0, next - now) : IDLE_FOREVER_MS;
 }
+
+/** "Until woken": SceneLoop.wake() (any change) cuts it short. */
+export const IDLE_FOREVER_MS = 60_000;

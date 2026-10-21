@@ -55,6 +55,8 @@ export class BoardPieces {
   private disposed = false;
   /** Figures lean back towards the camera (more when it looks down steeply). */
   lean = -0.22;
+  /** 画质: highest idle redraw rate (0: the pieces stand still). */
+  idleCap = Infinity;
 
   constructor(
     private world: THREE.Group,
@@ -120,12 +122,16 @@ export class BoardPieces {
   }
 
   idleAnim(side: Side): IdleAnim {
+    if (this.idleCap <= 0) return "still";
     return this.designs[side]?.anim.idle ?? DEFAULT_PIECE_ANIM.idle;
   }
 
   /** Redraw rate of the idle animations on the board (0: boil only). */
   idleFps() {
-    return idleFps([this.idleAnim("r"), this.idleAnim("b")], this.views.size);
+    return Math.min(
+      this.idleCap,
+      idleFps([this.idleAnim("r"), this.idleAnim("b")], this.views.size)
+    );
   }
 
   // ---------------------------------------------------------------- pieces
