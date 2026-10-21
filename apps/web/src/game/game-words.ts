@@ -23,7 +23,8 @@ import { useMemo } from "react";
 import { useGameVariant } from "./game-variant";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-export type Verdict = "win" | "lose" | "draw" | "r" | "b";
+/** `void`: 对局作废 (G1 phase 3: aborted, both left). */
+export type Verdict = "win" | "lose" | "draw" | "void" | "r" | "b";
 
 export interface GameWords {
   locale: "zh" | "en";
@@ -99,12 +100,16 @@ export function useGameWords(given?: Variant): GameWords {
       insufficient_material: c.reason.insufficient_material.value,
       agreement: c.reason.agreement.value,
       abandon: c.reason.abandon.value,
+      aborted: c.reason.aborted.value,
+      both_left: c.reason.both_left.value,
+      stalled: c.reason.stalled.value,
     };
     const won: Partial<Record<EndReason, string>> = {
       resign: c.won.resign.value,
       timeout: c.won.timeout.value,
       checkmate: c.won.checkmate.value,
       perpetual_check: c.won.perpetual_check.value,
+      stalled: c.won.stalled.value,
     };
     const lost: Partial<Record<EndReason, string>> = {
       resign: c.lost.resign.value,
@@ -112,6 +117,7 @@ export function useGameWords(given?: Variant): GameWords {
       checkmate: c.lost.checkmate.value,
       abandon: c.lost.abandon.value,
       perpetual_check: c.lost.perpetual_check.value,
+      stalled: c.lost.stalled.value,
     };
     if (chess) {
       neutral.checkmate = c.chessReason.checkmate.value;
@@ -123,6 +129,7 @@ export function useGameWords(given?: Variant): GameWords {
       win: c.verdict.win.value,
       lose: c.verdict.lose.value,
       draw: c.verdict.draw.value,
+      void: c.verdict.void.value,
       r: sideVerdict.r.value,
       b: sideVerdict.b.value,
     };

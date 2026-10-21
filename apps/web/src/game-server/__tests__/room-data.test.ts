@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
-import { avatarFromSeed, normalizeRoomSettings } from "@papergenerals/game";
+import {
+  avatarFromSeed,
+  normalizeRoomSettings,
+  RECONNECT_GRACE_MS,
+  STALL_END_AFTER_MS,
+} from "@papergenerals/game";
 import {
   awayInfo,
+  deadlineOutcome,
   directoryEntry,
   endableBy,
   markAway,
@@ -13,6 +19,7 @@ import {
   sideOf,
   startGame,
   startRematch,
+  stallFrom,
   timeControlLabel,
 } from "../room-data";
 
@@ -93,7 +100,12 @@ describe("room data", () => {
     startGame(d, 5000);
     expect(nextAlarmAt(d, "r", null)).toBe(5000 + 300_000 + 50);
     d.awayDeadline.b = 6000;
-    expect(nextAlarmAt(d, "r", null)).toBe(6050);
+    expect(nextAlarmAt(d, "r", null, 5000)).toBe(6050);
+    // a passed deadline waiting for the other one (both away): not again
+    expect(nextAlarmAt(d, "r", null, 7000)).toBe(5000 + 300_000 + 50);
+    d.awayDeadline.r = 200_000;
+    expect(nextAlarmAt(d, "r", null, 7000)).toBe(200_050); // (no flag while both away)
+    d.awayDeadline.r = null;
     // pollers: never sooner than the sweep interval
     expect(nextAlarmAt(d, "r", 5000, 5000)).toBe(6050);
   });
@@ -124,13 +136,87 @@ describe("room data", () => {
     expect(awayInfo(d)).toEqual({
       b: { since: 10_000, until: 190_000, endFrom: 100_000 },
     });
-    expect(endableBy(d, "r", 99_999)).toBeNull();
-    expect(endableBy(d, "r", 100_000)).toBe("b");
-    expect(endableBy(d, "b", 100_000)).toBeNull(); // the one away
+    expect(endableBy(d, "r", "r", 99_999)).toBeNull();
+    expect(endableBy(d, "r", "r", 100_000)).toEqual({
+      loser: "b",
+      reason: "abandon",
+    });
+    expect(endableBy(d, "b", "r", 100_000)).toBeNull(); // the one away
     // both away: nobody here to end it
     markAway(d, "r", 50_000);
-    expect(endableBy(d, "r", 150_000)).toBeNull();
+    expect(endableBy(d, "r", "r", 150_000)).toBeNull();
     d.status = "ended";
     expect(awayInfo(d)).toEqual({});
+  });
+
+  it("deadlines in a fixed order: who left first, were both away, the flag (G1 phase 3)", () => {
+    const G = RECONNECT_GRACE_MS;
+    const d = room();
+    d.seats = { r: who("host"), b: who("guest") };
+    startGame(d, 0);
+    // nobody away, no flag: nothing
+    expect(deadlineOutcome(d, null, 1000)).toBeNull();
+    // the flag fell: timeout
+    expect(deadlineOutcome(d, "r", 1000)).toEqual({ kind: "timeout", side: "r" });
+    // b left at 10 s; r here → b loses at 10 s + 3 min
+    markAway(d, "b", 10_000);
+    expect(deadlineOutcome(d, null, 10_000 + G - 1)).toBeNull();
+    expect(deadlineOutcome(d, null, 10_000 + G)).toEqual({
+      kind: "end",
+      result: "r",
+      reason: "abandon",
+    });
+    // r left after b's deadline (the alarm came late): still b's loss
+    markAway(d, "r", 10_000 + G + 2000);
+    expect(deadlineOutcome(d, null, 10_000 + G + 3000)).toEqual({
+      kind: "end",
+      result: "r",
+      reason: "abandon",
+    });
+    // r left before b's deadline: both away → wait for one of them
+    d.awayDeadline.r = 60_000 + G;
+    expect(deadlineOutcome(d, null, 10_000 + G + 1000)).toBeNull();
+    // …a flag waits too while both are away
+    expect(deadlineOutcome(d, "r", 10_000 + G + 1000)).toBeNull();
+    // r's 3 minutes too: void
+    expect(deadlineOutcome(d, null, 60_000 + G)).toEqual({
+      kind: "end",
+      result: "draw",
+      reason: "both_left",
+    });
+    // r comes back before its deadline: b (gone first) loses
+    d.awayDeadline.r = null;
+    expect(deadlineOutcome(d, null, 50_000 + G)).toEqual({
+      kind: "end",
+      result: "r",
+      reason: "abandon",
+    });
+    d.status = "ended";
+    expect(deadlineOutcome(d, "r", 10 * G)).toBeNull();
+  });
+
+  it("B5 长考上限: untimed only, the side to move, 10 minutes after its turn began", () => {
+    const d = room();
+    d.settings = { ...d.settings, timeControl: null };
+    d.seats = { r: who("host"), b: who("guest") };
+    startGame(d, 1000);
+    expect(d.turnSince).toBe(1000);
+    expect(stallFrom(d)).toBe(1000 + STALL_END_AFTER_MS);
+    const at = 1000 + STALL_END_AFTER_MS;
+    // red to move: black may end it; red may not
+    expect(endableBy(d, "b", "r", at - 1)).toBeNull();
+    expect(endableBy(d, "b", "r", at)).toEqual({ loser: "r", reason: "stalled" });
+    expect(endableBy(d, "r", "r", at)).toBeNull();
+    // the slow one left: the leaving rules apply (abandon, after 1.5 min away)
+    markAway(d, "r", at);
+    expect(endableBy(d, "b", "r", at)).toBeNull();
+    d.awayDeadline.r = null;
+    // older rooms without turnSince: from the start of the game
+    delete d.turnSince;
+    expect(stallFrom(d)).toBe(1000 + STALL_END_AFTER_MS);
+    // timed games: the clock decides
+    d.settings = { ...d.settings, timeControl: { initialMs: 60_000, incrementMs: 0 } };
+    expect(stallFrom(d)).toBeNull();
+    expect(endableBy(d, "b", "r", at + 1e9)).toBeNull();
   });
 });

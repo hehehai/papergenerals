@@ -151,11 +151,14 @@ export function roomRequest(
     action = "ws",
     watch = false,
     ip = "1.1.1.1",
+    device = "",
     body,
   }: {
     action?: "ws" | "state" | "send" | "leave" | "resign";
     watch?: boolean;
     ip?: string;
+    /** The browser token (router.ts sets it from `?guest=`). */
+    device?: string;
     body?: unknown;
   } = {}
 ) {
@@ -163,6 +166,7 @@ export function roomRequest(
     [IDENTITY_HEADER]: encodeIdentity(identity),
     [IP_HEADER]: ip,
     "x-pg-room": code,
+    "x-pg-device": device,
   });
   if (action === "ws") headers.set("Upgrade", "websocket");
   return new Request(

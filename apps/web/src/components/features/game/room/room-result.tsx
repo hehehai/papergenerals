@@ -47,7 +47,7 @@ export function RoomResult({
   const me = state.you.side;
   const vacant = !me && !!state.vacant?.length;
   const result = state.result ?? "draw";
-  const verdict = verdictFor(result, me);
+  const verdict = verdictFor(result, me, state.reason);
   const winner = result === "draw" ? null : result;
   const variant = variantOf(state.settings);
   const { game } = useMemo(

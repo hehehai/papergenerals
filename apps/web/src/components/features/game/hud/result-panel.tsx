@@ -9,6 +9,7 @@ import {
   type MoveRecord,
   type PieceType,
   setPieceTypeOf,
+  isVoidReason,
   type Side,
 } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
@@ -124,7 +125,7 @@ function ResultSheet({
       ? "#d9532c"
       : verdict === "lose"
         ? "#3c4fae"
-        : verdict === "draw"
+        : verdict === "draw" || verdict === "void"
           ? "#2f2b3a"
           : PAPER_INK[verdict];
   const rounds = Math.ceil(records.length / 2);
@@ -513,8 +514,10 @@ function Confetti() {
 
 export function verdictFor(
   result: "r" | "b" | "draw",
-  viewer: Side | null
+  viewer: Side | null,
+  reason?: EndReason | null
 ): Verdict {
+  if (isVoidReason(reason)) return "void";
   if (result === "draw") return "draw";
   if (!viewer) return result;
   return result === viewer ? "win" : "lose";

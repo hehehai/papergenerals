@@ -18,18 +18,54 @@ const live = vi.hoisted(() => ({
   removes: [] as { code: string; at: number }[],
   fail: false,
 }));
-vi.mock("../room-records", () => ({
-  recordGame: async () => {},
-  syncOpenRoom: async () => {},
-  writeLiveGame: async (_db: unknown, code: string, row: unknown) => {
-    if (live.fail) throw new Error("D1 down");
-    live.writes.push({ code, row: structuredClone(row), at: Date.now() });
-  },
-  removeLiveGame: async (_db: unknown, code: string) => {
-    if (live.fail) throw new Error("D1 down");
-    live.removes.push({ code, at: Date.now() });
-  },
+/** What recordGame was asked to store (G1 phase 3) and what D1 "knows". */
+const records = vi.hoisted(() => ({
+  games: [] as {
+    result: string;
+    reason: string;
+    ply: number;
+    sameNet: boolean;
+    devices: Record<string, string>;
+    counting: unknown;
+  }[],
+  facts: { pairGamesBefore: 0, sameDevice: false },
 }));
+vi.mock("../room-records", async () => {
+  const { roomCounting } =
+    await vi.importActual<typeof import("../room-data")>("../room-data");
+  return {
+    recordGame: async (
+      _db: unknown,
+      d: import("../room-data").RoomData,
+      result: import("@papergenerals/game").GameResult,
+      reason: import("@papergenerals/game").EndReason
+    ) => {
+      const red = d.seats.r;
+      const black = d.seats.b;
+      if (!red || !black || (red.guest && black.guest) || !d.moves.length)
+        return null;
+      const counting = roomCounting(d, result, reason, records.facts);
+      records.games.push({
+        result,
+        reason,
+        ply: d.moves.length,
+        sameNet: !!d.sameNet,
+        devices: { ...d.devices },
+        counting,
+      });
+      return counting;
+    },
+    syncOpenRoom: async () => {},
+    writeLiveGame: async (_db: unknown, code: string, row: unknown) => {
+      if (live.fail) throw new Error("D1 down");
+      live.writes.push({ code, row: structuredClone(row), at: Date.now() });
+    },
+    removeLiveGame: async (_db: unknown, code: string) => {
+      if (live.fail) throw new Error("D1 down");
+      live.removes.push({ code, at: Date.now() });
+    },
+  };
+});
 vi.mock("@papergenerals/auth", () => ({ getAuth: () => ({}) }));
 
 import {
@@ -44,6 +80,7 @@ import {
   type RoomSettings,
   roomSettingsSchema,
   SPECTATOR_LIMIT,
+  STALL_END_AFTER_MS,
 } from "@papergenerals/game";
 import { forgetServerTextFilter } from "@papergenerals/db/moderation";
 import { type Identity, resolveIdentity } from "../identity";
@@ -125,7 +162,7 @@ function world() {
   async function join(
     code: string,
     identity: Identity,
-    opts: { watch?: boolean; ip?: string } = {}
+    opts: { watch?: boolean; ip?: string; device?: string } = {}
   ): Promise<FakeSocket> {
     const { room } = rooms.get(code)!;
     const res = (await room.fetch(
@@ -215,12 +252,28 @@ async function playing(w: ReturnType<typeof world>, code = "ABCD") {
   return { h, f };
 }
 
+/**
+ * A game where both have moved (G1 phase 3: before that, any end is void):
+ * red 炮二平五, black 马8进7.
+ */
+async function opened(w: ReturnType<typeof world>, code = "ABCD") {
+  const { h, f } = await playing(w, code);
+  const red = stateOf(h).you.side === "r" ? h : f;
+  const black = red === h ? f : h;
+  await w.say(code, red, { t: "move", from: [7, 2], to: [4, 2], ply: 0 });
+  await w.say(code, black, { t: "move", from: [7, 9], to: [6, 7], ply: 1 });
+  expect(h.messages().filter((m) => m.t === "moved")).toHaveLength(2);
+  return { h, f };
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(1_000_000);
   live.writes.length = 0;
   live.removes.length = 0;
   live.fail = false;
+  records.games.length = 0;
+  records.facts = { pairGamesBefore: 0, sameDevice: false };
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -1336,7 +1389,7 @@ describe("离开与结束对局 (G1)", () => {
 
   it("after 3 minutes away the game ends (abandon)", async () => {
     const w = world();
-    const { h, f } = await playing(w);
+    const { h, f } = await opened(w);
     const left = Date.now();
     await w.close("ABCD", f);
     vi.setSystemTime(left + RECONNECT_GRACE_MS + 60);
@@ -1351,7 +1404,7 @@ describe("离开与结束对局 (G1)", () => {
 
   it("「结束对局」: only the player who stayed, only after 1.5 minutes", async () => {
     const w = world();
-    const { h, f } = await playing(w);
+    const { h, f } = await opened(w);
     const fan = await w.join("ABCD", fans[0]!, { watch: true });
     // nobody is away: nothing to end
     await w.say("ABCD", h, { t: "end_game" });
@@ -1456,7 +1509,7 @@ describe("一次只下一盘 (G1 phase 2)", () => {
 
   it("「认输那一盘，来这里」: resign from another room's page", async () => {
     const w = world();
-    const { f } = await playing(w);
+    const { f } = await opened(w);
     const res = await w.resign("ABCD", host);
     expect(res.status).toBe(204);
     expect(f.last("ended")).toEqual({
@@ -1507,7 +1560,7 @@ describe("一次只下一盘 (G1 phase 2)", () => {
 
   it("a game that ends while you are away is told once (D); seen → gone", async () => {
     const w = world();
-    const { h, f } = await playing(w);
+    const { h, f } = await opened(w);
     await w.close("ABCD", f);
     await w.say("ABCD", h, { t: "resign" });
     const theirs = await w.mine(foe);
@@ -1518,7 +1571,7 @@ describe("一次只下一盘 (G1 phase 2)", () => {
       outcome: "win",
       reason: "resign",
       opponent: host.name,
-      ply: 0,
+      ply: 2,
       endedAt: Date.now(),
     });
     // the one who was there saw it: nothing to tell
@@ -1531,7 +1584,7 @@ describe("一次只下一盘 (G1 phase 2)", () => {
 
   it("abandon: the one who left learns it when back on the home page", async () => {
     const w = world();
-    const { f } = await playing(w);
+    const { f } = await opened(w);
     const left = Date.now();
     await w.close("ABCD", f);
     vi.setSystemTime(left + RECONNECT_GRACE_MS + 60);
@@ -1585,5 +1638,279 @@ describe("一次只下一盘 (G1 phase 2)", () => {
     });
     expect(JSON.stringify(mineNow)).not.toContain(foe.id);
     expect(JSON.stringify(mineNow)).not.toContain(host.id);
+  });
+});
+
+describe("作废、长考上限、计不计入胜率 (G1 phase 3)", () => {
+  const ann = who("acct-ann", false);
+  const bob = who("acct-bob", false);
+  /** Two accounts playing (ann hosts: red), both moved once. */
+  async function accounts(
+    w: ReturnType<typeof world>,
+    opts: { ipA?: string; ipB?: string; devA?: string; devB?: string } = {},
+    settings: Partial<RoomSettings> = {}
+  ) {
+    await w.open("ACCT", ann, settings);
+    const a = await w.join("ACCT", ann, {
+      ip: opts.ipA ?? "10.1.0.1",
+      device: opts.devA ?? "dev-ann",
+    });
+    const b = await w.join("ACCT", bob, {
+      ip: opts.ipB ?? "10.1.0.2",
+      device: opts.devB ?? "dev-bob",
+    });
+    expect(stateOf(a).status).toBe("playing");
+    expect(stateOf(a).you.side).toBe("r");
+    return { a, b };
+  }
+  /** Ten moves each (not 「太短」), no repetition. */
+  async function longGame(
+    w: ReturnType<typeof world>,
+    a: FakeSocket,
+    b: FakeSocket
+  ) {
+    const red: [number, number, number, number][] = [
+      [7, 2, 4, 2], [7, 0, 6, 2], [8, 0, 7, 0], [1, 0, 2, 2], [0, 0, 1, 0],
+      [1, 2, 1, 5], [0, 3, 0, 4], [8, 3, 8, 4], [1, 0, 1, 1], [7, 0, 7, 1],
+    ];
+    const black: [number, number, number, number][] = [
+      [7, 9, 6, 7], [1, 9, 2, 7], [8, 9, 7, 9], [0, 9, 1, 9], [7, 7, 7, 3],
+      [0, 6, 0, 5], [8, 6, 8, 5], [1, 9, 1, 8], [7, 9, 7, 8], [3, 9, 4, 8],
+    ];
+    for (let i = 0; i < 10; i++) {
+      vi.setSystemTime(Date.now() + 2000); // (message limits)
+      const [x, y, tx, ty] = red[i]!;
+      await w.say("ACCT", a, { t: "move", from: [x, y], to: [tx, ty], ply: 2 * i });
+      const [bx, by, btx, bty] = black[i]!;
+      await w.say("ACCT", b, { t: "move", from: [bx, by], to: [btx, bty], ply: 2 * i + 1 });
+    }
+    expect(a.messages().filter((m) => m.t === "moved")).toHaveLength(20);
+  }
+  const move = (ply: number) =>
+    ply % 2 === 0
+      ? ({ t: "move", from: [7, 2], to: [4, 2], ply } as const)
+      : ({ t: "move", from: [7, 9], to: [6, 7], ply } as const);
+
+  it("B3 「取消对局」: resigning before both moved voids the game, for nobody", async () => {
+    const w = world();
+    const { a, b } = await accounts(w);
+    await w.say("ACCT", a, move(0));
+    await w.say("ACCT", b, { t: "resign" });
+    expect(a.last("ended")).toEqual({
+      t: "ended",
+      result: "draw",
+      reason: "aborted",
+    });
+    expect(records.games[0]).toMatchObject({
+      reason: "aborted",
+      counting: { counted: { r: false, b: false }, reason: "void" },
+    });
+    // the players are told; the home page note says 作废 (not 输了)
+    expect(stateOf(a).counted?.reason).toBe("void");
+  });
+
+  it("B3: leaving before both moved voids it too (and a 0-move game is not stored)", async () => {
+    const w = world();
+    const { b } = await accounts(w);
+    const left = Date.now();
+    await w.close("ACCT", b);
+    vi.setSystemTime(left + RECONNECT_GRACE_MS + 60);
+    await w.rooms.get("ACCT")!.room.alarm();
+    expect((await w.mine(ann)).last).toBeNull(); // ann was there
+    expect((await w.mine(bob)).last).toMatchObject({
+      outcome: "void",
+      reason: "aborted",
+    });
+    expect(records.games).toHaveLength(0);
+  });
+
+  it("B4: both left → void; one of them back first → the other loses", async () => {
+    const w = world();
+    const { h, f } = await opened(w);
+    const t0 = Date.now();
+    await w.close("ABCD", h);
+    vi.setSystemTime(t0 + 60_000);
+    await w.close("ABCD", f);
+    const room = w.rooms.get("ABCD")!.room;
+    // host's 3 minutes are up, but foe was away by then too: wait
+    vi.setSystemTime(t0 + RECONNECT_GRACE_MS + 100);
+    await room.alarm();
+    expect(room["data"]!.status).toBe("playing");
+    // foe's 3 minutes too: void
+    vi.setSystemTime(t0 + 60_000 + RECONNECT_GRACE_MS + 100);
+    await room.alarm();
+    expect(room["data"]!.reason).toBe("both_left");
+    expect(room["data"]!.result).toBe("draw");
+    expect((await w.mine(host)).last).toMatchObject({ outcome: "void" });
+    expect((await w.mine(foe)).last).toMatchObject({ outcome: "void" });
+
+    // again, but foe comes back before their own deadline: host loses
+    const w2 = world();
+    const o = await opened(w2);
+    const t1 = Date.now();
+    await w2.close("ABCD", o.h);
+    vi.setSystemTime(t1 + 60_000);
+    await w2.close("ABCD", o.f);
+    vi.setSystemTime(t1 + RECONNECT_GRACE_MS + 100);
+    await w2.rooms.get("ABCD")!.room.alarm();
+    const back = await w2.join("ABCD", foe, { ip: "10.0.0.2" });
+    expect(back.last("ended")).toEqual({
+      t: "ended",
+      result: "b",
+      reason: "abandon",
+    });
+    expect(back.last("welcome_back")).toBeUndefined();
+  });
+
+  it("race: the other one leaving after the deadline does not void the loss", async () => {
+    const w = world();
+    const { h, f } = await opened(w);
+    const t0 = Date.now();
+    await w.close("ABCD", h);
+    // the alarm is late; foe closes the page after host's deadline passed
+    vi.setSystemTime(t0 + RECONNECT_GRACE_MS + 5_000);
+    await w.close("ABCD", f);
+    await w.rooms.get("ABCD")!.room.alarm();
+    const d = w.rooms.get("ABCD")!.room["data"]!;
+    expect(d.result).toBe("b");
+    expect(d.reason).toBe("abandon");
+  });
+
+  it("race: a checkmate / resignation while the other is away is a normal result", async () => {
+    const w = world();
+    const { h, f } = await opened(w);
+    await w.close("ABCD", f);
+    await w.say("ABCD", h, { t: "resign" });
+    const d = w.rooms.get("ABCD")!.room["data"]!;
+    expect(d.reason).toBe("resign");
+    expect(d.result).toBe("b");
+  });
+
+  it("B5: untimed, the side to move 10 minutes without moving → the other may end it (stalled)", async () => {
+    const w = world();
+    const { a, b } = await accounts(w);
+    await w.say("ACCT", a, move(0));
+    await w.say("ACCT", b, move(1));
+    await w.say("ACCT", a, {
+      t: "move",
+      from: [1, 0],
+      to: [2, 2],
+      ply: 2,
+    });
+    const moved = Date.now();
+    expect(stateOf(b).turnSince).toBeLessThanOrEqual(moved);
+    // bob to move; ann waits
+    vi.setSystemTime(moved + STALL_END_AFTER_MS - 1);
+    await w.say("ACCT", a, { t: "end_game" });
+    expect(a.last("error")?.code).toBe("cannot_end");
+    vi.setSystemTime(moved + STALL_END_AFTER_MS);
+    await w.say("ACCT", b, { t: "end_game" }); // the slow one can't
+    expect(b.last("error")?.code).toBe("cannot_end");
+    await w.say("ACCT", a, { t: "end_game" });
+    expect(a.last("ended")).toEqual({
+      t: "ended",
+      result: "r",
+      reason: "stalled",
+    });
+    expect(records.games[0]?.counting).toEqual({
+      counted: { r: false, b: true },
+      reason: "stalled",
+    });
+  });
+
+  it("B5: not in timed games (the clock decides)", async () => {
+    const w = world();
+    const { a, b } = await accounts(
+      w,
+      {},
+      { timeControl: { initialMs: 60 * 60_000, incrementMs: 0 } }
+    );
+    await w.say("ACCT", a, move(0));
+    await w.say("ACCT", b, move(1));
+    vi.setSystemTime(Date.now() + STALL_END_AFTER_MS + 1000);
+    await w.say("ACCT", b, { t: "end_game" });
+    expect(b.last("error")?.code).toBe("cannot_end");
+    expect(stateOf(a).status).toBe("playing");
+  });
+
+  it("E: a short win does not count for the winner; the loss counts; told to the players only", async () => {
+    const w = world();
+    const { a, b } = await accounts(w);
+    const fan = await w.join("ACCT", fans[0]!, { watch: true });
+    await w.say("ACCT", a, move(0));
+    await w.say("ACCT", b, move(1));
+    await w.say("ACCT", b, { t: "resign" });
+    expect(records.games[0]?.counting).toEqual({
+      counted: { r: false, b: true },
+      reason: "short",
+    });
+    expect(stateOf(a).counted).toEqual({
+      counted: { r: false, b: true },
+      reason: "short",
+    });
+    expect(stateOf(b).counted?.reason).toBe("short");
+    expect(stateOf(fan).counted).toBeUndefined();
+  });
+
+  it("E: same network (also IPv6 /64) is remembered as a yes / no only; devices are tokens", async () => {
+    const w = world();
+    const { a, b } = await accounts(w, {
+      ipA: "2001:db8:1:2::10",
+      ipB: "2001:db8:1:2:aaaa::7",
+    });
+    await w.say("ACCT", a, move(0));
+    await w.say("ACCT", b, move(1));
+    await w.say("ACCT", a, { t: "resign" });
+    expect(records.games[0]).toMatchObject({
+      sameNet: true,
+      devices: { r: "dev-ann", b: "dev-bob" },
+    });
+    // short comes first; the network is still recorded
+    expect(records.games[0]?.counting).toMatchObject({ reason: "short" });
+    // nothing about networks / devices / ids leaves the room
+    const text = JSON.stringify([a.messages(), b.messages()]);
+    expect(text).not.toContain("2001:db8");
+    expect(text).not.toContain("dev-ann");
+    expect(text).not.toContain(ann.id);
+    expect(text).not.toContain(bob.id);
+  });
+
+  it("E: the pair's 4th game in a day: the winner does not count", async () => {
+    const w = world();
+    records.facts = { pairGamesBefore: 3, sameDevice: false };
+    const { a, b } = await accounts(w);
+    await longGame(w, a, b);
+    await w.say("ACCT", b, { t: "resign" });
+    expect(records.games[0]?.counting).toEqual({
+      counted: { r: false, b: true },
+      reason: "pair_limit",
+    });
+    expect(stateOf(a).counted?.reason).toBe("pair_limit");
+  });
+
+  it("E: a long game between two accounts on different networks counts for both", async () => {
+    const w = world();
+    const { a, b } = await accounts(w);
+    await longGame(w, a, b);
+    await w.say("ACCT", b, { t: "resign" });
+    expect(records.games[0]?.counting).toEqual({
+      counted: { r: true, b: true },
+      reason: null,
+    });
+    expect(records.games[0]?.sameNet).toBe(false);
+  });
+
+  it("E: against a guest: listed apart, counts for neither", async () => {
+    const w = world();
+    await w.open("GST1", ann);
+    const a = await w.join("GST1", ann, { ip: "10.1.0.1" });
+    const g = await w.join("GST1", fans[3]!, { ip: "10.1.0.9" });
+    await w.say("GST1", a, move(0));
+    await w.say("GST1", g, move(1));
+    await w.say("GST1", g, { t: "resign" });
+    expect(records.games[0]?.counting).toEqual({
+      counted: { r: false, b: false },
+      reason: "guest",
+    });
   });
 });

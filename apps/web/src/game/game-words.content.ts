@@ -56,6 +56,15 @@ const gameWordsContent = {
       }),
       agreement: t({ zh: "协议和棋", en: "Draw by agreement" }),
       abandon: t({ zh: "对手离开", en: "Opponent left" }),
+      aborted: t({
+        zh: "还没走棋就结束了，不计胜负",
+        en: "Ended before the first moves — not counted",
+      }),
+      both_left: t({
+        zh: "双方都离开了，不计胜负",
+        en: "Both players left — not counted",
+      }),
+      stalled: t({ zh: "对手太久没走棋", en: "Opponent stopped moving" }),
       unknown: t({ zh: "对局结束", en: "Game over" }),
     },
     /** 棋种 names (room list, room settings, 人机 setup, records). */
@@ -138,6 +147,10 @@ const gameWordsContent = {
         zh: "对方长将判负",
         en: "Your opponent lost by perpetual check",
       }),
+      stalled: t({
+        zh: "对方太久没走棋",
+        en: "Your opponent stopped moving",
+      }),
     },
     lost: {
       resign: t({ zh: "你认输了", en: "You resigned" }),
@@ -145,11 +158,13 @@ const gameWordsContent = {
       checkmate: t({ zh: "被绝杀", en: "Checkmated" }),
       abandon: t({ zh: "你离开了对局", en: "You left the game" }),
       perpetual_check: t({ zh: "长将判负", en: "Lost by perpetual check" }),
+      stalled: t({ zh: "你太久没走棋", en: "You stopped moving" }),
     },
     verdict: {
       win: t({ zh: "你赢了！", en: "You won!" }),
       lose: t({ zh: "你输了", en: "You lost" }),
       draw: t({ zh: "和棋", en: "Draw" }),
+      void: t({ zh: "对局作废", en: "No result" }),
       r: t({ zh: "红方胜", en: "Red wins" }),
       b: t({ zh: "黑方胜", en: "Black wins" }),
     },
