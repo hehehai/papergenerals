@@ -25,7 +25,9 @@ export function BoardQualitySetting({
   const options = QUALITY_CHOICES.map((value) => ({
     value,
     label: (
-      <span className={cn("font-cute", compact ? "text-[14px]" : "text-[15px]")}>
+      <span
+        className={cn("font-cute", compact ? "text-[14px]" : "text-[15px]")}
+      >
         {c.choice[value]}
       </span>
     ),
@@ -57,9 +59,7 @@ export function BoardQualitySetting({
         size="sm"
         value={q.choice}
       />
-      {!compact && (
-        <p className="font-hand text-[16px] text-faint">{c.hint}</p>
-      )}
+      {!compact && <p className="font-hand text-[16px] text-faint">{c.hint}</p>}
       {q.reducedMotion && (
         <p className="font-hand text-[15px] text-faint">{c.reducedMotion}</p>
       )}

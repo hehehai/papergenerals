@@ -15,6 +15,9 @@ import { cn } from "@/lib/utils";
 
 const HIDE_AFTER_MS = 12_000;
 let dismissedThisPage = false;
+const dismissForThisPage = () => {
+  dismissedThisPage = true;
+};
 
 export function FlatBoardNote({
   reason,
@@ -25,7 +28,7 @@ export function FlatBoardNote({
   className?: string;
   style?: CSSProperties;
 }) {
-  const { flat: c } = useIntlayer("board");
+  const { note: c } = useIntlayer("flat-board");
   const [open, setOpen] = useState(() => !dismissedThisPage);
   useEffect(() => {
     if (!open) return;
@@ -34,7 +37,7 @@ export function FlatBoardNote({
   }, [open]);
   if (!open || reason === "choice") return null;
   const close = () => {
-    dismissedThisPage = true;
+    dismissForThisPage();
     setOpen(false);
   };
   const text =

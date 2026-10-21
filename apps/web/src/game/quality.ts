@@ -177,7 +177,8 @@ export function gpuTier(g: GpuSignals): {
   tier: Tier3d;
   reason: QualityReason;
 } | null {
-  if (isSoftwareRenderer(g.renderer)) return { tier: "low", reason: "software" };
+  if (isSoftwareRenderer(g.renderer))
+    return { tier: "low", reason: "software" };
   if (g.caveat) return { tier: "low", reason: "caveat" };
   if (g.maxTextureSize > 0 && g.maxTextureSize < 4096)
     return { tier: "low", reason: "texture" };
@@ -203,8 +204,7 @@ export function nextAutoTier(
 ): QualityTier {
   if (!Number.isFinite(medianMs) || current === "2d") return current;
   if (medianMs > SLOW_FRAME_MS) {
-    if (current === "low")
-      return medianMs > VERY_SLOW_FRAME_MS ? "2d" : "low";
+    if (current === "low") return medianMs > VERY_SLOW_FRAME_MS ? "2d" : "low";
     return TIER_ORDER[rank(current) + 1]!;
   }
   if (medianMs < FAST_FRAME_MS && rank(current) > rank(ceiling))
@@ -345,7 +345,9 @@ function start() {
     recompute();
   };
   window.addEventListener(PREFS_APPLIED_EVENT, (e) => {
-    if ((e as CustomEvent<string[]>).detail?.includes(STORAGE_KEYS.boardQuality))
+    if (
+      (e as CustomEvent<string[]>).detail?.includes(STORAGE_KEYS.boardQuality)
+    )
       reload();
   });
   window.addEventListener("storage", (e) => {

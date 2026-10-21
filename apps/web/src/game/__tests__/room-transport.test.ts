@@ -9,7 +9,10 @@ import {
   WS_PROBE_MAX_MS,
   wsOpenTimeoutMs,
 } from "../room-transport";
-import { type MemoryStorage, useMemoryStorage } from "../../test/memory-storage";
+import {
+  type MemoryStorage,
+  useMemoryStorage,
+} from "../../test/memory-storage";
 
 let storage: MemoryStorage;
 beforeEach(() => {

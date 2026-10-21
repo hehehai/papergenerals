@@ -88,6 +88,7 @@ export function BoardView({
   const dismissRef = useRef(dismissHint);
   dismissRef.current = dismissHint;
   const c = useIntlayer("board");
+  const flat = useIntlayer("flat-board");
   const { locale } = useLocale();
   const canvasLocale = toCanvasLocale(locale);
   // Read when the scene is created (once per variant).
@@ -96,7 +97,7 @@ export function BoardView({
     locale: canvasLocale,
     labels,
     aria: c.ariaBoard.value,
-    aria2d: c.ariaBoard2d.value,
+    aria2d: flat.aria.value,
   });
   paperRef.current.labels = labels;
 
@@ -260,7 +261,7 @@ export function BoardView({
       )}
       {failed && (
         <div className="pg-hand absolute inset-0 grid place-items-center p-6 text-center text-2xl">
-          {c.noWebgl}
+          {flat.loadFailed}
         </div>
       )}
       {hintAt && (

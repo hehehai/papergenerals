@@ -26,12 +26,7 @@ import * as THREE from "three";
 import * as Art from "./art";
 import { type BoardGeometry, boardGeometry } from "./board-geometry";
 import { BoardCamera } from "./board/camera";
-import {
-  animDue,
-  boilDue,
-  idleSleep,
-  LIVELY_FPS,
-} from "./board/frame-policy";
+import { animDue, boilDue, idleSleep, LIVELY_FPS } from "./board/frame-policy";
 import { BoardInput } from "./board/input";
 import type { BoardMark } from "./board/marks";
 import { moveChanges } from "./board/move-diff";

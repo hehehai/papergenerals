@@ -18,7 +18,10 @@ import {
   setQualityChoice,
   subscribeQuality,
 } from "../quality";
-import { type MemoryStorage, useMemoryStorage } from "../../test/memory-storage";
+import {
+  type MemoryStorage,
+  useMemoryStorage,
+} from "../../test/memory-storage";
 
 describe("画质 rules", () => {
   it("device signals: memory and cores lower the start, unknown says nothing", () => {
@@ -29,7 +32,10 @@ describe("画质 rules", () => {
       tier: "mid",
       reason: "memory",
     });
-    expect(deviceTier({ memory: 1 })).toEqual({ tier: "low", reason: "memory" });
+    expect(deviceTier({ memory: 1 })).toEqual({
+      tier: "low",
+      reason: "memory",
+    });
     expect(deviceTier({ memory: 0.5, cores: 8 }).tier).toBe("low");
     expect(deviceTier({ cores: 2 })).toEqual({ tier: "low", reason: "cores" });
     expect(deviceTier({ saveData: true })).toEqual({
@@ -91,7 +97,10 @@ describe("画质 rules", () => {
       antialias: false,
       idleFps: 0,
     });
-    expect(qualityProfile("mid", true)).toMatchObject({ boilMs: 0, idleFps: 0 });
+    expect(qualityProfile("mid", true)).toMatchObject({
+      boilMs: 0,
+      idleFps: 0,
+    });
     expect(lowerTier("high", "low")).toBe("low");
     expect(lowerTier("2d", "mid")).toBe("2d");
   });
@@ -106,12 +115,17 @@ describe("画质 rules", () => {
     ).toEqual({ tier: "low", reason: "slow", at: now - 1000 });
     // too old, from the future, malformed
     expect(
-      parseAutoQuality({ tier: "low", reason: "slow", at: now - 4 * 864e5 }, now)
+      parseAutoQuality(
+        { tier: "low", reason: "slow", at: now - 4 * 864e5 },
+        now
+      )
     ).toBeNull();
     expect(
       parseAutoQuality({ tier: "low", reason: "slow", at: now + 864e5 }, now)
     ).toBeNull();
-    expect(parseAutoQuality({ tier: "ultra", reason: "x", at: now }, now)).toBeNull();
+    expect(
+      parseAutoQuality({ tier: "ultra", reason: "x", at: now }, now)
+    ).toBeNull();
   });
 
   it("a choice beats 自动; 自动 only goes below the device; no 3D beats everything", () => {
@@ -127,7 +141,12 @@ describe("画质 rules", () => {
     ).toEqual({ tier: "low", reason: "slow" });
     // a stale finding above what the device allows is ignored
     expect(
-      resolveTier("auto", device, { tier: "high", reason: "measured", at }, null)
+      resolveTier(
+        "auto",
+        device,
+        { tier: "high", reason: "measured", at },
+        null
+      )
     ).toEqual(device);
     expect(
       resolveTier("high", device, null, { tier: "2d", reason: "no-webgl" })
@@ -166,9 +185,9 @@ describe("画质 store", () => {
     reportFrameTimes(70);
     expect(getQuality().tier).toBe("low");
     expect(changes).toBe(2);
-    expect(
-      JSON.parse(storage.getItem("pg-board-quality-auto")!)
-    ).toMatchObject({ tier: "low", reason: "slow" });
+    expect(JSON.parse(storage.getItem("pg-board-quality-auto")!)).toMatchObject(
+      { tier: "low", reason: "slow" }
+    );
     // fast again: one step back up; at the device's own tier the record goes
     reportFrameTimes(15);
     expect(getQuality().tier).toBe("mid");
