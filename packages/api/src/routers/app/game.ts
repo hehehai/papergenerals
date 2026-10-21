@@ -27,7 +27,7 @@ import { assertCleanName, shownName } from "../../lib/moderation";
 import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 import { appError } from "../../lib/errors";
-import { myGames } from "../../services/app/my-game";
+import { gameInProgress, myGames } from "../../services/app/my-game";
 
 interface RoomIdentity {
   id: string;
@@ -156,10 +156,7 @@ export const gameRouter = {
         : [];
       // 「一次只下一盘」 (G1): no new room while a game is on elsewhere.
       const busy = presence
-        ? await presence
-            .current(host.id)
-            .then((r) => r.playing)
-            .catch(() => null)
+        ? await gameInProgress(() => presence.current(host.id))
         : null;
       if (busy)
         throw appError(

@@ -36,3 +36,19 @@ export async function myGames(rooms: MyGameRooms): Promise<MyGames> {
     return { playing: null, last: null };
   }
 }
+
+/**
+ * `createRoom` (「一次只下一盘」): the room of my game in progress, or null.
+ * PlayerRooms has already checked an old entry with its room (兜底过期);
+ * fails open — an error never stops anyone from creating a room.
+ */
+export async function gameInProgress(
+  current: () => Promise<{ playing: string | null }>
+): Promise<string | null> {
+  try {
+    return (await current()).playing;
+  } catch (error) {
+    console.warn("[my-game] current failed, allowing", error);
+    return null;
+  }
+}

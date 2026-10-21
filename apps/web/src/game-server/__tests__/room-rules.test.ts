@@ -15,6 +15,7 @@ import {
   PLAYING_CHECK_MS,
   PLAYING_TTL_MS,
   playingElsewhere,
+  type PresenceRecord,
   PRESENCE_TTL_MS,
   prune,
   removeHosting,
@@ -344,5 +345,20 @@ describe("PlayerRooms record", () => {
     expect(prune(rec, PLAYING_TTL_MS)).toBe(true);
     expect(rec.playing).toBeUndefined();
     expect(isEmpty(rec)).toBe(true);
+  });
+
+  it("records stored before G1 phase 2 (no playing / last) keep working", () => {
+    const rec: PresenceRecord = JSON.parse(
+      JSON.stringify({
+        rooms: { A: { until: 1000, seated: true } },
+        hosting: { A: 2000 },
+      })
+    );
+    expect(playingElsewhere(rec, "B", 0)).toBeNull();
+    expect(prune(rec, 0)).toBe(false);
+    expect(lastExpiry(rec)).toBe(2000);
+    expect(seenLast(rec, "A")).toBe(false);
+    expect(stopPlaying(rec, "A", null)).toBe(false);
+    expect(startPlaying(rec, "A", 0)).toEqual({ ok: true });
   });
 });

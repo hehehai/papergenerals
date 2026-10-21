@@ -1,6 +1,6 @@
 import type { CurrentGame, FinishedGame } from "@papergenerals/game";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { myGames } from "../my-game";
+import { gameInProgress, myGames } from "../my-game";
 
 const game = { code: "ABCD", ply: 12 } as CurrentGame;
 const last = { code: "WXYZ", outcome: "loss" } as FinishedGame;
@@ -45,6 +45,28 @@ describe("myGames (G1)", () => {
       gameFor: vi.fn(),
     });
     expect(r).toEqual({ playing: null, last: null });
+    warn.mockRestore();
+  });
+});
+
+describe("gameInProgress: createRoom refused while playing (G1)", () => {
+  it("a game on: its room (the router answers game_in_progress)", async () => {
+    expect(
+      await gameInProgress(async () => ({ playing: "ABCD", last: null }))
+    ).toBe("ABCD");
+  });
+
+  it("no game: null", async () => {
+    expect(await gameInProgress(async () => ({ playing: null }))).toBeNull();
+  });
+
+  it("PlayerRooms unreachable: fails open", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(
+      await gameInProgress(async () => {
+        throw new Error("down");
+      })
+    ).toBeNull();
     warn.mockRestore();
   });
 });
