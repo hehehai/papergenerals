@@ -35,12 +35,21 @@ function waitingRooms(error: unknown): string[] {
     : [];
 }
 
+/** The room of my game in progress (a 「一次只下一盘」 error, G1). */
+function busyRoom(error: unknown): string | null {
+  const data = (error as { data?: { code?: string; room?: unknown } }).data;
+  return data?.code === "game_in_progress" && isRoomCode(data.room)
+    ? data.room
+    : null;
+}
+
 /**
  * Home page 「创建房间」: menu button + options popover → /r/CODE.
  * `autoOpen`: opened right away (the installed app's 「创建房间」 shortcut, `/?create=room`).
  */
 export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
   const { create: c } = useIntlayer("home");
+  const m = useIntlayer("my-game");
   const timeOptions: { value: TimeKey; label: string }[] = [
     { value: "5+3", label: "5+3" },
     { value: "10+5", label: "10+5" },
@@ -196,6 +205,16 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
         {create.error && (
           <div className="font-hand text-crayon-red text-lg" role="alert">
             <p>{getErrorMessage(create.error)}</p>
+            {busyRoom(create.error) && (
+              <LocalizedLink
+                className="text-crayon-blue underline"
+                data-testid="create-busy-room"
+                params={{ code: busyRoom(create.error)! }}
+                to="/r/$code"
+              >
+                {m.playing.back}
+              </LocalizedLink>
+            )}
             {waitingRooms(create.error).length > 0 && (
               <p className="flex flex-wrap items-baseline gap-x-3 text-ink-soft">
                 {c.waitingRooms}

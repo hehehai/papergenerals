@@ -305,6 +305,10 @@ const roomContent = {
         zh: "欢迎回来，对局还在继续",
         en: "Welcome back — the game is still on",
       }),
+      playing_elsewhere: t({
+        zh: "你还有一局没下完，下完再来坐吧",
+        en: "Finish your other game before taking a seat",
+      }),
       cannot_end: t({
         zh: "现在还不能结束对局",
         en: "You can’t end the game yet",

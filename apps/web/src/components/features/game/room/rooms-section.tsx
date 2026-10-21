@@ -44,7 +44,12 @@ const LiveGamesList = lazy(loadLiveList);
 
 type Tab = "waiting" | "live";
 
-export function RoomsSection() {
+export function RoomsSection({
+  busy = null,
+}: {
+  /** My game in progress (G1): 「加入」 waits until it is over. */
+  busy?: string | null;
+}) {
   const c = useIntlayer("home");
   const words = useGameWords();
   const [tab, setTab] = useState<Tab>("waiting");
@@ -179,6 +184,7 @@ export function RoomsSection() {
           <DoodleTabsPanel value="waiting">
             <OpenRoomsList
               all={allWaiting}
+              busy={busy}
               filter={filter}
               liveCount={games.length}
               onShowLive={() => setTab("live")}

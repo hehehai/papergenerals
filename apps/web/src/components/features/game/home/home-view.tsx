@@ -17,6 +17,8 @@ import { RoomsSection } from "../room/rooms-section";
 import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
 import { DemoBoard } from "./home-demo-board";
 import { HomeFacts } from "./home-facts";
+import { LastGameNote, MyGameNote } from "./my-game-note";
+import { useMyGame } from "./use-my-game";
 import { PageDecor, TitleSwoosh } from "./home-decor";
 
 export interface HomeUser {
@@ -45,6 +47,10 @@ export function HomeView({
     ...orpc.app.game.me.queryOptions({ input: { variant: "chess" } }),
     enabled: signedIn,
   });
+
+  // 「一次只下一盘」 (G1): my game in progress / a result I missed.
+  const myGame = useMyGame(signedIn);
+  const busy = myGame?.playing ?? null;
 
   const playAsGuest = () => {
     document
@@ -86,7 +92,14 @@ export function HomeView({
             aria-label={c.startPlaying.value}
             className="mt-6 flex flex-col gap-3.5"
           >
-            <CreateRoomButton autoOpen={openCreate} />
+            {myGame?.last && (
+              <LastGameNote game={myGame.last} signedIn={signedIn} />
+            )}
+            {busy ? (
+              <MyGameNote game={busy} offset={myGame?.offset ?? 0} />
+            ) : (
+              <CreateRoomButton autoOpen={openCreate} />
+            )}
             <JoinRoomButton />
             <DoodleButton
               align="start"
@@ -158,7 +171,7 @@ export function HomeView({
         )}
 
         {/* public rooms: waiting for an opponent / being played (观战 W3) */}
-        <RoomsSection />
+        <RoomsSection busy={busy?.code ?? null} />
 
         {/* what the site is: for newcomers (and crawlers) */}
         <HomeFacts />

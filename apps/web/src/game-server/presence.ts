@@ -88,6 +88,26 @@ export async function claimGame(
 }
 
 /**
+ * The room of the game `id` plays now, if another than `code` (null: none,
+ * or PlayerRooms can't be reached — fails open).
+ */
+export async function gameElsewhere(
+  env: Env,
+  id: string,
+  code: string
+): Promise<string | null> {
+  try {
+    const now = (await personStub(env, id)?.current(id)) as
+      | { playing: string | null }
+      | undefined;
+    return now?.playing && now.playing !== code ? now.playing : null;
+  } catch (error) {
+    console.warn("[presence] current failed, allowing", error);
+    return null;
+  }
+}
+
+/**
  * The game in `code` is over (or did not start) for `id`; `last`: the
  * result to tell them on the home page (they were not there). Never throws.
  */

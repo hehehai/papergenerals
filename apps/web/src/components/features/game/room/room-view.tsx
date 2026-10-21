@@ -52,6 +52,8 @@ import { useHoldUpdates } from "../../pwa/use-pwa";
 import { useNoticeText } from "./notice-text";
 import { AudienceBench } from "./audience-bench";
 import { AwayNote } from "./away-note";
+import { ElsewherePanel } from "./elsewhere-panel";
+import { markRoomGame } from "@/game/my-game-hint";
 import { useLeaveGuard } from "./use-leave-guard";
 import { RoomDenied } from "./room-denied";
 import { RoomResult } from "./room-result";
@@ -245,6 +247,14 @@ export function RoomView({
   const online = useOnline();
   // Players aren't interrupted by 「有新版本啦」 (spectators may see it).
   useHoldUpdates(!!playing && !!mySide);
+  // Seated in a game: the home page asks about it later (G1 phase 2).
+  const seatedInGame = !!playing && !!mySide;
+  useEffect(() => {
+    if (seatedInGame) markRoomGame();
+  }, [seatedInGame]);
+  // Playing in another room (G1 phase 2): 「你还有一局没下完」 until dismissed.
+  const elsewhere = state?.you.elsewhere ?? null;
+  const [watchHere, setWatchHere] = useState<string | null>(null);
   // Leaving mid-game asks first (G1): 继续下棋 / 暂时离开 / 认输并离开.
   useLeaveGuard({
     active: guardsLeaving(state),
@@ -718,6 +728,17 @@ export function RoomView({
             state={state}
           />
         )}
+        {elsewhere &&
+          !mySide &&
+          !watch &&
+          watchHere !== elsewhere &&
+          (state.status === "waiting" || (state.vacant?.length ?? 0) > 0) && (
+            <ElsewherePanel
+              code={elsewhere}
+              onResigned={room.retry}
+              onWatch={() => setWatchHere(elsewhere)}
+            />
+          )}
       </main>
     </GameVariantProvider>
   );

@@ -68,6 +68,7 @@ import {
 import {
   claimGame,
   enterRoom,
+  gameElsewhere,
   leaveRoom,
   releaseGame,
   stopHosting,
@@ -683,7 +684,7 @@ export class GameRoom extends DurableObject<Env> {
       }
       case "sit": {
         if (side) return;
-        if (this.elsewhere.has(identity.id))
+        if (await this.busyElsewhere(identity.id))
           return this.reject(
             conn,
             "playing_elsewhere",
@@ -790,7 +791,7 @@ export class GameRoom extends DurableObject<Env> {
     }
     if (watch) return false;
     // Playing in another room: watch only (「一次只下一盘」, G1).
-    if (this.elsewhere.has(identity.id)) return false;
+    if (await this.busyElsewhere(identity.id)) return false;
     const side = seatFor(d, identity.id);
     if (!side) return false;
     d.seats[side] = seat;
@@ -800,6 +801,18 @@ export class GameRoom extends DurableObject<Env> {
       if (d.hostId) await stopHosting(this.env, d.hostId, d.code);
     }
     return true;
+  }
+
+  /**
+   * Known to play in another room (G1): asked again before refusing a seat
+   * — the game there may be over by now (「认输那一盘，来这里」).
+   */
+  private async busyElsewhere(id: string): Promise<boolean> {
+    if (!this.elsewhere.has(id)) return false;
+    const code = await gameElsewhere(this.env, id, this.data!.code);
+    if (code) this.elsewhere.set(id, code);
+    else this.elsewhere.delete(id);
+    return !!code;
   }
 
   /**

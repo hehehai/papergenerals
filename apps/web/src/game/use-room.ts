@@ -143,6 +143,21 @@ export async function leaveRoomElsewhere(code: string) {
 }
 
 /**
+ * 「认输那一盘，来这里」 (G1): resign my game in room `code` from another
+ * room's page. Resolves true when that game is over.
+ */
+export async function resignElsewhere(code: string) {
+  try {
+    const res = await fetch(`/api/rooms/${code}/resign?${roomQuery(false)}`, {
+      method: "POST",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Connection to a game room (Durable Object): a WebSocket, falling back to
  * HTTP polling (`GET …/state` every 2 s + `POST …/send`) when sockets cannot
  * open or keep dropping. The returned API is the same for both transports.

@@ -52,6 +52,11 @@ export const STORAGE_KEYS = {
   roomTransport: "pg-room-transport",
   /** When each synced setting last changed here, and whose account it last synced with (lib/prefs-sync.ts). */
   prefsMeta: "pg-prefs-meta",
+  /**
+   * When this device last sat in a room game (G1): guests ask the server
+   * about 「你还有一局在下」 only then (game/my-game-hint.ts).
+   */
+  myGameHint: "pg-my-game",
 } as const;
 
 /** `prefsMeta`: change times of synced settings on this device. */

@@ -29,8 +29,9 @@ export interface OpenRoom {
 }
 
 /** A row: host, 计时, custom-pieces mark and 「加入」. */
-function OpenRoomRow({ room }: { room: OpenRoom }) {
+function OpenRoomRow({ room, busy }: { room: OpenRoom; busy: boolean }) {
   const { rooms: c } = useIntlayer("home");
+  const m = useIntlayer("my-game");
   return (
     <li className="flex items-center gap-3 py-2.5">
       <PgAvatar
@@ -66,14 +67,27 @@ function OpenRoomRow({ room }: { room: OpenRoom }) {
           )}
         </div>
       </div>
-      <DoodleButton
-        render={<LocalizedLink params={{ code: room.code }} to="/r/$code" />}
-        seed={`open-room-${room.code}`}
-        size="sm"
-        tone="green"
-      >
-        {c.join}
-      </DoodleButton>
+      {busy ? (
+        // 「一次只下一盘」 (G1): not while my game is on.
+        <DoodleButton
+          data-testid="open-room-join-busy"
+          disabled
+          seed={`open-room-${room.code}`}
+          size="sm"
+          title={m.rooms.joinBusy.value}
+        >
+          {c.join}
+        </DoodleButton>
+      ) : (
+        <DoodleButton
+          render={<LocalizedLink params={{ code: room.code }} to="/r/$code" />}
+          seed={`open-room-${room.code}`}
+          size="sm"
+          tone="green"
+        >
+          {c.join}
+        </DoodleButton>
+      )}
     </li>
   );
 }
@@ -85,18 +99,22 @@ function OpenRoomRow({ room }: { room: OpenRoom }) {
  */
 export function OpenRoomsList({
   all,
+  busy = null,
   filter,
   liveCount,
   onShowLive,
 }: {
   /** Every waiting room (any 棋种). */
   all: OpenRoom[];
+  /** My game in progress (G1): rooms can't be joined meanwhile. */
+  busy?: string | null;
   filter: RoomFilter;
   /** Games on now (「正在对局」), when known: offered when nobody waits. */
   liveCount: number;
   onShowLive: () => void;
 }) {
   const { rooms: c } = useIntlayer("home");
+  const m = useIntlayer("my-game");
   const online = useOnline();
   const rooms =
     filter === "all"
@@ -145,13 +163,23 @@ export function OpenRoomsList({
     );
 
   return (
+    <>
+    {busy && (
+      <p
+        className="px-1 pb-1 font-hand text-lg text-crayon-red"
+        data-testid="open-rooms-busy"
+      >
+        {m.rooms.busy}
+      </p>
+    )}
     <ul
       className="grid gap-x-8 divide-y divide-dashed divide-[rgb(47_43_58/0.18)] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3 [&>li]:border-[rgb(47_43_58/0.18)] [&>li]:border-dashed md:[&>li]:border-b"
       data-testid="open-rooms"
     >
       {rooms.map((r) => (
-        <OpenRoomRow key={r.code} room={r} />
+        <OpenRoomRow busy={!!busy && r.code !== busy} key={r.code} room={r} />
       ))}
     </ul>
+    </>
   );
 }
