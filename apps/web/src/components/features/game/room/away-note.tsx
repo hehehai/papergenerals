@@ -33,7 +33,8 @@ export function AwayNote({
   return (
     <StickyNote
       className={cn(
-        "pointer-events-auto absolute z-20 w-[240px] text-center font-hand text-ink animate-in zoom-in-75 fade-in duration-300",
+        // (Clicks go through to the board, except on the button.)
+        "pointer-events-none absolute z-20 w-[240px] text-center font-hand text-ink animate-in zoom-in-75 fade-in duration-300",
         className
       )}
       data-testid="away-note"
@@ -48,7 +49,7 @@ export function AwayNote({
         {c.countdown({ time: formatClock(left) })}
       </p>
       {endable ? (
-        <div className="mt-2 flex justify-center">
+        <div className="pointer-events-auto mt-2 flex justify-center">
           <DoodleButton
             data-testid="away-end"
             onClick={async () => {
