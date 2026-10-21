@@ -138,6 +138,9 @@ export class FlatBoard implements BoardSurface {
   private backDirty = true;
   private marksLayer: HTMLCanvasElement;
   private pulseLayer: HTMLCanvasElement;
+  /** Crosses go over the pieces (a disc would hide the 「蹩马腿」 cross). */
+  private crossLayer: HTMLCanvasElement;
+  private hasCrosses = false;
   private sprites = new Map<string, HTMLCanvasElement>();
   private spriteSize = 0;
   /** CSS size, backing ratio, board step (CSS px) and centre. */
@@ -190,6 +193,7 @@ export class FlatBoard implements BoardSurface {
     this.back = makeCanvas(1, 1);
     this.marksLayer = makeCanvas(1, 1);
     this.pulseLayer = makeCanvas(1, 1);
+    this.crossLayer = makeCanvas(1, 1);
     const el = this.canvas;
     el.style.display = "block";
     el.style.width = "100%";
@@ -537,7 +541,8 @@ export class FlatBoard implements BoardSurface {
     const H = Math.round(this.h * this.dpr);
     const k = (this.cell * this.dpr) / OV_PX;
     this.pulsing = false;
-    for (const c of [this.marksLayer, this.pulseLayer]) {
+    this.hasCrosses = false;
+    for (const c of [this.marksLayer, this.pulseLayer, this.crossLayer]) {
       if (c.width !== W || c.height !== H) {
         c.width = W || 1;
         c.height = H || 1;
@@ -546,15 +551,25 @@ export class FlatBoard implements BoardSurface {
     if (!this.marks.length || !this.cell) return;
     const mctx = this.marksLayer.getContext("2d")!;
     const pctx = this.pulseLayer.getContext("2d")!;
-    mctx.setTransform(k, 0, 0, k, 0, 0);
-    pctx.setTransform(k, 0, 0, k, 0, 0);
+    const xctx = this.crossLayer.getContext("2d")!;
+    for (const c of [mctx, pctx, xctx]) c.setTransform(k, 0, 0, k, 0, 0);
     const s = this.dpr / k;
-    this.pulsing = drawMarks(mctx, pctx, this.marks, (x, y) => {
+    const point = (x: number, y: number): [number, number] => {
       const [px, py] = this.point(x, y);
       return [px * s, py * s];
-    });
-    mctx.setTransform(1, 0, 0, 1, 0, 0);
-    pctx.setTransform(1, 0, 0, 1, 0, 0);
+    };
+    const crosses = this.marks.filter((m) => m.kind === "cross");
+    this.pulsing = drawMarks(
+      mctx,
+      pctx,
+      this.marks.filter((m) => m.kind !== "cross"),
+      point
+    );
+    if (crosses.length) {
+      this.hasCrosses = true;
+      drawMarks(xctx, xctx, crosses, point);
+    }
+    for (const c of [mctx, pctx, xctx]) c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   /** A piece's disc with a soft shadow (cached per piece kind and size). */
@@ -684,6 +699,10 @@ export class FlatBoard implements BoardSurface {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawTrails(ctx, true);
     this.drawPieces();
+    if (this.hasCrosses) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.crossLayer, 0, 0);
+    }
     if (!this.rendered) {
       this.rendered = true;
       this.firstFrameDone();

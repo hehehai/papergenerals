@@ -38,12 +38,15 @@ export function BoardQualitySetting({
       data-quality-tier={q.tier}
       data-testid="board-quality"
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[17px]" id="board-quality-title">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <span
+          className="shrink-0 whitespace-nowrap text-[17px]"
+          id="board-quality-title"
+        >
           {c.title}
         </span>
         <span
-          className="font-hand text-[15px] text-pencil"
+          className="min-w-0 font-hand text-[15px] leading-tight text-pencil"
           data-testid="board-quality-now"
         >
           {c.now}
