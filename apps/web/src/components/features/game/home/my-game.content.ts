@@ -40,8 +40,8 @@ const myGameContent = {
       ),
       abandonLoss: insert(
         t({
-          zh: "离开超过 {{minutes}} 分钟，判负",
-          en: "You were away more than {{minutes}} minutes: lost",
+          zh: "离开超过 {{minutes}} 分钟",
+          en: "away for more than {{minutes}} minutes",
         })
       ),
       moves: insert(t({ zh: "共 {{n}} 步", en: "{{n}} moves" })),
