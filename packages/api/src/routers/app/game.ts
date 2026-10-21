@@ -5,6 +5,8 @@ import { games, pieceSets } from "@papergenerals/db/schema/game";
 import { openRooms } from "@papergenerals/db/schema/rooms";
 import {
   type AvatarConfig,
+  type CurrentGame,
+  type FinishedGame,
   avatarFromSeed,
   avatarOf,
   emptyPieceSet,
@@ -25,6 +27,7 @@ import { assertCleanName, shownName } from "../../lib/moderation";
 import { allowRate } from "../../lib/rate-limit";
 import { generateId } from "../../lib/utils";
 import { appError } from "../../lib/errors";
+import { myGames } from "../../services/app/my-game";
 
 interface RoomIdentity {
   id: string;
@@ -46,6 +49,7 @@ interface GameRoomStub {
     status: string;
     settings: RoomSettings;
   } | null>;
+  gameFor(id: string): Promise<CurrentGame | null>;
 }
 interface GameRoomNamespace {
   idFromName(name: string): unknown;
@@ -61,6 +65,11 @@ const roomStub = (code: string) => {
 interface PlayerRoomsStub {
   hosting(): Promise<string[]>;
   host(code: string): Promise<void>;
+  current(
+    id: string
+  ): Promise<{ playing: string | null; last: FinishedGame | null }>;
+  finish(code: string, last: FinishedGame | null): Promise<void>;
+  seen(code: string): Promise<void>;
 }
 interface PlayerRoomsNamespace {
   idFromName(name: string): unknown;
@@ -81,6 +90,14 @@ const playerRooms = (id: string) => {
 export const WAITING_ROOMS_PER_PERSON = 3;
 
 const guestIdSchema = z.string().regex(/^[A-Za-z0-9_-]{8,40}$/);
+
+/** The person asking: the signed-in account, else the guest id (rooms' ids). */
+function personId(
+  sessionUser: { id: string } | undefined,
+  guestId: string | undefined
+) {
+  return sessionUser ? sessionUser.id : guestId ? `guest:${guestId}` : null;
+}
 
 export const gameRouter = {
   createRoom: publicProcedure
@@ -137,6 +154,20 @@ export const gameRouter = {
       const waiting = presence
         ? await presence.hosting().catch(() => [] as string[])
         : [];
+      // 「一次只下一盘」 (G1): no new room while a game is on elsewhere.
+      const busy = presence
+        ? await presence
+            .current(host.id)
+            .then((r) => r.playing)
+            .catch(() => null)
+        : null;
+      if (busy)
+        throw appError(
+          "CONFLICT",
+          "game_in_progress",
+          "你还有一局没下完，先把那一盘下完吧",
+          { room: busy }
+        );
       if (waiting.length >= WAITING_ROOMS_PER_PERSON)
         throw appError(
           "TOO_MANY_REQUESTS",
@@ -166,6 +197,42 @@ export const gameRouter = {
         "room_codes_exhausted",
         "房间号用完啦，请重试"
       );
+    }),
+
+  /**
+   * The home page (G1): my game in progress (「你还有一局在下」) and the
+   * result of one that ended while I was away (told once). Accounts by
+   * account, guests by their guest id. No ids in the answer.
+   */
+  mine: publicProcedure
+    .input(z.object({ guestId: guestIdSchema.optional() }))
+    .handler(async ({ input, context }) => {
+      const id = personId(context.session?.user, input.guestId);
+      const presence = id ? playerRooms(id) : null;
+      if (!id || !presence) return { playing: null, last: null };
+      if (!(await allowRate("RL_LIVE_IP", `mine:${context.ip}`)))
+        throw appError(
+          "TOO_MANY_REQUESTS",
+          "room_rate_limited",
+          "刷新太快啦，歇一会儿再来吧"
+        );
+      return myGames({
+        current: () => presence.current(id),
+        clear: (code) => presence.finish(code, null),
+        gameFor: (code) => roomStub(code).gameFor(id),
+      });
+    }),
+
+  /** The home page showed the result of `code` (told once). */
+  seenGame: publicProcedure
+    .input(
+      z.object({ guestId: guestIdSchema.optional(), code: roomCodeSchema })
+    )
+    .handler(async ({ input, context }) => {
+      const id = personId(context.session?.user, input.guestId);
+      const presence = id ? playerRooms(id) : null;
+      await presence?.seen(input.code).catch(() => undefined);
+      return { ok: true };
     }),
 
   /** Public room list: rooms waiting for an opponent (newest first). */

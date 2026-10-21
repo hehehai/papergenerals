@@ -11,6 +11,8 @@ export const APP_ERROR_CODES = [
   "room_rate_limited",
   "room_codes_exhausted",
   "too_many_waiting_rooms",
+  /** 「一次只下一盘」 (G1): a game in progress elsewhere (`room`). */
+  "game_in_progress",
   // feedback
   "feedback_not_found",
   "feedback_locked",
@@ -54,6 +56,8 @@ export interface AppErrorData {
   limit?: number;
   /** too_many_waiting_rooms: the codes of the waiting rooms. */
   rooms?: string[];
+  /** game_in_progress: the room of the game in progress. */
+  room?: string;
   /** Rate limits and quotas: seconds until it can be tried again. */
   retryAfter?: number;
 }

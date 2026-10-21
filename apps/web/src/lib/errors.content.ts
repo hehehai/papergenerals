@@ -27,6 +27,10 @@ const appErrorsContent = {
           en: "You already have {{limit}} rooms waiting for an opponent — check on those first.",
         })
       ),
+      game_in_progress: t({
+        zh: "你还有一局没下完，先把那一盘下完吧",
+        en: "You still have a game in progress — finish it first.",
+      }),
       feedback_not_found: t({
         zh: "反馈不存在或已被删除",
         en: "This feedback doesn’t exist or was deleted",
