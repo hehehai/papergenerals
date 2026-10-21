@@ -18,6 +18,7 @@ import { Route as Char123LocaleChar125appRouteRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125authRouteRouteImport } from './routes/{-$locale}/(auth)/route'
 import { Route as Char123LocaleChar125AiRouteImport } from './routes/{-$locale}/ai'
 import { Route as adminPanelIndexRouteImport } from './routes/(admin)/panel/index'
+import { Route as adminPanelFairPlayRouteImport } from './routes/(admin)/panel/fair-play'
 import { Route as adminPanelFeedbackRouteImport } from './routes/(admin)/panel/feedback'
 import { Route as adminPanelModerationRouteImport } from './routes/(admin)/panel/moderation'
 import { Route as adminPanelStorageRouteImport } from './routes/(admin)/panel/storage'
@@ -96,6 +97,11 @@ const Char123LocaleChar125AiRoute = Char123LocaleChar125AiRouteImport.update({
 const adminPanelIndexRoute = adminPanelIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => adminPanelRouteRoute,
+} as any)
+const adminPanelFairPlayRoute = adminPanelFairPlayRouteImport.update({
+  id: '/fair-play',
+  path: '/fair-play',
   getParentRoute: () => adminPanelRouteRoute,
 } as any)
 const adminPanelFeedbackRoute = adminPanelFeedbackRouteImport.update({
@@ -298,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/panel': typeof adminPanelRouteRouteWithChildren
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
+  '/panel/fair-play': typeof adminPanelFairPlayRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/moderation': typeof adminPanelModerationRoute
   '/panel/storage': typeof adminPanelStorageRoute
@@ -339,6 +346,7 @@ export interface FileRoutesByTo {
   '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
+  '/panel/fair-play': typeof adminPanelFairPlayRoute
   '/panel/feedback': typeof adminPanelFeedbackRoute
   '/panel/moderation': typeof adminPanelModerationRoute
   '/panel/storage': typeof adminPanelStorageRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)': typeof Char123LocaleChar125appRouteRouteWithChildren
   '/{-$locale}/(auth)': typeof Char123LocaleChar125authRouteRouteWithChildren
   '/{-$locale}/ai': typeof Char123LocaleChar125AiRoute
+  '/(admin)/panel/fair-play': typeof adminPanelFairPlayRoute
   '/(admin)/panel/feedback': typeof adminPanelFeedbackRoute
   '/(admin)/panel/moderation': typeof adminPanelModerationRoute
   '/(admin)/panel/storage': typeof adminPanelStorageRoute
@@ -426,6 +435,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/panel'
     | '/{-$locale}/ai'
+    | '/panel/fair-play'
     | '/panel/feedback'
     | '/panel/moderation'
     | '/panel/storage'
@@ -467,6 +477,7 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/sitemap.xml'
     | '/{-$locale}/ai'
+    | '/panel/fair-play'
     | '/panel/feedback'
     | '/panel/moderation'
     | '/panel/storage'
@@ -509,6 +520,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)'
     | '/{-$locale}/(auth)'
     | '/{-$locale}/ai'
+    | '/(admin)/panel/fair-play'
     | '/(admin)/panel/feedback'
     | '/(admin)/panel/moderation'
     | '/(admin)/panel/storage'
@@ -618,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/panel/'
       preLoaderRoute: typeof adminPanelIndexRouteImport
+      parentRoute: typeof adminPanelRouteRoute
+    }
+    '/(admin)/panel/fair-play': {
+      id: '/(admin)/panel/fair-play'
+      path: '/fair-play'
+      fullPath: '/panel/fair-play'
+      preLoaderRoute: typeof adminPanelFairPlayRouteImport
       parentRoute: typeof adminPanelRouteRoute
     }
     '/(admin)/panel/feedback': {
@@ -980,6 +999,7 @@ const Char123LocaleChar125RouteRouteWithChildren =
   )
 
 interface adminPanelRouteRouteChildren {
+  adminPanelFairPlayRoute: typeof adminPanelFairPlayRoute
   adminPanelFeedbackRoute: typeof adminPanelFeedbackRoute
   adminPanelModerationRoute: typeof adminPanelModerationRoute
   adminPanelStorageRoute: typeof adminPanelStorageRoute
@@ -988,6 +1008,7 @@ interface adminPanelRouteRouteChildren {
 }
 
 const adminPanelRouteRouteChildren: adminPanelRouteRouteChildren = {
+  adminPanelFairPlayRoute: adminPanelFairPlayRoute,
   adminPanelFeedbackRoute: adminPanelFeedbackRoute,
   adminPanelModerationRoute: adminPanelModerationRoute,
   adminPanelStorageRoute: adminPanelStorageRoute,
