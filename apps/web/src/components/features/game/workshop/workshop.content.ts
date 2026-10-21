@@ -177,6 +177,8 @@ const workshopContent = {
     ai: {
       open: t({ zh: "✦ AI 润色", en: "✦ AI touch-up" }),
       close: t({ zh: "收起 AI 润色", en: "Hide AI touch-up" }),
+      /** On the button, signed in: today's touch-ups left. */
+      left: insert(t({ zh: "剩 {{remaining}} 次", en: "{{remaining}} left" })),
     },
     decor: {
       title: t({ zh: "装饰：", en: "Decorate: " }),

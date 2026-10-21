@@ -27,8 +27,10 @@ import {
   type Stroke,
   type Variant,
 } from "@papergenerals/game";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
+import { orpc } from "@/lib/orpc";
 import {
   askConfirm,
   DoodleButton,
@@ -139,6 +141,12 @@ function WorkshopEditor({
   const [imageEditing, setImageEditing] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
+  // Today's AI touch-ups left, on the button (signed in only). Same query as
+  // the panel's, so a polish there updates the button too.
+  const aiQuota = useQuery({
+    ...orpc.app.ai.quota.queryOptions(),
+    enabled: signedIn,
+  });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Each tab has its own canvas; the old tab's may unmount after the new one
   // mounted, so only forget the element that is going away.
@@ -720,6 +728,14 @@ function WorkshopEditor({
               data-testid="ai-open"
             >
               {aiOpen ? c.ai.close : c.ai.open}
+              {signedIn && aiQuota.data && (
+                <span
+                  className="ml-2 inline-block -rotate-2 rounded-full border-[1.5px] border-current bg-white/75 px-2.5 py-0.5 text-[0.95em] leading-none whitespace-nowrap tabular-nums"
+                  data-testid="ai-open-quota"
+                >
+                  {c.ai.left({ remaining: aiQuota.data.remaining })}
+                </span>
+              )}
             </DoodleButton>
             <DoodleButton tone="green" className="flex-1" onClick={save}>
               {c.save.toMyPieces}

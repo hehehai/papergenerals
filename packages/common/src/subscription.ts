@@ -42,19 +42,19 @@ export const SUBSCRIPTION_PLAN_FEATURES: Record<
   [SubscriptionPlan.FREE]: {
     label: "免费版",
     maxPieceSets: 3,
-    aiPolishPerDay: 7,
+    aiPolishPerDay: 3,
     aiFineQuality: false,
   },
   [SubscriptionPlan.PRO]: {
     label: "Pro",
     maxPieceSets: 50,
-    aiPolishPerDay: 7,
+    aiPolishPerDay: 3,
     aiFineQuality: false,
   },
   [SubscriptionPlan.PRO_PLUS]: {
     label: "Pro+",
     maxPieceSets: 500,
-    aiPolishPerDay: 7,
+    aiPolishPerDay: 3,
     aiFineQuality: false,
   },
 };
