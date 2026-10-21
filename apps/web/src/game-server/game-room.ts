@@ -26,7 +26,10 @@ import {
   type CurrentGame,
   type FinishedGame,
   type EndReason,
+  finalOutcome,
   gameFromMoves,
+  isVoidReason,
+  sameNetwork,
   type GameResult,
   lastMoveText,
   type PlayerInfo,
@@ -55,6 +58,7 @@ import {
   decodeIdentity,
   type Identity,
   IDENTITY_HEADER,
+  DEVICE_HEADER,
   IP_HEADER,
 } from "./identity";
 import {
@@ -101,6 +105,7 @@ import {
   appendChat,
   awayInfo,
   chatVisible,
+  deadlineOutcome,
   endableBy,
   flaggedSide,
   freshRoom,
@@ -124,6 +129,8 @@ interface Attachment {
   ip?: string;
   /** Connection id (its rate limits). */
   cid?: string;
+  /** The browser (identity.ts `deviceToken`; since G1 phase 3). */
+  device?: string;
 }
 
 /** A person here now: their identity and the IPs of their connections. */
@@ -165,6 +172,8 @@ export class GameRoom extends DurableObject<Env> {
    * next visit asks again).
    */
   private elsewhere = new Map<string, string>();
+  /** Pollers' browsers (id → device token; sockets keep theirs in the attachment). */
+  private pollDevices = new Map<string, string>();
   /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
   /** Since this instance woke up (dev diagnostics, see debugInfo). */
@@ -287,6 +296,7 @@ export class GameRoom extends DurableObject<Env> {
     const code = request.headers.get(ROOM_HEADER);
     if (!identity || !code) return new Response("Bad request", { status: 400 });
     const ip = request.headers.get(IP_HEADER) ?? "";
+    const device = request.headers.get(DEVICE_HEADER) ?? "";
     const url = new URL(request.url);
     const { pathname } = url;
     // 观战链接 /r/CODE?watch=1: never take a seat.
@@ -322,7 +332,7 @@ export class GameRoom extends DurableObject<Env> {
       await this.save();
       await this.scheduleAlarm();
     }
-    if (action === "state") return this.pollState(identity, ip, watch);
+    if (action === "state") return this.pollState(identity, ip, watch, device);
     if (action === "send") return this.pollSend(identity, request);
 
     const admission = await this.admitVisitor(identity, ip, watch);
@@ -335,13 +345,17 @@ export class GameRoom extends DurableObject<Env> {
       identity,
       ip,
       cid: crypto.randomUUID(),
+      ...(device ? { device } : {}),
     } satisfies Attachment);
 
     const back = this.awayNow(identity.id);
     const seated = await this.seat(identity, watch);
+    // Back after a deadline passed while the other one was away too (G1).
+    if (this.data.status === "playing") await this.checkDeadlines();
     await this.save();
     this.send(server, { t: "state", state: this.stateFor(identity) });
-    if (back) this.send(server, { t: "welcome_back" });
+    if (back && this.data.status === "playing")
+      this.send(server, { t: "welcome_back" });
     const log = this.chatFor(identity.id);
     if (log.length) this.send(server, { t: "chat_log", lines: log });
     this.announce(seated, server);
@@ -422,7 +436,8 @@ export class GameRoom extends DurableObject<Env> {
   private async pollState(
     identity: Identity,
     ip: string,
-    watch: boolean
+    watch: boolean,
+    device = ""
   ): Promise<Response> {
     const messages: ServerMessage[] = [];
     const now = Date.now();
@@ -436,10 +451,14 @@ export class GameRoom extends DurableObject<Env> {
       const admission = await this.admitVisitor(identity, ip, watch);
       if (!admission.ok) return deniedJson(admission.denied);
     }
+    if (device) this.pollDevices.set(identity.id, device);
     const prev = this.pollers.seen(identity, now, ip);
     if (!prev) {
-      if (this.awayNow(identity.id)) messages.push({ t: "welcome_back" });
+      const back = this.awayNow(identity.id);
       const seated = await this.seat(identity, watch);
+      if (this.data!.status === "playing") await this.checkDeadlines();
+      if (back && this.data!.status === "playing")
+        messages.push({ t: "welcome_back" });
       await this.save();
       await this.pollers.save();
       this.announce(seated);
@@ -560,6 +579,7 @@ export class GameRoom extends DurableObject<Env> {
           return this.reject(conn, res.error, "这步棋不合规则", identity);
         d.moves.push(move);
         d.drawOffer = null;
+        d.turnSince = now;
         if (d.clocks && d.settings.timeControl) {
           d.clocks[side] -= now - (d.clocks.since ?? now);
           d.clocks[side] += d.settings.timeControl.incrementMs;
@@ -585,16 +605,17 @@ export class GameRoom extends DurableObject<Env> {
           await this.end(other(side), "resign");
         return;
       case "end_game": {
-        // 「不等了，结束对局」: the other player has been away long enough.
-        const loser = side ? endableBy(d, side) : null;
-        if (!loser)
+        // 「不等了，结束对局」: the other player has been away long enough,
+        // or (untimed) has not moved for 10 minutes (G1 phase 3).
+        const ending = side ? endableBy(d, side, this.game.turn) : null;
+        if (!ending)
           return this.reject(
             conn,
             "cannot_end",
             "现在还不能结束对局",
             identity
           );
-        await this.end(other(loser), "abandon");
+        await this.end(other(ending.loser), ending.reason);
         return;
       }
       case "draw_offer":
@@ -703,6 +724,7 @@ export class GameRoom extends DurableObject<Env> {
           return;
         }
         sitDown(d, free[0]!, { ...identity, avatar: avatarOf(identity) });
+        this.notePlayers();
         await this.save();
         this.broadcastState();
         return;
@@ -778,6 +800,7 @@ export class GameRoom extends DurableObject<Env> {
     if (existing) {
       d.awayDeadline[existing] = null;
       if (d.leftAt) delete d.leftAt[existing];
+      this.notePlayers();
       // Rejoining after changing the nickname / avatar: show the new ones.
       const old = d.seats[existing]!;
       if (
@@ -795,6 +818,7 @@ export class GameRoom extends DurableObject<Env> {
     const side = seatFor(d, identity.id);
     if (!side) return false;
     d.seats[side] = seat;
+    this.notePlayers();
     if (d.seats.r && d.seats.b && (await this.claimSeats())) {
       this.startGame();
       // No longer one of the host's waiting rooms.
@@ -983,12 +1007,14 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data!;
     this.game = createGame(d.settings.variant);
     startGame(d);
+    this.notePlayers();
   }
 
   private startRematch() {
     const d = this.data!;
     this.game = createGame(d.settings.variant);
     startRematch(d);
+    this.notePlayers();
     // Re-attach sockets' sides happens implicitly via sideOf(identity.id).
     void this.scheduleAlarm();
   }
@@ -1040,21 +1066,19 @@ export class GameRoom extends DurableObject<Env> {
     return flaggedSide(this.data?.clocks, this.game.turn, now);
   }
 
+  /** Flags and leave deadlines, decided in a fixed order (room-data `deadlineOutcome`). */
   private async checkDeadlines() {
     const d = this.data!;
     const now = Date.now();
-    const flag = this.flagged(now);
-    if (flag) {
-      d.clocks![flag] = 0;
-      d.clocks!.since = now;
-      // The variant decides (chess: out of time against a bare king draws).
-      this.game.timeout(flag);
-      return this.end(this.game.result ?? other(flag), "timeout");
-    }
-    for (const side of ["r", "b"] as const) {
-      const deadline = d.awayDeadline[side];
-      if (deadline && now >= deadline) return this.end(other(side), "abandon");
-    }
+    const outcome = deadlineOutcome(d, this.flagged(now), now);
+    if (!outcome) return;
+    if (outcome.kind === "end") return this.end(outcome.result, outcome.reason);
+    const flag = outcome.side;
+    d.clocks![flag] = 0;
+    d.clocks!.since = now;
+    // The variant decides (chess: out of time against a bare king draws).
+    this.game.timeout(flag);
+    return this.end(this.game.result ?? other(flag), "timeout");
   }
 
   /** Arm the one alarm for the earliest thing due (see `alarm`). */
@@ -1082,10 +1106,16 @@ export class GameRoom extends DurableObject<Env> {
 
   // ------------------------------------------------------------ ending
 
-  private async end(result: GameResult, reason: EndReason) {
+  private async end(asEnded: GameResult, endedBy: EndReason) {
     const d = this.data!;
     if (d.status !== "playing") return;
     const now = Date.now();
+    // Before both moved: void, whatever ended it (B3).
+    const { result, reason } = finalOutcome(
+      asEnded,
+      endedBy,
+      this.game.moves.length
+    );
     if (d.clocks?.since != null) {
       d.clocks[this.game.turn] = Math.max(
         0,
@@ -1099,8 +1129,10 @@ export class GameRoom extends DurableObject<Env> {
     d.drawOffer = null;
     d.awayDeadline = { r: null, b: null };
     d.expiresAt = now + ROOM_TTL_MS;
+    delete d.counted;
     try {
-      await recordGame(this.env.DB, d, result, reason, now);
+      const counted = await recordGame(this.env.DB, d, result, reason, now);
+      if (counted) d.counted = counted;
     } catch (error) {
       console.error("Failed to record game", error);
     }
@@ -1138,8 +1170,14 @@ export class GameRoom extends DurableObject<Env> {
           : {
               code: d.code,
               variant: d.settings.variant,
-              outcome:
-                result === "draw" ? "draw" : result === side ? "win" : "loss",
+              outcome: isVoidReason(reason)
+                ? "void"
+                : result === "draw"
+                  ? "draw"
+                  : result === side
+                    ? "win"
+                    : "loss",
+              ...(d.counted ? { counted: d.counted.counted[side] } : {}),
               reason,
               opponent: foe?.name ?? "",
               ply: this.game.moves.length,
@@ -1204,6 +1242,43 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     const side = this.sideOf(id);
     return !!d && !!side && d.status === "playing" && !!d.awayDeadline[side];
+  }
+
+  /**
+   * 防刷胜率 (G1 phase 3): remember each seated player's browser, and
+   * whether the two are on the same network during the game (only that
+   * conclusion; `present` has the addresses anyway). Called when people
+   * sit down, come back, and when a game starts. No storage write of its
+   * own (the callers save).
+   */
+  private notePlayers() {
+    const d = this.data!;
+    for (const side of ["r", "b"] as const) {
+      const seat = d.seats[side];
+      const device = seat ? this.deviceOf(seat.id) : "";
+      if (device) d.devices = { ...d.devices, [side]: device };
+      else if (!seat && d.devices?.[side]) {
+        const { [side]: _gone, ...rest } = d.devices;
+        d.devices = rest;
+      }
+    }
+    const { r, b } = d.seats;
+    if (
+      d.status === "playing" &&
+      r &&
+      b &&
+      sameNetwork(d.present?.[r.id], d.present?.[b.id])
+    )
+      d.sameNet = true;
+  }
+
+  /** The browser of a person here now ("" unknown). */
+  private deviceOf(id: string): string {
+    for (const ws of this.ctx.getWebSockets(id)) {
+      const { device } = ws.deserializeAttachment() as Attachment;
+      if (device) return device;
+    }
+    return this.pollDevices.get(id) ?? "";
   }
 
   /** `you.elsewhere`: playing in another room, can't sit here (G1). */
@@ -1350,6 +1425,9 @@ export class GameRoom extends DurableObject<Env> {
       spectators: spectators.length,
       audience: this.audience(spectators),
       ...this.awayField(),
+      ...(d.status === "playing"
+        ? { turnSince: d.turnSince ?? d.startedAt ?? Date.now() }
+        : {}),
       ...this.vacantField(),
       moves: this.game.moves,
       clocks: d.clocks,
@@ -1365,8 +1443,13 @@ export class GameRoom extends DurableObject<Env> {
 
   private stateFor(identity: Identity, shared = this.sharedState()): RoomState {
     const d = this.data!;
+    const side = this.sideOf(identity.id);
     return {
       ...shared,
+      // 「计不计入胜率」: to the two players only (G1 phase 3).
+      ...(side && d.status === "ended" && d.counted
+        ? { counted: d.counted }
+        : {}),
       you: {
         side: this.sideOf(identity.id),
         id: this.keyOf(identity.id),

@@ -22,7 +22,20 @@ export type EndReason =
   /** Chess: neither side can mate any more (e.g. king against king and knight). */
   | "insufficient_material"
   | "agreement"
-  | "abandon";
+  | "abandon"
+  /**
+   * 作废 (since G1 phase 3, docs/方案-离开与结束对局.md §3.B): ended before
+   * both had moved (「取消对局」, a player left, time ran out) — not counted.
+   * Stored with result "draw".
+   */
+  | "aborted"
+  /** 作废: both players left the game (result "draw", not counted). */
+  | "both_left"
+  /**
+   * Untimed game: the side to move stayed 10 minutes without moving and the
+   * other ended the game (「对手不走棋」; since G1 phase 3).
+   */
+  | "stalled";
 
 export interface MoveRecord extends Move {
   /**

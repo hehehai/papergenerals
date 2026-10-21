@@ -4,6 +4,8 @@ import { ROOM_HEADER } from "./game-room";
 import {
   encodeIdentity,
   IDENTITY_HEADER,
+  DEVICE_HEADER,
+  deviceToken,
   IP_HEADER,
   resolveIdentity,
 } from "./identity";
@@ -94,6 +96,10 @@ export async function handleRoomRequest(
   const headers = new Headers(request.headers);
   headers.set(IDENTITY_HEADER, encodeIdentity(identity));
   headers.set(IP_HEADER, ip);
+  headers.set(
+    DEVICE_HEADER,
+    await deviceToken(env.BETTER_AUTH_SECRET, url.searchParams.get("guest"))
+  );
   headers.set(ROOM_HEADER, code);
   const stub = env.GAME_ROOM.get(env.GAME_ROOM.idFromName(code));
   return stub.fetch(new Request(request, { headers }));

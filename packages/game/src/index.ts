@@ -17,3 +17,4 @@ export * from "./chess/index";
 export * from "./tutor";
 export * from "./xiangqi/explain";
 export * from "./live-games";
+export * from "./fair-play";

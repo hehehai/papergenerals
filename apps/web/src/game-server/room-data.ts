@@ -10,6 +10,8 @@ import {
   type ChatChannel,
   type ChatLine,
   type Clocks,
+  type Counting,
+  countingFor,
   type EndReason,
   type GameResult,
   type Move,
@@ -17,6 +19,7 @@ import {
   type PieceSetDesigns,
   RECONNECT_GRACE_MS,
   ROOM_POLL_TIMEOUT_MS,
+  STALL_END_AFTER_MS,
   type RoomSettings,
   type RoomState,
   type Side,
@@ -83,6 +86,25 @@ export interface RoomData {
    * sides (a rematch between the same two swaps them).
    */
   newPair?: boolean;
+  /**
+   * While playing: when the side to move started thinking (B5 长考上限;
+   * since G1 phase 3, absent in older rooms → `startedAt`).
+   */
+  turnSince?: number;
+  /**
+   * The two players were on the same network at some point of this game
+   * (E 防刷胜率: only this conclusion is kept, the addresses are in
+   * `present` anyway). Reset when a game starts.
+   */
+  sameNet?: boolean;
+  /**
+   * Each player's browser this game (an HMAC of its local guest id, never
+   * sent to anyone; written to the game record to spot one browser used
+   * by two accounts). Reset when a game starts.
+   */
+  devices?: Partial<Record<Side, string>>;
+  /** The last game's 「计不计入胜率」 (told to its players). */
+  counted?: Counting;
 }
 
 /** Chat lines kept per channel (「对局」 and 「观众席」). */
@@ -189,19 +211,79 @@ export function awayInfo(d: RoomData): Partial<Record<Side, AwayInfo>> {
 }
 
 /**
- * May the player on `side` end the live game now (「不等了，结束对局」)?
- * Only while the other one has been away for AWAY_END_AFTER_MS (and the
- * asker is not away themselves). Returns the side that loses, or null.
+ * May the player on `side` end the live game now? 「不等了，结束对局」: the
+ * other one has been away for AWAY_END_AFTER_MS (and the asker is not away
+ * themselves) → `abandon`; B5: an untimed game where the other one, to
+ * move and connected, has not moved for STALL_END_AFTER_MS → `stalled`.
+ * Returns the side that loses and why, or null.
  */
 export function endableBy(
   d: RoomData,
   side: Side,
+  turn: Side,
   now = Date.now()
-): Side | null {
+): { loser: Side; reason: "abandon" | "stalled" } | null {
   if (d.status !== "playing" || d.awayDeadline[side]) return null;
   const foe = other(side);
   const info = awayInfo(d)[foe];
-  return info && now >= info.endFrom ? foe : null;
+  if (info) return now >= info.endFrom ? { loser: foe, reason: "abandon" } : null;
+  const from = stallFrom(d);
+  return from !== null && turn === foe && now >= from
+    ? { loser: foe, reason: "stalled" }
+    : null;
+}
+
+/** Untimed games: from when the side to move can be ended for not moving (B5). */
+export function stallFrom(d: RoomData): number | null {
+  if (d.status !== "playing" || d.settings.timeControl) return null;
+  const since = d.turnSince ?? d.startedAt;
+  return since === null || since === undefined
+    ? null
+    : since + STALL_END_AFTER_MS;
+}
+
+/** What the deadlines decide now (see `deadlineOutcome`). */
+export type DeadlineOutcome =
+  | { kind: "timeout"; side: Side }
+  | { kind: "end"; result: GameResult; reason: EndReason }
+  | null;
+
+/**
+ * Clock flags and leave deadlines, in a fixed order (G1 phase 3, races
+ * included — docs/方案-离开与结束对局.md §8.3):
+ *
+ * 1. The earliest passed leave deadline decides: if the other player was
+ *    not away at that moment, the one who left loses (`abandon`). If both
+ *    were away then: both deadlines passed → void (`both_left`); else
+ *    nothing yet — the other one coming back wins, not coming back voids.
+ * 2. Else a fallen flag (`flagged`): a timeout — unless both players are
+ *    away now (then nothing is decided until one comes back).
+ *
+ * Who was away when: `awayDeadline` (the latest leave of each).
+ */
+export function deadlineOutcome(
+  d: RoomData,
+  flagged: Side | null,
+  now = Date.now()
+): DeadlineOutcome {
+  if (d.status !== "playing") return null;
+  const dl = d.awayDeadline;
+  const passed = (["r", "b"] as const)
+    .filter((s) => dl[s] !== null && dl[s]! <= now)
+    .sort((a, b) => dl[a]! - dl[b]!);
+  const first = passed[0];
+  if (first) {
+    const at = dl[first]!;
+    const foe = other(first);
+    const foeUntil = dl[foe];
+    const foeAway = foeUntil !== null && foeUntil - RECONNECT_GRACE_MS <= at;
+    if (!foeAway) return { kind: "end", result: foe, reason: "abandon" };
+    if (foeUntil! <= now)
+      return { kind: "end", result: "draw", reason: "both_left" };
+    return null;
+  }
+  if (flagged && !(dl.r && dl.b)) return { kind: "timeout", side: flagged };
+  return null;
 }
 
 // ---------------------------------------------------------------- chat channels
@@ -277,6 +359,10 @@ export function startGame(d: RoomData, now = Date.now()) {
   d.drawOffer = null;
   d.rematch = { r: false, b: false };
   d.awayDeadline = { r: null, b: null };
+  d.turnSince = now;
+  delete d.sameNet;
+  delete d.devices;
+  delete d.counted;
   delete d.leftAt;
   delete d.vacancyToldAt;
   const tc = d.settings.timeControl;
@@ -320,9 +406,14 @@ export function nextAlarmAt(
 ): number | null {
   const times: number[] = [];
   if (d.status === "playing") {
-    if (d.clocks?.since != null)
+    const bothAway = !!d.awayDeadline.r && !!d.awayDeadline.b;
+    // (Both away: a fallen flag waits for one of them — deadlineOutcome.)
+    if (d.clocks?.since != null && !bothAway)
       times.push(d.clocks.since + d.clocks[turn] + 50);
-    for (const t of Object.values(d.awayDeadline)) if (t) times.push(t + 50);
+    // A passed deadline still here is waiting for the other one to come
+    // back (or leave for good): only the future ones matter.
+    for (const t of Object.values(d.awayDeadline))
+      if (t && t + 50 > now) times.push(t + 50);
   } else {
     times.push(d.expiresAt ?? now + ROOM_TTL_MS);
     // A seat becomes vacant: tell the spectators.
@@ -367,3 +458,31 @@ export function directoryEntry(
 /** 「5+3」 of a time control (the room list's column), null untimed. */
 export const timeControlLabel = (tc: RoomSettings["timeControl"]) =>
   tc ? `${tc.initialMs / 60_000}+${tc.incrementMs / 1000}` : null;
+
+// ---------------------------------------------------------------- 计不计入胜率 (E)
+
+/** What the database knows about the two accounts (room-records.ts `pairFacts`). */
+export interface PairFacts {
+  /** Their games in the 24 hours before this one (void ones left out). */
+  pairGamesBefore: number;
+  /** One account's browser was used by the other (or both use one now). */
+  sameDevice: boolean;
+}
+
+/** 「计不计入胜率」 of the game that just ended in this room (countingFor). */
+export function roomCounting(
+  d: RoomData,
+  result: GameResult,
+  reason: EndReason,
+  facts: PairFacts
+): Counting {
+  return countingFor({
+    result,
+    reason,
+    ply: d.moves.length,
+    guest: { r: !!d.seats.r?.guest, b: !!d.seats.b?.guest },
+    sameNetwork: !!d.sameNet,
+    sameDevice: facts.sameDevice,
+    pairGamesBefore: facts.pairGamesBefore,
+  });
+}

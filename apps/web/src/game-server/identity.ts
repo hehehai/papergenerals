@@ -22,6 +22,8 @@ export interface Identity {
 export const IDENTITY_HEADER = "x-pg-identity";
 /** Header the Worker uses to hand the client's IP (cf-connecting-ip) to a room. */
 export const IP_HEADER = "x-pg-ip";
+/** Header the Worker uses to hand the browser's token (`deviceToken`) to a room. */
+export const DEVICE_HEADER = "x-pg-device";
 
 const GUEST_ID = /^[A-Za-z0-9_-]{8,40}$/;
 
@@ -81,4 +83,33 @@ export function decodeIdentity(raw: string | null): Identity | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * A browser's token for 防刷胜率 (G1 phase 3): every page sends its local
+ * guest id (`?guest=`, also when signed in), so one browser used by two
+ * accounts can be spotted. Rooms and the games table only ever see this
+ * keyed hash (HMAC-SHA-256 with the server secret, 16 bytes base64url) —
+ * never the guest id itself, never sent to clients. "" without a valid id.
+ */
+export async function deviceToken(
+  secret: string | undefined,
+  guestId: string | null
+): Promise<string> {
+  if (!secret || !guestId || !GUEST_ID.test(guestId)) return "";
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const mac = new Uint8Array(
+    await crypto.subtle.sign("HMAC", key, enc.encode(`device:${guestId}`))
+  ).slice(0, 16);
+  return btoa(String.fromCharCode(...mac))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
 }

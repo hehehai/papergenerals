@@ -9,6 +9,7 @@ import type { PieceSetDesigns } from "./design";
 import type { Side } from "./board";
 import type { EndReason, GameResult, MoveRecord } from "./game";
 import { type Variant, variantOf } from "./variant";
+import type { Counting } from "./fair-play";
 import type {
   clientMessageSchema,
   roomSettingsSchema,
@@ -162,7 +163,10 @@ export interface CurrentGame {
 export interface FinishedGame {
   code: string;
   variant: Variant;
-  outcome: "win" | "loss" | "draw";
+  /** `void`: 作废 (since G1 phase 3). */
+  outcome: "win" | "loss" | "draw" | "void";
+  /** Does it count for my win rate (since G1 phase 3; absent: not known). */
+  counted?: boolean;
   reason: EndReason;
   opponent: string;
   ply: number;
@@ -245,6 +249,18 @@ export interface RoomState {
    * G1). Absent: nobody is away (and in older rooms).
    */
   away?: Partial<Record<Side, AwayInfo>>;
+  /**
+   * While playing: server time the side to move started thinking (since G1
+   * phase 3; untimed games: 10 minutes later the other may end the game,
+   * STALL_END_AFTER_MS). Clients move it to `moved.serverTime`.
+   */
+  turnSince?: number;
+  /**
+   * After a game, to its two players only: does it count for their win
+   * rates (「这盘不计胜：对局太短」, since G1 phase 3). Absent: not stored
+   * (two guests) or an older room.
+   */
+  counted?: Counting;
   /**
    * Seats a spectator may take now with `{ t: "sit" }` (「坐下来下一盘」,
    * since 观战 W2): after a game whose player left, or a free seat while
