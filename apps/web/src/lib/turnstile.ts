@@ -50,25 +50,53 @@ declare global {
 
 const SCRIPT_URL =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+/**
+ * Give up waiting for api.js after this long. Networks that block
+ * challenges.cloudflare.com (some in mainland China) often drop the packets
+ * instead of refusing them: the script then neither loads nor fails for a
+ * minute or more. (If it still arrives later, the next call uses it.)
+ */
+export const TURNSTILE_LOAD_TIMEOUT_MS = 12_000;
 let loading: Promise<TurnstileApi> | null = null;
 
 /** Loads Cloudflare's api.js once (must come from this exact URL). */
 export function loadTurnstile(): Promise<TurnstileApi> {
   if (window.turnstile) return Promise.resolve(window.turnstile);
   loading ??= new Promise<TurnstileApi>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = SCRIPT_URL;
-    script.async = true;
-    script.onload = () =>
-      window.turnstile
-        ? resolve(window.turnstile)
-        : reject(new Error("turnstile missing"));
-    script.onerror = () => {
+    // A script tag of an earlier attempt that may still arrive.
+    let script = document.querySelector<HTMLScriptElement>(
+      `script[src="${SCRIPT_URL}"]`
+    );
+    const fail = (why: string) => {
+      clearTimeout(timer);
       loading = null;
-      script.remove();
-      reject(new Error("turnstile failed to load"));
+      reject(new Error(why));
     };
-    document.head.appendChild(script);
+    const timer = setTimeout(
+      () => fail("turnstile load timeout"),
+      TURNSTILE_LOAD_TIMEOUT_MS
+    );
+    const done = () => {
+      clearTimeout(timer);
+      if (window.turnstile) resolve(window.turnstile);
+      else fail("turnstile missing");
+    };
+    if (!script) {
+      script = document.createElement("script");
+      script.src = SCRIPT_URL;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", done, { once: true });
+    script.addEventListener(
+      "error",
+      () => {
+        // A failed tag never loads: the next attempt adds a fresh one.
+        script?.remove();
+        fail("turnstile failed to load");
+      },
+      { once: true }
+    );
   });
   return loading;
 }

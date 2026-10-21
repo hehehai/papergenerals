@@ -230,7 +230,8 @@ export async function throttle(page, profile) {
 /**
  * Runs in every page before its scripts: turns the test hooks on and
  * records paint / LCP / CLS / long tasks, TanStack hydration, the first
- * WebGL draw and every rendered WebGL frame (draw calls grouped per task).
+ * WebGL draw and every rendered WebGL frame (draw calls grouped per task;
+ * the 2D board's frames count too).
  */
 export const INSTRUMENT = `(() => {
   window.__PG_TEST__ = true;
@@ -292,6 +293,15 @@ export const INSTRUMENT = `(() => {
     if (P.recording) P.renderTimes.push(now);
     queueMicrotask(() => { inTask = false; });
   };
+  // The 2D board (画质 2D): its frames count like WebGL ones (firstDraw too).
+  const C2 = self.CanvasRenderingContext2D;
+  if (C2) {
+    const o = C2.prototype.drawImage;
+    C2.prototype.drawImage = function () {
+      if (this.canvas && this.canvas.dataset && this.canvas.dataset.board === "2d") mark();
+      return o.apply(this, arguments);
+    };
+  }
   for (const C of [self.WebGLRenderingContext, self.WebGL2RenderingContext]) {
     if (!C) continue;
     for (const fn of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced", "drawRangeElements"]) {

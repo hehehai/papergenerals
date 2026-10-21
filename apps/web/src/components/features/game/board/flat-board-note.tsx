@@ -60,28 +60,34 @@ export function FlatBoardNote({
       style={style}
     >
       <StickyNote
-        className="pointer-events-auto relative flex max-w-[min(340px,calc(100vw-32px))] items-start gap-2 py-2 pr-2 pl-4 font-hand text-ink animate-in fade-in slide-in-from-bottom-2 duration-500"
+        className="pointer-events-auto relative flex items-center gap-2 py-1.5 pr-2 pl-3.5 font-hand text-ink animate-in fade-in slide-in-from-bottom-2 duration-500"
         data-testid="flat-board-note"
         rotate={-1.2}
         tape={false}
         tone="yellow"
       >
         <div className="leading-tight">
-          <div className="text-[18px]">{text}</div>
-          {back && (
-            <button
-              className="mt-1 font-cute text-[14px] text-blue-700 underline decoration-wavy underline-offset-4 hover:text-ink"
-              data-testid="flat-board-back"
-              onClick={back}
-              type="button"
-            >
-              {c.back3d}
-            </button>
-          )}
+          <div className="whitespace-nowrap text-[17px]">{c.title}</div>
+          <div className="whitespace-nowrap font-cute text-[13px] text-pencil">
+            {text}
+            {back && (
+              <>
+                {" · "}
+                <button
+                  className="text-blue-700 underline decoration-wavy underline-offset-4 hover:text-ink"
+                  data-testid="flat-board-back"
+                  onClick={back}
+                  type="button"
+                >
+                  {c.back3d}
+                </button>
+              </>
+            )}
+          </div>
         </div>
         <button
           aria-label={c.close.value}
-          className="-mt-0.5 px-1 font-cute text-[18px] leading-none text-pencil hover:text-ink"
+          className="px-1 font-cute text-[18px] leading-none text-pencil hover:text-ink"
           onClick={close}
           type="button"
         >

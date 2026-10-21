@@ -12,12 +12,22 @@ const TURNSTILE_ACTION = "login";
 
 // Long enough for a visitor to finish an interactive challenge.
 const TOKEN_WAIT_MS = 60_000;
+/** A submit waited this long without a token: say so, offer a retry. */
+const SLOW_AFTER_MS = 8_000;
+/** Challenge errors while someone waits before giving up (Turnstile retries itself). */
+const MAX_WAITING_ERRORS = 2;
+
+type Failure = "load" | "challenge";
 
 interface TurnstileWidgetProps {
-  onFailure: () => void;
+  onFailure: (kind: Failure) => void;
   onTokenChange: (token: string | null) => void;
   /** A submit is waiting for this challenge, so a failure concerns the reader. */
   revealFailure: boolean;
+  /** The submit has waited long (SLOW_AFTER_MS): show that it is still checking. */
+  slow: boolean;
+  /** Start a fresh challenge (the 「重试」 link). */
+  onRetry: () => void;
 }
 
 /** Renders one challenge; remount it (new `key`) for a fresh one. */
@@ -25,6 +35,8 @@ function TurnstileWidget({
   onFailure,
   onTokenChange,
   revealFailure,
+  slow,
+  onRetry,
 }: TurnstileWidgetProps) {
   const c = useIntlayer("turnstile");
   const { locale } = useLocale();
@@ -68,16 +80,17 @@ function TurnstileWidget({
           "error-callback": () => {
             setFailed(true);
             onTokenChange(null);
-            onFailure();
+            onFailure("challenge");
             // Let Turnstile retry on its own.
             return false;
           },
         });
       })
       .catch(() => {
+        // api.js did not load (blocked or far too slow, see loadTurnstile).
         if (disposed) return;
         setLoadFailed(true);
-        onFailure();
+        onFailure("load");
       });
 
     return () => {
@@ -99,8 +112,38 @@ function TurnstileWidget({
         )}
         ref={box}
       />
-      {loadFailed && revealFailure && (
-        <p className="text-destructive text-xs">{c.loadFailed}</p>
+      {/* Shown as soon as it fails (not only on submit): a network that
+          blocks the check should be clear before anyone fills the form. */}
+      {loadFailed ? (
+        <p className="text-destructive text-xs" data-testid="turnstile-failed">
+          {c.loadFailed}{" "}
+          <button
+            className="underline underline-offset-2"
+            data-testid="turnstile-retry"
+            onClick={onRetry}
+            type="button"
+          >
+            {c.retry}
+          </button>
+        </p>
+      ) : (
+        revealFailure &&
+        slow &&
+        !shown && (
+          <p
+            className="text-muted-foreground text-xs"
+            data-testid="turnstile-slow"
+          >
+            {c.slow}{" "}
+            <button
+              className="underline underline-offset-2"
+              onClick={onRetry}
+              type="button"
+            >
+              {c.retry}
+            </button>
+          </p>
+        )
       )}
     </div>
   );
@@ -122,14 +165,19 @@ function TurnstileWidget({
 export function useTurnstile() {
   const c = useIntlayer("turnstile");
   const timeoutMessage = c.timeout.value;
+  const loadFailedMessage = c.loadFailed.value;
   const tokenRef = useRef<string | null>(null);
-  const waitersRef = useRef<Array<(token: string) => void>>([]);
+  const waitersRef = useRef<Array<(token: string | null) => void>>([]);
   // A new widget per attempt: `interaction-only` widgets have been reported
   // to stay hidden after `turnstile.reset()` when the next challenge needs a
   // click.
   const [challenge, setChallenge] = useState(0);
   const failedRef = useRef(false);
+  /** api.js did not load: a submit fails at once instead of waiting. */
+  const loadFailedRef = useRef(false);
+  const errorsWhileWaiting = useRef(0);
   const [waiting, setWaiting] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   // Stable: the widget re-renders its challenge when this changes.
   const onTokenChange = useCallback((token: string | null) => {
@@ -141,26 +189,62 @@ export function useTurnstile() {
     for (const resolve of waiters) resolve(token);
   }, []);
 
-  const onFailure = useCallback(() => {
-    failedRef.current = true;
+  /** Answer everyone waiting with "no token" (they show why). */
+  const giveUp = useCallback(() => {
+    const waiters = waitersRef.current;
+    waitersRef.current = [];
+    for (const resolve of waiters) resolve(null);
+  }, []);
+
+  const onFailure = useCallback(
+    (kind: Failure) => {
+      failedRef.current = true;
+      if (kind === "load") {
+        loadFailedRef.current = true;
+        giveUp();
+      } else if (
+        waitersRef.current.length &&
+        ++errorsWhileWaiting.current >= MAX_WAITING_ERRORS
+      )
+        giveUp();
+    },
+    [giveUp]
+  );
+
+  const retry = useCallback(() => {
+    failedRef.current = false;
+    loadFailedRef.current = false;
+    errorsWhileWaiting.current = 0;
+    setSlow(false);
+    setChallenge((value) => value + 1);
   }, []);
 
   const getToken = useCallback(async (): Promise<string | null | undefined> => {
     if (!turnstileSiteKey) return undefined;
     if (tokenRef.current) return tokenRef.current;
+    const loadFailed = loadFailedRef.current;
     if (failedRef.current) {
-      // A failed background challenge: start a fresh one now that someone
-      // is waiting, rather than wait for the widget's own retry.
+      // A failed background challenge (or api.js that did not load): start
+      // a fresh one now that someone is waiting, rather than wait for the
+      // widget's own retry.
       failedRef.current = false;
+      loadFailedRef.current = false;
       setChallenge((value) => value + 1);
     }
+    errorsWhileWaiting.current = 0;
     setWaiting(true);
+    setSlow(false);
+    let gaveUp = false;
     const token = await new Promise<string | null>((resolve) => {
-      const waiter = (value: string) => {
+      const waiter = (value: string | null) => {
         clearTimeout(timer);
+        clearTimeout(slowTimer);
+        gaveUp = value === null;
         resolve(value);
       };
+      const slowTimer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
       const timer = setTimeout(() => {
+        clearTimeout(slowTimer);
         waitersRef.current = waitersRef.current.filter(
           (item) => item !== waiter
         );
@@ -169,9 +253,16 @@ export function useTurnstile() {
       waitersRef.current.push(waiter);
     });
     setWaiting(waitersRef.current.length > 0);
-    if (!token) toast.error(timeoutMessage);
+    setSlow(false);
+    if (!token)
+      // It failed to load (again): say that, not 「还没完成」.
+      toast.error(
+        gaveUp && (loadFailed || loadFailedRef.current)
+          ? loadFailedMessage
+          : timeoutMessage
+      );
     return token;
-  }, [timeoutMessage]);
+  }, [loadFailedMessage, timeoutMessage]);
 
   const consumeToken = useCallback(() => {
     tokenRef.current = null;
@@ -182,8 +273,10 @@ export function useTurnstile() {
     <TurnstileWidget
       key={challenge}
       onFailure={onFailure}
+      onRetry={retry}
       onTokenChange={onTokenChange}
       revealFailure={waiting}
+      slow={slow}
     />
   );
   return { consumeToken, getToken, widget };

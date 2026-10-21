@@ -415,8 +415,13 @@ export function reportGpu(g: GpuSignals) {
  * The 3D board measured its frame times (median ms): 自动 steps down when
  * slow, up (towards the ceiling) when fast. Picked tiers are left alone.
  */
+/** The last frame-time reports of this page (tests, the perf scripts). */
+export const frameReports: number[] = [];
+
 export function reportFrameTimes(medianMs: number) {
   start();
+  frameReports.push(Math.round(medianMs * 10) / 10);
+  if (frameReports.length > 20) frameReports.shift();
   if (choice !== "auto" || snapshot.tier === "2d") return;
   const next = nextAutoTier(snapshot.tier, medianMs, ceiling());
   if (next === snapshot.tier) return;

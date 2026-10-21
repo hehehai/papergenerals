@@ -12,6 +12,7 @@ import type { BoardScene } from "@/game/board-scene";
 import type { BoardSurface } from "@/game/board-surface";
 import { toCanvasLocale } from "@/game/canvas-fonts";
 import {
+  frameReports,
   getQuality,
   qualityProfile,
   reportFrameTimes,
@@ -164,7 +165,7 @@ export function BoardView({
           });
         } catch (error) {
           // No WebGL here: the 2D board (this effect runs again for it).
-          console.error(error);
+          console.warn("3D board unavailable, using the 2D board", error);
           containerRef.current.replaceChildren();
           reportNo3d("no-webgl");
           return;
@@ -206,6 +207,7 @@ export function BoardView({
       exposeTestHook("__pgQuality", () => ({
         ...getQuality(),
         board: sceneRef.current?.kind ?? null,
+        frames: [...frameReports],
       })),
     []
   );
@@ -236,7 +238,13 @@ export function BoardView({
     };
   };
   const hintAt = bottomOf(showHint);
-  const noteAt = bottomOf(kind === "2d" && !loading);
+  // (Boards without HUD panels are not measured: centred at the bottom.)
+  const noteAt =
+    kind !== "2d" || loading
+      ? null
+      : game
+        ? bottomOf(true)
+        : { className: "bottom-3 left-1/2 -translate-x-1/2", style: {} };
 
   return (
     <div

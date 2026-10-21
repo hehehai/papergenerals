@@ -26,6 +26,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { runningClock, sideToMove } from "./clock";
 import { getGuestIdentity } from "./guest";
 import { CHAT_KEEP, chatLineKey, mergeChat } from "./room-chat";
+import {
+  forgetPolling,
+  networkRtt,
+  nextProbeDelay,
+  rememberedPolling,
+  rememberPolling,
+  WS_PROBE_FIRST_MS,
+  wsOpenTimeoutMs,
+} from "./room-transport";
 
 export type ConnectionStatus =
   | "connecting"
@@ -56,8 +65,7 @@ interface Options {
   watch?: boolean;
 }
 
-/** Give up on WebSockets if a socket is not open after this long… */
-const WS_OPEN_TIMEOUT_MS = 5_000;
+/** Give up on WebSockets if a socket is not open after wsOpenTimeoutMs() (room-transport.ts)… */
 /** …or after this many failures within the window. */
 const WS_MAX_FAILURES = 3;
 const WS_FAILURE_WINDOW_MS = 60_000;
@@ -86,8 +94,9 @@ function initialTransport(): RoomTransport {
     const forced = new URLSearchParams(location.search).get("transport");
     if (forced === "poll") return "polling";
   }
-  // Polling only ever starts after a WebSocket failure.
-  return "websocket";
+  // Polling starts after a WebSocket failure — on this device lately, too
+  // (then sockets are tried again in the background).
+  return rememberedPolling() ? "polling" : "websocket";
 }
 
 /**
@@ -188,6 +197,9 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     let ping: ReturnType<typeof setInterval> | undefined;
     let openTimer: ReturnType<typeof setTimeout> | undefined;
     let pollTimer: ReturnType<typeof setTimeout> | undefined;
+    let probeTimer: ReturnType<typeof setTimeout> | undefined;
+    let probeWs: WebSocket | null = null;
+    let probeDelay = WS_PROBE_FIRST_MS;
     const inflight = new Set<AbortController>();
     let pollFailures = 0;
     let endedAt: number | null = null;
@@ -216,6 +228,7 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
       clearTimeout(openTimer);
       clearTimeout(pollTimer);
       clearInterval(ping);
+      dropProbe();
       const ws = wsRef.current;
       wsRef.current = null;
       if (ws) {
@@ -248,11 +261,27 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
 
     // -------------------------------------------------------------- WebSocket
 
-    const connect = () => {
+    const openSocket = () => {
       const proto = location.protocol === "https:" ? "wss" : "ws";
-      const ws = new WebSocket(
+      return new WebSocket(
         `${proto}://${location.host}/api/rooms/${code}/ws?${query()}`
       );
+    };
+
+    /**
+     * Auto-answered by the runtime: keeps proxies from dropping an idle
+     * socket without waking the Durable Object. Clock offsets come from the
+     * serverTime of state/moved messages.
+     */
+    const keepAlive = (ws: WebSocket) => {
+      clearInterval(ping);
+      ping = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) ws.send(ROOM_PING);
+      }, WS_HEARTBEAT_MS);
+    };
+
+    const connect = () => {
+      const ws = openSocket();
       wsRef.current = ws;
       setStatus(attempt ? "reconnecting" : "connecting");
       clearTimeout(openTimer);
@@ -260,19 +289,17 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
         // Never opened: this network probably blocks WebSockets.
         if (ws.readyState !== WebSocket.OPEN && wsRef.current === ws)
           fallBackToPolling();
-      }, WS_OPEN_TIMEOUT_MS);
+      }, wsOpenTimeoutMs(networkRtt()));
+      wire(ws);
+    };
 
+    /** The handlers of the room's socket (a new one, or a probe that got in). */
+    const wire = (ws: WebSocket) => {
       ws.onopen = () => {
         clearTimeout(openTimer);
         attempt = 0;
         setStatus("open");
-        clearInterval(ping);
-        // Auto-answered by the runtime: keeps proxies from dropping an idle
-        // socket without waking the Durable Object. Clock offsets come from
-        // the serverTime of state/moved messages.
-        ping = setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN) ws.send(ROOM_PING);
-        }, WS_HEARTBEAT_MS);
+        keepAlive(ws);
       };
       ws.onmessage = (ev) => {
         if (ev.data === ROOM_PONG) return;
@@ -299,6 +326,9 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
       if (closed || modeRef.current === "polling") return;
       modeRef.current = "polling";
       setTransport("polling");
+      rememberPolling();
+      probeDelay = WS_PROBE_FIRST_MS;
+      scheduleProbe();
       clearTimeout(timer);
       clearTimeout(openTimer);
       clearInterval(ping);
@@ -313,6 +343,76 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
         }
       }
       void poll();
+    };
+
+    // ------------------------------------------- back to sockets while polling
+
+    const dropProbe = () => {
+      clearTimeout(probeTimer);
+      probeTimer = undefined;
+      const ws = probeWs;
+      probeWs = null;
+      if (ws) {
+        ws.onclose = ws.onmessage = ws.onopen = null;
+        try {
+          ws.close();
+        } catch {
+          // already closed
+        }
+      }
+    };
+
+    /** While polling, try a socket again now and then (backing off). */
+    const scheduleProbe = () => {
+      clearTimeout(probeTimer);
+      if (closed || modeRef.current !== "polling") return;
+      probeTimer = setTimeout(probe, probeDelay);
+      probeDelay = nextProbeDelay(probeDelay);
+    };
+
+    const probe = () => {
+      probeTimer = undefined;
+      if (closed || modeRef.current !== "polling" || probeWs) return;
+      // Not while nobody looks (the polls are paused or slow then anyway).
+      if (document.hidden) return scheduleProbe();
+      const ws = openSocket();
+      probeWs = ws;
+      const fail = () => {
+        if (probeWs !== ws) return;
+        clearTimeout(giveUp);
+        dropProbe();
+        rememberPolling();
+        scheduleProbe();
+      };
+      const giveUp = setTimeout(fail, 2 * wsOpenTimeoutMs(networkRtt()));
+      ws.onclose = fail;
+      ws.onmessage = (ev) => {
+        if (probeWs !== ws || ev.data === ROOM_PONG) return;
+        const msg = JSON.parse(ev.data as string) as ServerMessage;
+        clearTimeout(giveUp);
+        probeWs = null;
+        // Turned away: as on a poll.
+        if (msg.t === "denied") return stop(msg.denied);
+        upgrade(ws, msg);
+      };
+    };
+
+    /** A probe socket got in: leave polling, carry on over it. */
+    const upgrade = (ws: WebSocket, first: ServerMessage) => {
+      if (closed) return;
+      modeRef.current = "websocket";
+      setTransport("websocket");
+      forgetPolling();
+      clearTimeout(pollTimer);
+      pollTimer = undefined;
+      for (const ctrl of inflight) ctrl.abort();
+      wsFailures.length = 0;
+      attempt = 0;
+      wsRef.current = ws;
+      wire(ws);
+      keepAlive(ws);
+      setStatus("open");
+      handle(first);
     };
 
     // -------------------------------------------------------------- polling
@@ -340,7 +440,8 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const body = (await res.json()) as RoomPollResponse;
-        if (closed) return false;
+        // (Back on a socket meanwhile: it has the state.)
+        if (closed || modeRef.current !== "polling") return false;
         applyPoll(body);
         return true;
       } catch {
@@ -386,6 +487,7 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     const schedulePoll = () => {
       clearTimeout(pollTimer);
       pollTimer = undefined;
+      if (modeRef.current !== "polling") return;
       const delay = nextPollDelay();
       if (delay !== null)
         pollTimer = setTimeout(
@@ -402,7 +504,7 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
       pollTimer = undefined;
       const ok = await fetchState();
       polling = false;
-      if (closed) return;
+      if (closed || modeRef.current !== "polling") return;
       if (ok) {
         pollFailures = 0;
         setStatus("open");
@@ -649,8 +751,10 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     setDenied(null);
     modeRef.current = initialTransport();
     setTransport(modeRef.current);
-    if (modeRef.current === "polling") void poll();
-    else connect();
+    if (modeRef.current === "polling") {
+      void poll();
+      scheduleProbe();
+    } else connect();
     return () => {
       closed = true;
       document.removeEventListener("visibilitychange", onVisible);
@@ -658,6 +762,7 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
       clearTimeout(openTimer);
       clearTimeout(pollTimer);
       clearInterval(ping);
+      dropProbe();
       for (const ctrl of inflight) ctrl.abort();
       postRef.current = null;
       const ws = wsRef.current;

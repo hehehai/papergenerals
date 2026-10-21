@@ -22,17 +22,15 @@ const boardContent = {
     }),
     /** The 2D board's note when the page switched to it by itself. */
     flat: {
-      slow: t({
-        zh: "3D 画面有点卡，先换成了平面棋盘。",
-        en: "The 3D board was struggling, so here’s the flat one.",
-      }),
+      title: t({ zh: "换成了平面棋盘", en: "Switched to the flat board" }),
+      slow: t({ zh: "3D 有点卡", en: "3D was stuttering" }),
       noWebgl: t({
-        zh: "这台设备画不了 3D，先用平面棋盘。",
-        en: "This device can’t draw 3D, so here’s the flat board.",
+        zh: "这台设备画不了 3D",
+        en: "This device can’t draw 3D",
       }),
       contextLost: t({
-        zh: "3D 画面出了点小问题，先换成了平面棋盘。",
-        en: "The 3D view hiccuped, so here’s the flat board.",
+        zh: "3D 画面出了点问题",
+        en: "The 3D view hiccuped",
       }),
       back3d: t({ zh: "换回 3D", en: "Back to 3D" }),
       close: t({ zh: "知道了", en: "Got it" }),

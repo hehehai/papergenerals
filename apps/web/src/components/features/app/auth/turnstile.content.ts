@@ -6,9 +6,14 @@ const turnstileContent = {
   content: {
     label: t({ zh: "人机验证", en: "Robot check" }),
     loadFailed: t({
-      zh: "人机验证加载失败，请检查网络后刷新页面",
-      en: "The robot check didn’t load. Check your connection and refresh the page.",
+      zh: "人机验证（Cloudflare）没加载出来，可能是网络连不上它。可以换个网络，或者先用游客身份下棋。",
+      en: "The robot check (Cloudflare) didn’t load — your network may be blocking it. Try another network, or play as a guest for now.",
     }),
+    slow: t({
+      zh: "人机验证有点慢，还在等……",
+      en: "The robot check is taking a while…",
+    }),
+    retry: t({ zh: "重试", en: "Retry" }),
     timeout: t({
       zh: "人机验证还没完成，请稍后再试一次",
       en: "The robot check isn’t done yet. Please try again in a moment.",
