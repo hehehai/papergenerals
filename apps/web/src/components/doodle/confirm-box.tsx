@@ -3,7 +3,11 @@ import { useIntlayer } from "react-intlayer";
 import { cn } from "@/lib/utils";
 import { DoodleButton } from "./button";
 import { DoodleCard } from "./card";
-import { answerConfirm, type ConfirmRequest } from "./confirm-store";
+import {
+  answerChoice,
+  answerConfirm,
+  type ConfirmRequest,
+} from "./confirm-store";
 
 /**
  * The confirm box itself (lazy: its chunk loads after the page, see
@@ -25,8 +29,10 @@ export default function ConfirmBox({
   const cancelRef = useRef<HTMLButtonElement>(null);
   const okRef = useRef<HTMLButtonElement>(null);
   const danger = request.tone === "danger";
+  const choices = request.choices;
 
-  // Focus: the safe choice first (cancel for danger), back where it was after.
+  // Focus: the safe choice first (cancel for danger; the first of several
+  // choices), back where it was after.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     ((danger && cancelRef.current) || okRef.current)?.focus({
@@ -106,6 +112,24 @@ export default function ConfirmBox({
             )}
           </div>
         </div>
+        {choices ? (
+          <div className="dd-confirm-choices">
+            {choices.map((choice, i) => (
+              <DoodleButton
+                block
+                data-testid={`confirm-choice-${choice.value}`}
+                key={choice.value}
+                onClick={() => answerChoice(choice.value)}
+                ref={i === 0 ? okRef : undefined}
+                seed={`confirm-${choice.value}-${request.id}`}
+                shadow={i === 0}
+                tone={choice.tone ?? "plain"}
+              >
+                {choice.label}
+              </DoodleButton>
+            ))}
+          </div>
+        ) : (
         <div className="dd-confirm-actions">
           {!request.onlyConfirm && (
             <DoodleButton
@@ -132,6 +156,7 @@ export default function ConfirmBox({
               : (request.confirmText ?? text.ok)}
           </DoodleButton>
         </div>
+        )}
       </DoodleCard>
     </div>
   );

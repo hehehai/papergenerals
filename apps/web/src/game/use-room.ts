@@ -75,7 +75,7 @@ const POLL_REQUEST_TIMEOUT_MS = 8_000;
 /**
  * Hidden tab while seated in a live game: a slower poll that still beats the
  * 15 s presence timeout, so switching tabs neither shows you as offline nor
- * forfeits by abandonment (90 s grace). Otherwise polling pauses while hidden.
+ * starts the 3-minute countdown (RECONNECT_GRACE_MS). Otherwise polling pauses while hidden.
  * (Browsers may throttle hidden timers to once a minute after ~5 min; that
  * still stays inside the grace period.)
  */
@@ -110,6 +110,8 @@ export interface RoomNotice {
     | RoomErrorCode
     | RoomHttpErrorCode
     | "draw_declined"
+    /** Back in the live game after leaving it (G1): 「欢迎回来，对局还在继续」. */
+    | "welcome_back"
     | "network"
     | "unknown";
   text?: string;
@@ -715,8 +717,17 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
                 players: msg.players,
                 spectators: msg.spectators,
                 audience: msg.audience ?? s.audience,
+                // (`{}`: nobody is away; absent: an older room, keep ours)
+                away: msg.away
+                  ? Object.keys(msg.away).length
+                    ? msg.away
+                    : undefined
+                  : s.away,
               }
           );
+          break;
+        case "welcome_back":
+          setNotice({ id: Date.now(), code: "welcome_back" });
           break;
         case "denied":
           stop(msg.denied);
@@ -829,6 +840,34 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
   /** 「坐下来下一盘」: take a vacant seat (RoomState.vacant). */
   const sit = useCallback(() => send({ t: "sit" }), [send]);
 
+  /** 「不等了，结束对局」: the opponent is away long enough (RoomState.away). */
+  const endGame = useCallback(() => send({ t: "end_game" }), [send]);
+
+  /**
+   * Resign and wait (at most `timeoutMs`) until the room says the game is
+   * over — before leaving the page (「认输并离开」), so the message is not
+   * lost with the closing connection. Resolves whether it ended.
+   */
+  const resignAndWait = useCallback(
+    (timeoutMs = 4000) =>
+      new Promise<boolean>((resolve) => {
+        if (stateRef.current?.status !== "playing") return resolve(true);
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const onEvent = () => {
+          if (stateRef.current?.status !== "playing") finish(true);
+        };
+        const finish = (ok: boolean) => {
+          clearTimeout(timer);
+          if (!listeners.current.delete(onEvent)) return; // already settled
+          resolve(ok);
+        };
+        listeners.current.add(onEvent);
+        timer = setTimeout(() => finish(false), timeoutMs);
+        send({ t: "resign" });
+      }),
+    [send]
+  );
+
   return {
     state,
     getState,
@@ -845,6 +884,8 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     retry,
     kick,
     sit,
+    endGame,
+    resignAndWait,
     reactions,
     sendEmote,
   };

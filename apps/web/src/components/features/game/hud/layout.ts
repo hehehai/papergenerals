@@ -32,11 +32,20 @@ export function useWideLayout() {
 
 /** Auto-hiding toast state. */
 export function useToast(ms = 2200) {
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const [toast, setToast] = useState<{
+    id: number;
+    text: string;
+    ms?: number;
+  } | null>(null);
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), ms);
+    const t = setTimeout(() => setToast(null), toast.ms ?? ms);
     return () => clearTimeout(t);
   }, [toast, ms]);
-  return [toast, (text: string) => setToast({ id: Date.now(), text })] as const;
+  return [
+    toast,
+    /** Show `text` (for `forMs`, default the hook's `ms`). */
+    (text: string, forMs?: number) =>
+      setToast({ id: Date.now(), text, ms: forMs }),
+  ] as const;
 }

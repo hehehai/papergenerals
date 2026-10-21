@@ -21,6 +21,8 @@ import { useGameWords } from "@/game/game-words";
 import { ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { remainingMs, useRoom } from "@/game/use-room";
+import { formatClock } from "@/game/clock";
+import { guardsLeaving } from "@/game/leave-rules";
 import { boardInset } from "../board/board-insets";
 import { BoardView } from "../board/board-view";
 import { useGameBoard } from "../board/use-game-board";
@@ -49,6 +51,8 @@ import { OfflineRoomPanel } from "../../pwa/lazy";
 import { useHoldUpdates } from "../../pwa/use-pwa";
 import { useNoticeText } from "./notice-text";
 import { AudienceBench } from "./audience-bench";
+import { AwayNote } from "./away-note";
+import { useLeaveGuard } from "./use-leave-guard";
 import { RoomDenied } from "./room-denied";
 import { RoomResult } from "./room-result";
 import { RoomWaiting } from "./room-waiting";
@@ -60,6 +64,7 @@ import { cn } from "@/lib/utils";
 import { ChatClip, ChatTabBadge, ChatTopNote } from "./chat-clip";
 import { FocusButton } from "./focus-button";
 import { ReplayBar } from "./replay-bar";
+import { useTimeLeft } from "../hud/use-countdown";
 import { useFocusPrefs } from "./use-focus-prefs";
 import { useRoomChat } from "./use-room-chat";
 import { EmoteButton } from "../emotes/emote-button";
@@ -177,7 +182,11 @@ export function RoomView({
   );
 
   useEffect(() => {
-    if (room.notice) showToast(noticeText(room.notice));
+    if (room.notice)
+      showToast(
+        noticeText(room.notice),
+        room.notice.code === "welcome_back" ? 3500 : undefined
+      );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.notice]);
 
@@ -236,6 +245,11 @@ export function RoomView({
   const online = useOnline();
   // Players aren't interrupted by 「有新版本啦」 (spectators may see it).
   useHoldUpdates(!!playing && !!mySide);
+  // Leaving mid-game asks first (G1): 继续下棋 / 暂时离开 / 认输并离开.
+  useLeaveGuard({
+    active: guardsLeaving(state),
+    resignAndWait: room.resignAndWait,
+  });
   const inCheck = !!(playing && last?.check);
   const checkHint = useFirstCheckHint(inCheck && turn === mySide);
   const [resultPeek, setResultPeek] = useState(false);
@@ -319,9 +333,13 @@ export function RoomView({
     </>
   );
 
+  const awayOf = (side: Side) => (playing ? state.away?.[side] : undefined);
+  const foeSide = mySide ? other(mySide) : null;
+  const foeAway = foeSide ? awayOf(foeSide) : undefined;
   const playerProps = (side: Side, compact = false) => {
     const p = state.players[side];
     const active = playing && turn === side;
+    const away = awayOf(side);
     return {
       side,
       compact,
@@ -344,6 +362,8 @@ export function RoomView({
             label={c.player.reconnecting.value}
             tone="red"
           />
+        ) : away ? (
+          <AwayClock until={away.until} offset={room.clockOffset} />
         ) : p && !p.connected ? (
           <span className="text-faint">{c.player.offline}</span>
         ) : active ? (
@@ -655,6 +675,19 @@ export function RoomView({
               />
             )}
             {checkHint && <CheckHintNote compact={!wide} />}
+            {playing && foeSide && foeAway && room.status === "open" && (
+              <AwayNote
+                away={foeAway}
+                className={
+                  wide
+                    ? "top-[30%] left-[calc(50%+190px)]"
+                    : "top-[30%] left-1/2 -translate-x-1/2"
+                }
+                name={state.players[foeSide]?.name ?? ""}
+                offset={room.clockOffset}
+                onEnd={room.endGame}
+              />
+            )}
             {playing && mySide && state.drawOffer === other(mySide) && (
               <DrawOfferNote
                 className="top-[24%] left-1/2 -translate-x-1/2 lg:top-[30%] lg:left-[calc(50%-250px)] lg:translate-x-0"
@@ -687,5 +720,16 @@ export function RoomView({
         )}
       </main>
     </GameVariantProvider>
+  );
+}
+
+/** 「离开了 · 2:15」 on the card of a player who left the live game (G1). */
+function AwayClock({ until, offset }: { until: number; offset: number }) {
+  const c = useIntlayer("room");
+  const left = useTimeLeft(until, offset) ?? 0;
+  return (
+    <span className="text-crayon-red tabular-nums" data-testid="away-clock">
+      {c.player.away({ time: formatClock(left) })}
+    </span>
   );
 }

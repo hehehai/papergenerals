@@ -14,6 +14,17 @@ const workshopContent = {
     modes: t({ zh: "工坊模式", en: "Workshop mode" }),
     modeDraw: t({ zh: "✎ 绘制", en: "✎ Draw" }),
     modeDecorate: t({ zh: "✿ 装饰 & 套装", en: "✿ Decorate & sets" }),
+    /** Leaving with unsaved changes (G1, docs/方案-离开与结束对局.md §7). */
+    leave: {
+      title: t({ zh: "还有修改没保存", en: "You have unsaved changes" }),
+      text: t({
+        zh: "现在离开的话，这些修改就没了。",
+        en: "If you leave now, these changes will be lost.",
+      }),
+      stay: t({ zh: "继续编辑", en: "Keep editing" }),
+      save: t({ zh: "保存后离开", en: "Save and leave" }),
+      discard: t({ zh: "不保存，离开", en: "Leave without saving" }),
+    },
     save: {
       button: t({ zh: "保存我的套装", en: "Save my set" }),
       saving: t({ zh: "保存中…", en: "Saving…" }),

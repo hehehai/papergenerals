@@ -27,6 +27,8 @@ const roomContent = {
       guest: t({ zh: "游客", en: "Guest" }),
       reconnecting: t({ zh: "重连中…", en: "Reconnecting…" }),
       offline: t({ zh: "离线", en: "Offline" }),
+      /** A player who left the live game: the countdown (G1). */
+      away: insert(t({ zh: "离开了 · {{time}}", en: "Left · {{time}}" })),
       yourTurn: t({ zh: "该你了", en: "Your move" }),
       thinking: t({ zh: "思考中…", en: "Thinking…" }),
     },
@@ -51,6 +53,43 @@ const roomContent = {
       inviteWatch: t({ zh: "👀 邀请观战", en: "👀 Invite to watch" }),
       copied: t({ zh: "已复制 ✓", en: "Copied ✓" }),
       flip: t({ zh: "⇅ 换一边看", en: "⇅ Flip board" }),
+    },
+    /**
+     * Leaving a live game (G1, docs/方案-离开与结束对局.md §3.A): the
+     * question when a seated player goes to another page.
+     */
+    leave: {
+      title: t({ zh: "这盘还没下完", en: "Your game isn’t over" }),
+      text: insert(
+        t({
+          zh: "暂时离开的话，{{minutes}} 分钟内回来，对局接着下；超过 {{minutes}} 分钟就判你输。",
+          en: "If you step away, come back within {{minutes}} minutes and the game goes on. After that, you lose it.",
+        })
+      ),
+      stay: t({ zh: "继续下棋", en: "Keep playing" }),
+      away: t({ zh: "暂时离开", en: "Step away for now" }),
+      resign: t({ zh: "认输并离开", en: "Resign and leave" }),
+    },
+    /** The opponent left the live game: the note with the countdown (G1). */
+    away: {
+      title: insert(t({ zh: "{{name}} 离开了", en: "{{name}} left" })),
+      countdown: insert(
+        t({ zh: "{{time}} 后结束对局", en: "The game ends in {{time}}" })
+      ),
+      wait: t({
+        zh: "可能只是网络断了，等 TA 一会儿吧。",
+        en: "Maybe just a dropped connection — give them a moment.",
+      }),
+      end: t({ zh: "不等了，结束对局", en: "Don’t wait, end the game" }),
+      confirmTitle: t({ zh: "结束这盘对局？", en: "End this game?" }),
+      confirmText: insert(
+        t({
+          zh: "记作「对手离开」：{{name}} 输了这一盘。",
+          en: "It counts as “Opponent left”: {{name}} loses this game.",
+        })
+      ),
+      confirmYes: t({ zh: "结束对局", en: "End the game" }),
+      confirmNo: t({ zh: "再等等", en: "Wait a bit more" }),
     },
     /** 观众席: the bench under the board (desktop) / a row of avatars (phone). */
     bench: {
@@ -141,8 +180,8 @@ const roomContent = {
           })
         ),
         confirmText: t({
-          zh: "你在那个房间里下棋。离开后 90 秒内没回去，就算你输了。",
-          en: "You’re playing in that room. If you don’t go back within 90 seconds, you lose that game.",
+          zh: "你在那个房间里下棋。离开后 3 分钟内没回去，就算你输了。",
+          en: "You’re playing in that room. If you don’t go back within 3 minutes, you lose that game.",
         }),
         confirmYes: t({ zh: "离开", en: "Leave" }),
         confirmNo: t({ zh: "先不了", en: "Not now" }),
@@ -262,6 +301,14 @@ const roomContent = {
     },
     /** HUD toasts, by code (game/use-room.ts RoomNotice). */
     notices: {
+      welcome_back: t({
+        zh: "欢迎回来，对局还在继续",
+        en: "Welcome back — the game is still on",
+      }),
+      cannot_end: t({
+        zh: "现在还不能结束对局",
+        en: "You can’t end the game yet",
+      }),
       draw_declined: t({
         zh: "对方拒绝了和棋",
         en: "Your opponent declined the draw",

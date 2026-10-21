@@ -7,7 +7,9 @@ import {
   vi,
 } from "vite-plus/test";
 import {
+  answerChoice,
   answerConfirm,
+  askChoice,
   askConfirm,
   confirmSnapshot,
   dismissConfirm,
@@ -129,5 +131,53 @@ describe("askConfirm without a host", () => {
     expect(warn).toHaveBeenCalled();
     expect(confirmSnapshot().request).toBeNull();
     warn.mockRestore();
+  });
+});
+
+describe("askChoice", () => {
+  let unmount: () => void;
+  beforeEach(() => {
+    unmount = registerConfirmHost();
+  });
+  afterEach(() => {
+    unmount();
+    dismissConfirm();
+  });
+
+  const leave = () =>
+    askChoice({
+      title: "Leave the game?",
+      choices: [
+        { value: "stay", label: "Keep playing" },
+        { value: "leave", label: "Leave for now" },
+        { value: "resign", label: "Resign and leave", tone: "red" },
+      ],
+    });
+
+  it("resolves with the picked value; unknown values are ignored", async () => {
+    const p = leave();
+    expect(confirmSnapshot().request?.choices).toHaveLength(3);
+    answerChoice("nope");
+    expect(confirmSnapshot().request).not.toBeNull();
+    answerChoice("resign");
+    await expect(p).resolves.toBe("resign");
+    expect(confirmSnapshot().request).toBeNull();
+  });
+
+  it("Esc / outside / the page changing: null", async () => {
+    const p = leave();
+    await answerConfirm(false);
+    await expect(p).resolves.toBeNull();
+    const q = leave();
+    dismissConfirm();
+    await expect(q).resolves.toBeNull();
+  });
+
+  it("a newer question replaces it (null)", async () => {
+    const p = leave();
+    const yes = askConfirm({ title: "x" });
+    await expect(p).resolves.toBeNull();
+    await answerConfirm(true);
+    await expect(yes).resolves.toBe(true);
   });
 });

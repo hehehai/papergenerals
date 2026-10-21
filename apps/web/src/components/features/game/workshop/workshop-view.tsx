@@ -67,6 +67,7 @@ import { useCollagePlanes, useCollageRenders } from "./use-collage";
 import { usePaperCutout } from "./use-paper-cutout";
 import { usePiecePreview } from "./use-piece-preview";
 import { useSetEditor } from "./use-set-editor";
+import { useUnsavedGuard } from "./use-unsaved-guard";
 import { DecorControls } from "./workshop-decor-panel";
 import { isUploadQuotaError } from "@/lib/app-error";
 import { WorkshopImages } from "./workshop-images";
@@ -177,6 +178,17 @@ function WorkshopEditor({
     },
   });
   const { designs, current } = editor;
+  // Unsaved changes: leaving asks first (G1 §7).
+  useUnsavedGuard({
+    dirty: editor.dirty,
+    save: async () => {
+      if (imageEditing) {
+        setWarning(imageText.finishEditing.value);
+        return false;
+      }
+      return editor.save();
+    },
+  });
 
   // A piece the other game does not have (仕 / 炮 / 后): show one it has.
   useEffect(() => {

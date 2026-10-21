@@ -11,8 +11,13 @@ export { DoodleLoader, LoaderMark } from "./loader";
 export type { DoodleButtonProps, DoodleButtonSize } from "./button";
 export { DoodleCard, StickyNote, Tape } from "./card";
 export { ConfirmHost } from "./confirm-dialog";
-export { askConfirm } from "./confirm-store";
-export type { ConfirmOptions, ConfirmTone } from "./confirm-store";
+export { askChoice, askConfirm } from "./confirm-store";
+export type {
+  ChoiceOption,
+  ChoiceOptions,
+  ConfirmOptions,
+  ConfirmTone,
+} from "./confirm-store";
 export type {
   DoodleCardProps,
   StickyNoteProps,

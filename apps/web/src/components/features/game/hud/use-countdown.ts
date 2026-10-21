@@ -45,3 +45,25 @@ export function useCountdown({
       : clock;
   return { current, ticking };
 }
+
+/**
+ * Milliseconds left until the server time `at` (server time = device time +
+ * `offset`), re-rendering once per second; null without `at`. Never below 0.
+ */
+export function useTimeLeft(at: number | null | undefined, offset: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (at == null) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const t = Date.now();
+      setNow(t);
+      const left = at - (t + offset);
+      if (left <= 0) return;
+      timer = setTimeout(schedule, msToNextSecond(left));
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [at, offset]);
+  return at == null ? null : Math.max(0, at - (now + offset));
+}

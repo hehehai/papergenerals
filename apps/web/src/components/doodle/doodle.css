@@ -1145,6 +1145,13 @@
 .dd-confirm-actions > .dd-btn {
   flex: 1 1 8rem;
 }
+/* askChoice: one answer per line, the safe one first. */
+.dd-confirm-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
 @keyframes dd-confirm-veil {
   from {
     opacity: 0;

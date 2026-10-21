@@ -267,8 +267,9 @@ export function useSetEditor({
     touched();
   };
 
-  const save = async () => {
-    if (saving === "saving") return;
+  /** Save the set; resolves true when nothing is left unsaved. */
+  const save = async (): Promise<boolean> => {
+    if (saving === "saving") return false;
     const snapshot = live.current;
     setSaving("saving");
     setSaveError(null);
@@ -278,7 +279,7 @@ export function useSetEditor({
       saveLocalDesigns(snapshot);
       setDirty(false);
       setSaving("local");
-      return;
+      return true;
     }
     try {
       const finished = await saveCollages(snapshot, signedIn);
@@ -292,13 +293,17 @@ export function useSetEditor({
         setDesigns(finished);
         setDirty(false);
         setSaving("saved");
-      } else setSaving("idle");
+        return true;
+      }
+      setSaving("idle");
+      return false;
     } catch (error) {
       // Out of today's uploads: keep the work on this device at least (like
       // offline); saving again tomorrow uploads the pictures.
       if (isUploadQuotaError(error)) saveLocalDesigns(snapshot);
       setSaveError(error);
       setSaving("error");
+      return false;
     }
   };
 
