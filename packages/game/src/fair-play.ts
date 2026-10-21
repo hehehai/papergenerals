@@ -9,7 +9,10 @@ import type { EndReason, GameResult } from "./game";
 // ---------------------------------------------------------------- 作废 (B3 / B4)
 
 /** Reasons of a game that did not count at all (stored as result "draw"). */
-export const VOID_REASONS = ["aborted", "both_left"] as const satisfies readonly EndReason[];
+export const VOID_REASONS = [
+  "aborted",
+  "both_left",
+] as const satisfies readonly EndReason[];
 
 export const isVoidReason = (reason: EndReason | null | undefined) =>
   reason === "aborted" || reason === "both_left";
@@ -105,8 +108,7 @@ export interface Counting {
 export function countingFor(input: CountingInput): Counting {
   const none = { r: false, b: false };
   if (isVoidReason(input.reason)) return { counted: none, reason: "void" };
-  if (input.guest.r || input.guest.b)
-    return { counted: none, reason: "guest" };
+  if (input.guest.r || input.guest.b) return { counted: none, reason: "guest" };
   if (input.result === "draw")
     return { counted: { r: true, b: true }, reason: null };
   const why = winnerUncounted(input);
@@ -143,14 +145,21 @@ export function networkOf(ip: string | null | undefined): string {
   const groups =
     tail === undefined
       ? left
-      : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+      : [
+          ...left,
+          ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"),
+          ...right,
+        ];
   return groups
     .slice(0, 4)
     .map((g) => g.replace(/^0+(?=.)/, ""))
     .join(":");
 }
 
-export const sameNetwork = (a: string | null | undefined, b: string | null | undefined) => {
+export const sameNetwork = (
+  a: string | null | undefined,
+  b: string | null | undefined
+) => {
   const x = networkOf(a);
   return x !== "" && x === networkOf(b);
 };

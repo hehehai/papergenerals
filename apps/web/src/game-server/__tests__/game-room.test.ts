@@ -1670,19 +1670,45 @@ describe("作废、长考上限、计不计入胜率 (G1 phase 3)", () => {
     b: FakeSocket
   ) {
     const red: [number, number, number, number][] = [
-      [7, 2, 4, 2], [7, 0, 6, 2], [8, 0, 7, 0], [1, 0, 2, 2], [0, 0, 1, 0],
-      [1, 2, 1, 5], [0, 3, 0, 4], [8, 3, 8, 4], [1, 0, 1, 1], [7, 0, 7, 1],
+      [7, 2, 4, 2],
+      [7, 0, 6, 2],
+      [8, 0, 7, 0],
+      [1, 0, 2, 2],
+      [0, 0, 1, 0],
+      [1, 2, 1, 5],
+      [0, 3, 0, 4],
+      [8, 3, 8, 4],
+      [1, 0, 1, 1],
+      [7, 0, 7, 1],
     ];
     const black: [number, number, number, number][] = [
-      [7, 9, 6, 7], [1, 9, 2, 7], [8, 9, 7, 9], [0, 9, 1, 9], [7, 7, 7, 3],
-      [0, 6, 0, 5], [8, 6, 8, 5], [1, 9, 1, 8], [7, 9, 7, 8], [3, 9, 4, 8],
+      [7, 9, 6, 7],
+      [1, 9, 2, 7],
+      [8, 9, 7, 9],
+      [0, 9, 1, 9],
+      [7, 7, 7, 3],
+      [0, 6, 0, 5],
+      [8, 6, 8, 5],
+      [1, 9, 1, 8],
+      [7, 9, 7, 8],
+      [3, 9, 4, 8],
     ];
     for (let i = 0; i < 10; i++) {
       vi.setSystemTime(Date.now() + 2000); // (message limits)
       const [x, y, tx, ty] = red[i]!;
-      await w.say("ACCT", a, { t: "move", from: [x, y], to: [tx, ty], ply: 2 * i });
+      await w.say("ACCT", a, {
+        t: "move",
+        from: [x, y],
+        to: [tx, ty],
+        ply: 2 * i,
+      });
       const [bx, by, btx, bty] = black[i]!;
-      await w.say("ACCT", b, { t: "move", from: [bx, by], to: [btx, bty], ply: 2 * i + 1 });
+      await w.say("ACCT", b, {
+        t: "move",
+        from: [bx, by],
+        to: [btx, bty],
+        ply: 2 * i + 1,
+      });
     }
     expect(a.messages().filter((m) => m.t === "moved")).toHaveLength(20);
   }

@@ -53,7 +53,10 @@ describe("作废 (B3 / B4)", () => {
 describe("计不计入胜率 (E)", () => {
   it("a long, fair game counts for both", () => {
     expect(why({})).toEqual({ counted: { r: true, b: true }, reason: null });
-    expect(why({ ply: 19 })).toEqual({ counted: { r: true, b: true }, reason: null });
+    expect(why({ ply: 19 })).toEqual({
+      counted: { r: true, b: true },
+      reason: null,
+    });
   });
 
   it("void: for neither", () => {
@@ -61,7 +64,9 @@ describe("计不计入胜率 (E)", () => {
       counted: { r: false, b: false },
       reason: "void",
     });
-    expect(why({ reason: "both_left", result: "draw", ply: 60 }).reason).toBe("void");
+    expect(why({ reason: "both_left", result: "draw", ply: 60 }).reason).toBe(
+      "void"
+    );
   });
 
   it("against a guest: for neither (listed apart)", () => {
@@ -69,7 +74,9 @@ describe("计不计入胜率 (E)", () => {
       counted: { r: false, b: false },
       reason: "guest",
     });
-    expect(why({ guest: { r: true, b: false }, result: "b" }).reason).toBe("guest");
+    expect(why({ guest: { r: true, b: false }, result: "b" }).reason).toBe(
+      "guest"
+    );
   });
 
   it("the loser's loss always counts; the winner's win not when it came easily", () => {
@@ -110,9 +117,9 @@ describe("计不计入胜率 (E)", () => {
         pairGamesBefore: 9,
       }).reason
     ).toBe("left");
-    expect(
-      why({ ply: 4, sameNetwork: true, pairGamesBefore: 9 }).reason
-    ).toBe("short");
+    expect(why({ ply: 4, sameNetwork: true, pairGamesBefore: 9 }).reason).toBe(
+      "short"
+    );
     expect(why({ sameNetwork: true, sameDevice: true }).reason).toBe(
       "same_network"
     );
@@ -120,7 +127,13 @@ describe("计不计入胜率 (E)", () => {
 
   it("draws count for both (unless void / a guest)", () => {
     expect(
-      why({ result: "draw", reason: "agreement", ply: 4, sameNetwork: true, pairGamesBefore: 9 })
+      why({
+        result: "draw",
+        reason: "agreement",
+        ply: 4,
+        sameNetwork: true,
+        pairGamesBefore: 9,
+      })
     ).toEqual({ counted: { r: true, b: true }, reason: null });
   });
 

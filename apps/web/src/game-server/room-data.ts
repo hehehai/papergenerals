@@ -226,7 +226,8 @@ export function endableBy(
   if (d.status !== "playing" || d.awayDeadline[side]) return null;
   const foe = other(side);
   const info = awayInfo(d)[foe];
-  if (info) return now >= info.endFrom ? { loser: foe, reason: "abandon" } : null;
+  if (info)
+    return now >= info.endFrom ? { loser: foe, reason: "abandon" } : null;
   const from = stallFrom(d);
   return from !== null && turn === foe && now >= from
     ? { loser: foe, reason: "stalled" }

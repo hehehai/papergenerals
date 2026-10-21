@@ -157,7 +157,10 @@ describe("room data", () => {
     // nobody away, no flag: nothing
     expect(deadlineOutcome(d, null, 1000)).toBeNull();
     // the flag fell: timeout
-    expect(deadlineOutcome(d, "r", 1000)).toEqual({ kind: "timeout", side: "r" });
+    expect(deadlineOutcome(d, "r", 1000)).toEqual({
+      kind: "timeout",
+      side: "r",
+    });
     // b left at 10 s; r here → b loses at 10 s + 3 min
     markAway(d, "b", 10_000);
     expect(deadlineOutcome(d, null, 10_000 + G - 1)).toBeNull();
@@ -205,7 +208,10 @@ describe("room data", () => {
     const at = 1000 + STALL_END_AFTER_MS;
     // red to move: black may end it; red may not
     expect(endableBy(d, "b", "r", at - 1)).toBeNull();
-    expect(endableBy(d, "b", "r", at)).toEqual({ loser: "r", reason: "stalled" });
+    expect(endableBy(d, "b", "r", at)).toEqual({
+      loser: "r",
+      reason: "stalled",
+    });
     expect(endableBy(d, "r", "r", at)).toBeNull();
     // the slow one left: the leaving rules apply (abandon, after 1.5 min away)
     markAway(d, "r", at);
@@ -215,7 +221,10 @@ describe("room data", () => {
     delete d.turnSince;
     expect(stallFrom(d)).toBe(1000 + STALL_END_AFTER_MS);
     // timed games: the clock decides
-    d.settings = { ...d.settings, timeControl: { initialMs: 60_000, incrementMs: 0 } };
+    d.settings = {
+      ...d.settings,
+      timeControl: { initialMs: 60_000, incrementMs: 0 },
+    };
     expect(stallFrom(d)).toBeNull();
     expect(endableBy(d, "b", "r", at + 1e9)).toBeNull();
   });
