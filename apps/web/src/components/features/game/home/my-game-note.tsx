@@ -136,7 +136,13 @@ export function LastGameNote({
   }, [game.code, signedIn]);
   if (!open) return null;
   const verdict =
-    game.outcome === "win" ? "win" : game.outcome === "loss" ? "lose" : "draw";
+    game.outcome === "win"
+      ? "win"
+      : game.outcome === "loss"
+        ? "lose"
+        : game.outcome === "void"
+          ? "void"
+          : "draw";
   const why =
     game.outcome === "loss" && game.reason === "abandon"
       ? c.abandonLoss({
@@ -148,7 +154,13 @@ export function LastGameNote({
       className={cn("px-5 pt-5 pb-4 font-hand text-ink", className)}
       data-testid="last-game-note"
       rotate={1.2}
-      tone={game.outcome === "win" ? "green" : "pink"}
+      tone={
+        game.outcome === "win"
+          ? "green"
+          : game.outcome === "void"
+            ? "yellow"
+            : "pink"
+      }
     >
       <p className="text-[1.2rem] text-ink-soft">
         {c.title({ code: game.code })}
@@ -159,6 +171,9 @@ export function LastGameNote({
       </p>
       <p className="text-[1.05rem] text-pencil">
         {words.variantName(game.variant)} · {c.moves({ n: String(game.ply) })}
+        {game.outcome === "win" && game.counted === false && (
+          <span data-testid="last-game-uncounted"> · {c.uncounted}</span>
+        )}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {Date.now() - game.endedAt < REVIEW_FOR_MS && (

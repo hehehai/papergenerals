@@ -677,6 +677,8 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
                   moves: [...s.moves, msg.move],
                   clocks: msg.clocks,
                   drawOffer: null,
+                  // (B5: the other side starts thinking now.)
+                  turnSince: msg.serverTime,
                 }
               : s
           );

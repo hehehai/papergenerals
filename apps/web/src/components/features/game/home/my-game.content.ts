@@ -46,6 +46,7 @@ const myGameContent = {
       ),
       moves: insert(t({ zh: "共 {{n}} 步", en: "{{n}} moves" })),
       review: t({ zh: "看看棋谱", en: "See the moves" }),
+      uncounted: t({ zh: "这盘不计胜场", en: "the win doesn’t count" }),
       ok: t({ zh: "知道了", en: "Got it" }),
     },
     rooms: {

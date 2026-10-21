@@ -69,6 +69,85 @@ const roomContent = {
       stay: t({ zh: "继续下棋", en: "Keep playing" }),
       away: t({ zh: "暂时离开", en: "Step away for now" }),
       resign: t({ zh: "认输并离开", en: "Resign and leave" }),
+      /** Before both moved (G1 phase 3): leaving only calls the game off. */
+      textEarly: insert(
+        t({
+          zh: "还没走棋呢。暂时离开的话，{{minutes}} 分钟内回来接着下；超过 {{minutes}} 分钟这盘就作废，不计胜负。",
+          en: "No moves yet. Step away and come back within {{minutes}} minutes to play on; after that the game is called off and doesn’t count.",
+        })
+      ),
+      abort: t({ zh: "取消对局并离开", en: "Call it off and leave" }),
+    },
+    /**
+     * Before both moved, 「认输」 is 「取消对局」 (G1 phase 3, §3.B3): the
+     * game is void, counted for nobody.
+     */
+    abort: {
+      button: t({ zh: "取消对局", en: "Call off" }),
+      title: t({ zh: "取消这盘对局？", en: "Call off this game?" }),
+      text: t({
+        zh: "还没走棋，取消后这盘作废，谁都不算输赢。",
+        en: "No moves yet: the game is void and counts for nobody.",
+      }),
+      yes: t({ zh: "取消对局", en: "Call it off" }),
+      no: t({ zh: "接着下", en: "Keep playing" }),
+    },
+    /**
+     * Untimed games: the side to move has not moved for 10 minutes (G1
+     * phase 3, §3.B5). To the one waiting: may end it; to the slow one: a nudge.
+     */
+    stall: {
+      title: insert(
+        t({
+          zh: "{{name}} 已经 {{minutes}} 分钟没走棋了",
+          en: "{{name}} hasn’t moved for {{minutes}} minutes",
+        })
+      ),
+      end: t({ zh: "结束对局", en: "End the game" }),
+      confirmTitle: t({ zh: "结束这盘对局？", en: "End this game?" }),
+      confirmText: insert(
+        t({
+          zh: "记作「对手不走棋」：{{name}} 输了这一盘，你这盘不计胜场。",
+          en: "It counts as “Opponent stopped moving”: {{name}} loses; the win doesn’t count for you.",
+        })
+      ),
+      confirmNo: t({ zh: "再等等", en: "Wait a bit more" }),
+      mine: t({
+        zh: "你已经很久没走了，对手现在可以结束对局",
+        en: "You haven’t moved for a long time — your opponent can end the game now",
+      }),
+    },
+    /** After the game, to its players: 「计不计入胜率」 (G1 phase 3, §3.E). */
+    counted: {
+      notCounted: t({
+        zh: "这盘不计入你的胜率",
+        en: "This game doesn’t count toward your win rate",
+      }),
+      why: {
+        void: t({ zh: "对局作废", en: "the game is void" }),
+        guest: t({
+          zh: "和游客的对局单独记",
+          en: "games against guests are listed apart",
+        }),
+        left: t({ zh: "对手离开了", en: "your opponent left" }),
+        stalled: t({ zh: "对手不走棋", en: "your opponent stopped moving" }),
+        short: t({
+          zh: "对局太短（双方各不到 10 步）",
+          en: "too short (under 10 moves each)",
+        }),
+        same_network: t({
+          zh: "你们在同一个网络",
+          en: "you were on the same network",
+        }),
+        same_device: t({
+          zh: "你们用过同一个浏览器",
+          en: "you have used the same browser",
+        }),
+        pair_limit: t({
+          zh: "24 小时内和同一个对手只算前 3 盘",
+          en: "only the first 3 games against the same opponent in 24 hours count",
+        }),
+      },
     },
     /** The opponent left the live game: the note with the countdown (G1). */
     away: {

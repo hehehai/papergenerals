@@ -1712,10 +1712,10 @@ describe("作废、长考上限、计不计入胜率 (G1 phase 3)", () => {
     }
     expect(a.messages().filter((m) => m.t === "moved")).toHaveLength(20);
   }
-  const move = (ply: number) =>
+  const move = (ply: number): ClientMessage =>
     ply % 2 === 0
-      ? ({ t: "move", from: [7, 2], to: [4, 2], ply } as const)
-      : ({ t: "move", from: [7, 9], to: [6, 7], ply } as const);
+      ? { t: "move", from: [7, 2], to: [4, 2], ply }
+      : { t: "move", from: [7, 9], to: [6, 7], ply };
 
   it("B3 「取消对局」: resigning before both moved voids the game, for nobody", async () => {
     const w = world();

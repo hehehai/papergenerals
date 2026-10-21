@@ -1,4 +1,4 @@
-import { type Side, other, variantOf } from "@papergenerals/game";
+import { canAbort, type Side, other, variantOf } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -52,6 +52,7 @@ import { useHoldUpdates } from "../../pwa/use-pwa";
 import { useNoticeText } from "./notice-text";
 import { AudienceBench } from "./audience-bench";
 import { AwayNote } from "./away-note";
+import { StallNote } from "./stall-note";
 import { ElsewherePanel } from "./elsewhere-panel";
 import { markRoomGame } from "@/game/my-game-hint";
 import { useLeaveGuard } from "./use-leave-guard";
@@ -258,6 +259,7 @@ export function RoomView({
   // Leaving mid-game asks first (G1): 继续下棋 / 暂时离开 / 认输并离开.
   useLeaveGuard({
     active: guardsLeaving(state),
+    early: !!state && canAbort(state.moves.length),
     resignAndWait: room.resignAndWait,
   });
   const inCheck = !!(playing && last?.check);
@@ -387,6 +389,7 @@ export function RoomView({
   };
 
   const drawPending = !!state.drawOffer && state.drawOffer === mySide;
+  const early = canAbort(state.moves.length);
   const actions = (size: "xs" | "sm") =>
     playing && mySide ? (
       <>
@@ -397,22 +400,43 @@ export function RoomView({
         >
           {drawPending ? c.actions.drawOffered : c.actions.offerDraw}
         </DoodleButton>
-        <DoodleButton
-          onClick={async () => {
-            const ok = await askConfirm({
-              title: c.actions.confirmResign.title.value,
-              description: c.actions.confirmResign.text.value,
-              confirmText: c.actions.resign.value,
-              cancelText: c.actions.confirmResign.no.value,
-              tone: "danger",
-            });
-            if (ok) room.send({ t: "resign" });
-          }}
-          size={size}
-          tone="red"
-        >
-          {c.actions.resign}
-        </DoodleButton>
+        {early ? (
+          // Before both moved: 「取消对局」 (void, G1 phase 3).
+          <DoodleButton
+            data-testid="abort-game"
+            onClick={async () => {
+              const ok = await askConfirm({
+                title: c.abort.title.value,
+                description: c.abort.text.value,
+                confirmText: c.abort.yes.value,
+                cancelText: c.abort.no.value,
+                tone: "danger",
+              });
+              if (ok) room.send({ t: "resign" });
+            }}
+            size={size}
+            tone="red"
+          >
+            {c.abort.button}
+          </DoodleButton>
+        ) : (
+          <DoodleButton
+            onClick={async () => {
+              const ok = await askConfirm({
+                title: c.actions.confirmResign.title.value,
+                description: c.actions.confirmResign.text.value,
+                confirmText: c.actions.resign.value,
+                cancelText: c.actions.confirmResign.no.value,
+                tone: "danger",
+              });
+              if (ok) room.send({ t: "resign" });
+            }}
+            size={size}
+            tone="red"
+          >
+            {c.actions.resign}
+          </DoodleButton>
+        )}
       </>
     ) : null;
 
@@ -698,6 +722,30 @@ export function RoomView({
                 onEnd={room.endGame}
               />
             )}
+            {playing &&
+              mySide &&
+              foeSide &&
+              !state.settings.timeControl &&
+              state.turnSince !== undefined &&
+              !foeAway &&
+              !state.away?.[mySide] &&
+              room.status === "open" && (
+                <StallNote
+                  className={
+                    turn === mySide
+                      ? "bottom-[14%] left-1/2 -translate-x-1/2"
+                      : wide
+                        ? "top-[30%] left-[calc(50%+190px)]"
+                        : "top-[30%] left-1/2 -translate-x-1/2"
+                  }
+                  key={state.turnSince}
+                  mine={turn === mySide}
+                  name={state.players[turn]?.name ?? ""}
+                  offset={room.clockOffset}
+                  onEnd={room.endGame}
+                  turnSince={state.turnSince}
+                />
+              )}
             {playing && mySide && state.drawOffer === other(mySide) && (
               <DrawOfferNote
                 className="top-[24%] left-1/2 -translate-x-1/2 lg:top-[30%] lg:left-[calc(50%-250px)] lg:translate-x-0"

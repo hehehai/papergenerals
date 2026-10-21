@@ -50,6 +50,24 @@ export function RoomResult({
   const verdict = verdictFor(result, me, state.reason);
   const winner = result === "draw" ? null : result;
   const variant = variantOf(state.settings);
+  // 「这盘不计入你的胜率」 (G1 phase 3): to the players, with the reason.
+  const counted = me ? state.counted : undefined;
+  const uncounted =
+    counted &&
+    me &&
+    !counted.counted[me] &&
+    counted.reason &&
+    counted.reason !== "void" ? (
+      <p
+        className="font-cute text-[16px] text-ink"
+        data-testid="result-uncounted"
+      >
+        {c.counted.notCounted}
+        <span className="block text-[14px] text-pencil">
+          {c.counted.why[counted.reason]}
+        </span>
+      </p>
+    ) : undefined;
   const { game } = useMemo(
     () => replay(state.moves, variant),
     [state.moves, variant]
@@ -143,6 +161,7 @@ export function RoomResult({
           </DoodleButton>
         )
       }
+      aside={uncounted}
       reason={state.reason}
       reasonText={words.reason(state.reason, verdict)}
       records={game.moves}

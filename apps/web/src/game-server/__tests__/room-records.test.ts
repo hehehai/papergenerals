@@ -204,7 +204,13 @@ const acct = (id: string) => ({
 function finished(over: Partial<RoomData> = {}, ply = 30): RoomData {
   const d = freshRoom(
     "WXYZ",
-    normalizeRoomSettings({ variant: "xiangqi", timeControl: null }),
+    normalizeRoomSettings({
+      variant: "xiangqi",
+      timeControl: null,
+      hostSide: "r",
+      allowCustomPieces: true,
+      listed: true,
+    }),
     "ann",
     T
   );
