@@ -164,22 +164,22 @@ export function OpenRoomsList({
 
   return (
     <>
-    {busy && (
-      <p
-        className="px-1 pb-1 font-hand text-lg text-crayon-red"
-        data-testid="open-rooms-busy"
+      {busy && (
+        <p
+          className="px-1 pb-1 font-hand text-lg text-crayon-red"
+          data-testid="open-rooms-busy"
+        >
+          {m.rooms.busy}
+        </p>
+      )}
+      <ul
+        className="grid gap-x-8 divide-y divide-dashed divide-[rgb(47_43_58/0.18)] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3 [&>li]:border-[rgb(47_43_58/0.18)] [&>li]:border-dashed md:[&>li]:border-b"
+        data-testid="open-rooms"
       >
-        {m.rooms.busy}
-      </p>
-    )}
-    <ul
-      className="grid gap-x-8 divide-y divide-dashed divide-[rgb(47_43_58/0.18)] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3 [&>li]:border-[rgb(47_43_58/0.18)] [&>li]:border-dashed md:[&>li]:border-b"
-      data-testid="open-rooms"
-    >
-      {rooms.map((r) => (
-        <OpenRoomRow busy={!!busy && r.code !== busy} key={r.code} room={r} />
-      ))}
-    </ul>
+        {rooms.map((r) => (
+          <OpenRoomRow busy={!!busy && r.code !== busy} key={r.code} room={r} />
+        ))}
+      </ul>
     </>
   );
 }

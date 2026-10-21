@@ -1459,7 +1459,11 @@ describe("一次只下一盘 (G1 phase 2)", () => {
     const { f } = await playing(w);
     const res = await w.resign("ABCD", host);
     expect(res.status).toBe(204);
-    expect(f.last("ended")).toEqual({ t: "ended", result: "b", reason: "resign" });
+    expect(f.last("ended")).toEqual({
+      t: "ended",
+      result: "b",
+      reason: "resign",
+    });
     expect((await w.mine(host)).playing).toBeNull();
     // nothing to resign (spectator / unknown): still 204, no harm
     expect((await w.resign("ABCD", fans[0]!)).status).toBe(204);

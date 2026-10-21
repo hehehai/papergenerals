@@ -4,7 +4,12 @@
  * this device only — asks only after sitting in a room game here lately, so
  * most home visits cost no request at all.
  */
-import { readString, removeKey, STORAGE_KEYS, writeString } from "@/lib/storage";
+import {
+  readString,
+  removeKey,
+  STORAGE_KEYS,
+  writeString,
+} from "@/lib/storage";
 
 /** As long as the server keeps an unseen result (PlayerRooms LAST_GAME_TTL_MS). */
 const HINT_FOR_MS = 7 * 24 * 60 * 60_000;
