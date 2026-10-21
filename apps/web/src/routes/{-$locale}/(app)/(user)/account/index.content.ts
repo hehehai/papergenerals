@@ -43,6 +43,39 @@ const accountOverviewContent = {
       lose: t({ zh: "负", en: "Lost" }),
       draw: t({ zh: "和", en: "Draw" }),
       plies: insert(t({ zh: "{{count}} 步", en: "{{count}} moves" })),
+      /** 防刷胜率 (G1 phase 3): what the win rate is made of. */
+      winRate: insert(t({ zh: "胜率 {{rate}}", en: "Win rate {{rate}}" })),
+      uncounted: insert(
+        t({
+          zh: "{{count}} 局不计入胜率",
+          en: "{{count}} not counted",
+        })
+      ),
+      guest: insert(
+        t({
+          zh: "和游客的对局（不计入胜率）：{{wins}} 胜 · {{losses}} 负 · {{draws}} 和",
+          en: "Against guests (not counted): {{wins}} W · {{losses}} L · {{draws}} D",
+        })
+      ),
+      void: t({ zh: "作废", en: "Void" }),
+      notCounted: t({ zh: "不计胜", en: "not counted" }),
+      why: {
+        void: t({ zh: "作废", en: "void" }),
+        guest: t({ zh: "对手是游客", en: "vs a guest" }),
+        left: t({ zh: "对手离开", en: "opponent left" }),
+        stalled: t({ zh: "对手不走棋", en: "opponent stopped moving" }),
+        short: t({ zh: "对局太短", en: "too short" }),
+        same_network: t({ zh: "同一个网络", en: "same network" }),
+        same_device: t({ zh: "同一个浏览器", en: "same browser" }),
+        pair_limit: t({
+          zh: "同一对手 24 小时第 4 盘起",
+          en: "4th+ game vs the same opponent in 24 h",
+        }),
+      },
+      how: t({
+        zh: "胜率只算计入的对局：对手离开、对局太短、同一网络或同一浏览器、和同一对手 24 小时内第 4 盘起赢的不计胜；输的照常计负。",
+        en: "The win rate only counts fair games: wins when the opponent left, very short games, the same network or browser, or a 4th game against the same opponent in 24 hours don’t count; losses always do.",
+      }),
     },
     editProfile: t({ zh: "编辑个人资料", en: "Edit profile" }),
     editProfileHint: t({

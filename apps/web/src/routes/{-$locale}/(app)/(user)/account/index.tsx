@@ -151,24 +151,56 @@ function VariantRecord({ variant }: { variant: Variant }) {
         <p className="mt-2 font-hand text-lg text-pencil">{c.none}</p>
       ) : (
         <>
-          <p className="mt-1 font-cute text-[1.5rem] text-ink tabular-nums">
+          <p
+            className="mt-1 font-cute text-[1.5rem] text-ink tabular-nums"
+            data-testid="record-line"
+          >
             {c.line({ wins: d.wins, losses: d.losses, draws: d.draws })}
             <span className="ml-2 font-hand text-base text-faint">
               {c.total(total)}
             </span>
           </p>
+          <p
+            className="font-hand text-base text-ink-soft"
+            data-testid="record-rate"
+            title={c.how.value}
+          >
+            {d.winRate !== null &&
+              c.winRate({ rate: `${Math.round(d.winRate * 100)}%` })}
+            {d.uncounted > 0 && (
+              <span className="text-faint">
+                {d.winRate !== null && " · "}
+                {c.uncounted({ count: d.uncounted })}
+              </span>
+            )}
+          </p>
+          {d.guest.games > 0 && (
+            <p
+              className="font-hand text-sm text-faint"
+              data-testid="record-guest"
+            >
+              {c.guest({
+                wins: d.guest.wins,
+                losses: d.guest.losses,
+                draws: d.guest.draws,
+              })}
+            </p>
+          )}
           <p className="mt-2 font-hand text-base text-faint">{c.recent}</p>
           <ul className="mt-1 space-y-1 font-cute text-[0.95rem] text-ink-soft">
             {d.recent.slice(0, 4).map((g) => {
               const outcome =
-                g.result === "draw"
-                  ? "draw"
-                  : g.result === g.side
-                    ? "win"
-                    : "lose";
+                g.uncountedReason === "void"
+                  ? "void"
+                  : g.result === "draw"
+                    ? "draw"
+                    : g.result === g.side
+                      ? "win"
+                      : "lose";
               return (
                 <li
                   className="flex flex-wrap items-baseline gap-x-2"
+                  data-testid="record-game"
                   key={g.id}
                 >
                   <span
@@ -185,13 +217,23 @@ function VariantRecord({ variant }: { variant: Variant }) {
                       ? c.win
                       : outcome === "lose"
                         ? c.lose
-                        : c.draw}
+                        : outcome === "void"
+                          ? c.void
+                          : c.draw}
                   </span>
                   <span>{c.vs({ name: g.opponent ?? "—" })}</span>
                   <span className="text-faint">
                     {words.side(g.side)} · {c.plies({ count: g.plyCount })} ·{" "}
                     {formatDate(g.endedAt, "—", locale)}
                   </span>
+                  {g.uncountedReason && g.uncountedReason !== "void" && (
+                    <span
+                      className="font-hand text-sm text-crayon-red"
+                      data-testid="record-uncounted"
+                    >
+                      {c.notCounted} · {c.why[g.uncountedReason]}
+                    </span>
+                  )}
                 </li>
               );
             })}

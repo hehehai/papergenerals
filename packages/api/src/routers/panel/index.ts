@@ -1,3 +1,4 @@
+import { fairPlayRouter } from "./fair-play";
 import { feedbackPanelRouter } from "./feedback";
 import { moderationPanelRouter } from "./moderation";
 import { statRouter } from "./stat";
@@ -10,4 +11,5 @@ export const panelRouter = {
   feedback: feedbackPanelRouter,
   storage: storageRouter,
   moderation: moderationPanelRouter,
+  fairPlay: fairPlayRouter,
 };

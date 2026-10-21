@@ -41,6 +41,11 @@ const data = {
       url: "/panel/moderation",
       icon: "i-hugeicons-shield-ban",
     },
+    {
+      title: "可疑对局",
+      url: "/panel/fair-play",
+      icon: "i-hugeicons-alert-02",
+    },
   ],
 };
 
