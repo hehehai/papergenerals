@@ -8,11 +8,19 @@ import {
   HOSTING_TTL_MS,
   hostingOf,
   isEmpty,
+  LAST_GAME_TTL_MS,
   lastExpiry,
   leave,
+  needsCheck,
+  PLAYING_CHECK_MS,
+  PLAYING_TTL_MS,
+  playingElsewhere,
   PRESENCE_TTL_MS,
   prune,
   removeHosting,
+  seenLast,
+  startPlaying,
+  stopPlaying,
 } from "../player-rooms-data";
 import {
   admit,
@@ -291,6 +299,50 @@ describe("PlayerRooms record", () => {
     expect(removeHosting(rec, "A")).toBe(true);
     expect(hostingOf(rec, 20)).toEqual(["B"]);
     expect(hostingOf(rec, 10 + HOSTING_TTL_MS)).toEqual([]);
+    expect(isEmpty(rec)).toBe(true);
+  });
+
+  it("one game at a time (G1): start, refuse another, stop, the unseen result", () => {
+    const rec = emptyRecord();
+    expect(startPlaying(rec, "A", 0)).toEqual({ ok: true });
+    expect(startPlaying(rec, "A", 100)).toEqual({ ok: true }); // a rematch: same room
+    expect(rec.playing).toEqual({ code: "A", since: 0, checkedAt: 100 });
+    expect(startPlaying(rec, "B", 200)).toEqual({ ok: false, code: "A" });
+    expect(playingElsewhere(rec, "A", 200)).toBeNull();
+    expect(playingElsewhere(rec, "B", 200)?.code).toBe("A");
+    expect(isEmpty(rec)).toBe(false);
+    const last = {
+      code: "A",
+      variant: "chess" as const,
+      outcome: "loss" as const,
+      reason: "abandon" as const,
+      opponent: "Mia",
+      ply: 12,
+      endedAt: 300,
+    };
+    expect(stopPlaying(rec, "B", null)).toBe(false); // not that game
+    expect(stopPlaying(rec, "A", last)).toBe(true);
+    expect(rec.playing).toBeUndefined();
+    expect(rec.last).toEqual(last);
+    expect(lastExpiry(rec)).toBe(300 + LAST_GAME_TTL_MS);
+    // a new game elsewhere keeps the note; the same room again drops it
+    expect(startPlaying(rec, "B", 400)).toEqual({ ok: true });
+    expect(rec.last).toEqual(last);
+    expect(seenLast(rec, "B")).toBe(false);
+    expect(seenLast(rec, "A")).toBe(true);
+    expect(stopPlaying(rec, "B", null)).toBe(true);
+    expect(isEmpty(rec)).toBe(true);
+  });
+
+  it("兜底过期: checked after 10 minutes, forgotten 12 hours after the last confirmation", () => {
+    const rec = emptyRecord();
+    startPlaying(rec, "A", 0);
+    expect(needsCheck(rec.playing!, PLAYING_CHECK_MS - 1)).toBe(false);
+    expect(needsCheck(rec.playing!, PLAYING_CHECK_MS)).toBe(true);
+    expect(lastExpiry(rec)).toBe(PLAYING_TTL_MS);
+    expect(prune(rec, PLAYING_TTL_MS - 1)).toBe(false);
+    expect(prune(rec, PLAYING_TTL_MS)).toBe(true);
+    expect(rec.playing).toBeUndefined();
     expect(isEmpty(rec)).toBe(true);
   });
 });

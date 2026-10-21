@@ -23,6 +23,8 @@ import {
   type ClientMessage,
   clientMessageSchemaFor,
   createGame,
+  type CurrentGame,
+  type FinishedGame,
   type EndReason,
   gameFromMoves,
   type GameResult,
@@ -63,7 +65,13 @@ import {
   removed,
   written,
 } from "./live-games";
-import { enterRoom, leaveRoom, stopHosting } from "./presence";
+import {
+  claimGame,
+  enterRoom,
+  leaveRoom,
+  releaseGame,
+  stopHosting,
+} from "./presence";
 import {
   type Admission,
   admit,
@@ -149,6 +157,13 @@ export class GameRoom extends DurableObject<Env> {
   /** When the last merged broadcast went out (0: not since waking up). */
   private lastEmoteFlush = 0;
   private recentEmotes: (EmoteReaction & { at: number })[] = [];
+  /**
+   * People here who play a game in another room (id → its code; G1): they
+   * can't take a seat here. Learnt when they come in (PlayerRooms), or
+   * when a game could not start because of it; lost on hibernation (the
+   * next visit asks again).
+   */
+  private elsewhere = new Map<string, string>();
   /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
   /** Since this instance woke up (dev diagnostics, see debugInfo). */
@@ -231,6 +246,39 @@ export class GameRoom extends DurableObject<Env> {
     };
   }
 
+  /**
+   * 「一次只下一盘」 check from PlayerRooms (G1): is `id` seated in a game
+   * in progress here?
+   */
+  async seatedInGame(id: string) {
+    return this.data?.status === "playing" && !!this.sideOf(id);
+  }
+
+  /** The home page's 「你还有一局在下」 (G1): my game here, or null. No ids. */
+  async gameFor(id: string): Promise<CurrentGame | null> {
+    const d = this.data;
+    const side = this.sideOf(id);
+    if (!d || d.status !== "playing" || !side) return null;
+    const foe = d.seats[other(side)];
+    const away = awayInfo(d);
+    const me = away[side];
+    const them = away[other(side)];
+    return {
+      code: d.code,
+      variant: d.settings.variant,
+      ply: this.game.moves.length,
+      side,
+      opponent: foe
+        ? { name: foe.name, avatar: avatarOf(foe), guest: foe.guest }
+        : null,
+      timeControl: d.settings.timeControl ?? null,
+      ...(me || them
+        ? { away: { ...(me ? { me } : {}), ...(them ? { foe: them } : {}) } }
+        : {}),
+      serverTime: Date.now(),
+    };
+  }
+
   // ------------------------------------------------------------ WebSocket / HTTP
 
   async fetch(request: Request): Promise<Response> {
@@ -251,9 +299,12 @@ export class GameRoom extends DurableObject<Env> {
           ? "send"
           : pathname.endsWith("/leave") && request.method === "POST"
             ? "leave"
-            : null;
+            : pathname.endsWith("/resign") && request.method === "POST"
+              ? "resign"
+              : null;
     if (!action) return new Response("Expected websocket", { status: 426 });
     if (action === "leave") return this.leaveFromElsewhere(identity, ip, code);
+    if (action === "resign") return this.resignFromElsewhere(identity, code);
 
     if (!this.data) {
       if (action === "send")
@@ -564,7 +615,8 @@ export class GameRoom extends DurableObject<Env> {
       case "rematch": {
         if (!side || d.status !== "ended") return;
         d.rematch[side] = true;
-        if (d.rematch.r && d.rematch.b) this.startRematch();
+        if (d.rematch.r && d.rematch.b && (await this.claimSeats(true)))
+          this.startRematch();
         await this.save();
         this.broadcastState();
         return;
@@ -631,6 +683,13 @@ export class GameRoom extends DurableObject<Env> {
       }
       case "sit": {
         if (side) return;
+        if (this.elsewhere.has(identity.id))
+          return this.reject(
+            conn,
+            "playing_elsewhere",
+            "你还有一局没下完，下完再来坐吧",
+            identity
+          );
         const free = this.vacant();
         if (!free.length)
           return this.reject(conn, "not_allowed", "现在没有空座");
@@ -730,15 +789,49 @@ export class GameRoom extends DurableObject<Env> {
       return false;
     }
     if (watch) return false;
+    // Playing in another room: watch only (「一次只下一盘」, G1).
+    if (this.elsewhere.has(identity.id)) return false;
     const side = seatFor(d, identity.id);
     if (!side) return false;
     d.seats[side] = seat;
-    if (d.seats.r && d.seats.b) {
+    if (d.seats.r && d.seats.b && (await this.claimSeats())) {
       this.startGame();
       // No longer one of the host's waiting rooms.
       if (d.hostId) await stopHosting(this.env, d.hostId, d.code);
     }
     return true;
+  }
+
+  /**
+   * 「一次只下一盘」 (G1): both players' PlayerRooms take this game before it
+   * starts. Someone playing elsewhere meanwhile: no game — before the
+   * first game they get up (and watch), before a rematch their 「再来一局」
+   * is withdrawn; the other one's claim is given back. Fails open.
+   */
+  private async claimSeats(rematch = false): Promise<boolean> {
+    const d = this.data!;
+    const seats = (["r", "b"] as const).map((side) => ({
+      side,
+      seat: d.seats[side]!,
+    }));
+    const results = await Promise.all(
+      seats.map(({ seat }) => claimGame(this.env, seat.id, d.code))
+    );
+    if (results.every((r) => r.ok)) {
+      for (const { seat } of seats) this.elsewhere.delete(seat.id);
+      return true;
+    }
+    for (const [i, { side, seat }] of seats.entries()) {
+      const r = results[i]!;
+      if (r.ok) {
+        await releaseGame(this.env, seat.id, d.code, null);
+        continue;
+      }
+      this.elsewhere.set(seat.id, r.code);
+      if (rematch) d.rematch[side] = false;
+      else d.seats[side] = null;
+    }
+    return false;
   }
 
   // ------------------------------------------------------------ who may come in
@@ -780,6 +873,9 @@ export class GameRoom extends DurableObject<Env> {
             : { code: "too_many_rooms_ip" },
       };
     d.present = { ...d.present, [identity.id]: ip };
+    if (listed.playing && listed.playing !== d.code)
+      this.elsewhere.set(identity.id, listed.playing);
+    else this.elsewhere.delete(identity.id);
     const again = check();
     if (!again.ok) await this.unlist(identity.id);
     return again;
@@ -849,6 +945,24 @@ export class GameRoom extends DurableObject<Env> {
     if (this.data) await this.dismiss(identity, { code: "left" });
     // Not listed by this room (gone, or never): clear the person's entry anyway.
     else await leaveRoom(this.env, code, identity.id, ip);
+    return new Response(null, { status: 204 });
+  }
+
+  /**
+   * `POST /api/rooms/:code/resign` — 「认输那一盘，来这里」 (G1): resign this
+   * room's game from another room's page. 204 when it is over (also when
+   * there was nothing to resign), 409 when they are not playing here.
+   */
+  private async resignFromElsewhere(
+    identity: Identity,
+    code: string
+  ): Promise<Response> {
+    const d = this.data;
+    const side = this.sideOf(identity.id);
+    if (d && side && d.status === "playing")
+      await this.end(other(side), "resign");
+    // Not (or no longer) their game here: clear a stale entry anyway.
+    else await releaseGame(this.env, identity.id, code, null);
     return new Response(null, { status: 204 });
   }
 
@@ -978,6 +1092,7 @@ export class GameRoom extends DurableObject<Env> {
       console.error("Failed to record game", error);
     }
     await this.save();
+    await this.releasePlayers(result, reason, now);
     this.broadcast({ t: "ended", result, reason });
     this.broadcastState();
     // The 「观众席」 they did not get while playing.
@@ -988,6 +1103,38 @@ export class GameRoom extends DurableObject<Env> {
           this.send(ws, { t: "chat_log", lines: this.chatFor(identity.id) });
       }
     await this.scheduleAlarm();
+  }
+
+  /**
+   * The game is over: both players are free for another (「一次只下一盘」);
+   * one who was not here gets the result on the home page later (§3.D).
+   */
+  private async releasePlayers(
+    result: GameResult,
+    reason: EndReason,
+    endedAt: number
+  ) {
+    const d = this.data!;
+    await Promise.all(
+      (["r", "b"] as const).map((side) => {
+        const seat = d.seats[side];
+        if (!seat) return undefined;
+        const foe = d.seats[other(side)];
+        const last: FinishedGame | null = this.isHere(seat.id)
+          ? null
+          : {
+              code: d.code,
+              variant: d.settings.variant,
+              outcome:
+                result === "draw" ? "draw" : result === side ? "win" : "loss",
+              reason,
+              opponent: foe?.name ?? "",
+              ply: this.game.moves.length,
+              endedAt,
+            };
+        return releaseGame(this.env, seat.id, d.code, last);
+      })
+    );
   }
 
   /**
@@ -1044,6 +1191,12 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     const side = this.sideOf(id);
     return !!d && !!side && d.status === "playing" && !!d.awayDeadline[side];
+  }
+
+  /** `you.elsewhere`: playing in another room, can't sit here (G1). */
+  private elsewhereField(id: string): { elsewhere?: string } {
+    const code = this.elsewhere.get(id);
+    return code && !this.sideOf(id) ? { elsewhere: code } : {};
   }
 
   /** `away` of the state, only when someone is (older clients ignore it). */
@@ -1206,6 +1359,7 @@ export class GameRoom extends DurableObject<Env> {
         id: this.keyOf(identity.id),
         host: identity.id === d.hostId,
         key: this.keyOf(identity.id),
+        ...this.elsewhereField(identity.id),
       },
     };
   }

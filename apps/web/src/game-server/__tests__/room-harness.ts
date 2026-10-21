@@ -153,7 +153,7 @@ export function roomRequest(
     ip = "1.1.1.1",
     body,
   }: {
-    action?: "ws" | "state" | "send" | "leave";
+    action?: "ws" | "state" | "send" | "leave" | "resign";
     watch?: boolean;
     ip?: string;
     body?: unknown;
@@ -168,7 +168,10 @@ export function roomRequest(
   return new Request(
     `http://room.test/api/rooms/${code}/${action}${watch ? "?watch=1" : ""}`,
     {
-      method: action === "send" || action === "leave" ? "POST" : "GET",
+      method:
+        action === "send" || action === "leave" || action === "resign"
+          ? "POST"
+          : "GET",
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     }

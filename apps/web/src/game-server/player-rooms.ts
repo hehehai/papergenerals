@@ -6,12 +6,19 @@
  * it when a person's first connection comes in / their last one goes, the
  * room API when creating a room. The rules are in player-rooms-data.ts.
  *
+ * Since G1 phase 2 a person's record also holds the game they play now
+ * (「一次只下一盘」: rooms write it when a game starts, clear it when it
+ * ends; an old entry is checked with its room before it blocks anything)
+ * and a result they were not there to see.
+ *
  * One stored value (`rec`); an alarm at the last expiry forgets everything
  * that nobody removed (rooms that never said goodbye, e.g. after a deploy).
  */
+import type { FinishedGame } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
 import {
   addHosting,
+  confirmPlaying,
   emptyRecord,
   enter,
   type EnterResult,
@@ -19,10 +26,16 @@ import {
   isEmpty,
   lastExpiry,
   leave,
+  needsCheck,
+  type PlayResult,
+  playingElsewhere,
   type PresenceRecord,
   prune,
   removeHosting,
   roomsOf,
+  seenLast,
+  startPlaying,
+  stopPlaying,
 } from "./player-rooms-data";
 
 const KEY = "rec";
@@ -39,15 +52,77 @@ export class PlayerRooms extends DurableObject<Env> {
     });
   }
 
-  /** Come into a room (`key`: code, or `<code>|<id>` for IPs). */
+  /**
+   * Come into a room (`key`: code, or `<code>|<id>` for IPs). For a person
+   * (`id` given) the answer also names the game they play in another room
+   * (`playing`), if any.
+   */
   async enter(
     key: string,
     seated: boolean,
-    limit: number
-  ): Promise<EnterResult> {
+    limit: number,
+    id?: string
+  ): Promise<EnterResult & { playing?: string }> {
     const result = enter(this.rec, key, seated, limit);
-    if (result.ok) await this.save();
+    if (!result.ok) return result;
+    const playing = id ? await this.elsewhere(id, key) : null;
+    await this.save();
+    return playing ? { ...result, playing } : result;
+  }
+
+  // ------------------------------------------------------------ 一次只下一盘 (G1)
+
+  /** A game starts in `code` for person `id`: refused (with the room) while another is on. */
+  async play(id: string, code: string): Promise<PlayResult> {
+    const other = await this.elsewhere(id, code);
+    if (other) return { ok: false, code: other };
+    const result = startPlaying(this.rec, code);
+    await this.save();
     return result;
+  }
+
+  /** The game in `code` is over; `last`: tell them the result later (they were away). */
+  async finish(code: string, last: FinishedGame | null) {
+    if (stopPlaying(this.rec, code, last)) await this.save();
+  }
+
+  /** My game in progress (checked with its room when old) and an unseen result. */
+  async current(id: string) {
+    const playing = await this.elsewhere(id, "");
+    if (prune(this.rec)) await this.save();
+    return { playing, last: this.rec.last ?? null };
+  }
+
+  /** The home page showed the result of `code`. */
+  async seen(code: string) {
+    if (seenLast(this.rec, code)) await this.save();
+  }
+
+  /**
+   * The room of the game person `id` plays elsewhere than `code`, or null.
+   * An entry not confirmed for PLAYING_CHECK_MS is asked about first (the
+   * room may have died without saying the game ended); a room that can't
+   * be reached keeps it until PLAYING_TTL_MS (see prune).
+   */
+  private async elsewhere(id: string, code: string): Promise<string | null> {
+    const entry = playingElsewhere(this.rec, code);
+    if (!entry) return null;
+    if (!needsCheck(entry)) return entry.code;
+    const ns = (this.env as Partial<Env>).GAME_ROOM;
+    if (!ns) return entry.code;
+    try {
+      const on = await ns.get(ns.idFromName(entry.code)).seatedInGame(id);
+      if (!on) {
+        stopPlaying(this.rec, entry.code, null);
+        await this.save();
+        return null;
+      }
+      confirmPlaying(this.rec, entry.code);
+      await this.save();
+    } catch (error) {
+      console.warn("[player-rooms] game check failed", error);
+    }
+    return entry.code;
   }
 
   async leave(key: string) {

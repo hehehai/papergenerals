@@ -94,6 +94,15 @@ function world() {
     get: lookup,
   };
   const rooms = new Map<string, { room: GameRoom; ctx: FakeCtx }>();
+  // PlayerRooms asks rooms whether an old game entry is still on (G1).
+  (env as unknown as Record<string, unknown>).GAME_ROOM = {
+    idFromName: (code: string) => code,
+    get: (code: string) => {
+      const r = rooms.get(code);
+      if (!r) throw new Error("no such room");
+      return r.room;
+    },
+  };
 
   async function open(
     code: string,
@@ -161,7 +170,33 @@ function world() {
     return room.fetch(roomRequest(code, identity, { action: "leave" }));
   }
 
-  return { env, people, rooms, open, join, say, close, poll, post, leave };
+  async function resign(code: string, identity: Identity) {
+    const { room } = rooms.get(code)!;
+    return room.fetch(roomRequest(code, identity, { action: "resign" }));
+  }
+
+  /** A person's PlayerRooms record now (G1). */
+  async function mine(identity: Identity) {
+    const entry = people.get(`p:${identity.id}`);
+    if (!entry) return { playing: null, last: null };
+    await entry.ctx.ready;
+    return entry.obj.current(identity.id);
+  }
+
+  return {
+    env,
+    people,
+    rooms,
+    open,
+    join,
+    say,
+    close,
+    poll,
+    post,
+    leave,
+    resign,
+    mine,
+  };
 }
 
 const stateOf = (ws: FakeSocket) => ws.last("state")!.state;
@@ -1384,5 +1419,167 @@ describe("离开与结束对局 (G1)", () => {
       clientMessageSchemaFor("xiangqi").safeParse({ t: "end_game", x: 1 })
         .success
     ).toBe(true);
+  });
+});
+
+describe("一次只下一盘 (G1 phase 2)", () => {
+  it("playing in one room: the invite link of another seats nobody, watching is fine; it says where", async () => {
+    const w = world();
+    const { h } = await playing(w);
+    expect(await w.mine(host)).toMatchObject({ playing: "ABCD" });
+    await w.open("EFGH", fans[0]!);
+    await w.join("EFGH", fans[0]!, { ip: "10.2.0.1" });
+    const there = await w.join("EFGH", host, { ip: "10.0.0.1" });
+    expect(stateOf(there).you.side).toBeNull();
+    expect(stateOf(there).you.elsewhere).toBe("ABCD");
+    expect(stateOf(there).status).toBe("waiting");
+    // a second page of the same person: still not seated
+    const again = await w.join("EFGH", host, { ip: "10.0.0.1" });
+    expect(stateOf(again).you.side).toBeNull();
+    // 「坐下来下一盘」 is refused too
+    await w.say("EFGH", there, { t: "sit" });
+    expect(there.last("error")?.code).toBe("playing_elsewhere");
+    expect(stateOf(there).you.side).toBeNull();
+    // others never see where they play
+    expect(JSON.stringify(stateOf(h))).not.toContain("elsewhere");
+    // the game over there ends: come back in and sit down
+    await w.say("ABCD", h, { t: "resign" });
+    expect(await w.mine(host)).toEqual({ playing: null, last: null });
+    await w.close("EFGH", there);
+    await w.close("EFGH", again);
+    const now = await w.join("EFGH", host, { ip: "10.0.0.1" });
+    expect(stateOf(now).you.side).not.toBeNull();
+    expect(stateOf(now).status).toBe("playing");
+    expect(stateOf(now).you.elsewhere).toBeUndefined();
+    expect(await w.mine(host)).toMatchObject({ playing: "EFGH" });
+  });
+
+  it("「认输那一盘，来这里」: resign from another room's page", async () => {
+    const w = world();
+    const { f } = await playing(w);
+    const res = await w.resign("ABCD", host);
+    expect(res.status).toBe(204);
+    expect(f.last("ended")).toEqual({ t: "ended", result: "b", reason: "resign" });
+    expect((await w.mine(host)).playing).toBeNull();
+    // nothing to resign (spectator / unknown): still 204, no harm
+    expect((await w.resign("ABCD", fans[0]!)).status).toBe(204);
+  });
+
+  it("the game can't start when a player started another meanwhile (their seat is freed)", async () => {
+    const w = world();
+    // host sits in a waiting room XXXX (alone)…
+    await w.open("XXXX", host);
+    const hx = await w.join("XXXX", host, { ip: "10.0.0.1" });
+    expect(stateOf(hx).you.side).toBe("r");
+    // …then plays in ABCD on another page
+    await w.open("ABCD", foe);
+    await w.join("ABCD", foe, { ip: "10.0.0.2" });
+    const h = await w.join("ABCD", host, { ip: "10.0.0.1" });
+    expect(stateOf(h).status).toBe("playing");
+    // someone takes the free seat of XXXX: no second game for host
+    const fx = await w.join("XXXX", fans[1]!, { ip: "10.0.0.3" });
+    expect(stateOf(fx).status).toBe("waiting");
+    expect(stateOf(hx).you.side).toBeNull();
+    expect(stateOf(hx).you.elsewhere).toBe("ABCD");
+    expect((await w.mine(fans[1]!)).playing).toBeNull(); // claim given back
+    expect((await w.mine(host)).playing).toBe("ABCD");
+  });
+
+  it("a rematch waits while one of them plays elsewhere", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    await w.say("ABCD", h, { t: "resign" });
+    // foe plays in another room meanwhile (page still open here)
+    await w.open("EFGH", fans[2]!);
+    await w.join("EFGH", fans[2]!, { ip: "10.2.0.2" });
+    await w.join("EFGH", foe, { ip: "10.0.0.2" });
+    await w.say("ABCD", f, { t: "rematch" });
+    await w.say("ABCD", h, { t: "rematch" });
+    expect(stateOf(h).status).toBe("ended");
+    expect(stateOf(h).rematch).toEqual({ r: true, b: false });
+    expect(stateOf(f).you.elsewhere).toBeUndefined(); // still seated here
+    expect((await w.mine(host)).playing).toBeNull();
+  });
+
+  it("a game that ends while you are away is told once (D); seen → gone", async () => {
+    const w = world();
+    const { h, f } = await playing(w);
+    await w.close("ABCD", f);
+    await w.say("ABCD", h, { t: "resign" });
+    const theirs = await w.mine(foe);
+    expect(theirs.playing).toBeNull();
+    expect(theirs.last).toEqual({
+      code: "ABCD",
+      variant: "xiangqi",
+      outcome: "win",
+      reason: "resign",
+      opponent: host.name,
+      ply: 0,
+      endedAt: Date.now(),
+    });
+    // the one who was there saw it: nothing to tell
+    expect((await w.mine(host)).last).toBeNull();
+    // and no ids in it
+    expect(JSON.stringify(theirs)).not.toContain(host.id);
+    await w.people.get(`p:${foe.id}`)!.obj.seen("ABCD");
+    expect((await w.mine(foe)).last).toBeNull();
+  });
+
+  it("abandon: the one who left learns it when back on the home page", async () => {
+    const w = world();
+    const { f } = await playing(w);
+    const left = Date.now();
+    await w.close("ABCD", f);
+    vi.setSystemTime(left + RECONNECT_GRACE_MS + 60);
+    await w.rooms.get("ABCD")!.room.alarm();
+    expect((await w.mine(foe)).last).toMatchObject({
+      outcome: "loss",
+      reason: "abandon",
+    });
+    expect((await w.mine(host)).last).toBeNull();
+  });
+
+  it("兜底过期: an old entry is checked with its room; an unreachable room is forgotten after 12 h", async () => {
+    const w = world();
+    await playing(w);
+    const p = w.people.get(`p:${host.id}`)!.obj;
+    // the room forgot the game (e.g. its storage was reset)
+    w.rooms.get("ABCD")!.room["data"]!.status = "ended";
+    expect((await p.current(host.id)).playing).toBe("ABCD"); // not old yet
+    vi.setSystemTime(Date.now() + 10 * 60_000);
+    expect((await p.current(host.id)).playing).toBeNull();
+    // a room that can't be reached: kept, then forgotten
+    expect(await p.play(host.id, "GONE")).toEqual({ ok: true });
+    vi.setSystemTime(Date.now() + 11 * 60_000);
+    expect((await p.current(host.id)).playing).toBe("GONE");
+    expect(await p.play(host.id, "NEWR")).toEqual({ ok: false, code: "GONE" });
+    vi.setSystemTime(Date.now() + 12 * 60 * 60_000);
+    expect((await p.current(host.id)).playing).toBeNull();
+    expect(await p.play(host.id, "NEWR")).toEqual({ ok: true });
+  });
+
+  it("gameFor: my game for the home page — names, the countdowns, no ids", async () => {
+    const w = world();
+    const { f } = await playing(w);
+    const room = w.rooms.get("ABCD")!.room;
+    expect(await room.gameFor(fans[0]!.id)).toBeNull();
+    const left = Date.now();
+    await w.close("ABCD", f);
+    const mineNow = await room.gameFor(host.id);
+    expect(mineNow).toMatchObject({
+      code: "ABCD",
+      variant: "xiangqi",
+      ply: 0,
+      side: "r",
+      opponent: { name: foe.name, guest: true },
+      timeControl: null,
+      away: { foe: { since: left } },
+    });
+    expect(await room.gameFor(foe.id)).toMatchObject({
+      side: "b",
+      away: { me: { since: left } },
+    });
+    expect(JSON.stringify(mineNow)).not.toContain(foe.id);
+    expect(JSON.stringify(mineNow)).not.toContain(host.id);
   });
 });

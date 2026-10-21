@@ -4,8 +4,12 @@
  * open — without the binding, or when the call errors, people get in (the
  * per-room limits still hold).
  */
-import { type PresenceRoom, ROOMS_PER_PERSON } from "@papergenerals/game";
-import type { EnterResult } from "./player-rooms-data";
+import {
+  type FinishedGame,
+  type PresenceRoom,
+  ROOMS_PER_PERSON,
+} from "@papergenerals/game";
+import type { EnterResult, PlayResult } from "./player-rooms-data";
 import { ROOMS_PER_IP } from "./player-rooms-data";
 
 type Stub = DurableObjectStub<import("./player-rooms").PlayerRooms>;
@@ -20,7 +24,8 @@ const ipStub = (env: Env, ip: string) => (ip ? stubOf(env, `ip:${ip}`) : null);
 const ipKey = (code: string, id: string) => `${code}|${id}`;
 
 export type PresenceVerdict =
-  | { ok: true }
+  /** `playing`: the person plays a game in that other room (G1). */
+  | { ok: true; playing?: string }
   | { ok: false; scope: "person"; rooms: PresenceRoom[]; limit: number }
   | { ok: false; scope: "ip" };
 
@@ -39,8 +44,8 @@ export async function enterRoom(
   const net = ipStub(env, ip);
   try {
     const [p, n] = await Promise.all([
-      person?.enter(code, seated, ROOMS_PER_PERSON) as
-        | Promise<EnterResult>
+      person?.enter(code, seated, ROOMS_PER_PERSON, id) as
+        | Promise<EnterResult & { playing?: string }>
         | undefined,
       net?.enter(ipKey(code, id), seated, ROOMS_PER_IP) as
         | Promise<EnterResult>
@@ -55,10 +60,48 @@ export async function enterRoom(
       if (p?.ok) await person?.leave(code);
       return { ok: false, scope: "ip" };
     }
+    if (p?.ok && p.playing) return { ok: true, playing: p.playing };
   } catch (error) {
     console.warn("[presence] enter failed, allowing", error);
   }
   return { ok: true };
+}
+
+/**
+ * 「一次只下一盘」: a game starts in `code` for `id`. Refused with the room
+ * of their other game; fails open (no binding / an error: allowed).
+ */
+export async function claimGame(
+  env: Env,
+  id: string,
+  code: string
+): Promise<PlayResult> {
+  try {
+    const result = (await personStub(env, id)?.play(id, code)) as
+      | PlayResult
+      | undefined;
+    return result ?? { ok: true };
+  } catch (error) {
+    console.warn("[presence] play failed, allowing", error);
+    return { ok: true };
+  }
+}
+
+/**
+ * The game in `code` is over (or did not start) for `id`; `last`: the
+ * result to tell them on the home page (they were not there). Never throws.
+ */
+export async function releaseGame(
+  env: Env,
+  id: string,
+  code: string,
+  last: FinishedGame | null
+) {
+  try {
+    await personStub(env, id)?.finish(code, last);
+  } catch (error) {
+    console.warn("[presence] finish failed", error);
+  }
 }
 
 /** Take `id` (listed from `ip`) out of room `code`. Never throws. */

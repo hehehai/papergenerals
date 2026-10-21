@@ -8,7 +8,7 @@ import type { EmoteId } from "./emotes";
 import type { PieceSetDesigns } from "./design";
 import type { Side } from "./board";
 import type { EndReason, GameResult, MoveRecord } from "./game";
-import { variantOf } from "./variant";
+import { type Variant, variantOf } from "./variant";
 import type {
   clientMessageSchema,
   roomSettingsSchema,
@@ -134,6 +134,47 @@ export interface AwayInfo {
   endFrom: number;
 }
 
+// ---------------------------------------------------------------- one game at a time (G1 phase 2)
+/**
+ * The game a person is playing now (docs/方案-离开与结束对局.md §3.C), for
+ * the home page's 「你还有一局在下」 note. No ids: names and the room code.
+ */
+export interface CurrentGame {
+  code: string;
+  variant: Variant;
+  /** Moves played so far. */
+  ply: number;
+  /** My side. */
+  side: Side;
+  opponent: { name: string; avatar: AvatarConfig; guest: boolean } | null;
+  /** Untimed: null. */
+  timeControl: TimeControl | null;
+  /** Me / the opponent away from the game (RoomState.away). */
+  away?: { me?: AwayInfo; foe?: AwayInfo };
+  /** Server time of this answer (for the countdowns). */
+  serverTime: number;
+}
+
+/**
+ * A game that ended while the person was not in the room (they left, the
+ * opponent resigned, time ran out…): told once on the home page (§3.D).
+ */
+export interface FinishedGame {
+  code: string;
+  variant: Variant;
+  outcome: "win" | "loss" | "draw";
+  reason: EndReason;
+  opponent: string;
+  ply: number;
+  endedAt: number;
+}
+
+/** `game.mine`: my game in progress, and a result I have not seen yet. */
+export interface MyGames {
+  playing: CurrentGame | null;
+  last: FinishedGame | null;
+}
+
 /**
  * Why a room did not let you in (or sent you away): WebSocket `denied`
  * (then the room closes the socket), HTTP 403 `{ denied }` when polling.
@@ -227,6 +268,11 @@ export interface RoomState {
     host?: boolean;
     /** My AudienceMember key (spectators: find myself on the bench). */
     key?: string;
+    /**
+     * I'm playing a game in another room (this code): I can't take a seat
+     * here until it is over — watching is fine (since G1 phase 2).
+     */
+    elsewhere?: string;
   };
   serverTime: number;
 }
@@ -294,6 +340,11 @@ export type RoomErrorCode =
    * when there is nothing to end (since G1).
    */
   | "cannot_end"
+  /**
+   * Taking a seat (「坐下来下一盘」) while playing in another room (since G1
+   * phase 2; RoomState.you.elsewhere has the room).
+   */
+  | "playing_elsewhere"
   /** Emotes: one every 3 seconds (since 观战 W2). */
   | "emote_too_fast"
   /**

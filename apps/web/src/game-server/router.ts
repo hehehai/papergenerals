@@ -11,9 +11,9 @@ import { allowRate } from "./rate";
 import { MAX_MESSAGE_BYTES } from "./room-limits";
 
 const ROOM_PATH =
-  /^\/api\/rooms\/([A-Za-z0-9]{4,8})\/(ws|state|send|leave|debug)$/;
+  /^\/api\/rooms\/([A-Za-z0-9]{4,8})\/(ws|state|send|leave|resign|debug)$/;
 
-type Action = "ws" | "state" | "send" | "leave" | "debug";
+type Action = "ws" | "state" | "send" | "leave" | "resign" | "debug";
 
 /**
  * Room endpoints, all authenticated the same way (Better Auth session, or a
@@ -23,6 +23,7 @@ type Action = "ws" | "state" | "send" | "leave" | "debug";
  * - `GET  /api/rooms/:code/state` polling fallback: current RoomState (+ chat)
  * - `POST /api/rooms/:code/send`  polling fallback: one ClientMessage
  * - `POST /api/rooms/:code/leave` leave this room from another page (3-room list)
+ * - `POST /api/rooms/:code/resign` resign my game here from another room's page (G1)
  * - `GET  /api/rooms/:code/debug` development only: DO diagnostics
  *
  * Rate limits (wrangler.toml): joins per person (RL_JOIN) and per IP
@@ -50,7 +51,7 @@ export async function handleRoomRequest(
     return new Response("Expected websocket", { status: 426 });
   if (action === "state" && request.method !== "GET")
     return new Response("Method not allowed", { status: 405 });
-  if (action === "send" || action === "leave") {
+  if (action === "send" || action === "leave" || action === "resign") {
     if (request.method !== "POST")
       return new Response("Method not allowed", { status: 405 });
   }
@@ -79,7 +80,7 @@ export async function handleRoomRequest(
           { status: 401 }
         );
 
-  if (action === "ws" || action === "leave") {
+  if (action === "ws" || action === "leave" || action === "resign") {
     const [byPerson, byIp] = await Promise.all([
       allowRate(env, "RL_JOIN", identity.id),
       allowRate(env, "RL_JOIN_IP", ip || "?"),
