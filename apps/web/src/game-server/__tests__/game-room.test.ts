@@ -1306,7 +1306,11 @@ describe("离开与结束对局 (G1)", () => {
     await w.close("ABCD", f);
     vi.setSystemTime(left + RECONNECT_GRACE_MS + 60);
     await w.rooms.get("ABCD")!.room.alarm();
-    expect(h.last("ended")).toEqual({ t: "ended", result: "r", reason: "abandon" });
+    expect(h.last("ended")).toEqual({
+      t: "ended",
+      result: "r",
+      reason: "abandon",
+    });
     expect(stateOf(h).away).toBeUndefined();
   });
 
@@ -1330,7 +1334,11 @@ describe("离开与结束对局 (G1)", () => {
     expect(h.last("ended")).toBeUndefined();
     // the host can now: the one who left loses
     await w.say("ABCD", h, { t: "end_game" });
-    expect(h.last("ended")).toEqual({ t: "ended", result: "r", reason: "abandon" });
+    expect(h.last("ended")).toEqual({
+      t: "ended",
+      result: "r",
+      reason: "abandon",
+    });
     // once over, nothing more to end
     await w.say("ABCD", h, { t: "end_game" });
     expect(h.last("error")?.code).toBe("cannot_end");

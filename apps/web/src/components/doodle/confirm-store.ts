@@ -45,8 +45,10 @@ export interface ChoiceOption<T extends string = string> {
 }
 
 /** `askChoice`: more than two answers, stacked; the first is the safe default. */
-export interface ChoiceOptions<T extends string = string>
-  extends Pick<ConfirmOptions, "title" | "description" | "tone" | "icon"> {
+export interface ChoiceOptions<T extends string = string> extends Pick<
+  ConfirmOptions,
+  "title" | "description" | "tone" | "icon"
+> {
   choices: ChoiceOption<T>[];
 }
 

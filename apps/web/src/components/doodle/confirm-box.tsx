@@ -130,32 +130,32 @@ export default function ConfirmBox({
             ))}
           </div>
         ) : (
-        <div className="dd-confirm-actions">
-          {!request.onlyConfirm && (
+          <div className="dd-confirm-actions">
+            {!request.onlyConfirm && (
+              <DoodleButton
+                data-testid="confirm-cancel"
+                disabled={busy}
+                onClick={() => void answerConfirm(false)}
+                ref={cancelRef}
+                seed={`confirm-no-${request.id}`}
+                shadow={false}
+              >
+                {request.cancelText ?? text.cancel}
+              </DoodleButton>
+            )}
             <DoodleButton
-              data-testid="confirm-cancel"
-              disabled={busy}
-              onClick={() => void answerConfirm(false)}
-              ref={cancelRef}
-              seed={`confirm-no-${request.id}`}
-              shadow={false}
+              data-testid="confirm-ok"
+              loading={busy}
+              onClick={() => void answerConfirm(true)}
+              ref={okRef}
+              seed={`confirm-yes-${request.id}`}
+              tone={danger ? "red" : "blue"}
             >
-              {request.cancelText ?? text.cancel}
+              {busy
+                ? (request.busyText ?? text.working)
+                : (request.confirmText ?? text.ok)}
             </DoodleButton>
-          )}
-          <DoodleButton
-            data-testid="confirm-ok"
-            loading={busy}
-            onClick={() => void answerConfirm(true)}
-            ref={okRef}
-            seed={`confirm-yes-${request.id}`}
-            tone={danger ? "red" : "blue"}
-          >
-            {busy
-              ? (request.busyText ?? text.working)
-              : (request.confirmText ?? text.ok)}
-          </DoodleButton>
-        </div>
+          </div>
         )}
       </DoodleCard>
     </div>

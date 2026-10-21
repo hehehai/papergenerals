@@ -536,7 +536,12 @@ export class GameRoom extends DurableObject<Env> {
         // 「不等了，结束对局」: the other player has been away long enough.
         const loser = side ? endableBy(d, side) : null;
         if (!loser)
-          return this.reject(conn, "cannot_end", "现在还不能结束对局", identity);
+          return this.reject(
+            conn,
+            "cannot_end",
+            "现在还不能结束对局",
+            identity
+          );
         await this.end(other(loser), "abandon");
         return;
       }

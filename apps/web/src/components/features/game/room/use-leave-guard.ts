@@ -11,7 +11,11 @@ import { useBlocker } from "@tanstack/react-router";
 import { useCallback, useRef } from "react";
 import { useIntlayer } from "react-intlayer";
 import { askChoice } from "@/components/doodle";
-import { type LeaveChoice, leaveOutcome, sameRoomPath } from "@/game/leave-rules";
+import {
+  type LeaveChoice,
+  leaveOutcome,
+  sameRoomPath,
+} from "@/game/leave-rules";
 
 export function useLeaveGuard({
   active,
