@@ -191,7 +191,8 @@ export function gpuTier(g: GpuSignals): {
  * Frame times the board measured (ms between frames drawn back to back:
  * moves, the camera, the start-up probe). Too slow → one tier down; on the
  * low tier and still very slow → the 2D board. Fast on a tier 自动 had
- * lowered → one up again (next page), never above what the device allows.
+ * lowered → one up again, never above what the device allows. (The store
+ * acts when two reports in a row agree, reportFrameTimes.)
  */
 export const SLOW_FRAME_MS = 50; // < 20 frames/s
 export const VERY_SLOW_FRAME_MS = 110; // < 9 frames/s
@@ -425,13 +426,26 @@ export function reportGpu(g: GpuSignals) {
 /** The last frame-time reports of this page (tests, the perf scripts). */
 export const frameReports: number[] = [];
 
+/** The last report's verdict: a tier changes only when two in a row agree. */
+let pending: QualityTier | null = null;
+
 export function reportFrameTimes(medianMs: number) {
   start();
   frameReports.push(Math.round(medianMs * 10) / 10);
   if (frameReports.length > 20) frameReports.shift();
   if (choice !== "auto" || snapshot.tier === "2d") return;
   const next = nextAutoTier(snapshot.tier, medianMs, ceiling());
-  if (next === snapshot.tier) return;
+  if (next === snapshot.tier) {
+    pending = null;
+    return;
+  }
+  // One heavy moment (a capture effect, shaders compiling) is not enough:
+  // the next report (the next move, a drag) must say the same.
+  if (pending !== next) {
+    pending = next;
+    return;
+  }
+  pending = null;
   setAutoTier(next, rank(next) > rank(snapshot.tier) ? "slow" : "measured");
 }
 
@@ -457,6 +471,7 @@ export function resetQualityForTests() {
   auto = null;
   sessionTier = null;
   gpuCap = null;
+  pending = null;
   reducedMotion = false;
   snapshot = { ...SERVER_QUALITY };
   listeners.clear();

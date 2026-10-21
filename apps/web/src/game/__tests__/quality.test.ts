@@ -180,8 +180,16 @@ describe("画质 store", () => {
     expect(getQuality()).toMatchObject({ choice: "auto", tier: "high" });
     let changes = 0;
     const off = subscribeQuality(() => changes++);
+    // one slow report is not enough (a heavy moment)…
+    reportFrameTimes(70);
+    expect(getQuality().tier).toBe("high");
+    reportFrameTimes(16);
+    reportFrameTimes(70);
+    expect(getQuality().tier).toBe("high");
+    // …two in a row are
     reportFrameTimes(70);
     expect(getQuality()).toMatchObject({ tier: "mid", reason: "slow" });
+    reportFrameTimes(70);
     reportFrameTimes(70);
     expect(getQuality().tier).toBe("low");
     expect(changes).toBe(2);
@@ -190,7 +198,9 @@ describe("画质 store", () => {
     );
     // fast again: one step back up; at the device's own tier the record goes
     reportFrameTimes(15);
+    reportFrameTimes(15);
     expect(getQuality().tier).toBe("mid");
+    reportFrameTimes(15);
     reportFrameTimes(15);
     expect(getQuality().tier).toBe("high");
     expect(storage.getItem("pg-board-quality-auto")).toBeNull();
@@ -201,12 +211,14 @@ describe("画质 store", () => {
     reportGpu({ renderer: "SwiftShader", maxTextureSize: 8192, caveat: true });
     expect(getQuality()).toMatchObject({ tier: "low", reason: "software" });
     reportFrameTimes(15);
+    reportFrameTimes(15);
     expect(getQuality().tier).toBe("low");
   });
 
   it("a picked tier is kept whatever the frames say; 自动 is written too (synced)", () => {
     setQualityChoice("high");
     expect(storage.getItem("pg-board-quality")).toBe("high");
+    reportFrameTimes(200);
     reportFrameTimes(200);
     expect(getQuality()).toMatchObject({ tier: "high", reason: "choice" });
     setQualityChoice("auto");
