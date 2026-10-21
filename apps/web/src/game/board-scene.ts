@@ -759,7 +759,10 @@ export class BoardScene implements BoardSurface {
       lifting ||
       this.input.pressed ||
       probing;
-    const fps = Math.max(lively ? LIVELY_FPS : 0, this.pieces.idleFps());
+    const fps = Math.max(
+      lively ? Math.min(LIVELY_FPS, this.quality.livelyFps) : 0,
+      this.pieces.idleFps()
+    );
     const boilTick = boilDue(now, this.lastBoil, this.quality.boilMs);
     if (
       !active &&

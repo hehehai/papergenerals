@@ -9,7 +9,7 @@
  * Drawing is on demand: the page and the board are drawn once per size into
  * a cached layer; a frame is that layer plus the marks, trails and pieces
  * (a few dozen image copies). Frames run only while something moves (or
- * lesson targets pulse, ~20 a second).
+ * lesson targets pulse, ~12 a second).
  *
  * Custom piece sets are not drawn here: the 2D board always shows classic
  * pieces (汉字 discs / chess silhouettes), like 「只看经典棋子」.
@@ -102,6 +102,8 @@ interface Trail {
   shown: number;
   alpha: number;
   seed: number;
+  /** Being drawn now (on every frame, not in the cached background). */
+  live: boolean;
 }
 
 interface Moving {
@@ -127,6 +129,13 @@ export class FlatBoard implements BoardSurface {
   private ctx: CanvasRenderingContext2D;
   /** The page and the board (drawn once per size / variant / side). */
   private page: HTMLCanvasElement;
+  /**
+   * What stays put between frames: the page, lesson marks, trails, target
+   * rings, the check ring, the keyboard cursor (redrawn when one changes).
+   * A frame is this, the pulsing targets, a trail being drawn and the pieces.
+   */
+  private back: HTMLCanvasElement;
+  private backDirty = true;
   private marksLayer: HTMLCanvasElement;
   private pulseLayer: HTMLCanvasElement;
   private sprites = new Map<string, HTMLCanvasElement>();
@@ -178,6 +187,7 @@ export class FlatBoard implements BoardSurface {
     this.canvas = document.createElement("canvas");
     this.ctx = this.canvas.getContext("2d")!;
     this.page = makeCanvas(1, 1);
+    this.back = makeCanvas(1, 1);
     this.marksLayer = makeCanvas(1, 1);
     this.pulseLayer = makeCanvas(1, 1);
     const el = this.canvas;
@@ -232,35 +242,35 @@ export class FlatBoard implements BoardSurface {
     this.board = cloneBoard(board);
     this.moving = [];
     this.fading = null;
-    this.invalidate();
+    this.inkChanged();
   }
 
   setSelection(square: Square | null, targets: Square[] = []) {
     this.selected = square;
     this.targets = square ? targets : [];
-    this.invalidate();
+    this.inkChanged();
   }
 
   markLastMove(from: Square, to: Square, side: Side) {
     this.trails.push(this.trail(from, to, side, 1));
     this.trails = this.trails.slice(-1);
-    this.invalidate();
+    this.inkChanged();
   }
 
   clearTrails() {
     this.trails = [];
-    this.invalidate();
+    this.inkChanged();
   }
 
   setCheck(square: Square | null) {
     this.check = square;
-    this.invalidate();
+    this.inkChanged();
   }
 
   setMarks(marks: readonly BoardMark[]) {
     this.marks = marks;
     this.drawMarkLayers();
-    this.invalidate();
+    this.inkChanged();
   }
 
   async playMove(
@@ -281,7 +291,9 @@ export class FlatBoard implements BoardSurface {
     const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
     for (const t of this.trails) t.alpha *= 0.45;
     const trail = this.trail(from, to, piece.side, 0);
+    trail.live = true;
     this.trails = [...this.trails.slice(-1), trail];
+    this.backDirty = true;
     this.moving = [
       { piece, from, to, t: 0, hop: 0 },
       ...companions.map((c) => ({
@@ -316,6 +328,8 @@ export class FlatBoard implements BoardSurface {
     this.moving = [];
     this.fading = null;
     trail.shown = 1;
+    trail.live = false;
+    this.inkChanged();
     onLand?.();
     const popAt = to;
     await this.tween(160, (t) => {
@@ -450,7 +464,7 @@ export class FlatBoard implements BoardSurface {
     }
     this.drawPage();
     this.drawMarkLayers();
-    this.invalidate();
+    this.inkChanged();
   }
 
   // ------------------------------------------------------------ layers
@@ -623,7 +637,7 @@ export class FlatBoard implements BoardSurface {
         r: 5 + Math.random() * 2.5,
       };
     });
-    return { from, to, side, dots, shown, alpha: 1, seed };
+    return { from, to, side, dots, shown, alpha: 1, seed, live: false };
   }
 
   // ------------------------------------------------------------ frames
@@ -631,6 +645,12 @@ export class FlatBoard implements BoardSurface {
   private invalidate() {
     this.dirty = true;
     this.loop?.wake();
+  }
+
+  /** Something in the cached background changed. */
+  private inkChanged() {
+    this.backDirty = true;
+    this.invalidate();
   }
 
   private tween(dur: number, fn: (t: number) => void) {
@@ -645,37 +665,59 @@ export class FlatBoard implements BoardSurface {
     this.tweens.advance(now);
     if (animating || this.dirty || this.pulsing) this.render(now);
     if (this.tweens.size > 0) return 0;
-    return this.pulsing ? 50 : 60_000;
+    // Pulsing lesson targets breathe slowly: ~12 frames a second is plenty.
+    return this.pulsing ? 80 : 60_000;
   };
 
   private render(now: number) {
     if (!this.w || !this.h) return;
     this.dirty = false;
+    if (this.backDirty) this.drawBack();
     const { ctx, dpr } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.page, 0, 0);
-    ctx.drawImage(this.marksLayer, 0, 0);
+    ctx.drawImage(this.back, 0, 0);
     if (this.pulsing) {
       ctx.globalAlpha = 0.5 + 0.5 * Math.sin((now / 1000) * 4.2) ** 2;
       ctx.drawImage(this.pulseLayer, 0, 0);
       ctx.globalAlpha = 1;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.drawTrails();
-    this.drawHints();
+    this.drawTrails(ctx, true);
     this.drawPieces();
-    this.drawCursor();
     if (!this.rendered) {
       this.rendered = true;
       this.firstFrameDone();
     }
   }
 
+  private drawBack() {
+    this.backDirty = false;
+    const c = this.back;
+    const W = this.canvas.width;
+    const H = this.canvas.height;
+    if (c.width !== W || c.height !== H) {
+      c.width = W;
+      c.height = H;
+    }
+    const ctx = c.getContext("2d")!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.page, 0, 0);
+    if (this.marks.length) ctx.drawImage(this.marksLayer, 0, 0);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.drawTrails(ctx, false);
+    this.drawHints(ctx);
+    this.drawCursor(ctx);
+  }
+
   /** Draw in the 3D overlay's units around a point: 1 step = OV_PX. */
-  private at(x: number, y: number, fn: (ctx: CanvasRenderingContext2D) => void) {
+  private at(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    fn: (ctx: CanvasRenderingContext2D) => void
+  ) {
     const [px, py] = this.point(x, y);
     const k = this.cell / OV_PX;
-    const { ctx } = this;
     ctx.save();
     ctx.translate(px, py);
     ctx.scale(k, k);
@@ -683,15 +725,16 @@ export class FlatBoard implements BoardSurface {
     ctx.restore();
   }
 
-  private drawTrails() {
-    const { ctx } = this;
+  /** The trails being drawn (`live`) or the others. */
+  private drawTrails(ctx: CanvasRenderingContext2D, live: boolean) {
     const k = this.cell / OV_PX;
     for (const t of this.trails) {
+      if (t.live !== live) continue;
       const color = Art.sideColor(t.side);
       ctx.save();
       ctx.globalAlpha = t.alpha;
       Art.setSeed(t.seed);
-      this.at(t.from[0], t.from[1], (c) =>
+      this.at(ctx, t.from[0], t.from[1], (c) =>
         Art.pencilCircle(c, 0, 0, 30, { color, width: 3, alpha: 0.7 })
       );
       ctx.fillStyle = color;
@@ -708,12 +751,12 @@ export class FlatBoard implements BoardSurface {
     }
   }
 
-  private drawHints() {
+  private drawHints(ctx: CanvasRenderingContext2D) {
     const board = this.board;
     if (this.check) {
       const [x, y] = this.check;
       Art.setSeed(x * 13 + y * 7 + 3);
-      this.at(x, y, (c) => {
+      this.at(ctx, x, y, (c) => {
         Art.pencilCircle(c, 0, 0, 50, {
           color: "#e03131",
           width: 6,
@@ -731,7 +774,7 @@ export class FlatBoard implements BoardSurface {
     const side = sel?.side ?? "r";
     Art.setSeed(this.selected[0] * 10 + this.selected[1] + 7);
     for (const [x, y] of this.targets)
-      this.at(x, y, (c) => {
+      this.at(ctx, x, y, (c) => {
         if (board[y]![x])
           Art.pencilCircle(c, 0, 0, 52, {
             color: "#e03131",
@@ -827,11 +870,11 @@ export class FlatBoard implements BoardSurface {
     ctx.globalAlpha = 1;
   }
 
-  private drawCursor() {
+  private drawCursor(ctx: CanvasRenderingContext2D) {
     if (!this.cursor) return;
     const [x, y] = this.cursor;
     Art.setSeed(5);
-    this.at(x, y, (c) =>
+    this.at(ctx, x, y, (c) =>
       Art.pencilCircle(c, 0, 0, 46, {
         color: "#1c7ed6",
         width: 4,
@@ -867,7 +910,7 @@ export class FlatBoard implements BoardSurface {
         Math.min(L.files - 1, Math.max(0, x + (this.cursor ? step[0] : 0))),
         Math.min(L.ranks - 1, Math.max(0, y + (this.cursor ? step[1] : 0))),
       ];
-      this.invalidate();
+      this.inkChanged();
     } else if ((e.key === "Enter" || e.key === " ") && this.cursor) {
       e.preventDefault();
       this.onSquareClick?.(this.cursor);
@@ -877,6 +920,6 @@ export class FlatBoard implements BoardSurface {
   private onBlur = () => {
     if (!this.cursor) return;
     this.cursor = null;
-    this.invalidate();
+    this.inkChanged();
   };
 }

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { toast } from "sonner";
-import { loadTurnstile, turnstileSiteKey } from "@/lib/turnstile";
+import {
+  loadTurnstile,
+  turnstileLastFailed,
+  turnstileSiteKey,
+} from "@/lib/turnstile";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,7 +50,8 @@ function TurnstileWidget({
   // The challenge prepared for the next submit failed. Its "failed" box would
   // read as the verdict on the request just sent, so it waits for a submit.
   const [failed, setFailed] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
+  // (Still failing from the last try: keep saying so while this one loads.)
+  const [loadFailed, setLoadFailed] = useState(turnstileLastFailed);
 
   useEffect(() => {
     const container = box.current;
@@ -61,6 +66,7 @@ function TurnstileWidget({
     loadTurnstile()
       .then((api) => {
         if (disposed) return;
+        setLoadFailed(false);
         widgetId = api.render(container, {
           sitekey: turnstileSiteKey!,
           action: TURNSTILE_ACTION,
@@ -222,13 +228,19 @@ export function useTurnstile() {
   const getToken = useCallback(async (): Promise<string | null | undefined> => {
     if (!turnstileSiteKey) return undefined;
     if (tokenRef.current) return tokenRef.current;
-    const loadFailed = loadFailedRef.current;
-    if (failedRef.current) {
-      // A failed background challenge (or api.js that did not load): start
-      // a fresh one now that someone is waiting, rather than wait for the
-      // widget's own retry.
+    if (loadFailedRef.current) {
+      // api.js is known not to load here: say so now (not after another
+      // wait) and try loading it again in the background for the next go.
       failedRef.current = false;
       loadFailedRef.current = false;
+      setChallenge((value) => value + 1);
+      toast.error(loadFailedMessage);
+      return null;
+    }
+    if (failedRef.current) {
+      // A failed background challenge: start a fresh one now that someone
+      // is waiting, rather than wait for the widget's own retry.
+      failedRef.current = false;
       setChallenge((value) => value + 1);
     }
     errorsWhileWaiting.current = 0;
@@ -257,9 +269,7 @@ export function useTurnstile() {
     if (!token)
       // It failed to load (again): say that, not 「还没完成」.
       toast.error(
-        gaveUp && (loadFailed || loadFailedRef.current)
-          ? loadFailedMessage
-          : timeoutMessage
+        gaveUp && loadFailedRef.current ? loadFailedMessage : timeoutMessage
       );
     return token;
   }, [loadFailedMessage, timeoutMessage]);

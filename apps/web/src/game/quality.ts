@@ -55,6 +55,8 @@ export interface QualityProfile {
   boilMs: number;
   /** Highest redraw rate of the pieces' idle animations; 0 = they stand still. */
   idleFps: number;
+  /** Redraw rate while a selected piece hops / lesson targets pulse. */
+  livelyFps: number;
   /** Texture anisotropy cap of the paper. */
   anisotropy: number;
 }
@@ -69,6 +71,7 @@ const PROFILES: Record<Tier3d, QualityProfile> = {
     paperPx: 96,
     boilMs: 125,
     idleFps: 30,
+    livelyFps: 30,
     anisotropy: 16,
   },
   mid: {
@@ -79,6 +82,7 @@ const PROFILES: Record<Tier3d, QualityProfile> = {
     paperPx: 80,
     boilMs: 125,
     idleFps: 15,
+    livelyFps: 30,
     anisotropy: 4,
   },
   // Still the notebook page and pencil lines: no shadows, no MSAA, a
@@ -91,6 +95,7 @@ const PROFILES: Record<Tier3d, QualityProfile> = {
     paperPx: 64,
     boilMs: 250,
     idleFps: 0,
+    livelyFps: 15,
     anisotropy: 1,
   },
 };
