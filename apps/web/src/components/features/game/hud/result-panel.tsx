@@ -156,7 +156,13 @@ function ResultSheet({
                 c.duration({ time: formatDuration(durationMs) })}
               {` · ${modeText}`}
             </p>
-            {players && <Versus players={players} winner={winner} />}
+            {players && (
+              <Versus
+                players={players}
+                voided={verdict === "void"}
+                winner={winner}
+              />
+            )}
           </div>
           <div className="ml-auto flex items-end gap-4">
             <Characters lastPiece={lastPiece} winner={winner} />
@@ -283,9 +289,12 @@ function Characters({
 function Versus({
   players,
   winner,
+  voided = false,
 }: {
   players: Record<Side, ResultPlayer | null>;
   winner: Side | null;
+  /** 对局作废: no 「和」 either (G1 phase 3). */
+  voided?: boolean;
 }) {
   const c = useIntlayer("result-panel");
   const words = useGameWords();
@@ -314,7 +323,7 @@ function Versus({
           </span>
           <span style={{ color: PAPER_INK[side] }}>
             {words.side(side)}
-            {won ? c.won : winner ? "" : c.drew}
+            {won ? c.won : winner || voided ? "" : c.drew}
           </span>
         </span>
       </div>
