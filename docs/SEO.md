@@ -72,6 +72,7 @@ createPageMeta({
 - 第一屏照旧是铅笔 loading（位置、大小不变，没有布局偏移）；
 - 下面（第一屏以外）是一段**服务端岛**：`<h1>`、一句话介绍、要点 / 课程内容、站内链接。HTML 由 `page-intro-html.ts` 在服务端拼出来（字典 `page-intro`），放在 `dangerouslySetInnerHTML` 里——浏览器水合时不比较 innerHTML，原样保留，页面代码加载完就整个换成真正的页面。`import.meta.env.SSR` 让这段代码和字典**不进浏览器的包**（0 字节、0 请求）。
 - 内容要和页面一致（改了页面的功能就改 `page-intro.content.ts`）。
+- 每个摘要有三块：一句话介绍和要点（`points` / `outline`）、**正文 `sections`**（小标题 + 段落，写真实功能，中文 ≥ 300 字、英文同等信息量；2026-10 起的草稿待审阅）、**一张真实截图** `image`（`public/images/intro/<页>-<zh|en>.jpg`，960×600，≤ 200 KB，alt 写明画面内容；来自 `docs/screenshots`，中英各一张）。`sections` 也进 `/llms-full.txt`。
 
 不要把 `pendingComponent` 加进代码分割（`vite.config.ts` 的 `codeSplittingOptions`）：`ssr: false` 的路由在服务端不加载拆出去的 chunk，摘要会被流式输出到页面最后的隐藏 div 里。
 
@@ -126,6 +127,7 @@ node scripts/seo-check.mjs --base https://papergenerals.com   # 只读，可以�
 - 每个公开页面 × 英中（英文不带前缀、中文 `/zh`）：200、`<html lang>`、标题 / 描述（有、不重复、长度）、canonical、hreflang、robots、Open Graph / Twitter 全套、分享图存在且是 1200×630 JPEG（< 300 KB）、一个非空 `<h1>`、标题不跳级（警告）、服务端文字够多（中文 ≥ 180 字、英文 ≥ 350 字符）、`<img>` 有 alt；
 - JSON-LD：能解析、`@context`、每种类型的必填字段、URL 是绝对 https、Offer 免费、每页该有的类型、FAQ 问答在页面上看得见，并对照 **schema.org 官方词汇表**（第一次运行下载到 `node_modules/.cache/pg-seo/`）检查每个类型和属性存在、属性属于这个类型；
 - noindex 页面（房间、登录、404、未知课程…，两种语言）：有 noindex、没有 canonical；
+- 地址：带尾斜杠的地址（`/learn/`、`/zh/`）301 到不带斜杠的；`/learn/<不是棋种>` 返回 404 状态（页面 noindex）；
 - 语言重定向：每个公开页的旧地址 `/en/...` → 301 到新地址；中文浏览器打开不带前缀的地址 → 302 `/zh/...`；没有 Accept-Language 的爬虫 → 200 英文；`?watch=1` 这类查询串保留；cookie 优先于浏览器语言；
 - sitemap = `SEO_PAGES` × 中英，lastmod、hreflang 对；
 - `src/routes/{-$locale}` 下每个路由文件都登记在 `SEO_PAGES` 或 `NOINDEX_PREFIXES` 里（加了页面忘了登记会失败）；

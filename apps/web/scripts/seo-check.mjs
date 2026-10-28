@@ -556,6 +556,9 @@ for (const page of SEO_PAGES)
     // a crawler (no Accept-Language) → the English page as is
     await expect("redirects", page.path, {}, 200);
   }
+  // one address per page: a trailing slash is a permanent redirect (not 307)
+  await expect("redirects", "/learn/", {}, 301, "/learn");
+  await expect("redirects", "/zh/", {}, 301, "/zh");
   await expect("redirects", "/en/r/7K3P?watch=1", {}, 301, "/r/7K3P?watch=1");
   await expect(
     "redirects",
@@ -590,6 +593,11 @@ for (const url of NOINDEX_PAGES) {
     fail(url, `not noindex (robots "${robots}", status ${res.status})`);
   if (doc.links.some((l) => l.rel === "canonical"))
     fail(url, "noindex page with a canonical");
+}
+// a game that doesn't exist: a real 404 status (the page is noindex too)
+for (const url of ["/learn/foo", "/zh/learn/foo"]) {
+  const { res } = await get(BASE + url);
+  if (res.status !== 404) fail(url, `status ${res.status} (expected 404)`);
 }
 {
   const { res, body } = await get(`${BASE}/offline`);
