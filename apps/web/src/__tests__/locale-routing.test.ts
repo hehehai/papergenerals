@@ -293,9 +293,9 @@ describe("routeLocale · trailing slash", () => {
       "/learn/chess?step=castling"
     );
     expect(outcome(req("/zh/")).location).toBe("/zh");
-    expect(outcome(req("/zh/learn/", { cookie: "INTLAYER_LOCALE=zh" })).location).toBe(
-      "/zh/learn"
-    );
+    expect(
+      outcome(req("/zh/learn/", { cookie: "INTLAYER_LOCALE=zh" })).location
+    ).toBe("/zh/learn");
   });
 
   it("the home page is not a trailing slash", () => {
