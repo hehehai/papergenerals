@@ -25,6 +25,7 @@
  * an extension: /sitemap.xml, /llms.txt, /sw.js…). Static files of public/
  * and the build are answered by Cloudflare's asset layer before the Worker.
  */
+import { isVariant } from "@papergenerals/game";
 import {
   browserLocale,
   cookieLocale,
@@ -69,12 +70,16 @@ export function routeLocale(request: Request): LocaleRouting {
     request.headers.get("upgrade")?.toLowerCase() !== "websocket";
   if (!page) return { kind: "next", request, headers: new Headers() };
 
+  // One address per page: `/learn/` → `/learn`, `/zh/` → `/zh` (301, for
+  // good; TanStack's own answer would be 307). Here, before the router.
+  const bare = path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
+
   const saved = cookieLocale(request.headers.get("cookie"));
-  const prefix = PREFIX.exec(path)?.[1] as SiteLocale | undefined;
+  const prefix = PREFIX.exec(bare)?.[1] as SiteLocale | undefined;
 
   if (prefix === "en") {
     // Old English address: the same page without the prefix, for good.
-    const rest = path.slice(3) || "/";
+    const rest = bare.slice(3) || "/";
     return {
       kind: "response",
       response: redirect(
@@ -84,6 +89,12 @@ export function routeLocale(request: Request): LocaleRouting {
       ),
     };
   }
+
+  if (bare !== path)
+    return {
+      kind: "response",
+      response: redirect(bare + url.search, 301),
+    };
 
   if (prefix === "zh") {
     const headers = new Headers();
@@ -106,6 +117,28 @@ export function routeLocale(request: Request): LocaleRouting {
     request,
     headers: new Headers({ vary: "Cookie, Accept-Language" }),
   };
+}
+
+/**
+ * `/learn/<not a game>` (and `/zh/learn/<…>`): there is no such lesson, so
+ * the answer is a 404 status. The page itself is a client-only page (ssr:
+ * false), which the router can't answer with a status, so the Worker sets it.
+ */
+export function withUnknownLessonStatus(response: Response, path: string) {
+  const m = /^(?:\/zh)?\/learn\/([^/]+)$/.exec(path);
+  if (!m || response.status !== 200) return response;
+  let game = m[1];
+  try {
+    game = decodeURIComponent(game);
+  } catch {
+    // a malformed escape: not a game either
+  }
+  if (isVariant(game)) return response;
+  return new Response(response.body, {
+    status: 404,
+    statusText: "Not Found",
+    headers: response.headers,
+  });
 }
 
 /** Adds the routing's outgoing headers (Set-Cookie, Vary) to a response. */

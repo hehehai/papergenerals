@@ -5,7 +5,7 @@ import { LessonPage } from "@/components/features/learn/lesson-view";
 import { LessonIntro } from "@/components/features/seo/page-intro";
 import { toLocale } from "@/lib/i18n";
 import { breadcrumbSchema, courseSchema, jsonLdScript } from "@/lib/json-ld";
-import { createPageMeta } from "@/lib/seo";
+import { createPageMeta, metaOf } from "@/lib/seo";
 
 /**
  * 新手教程 of one game: `/learn/xiangqi?step=horse`, `/learn/chess?step=castling`. The step in the address
@@ -17,11 +17,16 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/$variant")({
   // statically (both languages in this route's chunk, a few lines).
   head: ({ params }) => {
     const locale = toLocale(params.locale);
+    // `/learn/<anything else>`: the 404 status is set by the Worker
+    // (src/locale-routing.ts withUnknownLessonStatus); the page is the 404's.
+    if (!isVariant(params.variant))
+      return createPageMeta({
+        locale: params.locale,
+        ...metaOf(getIntlayer("not-found-page", locale)),
+        noIndex: true,
+      });
+    const variant = params.variant;
     const c = getIntlayer("learn-page", locale);
-    const known = params.variant === "chess" || params.variant === "xiangqi";
-    const variant = isVariant(params.variant)
-      ? params.variant
-      : DEFAULT_VARIANT;
     const page = variant === "chess" ? c.chess : c.xiangqi;
     const path = `/learn/${variant}`;
     return {
@@ -32,24 +37,20 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/$variant")({
         og: "learn",
         ogAlt: String(c.meta.ogAlt),
         url: path,
-        // `/learn/<anything else>` shows the 「no such lesson」 page
-        noIndex: !known,
       }),
-      scripts: known
-        ? [
-            jsonLdScript([
-              courseSchema(variant, locale, {
-                name: String(page.title),
-                description: String(page.description),
-              }),
-              breadcrumbSchema(locale, [
-                { name: String(c.crumbs.home), path: "/" },
-                { name: String(c.crumbs.learn), path: "/learn" },
-                { name: String(page.title), path },
-              ]),
-            ]),
-          ]
-        : [],
+      scripts: [
+        jsonLdScript([
+          courseSchema(variant, locale, {
+            name: String(page.title),
+            description: String(page.description),
+          }),
+          breadcrumbSchema(locale, [
+            { name: String(c.crumbs.home), path: "/" },
+            { name: String(c.crumbs.learn), path: "/learn" },
+            { name: String(page.title), path },
+          ]),
+        ]),
+      ],
     };
   },
   validateSearch: (s: Record<string, unknown>): { step?: string } =>

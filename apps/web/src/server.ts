@@ -6,7 +6,11 @@ import { handleRoomRequest } from "./game-server/router";
 import { CSP_NONCE_HEADER } from "./lib/csp-nonce";
 import { logMeter, meterEnv, meterOn } from "./server/cost-meter";
 import { isJunkPath, junkNotFound } from "./server/junk-paths";
-import { routeLocale, withLocaleHeaders } from "./locale-routing";
+import {
+  routeLocale,
+  withLocaleHeaders,
+  withUnknownLessonStatus,
+} from "./locale-routing";
 import {
   handleCspReport,
   newNonce,
@@ -24,9 +28,12 @@ async function render(request: Request) {
   const nonce = newNonce();
   const headers = new Headers(locale.request.headers);
   headers.set(CSP_NONCE_HEADER, nonce);
-  const response = withLocaleHeaders(
-    await handler.fetch(new Request(locale.request, { headers })),
-    locale.headers
+  const response = withUnknownLessonStatus(
+    withLocaleHeaders(
+      await handler.fetch(new Request(locale.request, { headers })),
+      locale.headers
+    ),
+    new URL(request.url).pathname
   );
   return { response, nonce };
 }
