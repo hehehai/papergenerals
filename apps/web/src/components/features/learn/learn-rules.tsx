@@ -63,10 +63,12 @@ function RulesCard({
       seed={`rules-${variant}`}
       tone="paper"
     >
-      <h3 className="flex items-center gap-2.5 font-brush text-[28px] leading-none text-ink">
+      <div className="flex items-center gap-2.5">
         <VariantIcon className="text-[34px]" variant={variant} />
-        {r.name}
-      </h3>
+        <h3 className="font-brush text-[28px] leading-none text-ink">
+          {r.headline}
+        </h3>
+      </div>
       <p className="font-read text-[15px] leading-relaxed text-ink-soft">
         {r.board}
       </p>
