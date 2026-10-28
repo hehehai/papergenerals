@@ -29,6 +29,16 @@ const pageIntroContent = {
         zh: "和纸上的小电脑下一盘中国象棋或国际象棋。",
         en: "Play xiangqi (Chinese chess) or chess against the little paper computer.",
       }),
+      image: {
+        src: t({
+          zh: "/images/intro/ai-zh.jpg",
+          en: "/images/intro/ai-en.jpg",
+        }),
+        alt: t({
+          zh: "人机对战设置页：选难度（新手、普通、高手、大师）、执子和计时，点「开局！」开始。",
+          en: "Play-the-computer setup page: pick a level (Beginner, Normal, Expert or Master), your side and the clock, then “Let’s play!”.",
+        }),
+      },
       points: [
         t({
           zh: "选好下什么棋、难度、执子和计时，点「开局！」就开始。",
@@ -103,6 +113,16 @@ const pageIntroContent = {
         zh: "亲手画一套自己的棋子，下棋时它们就像纸片立牌一样站在 3D 棋盘上。",
         en: "Draw your own set of pieces — in games they stand on the 3D board like paper cut-outs.",
       }),
+      image: {
+        src: t({
+          zh: "/images/intro/workshop-zh.jpg",
+          en: "/images/intro/workshop-en.jpg",
+        }),
+        alt: t({
+          zh: "棋子工坊画国际象棋的后：左边一笔一笔画线稿，右边实时显示 3D 纸片立牌。",
+          en: "Piece Workshop: a queen drawn line by line on the left, with the live 3D cut-out preview on the right.",
+        }),
+      },
       points: [
         t({
           zh: "一笔一笔画出每一种棋子，中国象棋和国际象棋共用一套。",
@@ -183,6 +203,16 @@ const pageIntroContent = {
         zh: "两位小老师豆豆和米粒一步一步教你下中国象棋：一共 19 步，每一步都有配音，有讲解、练习和小测验。",
         en: "Two little teachers, Doudou and Mili, teach you xiangqi step by step: 19 steps, every one voiced, with explanations, practice and quizzes.",
       }),
+      image: {
+        src: t({
+          zh: "/images/intro/xiangqi-zh.jpg",
+          en: "/images/intro/xiangqi-en.jpg",
+        }),
+        alt: t({
+          zh: "中国象棋新手教程第 17 步「一步杀②：马后炮」：左边是步骤和小老师的讲解，右边的 3D 手绘棋盘上标出要走的那一步。",
+          en: "Xiangqi lesson, step 17, mate in one with horse and cannon: the steps and teachers’ notes on the left, the move to play on the hand-drawn 3D board on the right.",
+        }),
+      },
       outline: [
         t({
           zh: "认识棋盘：楚河汉界、九宫，红先黑后。",
@@ -254,6 +284,16 @@ const pageIntroContent = {
         zh: "两位小老师豆豆和米粒一步一步教你下国际象棋：一共 20 步，每一步都有配音，有讲解、练习和小测验。",
         en: "Two little teachers, Doudou and Mili, teach you chess step by step: 20 steps, every one voiced, with explanations, practice and quizzes.",
       }),
+      image: {
+        src: t({
+          zh: "/images/intro/chess-zh.jpg",
+          en: "/images/intro/chess-en.jpg",
+        }),
+        alt: t({
+          zh: "国际象棋新手教程第 11 步「吃过路兵」：左边是步骤和小老师的讲解，右边的 3D 手绘棋盘上高亮标出可以走的格子。",
+          en: "Chess lesson, step 11, en passant: the steps and teachers’ notes on the left, the target square lit on the hand-drawn 3D board on the right.",
+        }),
+      },
       outline: [
         t({
           zh: "认识棋盘：摆好棋子，白方先走。",
