@@ -18,6 +18,7 @@ const learnRulesContent = {
     winTitle: t({ zh: "怎么算赢", en: "How to win" }),
     xiangqi: {
       name: t({ zh: "中国象棋", en: "Xiangqi (Chinese chess)" }),
+      headline: t({ zh: "中国象棋规则", en: "Xiangqi rules" }),
       board: t({
         zh: "棋盘有 9 条竖线、10 条横线，棋子走在线的交叉点上。中间的空白是「楚河 汉界」，两边各有一个画着斜线的「九宫」。红方先走，双方轮流各走一步。",
         en: "The board has 9 vertical and 10 horizontal lines, and the pieces stand on the points where they cross. The river runs through the middle, and each side has a palace marked with diagonals. Red moves first, then the players take turns.",
@@ -84,6 +85,7 @@ const learnRulesContent = {
     },
     chess: {
       name: t({ zh: "国际象棋", en: "Chess" }),
+      headline: t({ zh: "国际象棋规则", en: "Chess rules" }),
       board: t({
         zh: "棋盘是 8×8 共 64 个格子，棋子走在格子里。白方先走，双方轮流各走一步。（纸上谈兵里白方用朱红色画。）",
         en: "The board has 64 squares, 8 by 8, and the pieces stand on the squares. White moves first, then the players take turns. (On Paper Generals, White is drawn in vermilion.)",

@@ -112,13 +112,26 @@ function fullText(locale: AppLocale): string[] {
   const t = texts(locale);
   const h = HEAD[locale];
   const colon = h.colon;
-  const intro = (page: { title: unknown; lead: unknown }, list: unknown[]) => [
+  const intro = (
+    page: {
+      title: unknown;
+      lead: unknown;
+      sections?: { heading: unknown; paragraphs: unknown[] }[];
+    },
+    list: unknown[]
+  ) => [
     `### ${s(page.title)}`,
     "",
     s(page.lead),
     "",
     ...list.map((p) => `- ${s(p)}`),
     "",
+    // the page's own text (the same words as the page, in section order)
+    ...(page.sections ?? []).flatMap((sec) => [
+      `#### ${s(sec.heading)}`,
+      "",
+      ...sec.paragraphs.flatMap((p) => [s(p), ""]),
+    ]),
   ];
   const rules = (r: {
     name: unknown;

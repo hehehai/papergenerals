@@ -30,6 +30,9 @@ export function introHtml(kind: IntroKind, locale: AppLocale): string {
       : kind === "workshop"
         ? { ...c.workshop, list: c.workshop.points }
         : { ...c[kind], list: c[kind].outline };
+  const sections: { heading: unknown; paragraphs: unknown[] }[] = page.sections;
+  // A real screenshot of the page (public/images/intro, 960×600).
+  const image: { src: unknown; alt: unknown } = page.image;
   const links: [string, unknown][] = [
     ["/", c.links.home],
     ["/ai", c.links.ai],
@@ -46,7 +49,15 @@ export function introHtml(kind: IntroKind, locale: AppLocale): string {
     `<ul class="mt-2 list-disc space-y-1 pl-6 font-read text-[0.98rem] leading-relaxed text-ink-soft">`,
     ...page.list.map((item: unknown) => `<li>${esc(item)}</li>`),
     "</ul>",
-    `<nav class="mt-6 flex flex-wrap gap-x-5 gap-y-2">`,
+    `<figure class="mt-6"><img class="h-auto w-full" src="${esc(image.src)}" alt="${esc(image.alt)}" width="960" height="600" loading="lazy" decoding="async"></figure>`,
+    ...sections.flatMap((section) => [
+      `<h2 class="mt-7 font-read text-[1.2rem] font-semibold text-ink">${esc(section.heading)}</h2>`,
+      ...section.paragraphs.map(
+        (p) =>
+          `<p class="mt-2 font-read text-[1rem] leading-relaxed text-ink-soft">${esc(p)}</p>`
+      ),
+    ]),
+    `<nav class="mt-7 flex flex-wrap gap-x-5 gap-y-2">`,
     ...links.map(
       ([path, label]) =>
         `<a class="${LINK}" href="${esc(localizedPath(path, locale))}">${esc(label)}</a>`

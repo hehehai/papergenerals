@@ -1,6 +1,10 @@
 import { browserLocale, cookieLocale } from "@papergenerals/common/locale";
 import { describe, expect, it } from "vite-plus/test";
-import { routeLocale, withLocaleHeaders } from "../locale-routing";
+import {
+  routeLocale,
+  withLocaleHeaders,
+  withUnknownLessonStatus,
+} from "../locale-routing";
 
 const O = "https://papergenerals.com";
 const ZH_BROWSER = "zh-CN,zh;q=0.9,en;q=0.8";
@@ -122,7 +126,7 @@ describe("routeLocale · no prefix (English is the default)", () => {
 
 describe("routeLocale · /zh", () => {
   it("serves Chinese as is and remembers it", () => {
-    for (const path of ["/zh", "/zh/", "/zh/learn", "/zh/r/7K3P?watch=1"]) {
+    for (const path of ["/zh", "/zh/learn", "/zh/r/7K3P?watch=1"]) {
       const o = outcome(req(path, { "accept-language": EN_BROWSER }));
       expect(o).toMatchObject({ status: "next", path });
       expect(o.cookie).toMatch(
@@ -158,7 +162,7 @@ describe("routeLocale · old /en addresses", () => {
     expect(outcome(req("/en?create=room")).location).toBe("/?create=room");
     expect(outcome(req("/en/r/7K3P?watch=1")).location).toBe("/r/7K3P?watch=1");
     expect(outcome(req("/en/learn/chess/?step=castling")).location).toBe(
-      "/learn/chess/?step=castling"
+      "/learn/chess?step=castling"
     );
     // also when the cookie said zh before (the English link wins)
     expect(
@@ -274,5 +278,44 @@ describe("browser language", () => {
     expect(cookieLocale("XINTLAYER_LOCALE=zh")).toBeNull();
     expect(cookieLocale("INTLAYER_LOCALE=de")).toBeNull();
     expect(cookieLocale(null)).toBeNull();
+  });
+});
+
+describe("routeLocale · trailing slash", () => {
+  it("301 to the address without the slash (query kept)", () => {
+    expect(outcome(req("/learn/"))).toEqual({
+      status: 301,
+      location: "/learn",
+      cookie: null,
+      cache: "private, no-cache",
+    });
+    expect(outcome(req("/learn/chess/?step=castling")).location).toBe(
+      "/learn/chess?step=castling"
+    );
+    expect(outcome(req("/zh/")).location).toBe("/zh");
+    expect(
+      outcome(req("/zh/learn/", { cookie: "INTLAYER_LOCALE=zh" })).location
+    ).toBe("/zh/learn");
+  });
+
+  it("the home page is not a trailing slash", () => {
+    expect(outcome(req("/")).status).toBe("next");
+  });
+});
+
+describe("withUnknownLessonStatus", () => {
+  const ok = () => new Response("<html>x</html>", { status: 200 });
+
+  it("answers 404 for a game without a lesson, in both languages", () => {
+    for (const p of ["/learn/foo", "/zh/learn/foo", "/learn/%E0%A4%A"]) {
+      const r = withUnknownLessonStatus(ok(), p);
+      expect([p, r.status]).toEqual([p, 404]);
+    }
+  });
+
+  it("leaves real lessons, the chooser and other pages alone", () => {
+    for (const p of ["/learn/chess", "/zh/learn/xiangqi", "/learn", "/zh/ai"]) {
+      expect([p, withUnknownLessonStatus(ok(), p).status]).toEqual([p, 200]);
+    }
   });
 });

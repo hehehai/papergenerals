@@ -50,6 +50,12 @@ export function WorkshopIntro() {
 /** /learn/xiangqi, /learn/chess */
 export function LessonIntro() {
   const { variant } = useParams({ strict: false }) as { variant?: string };
-  // (an unknown game: the default course, like the lesson page)
-  return <IntroShell kind={variant === "xiangqi" ? "xiangqi" : "chess"} />;
+  // An unknown game (answered with 404): just the loader, no course summary.
+  if (variant !== "xiangqi" && variant !== "chess")
+    return (
+      <div className="flex min-h-[calc(100svh-4rem)] w-full items-center justify-center">
+        <Loader />
+      </div>
+    );
+  return <IntroShell kind={variant} />;
 }
