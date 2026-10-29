@@ -1572,7 +1572,7 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     if (!d) return false;
     const now = Date.now();
-    const row = forceRemove ? null : liveRow(d, this.liveView());
+    const row = forceRemove ? null : liveRow(d, this.liveView(), now);
     const plan = planLive(d.live, row, now);
     const before = d.live?.due;
     try {

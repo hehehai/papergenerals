@@ -53,6 +53,22 @@ export const LIVE_REFRESH_MS = 10 * 60_000;
  */
 export const LIVE_STALE_MS = 2 * LIVE_REFRESH_MS + 5 * 60_000;
 
+/**
+ * A game being played is listed only while it made progress this recently:
+ * its last move, or its start when nobody has moved yet. A game nobody moves
+ * in (a player who walked away, an untimed game left open) is left out and
+ * its row removed; the next move lists it again. Ended rows are not affected.
+ */
+export const LIVE_ACTIVE_WINDOW_MS = 2 * 60 * 60_000;
+
+/** When a room's game last made progress (ms): its last move, else its start. */
+export const progressAt = (d: RoomData): number =>
+  d.turnSince ?? d.startedAt ?? d.createdAt;
+
+/** Did a game last make progress within LIVE_ACTIVE_WINDOW_MS of `now`? */
+export const hasRecentProgress = (at: number, now: number) =>
+  now - at <= LIVE_ACTIVE_WINDOW_MS;
+
 /** What the room last wrote (stored in RoomData.live). */
 export interface LiveRecord {
   /** Key fields of the row written (null: not listed). */
@@ -96,13 +112,20 @@ export interface LiveView {
 }
 
 /** The room's row in 「正在对局」, or null when it is not listed. */
-export function liveRow(d: RoomData, view: LiveView): LiveRow | null {
+export function liveRow(
+  d: RoomData,
+  view: LiveView,
+  now = Date.now()
+): LiveRow | null {
   if (d.settings.listed === false || d.settings.allowSpectators === false)
     return null;
   const { r, b } = d.seats;
   let status: LiveRow["status"];
-  if (d.status === "playing" && r && b) status = "playing";
-  else if (d.status === "ended" && view.vacant > 0 && view.someoneHere)
+  if (d.status === "playing" && r && b) {
+    // Nothing moved for a long time: not listed (see LIVE_ACTIVE_WINDOW_MS).
+    if (!hasRecentProgress(progressAt(d), now)) return null;
+    status = "playing";
+  } else if (d.status === "ended" && view.vacant > 0 && view.someoneHere)
     status = "ended";
   else return null;
   const player = (s: RoomData["seats"]["r"]) =>
