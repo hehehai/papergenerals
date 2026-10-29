@@ -125,7 +125,13 @@ export function liveRow(
     // Nothing moved for a long time: not listed (see LIVE_ACTIVE_WINDOW_MS).
     if (!hasRecentProgress(progressAt(d), now)) return null;
     status = "playing";
-  } else if (d.status === "ended" && view.vacant > 0 && view.someoneHere)
+  } else if (
+    d.status === "ended" &&
+    view.vacant > 0 &&
+    view.someoneHere &&
+    !d.idleVoided
+  )
+    // (A game voided for lack of moves is not listed: nothing to sit down for.)
     status = "ended";
   else return null;
   const player = (s: RoomData["seats"]["r"]) =>

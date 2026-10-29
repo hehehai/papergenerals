@@ -121,6 +121,13 @@ describe("liveRow: a game with no progress is not listed", () => {
     expect(liveRow(d, view({ ply: 1 }), T0 + 5 * H + 1)).toBeNull();
   });
 
+  it("a game voided by the idle rule is not listed after the end", () => {
+    const d = playing();
+    d.status = "ended";
+    d.idleVoided = true;
+    expect(liveRow(d, view({ vacant: 1 }), T0 + H)).toBeNull();
+  });
+
   it("timed games too; ended rows keep their own rule", () => {
     const timed = playing({
       timeControl: { initialMs: 600_000, incrementMs: 0 },

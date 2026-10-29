@@ -105,6 +105,11 @@ export interface RoomData {
   devices?: Partial<Record<Side, string>>;
   /** The last game's 「计不计入胜率」 (told to its players). */
   counted?: Counting;
+  /**
+   * The last game was voided by the idle rule (IDLE_VOID_AFTER_MS): not
+   * listed in 「正在对局」. Cleared when the next game starts.
+   */
+  idleVoided?: boolean;
 }
 
 /** Chat lines kept per channel (「对局」 and 「观众席」). */
@@ -243,15 +248,35 @@ export function stallFrom(d: RoomData): number | null {
     : since + STALL_END_AFTER_MS;
 }
 
+/**
+ * An untimed game where nobody has moved for this long (since the last move,
+ * or since the start) is void (「作废」, counted for no one). Needs nobody's
+ * press, unlike 「不等了」 (STALL_END_AFTER_MS), so a game nobody plays any
+ * more ends and leaves 「正在对局」.
+ */
+export const IDLE_VOID_AFTER_MS = 24 * 60 * 60_000;
+
+/** When an untimed game becomes void for lack of moves (null: not such a game). */
+export function idleVoidAt(d: RoomData): number | null {
+  if (d.status !== "playing" || d.settings.timeControl) return null;
+  const since = d.turnSince ?? d.startedAt;
+  return since === null || since === undefined
+    ? null
+    : since + IDLE_VOID_AFTER_MS;
+}
+
 /** What the deadlines decide now (see `deadlineOutcome`). */
 export type DeadlineOutcome =
   | { kind: "timeout"; side: Side }
   | { kind: "end"; result: GameResult; reason: EndReason }
+  | { kind: "idle" }
   | null;
 
 /**
  * Clock flags and leave deadlines, in a fixed order (G1 phase 3, races
  * included — docs/方案-离开与结束对局.md §8.3):
+ *
+ * 0. An untimed game idle for IDLE_VOID_AFTER_MS is void (`idle`), first.
  *
  * 1. The earliest passed leave deadline decides: if the other player was
  *    not away at that moment, the one who left loses (`abandon`). If both
@@ -268,6 +293,8 @@ export function deadlineOutcome(
   now = Date.now()
 ): DeadlineOutcome {
   if (d.status !== "playing") return null;
+  const idle = idleVoidAt(d);
+  if (idle !== null && now >= idle) return { kind: "idle" };
   const dl = d.awayDeadline;
   const passed = (["r", "b"] as const)
     .filter((s) => dl[s] !== null && dl[s]! <= now)
@@ -366,6 +393,7 @@ export function startGame(d: RoomData, now = Date.now()) {
   delete d.counted;
   delete d.leftAt;
   delete d.vacancyToldAt;
+  delete d.idleVoided;
   const tc = d.settings.timeControl;
   d.clocks = tc ? { r: tc.initialMs, b: tc.initialMs, since: now } : null;
 }
@@ -421,6 +449,10 @@ export function nextAlarmAt(
     for (const t of Object.values(d.leftAt ?? {}))
       if (t + SEAT_FREE_AFTER_MS > now) times.push(t + SEAT_FREE_AFTER_MS + 50);
   }
+  // Untimed, nobody moving: the idle rule (deadlineOutcome).
+  const idle = idleVoidAt(d);
+  if (d.status === "playing" && idle !== null && idle > now)
+    times.push(idle + 50);
   // 「正在对局」: a throttled write (or refresh) of the room's row.
   if (d.live?.due) times.push(d.live.due);
   if (oldestPoll !== null)

@@ -1085,6 +1085,11 @@ export class GameRoom extends DurableObject<Env> {
     const outcome = deadlineOutcome(d, this.flagged(now), now);
     if (!outcome) return;
     if (outcome.kind === "end") return this.end(outcome.result, outcome.reason);
+    if (outcome.kind === "idle") {
+      // Nobody moved for a day: void, and no longer listed (room-data idleVoidAt).
+      d.idleVoided = true;
+      return this.end("draw", "aborted");
+    }
     const flag = outcome.side;
     d.clocks![flag] = 0;
     d.clocks!.since = now;
