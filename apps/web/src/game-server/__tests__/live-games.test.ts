@@ -13,7 +13,11 @@ import {
   SPECTATOR_LIMIT,
 } from "@papergenerals/game";
 import type { LiveGameRow } from "@papergenerals/db/schema/rooms";
+import { DatabaseSync } from "node:sqlite";
+import { migrate, sqliteD1 } from "@papergenerals/db/testing/sqlite-d1";
 import {
+  hasRecentProgress,
+  LIVE_ACTIVE_WINDOW_MS,
   LIVE_KEY_GAP_MS,
   LIVE_POSITION_GAP_MS,
   LIVE_POSITION_GRACE_MS,
@@ -28,6 +32,7 @@ import {
 import {
   handleLiveGamesRequest,
   liveCacheKey,
+  queryLiveGames,
   liveFilterOf,
   type LiveListDeps,
   toLiveGame,
@@ -95,6 +100,98 @@ describe("liveRow: who is listed", () => {
   it("carries no ids", () => {
     const row = liveRow(playing(), view());
     expect(JSON.stringify(row)).not.toContain("guest:");
+  });
+});
+
+describe("liveRow: a game with no progress is not listed", () => {
+  const H = 60 * 60_000;
+
+  it("playing: listed while its last move (or start) is within 2 hours", () => {
+    const d = playing(); // started at T0, nobody moved yet
+    expect(hasRecentProgress(T0, T0 + LIVE_ACTIVE_WINDOW_MS)).toBe(true);
+    expect(liveRow(d, view(), T0 + LIVE_ACTIVE_WINDOW_MS)).not.toBeNull();
+    expect(liveRow(d, view(), T0 + LIVE_ACTIVE_WINDOW_MS + 1)).toBeNull();
+  });
+
+  it("a move restarts the window (turnSince = the last move)", () => {
+    const d = playing();
+    d.moves.push({ from: { x: 0, y: 0 }, to: { x: 0, y: 1 } } as never);
+    d.turnSince = T0 + 3 * H;
+    expect(liveRow(d, view({ ply: 1 }), T0 + 4 * H)).not.toBeNull();
+    expect(liveRow(d, view({ ply: 1 }), T0 + 5 * H + 1)).toBeNull();
+  });
+
+  it("a game voided by the idle rule is not listed after the end", () => {
+    const d = playing();
+    d.status = "ended";
+    d.idleVoided = true;
+    expect(liveRow(d, view({ vacant: 1 }), T0 + H)).toBeNull();
+  });
+
+  it("timed games too; ended rows keep their own rule", () => {
+    const timed = playing({
+      timeControl: { initialMs: 600_000, incrementMs: 0 },
+    });
+    expect(liveRow(timed, view(), T0 + 3 * H)).toBeNull();
+    const ended = playing();
+    ended.status = "ended";
+    expect(liveRow(ended, view({ vacant: 1 }), T0 + 30 * H)?.status).toBe(
+      "ended"
+    );
+  });
+});
+
+describe("queryLiveGames: unmoved games left out (real SQL)", () => {
+  const NOW = T0 + 30 * 60 * 60_000;
+  const H = 60 * 60_000;
+
+  function insert(
+    sql: DatabaseSync,
+    r: {
+      code: string;
+      status?: string;
+      ply?: number;
+      startedAgo: number;
+      updatedAgo?: number;
+      variant?: string;
+    }
+  ) {
+    sql
+      .prepare(
+        `insert into live_games (code, variant, status, board, ply, turn, spectators,
+          vacant, started_at, updated_at) values (?, ?, ?, '', ?, 'r', 1, 0, ?, ?)`
+      )
+      .run(
+        r.code,
+        r.variant ?? "chess",
+        r.status ?? "playing",
+        r.ply ?? 0,
+        NOW - r.startedAgo,
+        NOW - (r.updatedAgo ?? 60_000)
+      );
+  }
+
+  it("a 25-hour game with no first move is hidden; the others are not", async () => {
+    const d1 = sqliteD1();
+    migrate(d1.sqlite);
+    const sql = d1.sqlite;
+    insert(sql, { code: "NW4H", startedAgo: 25 * H }); // the zombie row
+    insert(sql, { code: "FRSH", startedAgo: H / 2 }); // just started
+    insert(sql, { code: "MVGE", ply: 7, startedAgo: 25 * H }); // long game, moving
+    insert(sql, { code: "ENDD", status: "ended", startedAgo: 25 * H });
+    insert(sql, {
+      code: "XQZG",
+      variant: "xiangqi",
+      ply: 3,
+      startedAgo: 25 * H,
+    });
+    insert(sql, { code: "LDYK", startedAgo: 25 * H, updatedAgo: 40 * 60_000 });
+    const db = d1 as unknown as D1Database;
+    const codes = async (filter: LiveGamesFilter) =>
+      (await queryLiveGames(db, filter, NOW)).map((g) => g.code).sort();
+    expect(await codes("all")).toEqual(["ENDD", "FRSH", "MVGE", "XQZG"]);
+    expect(await codes("chess")).toEqual(["ENDD", "FRSH", "MVGE"]);
+    expect(await codes("xiangqi")).toEqual(["XQZG"]);
   });
 });
 

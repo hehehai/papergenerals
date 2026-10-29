@@ -11,8 +11,11 @@
  * - RL_LIVE_IP: 60 requests a minute per IP (the page asks every ~25 s).
  * - Rows not written for LIVE_STALE_MS are left out (a room that died
  *   without removing its row).
+ * - A game being played that never got its first move, started
+ *   LIVE_ACTIVE_WINDOW_MS ago, is left out (no progress since: the room
+ *   removes its row too, live-games.ts `liveRow`).
  */
-import { and, createDb, desc, eq, gt } from "@papergenerals/db";
+import { and, createDb, desc, eq, gt, gte, ne, or } from "@papergenerals/db";
 import { type LiveGameRow, liveGames } from "@papergenerals/db/schema/rooms";
 import {
   isRoomCode,
@@ -23,7 +26,7 @@ import {
   SPECTATOR_LIMIT,
   VARIANTS,
 } from "@papergenerals/game";
-import { LIVE_STALE_MS } from "./live-games";
+import { LIVE_ACTIVE_WINDOW_MS, LIVE_STALE_MS } from "./live-games";
 import { allowRate } from "./rate";
 
 export const LIVE_GAMES_PATH = "/api/live-games";
@@ -77,10 +80,23 @@ export async function queryLiveGames(
   now = Date.now()
 ): Promise<LiveGame[]> {
   const fresh = gt(liveGames.updatedAt, new Date(now - LIVE_STALE_MS));
+  // Kept: not a game still at its first move that started long ago. (Moves
+  // are not in D1: a game with moves is left to its room, see above.)
+  const started = new Date(now - LIVE_ACTIVE_WINDOW_MS);
   const rows = await createDb(db)
     .select()
     .from(liveGames)
-    .where(filter === "all" ? fresh : and(fresh, eq(liveGames.variant, filter)))
+    .where(
+      and(
+        fresh,
+        or(
+          ne(liveGames.status, "playing"),
+          ne(liveGames.ply, 0),
+          gte(liveGames.startedAt, started)
+        ),
+        filter === "all" ? undefined : eq(liveGames.variant, filter)
+      )
+    )
     // "playing" before "ended" (free seats), then the newest games.
     .orderBy(desc(liveGames.status), desc(liveGames.startedAt))
     .limit(LIVE_LIST_LIMIT);

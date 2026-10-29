@@ -10,6 +10,8 @@ import {
   deadlineOutcome,
   directoryEntry,
   endableBy,
+  idleVoidAt,
+  IDLE_VOID_AFTER_MS,
   markAway,
   flaggedSide,
   freshRoom,
@@ -227,5 +229,41 @@ describe("room data", () => {
     };
     expect(stallFrom(d)).toBeNull();
     expect(endableBy(d, "b", "r", at + 1e9)).toBeNull();
+  });
+
+  it("idle rule: an untimed game nobody moves in for a day is void, first", () => {
+    const d = room({ timeControl: null });
+    d.seats = { r: who("host"), b: who("guest") };
+    startGame(d, 1000);
+    const at = 1000 + IDLE_VOID_AFTER_MS;
+    expect(idleVoidAt(d)).toBe(at);
+    expect(deadlineOutcome(d, null, at - 1)).toBeNull();
+    expect(deadlineOutcome(d, null, at)).toEqual({ kind: "idle" });
+    // the alarm comes back then (50 ms after, like the other deadlines)
+    expect(nextAlarmAt(d, "r", null, 1000)).toBe(at + 50);
+    // a move restarts the day
+    d.turnSince = at - 60_000;
+    expect(idleVoidAt(d)).toBe(at - 60_000 + IDLE_VOID_AFTER_MS);
+    expect(deadlineOutcome(d, null, at)).toBeNull();
+    // older rooms without turnSince: from the start
+    delete d.turnSince;
+    expect(idleVoidAt(d)).toBe(at);
+  });
+
+  it("idle rule: not in timed games, nor when not playing", () => {
+    const timed = room();
+    timed.seats = { r: who("host"), b: who("guest") };
+    startGame(timed, 1000);
+    expect(idleVoidAt(timed)).toBeNull();
+    expect(
+      deadlineOutcome(timed, null, 1000 + 10 * IDLE_VOID_AFTER_MS)
+    ).toBeNull();
+    const d = room({ timeControl: null });
+    expect(idleVoidAt(d)).toBeNull(); // waiting
+    d.seats = { r: who("host"), b: who("guest") };
+    startGame(d, 1000);
+    d.status = "ended";
+    expect(idleVoidAt(d)).toBeNull();
+    expect(deadlineOutcome(d, null, 1000 + 10 * IDLE_VOID_AFTER_MS)).toBeNull();
   });
 });

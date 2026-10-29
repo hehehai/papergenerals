@@ -87,6 +87,7 @@ import { type Identity, resolveIdentity } from "../identity";
 import { GameRoom } from "../game-room";
 import { PlayerRooms } from "../player-rooms";
 import { PRESENCE_TTL_MS } from "../player-rooms-data";
+import { IDLE_VOID_AFTER_MS } from "../room-data";
 import { COOLDOWN_MS } from "../room-access";
 import {
   CLOSED,
@@ -1857,6 +1858,71 @@ describe("作废、长考上限、计不计入胜率 (G1 phase 3)", () => {
     await w.say("ACCT", b, { t: "end_game" });
     expect(b.last("error")?.code).toBe("cannot_end");
     expect(stateOf(a).status).toBe("playing");
+  });
+
+  it("idle rule: untimed, nobody moves for a day → void, and out of 「正在对局」", async () => {
+    const w = world();
+    const { a, b } = await accounts(w);
+    const { room, ctx } = w.rooms.get("ACCT")!;
+    const start = room["data"]!.startedAt!;
+    expect(live.writes.at(-1)?.row).toMatchObject({ status: "playing" });
+    // the runtime: alarms fire on their own (refresh, idle deadline)
+    const runAlarmsUntil = async (t: number) => {
+      while (ctx.storage.alarm !== null && ctx.storage.alarm <= t) {
+        vi.setSystemTime(ctx.storage.alarm);
+        ctx.storage.alarm = null;
+        await room.alarm();
+      }
+      vi.setSystemTime(t);
+    };
+    await runAlarmsUntil(start + IDLE_VOID_AFTER_MS - 1);
+    expect(room["data"]!.status).toBe("playing");
+    await runAlarmsUntil(start + IDLE_VOID_AFTER_MS + 50);
+    const d = room["data"]!;
+    expect(d.status).toBe("ended");
+    expect(d.result).toBe("draw");
+    expect(d.reason).toBe("aborted");
+    expect(a.last("ended")).toEqual({
+      t: "ended",
+      result: "draw",
+      reason: "aborted",
+    });
+    expect(b.last("ended")).toEqual({
+      t: "ended",
+      result: "draw",
+      reason: "aborted",
+    });
+    expect(records.games).toHaveLength(0); // no move: not kept (as before)
+    // the row is removed and not written again (nobody sits down: nothing listed)
+    expect(live.removes.at(-1)?.code).toBe("ACCT");
+    const writes = live.writes.length;
+    await runAlarmsUntil(start + IDLE_VOID_AFTER_MS + 60 * 60_000);
+    expect(live.writes).toHaveLength(writes);
+  });
+
+  it("idle rule: a move restarts the day (the game goes on)", async () => {
+    const w = world();
+    const { a, b } = await accounts(w);
+    const { room, ctx } = w.rooms.get("ACCT")!;
+    const start = room["data"]!.startedAt!;
+    const moveAt = start + IDLE_VOID_AFTER_MS - 60_000;
+    vi.setSystemTime(moveAt);
+    await w.say("ACCT", a, move(0));
+    expect(room["data"]!.turnSince).toBe(moveAt);
+    const runAlarmsUntil = async (t: number) => {
+      while (ctx.storage.alarm !== null && ctx.storage.alarm <= t) {
+        vi.setSystemTime(ctx.storage.alarm);
+        ctx.storage.alarm = null;
+        await room.alarm();
+      }
+      vi.setSystemTime(t);
+    };
+    await runAlarmsUntil(start + IDLE_VOID_AFTER_MS + 1000);
+    expect(room["data"]!.status).toBe("playing");
+    expect(b.messages().some((m) => m.t === "ended")).toBe(false);
+    await runAlarmsUntil(moveAt + IDLE_VOID_AFTER_MS + 50);
+    expect(room["data"]!.status).toBe("ended");
+    expect(room["data"]!.reason).toBe("aborted");
   });
 
   it("E: a short win does not count for the winner; the loss counts; told to the players only", async () => {
