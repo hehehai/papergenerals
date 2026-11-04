@@ -27,6 +27,14 @@ export default defineConfig({
     client: {
       build: {
         rolldownOptions: {
+          output: {
+            codeSplitting: {
+              // Everything the entry imports statically loads on every page
+              // anyway: one chunk instead of ~30 small ones (fewer requests
+              // and modulepreload links, better compression).
+              groups: [{ name: "app", tags: ["$initial"] }],
+            },
+          },
           treeshake: {
             // Index files that only re-export (`@/components/doodle`, …) have
             // no side effects. Saying so keeps a page's chunks to the parts it
