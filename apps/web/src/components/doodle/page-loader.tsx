@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 import { cn } from "@/lib/utils";
 import { LoaderDots, stripEllipsis } from "./loader";
@@ -10,6 +9,11 @@ import { LoaderDots, stripEllipsis } from "./loader";
  * (it is also what the server sends for `ssr: false` pages), shown after a
  * short delay so quick loads don't flash it; static under
  * `prefers-reduced-motion`.
+ *
+ * The words are drawn by CSS (`content: attr(data-label)`): people and
+ * screen readers get them as before, but they are not in the HTML text, so
+ * crawlers reading the server HTML of a page (home, the `ssr: false`
+ * pages' summaries) don't take 「Sharpening pencils」 for page content.
  */
 export function PageLoader({
   className,
@@ -17,7 +21,7 @@ export function PageLoader({
 }: {
   className?: string;
   /** What we wait for (a trailing 「…」 becomes the bouncing dots). */
-  label?: ReactNode;
+  label?: string;
 }) {
   const { pageLoading } = useIntlayer("ui-common");
   return (
@@ -97,7 +101,12 @@ export function PageLoader({
         </g>
       </svg>
       <p className="dd-page-loader-text">
-        {label === undefined ? pageLoading : stripEllipsis(label)}
+        <span
+          className="before:content-[attr(data-label)]"
+          data-label={String(
+            label === undefined ? pageLoading.value : stripEllipsis(label)
+          )}
+        />
         <LoaderDots />
       </p>
     </div>
