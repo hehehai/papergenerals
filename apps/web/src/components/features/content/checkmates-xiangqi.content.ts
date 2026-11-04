@@ -61,8 +61,8 @@ const checkmatesXiangqiPage = {
             en: "**The Horse stands two points in front of the General, the Cannon behind the Horse, all on one line.** The Cannon uses the Horse as its screen to give check, and the Horse covers the General's escape point to the side at the same time.",
           }),
           t({
-            zh: "将往前一步也躲不开，因为它还在这条线上。这是最有名的杀法，名字还变成了一句俗语。",
-            en: "Stepping forward doesn't help either — the General is still on the same line. It is the most famous pattern of all; in Chinese the name “horse-behind-cannon” has even become a saying.",
+            zh: "将往前一步也躲不开，因为它还在这条线上。这是最有名的杀法之一，「马后炮」三个字还变成了一句俗语，意思是「事后才出主意」。",
+            en: "Stepping forward doesn't help either — the General is still on the same line. It is one of the best-known patterns; in Chinese, “horse-behind-cannon” has even become a saying for advice that comes too late.",
           }),
         ],
         mistake: t({
