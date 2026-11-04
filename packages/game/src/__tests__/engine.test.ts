@@ -89,7 +89,9 @@ describe("engine board", () => {
     expect(enginePerft(pos, 3)).toBe(79666);
     expect(enginePerft(pos, 4)).toBe(3290240);
     expect(pos.toFen()).toBe(positionKey(initialBoard(), "r"));
-  });
+    // depth 4 walks ~3.3M positions (~3.5 s alone); `pnpm -r test` runs packages
+    // in parallel, so the default 5 s timeout was flaky.
+  }, 30_000);
 
   it("agrees with rules.ts on 200 random positions", () => {
     const rand = rng(7);
