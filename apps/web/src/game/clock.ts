@@ -5,9 +5,12 @@
  */
 import type { Side } from "@papergenerals/game";
 
-/** Side to move after `plies` half-moves (red / white moves first). */
-export const sideToMove = (plies: number): Side =>
-  plies % 2 === 0 ? "r" : "b";
+/**
+ * Side to move after `plies` half-moves (red / white moves first, unless a
+ * game from a position started with `first`).
+ */
+export const sideToMove = (plies: number, first: Side = "r"): Side =>
+  plies % 2 === 0 ? first : first === "r" ? "b" : "r";
 
 /**
  * What a running clock shows at `now`: its time at the start of the turn

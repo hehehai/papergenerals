@@ -1,0 +1,272 @@
+{
+  "ba-jiao-ma": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "c97d30a8da4a0d3a"
+  },
+  "ba-jiao-ma-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "bff47c198706ea68"
+  },
+  "bai-lian-jiang": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "8031a99acefc454d"
+  },
+  "bai-lian-jiang-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "8c7f750ddd90474a"
+  },
+  "chess-bishop": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "07b3b37e99dcec8b"
+  },
+  "chess-castling": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "46669a3ef05ef535"
+  },
+  "chess-checkmate": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "03c98c0d4b0a35a2"
+  },
+  "chess-en-passant": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "f68aec4a928cebd6"
+  },
+  "chess-king": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "660fef5e0085b933"
+  },
+  "chess-knight": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "a41d6dca8c826187"
+  },
+  "chess-pawn": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "cf239cda0d86575f"
+  },
+  "chess-promotion": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "1d1061b16032e939"
+  },
+  "chess-queen": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "900bf81415879faa"
+  },
+  "chess-rook": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "ebbdb60867db9253"
+  },
+  "chess-stalemate": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "e46bdc3df66b1c50"
+  },
+  "chess-start": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "50760b581f9e7380"
+  },
+  "da-dao-wan-xin": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "997cae2f2903dd76"
+  },
+  "da-dao-wan-xin-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "ddb3dc95e4b35324"
+  },
+  "ma-hou-pao": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "1184920a48bd3da6"
+  },
+  "ma-hou-pao-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "c3035e1794dbf3a2"
+  },
+  "men-gong": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "ac4a72459685d5de"
+  },
+  "men-gong-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "4c6cffe4e282af7f"
+  },
+  "opera-game-castled": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "4f7080c002d19dd9"
+  },
+  "opera-game-final": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "5793ed6dbda79bdc"
+  },
+  "opera-game-mate": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "6d9d6e1dca8238fb"
+  },
+  "opera-game-qb3": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "08c53d26d05723ae"
+  },
+  "opera-game-queen": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "4fd68145ce53e2dc"
+  },
+  "shuang-che-cuo": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "1bd6554188949e63"
+  },
+  "shuang-che-cuo-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "838248e9efb9a88d"
+  },
+  "tian-di-pao": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "d60d570bec8a4e53"
+  },
+  "tian-di-pao-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "262dbcf8b59fdb1b"
+  },
+  "tie-men-shuan": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "497916db08da32af"
+  },
+  "tie-men-shuan-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "6e7e886006b5bc84"
+  },
+  "wo-cao-ma": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "991da1e2bdf79786"
+  },
+  "wo-cao-ma-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "6ab97afb213d847f"
+  },
+  "xiangqi-cannon": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "a8fd1516fdc78dca"
+  },
+  "xiangqi-elephant": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "c3c35ccd2314b6a0"
+  },
+  "xiangqi-flying-general": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "80d3b73949c9d82e"
+  },
+  "xiangqi-horse": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "44f34c4cb7f8e17f"
+  },
+  "xiangqi-palace": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "682994e817edb71d"
+  },
+  "xiangqi-rook": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "06e513ccf4041df2"
+  },
+  "xiangqi-soldier": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "3eece0145412aca3"
+  },
+  "xiangqi-start": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "65acd2127b3ca26d"
+  },
+  "zhong-pao": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "a1e2b4bcd7c1f60e"
+  },
+  "zhong-pao-try": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "2e347ced764346b9"
+  }
+}

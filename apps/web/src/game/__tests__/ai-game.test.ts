@@ -4,6 +4,9 @@ import {
   type AiGameState,
   aiGameKey,
   aiGameOver,
+  aiStartTurn,
+  firstMover,
+  moverOf,
   clearAiGame,
   DEFAULT_AI_SETTINGS,
   loadAiGame,
@@ -270,5 +273,84 @@ describe("人机 setup defaults", () => {
     expect(loadAiSettings().variant).toBe("chess");
     useDeniedStorage();
     expect(loadAiSettings().variant).toBe("chess");
+  });
+});
+
+// 「从这个局面和电脑接着下」 (content pages → /ai?play=…&fen=…).
+// The Opera Game before 17.Rd8# (White to move, mate in one).
+const OPERA_17 = "1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w k - 0 17";
+// A xiangqi position with Black to move.
+const XQ_BLACK = "3ak4/4a4/9/9/9/9/9/9/4R4/3K5 b";
+
+describe("ai-game from a position", () => {
+  it("checks the position with the variant's rules", () => {
+    expect(aiStartTurn("chess", OPERA_17)).toBe("r");
+    expect(aiStartTurn("xiangqi", XQ_BLACK)).toBe("b");
+    // malformed, impossible, too long, not a string
+    expect(aiStartTurn("chess", "not a fen")).toBeNull();
+    expect(aiStartTurn("xiangqi", "9/9/9/9/9/9/9/9/9/9 w")).toBeNull();
+    expect(aiStartTurn("chess", `${"8/".repeat(40)}`)).toBeNull();
+    expect(aiStartTurn("chess", 42)).toBeNull();
+    // already over (checkmate after 17.Rd8#)
+    expect(
+      aiStartTurn(
+        "chess",
+        "1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17"
+      )
+    ).toBeNull();
+  });
+
+  it("starts, saves and replays a game from the position", () => {
+    const g = newAiGame(
+      { ...DEFAULT_AI_SETTINGS, variant: "chess", side: "b" },
+      { fen: OPERA_17, side: "r" }
+    );
+    expect(g.fen).toBe(OPERA_17);
+    expect(g.human).toBe("r");
+    expect(g.sideChoice).toBe("r");
+    expect(g.moves).toEqual([]);
+    // 17.Rd8# ends it.
+    const won = { ...g, moves: [mv(3, 0, 3, 7)] };
+    expect(aiGameOver(won)).toBe(true);
+    saveAiGame(won);
+    expect(loadAiGame("chess")?.fen).toBe(OPERA_17);
+    expect(unfinishedAiGames()).toEqual([]);
+  });
+
+  it("drops a saved game whose position is broken", () => {
+    const g = newAiGame(DEFAULT_AI_SETTINGS, { fen: OPERA_17, side: "r" });
+    expect(parseAiGame(JSON.stringify(g))?.fen).toBe(OPERA_17);
+    expect(parseAiGame(JSON.stringify({ ...g, fen: "rubbish" }))).toBeNull();
+    // A move that is illegal from that position.
+    expect(
+      parseAiGame(JSON.stringify({ ...g, moves: [mv(4, 1, 4, 3)] }))
+    ).toBeNull();
+  });
+
+  it("knows who moves first (black-first positions)", () => {
+    const g = newAiGame(
+      { ...DEFAULT_AI_SETTINGS, variant: "xiangqi" },
+      { fen: XQ_BLACK, side: "b" }
+    );
+    expect(firstMover(g)).toBe("b");
+    expect(firstMover(newAiGame(DEFAULT_AI_SETTINGS))).toBe("r");
+    expect([0, 1, 2].map((i) => moverOf("b", i))).toEqual(["b", "r", "b"]);
+  });
+
+  it("pauses the clock of the side to move in a black-first game", () => {
+    const g: AiGameState = {
+      ...newAiGame(
+        {
+          ...DEFAULT_AI_SETTINGS,
+          variant: "xiangqi",
+          timeControl: { initialMs: 60_000, incrementMs: 0 },
+        },
+        { fen: XQ_BLACK, side: "b" }
+      ),
+      turnStartedAt: 1000,
+    };
+    // No moves yet: Black's clock runs.
+    const paused = pausedAiGame(g, 11_000);
+    expect(paused.clocks).toEqual({ r: 60_000, b: 50_000 });
   });
 });

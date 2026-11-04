@@ -21,3 +21,4 @@ export { CHESS_START_FEN, ChessGame } from "./game";
 export { CHESS_PIECE_SYMBOLS } from "./symbols";
 export { squareName, squareOf } from "./squares";
 export { type ChessIllegalReason, whyIllegalChess } from "./explain";
+export { type ParsedPgn, parsePgn } from "./pgn";

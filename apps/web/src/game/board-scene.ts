@@ -539,7 +539,8 @@ export class BoardScene implements BoardSurface {
     onLand?: () => void,
     after?: Board
   ): Promise<void> {
-    if (!this.board) return;
+    // (a page that left keeps its queued animations: this scene is gone)
+    if (!this.board || this.disposed) return;
     const change = moveChanges(this.board, from, to, after);
     if (!change) return;
     const { piece, captured, companions, promoteTo } = change;

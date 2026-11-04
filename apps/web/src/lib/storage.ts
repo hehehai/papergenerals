@@ -57,6 +57,11 @@ export const STORAGE_KEYS = {
    * about 「你还有一局在下」 only then (game/my-game-hint.ts).
    */
   myGameHint: "pg-my-game",
+  /**
+   * Content pages (rules, checkmates, famous games): the reader's board, 3D
+   * or 2D (game/content-board.ts). Per device, like 画质.
+   */
+  contentBoard: "pg-content-board",
 } as const;
 
 /** `prefsMeta`: change times of synced settings on this device. */

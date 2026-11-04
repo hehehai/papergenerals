@@ -9,7 +9,11 @@
  * file keeps the two languages' facts together. See docs/SEO.md.
  */
 import { site } from "@papergenerals/common";
+import { boardFromFen, notation, wxfNotation } from "@papergenerals/game";
 import { getIntlayer } from "intlayer";
+import { plainText } from "@/content/markup";
+import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
+import { OPERA_GAME } from "@/content/games/chess/opera-game";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { SEO_PAGES } from "@/lib/seo-pages";
 
@@ -33,6 +37,11 @@ function texts(locale: AppLocale) {
     ai: getIntlayer("ai-page", locale),
     privacy: getIntlayer("privacy-page", locale),
     terms: getIntlayer("terms-page", locale),
+    rulesXiangqi: getIntlayer("rules-xiangqi-page", locale),
+    rulesChess: getIntlayer("rules-chess-page", locale),
+    checkmates: getIntlayer("checkmates-xiangqi-page", locale),
+    vs: getIntlayer("xiangqi-vs-chess-page", locale),
+    opera: getIntlayer("game-opera-game-page", locale),
   };
 }
 
@@ -58,6 +67,25 @@ function pageLinks(locale: AppLocale): string[] {
     line(t.learn.crumbs.learn, "/learn", t.learn.meta.description),
     line(t.learn.chess.title, "/learn/chess", t.learn.chess.description),
     line(t.learn.xiangqi.title, "/learn/xiangqi", t.learn.xiangqi.description),
+    "",
+    `## ${h.guides}`,
+    "",
+    line(
+      t.rulesXiangqi.title,
+      "/rules/xiangqi",
+      t.rulesXiangqi.meta.description
+    ),
+    line(t.rulesChess.title, "/rules/chess", t.rulesChess.meta.description),
+    line(
+      t.checkmates.title,
+      "/checkmates/xiangqi",
+      t.checkmates.meta.description
+    ),
+    line(t.vs.title, "/xiangqi-vs-chess", t.vs.meta.description),
+    "",
+    `## ${h.famous}`,
+    "",
+    line(t.opera.title, "/games/chess/opera-game", t.opera.meta.description),
     "",
     `## ${h.about}`,
     "",
@@ -197,6 +225,110 @@ function fullText(locale: AppLocale): string[] {
       "",
       ...g.items.flatMap((i) => [`**${s(i.question)}**`, "", s(i.answer), ""]),
     ]),
+    `## ${h.articles}`,
+    "",
+    ...articles(locale),
+  ];
+}
+
+/** Paragraphs of a content page without their markup. */
+const paras = (items: readonly unknown[]) =>
+  items.flatMap((p) => [plainText(s(p)), ""]);
+
+/** The content pages in full (rules, checkmates, comparison, famous games). */
+function articles(locale: AppLocale): string[] {
+  const t = texts(locale);
+  const h = HEAD[locale];
+  const colon = h.colon;
+  const page = (
+    title: unknown,
+    path: string,
+    lead: unknown,
+    sections: readonly {
+      heading: unknown;
+      paragraphs: readonly unknown[];
+    }[]
+  ) => [
+    `### ${s(title)}`,
+    "",
+    url(path, locale),
+    "",
+    plainText(s(lead)),
+    "",
+    ...sections.flatMap((sec) => [
+      `#### ${s(sec.heading)}`,
+      "",
+      ...paras(sec.paragraphs),
+    ]),
+  ];
+  const verdict = (v: { title: unknown; items: readonly unknown[] }) => [
+    `#### ${s(v.title)}`,
+    "",
+    ...v.items.map((i) => `- ${plainText(s(i))}`),
+    "",
+  ];
+  const c = t.checkmates;
+  const mates = XIANGQI_MATES.flatMap((m, i) => {
+    const p = c.patterns[i]!;
+    const { board } = boardFromFen(m.fen);
+    const answer =
+      locale === "en"
+        ? wxfNotation(board, m.solution)
+        : notation(board, m.solution);
+    return [
+      `#### ${i + 1}. ${s(p.name)} (${s(p.other)})`,
+      "",
+      ...paras(p.paragraphs),
+      `${s(c.mistakeLabel)}${colon}${plainText(s(p.mistake))}`,
+      "",
+      `${s(h.puzzle)}${colon}${s(c.prompt)} FEN: ${m.fen} · ${s(h.answer)}${colon}${answer}`,
+      "",
+    ];
+  });
+  const o = t.opera;
+  const sanText = OPERA_GAME.san
+    .map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}.${san}` : san))
+    .join(" ");
+  return [
+    ...page(
+      t.rulesXiangqi.title,
+      "/rules/xiangqi",
+      t.rulesXiangqi.lead,
+      t.rulesXiangqi.sections
+    ),
+    ...verdict(t.rulesXiangqi.verdict),
+    ...page(
+      t.rulesChess.title,
+      "/rules/chess",
+      t.rulesChess.lead,
+      t.rulesChess.sections
+    ),
+    ...verdict(t.rulesChess.verdict),
+    ...page(c.title, "/checkmates/xiangqi", c.lead, [c.intro]),
+    ...mates,
+    `#### ${s(c.spot.heading)}`,
+    "",
+    ...paras(c.spot.paragraphs),
+    ...page(t.vs.title, "/xiangqi-vs-chess", t.vs.lead, []),
+    ...t.vs.rows.map(
+      (r) =>
+        `- ${s(r.topic)}${colon}${s(t.vs.columns.xiangqi)} — ${plainText(s(r.xiangqi))}; ${s(t.vs.columns.chess)} — ${plainText(s(r.chess))}`
+    ),
+    "",
+    ...t.vs.sections.flatMap((sec) => [
+      `#### ${s(sec.heading)}`,
+      "",
+      ...paras(sec.paragraphs),
+    ]),
+    ...page(o.title, "/games/chess/opera-game", o.lead, o.sections),
+    ...o.facts.rows.map((r) => `- ${s(r.label)}${colon}${s(r.value)}`),
+    "",
+    `#### ${s(h.moves)}`,
+    "",
+    sanText,
+    "",
+    ...OPERA_GAME.sources.map((src) => `- ${src.name}: ${src.url}`),
+    "",
   ];
 }
 

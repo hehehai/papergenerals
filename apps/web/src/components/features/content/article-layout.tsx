@@ -1,0 +1,202 @@
+/**
+ * The frame of a content page (rules, checkmates, famous games:
+ * docs/内容页开发.md): breadcrumbs, the title, a lead, who wrote it and
+ * when it last changed, an optional table of contents, then the sections.
+ * Server-rendered in full; the Article and BreadcrumbList structured data
+ * are rendered with it (same words as the page).
+ */
+import { site } from "@papergenerals/common";
+import type { ReactNode } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
+import { Underline } from "@/components/doodle";
+import {
+  LocalizedLink,
+  type LocalizedTo,
+} from "@/components/i18n/localized-link";
+import { JsonLd } from "@/components/shared/json-ld";
+import { LastUpdated } from "@/components/shared/last-updated";
+import { figureSrc } from "@/content/types";
+import { absoluteUrl, toLocale } from "@/lib/i18n";
+import { articleSchema, breadcrumbSchema } from "@/lib/json-ld";
+import { SEO_PAGES } from "@/lib/seo-pages";
+import { figureVariant } from "./content-figure";
+import { LINK_CLASS } from "./rich-text";
+
+export interface Crumb {
+  name: string;
+  path: LocalizedTo;
+}
+
+export function ArticleLayout({
+  path,
+  crumbs,
+  title,
+  description,
+  lead,
+  figures,
+  about,
+  toc,
+  children,
+}: {
+  /** The page's path without the language (`/rules/xiangqi`). */
+  path: string;
+  /** The pages above this one (home first). */
+  crumbs: Crumb[];
+  title: string;
+  /** The meta description (structured data). */
+  description: string;
+  lead: ReactNode;
+  /** Diagram ids shown on the page (structured data `image`). */
+  figures: string[];
+  about?: Record<string, unknown>[];
+  /** Sections to list at the top: anchor id → heading. */
+  toc?: { id: string; label: string }[];
+  children: ReactNode;
+}) {
+  const c = useIntlayer("content-ui");
+  const locale = toLocale(useLocale().locale);
+  const page = SEO_PAGES.find((p) => p.path === path);
+  const images = figures.map((id) =>
+    absoluteUrl(figureSrc(id, figureVariant(id), locale), "en")
+  );
+  return (
+    <article className="relative px-4 pt-8 pb-20 sm:px-8">
+      <JsonLd
+        data={[
+          articleSchema(locale, path, {
+            headline: title,
+            description,
+            images,
+            published: page?.article?.published ?? page?.lastmod ?? "",
+            modified: page?.lastmod ?? "",
+            about,
+            sections: toc?.map((t) => t.label),
+          }),
+          breadcrumbSchema(locale, [...crumbs, { name: title, path }]),
+        ]}
+      />
+      <div className="relative mx-auto max-w-3xl">
+        <nav aria-label="Breadcrumb" className="font-cute text-[0.95rem]">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-pencil">
+            {crumbs.map((crumb) => (
+              <li className="flex items-center gap-2" key={crumb.path}>
+                <LocalizedLink
+                  className="dd-focus underline decoration-dashed underline-offset-4 hover:text-crayon-red"
+                  to={crumb.path}
+                >
+                  {crumb.name}
+                </LocalizedLink>
+                <span aria-hidden="true">›</span>
+              </li>
+            ))}
+            <li aria-current="page" className="text-ink-soft">
+              {title}
+            </li>
+          </ol>
+        </nav>
+        <h1 className="mt-4 font-brush text-[clamp(2.4rem,9vw,3.75rem)] leading-[1.1]">
+          <Underline color="#e0572e" seed={`article-${path}`}>
+            {title}
+          </Underline>
+        </h1>
+        <div className="mt-5 font-read text-[1.12rem] text-ink-soft leading-loose">
+          {lead}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-read text-pencil text-sm">
+          <span>
+            {c.byline({
+              name: (
+                <a
+                  className={LINK_CLASS}
+                  href={site.maker.url}
+                  rel="author noopener noreferrer"
+                  target="_blank"
+                >
+                  {site.maker.name}
+                </a>
+              ),
+            })}
+          </span>
+          <span aria-hidden="true">·</span>
+          <LastUpdated path={path} />
+        </div>
+        {toc && toc.length > 0 && (
+          <nav
+            aria-labelledby="article-toc"
+            className="mt-8 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.25)] border-dashed px-5 py-4"
+          >
+            <p className="font-hand text-2xl text-ink" id="article-toc">
+              {c.toc}
+            </p>
+            <ol className="mt-2 grid list-decimal gap-x-8 gap-y-1 pl-6 font-cute text-[1.02rem] text-ink-soft sm:grid-cols-2">
+              {toc.map((t) => (
+                <li key={t.id}>
+                  <a
+                    className="dd-focus hover:text-crayon-red"
+                    href={`#${t.id}`}
+                  >
+                    {t.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        {children}
+      </div>
+    </article>
+  );
+}
+
+/** A section of an article: an anchored `h2` and its content. */
+export function ArticleSection({
+  id,
+  heading,
+  children,
+}: {
+  id: string;
+  heading: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={`${id}-title`}
+      className="mt-12 scroll-mt-20"
+      id={id}
+    >
+      <h2
+        className="font-brush text-[clamp(1.8rem,6vw,2.4rem)] text-ink leading-tight"
+        id={`${id}-title`}
+      >
+        {heading}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** A boxed note (「纸上谈兵怎么判」, key facts). */
+export function NoteBox({
+  title,
+  children,
+  tone = "yellow",
+}: {
+  title: ReactNode;
+  children: ReactNode;
+  tone?: "yellow" | "blue";
+}) {
+  return (
+    <aside
+      className={`mt-6 rounded-sm border-[1.5px] border-dashed px-5 py-4 ${
+        tone === "yellow"
+          ? "border-[#d9a520] bg-[#fff6d6]"
+          : "border-[#7c93c9] bg-[#eef3ff]"
+      }`}
+    >
+      <p className="font-cute text-[1.2rem] text-ink">{title}</p>
+      <div className="font-read text-[1rem] text-ink-soft leading-loose">
+        {children}
+      </div>
+    </aside>
+  );
+}

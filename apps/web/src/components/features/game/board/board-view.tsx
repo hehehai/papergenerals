@@ -45,6 +45,11 @@ interface BoardViewProps {
   hint?: boolean;
   /** Say so when the page switched to the 2D board by itself (not on the home demo). */
   note?: boolean;
+  /**
+   * This board instead of the 画质 setting's (content pages: the reader's
+   * 3D / 2D choice). Without WebGL it is the 2D board anyway.
+   */
+  kind?: "2d" | "3d";
 }
 
 /**
@@ -61,6 +66,7 @@ export function BoardView({
   game = false,
   hint = false,
   note = true,
+  kind: preferred,
 }: BoardViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -78,7 +84,11 @@ export function BoardView({
   const insetsRef = useRef(insets);
   insetsRef.current = insets;
   const quality = useBoardQuality();
-  const kind = quality.tier === "2d" ? "2d" : "3d";
+  const no3d =
+    quality.tier === "2d" &&
+    (quality.reason === "no-webgl" || quality.reason === "context-lost");
+  const kind =
+    preferred && !no3d ? preferred : quality.tier === "2d" ? "2d" : "3d";
   // (Read when a 3D scene is built; later changes go through setQuality.)
   const qualityRef = useRef(quality);
   qualityRef.current = quality;

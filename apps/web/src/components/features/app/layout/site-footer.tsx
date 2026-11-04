@@ -32,7 +32,7 @@ export function SiteFooter() {
       <div className="paper-torn relative overflow-hidden pt-14">
         <div className="container relative mx-auto max-w-7xl px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5">
-            <div className="col-span-2 lg:col-span-3">
+            <div className="col-span-2">
               <LocalizedLink className="group dd-focus inline-flex" to="/">
                 <SiteWordmark className="flex items-center gap-2" />
               </LocalizedLink>
@@ -53,6 +53,26 @@ export function SiteFooter() {
               </LocalizedLink>
               <LocalizedLink className={linkClassName} to="/workshop">
                 {c.nav.workshop}
+              </LocalizedLink>
+            </FooterColumn>
+            <FooterColumn title={c.footer.learn.value}>
+              <LocalizedLink className={linkClassName} to="/rules/xiangqi">
+                {c.footer.rulesXiangqi}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/rules/chess">
+                {c.footer.rulesChess}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/checkmates/xiangqi">
+                {c.footer.checkmates}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/xiangqi-vs-chess">
+                {c.footer.vs}
+              </LocalizedLink>
+              <LocalizedLink
+                className={linkClassName}
+                to="/games/chess/opera-game"
+              >
+                {c.footer.operaGame}
               </LocalizedLink>
             </FooterColumn>
             <FooterColumn title={c.footer.about.value}>

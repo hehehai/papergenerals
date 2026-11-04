@@ -1,0 +1,25 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { getIntlayerAsync } from "intlayer";
+import { OperaGamePage } from "@/components/features/content/game-page";
+import { toLocale } from "@/lib/i18n";
+import { createPageMeta, metaOf } from "@/lib/seo";
+
+/** 名局：歌剧院对局 (content page, docs/内容页开发.md). */
+export const Route = createFileRoute(
+  "/{-$locale}/(app)/games/chess/opera-game"
+)({
+  component: OperaGamePage,
+  loader: async ({ params }) =>
+    metaOf(
+      await getIntlayerAsync("game-opera-game-page", toLocale(params.locale))
+    ),
+  staleTime: Number.POSITIVE_INFINITY,
+  head: ({ params, loaderData }) =>
+    createPageMeta({
+      locale: params.locale,
+      ...loaderData,
+      og: "learn",
+      type: "article",
+      url: "/games/chess/opera-game",
+    }),
+});

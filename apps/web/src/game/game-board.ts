@@ -26,6 +26,8 @@ import { checkSquare, type ReplayCache } from "./replay-cache";
 export interface GamePosition {
   moves: readonly Move[];
   variant: Variant;
+  /** The position the moves start from (none: the initial position). */
+  fen?: string;
 }
 
 export interface GameBoardOptions {
@@ -112,13 +114,18 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
     if (!scene) return;
     const pos = this.options.position(scene.variant);
     if (!pos || pos.variant !== scene.variant) return;
-    const { game, lost } = this.options.cache.get(pos.moves, pos.variant);
+    const { game, lost } = this.options.cache.get(
+      pos.moves,
+      pos.variant,
+      pos.fen
+    );
     scene.setPosition(game.board, lost);
     scene.clearTrails();
     scene.setCheck(checkSquare(game));
     const last = pos.moves[pos.moves.length - 1];
+    // (the side that moved last: the one not to move now)
     if (last)
-      scene.markLastMove(last.from, last.to, pos.moves.length % 2 ? "r" : "b");
+      scene.markLastMove(last.from, last.to, game.turn === "r" ? "b" : "r");
     scene.setSelection(null);
     this.selected = null;
   }
@@ -164,7 +171,7 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
     const scene = this.sceneRef.current;
     const p = this.options.player();
     if (!p || !scene) return;
-    const { game } = this.options.cache.get(p.moves, p.variant);
+    const { game } = this.options.cache.get(p.moves, p.variant, p.fen);
     const click = boardClick(game, p.side, this.selected, square);
     const refuse = () => {
       scene.shake(square);

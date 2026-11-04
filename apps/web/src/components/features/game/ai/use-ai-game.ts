@@ -23,11 +23,15 @@ import { useIntlayer } from "react-intlayer";
 import {
   type AiGameState,
   type AiSettings,
+  type AiStart,
   aiGameOver,
   aiRemainingMs,
+  aiStartTurn,
   clearAiGame,
+  firstMover,
   loadAiGame,
   loadAiSettings,
+  moverOf,
   newAiGame,
   pausedAiGame,
   saveAiGame,
@@ -61,7 +65,7 @@ function settledClocks(s: AiGameState): AiGameState["clocks"] {
   if (!s.clocks) return null;
   return settleClocks(
     s.clocks,
-    sideToMove(s.moves.length),
+    sideToMove(s.moves.length, firstMover(s)),
     s.turnStartedAt,
     Date.now()
   );
@@ -91,7 +95,10 @@ export function useAiGame() {
   // The game on screen follows `?play=<variant>` (see routes/ai.tsx): set
   // when a game starts or is continued, so a refresh comes back to it; no
   // `play` (links from the header, home page, menus) = the setup page.
-  const { play } = aiRoute.useSearch();
+  // `?fen=…&side=…` with `play`: start a game from that position (the
+  // content pages' 「从这个局面和电脑接着下」); then the address becomes
+  // `?play=<variant>` like any game.
+  const { play, fen: startFen, side: startSide } = aiRoute.useSearch();
   const navigate = useLocalizedNavigate();
   const showGame = useCallback(
     (v: Variant | null) =>
@@ -133,8 +140,8 @@ export function useAiGame() {
   // Incremental: committing a move plays one move, not the whole game.
   const cache = useMemo(() => new ReplayCache(), []);
   const replayed = useMemo(
-    () => cache.get(game?.moves ?? [], variant),
-    [cache, game?.moves, variant]
+    () => cache.get(game?.moves ?? [], variant, game?.fen),
+    [cache, game?.moves, variant, game?.fen]
   );
   const turn = replayed.game.turn;
   const human: Side = game?.human ?? "r";
@@ -168,15 +175,15 @@ export function useAiGame() {
     position: (sceneVariant) => {
       const s = gameRef.current;
       return s
-        ? { moves: s.moves, variant: variantOf(s) }
+        ? { moves: s.moves, variant: variantOf(s), fen: s.fen }
         : { moves: [], variant: sceneVariant };
     },
     player: () => {
       const s = gameRef.current;
       if (!s || setupOpen || s.ended) return null;
       const v = variantOf(s);
-      if (cache.get(s.moves, v).game.over) return null;
-      return { moves: s.moves, variant: v, side: s.human };
+      if (cache.get(s.moves, v, s.fen).game.over) return null;
+      return { moves: s.moves, variant: v, fen: s.fen, side: s.human };
     },
     play: (move) => void commitRef.current(move),
     voiceOf,
@@ -188,7 +195,7 @@ export function useAiGame() {
       const s = gameRef.current;
       if (!s || s.ended) return false;
       const variant = variantOf(s);
-      const { game: before } = cache.get(s.moves, variant);
+      const { game: before } = cache.get(s.moves, variant, s.fen);
       if (before.over) return false;
       const mover = before.turn;
       const stored: Move = {
@@ -198,7 +205,7 @@ export function useAiGame() {
       };
       const next = [...s.moves, stored];
       // An illegal move is not played: the cache stays at s.moves.
-      const { game: g, records } = cache.get(next, variant);
+      const { game: g, records } = cache.get(next, variant, s.fen);
       if (records.length !== next.length) return false;
       const now = Date.now();
       let clocks = s.clocks;
@@ -241,7 +248,8 @@ export function useAiGame() {
       .search(
         variantOf(s),
         moves,
-        timeMs === undefined ? { level } : { level, timeMs }
+        timeMs === undefined ? { level } : { level, timeMs },
+        { fen: s.fen }
       )
       .then(async (res) => {
         const wait = MIN_THINK_MS - (performance.now() - started);
@@ -275,17 +283,19 @@ export function useAiGame() {
   ]);
 
   // ------------------------------------------------------------ actions
+  const first = game ? firstMover(game) : "r";
   const humanPlies = game
-    ? game.moves.filter((_, i) => (i % 2 === 0 ? "r" : "b") === human).length
+    ? game.moves.filter((_, i) => moverOf(first, i) === human).length
     : 0;
   const canUndo = !!game && !game.ended && humanPlies > 0 && !setupOpen;
 
   const undo = useCallback(() => {
     const s = gameRef.current;
     if (!s || s.ended) return;
-    const parity = s.human === "r" ? 0 : 1;
+    // Back to before the player's last move.
+    const first = firstMover(s);
     let i = s.moves.length - 1;
-    while (i >= 0 && i % 2 !== parity) i--;
+    while (i >= 0 && moverOf(first, i) !== s.human) i--;
     if (i < 0) return;
     engine.cancel();
     setHinting(false);
@@ -304,15 +314,16 @@ export function useAiGame() {
     const s = gameRef.current;
     if (!s || s.ended || hinting) return;
     const variant = variantOf(s);
-    const { game: g } = replay(s.moves, variant);
+    const { game: g } = replay(s.moves, variant, s.fen);
     if (g.over || g.turn !== s.human) return;
     setHinting(true);
     try {
-      const res = await engine.search(variant, s.moves, {
-        level: "expert",
-        timeMs: HINT_TIME_MS,
-        noise: 0,
-      });
+      const res = await engine.search(
+        variant,
+        s.moves,
+        { level: "expert", timeMs: HINT_TIME_MS, noise: 0 },
+        { fen: s.fen }
+      );
       const now = gameRef.current;
       if (!res.move || now?.id !== s.id || now.moves.length !== s.moves.length)
         return;
@@ -353,16 +364,19 @@ export function useAiGame() {
     });
   };
 
-  /** A new game (replaces the saved game of its variant only). */
+  /**
+   * A new game (replaces the saved game of its variant only), from the
+   * initial position or from `start` (a position and the player's side).
+   */
   const startGame = useCallback(
-    (next: AiSettings) => {
+    (next: AiSettings, start?: AiStart) => {
       engine.cancel();
       // A game of the other variant on screen stays saved, clock stopped.
       const cur = gameRef.current;
       if (cur && variantOf(cur) !== next.variant) leaveGame();
       saveAiSettings(next);
       setSettings(next);
-      setGame(newAiGame(next));
+      setGame(newAiGame(next, start));
       setSetupOpen(false);
       setLevelOpen(false);
       setNewGameOpen(false);
@@ -400,9 +414,50 @@ export function useAiGame() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, showGame]);
 
+  /**
+   * `/ai?play=<variant>&fen=…&side=…`: a game from that position. A position
+   * that can't be played (malformed, impossible, already over) opens the
+   * setup page with a note; an unfinished game of that variant is only
+   * replaced when the player says so.
+   */
+  const startFromPosition = async (v: Variant, fen: string, side?: Side) => {
+    const turn = aiStartTurn(v, fen);
+    if (!turn) {
+      setSettings((s) => ({ ...s, variant: v }));
+      setSetupOpen(true);
+      setLoaded(true);
+      showGame(null);
+      flash(t.fromPosition.bad.value);
+      return;
+    }
+    const saved = loadAiGame(v);
+    if (saved && !aiGameOver(saved) && saved.moves.length > 0) {
+      const ok = await askConfirm({
+        title: t.fromPosition.title.value,
+        description: t.fromPosition.text.value,
+        confirmText: t.fromPosition.yes.value,
+        cancelText: t.fromPosition.no.value,
+      });
+      if (!ok) {
+        // Back to the unfinished game (the address loses the position).
+        showGame(v);
+        return;
+      }
+    }
+    startGame(
+      { ...loadAiSettings(), variant: v },
+      { fen: fen.trim(), side: side ?? turn }
+    );
+    setLoaded(true);
+  };
+
   useEffect(() => {
     if (!loaded) setSettings(loadAiSettings());
     const cur = gameRef.current;
+    if (play && startFen !== undefined) {
+      void startFromPosition(play, startFen, startSide);
+      return;
+    }
     if (!play) {
       // To the setup page, with the settings of the game left (if any). The
       // game stays saved (clock stopped); nothing is on screen behind.
@@ -447,7 +502,7 @@ export function useAiGame() {
     setSetupOpen(false);
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [play]);
+  }, [play, startFen]);
 
   const changeLevel = (lv: EngineLevel) => {
     const s = gameRef.current;
@@ -479,7 +534,11 @@ export function useAiGame() {
       engine.cancel();
       board.clearPromotion();
       // The variant decides (chess: a bare king can't win → draw), like rooms.
-      const { game: g } = replay(current.moves, variantOf(current));
+      const { game: g } = replay(
+        current.moves,
+        variantOf(current),
+        current.fen
+      );
       g.timeout(turn);
       setGame({
         ...current,
@@ -520,7 +579,7 @@ export function useAiGame() {
         click: board.onSquareClick,
         state: () => {
           const s = gameRef.current;
-          const r = cache.get(s?.moves ?? [], variantOf(s));
+          const r = cache.get(s?.moves ?? [], variantOf(s), s?.fen);
           return {
             ...s,
             turn: r.game.turn,

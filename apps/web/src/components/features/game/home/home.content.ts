@@ -11,6 +11,12 @@ const homeContent = {
       zh: "不会下棋？跟小老师一步一步学 →",
       en: "New to the game? Learn step by step →",
     }),
+    rules: {
+      label: t({ zh: "规则：", en: "Rules:" }),
+      xiangqi: t({ zh: "中国象棋", en: "xiangqi" }),
+      chess: t({ zh: "国际象棋", en: "chess" }),
+      checkmates: t({ zh: "基本杀法", en: "checkmates" }),
+    },
     /** Under the brand, inside the h1: what the site is, in search words. */
     headline: t({
       zh: "免费在线下中国象棋和国际象棋",

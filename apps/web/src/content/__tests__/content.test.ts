@@ -1,0 +1,186 @@
+/**
+ * The content pages' chess and xiangqi data (docs/内容页开发.md): every
+ * position legal, every move replayed by our rules, every written SAN and
+ * FEN what the engine derives, every puzzle with exactly one answer.
+ */
+import {
+  boardFromFen,
+  ChessGame,
+  createGame,
+  gameFromMoves,
+  hasAnyLegalMove,
+  inCheck,
+  parsePgn,
+  sameSquare,
+  winningMoves,
+  xiangqiPositionProblems,
+} from "@papergenerals/game";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vite-plus/test";
+import {
+  matePuzzle,
+  mirrorXiangqiFen,
+  patternFigure,
+  XIANGQI_MATES,
+} from "../checkmates/xiangqi";
+import { ALL_FIGURES, FAMOUS_GAMES } from "../figures";
+import { sanTokens } from "../games/san";
+import diagrams from "../diagrams.json";
+import { figureKey, figureSrc, type Puzzle } from "../types";
+
+function legal(variant: "chess" | "xiangqi", fen: string) {
+  if (variant === "xiangqi") {
+    const { board, turn } = boardFromFen(fen);
+    return xiangqiPositionProblems(board, turn);
+  }
+  try {
+    createGame("chess", fen);
+    return [];
+  } catch (error) {
+    return [String(error)];
+  }
+}
+
+/** The puzzle is solved by its moves, and its first move is the only win that fast. */
+function checkPuzzle(p: Puzzle) {
+  const after = gameFromMoves(p.variant, p.solution, p.fen);
+  expect(after.over, `${p.id}: ends the game`).toBe(true);
+  expect(after.result, `${p.id}: the solver wins`).toBe(
+    createGame(p.variant, p.fen).turn
+  );
+  const n = Math.ceil(p.solution.length / 2);
+  const wins = winningMoves(p.variant, p.fen, n);
+  expect(wins.length, `${p.id}: one answer`).toBe(1);
+  const first = p.solution[0]!;
+  expect(
+    sameSquare(wins[0]!.from, first.from) && sameSquare(wins[0]!.to, first.to),
+    `${p.id}: the answer is the solution`
+  ).toBe(true);
+  if (n > 1)
+    expect(
+      winningMoves(p.variant, p.fen, n - 1),
+      `${p.id}: not faster`
+    ).toEqual([]);
+}
+
+describe("diagrams", () => {
+  it("have unique ids", () => {
+    const ids = ALL_FIGURES.map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it.each(ALL_FIGURES.map((f) => [f.id, f] as const))(
+    "%s is a legal position",
+    (_, f) => {
+      expect(legal(f.variant, f.fen)).toEqual([]);
+    }
+  );
+});
+
+describe("xiangqi checkmates", () => {
+  it("has ten patterns", () => {
+    expect(XIANGQI_MATES).toHaveLength(10);
+  });
+
+  it.each(XIANGQI_MATES.map((m) => [m.id, m] as const))(
+    "%s: one mate in one",
+    (_, m) => {
+      checkPuzzle(matePuzzle(m));
+      // The mate is a check (将死), not only 困毙.
+      const g = gameFromMoves("xiangqi", [m.solution], m.fen);
+      expect(g.reason).toBe("checkmate");
+    }
+  );
+
+  it.each(XIANGQI_MATES.map((m) => [m.id, m] as const))(
+    "%s: the picture (mirrored) is the same mate",
+    (_, m) => {
+      const fig = patternFigure(m);
+      const { board, turn } = boardFromFen(fig.fen);
+      expect(inCheck(board, turn)).toBe(true);
+      expect(hasAnyLegalMove(board, turn)).toBe(false);
+      // Mirroring twice is the identity.
+      expect(mirrorXiangqiFen(mirrorXiangqiFen(m.fen))).toBe(m.fen);
+    }
+  );
+});
+
+describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
+  "famous game %s",
+  (_, game) => {
+    const parsed = parsePgn(game.pgn);
+
+    it("replays, and the SAN written is the engine's", () => {
+      expect(parsed.san).toEqual(game.san);
+      expect(sanTokens(game.pgn)).toEqual(game.san);
+      const g = gameFromMoves(game.variant, parsed.moves);
+      expect(g.moves.map((m) => m.notation)).toEqual(game.san);
+    });
+
+    it("ends as recorded", () => {
+      expect(parsed.headers.Result).toBe(game.result);
+      const g = gameFromMoves(game.variant, parsed.moves) as ChessGame;
+      if (game.end === "checkmate") {
+        expect(g.reason).toBe("checkmate");
+        expect(g.result).toBe(game.result === "1-0" ? "r" : "b");
+      } else expect(g.over).toBe(false);
+    });
+
+    it("has its sources and tags", () => {
+      expect(game.sources.length).toBeGreaterThanOrEqual(2);
+      for (const tag of ["Event", "Site", "Date", "White", "Black", "Result"])
+        expect(parsed.headers[tag], tag).toBeTruthy();
+    });
+
+    it("draws the positions of its plies", () => {
+      for (const f of game.figures)
+        expect(f.fen, f.id).toBe(parsed.fens[f.ply]);
+    });
+
+    it("asks puzzles the game answers, with one answer each", () => {
+      for (const p of game.puzzles) {
+        expect(p.fen, p.id).toBe(parsed.fens[p.ply]);
+        p.solution.forEach((m, i) => {
+          const played = parsed.moves[p.ply + i]!;
+          expect(
+            sameSquare(m.from, played.from) && sameSquare(m.to, played.to)
+          ).toBe(true);
+        });
+        checkPuzzle({
+          id: p.id,
+          variant: game.variant,
+          fen: p.fen,
+          solution: p.solution,
+        });
+      }
+    });
+  }
+);
+
+describe("diagram pictures", () => {
+  const manifest = diagrams as Record<
+    string,
+    { variant: string; width: number; height: number; hash: string }
+  >;
+  const publicDir = fileURLToPath(new URL("../../../public", import.meta.url));
+
+  it.each(ALL_FIGURES.map((f) => [f.id, f] as const))(
+    "%s: exported and up to date (scripts/content-diagrams.mjs)",
+    (_, f) => {
+      const entry = manifest[f.id];
+      expect(entry, "in src/content/diagrams.json").toBeDefined();
+      expect(entry!.hash, "drawn from this position and marks").toBe(
+        createHash("sha256").update(figureKey(f)).digest("hex").slice(0, 16)
+      );
+      expect(entry!.variant).toBe(f.variant);
+      for (const locale of ["en", "zh"] as const)
+        expect(
+          existsSync(`${publicDir}${figureSrc(f.id, f.variant, locale)}`),
+          figureSrc(f.id, f.variant, locale)
+        ).toBe(true);
+    }
+  );
+});

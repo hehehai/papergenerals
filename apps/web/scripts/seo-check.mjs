@@ -12,7 +12,13 @@
  *   server-rendered text, <img alt>, JSON-LD (parses, schema.org types
  *   with their required fields, the types each page should carry, FAQ
  *   answers visible on the page);
- * - pages that must stay out of search (rooms, sign-in, offline, 404…):
+ * - content pages (SEO_PAGES `article`: rules, checkmates, famous games):
+ *   Article (author Person, dateModified = lastmod) + BreadcrumbList, at
+ *   least 1200 Chinese / 5000 English characters of text, diagrams that
+ *   exist (WebP, width and height), links to a lesson and to /ai, and the
+ *   whole move list of a famous game (`data-ply` = `article.plies`);
+ * - pages that must stay out of search (rooms, sign-in, offline, 404 —
+ *   also content pages that don't exist, /games/chess/nope):
  *   noindex, no canonical;
  * - language redirects: old /en/... addresses 301 to the address without
  *   the prefix, a Chinese browser is sent to /zh/... (302), a crawler
@@ -81,6 +87,12 @@ const NOINDEX_PAGES = [
   "/zh/404",
   "/learn/nope",
   "/zh/learn/nope",
+  // content pages that don't exist (yet): the site 404
+  "/rules/go",
+  "/zh/rules/go",
+  "/checkmates/chess",
+  "/games/chess/nope",
+  "/zh/games/chess/nope",
   "/no-such-page",
   "/zh/no-such-page",
 ];
@@ -124,6 +136,9 @@ function parse(html) {
     ld: [],
     headings: [],
     imgs: [],
+    hrefs: [],
+    /** Elements marked `data-ply` (a famous game's move list). */
+    plies: 0,
     text: "",
   };
   const stack = [];
@@ -153,6 +168,8 @@ function parse(html) {
       if (tag === "meta") doc.metas.push(a);
       if (tag === "link") doc.links.push(a);
       if (tag === "img" && !skip) doc.imgs.push(a);
+      if (tag === "a" && a.href && !skip) doc.hrefs.push(a.href);
+      if (a["data-ply"] !== undefined && !skip) doc.plies++;
       if (tag === "title" && inHead) title = "";
       if (tag === "script" || tag === "style") {
         // raw text up to the closing tag
@@ -293,6 +310,17 @@ const REQUIRED = {
   FAQPage: ["mainEntity"],
   BreadcrumbList: ["itemListElement"],
   ItemList: ["itemListElement"],
+  Article: [
+    "headline",
+    "description",
+    "image",
+    "author",
+    "publisher",
+    "datePublished",
+    "dateModified",
+    "inLanguage",
+    "mainEntityOfPage",
+  ],
 };
 
 function checkLd(where, items, doc, page) {
@@ -338,6 +366,20 @@ function checkLd(where, items, doc, page) {
             "Organization.founder should be a Person with name, sameAs"
           );
       }
+      if (type === "Article") {
+        const a = node.author;
+        if (!a || a["@type"] !== "Person" || !a.name || !a.sameAs?.length)
+          fail(where, "Article.author should be a Person with name, sameAs");
+        const lastmod = SEO_PAGES.find((p) => p.path === page)?.lastmod;
+        if (node.dateModified !== lastmod)
+          fail(
+            where,
+            `Article.dateModified ${node.dateModified} ≠ lastmod ${lastmod}`
+          );
+        for (const img of node.image ?? [])
+          if (!String(img).startsWith(`${SITE}/`))
+            fail(where, `Article.image not absolute: ${img}`);
+      }
       if (type === "Course") {
         const p = node.provider;
         if (p && (!p["@type"] || !p.name || !p.url))
@@ -377,6 +419,48 @@ function checkLd(where, items, doc, page) {
   for (const t of EXPECTED_LD[page] ?? [])
     if (!types.includes(t)) fail(where, `missing JSON-LD ${t}`);
   return types;
+}
+
+// ------------------------------------------------------------- content pages
+/**
+ * Content pages (SEO_PAGES `article`, docs/内容页开发.md): Article and
+ * breadcrumbs, a long server-rendered text, diagrams that exist (WebP, with
+ * width and height), a link to a lesson and to /ai, and — famous games —
+ * the whole move list in the HTML.
+ */
+const checkedDiagrams = new Set();
+async function checkArticle(where, page, locale, doc, ld) {
+  for (const t of ["Article", "BreadcrumbList"])
+    if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
+  const length = [...doc.text].length;
+  if (length < (locale === "zh" ? 1200 : 5000))
+    fail(where, `article text only ${length} characters`);
+  const figures = doc.imgs.filter((i) => i.src?.startsWith("/images/content/"));
+  if (!figures.length) fail(where, "no diagram (<img src=/images/content/…>)");
+  for (const img of figures) {
+    if (!img.width || !img.height)
+      fail(where, `diagram without width / height: ${img.src}`);
+    if (checkedDiagrams.has(img.src)) continue;
+    checkedDiagrams.add(img.src);
+    const { res } = await get(BASE + img.src);
+    if (res.status !== 200 || res.headers.get("content-type") !== "image/webp")
+      fail(
+        where,
+        `diagram ${img.src}: ${res.status} ${res.headers.get("content-type")}`
+      );
+  }
+  const paths = doc.hrefs.map((h) => {
+    const p = h.replace(SITE, "").split(/[?#]/)[0];
+    return p.replace(/^\/zh(?=\/|$)/, "") || "/";
+  });
+  if (!paths.some((p) => p === "/learn/xiangqi" || p === "/learn/chess"))
+    fail(where, "no link to a lesson (/learn/xiangqi or /learn/chess)");
+  if (!paths.includes("/ai")) fail(where, "no link to /ai");
+  if (page.article.plies !== undefined && doc.plies !== page.article.plies)
+    fail(
+      where,
+      `move list has ${doc.plies} plies (want ${page.article.plies})`
+    );
 }
 
 // ------------------------------------------------------------- fetching
@@ -531,6 +615,7 @@ for (const page of SEO_PAGES)
       if (img.alt === undefined)
         fail(where, `<img> without alt: ${img.src?.slice(0, 60)}`);
     const ld = checkLd(where, doc.ld, doc, page.path);
+    if (page.article) await checkArticle(where, page, locale, doc, ld);
     rows.push({
       page: url,
       title,

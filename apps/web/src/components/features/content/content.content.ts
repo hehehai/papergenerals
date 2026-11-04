@@ -1,0 +1,86 @@
+import { type Dictionary, insert, t } from "intlayer";
+
+/** Words shared by the content pages (rules, checkmates, famous games). */
+const contentUi = {
+  key: "content-ui",
+  content: {
+    crumbs: {
+      home: t({ zh: "首页", en: "Home" }),
+      learn: t({ zh: "学下棋", en: "Learn" }),
+      games: t({ zh: "名局", en: "Famous games" }),
+    },
+    byline: insert(
+      t({
+        zh: "作者 {{name}} · 着法和局面都用我们自己的规则引擎检查过",
+        en: "By {{name}} · every move and position checked by our own rules engine",
+      })
+    ),
+    toc: t({ zh: "这一页讲什么", en: "On this page" }),
+    colon: t({ zh: "：", en: ": " }),
+    figure: t({ zh: "图", en: "Diagram" }),
+    island: {
+      board3d: t({ zh: "3D 棋盘", en: "3D board" }),
+      board2d: t({ zh: "2D 棋盘", en: "2D board" }),
+      boardSwitch: t({ zh: "换棋盘", en: "Board style" }),
+      loading: t({ zh: "棋盘马上就来…", en: "Setting up the board…" }),
+      start: t({ zh: "回到开头", en: "Back to the start" }),
+      prev: t({ zh: "上一步", en: "Previous move" }),
+      next: t({ zh: "下一步", en: "Next move" }),
+      end: t({ zh: "跳到最后", en: "Go to the end" }),
+      play: t({ zh: "自动播放", en: "Play" }),
+      pause: t({ zh: "暂停", en: "Pause" }),
+      atStart: t({ zh: "开始局面", en: "Starting position" }),
+      /** The replay's position: by move number (a move = White's and Black's turn), like the text's 「17 步」. */
+      moveOf: insert(
+        t({ zh: "第 {{move}} 回合 · {{side}}", en: "Move {{move}} · {{side}}" })
+      ),
+      continueAi: t({
+        zh: "从这个局面和电脑接着下",
+        en: "Play on from here against the computer",
+      }),
+      tryTitle: t({ zh: "试一试", en: "Try it" }),
+      yourMove: insert(t({ zh: "轮到{{side}}走", en: "{{side}} to move" })),
+      right: t({ zh: "对啦！将死了！", en: "Yes! That's checkmate!" }),
+      rightStep: t({
+        zh: "走得好！看对方怎么应……",
+        en: "Good move! Now watch the reply…",
+      }),
+      notMate: t({
+        zh: "这步可以走，但还没有将死。再找找！",
+        en: "That's a legal move, but it isn't checkmate yet. Look again!",
+      }),
+      notCheck: t({
+        zh: "这步没有将军，对方还能慢慢想办法。",
+        en: "That move isn't even check, so the other side has time.",
+      }),
+      illegal: t({
+        zh: "这步不合规则，换一步试试。",
+        en: "That move isn't allowed. Try another one.",
+      }),
+      again: t({ zh: "再来一次", en: "Try again" }),
+      showAnswer: t({ zh: "看答案", en: "Show the answer" }),
+      answer: t({ zh: "答案", en: "Answer" }),
+      hintTap: t({
+        zh: "点一个棋子，再点它要去的地方。",
+        en: "Tap a piece, then tap where it should go.",
+      }),
+      sides: {
+        r: {
+          xiangqi: t({ zh: "红方", en: "Red" }),
+          chess: t({ zh: "白方", en: "White" }),
+        },
+        b: {
+          xiangqi: t({ zh: "黑方", en: "Black" }),
+          chess: t({ zh: "黑方", en: "Black" }),
+        },
+      },
+    },
+    moveList: {
+      title: t({ zh: "完整棋谱", en: "All the moves" }),
+      white: t({ zh: "白方", en: "White" }),
+      black: t({ zh: "黑方", en: "Black" }),
+    },
+  },
+} satisfies Dictionary;
+
+export default contentUi;

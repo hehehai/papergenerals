@@ -260,6 +260,13 @@ export function SetupPage({
             >
               {c.learnLink}
             </LocalizedLink>
+            <LocalizedLink
+              className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
+              data-testid="ai-rules-link"
+              to={variant === "chess" ? "/rules/chess" : "/rules/xiangqi"}
+            >
+              {c.rulesLink}
+            </LocalizedLink>
           </div>
           <div className="mt-2">
             <VariantCards

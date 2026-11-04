@@ -100,6 +100,21 @@ const learnContent = {
       task: t({ zh: "任务", en: "Your task" }),
       taskDone: t({ zh: "完成！", en: "Done!" }),
       watchAgain: t({ zh: "▶ 再看一遍", en: "▶ Watch again" }),
+      /** The small link under a step to the content pages (step-more.ts). */
+      more: {
+        rules: t({
+          zh: "📖 规则页里有这一条的图和细节 →",
+          en: "📖 More on this, with diagrams, in the rules →",
+        }),
+        mates: t({
+          zh: "📖 再学 10 种基本杀法，每种一道题 →",
+          en: "📖 Learn 10 basic checkmates, each with a puzzle →",
+        }),
+        game: t({
+          zh: "📖 看一盘名局怎样用将死收尾：歌剧院对局 →",
+          en: "📖 See a famous game end in checkmate: the Opera Game →",
+        }),
+      },
       startOver: t({ zh: "从头再来", en: "Start over" }),
       startOverAsk: t({
         zh: "清空学习进度，从第一步重新开始？",
