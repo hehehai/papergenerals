@@ -372,7 +372,10 @@ function checkLd(where, items, doc, page) {
           fail(where, "Article.author should be a Person with name, sameAs");
         const lastmod = SEO_PAGES.find((p) => p.path === page)?.lastmod;
         if (node.dateModified !== lastmod)
-          fail(where, `Article.dateModified ${node.dateModified} ≠ lastmod ${lastmod}`);
+          fail(
+            where,
+            `Article.dateModified ${node.dateModified} ≠ lastmod ${lastmod}`
+          );
         for (const img of node.image ?? [])
           if (!String(img).startsWith(`${SITE}/`))
             fail(where, `Article.image not absolute: ${img}`);
@@ -441,7 +444,10 @@ async function checkArticle(where, page, locale, doc, ld) {
     checkedDiagrams.add(img.src);
     const { res } = await get(BASE + img.src);
     if (res.status !== 200 || res.headers.get("content-type") !== "image/webp")
-      fail(where, `diagram ${img.src}: ${res.status} ${res.headers.get("content-type")}`);
+      fail(
+        where,
+        `diagram ${img.src}: ${res.status} ${res.headers.get("content-type")}`
+      );
   }
   const paths = doc.hrefs.map((h) => {
     const p = h.replace(SITE, "").split(/[?#]/)[0];
@@ -451,7 +457,10 @@ async function checkArticle(where, page, locale, doc, ld) {
     fail(where, "no link to a lesson (/learn/xiangqi or /learn/chess)");
   if (!paths.includes("/ai")) fail(where, "no link to /ai");
   if (page.article.plies !== undefined && doc.plies !== page.article.plies)
-    fail(where, `move list has ${doc.plies} plies (want ${page.article.plies})`);
+    fail(
+      where,
+      `move list has ${doc.plies} plies (want ${page.article.plies})`
+    );
 }
 
 // ------------------------------------------------------------- fetching
