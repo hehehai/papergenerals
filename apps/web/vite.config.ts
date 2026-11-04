@@ -8,6 +8,9 @@ import { intlayer } from "vite-intlayer";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { appVersion, serviceWorker } from "./plugins/pwa";
 
+const PURE_BARRELS =
+  /[\\/]src[\\/](components[\\/]doodle|components[\\/]features[\\/]game[\\/]hud|components[\\/]shared[\\/]data-table|game[\\/]art|game[\\/]audio)[\\/]index\.ts$/;
+
 export default defineConfig({
   optimizeDeps: {
     holdUntilCrawlEnd: false,
@@ -19,6 +22,24 @@ export default defineConfig({
     // a page uses their unicode-range, and are cached (docs/性能.md §10).
     assetsInlineLimit: (file) =>
       /\.(woff2?|ttf|otf)$/.test(file) ? false : undefined,
+  },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          treeshake: {
+            // Index files that only re-export (`@/components/doodle`, …) have
+            // no side effects. Saying so keeps a page's chunks to the parts it
+            // uses: otherwise importing one doodle component made every
+            // component of the kit (and Base UI's tabs behind DoodleTabs) part
+            // of the first screen (docs/性能.md §10). Keep these files
+            // re-exports only.
+            moduleSideEffects: (id: string) =>
+              PURE_BARRELS.test(id) ? false : undefined,
+          },
+        },
+      },
+    },
   },
   plugins: [
     tsconfigPaths(),
