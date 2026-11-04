@@ -7,14 +7,13 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { IntlayerProvider } from "react-intlayer";
 import { ConfirmHost } from "@/components/doodle/confirm-dialog";
 import { PwaLayer } from "@/components/features/pwa/pwa-layer";
 import { PrefsSync } from "@/components/features/common/prefs-sync";
 import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
 import { jsonLdScript, organizationSchema, websiteSchema } from "@/lib/json-ld";
 import { loadAnalyticsWhenIdle } from "@/lib/analytics";
 import { loadExtFontsWhenIdle } from "@/lib/ext-fonts";
@@ -23,6 +22,7 @@ import type { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 import { INSTALL_CAPTURE } from "@/pwa/install";
 import { cn } from "@/lib/utils";
+import { useAfterLoad } from "@/hooks/use-after-load";
 import appCss from "../index.css?url";
 
 export interface RouterAppContext {
@@ -31,6 +31,12 @@ export interface RouterAppContext {
 }
 
 const organization = jsonLdScript(organizationSchema());
+
+// sonner mounts once the page is up (a toast shown before that — e.g. a
+// failed query — is replayed when the Toaster subscribes).
+const Toaster = lazy(() =>
+  import("@/components/ui/sonner").then((m) => ({ default: m.Toaster }))
+);
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: ({ matches }) => {
@@ -111,6 +117,7 @@ function RootDocument() {
   const locale = useUrlLocale();
   // The page's CSP nonce, for the theme's inline script (server only).
   const nonce = useRouter().options.ssr?.nonce;
+  const toaster = useAfterLoad();
   return (
     <html dir="ltr" lang={HTML_LANG[locale]} suppressHydrationWarning>
       <head>
@@ -133,7 +140,14 @@ function RootDocument() {
             {paper && <PageConfirmHost />}
             {paper && <PwaLayer locale={locale} />}
             {paper && <PrefsSync />}
-            <Toaster richColors {...(paper && { theme: "light" as const })} />
+            {toaster && (
+              <Suspense fallback={null}>
+                <Toaster
+                  richColors
+                  {...(paper && { theme: "light" as const })}
+                />
+              </Suspense>
+            )}
           </ThemeProvider>
         </IntlayerProvider>
         {paper && <PaperOverlay />}
