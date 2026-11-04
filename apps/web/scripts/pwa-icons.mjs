@@ -12,6 +12,12 @@
  *                                  disc inside the 80 % safe circle
  *   apple-touch-icon (180)         full-bleed (iOS rounds the corners)
  *   shortcut-{ai,room,learn,workshop} (96) the manifest's shortcuts
+ *
+ * and public/favicon.ico (16, 32 and 48 px of favicon.svg itself, PNG
+ * inside an ICO): for the browsers, readers and crawlers (Bing) that ask
+ * for /favicon.ico whatever the page says.
+ *
+ *   node scripts/pwa-icons.mjs --favicon   → only public/favicon.ico
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -113,10 +119,52 @@ const ICONS = [
   ...Object.keys(DOODLES).map((n) => [`shortcut-${n}.png`, shortcut(n)]),
 ];
 
+/** An .ico holding PNG images (Vista+ format, read everywhere today). */
+function ico(pngs) {
+  const head = Buffer.alloc(6 + 16 * pngs.length);
+  head.writeUInt16LE(0, 0);
+  head.writeUInt16LE(1, 2); // icon
+  head.writeUInt16LE(pngs.length, 4);
+  let offset = head.length;
+  pngs.forEach(({ size, data }, i) => {
+    const at = 6 + 16 * i;
+    head.writeUInt8(size % 256, at); // 0 = 256
+    head.writeUInt8(size % 256, at + 1);
+    head.writeUInt16LE(1, at + 4); // planes
+    head.writeUInt16LE(32, at + 6); // bits per pixel
+    head.writeUInt32LE(data.length, at + 8);
+    head.writeUInt32LE(offset, at + 12);
+    offset += data.length;
+  });
+  return Buffer.concat([head, ...pngs.map((p) => p.data)]);
+}
+
+const FAVICON_SIZES = [16, 32, 48];
+const onlyFavicon = process.argv.includes("--favicon");
+
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: CHROME });
 const page = await browser.newPage({ deviceScaleFactor: 1 });
-for (const [file, svg] of ICONS) {
+
+const faviconSvg = fs.readFileSync(path.join(OUT, "../favicon.svg"), "utf8");
+const favicons = [];
+for (const size of FAVICON_SIZES) {
+  await page.setViewportSize({ width: size, height: size });
+  await page.setContent(
+    `<html><body style="margin:0;background:transparent">${faviconSvg.replace("<svg ", `<svg width="${size}" height="${size}" `)}</body></html>`
+  );
+  favicons.push({
+    size,
+    data: await page.screenshot({
+      omitBackground: true,
+      clip: { x: 0, y: 0, width: size, height: size },
+    }),
+  });
+}
+fs.writeFileSync(path.join(OUT, "../favicon.ico"), ico(favicons));
+console.log(`public/favicon.ico (${FAVICON_SIZES.join(", ")})`);
+
+for (const [file, svg] of onlyFavicon ? [] : ICONS) {
   const size = Number(/width="(\d+)"/.exec(svg)[1]);
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(

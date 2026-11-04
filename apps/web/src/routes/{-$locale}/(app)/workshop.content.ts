@@ -5,10 +5,13 @@ const workshopPageContent = {
   key: "workshop-page",
   content: {
     meta: {
-      title: t({ zh: "棋子工坊", en: "Piece Workshop" }),
+      title: t({
+        zh: "自己画象棋棋子 · 棋子工坊",
+        en: "Draw your own chess pieces · Piece Workshop",
+      }),
       description: t({
-        zh: "亲手画一套自己的象棋棋子，贴上贴纸，再用 AI 润色成彩铅插画。",
-        en: "Draw your own set of chess pieces, add stickers, and let AI turn them into colored-pencil pictures.",
+        zh: "在棋子工坊里亲手画一套自己的中国象棋和国际象棋棋子，贴上贴纸、一键装扮，还能用 AI 润色成彩铅插画；下棋时对手也能看到你画的棋子。",
+        en: "Draw your own chess and xiangqi pieces, add stickers, and let AI turn them into colored-pencil pictures. Your opponent sees them on the board too.",
       }),
     },
     loading: t({ zh: "翻出你的套装…", en: "Digging out your set…" }),

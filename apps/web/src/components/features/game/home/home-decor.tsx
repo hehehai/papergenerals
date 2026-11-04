@@ -74,7 +74,11 @@ export function BoardDecor({ variant }: { variant: Variant }) {
         rotate={chess ? 5 : -7}
         tone={chess ? "pink" : "yellow"}
       >
-        {chess ? c.demoNote.chess : c.demoNote.xiangqi}
+        {/* drawn by CSS: a decoration, not page text for crawlers */}
+        <span
+          className="before:content-[attr(data-note)]"
+          data-note={(chess ? c.demoNote.chess : c.demoNote.xiangqi).value}
+        />
       </StickyNote>
     </>
   );

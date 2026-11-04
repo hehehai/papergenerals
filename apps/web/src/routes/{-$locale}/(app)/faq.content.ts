@@ -9,10 +9,13 @@ const faqPageContent = {
   key: "faq-page",
   content: {
     meta: {
-      title: t({ zh: "常见问题", en: "FAQ" }),
+      title: t({
+        zh: "常见问题：免费在线象棋怎么玩",
+        en: "FAQ: free chess & xiangqi online for kids",
+      }),
       description: t({
         zh: "纸上谈兵常见问题：要不要钱、要不要下载、怎么和朋友下、电脑有多厉害、怎么学规则、能不能装到手机、没网能不能玩、适不适合小朋友。",
-        en: "Paper Generals FAQ: is it free, do I need to download anything, how to play a friend, how strong is the computer, how to learn the rules, installing it and playing offline, and is it good for kids.",
+        en: "Is Paper Generals free? Do I need to download it? How to play a friend or the computer, learn the rules, play offline, and is it good for kids?",
       }),
       ogAlt: t({
         zh: "纸上谈兵：画在笔记本上的中国象棋和国际象棋",
@@ -184,8 +187,8 @@ const faqPageContent = {
               en: "How do I contact you?",
             }),
             answer: t({
-              zh: "登录以后，在「意见反馈」里写张小纸条给我们，我们会在那里回复你。",
-              en: "Log in and send us a note from “Feedback”; we reply right there.",
+              zh: "登录以后，在「意见反馈」里写张小纸条给我们，我们会在那里回复你。也可以在 GitHub（hehehai）或 X（@York_981）上公开联系作者。",
+              en: "Log in and send us a note from “Feedback”; we reply right there. You can also reach the maker publicly on GitHub (hehehai) or X (@York_981).",
             }),
             more: "/feedback",
           },

@@ -67,6 +67,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         ...defaultMeta.meta,
       ],
       links: [
+        // .ico for Bing, feed readers and older browsers; the rest use the SVG.
+        { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
         {
           rel: "icon",
           type: "image/svg+xml",

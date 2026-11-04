@@ -31,6 +31,8 @@ import { Route as Char123LocaleChar125app404RouteImport } from './routes/{-$loca
 import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$locale}/(app)/about'
 import { Route as Char123LocaleChar125appFaqRouteImport } from './routes/{-$locale}/(app)/faq'
 import { Route as Char123LocaleChar125appPricesRouteImport } from './routes/{-$locale}/(app)/prices'
+import { Route as Char123LocaleChar125appPrivacyRouteImport } from './routes/{-$locale}/(app)/privacy'
+import { Route as Char123LocaleChar125appTermsRouteImport } from './routes/{-$locale}/(app)/terms'
 import { Route as Char123LocaleChar125appWorkshopRouteImport } from './routes/{-$locale}/(app)/workshop'
 import { Route as Char123LocaleChar125authForgetPasswordRouteImport } from './routes/{-$locale}/(auth)/forget-password'
 import { Route as Char123LocaleChar125authLoginRouteImport } from './routes/{-$locale}/(auth)/login'
@@ -168,6 +170,18 @@ const Char123LocaleChar125appPricesRoute =
   Char123LocaleChar125appPricesRouteImport.update({
     id: '/prices',
     path: '/prices',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appPrivacyRoute =
+  Char123LocaleChar125appPrivacyRouteImport.update({
+    id: '/privacy',
+    path: '/privacy',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appTermsRoute =
+  Char123LocaleChar125appTermsRouteImport.update({
+    id: '/terms',
+    path: '/terms',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appWorkshopRoute =
@@ -316,6 +330,8 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
+  '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
   '/{-$locale}/login': typeof Char123LocaleChar125authLoginRoute
@@ -358,6 +374,8 @@ export interface FileRoutesByTo {
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
+  '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
   '/{-$locale}/login': typeof Char123LocaleChar125authLoginRoute
@@ -402,6 +420,8 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/about': typeof Char123LocaleChar125appAboutRoute
   '/{-$locale}/(app)/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/(app)/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/(app)/privacy': typeof Char123LocaleChar125appPrivacyRoute
+  '/{-$locale}/(app)/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/(app)/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/(auth)/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
   '/{-$locale}/(auth)/login': typeof Char123LocaleChar125authLoginRoute
@@ -447,6 +467,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/about'
     | '/{-$locale}/faq'
     | '/{-$locale}/prices'
+    | '/{-$locale}/privacy'
+    | '/{-$locale}/terms'
     | '/{-$locale}/workshop'
     | '/{-$locale}/forget-password'
     | '/{-$locale}/login'
@@ -489,6 +511,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/about'
     | '/{-$locale}/faq'
     | '/{-$locale}/prices'
+    | '/{-$locale}/privacy'
+    | '/{-$locale}/terms'
     | '/{-$locale}/workshop'
     | '/{-$locale}/forget-password'
     | '/{-$locale}/login'
@@ -532,6 +556,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/about'
     | '/{-$locale}/(app)/faq'
     | '/{-$locale}/(app)/prices'
+    | '/{-$locale}/(app)/privacy'
+    | '/{-$locale}/(app)/terms'
     | '/{-$locale}/(app)/workshop'
     | '/{-$locale}/(auth)/forget-password'
     | '/{-$locale}/(auth)/login'
@@ -723,6 +749,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appPricesRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/privacy': {
+      id: '/{-$locale}/(app)/privacy'
+      path: '/privacy'
+      fullPath: '/{-$locale}/privacy'
+      preLoaderRoute: typeof Char123LocaleChar125appPrivacyRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/terms': {
+      id: '/{-$locale}/(app)/terms'
+      path: '/terms'
+      fullPath: '/{-$locale}/terms'
+      preLoaderRoute: typeof Char123LocaleChar125appTermsRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/workshop': {
       id: '/{-$locale}/(app)/workshop'
       path: '/workshop'
@@ -906,6 +946,8 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appAboutRoute: typeof Char123LocaleChar125appAboutRoute
   Char123LocaleChar125appFaqRoute: typeof Char123LocaleChar125appFaqRoute
   Char123LocaleChar125appPricesRoute: typeof Char123LocaleChar125appPricesRoute
+  Char123LocaleChar125appPrivacyRoute: typeof Char123LocaleChar125appPrivacyRoute
+  Char123LocaleChar125appTermsRoute: typeof Char123LocaleChar125appTermsRoute
   Char123LocaleChar125appWorkshopRoute: typeof Char123LocaleChar125appWorkshopRoute
   Char123LocaleChar125appIndexRoute: typeof Char123LocaleChar125appIndexRoute
   Char123LocaleChar125appuserAccountRouteRoute: typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
@@ -925,6 +967,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appAboutRoute: Char123LocaleChar125appAboutRoute,
     Char123LocaleChar125appFaqRoute: Char123LocaleChar125appFaqRoute,
     Char123LocaleChar125appPricesRoute: Char123LocaleChar125appPricesRoute,
+    Char123LocaleChar125appPrivacyRoute: Char123LocaleChar125appPrivacyRoute,
+    Char123LocaleChar125appTermsRoute: Char123LocaleChar125appTermsRoute,
     Char123LocaleChar125appWorkshopRoute: Char123LocaleChar125appWorkshopRoute,
     Char123LocaleChar125appIndexRoute: Char123LocaleChar125appIndexRoute,
     Char123LocaleChar125appuserAccountRouteRoute:

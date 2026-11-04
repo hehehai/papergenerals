@@ -5,7 +5,8 @@
  *
  * - public pages (src/lib/seo-pages.ts) × en / zh (English without a prefix,
  *   Chinese under /zh): status 200, <html lang>,
- *   title / description (present, unique, length), canonical, hreflang
+ *   title / description (present, unique, length; an English description
+ *   over 160 characters fails: Google cuts it), canonical, hreflang
  *   en / zh / x-default (= English), robots, Open Graph + Twitter card (the image
  *   exists, is a 1200×630 JPEG), one <h1>, no skipped heading levels,
  *   server-rendered text, <img alt>, JSON-LD (parses, schema.org types
@@ -274,7 +275,7 @@ function checkVocabulary(where, node, trail) {
 
 // ------------------------------------------------------------- JSON-LD rules
 const REQUIRED = {
-  Organization: ["name", "url", "logo"],
+  Organization: ["name", "url", "logo", "founder"],
   WebSite: ["name", "url", "inLanguage"],
   VideoGame: [
     "name",
@@ -329,6 +330,19 @@ function checkLd(where, items, doc, page) {
           !value.startsWith("https://")
         )
           fail(where, `${type}.${key} is not an absolute https URL: ${value}`);
+      if (type === "Organization") {
+        const f = node.founder;
+        if (f && (f["@type"] !== "Person" || !f.name || !f.sameAs?.length))
+          fail(
+            where,
+            "Organization.founder should be a Person with name, sameAs"
+          );
+      }
+      if (type === "Course") {
+        const p = node.provider;
+        if (p && (!p["@type"] || !p.name || !p.url))
+          fail(where, "Course.provider should be inline (@type, name, url)");
+      }
       if (type === "VideoGame" || type === "Course") {
         const offer = node.offers;
         if (offer && (offer.price !== "0" || !offer.priceCurrency))
@@ -446,7 +460,10 @@ for (const page of SEO_PAGES)
     if (!description) fail(where, "no meta description");
     else {
       const len = [...description].length;
-      if (locale === "zh" ? len < 30 || len > 120 : len < 70 || len > 200)
+      // Google cuts descriptions at about 155–160 characters (docs/SEO.md §2).
+      if (locale === "en" && len > 160)
+        fail(where, `description is ${len} characters (max 160)`);
+      else if (locale === "zh" ? len < 30 || len > 120 : len < 70)
         warn(where, `description length ${len}`);
       if (descriptions.has(description))
         fail(where, `same description as ${descriptions.get(description)}`);
