@@ -8,9 +8,58 @@ import { intlayer } from "vite-intlayer";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { appVersion, serviceWorker } from "./plugins/pwa";
 
+const PURE_BARRELS =
+  /[\\/]src[\\/](components[\\/]doodle|components[\\/]features[\\/]game[\\/]hud|components[\\/]shared[\\/]data-table|game[\\/]art|game[\\/]audio)[\\/]index\.ts$/;
+
 export default defineConfig({
   optimizeDeps: {
     holdUntilCrawlEnd: false,
+  },
+  build: {
+    // Fonts are never inlined as base64 into the render-blocking stylesheet
+    // (small subsets under 4 KB used to be: Google Sans Flex's rare scripts,
+    // the ZCOOL glyphs subset twice): as files they are only downloaded when
+    // a page uses their unicode-range, and are cached (docs/性能.md §10).
+    assetsInlineLimit: (file) =>
+      /\.(woff2?|ttf|otf)$/.test(file) ? false : undefined,
+  },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              // What the entry imports statically loads on every page anyway:
+              // two chunks (React; the router and the app) instead of ~30
+              // small ones — fewer requests and modulepreload links, better
+              // compression. One single chunk was faster still for the home
+              // page but made the `ssr: false` pages (人机, 教程) render
+              // ~0.5 s later on a slow phone; `maxSize` broke the module
+              // order (docs/性能.md §10).
+              groups: [
+                {
+                  name: "react",
+                  test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                  tags: ["$initial"],
+                  priority: 2,
+                },
+                { name: "app", tags: ["$initial"], priority: 1 },
+              ],
+            },
+          },
+          treeshake: {
+            // Index files that only re-export (`@/components/doodle`, …) have
+            // no side effects. Saying so keeps a page's chunks to the parts it
+            // uses: otherwise importing one doodle component made every
+            // component of the kit (and Base UI's tabs behind DoodleTabs) part
+            // of the first screen (docs/性能.md §10). Keep these files
+            // re-exports only.
+            moduleSideEffects: (id: string) =>
+              PURE_BARRELS.test(id) ? false : undefined,
+          },
+        },
+      },
+    },
   },
   plugins: [
     tsconfigPaths(),

@@ -10,7 +10,6 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import type { AppErrorCode, AppErrorData } from "@papergenerals/common";
 import { getIntlayer } from "intlayer";
-import { toast } from "sonner";
 import type { AppLocale } from "@/lib/i18n";
 import type appErrorsContent from "./errors.content";
 
@@ -74,6 +73,11 @@ export function getErrorMessage(
   return fallback ?? c.fallback;
 }
 
+/** An error toast; sonner (and its Toaster) are not part of the first screen. */
+function errorToast(...args: Parameters<typeof import("sonner").toast.error>) {
+  void import("sonner").then(({ toast }) => toast.error(...args));
+}
+
 /**
  * Create a QueryClient. Call once per router (getRouter runs per SSR request
  * and once in the browser) — a module-level singleton would share cached
@@ -90,7 +94,7 @@ export function createQueryClient() {
     queryCache: new QueryCache({
       onError: (error) => {
         const c = getIntlayer("app-errors", pageLocale());
-        toast.error(getErrorMessage(error, c.loadFailed), {
+        errorToast(getErrorMessage(error, c.loadFailed), {
           action: {
             label: c.retry,
             onClick: () => {
@@ -102,7 +106,7 @@ export function createQueryClient() {
     }),
     mutationCache: new MutationCache({
       onError: (error) => {
-        toast.error(getErrorMessage(error));
+        errorToast(getErrorMessage(error));
       },
     }),
   });

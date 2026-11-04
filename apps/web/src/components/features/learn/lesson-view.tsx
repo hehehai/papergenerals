@@ -9,17 +9,18 @@
  * the step, so moving to another step starts it fresh.
  */
 import { DEFAULT_SET, type Square, type Variant } from "@papergenerals/game";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleCard } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import type { BoardSurface } from "@/game/board-surface";
 import { GameVariantProvider } from "@/game/game-variant";
 import { COURSES, type CourseEntry } from "@/game/learn/courses";
@@ -38,6 +39,14 @@ import { LessonStep } from "./lesson-step";
 import { LessonSteps } from "./lesson-steps";
 import { useLessonProgress } from "./use-lesson-progress";
 import { useLessonVoice } from "./use-lesson-voice";
+import { useAfterLoad } from "@/hooks/use-after-load";
+
+// The phones' step drawer (Base UI's dialog) mounts once the page is up.
+const LessonStepsDrawer = lazy(() =>
+  import("./lesson-steps-drawer").then((m) => ({
+    default: m.LessonStepsDrawer,
+  }))
+);
 
 /** The route's component: a course, or 「not available yet」. */
 export function LessonPage({
@@ -152,6 +161,7 @@ function LessonView({
 
   const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const [stepsOpen, setStepsOpen] = useState(false);
+  const drawerReady = useAfterLoad();
   const [collapsed, setCollapsed] = useState(false);
   const { lesson: l } = useIntlayer("learn");
 
@@ -250,25 +260,20 @@ function LessonView({
             </DoodleButton>
           </div>
         </div>
-        <Sheet onOpenChange={setStepsOpen} open={stepsOpen}>
-          <SheetContent
-            className="w-[min(20rem,86vw)] overflow-y-auto bg-paper p-0 xl:hidden"
-            data-testid="lesson-steps-drawer"
-            side="left"
-          >
-            <SheetHeader className="px-4 pt-4 pb-0">
-              <SheetTitle className="font-brush text-[26px]">
-                {l.stepsTitle}
-              </SheetTitle>
-              <SheetDescription className="sr-only">
-                {variant === "chess"
-                  ? l.courseName.chess
-                  : l.courseName.xiangqi}
-              </SheetDescription>
-            </SheetHeader>
-            <div className="px-3 pb-6">{list}</div>
-          </SheetContent>
-        </Sheet>
+        {(drawerReady || stepsOpen) && (
+          <Suspense fallback={null}>
+            <LessonStepsDrawer
+              description={
+                variant === "chess" ? l.courseName.chess : l.courseName.xiangqi
+              }
+              onOpenChange={setStepsOpen}
+              open={stepsOpen}
+              title={l.stepsTitle}
+            >
+              {list}
+            </LessonStepsDrawer>
+          </Suspense>
+        )}
       </div>
     </GameVariantProvider>
   );

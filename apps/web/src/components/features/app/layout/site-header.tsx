@@ -1,10 +1,22 @@
+import { lazy, Suspense } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleDivider } from "@/components/doodle";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import { SiteHeaderUser } from "./site-header-user";
-import { SiteMobileNav, SiteNav } from "./site-nav";
+import { SiteHeaderUserPlaceholder } from "./site-header-user-button";
+import { SiteMobileNavButton, SiteNav } from "./site-nav";
 import { SiteWordmark } from "./site-wordmark";
+
+// The account menu and the mobile menu (Base UI's dropdown / dialog, the
+// auth client) are not part of the first screen's code: until their chunks
+// are there (right after hydration starts), the server's HTML — the same
+// buttons — stays; on a client-side navigation the placeholders show them.
+const SiteHeaderUser = lazy(() =>
+  import("./site-header-user").then((m) => ({ default: m.SiteHeaderUser }))
+);
+const SiteMobileNav = lazy(() =>
+  import("./site-mobile-nav").then((m) => ({ default: m.SiteMobileNav }))
+);
 
 export interface SiteHeaderProps {
   user: {
@@ -34,7 +46,11 @@ export function SiteHeader({ user }: SiteHeaderProps) {
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <LocaleSwitcher className="max-lg:hidden" />
           {user ? (
-            <SiteHeaderUser initialUser={user} />
+            <Suspense
+              fallback={<SiteHeaderUserPlaceholder initialUser={user} />}
+            >
+              <SiteHeaderUser initialUser={user} />
+            </Suspense>
           ) : (
             <>
               <DoodleButton
@@ -54,7 +70,9 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             </>
           )}
           <LocaleSwitcher className="-mx-2 lg:hidden" compact />
-          <SiteMobileNav user={Boolean(user)} />
+          <Suspense fallback={<SiteMobileNavButton />}>
+            <SiteMobileNav user={Boolean(user)} />
+          </Suspense>
         </div>
       </div>
       <DoodleDivider

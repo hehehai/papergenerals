@@ -21,9 +21,9 @@ import { getGuestIdentity } from "@/game/guest";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { client, getErrorMessage } from "@/lib/orpc";
 import { OptionRow, OptionsPopover } from "./match-options";
-import { PieceCharacter } from "../common/piece-character";
 import { loadLastVariant, saveLastVariant } from "@/game/prefs";
 import { VariantChips } from "../common/variant-ui";
+import { CreateRoomMenuButton } from "./room-menu-buttons";
 
 type TimeKey = keyof typeof TIME_CONTROLS | "none";
 
@@ -104,22 +104,7 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
 
   return (
     <Popover onOpenChange={openChange} open={open}>
-      <PopoverTrigger
-        render={
-          <DoodleButton
-            align="start"
-            block
-            hint={c.hint}
-            icon={<PieceCharacter side="r" size={56} type="R" />}
-            className="min-h-[4.5rem] max-sm:[&_.dd-btn-hint]:hidden"
-            seed="home-create"
-            size="xl"
-            tone="red"
-          />
-        }
-      >
-        {c.button}
-      </PopoverTrigger>
+      <PopoverTrigger render={<CreateRoomMenuButton />} />
       <OptionsPopover aside={c.aside} data-testid="create-room" title={c.title}>
         <OptionRow id={`${ids}-variant`} label={c.variant}>
           <VariantChips

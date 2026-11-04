@@ -18,6 +18,7 @@ import { useLocalizedNavigate } from "@/hooks/use-localized-navigate";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
 import { forgetCachedPages } from "@/pwa/register";
+import { USER_BUTTON_CLASS, UserButtonFace } from "./site-header-user-button";
 
 interface SiteHeaderUserProps {
   initialUser: {
@@ -58,26 +59,14 @@ export function SiteHeaderUser({ initialUser }: SiteHeaderUserProps) {
         render={
           <button
             aria-label={m.label({ name: displayUser.name }).value}
-            className="dd-focus group/user flex max-w-48 items-center gap-2 py-1 font-cute text-[1.0625rem] text-ink"
+            className={USER_BUTTON_CLASS}
             type="button"
           >
-            <PgAvatar config={displayUser.avatar} seed={user.id} size={38} />
-            <span className="hidden truncate sm:inline">
-              {displayUser.name}
-            </span>
-            <svg
-              aria-hidden="true"
-              className="hidden size-3.5 shrink-0 text-pencil transition-transform group-aria-expanded/user:rotate-180 sm:block"
-              fill="none"
-              viewBox="0 0 14 14"
-            >
-              <path
-                d="M2.5 5c1.6 1.4 3 2.8 4.6 4.2C8.6 7.7 10 6.3 11.6 4.8"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.8"
-              />
-            </svg>
+            <UserButtonFace
+              avatar={displayUser.avatar}
+              name={displayUser.name}
+              seed={user.id}
+            />
           </button>
         }
       />
