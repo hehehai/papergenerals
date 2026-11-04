@@ -119,8 +119,8 @@ const xiangqiVsChessPage = {
       {
         topic: t({ zh: "兵 / 卒", en: "Soldier / pawn" }),
         xiangqi: t({
-          zh: "直走直吃；过河后能横走；走到底也不变",
-          en: "Moves and captures straight ahead; sideways after the river; never promotes",
+          zh: "走法和吃法一样：没过河只能向前，过河后也能横走、横吃；走到底不变",
+          en: "Moves and captures the same way: forward, and sideways too after the river; never promotes",
         }),
         chess: t({
           zh: "直走斜吃；第一步可走两格；走到底升变；吃过路兵",
@@ -135,8 +135,8 @@ const xiangqiVsChessPage = {
       {
         topic: t({ zh: "反复走同样的棋", en: "Repeating moves" }),
         xiangqi: t({
-          zh: "一直将军（长将）的一方要变着，不变判负",
-          en: "A side that keeps checking (perpetual check) must stop or lose",
+          zh: "一直将军（长将）的一方判负",
+          en: "A side that keeps checking (perpetual check) loses",
         }),
         chess: t({
           zh: "同一局面出现三次可以和棋，长将也算和",
@@ -159,8 +159,8 @@ const xiangqiVsChessPage = {
             en: "Most likely. The view of most chess historians is that both games grew from chaturanga, an ancient Indian game — that is why chariots (rooks), horses, elephants and soldiers turn up on both sides. Some historians argue that xiangqi began in China instead; the question is still debated.",
           }),
           t({
-            zh: "能确定的是：讲象棋规则最早的文字记载出自唐朝（牛僧孺《玄怪录》里的《岑顺》）。棋盘中间的「楚河　汉界」，常被拿来讲秦末楚汉相争的故事。",
-            en: "What is certain: the oldest surviving description of xiangqi's rules comes from a Tang-dynasty story (“Cen Shun” in Niu Sengru's Xuanguai lu). And the words in the river, 楚河 漢界 (“Chu River, Han Border”), recall the war between the states of Chu and Han over 2,000 years ago.",
+            zh: "能确定的是：现在能找到的、讲到象棋走法的最早记载出自唐朝（牛僧孺《玄怪录》里的《岑顺》），那时的象棋和今天还不完全一样，到南宋才基本定型。棋盘中间的「楚河　汉界」，常被拿来讲秦末楚汉相争的故事。",
+            en: "What is certain: the oldest surviving account of how the pieces moved comes from a Tang-dynasty story (“Cen Shun” in Niu Sengru's Xuanguai lu). The game then was not quite today's; it took its present form by the Southern Song dynasty. And the words in the river, 楚河 漢界 (“Chu River, Han Border”), recall the war between the states of Chu and Han over 2,000 years ago.",
           }),
         ],
       },
@@ -194,7 +194,7 @@ const xiangqiVsChessPage = {
           }),
           t({
             zh: "每种棋都有一个对方没有的「明星」：象棋的**炮**要隔着一个子才能吃子；国际象棋的**后**横竖斜都能走，是全盘最强的子。",
-            en: "Each game has a star the other lacks: xiangqi's **Cannon**, which must jump over exactly one piece to capture, and chess's **queen**, the strongest piece on either board.",
+            en: "Each game has a star the other lacks: xiangqi's **Cannon**, which must jump over exactly one piece to capture, and chess's **queen**, the strongest piece in chess.",
           }),
         ],
       },
@@ -206,8 +206,8 @@ const xiangqiVsChessPage = {
         }),
         paragraphs: [
           t({
-            zh: "国际象棋的兵**直着走、斜着吃**，第一步能走两格，走到底能**升变**成后（还有「吃过路兵」这条特别的规则）。象棋的兵**直着走也直着吃**，过了河可以横着走，走到底**不会变**，只能横着走。",
-            en: "A chess pawn **moves straight but captures diagonally**, may take two steps on its first move, **promotes** at the far end (and has the special en passant capture). A xiangqi Soldier **moves and captures straight ahead**, steps sideways after the river, and **never changes** — at the far end it can only walk sideways.",
+            zh: "国际象棋的兵**直着走、斜着吃**，第一步能走两格，走到底能**升变**成后（还有「吃过路兵」这条特别的规则）。象棋的兵**怎么走就怎么吃**：没过河只能向前，过了河还可以横着走、横着吃，走到底**不会变**，只能横着走。",
+            en: "A chess pawn **moves straight but captures diagonally**, may take two steps on its first move, **promotes** at the far end (and has the special en passant capture). A xiangqi Soldier **captures the same way it moves**: forward, and sideways too once across the river; it **never changes** — at the far end it can only walk sideways.",
           }),
         ],
       },
@@ -219,12 +219,12 @@ const xiangqiVsChessPage = {
         }),
         paragraphs: [
           t({
-            zh: "两种棋都是**将死**对方就赢。最容易弄错的是「**一步也走不了**」：象棋里这叫困毙，**算输**；国际象棋里这叫逼和，**算和**。所以会下象棋的人学国际象棋，常常在快赢的时候把对方「逼和」了。",
-            en: "In both games **checkmate** wins. The classic mix-up is **having no legal move**: in xiangqi that **loses**, in chess it is stalemate, **a draw**. Xiangqi players learning chess often throw away a won game by stalemating the opponent!",
+            zh: "两种棋都是**将死**对方就赢。最容易弄错的是「**一步也走不了**」：象棋里这叫困毙，**算输**；国际象棋里这叫逼和，**算和**。所以会下象棋的人学国际象棋，很容易在快赢的时候把对方「逼和」了。",
+            en: "In both games **checkmate** wins. The classic mix-up is **having no legal move**: in xiangqi that **loses**, in chess it is stalemate, **a draw**. Xiangqi players learning chess can easily throw away a won game by stalemating the opponent!",
           }),
           t({
-            zh: "和棋的规矩也不同：象棋**不许一直将军逼和**（长将要变着，不变判负）；国际象棋里同一局面反复出现就是和棋，一直将军（长将）是很常见的保和办法。我们网站的具体判法，见[中国象棋规则](/rules/xiangqi#draw)和[国际象棋规则](/rules/chess#draw)。",
-            en: "Draw rules differ too. Xiangqi **forbids forcing a draw by endless checks** (the checking side must change or lose); in chess a repeated position is simply a draw, and perpetual check is a common way to save a game. How our site rules exactly: see [xiangqi rules](/rules/xiangqi#draw) and [chess rules](/rules/chess#draw).",
+            zh: "和棋的规矩也不同：象棋**不许一直将军逼和**（单方长将判负）；国际象棋里同一局面反复出现就是和棋，一直将军（长将）是很常见的保和办法。我们网站的具体判法，见[中国象棋规则](/rules/xiangqi#draw)和[国际象棋规则](/rules/chess#draw)。",
+            en: "Draw rules differ too. Xiangqi **forbids forcing a draw by endless checks** (a side that keeps checking loses); in chess a repeated position is simply a draw, and perpetual check is a common way to save a game. How our site rules exactly: see [xiangqi rules](/rules/xiangqi#draw) and [chess rules](/rules/chess#draw).",
           }),
         ],
       },
@@ -237,8 +237,8 @@ const xiangqiVsChessPage = {
             en: "There's no single answer. **Start with the one someone at home already plays** — having a partner is what makes kids improve. If there is a school club or a tournament nearby, start with the game they play.",
           }),
           t({
-            zh: "两种棋的基本道理是相通的：**先把子走出来、保护好自己的王、几个子一起进攻**。学会一种，另一种的规则半小时就能上手，难的是改掉「习惯」（比如象棋高手总想让马跳过别的子，国际象棋高手总忘了蹩马腿）。",
-            en: "The big ideas carry over: **get your pieces out, keep your king safe, attack with several pieces together.** Once you know one game, you can learn the other's rules in half an hour; the hard part is unlearning habits (like expecting a Horse to jump over pieces).",
+            zh: "两种棋的基本道理是相通的：**先把子走出来、保护好自己的王、几个子一起进攻**。学会一种，另一种的规则很快就能上手，难的是改掉「习惯」（比如会下国际象棋的人，下象棋时总想让马跳过别的子）。",
+            en: "The big ideas carry over: **get your pieces out, keep your king safe, attack with several pieces together.** Once you know one game, you can pick up the other's rules quickly; the hard part is unlearning habits (like expecting a Horse to jump over pieces).",
           }),
         ],
       },
