@@ -27,7 +27,7 @@ export const SEO_PAGES: SeoPage[] = [
   { path: "/ai", lastmod: "2026-11-04", changefreq: "monthly", priority: 0.9 },
   {
     path: "/learn",
-    lastmod: "2026-10-20",
+    lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.9,
   },

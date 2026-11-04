@@ -144,7 +144,7 @@ const faqPageContent = {
               zh: "中国象棋的棋盘是 9 条竖线、10 条横线，棋子走在交叉点上，中间隔着「楚河 汉界」；双方各有帅（将）、仕（士）、相（象）、马、车、炮、兵（卒），把对方的将帅将死或者困毙就赢。国际象棋的棋盘是 8×8 个格子，棋子走在格子里；双方各有王、后、车、象、马、兵，把对方的王将死就赢，无子可动又没被将军叫「逼和」，算和棋。",
               en: "Xiangqi is played on the points of a board with 9 lines by 10, split by a river in the middle; each side has a general, advisors, elephants, horses, chariots, cannons and soldiers, and you win by checkmating the other general or leaving it with no legal move. Chess is played on the 64 squares of an 8×8 board; each side has a king, a queen, rooks, bishops, knights and pawns, and you win by checkmate — a player with no legal move who isn’t in check is stalemated, which is a draw.",
             }),
-            more: "/learn",
+            more: "/xiangqi-vs-chess",
           },
           {
             question: t({
@@ -155,6 +155,7 @@ const faqPageContent = {
               zh: "会。不合规则的棋走不出去，将军、将死、困毙（国际象棋是将死和逼和）都由程序判定；国际象棋的三次重复局面和五十回合规则会自动判和。在新手教程里走错了，小老师还会告诉你为什么不能这样走。",
               en: "Yes. Illegal moves can’t be played, and check, checkmate and stalemate are decided by the game; in chess, threefold repetition and the fifty-move rule are drawn automatically. In the lessons, the teachers also explain why a move isn’t allowed.",
             }),
+            more: "/rules/xiangqi",
           },
         ],
       },

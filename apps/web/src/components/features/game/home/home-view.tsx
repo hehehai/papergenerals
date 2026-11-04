@@ -224,6 +224,30 @@ export function HomeView({
               {c.learnLink}
             </span>
           </LocalizedLink>
+          <p className="mt-1.5 ml-8 flex flex-wrap items-baseline gap-x-2 font-hand text-[1.15rem] text-pencil">
+            <span>{c.rules.label}</span>
+            <LocalizedLink
+              className="dd-focus underline decoration-dashed underline-offset-4 hover:text-ink"
+              data-testid="home-rules-xiangqi"
+              to="/rules/xiangqi"
+            >
+              {c.rules.xiangqi}
+            </LocalizedLink>
+            <span aria-hidden="true">·</span>
+            <LocalizedLink
+              className="dd-focus underline decoration-dashed underline-offset-4 hover:text-ink"
+              to="/rules/chess"
+            >
+              {c.rules.chess}
+            </LocalizedLink>
+            <span aria-hidden="true">·</span>
+            <LocalizedLink
+              className="dd-focus underline decoration-dashed underline-offset-4 hover:text-ink"
+              to="/checkmates/xiangqi"
+            >
+              {c.rules.checkmates}
+            </LocalizedLink>
+          </p>
           <InstallEntry className="mt-2.5" variant="link" withHint />
         </section>
 

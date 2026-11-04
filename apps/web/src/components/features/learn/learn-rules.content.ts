@@ -147,6 +147,25 @@ const learnRulesContent = {
       zh: "跟着教程练一练 →",
       en: "Practice it in the lesson →",
     }),
+    rulesLink: t({
+      zh: "完整规则（带图）→",
+      en: "The full rules, with diagrams →",
+    }),
+    more: {
+      title: t({ zh: "还想多看一点", en: "Want more?" }),
+      checkmates: t({
+        zh: "象棋基本杀法：10 招，每招一道题",
+        en: "10 basic xiangqi checkmates, each with a puzzle",
+      }),
+      vs: t({
+        zh: "中国象棋和国际象棋有什么区别？",
+        en: "Xiangqi vs chess: what's the difference?",
+      }),
+      opera: t({
+        zh: "名局：歌剧院对局（莫菲，1858）",
+        en: "A famous game: the Opera Game (Morphy, 1858)",
+      }),
+    },
   },
 } satisfies Dictionary;
 

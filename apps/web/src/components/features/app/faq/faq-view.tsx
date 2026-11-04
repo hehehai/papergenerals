@@ -19,7 +19,15 @@ import { toLocale } from "@/lib/i18n";
 import { breadcrumbSchema, faqSchema } from "@/lib/json-ld";
 
 /** Pages an answer can point to. */
-type MoreLink = "/" | "/about" | "/ai" | "/learn" | "/workshop" | "/feedback";
+type MoreLink =
+  | "/"
+  | "/about"
+  | "/ai"
+  | "/learn"
+  | "/workshop"
+  | "/feedback"
+  | "/xiangqi-vs-chess"
+  | "/rules/xiangqi";
 
 const TONES = ["white", "paper", "white", "paper"] as const;
 

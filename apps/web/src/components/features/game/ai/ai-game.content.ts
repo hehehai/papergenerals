@@ -245,6 +245,7 @@ const aiGameContent = {
         zh: "不会下？先学规则 →",
         en: "New to it? Learn the rules →",
       }),
+      rulesLink: t({ zh: "规则一览", en: "Rules at a glance" }),
       side: t({ zh: "执子", en: "Your side" }),
       sides: {
         r: t({ zh: "执红先手", en: "Red, first" }),

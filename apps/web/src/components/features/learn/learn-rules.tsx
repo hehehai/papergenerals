@@ -45,6 +45,25 @@ export function LearnRules() {
           <RulesCard key={variant} variant={variant} />
         ))}
       </div>
+      <h3 className="mt-8 font-hand text-[26px] text-ink">{c.more.title}</h3>
+      <ul className="mt-2 flex flex-col gap-1.5 font-cute text-[17px]">
+        {(
+          [
+            ["/checkmates/xiangqi", c.more.checkmates],
+            ["/xiangqi-vs-chess", c.more.vs],
+            ["/games/chess/opera-game", c.more.opera],
+          ] as const
+        ).map(([to, label]) => (
+          <li key={to}>
+            <LocalizedLink
+              className="dd-focus text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
+              to={to}
+            >
+              {label}
+            </LocalizedLink>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -103,6 +122,13 @@ function RulesCard({
         to="/learn/$variant"
       >
         {c.lessonLink}
+      </LocalizedLink>
+      <LocalizedLink
+        className="dd-focus self-start font-hand text-[20px] text-crayon-blue underline decoration-dashed underline-offset-4"
+        data-testid={`learn-rules-${variant}`}
+        to={variant === "chess" ? "/rules/chess" : "/rules/xiangqi"}
+      >
+        {c.rulesLink}
       </LocalizedLink>
     </DoodleCard>
   );

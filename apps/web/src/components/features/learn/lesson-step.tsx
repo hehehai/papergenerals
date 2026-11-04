@@ -12,12 +12,14 @@ import {
   DoodleToggle,
   StickyNote,
 } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import type { LessonStep as Step } from "@/game/learn/types";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { PromotionPicker } from "../game/board/promotion-picker";
 import { SoundButton } from "../game/common/sound-settings";
 import type { LessonContext } from "./lesson-context";
+import { stepMore } from "./step-more";
 import { useGroupNames } from "./lesson-steps";
 import { TeacherLine } from "./teacher-line";
 import { useLessonStep } from "./use-lesson-step";
@@ -77,6 +79,7 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
     ctx.go(ctx.index + 1);
   };
   const narr = ctx.narration;
+  const more = stepMore(variant, step.id);
   const speakingHere = narr.playing && lines.some((x) => x.key === narr.key);
 
   return (
@@ -344,6 +347,20 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
         )}
       </div>
 
+      {more && (
+        <LocalizedLink
+          className="dd-focus self-start font-hand text-[17px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
+          data-testid="lesson-more"
+          hash={more.hash}
+          to={more.to}
+        >
+          {more.kind === "rules"
+            ? l.more.rules
+            : more.kind === "mates"
+              ? l.more.mates
+              : l.more.game}
+        </LocalizedLink>
+      )}
       <nav className="mt-2 flex items-center gap-2 border-t border-dashed border-[rgba(47,43,58,.25)] pt-4">
         <DoodleButton
           data-testid="lesson-prev"
