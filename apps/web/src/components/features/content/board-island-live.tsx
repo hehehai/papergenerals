@@ -249,7 +249,14 @@ export default function BoardIslandLive({
         }[note]
       : ply === 0
         ? c.atStart.value
-        : `${c.moveOf({ ply, total }).value} · ${mode.labels[ply - 1]}`;
+        : (() => {
+            // Move numbers count both sides' turns (17. Rd8# is move 17),
+            // from whoever moved first in the starting position.
+            const k = ply - 1 + (solver === "b" ? 1 : 0);
+            const mover: Side = k % 2 === 0 ? "r" : "b";
+            const move = Math.floor(k / 2) + 1;
+            return `${c.moveOf({ move, side: sideName(mover) }).value} · ${mode.labels[ply - 1]}`;
+          })();
 
   return (
     <IslandFrame

@@ -30,8 +30,9 @@ const contentUi = {
       play: t({ zh: "自动播放", en: "Play" }),
       pause: t({ zh: "暂停", en: "Pause" }),
       atStart: t({ zh: "开始局面", en: "Starting position" }),
+      /** The replay's position: by move number (a move = White's and Black's turn), like the text's 「17 步」. */
       moveOf: insert(
-        t({ zh: "第 {{ply}} / {{total}} 步", en: "Move {{ply}} of {{total}}" })
+        t({ zh: "第 {{move}} 回合 · {{side}}", en: "Move {{move}} · {{side}}" })
       ),
       continueAi: t({
         zh: "从这个局面和电脑接着下",
