@@ -3,6 +3,7 @@
  * following the voice, the task, quiz options and buttons; its logic is in
  * use-lesson-step.ts. Mounted fresh for every step (keyed by the step).
  */
+import { lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { useIntlayer } from "react-intlayer";
 import {
@@ -16,11 +17,18 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { PromotionPicker } from "../game/board/promotion-picker";
 import { SoundButton } from "../game/common/sound-settings";
-import { LessonCertificate } from "./lesson-certificate";
 import type { LessonContext } from "./lesson-context";
 import { useGroupNames } from "./lesson-steps";
 import { TeacherLine } from "./teacher-line";
 import { useLessonStep } from "./use-lesson-step";
+
+// The graduation certificate (date formatting, the canvas export) loads
+// when it is opened: the lesson's first screen doesn't need it.
+const LessonCertificate = lazy(() =>
+  import("./lesson-certificate").then((m) => ({
+    default: m.LessonCertificate,
+  }))
+);
 
 export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
   const { variant } = ctx;
@@ -372,13 +380,15 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
           ctx.boardEl
         )}
       {certOpen && ctx.progress.graduated && (
-        <LessonCertificate
-          variant={variant}
-          date={ctx.progress.graduated.at}
-          name={ctx.progress.graduated.name}
-          onClose={() => setCertOpen(false)}
-          onRename={(name) => ctx.graduate(name)}
-        />
+        <Suspense fallback={null}>
+          <LessonCertificate
+            variant={variant}
+            date={ctx.progress.graduated.at}
+            name={ctx.progress.graduated.name}
+            onClose={() => setCertOpen(false)}
+            onRename={(name) => ctx.graduate(name)}
+          />
+        </Suspense>
       )}
     </div>
   );

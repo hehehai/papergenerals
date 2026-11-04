@@ -4,6 +4,7 @@
  * (battle), quiz answers, the demo (explain), hints, the teachers' lines
  * and the board (marks, clicks, animations). LessonStep draws the card.
  */
+import { useRouteContext } from "@tanstack/react-router";
 import {
   at,
   type Board,
@@ -30,7 +31,6 @@ import {
 } from "@/game/learn/judge";
 import type { Line } from "@/game/learn/text";
 import type { LessonStep as Step, PracticeStep } from "@/game/learn/types";
-import { authClient } from "@/lib/auth-client";
 import type { LessonContext } from "./lesson-context";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -239,7 +239,13 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     [step.kind]
   );
   useEffect(() => () => engine?.dispose(), [engine]);
-  const { data: session } = authClient.useSession();
+  // The signed-in person (the (app) layout reads the session on every
+  // navigation): the certificate's default name. Not the auth client's
+  // session hook, which would bring better-auth into the lesson's chunk.
+  const user = useRouteContext({
+    strict: false,
+    select: (c) => (c as { session?: { name?: string } | null }).session,
+  });
 
   const endBattle = (g: VariantGame) => {
     if (step.kind !== "battle") return;
@@ -247,9 +253,7 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     setResult(win ? "win" : "lose");
     if (win) {
       const name =
-        session?.user?.name ||
-        ctx.progress.graduated?.name ||
-        getGuestIdentity().name;
+        user?.name || ctx.progress.graduated?.name || getGuestIdentity().name;
       ctx.graduate(name);
       ctx.markDone(step.id);
       setExtra((e) => [...e, ...text.battle.win]);
