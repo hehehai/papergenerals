@@ -250,8 +250,8 @@ const rulesChessPage = {
       items: [
         t({ zh: "将死对方：赢。", en: "Checkmate: you win." }),
         t({
-          zh: "逼和、双方都没有足够的子将死对方、同一局面出现第三次、双方连续 50 步不吃子也不动兵：**马上自动判和**，不用谁提出（大多数网上对局平台也是这样）。",
-          en: "Stalemate, not enough pieces left to checkmate, a position appearing for the third time, or 50 moves by each side without a capture or a pawn move: **an automatic draw**, nobody has to claim it (as on most online chess sites).",
+          zh: "逼和、双方都没有足够的子将死对方、同一局面出现第三次、双方连续 50 步不吃子也不动兵：**马上自动判和**，不用谁提出。",
+          en: "Stalemate, not enough pieces left to checkmate, a position appearing for the third time, or 50 moves by each side without a capture or a pawn move: **an automatic draw** — nobody has to claim it.",
         }),
         t({
           zh: "限时对局里时间用完：输；但如果对方只剩一个王，就是和棋。",
