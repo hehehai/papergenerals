@@ -11,7 +11,6 @@
  */
 import {
   ChessGame,
-  DEFAULT_SET,
   type Move,
   parsePgn,
   positionKey,
@@ -37,7 +36,11 @@ import { useGameBoard } from "../game/board/use-game-board";
 import { FigureImage } from "./content-figure";
 import { IslandControls, type IslandProps, IslandFrame } from "./board-island";
 
-const DESIGNS: Designs = { r: DEFAULT_SET, b: DEFAULT_SET };
+/**
+ * Classic pieces (汉字 discs / chess silhouettes) on both boards, like the
+ * diagrams: the reader compares the board with the picture and the text.
+ */
+const DESIGNS: Designs = { r: null, b: null };
 const sameFromTo = (a: Move, b: Move) =>
   sameSquare(a.from, b.from) && sameSquare(a.to, b.to);
 /** Autoplay: one move this often (ms). */
