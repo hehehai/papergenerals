@@ -50,6 +50,8 @@ const siteLayoutContent = {
       about: t({ zh: "关于", en: "About" }),
       aboutSite: t({ zh: "关于纸上谈兵", en: "About Paper Generals" }),
       faq: t({ zh: "常见问题", en: "FAQ" }),
+      privacy: t({ zh: "隐私政策", en: "Privacy" }),
+      terms: t({ zh: "服务条款", en: "Terms" }),
       madeBy: t({ zh: "作者", en: "Made by" }),
       motto: t({
         zh: "落子无悔，纸上谈兵。",

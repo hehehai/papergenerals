@@ -70,6 +70,12 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/feedback">
                 {c.nav.feedback}
               </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/privacy">
+                {c.footer.privacy}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/terms">
+                {c.footer.terms}
+              </LocalizedLink>
             </FooterColumn>
           </div>
 

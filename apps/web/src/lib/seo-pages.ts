@@ -17,8 +17,8 @@ export interface SeoPage {
 }
 
 export const SEO_PAGES: SeoPage[] = [
-  { path: "/", lastmod: "2026-10-20", changefreq: "weekly", priority: 1 },
-  { path: "/ai", lastmod: "2026-10-20", changefreq: "monthly", priority: 0.9 },
+  { path: "/", lastmod: "2026-11-04", changefreq: "weekly", priority: 1 },
+  { path: "/ai", lastmod: "2026-11-04", changefreq: "monthly", priority: 0.9 },
   {
     path: "/learn",
     lastmod: "2026-10-20",
@@ -27,33 +27,45 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/learn/chess",
-    lastmod: "2026-10-20",
+    lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.8,
   },
   {
     path: "/learn/xiangqi",
-    lastmod: "2026-10-20",
+    lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.8,
   },
   {
     path: "/workshop",
-    lastmod: "2026-10-20",
+    lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.8,
   },
   {
     path: "/faq",
-    lastmod: "2026-10-20",
+    lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.7,
   },
   {
     path: "/about",
-    lastmod: "2026-10-20",
+    lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.6,
+  },
+  {
+    path: "/privacy",
+    lastmod: "2026-11-04",
+    changefreq: "yearly",
+    priority: 0.3,
+  },
+  {
+    path: "/terms",
+    lastmod: "2026-11-04",
+    changefreq: "yearly",
+    priority: 0.3,
   },
 ];
 

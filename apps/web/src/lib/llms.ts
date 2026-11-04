@@ -31,6 +31,8 @@ function texts(locale: AppLocale) {
     intro: getIntlayer("page-intro", locale),
     workshop: getIntlayer("workshop-page", locale),
     ai: getIntlayer("ai-page", locale),
+    privacy: getIntlayer("privacy-page", locale),
+    terms: getIntlayer("terms-page", locale),
   };
 }
 
@@ -59,8 +61,10 @@ function pageLinks(locale: AppLocale): string[] {
     "",
     `## ${h.about}`,
     "",
-    line(t.faq.meta.title, "/faq", t.faq.meta.description),
+    line(t.faq.title, "/faq", t.faq.meta.description),
     line(t.about.titlePrefix, "/about", t.about.meta.description),
+    line(t.privacy.title, "/privacy", t.privacy.meta.description),
+    line(t.terms.title, "/terms", t.terms.meta.description),
     ...site.authorLinks.map(
       (link) => `- [${link.name} ${link.handle}](${link.url}): ${s(h.madeBy)}`
     ),
