@@ -17,7 +17,7 @@ const checkmatesXiangqiPage = {
         en: "10 basic xiangqi checkmates, with puzzles",
       }),
       description: t({
-        zh: "孩子和新手必会的 10 种象棋杀法：马后炮、重炮、闷宫、铁门闩、卧槽马、白脸将、双车错、大刀剜心、天地炮、八角马。每招一张图、一句口诀、一道「试一试」。",
+        zh: "孩子和新手必会的 10 种象棋杀法：马后炮、重炮、闷宫、铁门闩、卧槽马、白脸将、双车错、大刀剜心、天地炮、八角马。每招一张图、几句讲解、一道「试一试」。",
         en: "Ten checkmate patterns every xiangqi beginner should know — Horse and Cannon, Double Cannons, Iron Bolt and more — each with a diagram and a puzzle.",
       }),
       ogAlt: t({
@@ -100,8 +100,8 @@ const checkmatesXiangqiPage = {
           }),
         ],
         mistake: t({
-          zh: "前面的炮要是能被吃掉，或者将能横着躲开，重炮就不成立。",
-          en: "If the front Cannon can be captured, or the General can step sideways off the line, it isn't mate.",
+          zh: "前面的炮要是能被吃掉，或者将能横着躲开，重炮就不成立。两个炮中间要是能塞进一个子，后炮就打不到了。",
+          en: "If the front Cannon can be captured, the General can step sideways off the line, or a piece can be dropped between the two Cannons, it isn't mate.",
         }),
         figureAlt: t({
           zh: "重炮：两个红炮在中路一前一后，黑将被两个士夹在中间，往前一步的点打叉",
@@ -220,10 +220,10 @@ const checkmatesXiangqiPage = {
       },
       {
         id: "bai-lian-jiang",
-        name: t({ zh: "白脸将", en: "Facing Generals" }),
+        name: t({ zh: "白脸将", en: "White-Faced General" }),
         other: t({
           zh: "借帅的力，又叫「对面笑」",
-          en: "白脸将 · the white-faced general",
+          en: "白脸将 · uses the facing-generals rule",
         }),
         paragraphs: [
           t({
@@ -241,7 +241,7 @@ const checkmatesXiangqiPage = {
         }),
         figureAlt: t({
           zh: "白脸将：红车在黑将那条竖线上将军，红帅守着旁边一条竖线，黑将的两个退路打叉",
-          en: "Facing Generals: a red Chariot checks along the black General's line, the red General guards the next line, and both escape points are crossed out",
+          en: "White-Faced General: a red Chariot checks along the black General's line, the red General guards the next line, and both escape points are crossed out",
         }),
         tryAlt: t({
           zh: "试一试：黑将离开了中路，红车在边上",
@@ -265,8 +265,8 @@ const checkmatesXiangqiPage = {
             en: "**Two Chariots on two neighbouring lines: one gives check, the other seals the General's escape.**",
           }),
           t({
-            zh: "下棋时常常是两个车轮流将军，一步一步把将逼到底线，像两个人交替迈步，所以叫「错」。将的身边没有士象保护时，这一招最好用。",
-            en: "In a real game the two Chariots often check in turn, stepping past each other and pushing the General back to its last row. It works best when the General has lost its Advisors and Elephants.",
+            zh: "下棋时常常是两个车轮流将军，一步一步把将逼到底线。两个车交错着将军，所以叫「错」。将的身边没有士象保护时，这一招最好用。",
+            en: "In a real game the two Chariots often check in turn, criss-crossing past each other (that is what 错, “crossing”, means) and pushing the General back to its last row. It works best when the General has lost its Advisors and Elephants.",
           }),
         ],
         mistake: t({
@@ -367,8 +367,8 @@ const checkmatesXiangqiPage = {
             en: "**The Horse sits on one corner of the palace, the enemy General on the diagonally opposite corner.** From there the Horse covers both points the General could move to, so it can't move at all.",
           }),
           t({
-            zh: "将被定住了，再用车（或者别的子）一将，就是将死。所以八角马又叫「定将马」。",
-            en: "With the General frozen, one check from a Chariot (or another piece) is mate.",
+            zh: "将被定住了，再用车（或者别的子）一将，就是将死。所以八角马又叫「定将马」。马在宫角能管住周围 8 个点，所以叫「八角马」。",
+            en: "With the General frozen, one check from a Chariot (or another piece) is mate. A Horse on the palace corner controls the 8 points around it — hence “octagonal”.",
           }),
         ],
         mistake: t({
