@@ -10,18 +10,23 @@
 
 公开页面（可被搜索、在 sitemap 里、中英各一份）都登记在 **`apps/web/src/lib/seo-pages.ts` 的 `SEO_PAGES`**：sitemap、llms-full.txt 和校验脚本都读它。
 
-| 页面             | 中文标题（`<title>`）                                 | English title                                                | 分享图     | 结构化数据（JSON-LD）                | 服务端渲染的内容                                               |
-| ---------------- | ----------------------------------------------------- | ------------------------------------------------------------ | ---------- | ------------------------------------ | -------------------------------------------------------------- |
-| `/` · `/zh`      | 纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩         | Paper Generals · Hand-drawn chess & xiangqi, free online     | `home`     | Organization、WebSite、**VideoGame** | 整页 + 底部「纸上谈兵是什么？」                                |
-| `/ai`            | 中国象棋、国际象棋人机对战：免费，四档难度 · 纸上谈兵 | Play chess & xiangqi vs the computer, free · Paper Generals  | `ai`       | Organization、WebSite                | 页面摘要（§4）                                                 |
-| `/learn`         | 学下棋：象棋和国际象棋新手教程 · 纸上谈兵             | Learn to play chess & xiangqi · Paper Generals               | `learn`    | + **ItemList（两门 Course）**        | 整页 + 「规则一页纸」                                          |
-| `/learn/xiangqi` | 中国象棋新手教程 · 纸上谈兵                           | Learn Xiangqi (Chinese chess) · …                            | `learn`    | + **Course**、BreadcrumbList         | 课程摘要 + 课程内容（§4）                                      |
-| `/learn/chess`   | 国际象棋新手教程 · 纸上谈兵                           | Learn chess for beginners · …                                | `learn`    | + **Course**、BreadcrumbList         | 同上                                                           |
-| `/workshop`      | 自己画象棋棋子 · 棋子工坊 · 纸上谈兵                  | Draw your own chess pieces · Piece Workshop · Paper Generals | `workshop` | Organization、WebSite                | 页面摘要（§4）                                                 |
-| `/faq`           | 常见问题：免费在线象棋怎么玩 · 纸上谈兵               | FAQ: free chess & xiangqi online for kids · Paper Generals   | `home`     | + **FAQPage**、BreadcrumbList        | 整页（14 个问答）                                              |
-| `/about`         | 关于 · 纸上谈兵                                       | About · Paper Generals                                       | `home`     | Organization、WebSite                | 整页 + 「一眼看懂」+「谁做的、为什么做」（作者、最后更新日期） |
-| `/privacy`       | 隐私政策 · 纸上谈兵                                   | Privacy policy · Paper Generals                              | `home`     | Organization、WebSite                | 整页（最后更新日期）                                           |
-| `/terms`         | 服务条款 · 纸上谈兵                                   | Terms of service · Paper Generals                            | `home`     | Organization、WebSite                | 整页（最后更新日期）                                           |
+| 页面                      | 中文标题（`<title>`）                                 | English title                                                | 分享图     | 结构化数据（JSON-LD）                                 | 服务端渲染的内容                                               |
+| ------------------------- | ----------------------------------------------------- | ------------------------------------------------------------ | ---------- | ----------------------------------------------------- | -------------------------------------------------------------- |
+| `/` · `/zh`               | 纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩         | Paper Generals · Hand-drawn chess & xiangqi, free online     | `home`     | Organization、WebSite、**VideoGame**                  | 整页 + 底部「纸上谈兵是什么？」                                |
+| `/ai`                     | 中国象棋、国际象棋人机对战：免费，四档难度 · 纸上谈兵 | Play chess & xiangqi vs the computer, free · Paper Generals  | `ai`       | Organization、WebSite                                 | 页面摘要（§4）                                                 |
+| `/learn`                  | 学下棋：象棋和国际象棋新手教程 · 纸上谈兵             | Learn to play chess & xiangqi · Paper Generals               | `learn`    | + **ItemList（两门 Course）**                         | 整页 + 「规则一页纸」                                          |
+| `/learn/xiangqi`          | 中国象棋新手教程 · 纸上谈兵                           | Learn Xiangqi (Chinese chess) · …                            | `learn`    | + **Course**、BreadcrumbList                          | 课程摘要 + 课程内容（§4）                                      |
+| `/learn/chess`            | 国际象棋新手教程 · 纸上谈兵                           | Learn chess for beginners · …                                | `learn`    | + **Course**、BreadcrumbList                          | 同上                                                           |
+| `/workshop`               | 自己画象棋棋子 · 棋子工坊 · 纸上谈兵                  | Draw your own chess pieces · Piece Workshop · Paper Generals | `workshop` | Organization、WebSite                                 | 页面摘要（§4）                                                 |
+| `/faq`                    | 常见问题：免费在线象棋怎么玩 · 纸上谈兵               | FAQ: free chess & xiangqi online for kids · Paper Generals   | `home`     | + **FAQPage**、BreadcrumbList                         | 整页（14 个问答）                                              |
+| `/about`                  | 关于 · 纸上谈兵                                       | About · Paper Generals                                       | `home`     | Organization、WebSite                                 | 整页 + 「一眼看懂」+「谁做的、为什么做」（作者、最后更新日期） |
+| `/privacy`                | 隐私政策 · 纸上谈兵                                   | Privacy policy · Paper Generals                              | `home`     | Organization、WebSite                                 | 整页（最后更新日期）                                           |
+| `/terms`                  | 服务条款 · 纸上谈兵                                   | Terms of service · Paper Generals                            | `home`     | Organization、WebSite                                 | 整页（最后更新日期）                                           |
+| `/rules/xiangqi`          | 中国象棋规则：棋盘、七种棋子怎么走、怎么算赢          | Xiangqi rules: the board, the 7 pieces and how to win        | `learn`    | + **Article**、BreadcrumbList                         | 整页（内容页，见 [内容页开发.md](内容页开发.md)）              |
+| `/rules/chess`            | 国际象棋规则：棋子怎么走、王车易位、吃过路兵、升变    | Chess rules: moves, castling, en passant, checkmate          | `learn`    | + **Article**、BreadcrumbList                         | 整页（内容页）                                                 |
+| `/checkmates/xiangqi`     | 象棋基本杀法 10 招：马后炮、重炮、闷宫、铁门闩……      | 10 basic xiangqi checkmates, with puzzles                    | `learn`    | + **Article**、BreadcrumbList                         | 整页 + 10 道「试一试」（答案折叠在页面里）                     |
+| `/xiangqi-vs-chess`       | 中国象棋和国际象棋有什么区别？一张表看懂              | Xiangqi vs chess: the differences, explained simply          | `learn`    | + **Article**、BreadcrumbList                         | 整页 + 对比表                                                  |
+| `/games/chess/opera-game` | 歌剧院对局：莫菲 17 步将死对手（1858）                | The Opera Game: Morphy's 17-move masterpiece (1858)          | `learn`    | + **Article**（about：Chess、Morphy）、BreadcrumbList | 整页 + 完整棋谱（`<ol>`，每步 `data-ply`）+ 来源               |
 
 每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3），以及两个图标：`/favicon.svg` 和 `/favicon.ico`（16 / 32 / 48 px，给必应、RSS 阅读器和老浏览器；由 `favicon.svg` 生成：`node scripts/pwa-icons.mjs --favicon`）。
 
@@ -67,7 +72,8 @@ createPageMeta({
 - 页面自己的数据用 `components/shared/json-ld.tsx` 的 `<JsonLd data={...} />` 和页面一起渲染（服务端输出，`<` 已转义）；全站的放在根 head。
 - `HowTo` 没有用：Google 已经不展示 HowTo，课程用 `Course` 更准确。
 - Google 富媒体结果：**FAQ 和 Course 的富媒体结果 Google 已经大幅收紧，不要指望出现**（FAQ 摘要基本不再给普通网站展示；课程列表至少要 3 门课，我们只有 2 门，「课程信息」这类结果也在逐步下线）。FAQPage、Course 照样保留：搜索引擎和 AI 助手用它们理解页面。面包屑可能展示。VideoGame（属于 SoftwareApplication）没有评分，不会出星级，但会被当作「这是什么」的事实来源。
-- 作者 Person 只放在 Organization.founder 里（每页都有）；以后有规则 / 指南这类文章页，可以用 `Article` 的 `author` 指向同一个 `@id`（`https://papergenerals.com/#maker`）。
+- 作者 Person 在 Organization.founder 里（每页都有），**内容页的 `Article.author` 是同一个 Person**（同一个 `@id` `https://papergenerals.com/#maker`，内联 name / url / sameAs）。
+- **Article**（内容页，`articleSchema`，`components/features/content/article-layout.tsx` 和页面一起渲染）：headline（= H1）、description（= meta description）、image（页面上的插图 + 分享图）、`datePublished`（`SEO_PAGES` 的 `article.published`）、`dateModified`（= `lastmod`）、author、publisher（内联 Organization + logo）、inLanguage、`about`（Chess / Xiangqi 链维基百科；名局加棋手 Person）、`articleSection`（目录）。Article 没有专门的富媒体结果，作用是帮助实体识别和 AI 引用。不用 Event（那是给将要举行的活动的）、HowTo、FAQPage。
 
 ## 4. 只在浏览器渲染的页面：服务端摘要
 
@@ -86,14 +92,15 @@ createPageMeta({
 
 给人看、也给搜索引擎和 AI 助手引用的事实，都写在字典里、页面上看得见：
 
-| 内容                                                                                                         | 位置                                                 | 字典                                                             |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| 纸上谈兵是什么？（4 条：免费不用下载、和朋友或电脑、不会也能学、装到桌面离线玩）                             | 首页底部                                             | `home-page`（`routes/{-$locale}/(app)/index.content.ts`）        |
-| 一眼看懂（名字、能下什么、怎么玩、价格、在哪儿玩、语言、账号、作者、上线时间、适合谁）+ 第四张「跟小老师学」 | 关于页                                               | `about-page`                                                     |
-| 谁做的、为什么做（作者 hehehai、上线日期、为谁做、怎么做的、GitHub / X 链接、最后更新日期）                  | 关于页底部                                           | `about-page` `maker`                                             |
-| 隐私政策、服务条款（**草稿，法律措辞待用户审阅**）                                                           | `/privacy`、`/terms`（页脚「关于」一栏、关于页底部） | `privacy-page`、`terms-page`（`components/features/app/legal/`） |
-| 规则一页纸（两种棋的棋盘、每种棋子怎么走、特殊规则、怎么算赢）                                               | `/learn`                                             | `learn-rules`                                                    |
-| 常见问题（4 组 14 问）                                                                                       | `/faq`（页脚「常见问题」、首页、关于页链接）         | `faq-page`                                                       |
+| 内容                                                                                                         | 位置                                                                                                                                                        | 字典                                                             |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 纸上谈兵是什么？（4 条：免费不用下载、和朋友或电脑、不会也能学、装到桌面离线玩）                             | 首页底部                                                                                                                                                    | `home-page`（`routes/{-$locale}/(app)/index.content.ts`）        |
+| 一眼看懂（名字、能下什么、怎么玩、价格、在哪儿玩、语言、账号、作者、上线时间、适合谁）+ 第四张「跟小老师学」 | 关于页                                                                                                                                                      | `about-page`                                                     |
+| 谁做的、为什么做（作者 hehehai、上线日期、为谁做、怎么做的、GitHub / X 链接、最后更新日期）                  | 关于页底部                                                                                                                                                  | `about-page` `maker`                                             |
+| 隐私政策、服务条款（**草稿，法律措辞待用户审阅**）                                                           | `/privacy`、`/terms`（页脚「关于」一栏、关于页底部）                                                                                                        | `privacy-page`、`terms-page`（`components/features/app/legal/`） |
+| 规则一页纸（两种棋的棋盘、每种棋子怎么走、特殊规则、怎么算赢）                                               | `/learn`                                                                                                                                                    | `learn-rules`                                                    |
+| 常见问题（4 组 14 问）                                                                                       | `/faq`（页脚「常见问题」、首页、关于页链接）                                                                                                                | `faq-page`                                                       |
+| **内容页**：两种棋的规则、象棋基本杀法、两种棋的区别、名局（歌剧院对局）                                     | `/rules/*`、`/checkmates/xiangqi`、`/xiangqi-vs-chess`、`/games/chess/opera-game`（页脚「学下棋」、`/learn`、首页、人机设置页、常见问题、课程每一步的卡片） | `rules-xiangqi-page` 等，见 [内容页开发.md](内容页开发.md)       |
 
 **「最后更新」日期**：关于页、隐私政策、服务条款顶部 / 底部显示的日期就是 `SEO_PAGES` 里这页的 `lastmod`（`components/shared/last-updated.tsx`），改了文字就改 `lastmod`，页面和 sitemap 一起变。隐私政策里每一句都对应代码现在的做法（收集什么、存在 Cloudflare、Google Analytics、Turnstile、aihubmix、删除账号会删什么）：**改了这些功能就要改隐私政策**。
 
@@ -106,7 +113,7 @@ createPageMeta({
 | `/sitemap.xml`   | `routes/sitemap[.]xml.ts`              | `SEO_PAGES` × 英中（英文 `https://papergenerals.com/learn`，中文 `…/zh/learn`），每条有 `lastmod`、`changefreq`、`priority`、全部 hreflang                                |
 | `/robots.txt`    | `public/robots.txt`（静态）            | 全部允许（含 AI 爬虫）；Disallow 房间、账号（不带前缀和 `/zh/` 各一条）、`/prices`、`/offline`、`/404`、`/dev`、`/panel`、`/api/`、`/_serverFn/`、`/media/`；指向 sitemap |
 | `/llms.txt`      | `routes/llms[.]txt.ts` → `lib/llms.ts` | [llmstxt.org](https://llmstxt.org) 格式：H1 站名、`>` 一句话、要点、关键页面链接（英文在前，后面是中文一节）、Optional：llms-full.txt、sitemap                            |
-| `/llms-full.txt` | `routes/llms-full[.]txt.ts`            | 全部事实：要点、怎么玩、人机 / 工坊 / 两门课程的摘要、两种棋的规则、全部常见问题（英文全文 + 中文全文）                                                                   |
+| `/llms-full.txt` | `routes/llms-full[.]txt.ts`            | 全部事实：要点、怎么玩、人机 / 工坊 / 两门课程的摘要、两种棋的规则、全部常见问题、**内容页全文**（规则、杀法和题目答案、对比表、名局和完整棋谱）（英文全文 + 中文全文）   |
 
 - **robots.txt 不能挡 `/en/...`**：旧英文地址要让爬虫进得去才看得到 301（校验脚本会查）。
 - **lastmod**：页面内容真的变了才改 `SEO_PAGES` 里的日期（只改代码不改）。
@@ -142,11 +149,14 @@ node scripts/seo-check.mjs --base https://papergenerals.com   # 只读，可以�
 - sitemap = `SEO_PAGES` × 中英，lastmod、hreflang 对；
 - `src/routes/{-$locale}` 下每个路由文件都登记在 `SEO_PAGES` 或 `NOINDEX_PREFIXES` 里（加了页面忘了登记会失败）；
 - robots.txt 放行每个公开页和旧的 `/en/...` 地址、挡住每个 noindex 前缀（两种语言）、有 Sitemap 行；
-- llms.txt / llms-full.txt：text/plain、`# Paper Generals` 开头、链接到每个公开页面、不链接别的。
+- llms.txt / llms-full.txt：text/plain、`# Paper Generals` 开头、链接到每个公开页面、不链接别的；
+- **内容页**（`SEO_PAGES` 里有 `article` 的）：Article（作者 Person、`dateModified` = `lastmod`）+ BreadcrumbList、正文中文 ≥ 1200 字 / 英文 ≥ 5000 字符、插图 `<img src=/images/content/…>` 存在（WebP）且有宽高、链到一门课程和 `/ai`、名局的完整棋谱在 HTML 里（`data-ply` 个数 = `article.plies`）；不存在的内容页（`/rules/go`、`/games/chess/nope`）是 404 + noindex。
 
 Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-categories=seo --chrome-flags="--headless"`（`CHROME_PATH` 指向 Playwright 的 Chromium）。
 
 ## 10. 加一个公开页面
+
+内容页（规则、杀法、名局）另有一套数据、插图和检查，先看 [内容页开发.md](内容页开发.md)。
 
 1. 路由 + 页面字典（`meta: { title, description, ogAlt }`），`head` 里 `createPageMeta({ ..., url: "/新页面", og })`；
 2. `SEO_PAGES` 加一条（lastmod 写今天）；不公开的加进 `NOINDEX_PREFIXES` 并 `noIndex: true`，在 `public/robots.txt` 加 Disallow（`/新页面` 和 `/zh/新页面` 两条）；
