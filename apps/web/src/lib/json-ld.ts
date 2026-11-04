@@ -199,6 +199,72 @@ export function faqSchema(
   };
 }
 
+export interface ArticleTexts {
+  /** The page's H1. */
+  headline: string;
+  description: string;
+  /** Absolute URLs of the page's pictures (diagrams). */
+  images: string[];
+  /** YYYY-MM-DD: first published, last changed (SEO_PAGES lastmod). */
+  published: string;
+  modified: string;
+  /** What the article is about (Chess, Xiangqi, players of a game…). */
+  about?: Schema[];
+  /** Section names (`articleSection`). */
+  sections?: string[];
+}
+
+/**
+ * A content page (rules, checkmates, famous games: docs/内容页开发.md). The
+ * author is the maker (the same Person as Organization.founder), the
+ * publisher the site.
+ */
+export function articleSchema(
+  locale: AppLocale,
+  path: string,
+  t: ArticleTexts
+): Schema {
+  const url = absoluteUrl(path, locale);
+  return {
+    "@context": CONTEXT,
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: t.headline,
+    description: t.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: IN_LANGUAGE[locale],
+    image: [...t.images, ogImageUrl("learn", locale)],
+    datePublished: t.published,
+    dateModified: t.modified,
+    author: personSchema(),
+    publisher: {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      name: site.siteName,
+      url: site.url,
+      logo: {
+        "@type": "ImageObject",
+        url: `${site.url}/icons/icon-512.png`,
+      },
+    },
+    isAccessibleForFree: true,
+    isPartOf: { "@id": websiteId(locale) },
+    ...(t.about && { about: t.about }),
+    ...(t.sections && { articleSection: t.sections }),
+  };
+}
+
+/** A game (Chess, Xiangqi) as the `about` of an article. */
+export const gameThing = (variant: "chess" | "xiangqi"): Schema => ({
+  "@type": "Thing",
+  name: variant === "chess" ? "Chess" : "Xiangqi (Chinese chess)",
+  sameAs:
+    variant === "chess"
+      ? "https://en.wikipedia.org/wiki/Chess"
+      : "https://en.wikipedia.org/wiki/Xiangqi",
+});
+
 /** Breadcrumbs: `[{ name: "首页", path: "/" }, { name: "学下棋", path: "/learn" }]`. */
 export function breadcrumbSchema(
   locale: AppLocale,

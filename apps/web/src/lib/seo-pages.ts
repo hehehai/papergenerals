@@ -14,6 +14,12 @@ export interface SeoPage {
   lastmod: string;
   changefreq: "daily" | "weekly" | "monthly" | "yearly";
   priority: number;
+  /**
+   * Content pages (rules, checkmates, famous games; docs/内容页开发.md): an
+   * Article with breadcrumbs, a long text, diagrams, links to a lesson and
+   * to /ai — the SEO check holds them to that. `published`: first day online.
+   */
+  article?: { published: string; plies?: number };
 }
 
 export const SEO_PAGES: SeoPage[] = [
@@ -54,6 +60,43 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.6,
+  },
+  // Content pages (docs/内容页开发.md).
+  {
+    path: "/rules/xiangqi",
+    lastmod: "2026-11-04",
+    changefreq: "monthly",
+    priority: 0.8,
+    article: { published: "2026-11-04" },
+  },
+  {
+    path: "/rules/chess",
+    lastmod: "2026-11-04",
+    changefreq: "monthly",
+    priority: 0.8,
+    article: { published: "2026-11-04" },
+  },
+  {
+    path: "/checkmates/xiangqi",
+    lastmod: "2026-11-04",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-04" },
+  },
+  {
+    path: "/xiangqi-vs-chess",
+    lastmod: "2026-11-04",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-04" },
+  },
+  {
+    path: "/games/chess/opera-game",
+    lastmod: "2026-11-04",
+    changefreq: "yearly",
+    priority: 0.6,
+    // The move list on the page has this many plies.
+    article: { published: "2026-11-04", plies: 33 },
   },
   {
     path: "/privacy",
