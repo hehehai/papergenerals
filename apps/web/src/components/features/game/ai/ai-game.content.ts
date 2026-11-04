@@ -51,6 +51,22 @@ const aiGameContent = {
       yes: t({ zh: "认输", en: "Resign" }),
       no: t({ zh: "再想想", en: "Keep playing" }),
     },
+    fromPosition: {
+      title: t({
+        zh: "换成这个局面吗？",
+        en: "Start from this position?",
+      }),
+      text: t({
+        zh: "你还有一盘没下完。从新局面开始，那一盘就不保存了。",
+        en: "You have an unfinished game. Starting from the new position replaces it.",
+      }),
+      yes: t({ zh: "从这个局面开始", en: "Start from here" }),
+      no: t({ zh: "回到没下完的那盘", en: "Back to my game" }),
+      bad: t({
+        zh: "这个局面没法开始，换一盘新的吧",
+        en: "That position can't be played. Start a new game instead.",
+      }),
+    },
     levelChanged: insert(
       t({
         zh: "换成「{{level}}」电脑",

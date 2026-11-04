@@ -32,21 +32,32 @@ export interface Replayed {
  */
 export class ReplayCache {
   private variant: Variant = DEFAULT_VARIANT;
+  private fen: string | undefined = undefined;
   private moves: Move[] = [];
   private game: VariantGame | null = null;
   private lost: Record<Side, number[]> = { r: [], b: [] };
   private last: Replayed | null = null;
 
-  get(moves: readonly Move[], variant: Variant = DEFAULT_VARIANT): Replayed {
+  /**
+   * The game after `moves` of `variant`, from the initial position or from
+   * `fen` (人机 from a position, content pages).
+   */
+  get(
+    moves: readonly Move[],
+    variant: Variant = DEFAULT_VARIANT,
+    fen?: string
+  ): Replayed {
     let game = this.game;
     const continues =
       game &&
       this.variant === variant &&
+      this.fen === fen &&
       moves.length >= this.moves.length &&
       this.moves.every((m, i) => sameMove(m, moves[i]!));
     if (!game || !continues) {
-      game = this.game = createGame(variant);
+      game = this.game = createGame(variant, fen);
       this.variant = variant;
+      this.fen = fen;
       this.moves = [];
       this.lost = { r: [], b: [] };
       this.last = null;

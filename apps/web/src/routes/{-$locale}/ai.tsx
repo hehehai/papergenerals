@@ -1,4 +1,9 @@
-import { isVariant, type Variant, variantInfo } from "@papergenerals/game";
+import {
+  isVariant,
+  type Side,
+  type Variant,
+  variantInfo,
+} from "@papergenerals/game";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { AiGameView } from "@/components/features/game/ai/ai-game-view";
@@ -19,8 +24,25 @@ export const Route = createFileRoute("/{-$locale}/ai")({
   // `?play=chess`: this tab is playing its saved chess game (set when a game
   // starts or is continued, so a refresh comes back to it). Links into /ai
   // (header, home page, menus) carry none and open the setup page.
-  validateSearch: (s: Record<string, unknown>): { play?: Variant } =>
-    isVariant(s.play) && variantInfo(s.play).playable ? { play: s.play } : {},
+  //
+  // `?play=chess&fen=<FEN>&side=r`: start a new game from that position
+  // (「从这个局面和电脑接着下」 on the content pages), the player taking
+  // `side` (default: the side to move). The position is checked by the
+  // rules (use-ai-game.ts startFromPosition); the address then becomes
+  // `?play=chess`.
+  validateSearch: (
+    s: Record<string, unknown>
+  ): { play?: Variant; fen?: string; side?: Side } => {
+    if (!isVariant(s.play) || !variantInfo(s.play).playable) return {};
+    const fen =
+      typeof s.fen === "string" && s.fen.length <= 120 ? s.fen : undefined;
+    const side = s.side === "r" || s.side === "b" ? s.side : undefined;
+    return {
+      play: s.play,
+      ...(fen !== undefined && { fen }),
+      ...(fen !== undefined && side && { side }),
+    };
+  },
   ssr: false,
   // What the server sends: the loader + a summary of the page (crawlers).
   pendingComponent: AiIntro,

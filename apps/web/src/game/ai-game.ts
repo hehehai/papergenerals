@@ -4,6 +4,7 @@
  * refresh resumes it and the setup page can offer 「继续上一盘」.
  */
 import {
+  createGame,
   DEFAULT_VARIANT,
   ENGINE_LEVELS,
   type EndReason,
@@ -49,6 +50,12 @@ export interface AiGameState {
   id: string;
   /** 棋种. Games saved before variants have none: xiangqi (`variantOf`). */
   variant?: Variant;
+  /**
+   * The position the game started from (「从这个局面和电脑接着下」 on the
+   * content pages: `/ai?play=chess&fen=…`); none = the initial position.
+   * `moves` are played from it.
+   */
+  fen?: string;
   level: EngineLevel;
   /** What was picked on the setup screen (随机 re-rolls on 再来一局). */
   sideChoice: SideChoice;
@@ -92,9 +99,51 @@ export const aiGameKey = (variant: Variant) =>
   `${STORAGE_KEYS.aiGamePrefix}${variant}`;
 const SETTINGS_KEY = STORAGE_KEYS.aiSettings;
 
-export function newAiGame(settings: AiSettings): AiGameState {
-  const human: Side =
-    settings.side === "random"
+/** Where a game from a position starts, and the side the player takes. */
+export interface AiStart {
+  fen: string;
+  side: Side;
+}
+
+/** Longest FEN taken from an address (a chess FEN is ≤ ~90 characters). */
+const MAX_FEN = 120;
+
+/**
+ * Can a game against the computer start from `fen`? The variant's own
+ * rules decide (a malformed or impossible position throws); a position
+ * where the game is already over is no start either. Returns the side to
+ * move, or null.
+ */
+export function aiStartTurn(variant: Variant, fen: unknown): Side | null {
+  if (typeof fen !== "string" || !fen.trim() || fen.length > MAX_FEN)
+    return null;
+  if (!variantInfo(variant)?.playable) return null;
+  try {
+    const game = createGame(variant, fen.trim());
+    return game.over ? null : game.turn;
+  } catch {
+    return null;
+  }
+}
+
+/** Who plays the first move of a saved game (the side to move in its FEN). */
+export function firstMover(game: AiGameState): Side {
+  if (!game.fen) return "r";
+  try {
+    return createGame(variantOf(game), game.fen).turn;
+  } catch {
+    return "r";
+  }
+}
+
+/** Who plays ply `i` (0-based) of the game. */
+export const moverOf = (first: Side, i: number): Side =>
+  i % 2 === 0 ? first : first === "r" ? "b" : "r";
+
+export function newAiGame(settings: AiSettings, start?: AiStart): AiGameState {
+  const human: Side = start
+    ? start.side
+    : settings.side === "random"
       ? Math.random() < 0.5
         ? "r"
         : "b"
@@ -104,8 +153,9 @@ export function newAiGame(settings: AiSettings): AiGameState {
     v: 1,
     id: Math.random().toString(36).slice(2, 10),
     variant: settings.variant,
+    ...(start && { fen: start.fen }),
     level: settings.level,
-    sideChoice: settings.side,
+    sideChoice: start ? start.side : settings.side,
     human,
     timeControl: tc,
     moves: [],
@@ -151,6 +201,9 @@ export function parseAiGame(raw: string | null): AiGameState | null {
     if (g?.variant !== undefined && !variantInfo(g.variant)?.playable)
       return null;
     const variant = variantOf(g);
+    // A game from a position: the position must be one to play from.
+    if (g.fen !== undefined && aiStartTurn(variant, g.fen) === null)
+      return null;
     if (
       g?.v !== 1 ||
       typeof g.id !== "string" ||
@@ -161,7 +214,7 @@ export function parseAiGame(raw: string | null): AiGameState | null {
     )
       return null;
     // Every move must replay legally.
-    if (replay(g.moves, variant).game.moves.length !== g.moves.length)
+    if (replay(g.moves, variant, g.fen).game.moves.length !== g.moves.length)
       return null;
     return { ...g, variant };
   } catch {
@@ -193,7 +246,9 @@ export function loadAiGame(variant: Variant): AiGameState | null {
 
 /** Over by the moves (mate, draw rules) or by `ended` (resign, timeout). */
 export function aiGameOver(game: AiGameState): boolean {
-  return !!game.ended || replay(game.moves, variantOf(game)).game.over;
+  return (
+    !!game.ended || replay(game.moves, variantOf(game), game.fen).game.over
+  );
 }
 
 /** Unfinished saved games of every playable variant, last played first. */
@@ -261,7 +316,7 @@ export function pausedAiGame(game: AiGameState, now = Date.now()) {
     ...game,
     clocks: settleClocks(
       game.clocks,
-      sideToMove(game.moves.length),
+      sideToMove(game.moves.length, firstMover(game)),
       game.turnStartedAt,
       now
     ),

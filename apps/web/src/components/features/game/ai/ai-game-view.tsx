@@ -375,7 +375,13 @@ export function AiGameView() {
               const p = replayed.game.board[last.to[1]]?.[last.to[0]];
               return p ? { type: p.type, side: p.side } : null;
             })()}
-            onAgain={() => startGame(settingsOf(game))}
+            onAgain={() =>
+              // A game from a position starts there again.
+              startGame(
+                settingsOf(game),
+                game.fen ? { fen: game.fen, side: game.human } : undefined
+              )
+            }
             onPeekChange={setResultPeek}
             onSetup={() => showGame(null)}
             onUndo={() => {

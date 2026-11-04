@@ -8,15 +8,16 @@ import {
 } from "@papergenerals/game";
 
 /**
- * Rebuild a game of `variant` from moves and track which piece ids were
- * captured (per owner side, in capture order). Stops at the first move
- * that does not replay.
+ * Rebuild a game of `variant` from moves (from the initial position, or
+ * from `fen`) and track which piece ids were captured (per owner side, in
+ * capture order). Stops at the first move that does not replay.
  */
 export function replay(
   moves: readonly Move[],
-  variant: Variant = DEFAULT_VARIANT
+  variant: Variant = DEFAULT_VARIANT,
+  fen?: string
 ) {
-  const game = createGame(variant);
+  const game = createGame(variant, fen);
   const lost: Record<Side, number[]> = { r: [], b: [] };
   for (const m of moves) {
     // Pieces that left the board with this move were captured (wherever
