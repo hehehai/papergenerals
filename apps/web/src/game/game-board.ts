@@ -7,15 +7,16 @@
  * screen and who may move, and gets the moves the player makes.
  * `useGameBoard` (components/features/game/board) wraps it for React.
  */
-import type {
-  Move,
-  PieceType,
-  PromotionPieceType,
-  Side,
-  SoundPresetId,
-  Square,
-  Variant,
-  VariantGame,
+import {
+  type Move,
+  type PieceType,
+  type PromotionPieceType,
+  type Side,
+  type SoundPresetId,
+  sameSquare,
+  type Square,
+  type Variant,
+  type VariantGame,
 } from "@papergenerals/game";
 import { moveSounds, movingPieceOf, playCue } from "./audio";
 import { boardClick } from "./board-click";
@@ -47,6 +48,12 @@ export interface GameBoardOptions {
   play: (move: Move, ply: number) => void;
   /** The voice preset of a moving piece (useVoicePreset). */
   voiceOf: (side: Side, type: PieceType) => SoundPresetId;
+  /**
+   * The player tried to move the selected piece to a square it can't go to
+   * (content pages' puzzles say why). Not called for clicks on their own
+   * pieces (that selects another one).
+   */
+  refused?: (from: Square, to: Square) => void;
 }
 
 /** A pawn move to the last rank waiting for its piece (chess). */
@@ -198,6 +205,8 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
         return;
       case "clear":
         if (click.shake) refuse();
+        if (this.selected && !sameSquare(this.selected, square))
+          this.options.refused?.(this.selected, square);
         this.select(null);
     }
   }

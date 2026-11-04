@@ -16,6 +16,7 @@ import {
   positionKey,
   sameSquare,
   type Side,
+  type Square,
   type VariantGame,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -29,12 +30,14 @@ import {
   useContentBoardKind,
 } from "@/game/content-board";
 import { ReplayCache } from "@/game/replay-cache";
+import { whyIllegal } from "@/game/why-illegal";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
 import { BoardView } from "../game/board/board-view";
 import { useGameBoard } from "../game/board/use-game-board";
 import { FigureImage } from "./content-figure";
 import { IslandControls, type IslandProps, IslandFrame } from "./board-island";
+import { useIllegalText } from "./illegal-text";
 
 /**
  * Classic pieces (汉字 discs / chess silhouettes) on both boards, like the
@@ -73,7 +76,7 @@ export default function BoardIslandLive({
   const movesRef = useRef(moves);
   movesRef.current = moves;
   const [note, setNote] = useState<
-    "turn" | "right" | "step" | "notMate" | "notCheck" | "answer"
+    "turn" | "right" | "step" | "notMate" | "notCheck" | "answer" | "illegal"
   >("turn");
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -88,6 +91,8 @@ export default function BoardIslandLive({
 
   const voiceOf = useVoicePreset(DESIGNS, solver);
   const playRef = useRef<(move: Move) => void>(() => {});
+  const refusedRef = useRef<(from: Square, to: Square) => void>(() => {});
+  const [illegal, setIllegal] = useState<string | null>(null);
   const board = useGameBoard({
     cache,
     designs: DESIGNS,
@@ -100,6 +105,8 @@ export default function BoardIslandLive({
       return { moves: m, variant, fen, side: solver };
     },
     play: (move) => playRef.current(move),
+    // A move the rules don't allow: say why (蹩马腿, 没有炮架, 送将…).
+    refused: (from, to) => refusedRef.current(from, to),
     voiceOf,
   });
 
@@ -156,6 +163,13 @@ export default function BoardIslandLive({
       goTo(played);
       setBusy(false);
     }, TAKE_BACK_MS);
+  };
+
+  refusedRef.current = (from, to) => {
+    if (mode.kind !== "puzzle") return;
+    const game = cache.get(movesRef.current, variant, fen).game;
+    setIllegal(whyIllegal(variant, game, { from, to }));
+    setNote("illegal");
   };
 
   const showAnswer = () => {
@@ -239,6 +253,7 @@ export default function BoardIslandLive({
 
   const current = cache.get(moves, variant, fen).game;
   const sideName = (s: Side) => c.sides[s][variant].value;
+  const illegalText = useIllegalText();
 
   const message =
     mode.kind === "puzzle"
@@ -249,6 +264,7 @@ export default function BoardIslandLive({
           notMate: c.notMate.value,
           notCheck: c.notCheck.value,
           answer: `${c.answer.value}${mode.answer}`,
+          illegal: illegalText(variant, illegal) ?? c.illegal.value,
         }[note]
       : ply === 0
         ? c.atStart.value

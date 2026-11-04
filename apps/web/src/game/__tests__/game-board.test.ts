@@ -50,6 +50,7 @@ function setup(
   const played: [Move, number][] = [];
   const cues: string[] = [];
   const promos: (PendingPromotion | null)[] = [];
+  const refused: string[] = [];
   const board = new GameBoard<GameBoardScene>(
     {
       cache: new ReplayCache(),
@@ -58,6 +59,7 @@ function setup(
       player: () => (side ? { moves: state.moves, variant, side } : null),
       play: (m, ply) => played.push([m, ply]),
       voiceOf: () => "default",
+      refused: (a, b) => refused.push(`${a.join(",")}>${b.join(",")}`),
     },
     (p) => promos.push(p),
     {
@@ -67,7 +69,7 @@ function setup(
   );
   const { scene, log } = fakeScene(variant);
   board.attach(scene);
-  return { board, log, played, cues, promos, state };
+  return { board, log, played, cues, promos, state, refused };
 }
 
 describe("GameBoard", () => {
@@ -103,6 +105,20 @@ describe("GameBoard", () => {
     expect(b.log.at(-1)).toBe("shake 0,9");
     b.board.click([0, 0]);
     expect(b.log.at(-1)).toBe("shake 0,9");
+  });
+
+  it("a selected piece sent where it can't go: the page hears from → to", () => {
+    const { board, refused, played } = setup();
+    board.click([1, 0]); // 马 b0
+    board.click([1, 2]); // own cannon: selects it instead, no refusal
+    expect(refused).toEqual([]);
+    board.click([1, 0]);
+    board.click([1, 3]); // a horse can't go straight up
+    expect(refused).toEqual(["1,0>1,3"]);
+    expect(played).toEqual([]);
+    // Nothing selected: nothing to explain.
+    board.click([4, 5]);
+    expect(refused).toHaveLength(1);
   });
 
   it("watching (no player): clicks do nothing", () => {
