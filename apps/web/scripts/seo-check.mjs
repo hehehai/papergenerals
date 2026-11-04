@@ -425,7 +425,7 @@ function checkLd(where, items, doc, page) {
  * width and height), a link to a lesson and to /ai, and — famous games —
  * the whole move list in the HTML.
  */
-const checkedImages = new Set();
+const checkedDiagrams = new Set();
 async function checkArticle(where, page, locale, doc, ld) {
   for (const t of ["Article", "BreadcrumbList"])
     if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
@@ -437,8 +437,8 @@ async function checkArticle(where, page, locale, doc, ld) {
   for (const img of figures) {
     if (!img.width || !img.height)
       fail(where, `diagram without width / height: ${img.src}`);
-    if (checkedImages.has(img.src)) continue;
-    checkedImages.add(img.src);
+    if (checkedDiagrams.has(img.src)) continue;
+    checkedDiagrams.add(img.src);
     const { res } = await get(BASE + img.src);
     if (res.status !== 200 || res.headers.get("content-type") !== "image/webp")
       fail(where, `diagram ${img.src}: ${res.status} ${res.headers.get("content-type")}`);
