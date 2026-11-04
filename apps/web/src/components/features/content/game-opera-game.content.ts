@@ -16,8 +16,8 @@ const gameOperaGamePage = {
         en: "The Opera Game: Morphy's 17-move masterpiece (1858)",
       }),
       description: t({
-        zh: "1858 年，21 岁的莫菲在巴黎歌剧院的包厢里，17 步将死了一位公爵和一位伯爵。一步一步回放这盘最有名的国际象棋对局，看他怎样快速出子、弃后，最后用底线杀赢棋。",
-        en: "In 1858, in a box at the Paris opera, 21-year-old Paul Morphy beat a duke and a count in 17 moves. Replay the most famous chess game move by move.",
+        zh: "1858 年，21 岁的莫菲在巴黎一家歌剧院的包厢里，17 步将死了一位公爵和一位伯爵。一步一步回放这盘最有名的国际象棋对局之一，看他怎样快速出子、弃后，最后用车和象将死对方。",
+        en: "In 1858, in an opera box in Paris, 21-year-old Paul Morphy beat a duke and a count in 17 moves. Replay one of the most famous chess games move by move.",
       }),
       ogAlt: t({
         zh: "歌剧院对局的最后一步：白车在 d8 将死黑王",
@@ -30,8 +30,8 @@ const gameOperaGamePage = {
       en: "Paul Morphy's 17-move masterpiece",
     }),
     lead: t({
-      zh: "**这可能是世界上最有名的一盘国际象棋。**1858 年，美国棋手保罗·莫菲在巴黎看歌剧时，和两位贵族在包厢里下了一盘。他只走了 17 步，就把对方将死了。这盘棋很短，每一步的道理都很清楚，所以很多老师拿它给新手上第一课。",
-      en: "**This may be the most famous chess game ever played.** In 1858 the American player Paul Morphy sat down in a box at the Paris opera with two noblemen — and checkmated them in just 17 moves. The game is short and every move has a clear idea, which is why so many teachers use it as a first lesson.",
+      zh: "**这是世界上最有名的国际象棋对局之一。**1858 年，美国棋手保罗·莫菲在巴黎看歌剧时，和两位贵族在包厢里下了一盘。他只走了 17 步，就把对方将死了。这盘棋很短，每一步的道理都很清楚，所以很多老师拿它给新手讲课。",
+      en: "**This is one of the most famous chess games ever played.** In 1858 the American player Paul Morphy sat down in an opera box in Paris with two noblemen — and checkmated them in just 17 moves. The game is short and every move has a clear idea, which is why so many teachers use it in their lessons.",
     }),
     facts: {
       title: t({ zh: "这盘棋的档案", en: "The game at a glance" }),
@@ -66,7 +66,7 @@ const gameOperaGamePage = {
         },
         {
           label: t({ zh: "开局", en: "Opening" }),
-          value: t({ zh: "菲利道尔防御", en: "Philidor Defence" }),
+          value: t({ zh: "菲利多尔防御", en: "Philidor Defence" }),
         },
         {
           label: t({ zh: "结果", en: "Result" }),
@@ -97,16 +97,16 @@ const gameOperaGamePage = {
         }),
         paragraphs: [
           t({
-            zh: "莫菲 1837 年生在美国新奥尔良，小时候看大人下棋就学会了。1858 年他来到欧洲，和当时最强的棋手们下棋，几乎全赢了，被大家公认为世界上最厉害的棋手。可他只下了两三年，就不再参加比赛了。",
-            en: "Paul Morphy was born in New Orleans in 1837 and learned chess as a boy by watching the grown-ups play. In 1858 he travelled to Europe and beat almost every strong player he met; people soon called him the best player in the world. Yet his chess career lasted only two or three years.",
+            zh: "莫菲 1837 年生在美国新奥尔良，据说他小时候是看大人下棋学会的。1858 年他来到欧洲，和当时最强的棋手们下棋，几乎全赢了，被大家公认为世界上最厉害的棋手。可他只下了两三年，就不再参加比赛了。",
+            en: "Paul Morphy was born in New Orleans in 1837 and is said to have learned chess as a boy by watching the grown-ups play. In 1858 he travelled to Europe and beat almost every strong player he met; people soon called him the best player in the world. Yet his chess career lasted only two or three years.",
           }),
           t({
-            zh: "在巴黎，一位很爱下棋的德国贵族——不伦瑞克公爵，请他到歌剧院的包厢里看戏。公爵在包厢里也摆着棋盘，戏一开演，他和朋友伊苏阿尔伯爵就拉着莫菲下了一盘：两个人一起执黑，商量着走，莫菲一个人执白。",
-            en: "In Paris, a German nobleman who loved chess, the Duke of Brunswick, invited him to his box at the opera. The Duke kept a chessboard even there. As the music began, he and his friend Count Isouard challenged Morphy: the two of them played Black together, discussing every move, while Morphy played White alone.",
+            zh: "在巴黎，一位很爱下棋的德国贵族——不伦瑞克公爵，请他到歌剧院的包厢里看戏。公爵在包厢里也摆着棋盘，他和朋友伊苏阿尔伯爵拉着莫菲下了一盘：两个人一起执黑，商量着走，莫菲一个人执白。",
+            en: "In Paris, a German nobleman who loved chess, the Duke of Brunswick, invited him to his box at the opera. The Duke kept a chessboard even there, and he and his friend Count Isouard challenged Morphy: the two of them played Black together, discussing every move, while Morphy played White alone.",
           }),
           t({
-            zh: "据当时陪在一旁的弗雷德里克·埃奇回忆，莫菲非常喜欢音乐，却只能背对着舞台坐着下棋。那天演的是哪一出歌剧，书里的说法不一样（有人说是《诺尔玛》，有人说是《塞维利亚的理发师》），到今天也没有定论。",
-            en: "Frederick Edge, who was with Morphy in Paris, wrote that Morphy loved music but had to sit with his back to the stage. Which opera was playing is still argued about: some books say Bellini's Norma, others Rossini's The Barber of Seville.",
+            zh: "莫菲的同伴弗雷德里克·埃奇写过，他们常去公爵的包厢，莫菲非常喜欢音乐，下棋时却只能背对着舞台。那天演的是哪一出歌剧，书里的说法不一样（有人说是《诺尔玛》，有人说是《塞维利亚的理发师》），到今天也没有定论。",
+            en: "Frederick Edge, Morphy's companion in Paris, wrote that on their visits to the Duke's box Morphy, who loved music, had to sit with his back to the stage. Which opera was playing is still argued about: some books say Bellini's Norma, others Rossini's The Barber of Seville.",
           }),
         ],
       },
@@ -115,7 +115,7 @@ const gameOperaGamePage = {
         heading: t({ zh: "第 1–5 步：开局", en: "Moves 1–5: the opening" }),
         paragraphs: [
           t({
-            zh: "**1.e4 e5 2.Nf3 d6**：黑方用的开局叫「菲利道尔防御」，名字来自 18 世纪的大棋手菲利道尔——巧的是，他也是一位歌剧作曲家。这个开局很稳，但有点被动。",
+            zh: "**1.e4 e5 2.Nf3 d6**：黑方用的开局叫「菲利多尔防御」，名字来自 18 世纪的大棋手菲利多尔——巧的是，他也是一位歌剧作曲家。这个开局很稳，但有点被动。",
             en: "**1.e4 e5 2.Nf3 d6** — Black chose the Philidor Defence, named after François-André Philidor, the great player of the 1700s. Fittingly, Philidor also wrote operas. It is a solid opening, but a little passive.",
           }),
           t({
@@ -148,16 +148,16 @@ const gameOperaGamePage = {
             en: "**9...b5? 10.Nxb5! cxb5 11.Bxb5+ Nbd7** — Black tried to chase the bishop away. Morphy simply gave up his knight for two pawns, checked with the bishop, and pinned the knight that came to d7.",
           }),
           t({
-            zh: "**12.O-O-O Rd8**：白方**长易位**，车一下子来到 d 线，正对着那匹被钉住的黑马。这时白方的子全都在进攻，黑方的王翼象和车还一步都没动过。",
-            en: "**12.O-O-O Rd8** — White **castled long**, and the rook landed straight on the d-file, staring at the pinned knight. Every white piece is now attacking, while Black's kingside bishop and rook have never moved.",
+            zh: "**12.O-O-O Rd8**：白方**长易位**，车一下子来到 d 线，正对着那匹被钉住的黑马。这时白方几乎所有的子都在进攻，黑方的王翼象和车还一步都没动过。",
+            en: "**12.O-O-O Rd8** — White **castled long**, and the rook landed straight on the d-file, staring at the pinned knight. Almost every white piece is now attacking, while Black's kingside bishop and rook have never moved.",
           }),
         ],
       },
       {
         id: "finish",
         heading: t({
-          zh: "第 13–17 步：弃子，最后底线杀",
-          en: "Moves 13–17: sacrifices and a back-rank mate",
+          zh: "第 13–17 步：弃子，最后「歌剧院杀」",
+          en: "Moves 13–17: sacrifices and the Opera mate",
         }),
         paragraphs: [
           t({
@@ -169,8 +169,8 @@ const gameOperaGamePage = {
             en: "**16.Qb8+!!** — the most famous move of the game: Morphy offers his **queen** on b8. Black has no choice but to take it with the knight.",
           }),
           t({
-            zh: "**16...Nxb8 17.Rd8#**：白车冲到 d8 将军，白象在 g5 保护着车，黑王被自己的子挡住，无处可逃——**将死**！最后白方只用一个车和一个象就将死了对方，这叫「**底线杀**」。",
-            en: "**16...Nxb8 17.Rd8#** — the rook checks on d8, protected by the bishop on g5, and the black king is boxed in by its own pieces: **checkmate!** Morphy mated with his last two pieces, a rook and a bishop — a classic **back-rank mate**.",
+            zh: "**16...Nxb8 17.Rd8#**：白车冲到 d8 将军，白象在 g5 保护着车。黑王的路一部分被自己的子堵住，一部分被白车和白象看住——**将死**！车在底线将军，象在远处保护它——后来大家就把这种杀法叫作「**歌剧院杀**」。",
+            en: "**16...Nxb8 17.Rd8#** — the rook checks on d8, protected by the bishop on g5. The black king's squares are blocked partly by its own pieces and partly watched by the white rook and bishop: **checkmate!** Rook on the back row, bishop guarding it from afar — this pattern is now called the **Opera mate**.",
           }),
         ],
       },
@@ -197,8 +197,8 @@ const gameOperaGamePage = {
         heading: t({ zh: "接着玩", en: "Play on" }),
         paragraphs: [
           t({
-            zh: "想把底线杀用在自己的棋里？[国际象棋入门课](/learn/chess?step=checkmate)里有将死的练习，[国际象棋规则](/rules/chess#castling)里讲了这盘棋用到的王车易位。准备好了，就[和电脑下一盘](/ai)，或者在[首页](/)开个房间，和朋友一起把这盘棋摆一遍。",
-            en: "Want to use a back-rank mate yourself? The [chess lesson](/learn/chess?step=checkmate) has checkmate practice, and [the chess rules](/rules/chess#castling) explain the castling Morphy used. Then [play the computer](/ai), or open a room on the [home page](/) and replay this game with a friend.",
+            zh: "想把这种杀法用在自己的棋里？[国际象棋入门课](/learn/chess?step=checkmate)里有将死的练习，[国际象棋规则](/rules/chess#castling)里讲了这盘棋用到的王车易位。准备好了，就[和电脑下一盘](/ai)，或者在[首页](/)开个房间，和朋友一起把这盘棋摆一遍。",
+            en: "Want to use this mate yourself? The [chess lesson](/learn/chess?step=checkmate) has checkmate practice, and [the chess rules](/rules/chess#castling) explain the castling Morphy used. Then [play the computer](/ai), or open a room on the [home page](/) and replay this game with a friend.",
           }),
           t({
             zh: "也下中国象棋？看看[象棋基本杀法](/checkmates/xiangqi)，里面也有用两三个子把将困死的招式。",
@@ -257,10 +257,10 @@ const gameOperaGamePage = {
       },
       "opera-game-final": {
         alt: t({
-          zh: "最后局面：白车在 d8 将军，白象在 g5 保护它，黑王被自己的子挡住",
-          en: "Final position: the white rook checks on d8, protected by the bishop on g5; the black king is blocked by its own pieces",
+          zh: "最后局面：白车在 d8 将军，白象在 g5 保护它，黑王的路被自己的子和白车、白象封住",
+          en: "Final position: the white rook checks on d8, protected by the bishop on g5; the black king is hemmed in by its own pieces and by the rook and bishop",
         }),
-        caption: t({ zh: "17.Rd8#：底线杀", en: "17.Rd8#: back-rank mate" }),
+        caption: t({ zh: "17.Rd8#：歌剧院杀", en: "17.Rd8#: the Opera mate" }),
       },
     },
     movesNote: t({
