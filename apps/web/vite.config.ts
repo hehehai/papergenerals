@@ -12,6 +12,14 @@ export default defineConfig({
   optimizeDeps: {
     holdUntilCrawlEnd: false,
   },
+  build: {
+    // Fonts are never inlined as base64 into the render-blocking stylesheet
+    // (small subsets under 4 KB used to be: Google Sans Flex's rare scripts,
+    // the ZCOOL glyphs subset twice): as files they are only downloaded when
+    // a page uses their unicode-range, and are cached (docs/性能.md §10).
+    assetsInlineLimit: (file) =>
+      /\.(woff2?|ttf|otf)$/.test(file) ? false : undefined,
+  },
   plugins: [
     tsconfigPaths(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
