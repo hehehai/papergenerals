@@ -1,0 +1,277 @@
+/**
+ * An interactive board on a content page (docs/内容页开发.md): replaying a
+ * famous game, or a 「试一试」 puzzle. The server sends the diagram of its
+ * position and a row of (disabled) controls, so the page reads and looks
+ * complete without JavaScript; once the page has loaded and the reader
+ * scrolls near it, the live board (board-island-live.tsx, with the 3D or
+ * 2D board) is loaded on top of the picture — same box, nothing jumps. It
+ * lets go of its board again when scrolled far away (a page of ten puzzles
+ * never keeps ten WebGL boards).
+ */
+import type { Move, Side, Variant } from "@papergenerals/game";
+import { lazy, type ReactNode, Suspense, useRef } from "react";
+import { useIntlayer } from "react-intlayer";
+import { LocalizedLink } from "@/components/i18n/localized-link";
+import { useAfterLoad } from "@/hooks/use-after-load";
+import { useInView } from "@/hooks/use-in-view";
+import { cn } from "@/lib/utils";
+import { aiSearch } from "./ai-link";
+import { FigureImage, figureSize } from "./content-figure";
+
+const LiveBoard = lazy(() => import("./board-island-live"));
+
+export type IslandMode =
+  | {
+      kind: "replay";
+      /**
+       * The game's moves from `fen`: a chess PGN (read by the live board,
+       * so the page itself never loads chess.js) or the moves themselves.
+       */
+      pgn?: string;
+      moves?: Move[];
+      /** What the move list shows for each ply (SAN / 炮二平五). */
+      labels: string[];
+    }
+  | {
+      kind: "puzzle";
+      /** The solver's moves and the answers between them. */
+      solution: Move[];
+      /** The answer as written (`Rd8#`, `马七进六`). */
+      answer: string;
+    };
+
+export interface IslandProps {
+  /** The diagram shown until the board is up (its position = `fen`). */
+  figure: string;
+  alt: string;
+  variant: Variant;
+  /** The position the board starts from. */
+  fen: string;
+  mode: IslandMode;
+  caption?: ReactNode;
+}
+
+/** The frame both the stand-in and the live board use (same size). */
+export function IslandFrame({
+  figure,
+  board,
+  controls,
+  caption,
+}: {
+  figure: string;
+  board: ReactNode;
+  controls: ReactNode;
+  caption?: ReactNode;
+}) {
+  const { width } = figureSize(figure);
+  return (
+    <figure
+      className="mx-auto mt-6"
+      data-island={figure}
+      style={{ maxWidth: width }}
+    >
+      <div className="relative overflow-hidden rounded-sm shadow-[0_2px_6px_rgb(80_60_30/0.18)]">
+        {board}
+      </div>
+      <div className="mt-2 flex min-h-[3.25rem] flex-wrap items-center justify-center gap-2">
+        {controls}
+      </div>
+      {caption && (
+        <figcaption className="mt-1 text-center font-hand text-[1.2rem] text-pencil leading-snug">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+export const ISLAND_BUTTON =
+  "dd-focus inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border-[1.5px] border-[rgb(47_43_58/0.55)] bg-white/80 px-3 font-cute text-[1rem] text-ink transition-colors hover:bg-[#fff6d6] disabled:cursor-default disabled:opacity-45 disabled:hover:bg-white/80";
+
+/** The side to move in a FEN (both variants write it second: w / r / b). */
+export const fenTurn = (fen: string): Side =>
+  fen.trim().split(/\s+/)[1] === "b" ? "b" : "r";
+
+export interface ReplayControls {
+  ply: number;
+  total: number;
+  playing: boolean;
+  show: (ply: number) => void;
+  toggle: () => void;
+}
+
+export interface PuzzleControls {
+  canReset: boolean;
+  canAnswer: boolean;
+  reset: () => void;
+  answer: () => void;
+}
+
+/**
+ * The row under the board: a message, the buttons, and the link to play on
+ * against the computer. The stand-in draws the same row with the buttons
+ * off, so nothing moves when the live board arrives (and the link works
+ * without JavaScript-free crawlers missing it).
+ */
+export function IslandControls({
+  kind,
+  message,
+  success = false,
+  replay,
+  puzzle,
+  ai,
+}: {
+  kind: IslandMode["kind"];
+  message: string;
+  success?: boolean;
+  replay?: ReplayControls;
+  puzzle?: PuzzleControls;
+  /** Where 「从这个局面和电脑接着下」 starts (null: the game is over). */
+  ai: { variant: Variant; fen: string; side: Side } | null;
+}) {
+  const c = useIntlayer("content-ui").island;
+  const off = (cond: boolean) => !cond;
+  return (
+    <>
+      <p
+        aria-live="polite"
+        className={cn(
+          "min-h-[1.75rem] w-full text-center font-hand text-[1.25rem] leading-snug",
+          success ? "text-[#2f9e44]" : "text-ink-soft"
+        )}
+        data-testid="island-message"
+      >
+        {message}
+      </p>
+      {kind === "replay" ? (
+        <>
+          <button
+            aria-label={c.start.value}
+            className={ISLAND_BUTTON}
+            disabled={off(!!replay && replay.ply > 0)}
+            onClick={() => replay?.show(0)}
+            type="button"
+          >
+            <span aria-hidden="true" className="i-hugeicons-previous" />
+          </button>
+          <button
+            aria-label={c.prev.value}
+            className={ISLAND_BUTTON}
+            data-testid="island-prev"
+            disabled={off(!!replay && replay.ply > 0)}
+            onClick={() => replay?.show(replay.ply - 1)}
+            type="button"
+          >
+            <span aria-hidden="true" className="i-hugeicons-arrow-left-01" />
+          </button>
+          <button
+            className={cn(ISLAND_BUTTON, "min-w-[5.5rem]")}
+            data-testid="island-play"
+            disabled={off(!!replay && replay.ply < replay.total)}
+            onClick={() => replay?.toggle()}
+            type="button"
+          >
+            {replay?.playing ? c.pause : c.play}
+          </button>
+          <button
+            aria-label={c.next.value}
+            className={ISLAND_BUTTON}
+            data-testid="island-next"
+            disabled={off(!!replay && replay.ply < replay.total)}
+            onClick={() => replay?.show(replay.ply + 1)}
+            type="button"
+          >
+            <span aria-hidden="true" className="i-hugeicons-arrow-right-01" />
+          </button>
+          <button
+            aria-label={c.end.value}
+            className={ISLAND_BUTTON}
+            disabled={off(!!replay && replay.ply < replay.total)}
+            onClick={() => replay?.show(replay.total)}
+            type="button"
+          >
+            <span aria-hidden="true" className="i-hugeicons-next" />
+          </button>
+        </>
+      ) : (
+        <>
+          <button
+            className={ISLAND_BUTTON}
+            data-testid="island-reset"
+            disabled={off(!!puzzle?.canReset)}
+            onClick={() => puzzle?.reset()}
+            type="button"
+          >
+            {c.again}
+          </button>
+          <button
+            className={ISLAND_BUTTON}
+            data-testid="island-answer"
+            disabled={off(!!puzzle?.canAnswer)}
+            onClick={() => puzzle?.answer()}
+            type="button"
+          >
+            {c.showAnswer}
+          </button>
+        </>
+      )}
+      <div className="flex min-h-10 w-full justify-center">
+        {ai && (
+          <LocalizedLink
+            className={cn(ISLAND_BUTTON, "text-crayon-blue")}
+            data-testid="island-ai"
+            search={aiSearch(ai.variant, ai.fen, ai.side)}
+            to="/ai"
+          >
+            {c.continueAi}
+          </LocalizedLink>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The stand-in's message: what the live board says first. */
+function useStartMessage(props: IslandProps): string {
+  const c = useIntlayer("content-ui").island;
+  if (props.mode.kind === "replay") return c.atStart.value;
+  const side =
+    c.sides[fenTurn(props.fen)][props.variant as "xiangqi" | "chess"].value;
+  return `${c.yourMove({ side }).value} ${c.hintTap.value}`;
+}
+
+export function BoardIsland(props: IslandProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const loaded = useAfterLoad();
+  const near = useInView(ref, "400px");
+  const message = useStartMessage(props);
+  const standIn = (
+    <IslandFrame
+      board={<FigureImage alt={props.alt} id={props.figure} />}
+      caption={props.caption}
+      controls={
+        <IslandControls
+          ai={{
+            variant: props.variant,
+            fen: props.fen,
+            side: fenTurn(props.fen),
+          }}
+          kind={props.mode.kind}
+          message={message}
+        />
+      }
+      figure={props.figure}
+    />
+  );
+  return (
+    <div className={cn("content-island")} ref={ref}>
+      {loaded && near.seen ? (
+        <Suspense fallback={standIn}>
+          <LiveBoard {...props} active={near.now} />
+        </Suspense>
+      ) : (
+        standIn
+      )}
+    </div>
+  );
+}

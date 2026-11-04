@@ -1,0 +1,341 @@
+/**
+ * The live part of a content page's board (board-island.tsx): the 3D or 2D
+ * board over the diagram, and either
+ * - a replay of a famous game (◀ ▶, jump to the start / end, autoplay, the
+ *   move being shown, 「从这个局面和电脑接着下」 for the position on screen), or
+ * - a 「试一试」 puzzle: the reader plays the side to move; the right move is
+ *   answered (more moves) or praised (the mate), a wrong one is shown,
+ *   explained and taken back; 「看答案」 plays the answer.
+ * Loaded only when the page needs it (React.lazy), so it never weighs on
+ * the page's first load.
+ */
+import {
+  ChessGame,
+  DEFAULT_SET,
+  type Move,
+  parsePgn,
+  positionKey,
+  sameSquare,
+  type Side,
+  type VariantGame,
+} from "@papergenerals/game";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useIntlayer } from "react-intlayer";
+import { useVoicePreset } from "@/game/audio";
+import type { Designs } from "@/game/board-scene";
+import type { BoardSurface } from "@/game/board-surface";
+import {
+  type ContentBoardKind,
+  setContentBoardKind,
+  useContentBoardKind,
+} from "@/game/content-board";
+import { ReplayCache } from "@/game/replay-cache";
+import { exposeTestHook } from "@/lib/test-hooks";
+import { cn } from "@/lib/utils";
+import { BoardView } from "../game/board/board-view";
+import { useGameBoard } from "../game/board/use-game-board";
+import { FigureImage } from "./content-figure";
+import { IslandControls, type IslandProps, IslandFrame } from "./board-island";
+
+const DESIGNS: Designs = { r: DEFAULT_SET, b: DEFAULT_SET };
+const sameFromTo = (a: Move, b: Move) =>
+  sameSquare(a.from, b.from) && sameSquare(a.to, b.to);
+/** Autoplay: one move this often (ms). */
+const AUTOPLAY_MS = 1300;
+/** A wrong puzzle move stays on the board this long before going back. */
+const TAKE_BACK_MS = 1400;
+
+export default function BoardIslandLive({
+  active,
+  ...props
+}: IslandProps & {
+  /** Near the viewport: keep a board (else only the picture). */
+  active: boolean;
+}) {
+  const { variant, fen, mode } = props;
+  // The replay's moves (a PGN is read here, in the lazy chunk).
+  const gameMoves = useMemo(
+    () =>
+      mode.kind !== "replay"
+        ? []
+        : (mode.moves ?? (mode.pgn ? parsePgn(mode.pgn).moves : [])),
+    [mode]
+  );
+  const c = useIntlayer("content-ui").island;
+  const kind = useContentBoardKind();
+  const cache = useMemo(() => new ReplayCache(), []);
+
+  // The moves on the board (from `fen`), and what the reader is told.
+  const [moves, setMoves] = useState<Move[]>([]);
+  const movesRef = useRef(moves);
+  movesRef.current = moves;
+  const [note, setNote] = useState<
+    "turn" | "right" | "step" | "notMate" | "notCheck" | "answer"
+  >("turn");
+  const [busy, setBusy] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const noteRef = useRef(note);
+  noteRef.current = note;
+  const drawnRef = useRef(drawn);
+  drawnRef.current = drawn;
+  const start = cache.get([], variant, fen).game;
+  const solver: Side = start.turn;
+  const solved = mode.kind === "puzzle" && note === "right";
+
+  const voiceOf = useVoicePreset(DESIGNS, solver);
+  const playRef = useRef<(move: Move) => void>(() => {});
+  const board = useGameBoard({
+    cache,
+    designs: DESIGNS,
+    position: () => ({ moves: movesRef.current, variant, fen }),
+    player: () => {
+      if (mode.kind !== "puzzle" || busy || solved) return null;
+      const m = movesRef.current;
+      const g = cache.get(m, variant, fen).game;
+      if (g.over || g.turn !== solver) return null;
+      return { moves: m, variant, fen, side: solver };
+    },
+    play: (move) => playRef.current(move),
+    voiceOf,
+  });
+
+  /** Show the position after `next` moves (animated when it is one more). */
+  const goTo = useCallback(
+    (next: Move[]) => {
+      const before = movesRef.current;
+      movesRef.current = next;
+      setMoves(next);
+      const added =
+        next.length === before.length + 1 &&
+        before.every((m, i) => sameFromTo(m, next[i]!));
+      if (added) {
+        const { game } = cache.get(next, variant, fen);
+        board.animateMove(next[next.length - 1]!, game);
+      } else board.resync();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cache, variant, fen]
+  );
+
+  // ------------------------------------------------------------ puzzle
+  const timers = useRef<number[]>([]);
+  const later = (fn: () => void, ms: number) =>
+    timers.current.push(window.setTimeout(fn, ms));
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  playRef.current = (move: Move) => {
+    if (mode.kind !== "puzzle") return;
+    const played = movesRef.current;
+    const expected = mode.solution[played.length];
+    const next = [...played, move];
+    goTo(next);
+    if (expected && sameFromTo(expected, move)) {
+      const reply = mode.solution[next.length];
+      if (!reply) {
+        setNote("right");
+        return;
+      }
+      setNote("step");
+      setBusy(true);
+      later(() => {
+        goTo([...next, reply]);
+        setBusy(false);
+        setNote("turn");
+      }, 700);
+      return;
+    }
+    // Legal (the board only allows legal moves) but not the answer.
+    const after = cache.get(next, variant, fen).game;
+    setNote(after.inCheck ? "notMate" : "notCheck");
+    setBusy(true);
+    later(() => {
+      goTo(played);
+      setBusy(false);
+    }, TAKE_BACK_MS);
+  };
+
+  const showAnswer = () => {
+    if (mode.kind !== "puzzle") return;
+    timers.current.forEach(clearTimeout);
+    setBusy(true);
+    setNote("answer");
+    goTo([]);
+    mode.solution.forEach((_, i) =>
+      later(
+        () => {
+          goTo(mode.solution.slice(0, i + 1));
+          if (i === mode.solution.length - 1) setBusy(false);
+        },
+        600 + i * 900
+      )
+    );
+  };
+
+  const reset = () => {
+    timers.current.forEach(clearTimeout);
+    setBusy(false);
+    setNote("turn");
+    goTo([]);
+  };
+
+  // ------------------------------------------------------------ replay
+  const total = gameMoves.length;
+  const ply = moves.length;
+  const show = (n: number) => {
+    if (mode.kind !== "replay") return;
+    goTo(gameMoves.slice(0, Math.max(0, Math.min(total, n))));
+  };
+  useEffect(() => {
+    if (!playing || mode.kind !== "replay") return;
+    if (ply >= total) {
+      setPlaying(false);
+      return;
+    }
+    const t = window.setTimeout(() => show(ply + 1), AUTOPLAY_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, ply, total]);
+
+  // Test hook: the boards of the page by diagram id.
+  useEffect(() => {
+    const w = window as unknown as {
+      __pgIslands?: Record<string, unknown>;
+    };
+    const islands = { ...w.__pgIslands };
+    islands[props.figure] = {
+      click: board.onSquareClick,
+      state: () => ({
+        moves: movesRef.current.length,
+        note: noteRef.current,
+        board: board.sceneRef.current?.kind ?? null,
+        drawn: drawnRef.current,
+      }),
+    };
+    exposeTestHook("__pgIslands", islands);
+  });
+
+  // ------------------------------------------------------------ board
+  const onReady = useCallback(
+    (scene: BoardSurface) => {
+      setDrawn(false);
+      board.onReady(scene);
+      void scene.firstFrame.then(() => setDrawn(true));
+    },
+    [board]
+  );
+  // A new board (3D ↔ 2D, back near the viewport) is drawn from scratch.
+  useEffect(() => {
+    if (!active) setDrawn(false);
+  }, [active, kind]);
+
+  const pick = (k: ContentBoardKind) => {
+    setDrawn(false);
+    setContentBoardKind(k);
+  };
+
+  const current = cache.get(moves, variant, fen).game;
+  const sideName = (s: Side) => c.sides[s][variant].value;
+
+  const message =
+    mode.kind === "puzzle"
+      ? {
+          turn: `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
+          right: c.right.value,
+          step: c.rightStep.value,
+          notMate: c.notMate.value,
+          notCheck: c.notCheck.value,
+          answer: `${c.answer.value}${mode.answer}`,
+        }[note]
+      : ply === 0
+        ? c.atStart.value
+        : `${c.moveOf({ ply, total }).value} · ${mode.labels[ply - 1]}`;
+
+  return (
+    <IslandFrame
+      board={
+        <>
+          <FigureImage
+            alt={props.alt}
+            className={cn(drawn && active && "invisible")}
+            id={props.figure}
+          />
+          {active && (
+            <div
+              className={cn(
+                "absolute inset-0 transition-opacity duration-300",
+                drawn ? "opacity-100" : "opacity-0"
+              )}
+            >
+              <BoardView
+                key={kind}
+                kind={kind}
+                note={false}
+                onReady={onReady}
+                onSquareClick={board.onSquareClick}
+                orientation={
+                  solver === "b" && mode.kind === "puzzle" ? "b" : "r"
+                }
+                variant={variant}
+              />
+            </div>
+          )}
+          <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border-[1.5px] border-[rgb(47_43_58/0.45)] bg-white/85 font-cute text-[0.85rem]">
+            {(["3d", "2d"] as const).map((k) => (
+              <button
+                aria-pressed={kind === k}
+                className={cn(
+                  "dd-focus px-2 py-0.5",
+                  kind === k ? "bg-[#fff1b8] text-ink" : "text-pencil"
+                )}
+                key={k}
+                onClick={() => pick(k)}
+                title={c.boardSwitch.value}
+                type="button"
+              >
+                {k === "3d" ? c.board3d : c.board2d}
+              </button>
+            ))}
+          </div>
+        </>
+      }
+      caption={props.caption}
+      controls={
+        <IslandControls
+          ai={
+            current.over
+              ? null
+              : { variant, fen: positionFen(current), side: current.turn }
+          }
+          kind={mode.kind}
+          message={message}
+          puzzle={{
+            canReset: moves.length > 0 || note !== "turn",
+            canAnswer: !busy && !solved,
+            reset,
+            answer: showAnswer,
+          }}
+          replay={{
+            ply,
+            total,
+            playing,
+            show: (n) => {
+              setPlaying(false);
+              show(n);
+            },
+            toggle: () => setPlaying((p) => !p),
+          }}
+          success={note === "right"}
+        />
+      }
+      figure={props.figure}
+    />
+  );
+}
+
+/** The FEN of a game's position (xiangqi: our FEN with the side to move). */
+function positionFen(game: VariantGame): string {
+  return game instanceof ChessGame
+    ? game.fen
+    : positionKey(game.board, game.turn);
+}
