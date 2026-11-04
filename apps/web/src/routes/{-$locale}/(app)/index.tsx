@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayerAsync } from "intlayer";
-import { HomeView } from "@/components/features/game/home/home-view";
+import {
+  HomeView,
+  preloadHomeParts,
+} from "@/components/features/game/home/home-view";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
 
@@ -9,8 +12,14 @@ export const Route = createFileRoute("/{-$locale}/(app)/")({
   validateSearch: (s: Record<string, unknown>): { create?: "room" } =>
     s.create === "room" ? { create: "room" } : {},
   component: HomeComponent,
-  loader: async ({ params }) =>
-    metaOf(await getIntlayerAsync("home-page", toLocale(params.locale))),
+  loader: async ({ params }) => {
+    // The page's lazy parts load with it (no fallbacks on navigations).
+    const [content] = await Promise.all([
+      getIntlayerAsync("home-page", toLocale(params.locale)),
+      preloadHomeParts(),
+    ]);
+    return metaOf(content);
+  },
   staleTime: Number.POSITIVE_INFINITY,
   head: ({ params, loaderData }) =>
     createPageMeta({

@@ -10,16 +10,69 @@ import { LocalizedLink } from "@/components/i18n/localized-link";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { PieceCharacter } from "../common/piece-character";
+import { Suspense } from "react";
+import { lazyWithPreload } from "@/lib/lazy-preload";
 import { InstallEntry } from "../../pwa/lazy";
-import { CreateRoomButton } from "../room/create-room";
-import { JoinRoomButton } from "../room/join-room";
-import { RoomsSection } from "../room/rooms-section";
-import { GuestCard, LoginCard, PlayerCard } from "./home-cards";
-import { DemoBoard } from "./home-demo-board";
+import {
+  CreateRoomMenuButton,
+  JoinRoomMenuButton,
+} from "../room/room-menu-buttons";
 import { HomeFacts } from "./home-facts";
-import { LastGameNote, MyGameNote } from "./my-game-note";
 import { useMyGame } from "./use-my-game";
 import { PageDecor, TitleSwoosh } from "./home-decor";
+
+/*
+ * What the first screen doesn't need to run is in separate chunks
+ * (docs/性能.md §10): the room popovers (Base UI), the player / guest /
+ * login cards (the auth client), the demo board, the public rooms and the
+ * 「我的对局」 notes. On the first load the server's HTML of these stays
+ * until their code arrives; client-side navigations load them with the page
+ * (`preloadHomeParts()` in the route's loader), so nothing pops in.
+ */
+const CreateRoomButton = lazyWithPreload(() =>
+  import("../room/create-room").then((m) => m.CreateRoomButton)
+);
+const JoinRoomButton = lazyWithPreload(() =>
+  import("../room/join-room").then((m) => m.JoinRoomButton)
+);
+const RoomsSection = lazyWithPreload(() =>
+  import("../room/rooms-section").then((m) => m.RoomsSection)
+);
+const PlayerCard = lazyWithPreload(() =>
+  import("./home-cards").then((m) => m.PlayerCard)
+);
+const GuestCard = lazyWithPreload(() =>
+  import("./home-cards").then((m) => m.GuestCard)
+);
+const LoginCard = lazyWithPreload(() =>
+  import("./home-cards").then((m) => m.LoginCard)
+);
+const DemoBoard = lazyWithPreload(() =>
+  import("./home-demo-board").then((m) => m.DemoBoard)
+);
+const MyGameNote = lazyWithPreload(() =>
+  import("./my-game-note").then((m) => m.MyGameNote)
+);
+const LastGameNote = lazyWithPreload(() =>
+  import("./my-game-note").then((m) => m.LastGameNote)
+);
+
+/** Load the lazy parts (the route's loader: server render, navigations). */
+export function preloadHomeParts() {
+  return Promise.all(
+    [
+      CreateRoomButton,
+      JoinRoomButton,
+      RoomsSection,
+      PlayerCard,
+      GuestCard,
+      LoginCard,
+      DemoBoard,
+      MyGameNote,
+      LastGameNote,
+    ].map((c) => c.preload())
+  );
+}
 
 export interface HomeUser {
   name: string;
@@ -93,14 +146,22 @@ export function HomeView({
             className="mt-6 flex flex-col gap-3.5"
           >
             {myGame?.last && (
-              <LastGameNote game={myGame.last} signedIn={signedIn} />
+              <Suspense fallback={null}>
+                <LastGameNote game={myGame.last} signedIn={signedIn} />
+              </Suspense>
             )}
             {busy ? (
-              <MyGameNote game={busy} offset={myGame?.offset ?? 0} />
+              <Suspense fallback={null}>
+                <MyGameNote game={busy} offset={myGame?.offset ?? 0} />
+              </Suspense>
             ) : (
-              <CreateRoomButton autoOpen={openCreate} />
+              <Suspense fallback={<CreateRoomMenuButton />}>
+                <CreateRoomButton autoOpen={openCreate} />
+              </Suspense>
             )}
-            <JoinRoomButton />
+            <Suspense fallback={<JoinRoomMenuButton />}>
+              <JoinRoomButton />
+            </Suspense>
             <DoodleButton
               align="start"
               block
@@ -135,15 +196,17 @@ export function HomeView({
             </DoodleButton>
           </nav>
 
-          {user ? (
-            <PlayerCard
-              className="mt-6"
-              name={user.name}
-              stats={{ xiangqi: meXiangqi.data, chess: meChess.data }}
-            />
-          ) : (
-            <GuestCard className="mt-6" />
-          )}
+          <Suspense fallback={null}>
+            {user ? (
+              <PlayerCard
+                className="mt-6"
+                name={user.name}
+                stats={{ xiangqi: meXiangqi.data, chess: meChess.data }}
+              />
+            ) : (
+              <GuestCard className="mt-6" />
+            )}
+          </Suspense>
           <LocalizedLink
             className="dd-focus group mt-4 flex items-center gap-2 font-hand text-[1.35rem] text-ink-soft hover:text-ink"
             data-testid="home-learn"
@@ -158,20 +221,26 @@ export function HomeView({
         </section>
 
         {/* middle: the demo board */}
-        <DemoBoard />
+        <Suspense fallback={null}>
+          <DemoBoard />
+        </Suspense>
 
         {/* right: login card for guests */}
         {!signedIn && (
           <aside className="min-w-0 max-lg:order-last lg:col-start-2 xl:col-start-3 xl:pt-16">
-            <LoginCard
-              className="mx-auto max-w-[24rem]"
-              onPlayAsGuest={playAsGuest}
-            />
+            <Suspense fallback={null}>
+              <LoginCard
+                className="mx-auto max-w-[24rem]"
+                onPlayAsGuest={playAsGuest}
+              />
+            </Suspense>
           </aside>
         )}
 
         {/* public rooms: waiting for an opponent / being played (观战 W3) */}
-        <RoomsSection busy={busy?.code ?? null} />
+        <Suspense fallback={null}>
+          <RoomsSection busy={busy?.code ?? null} />
+        </Suspense>
 
         {/* what the site is: for newcomers (and crawlers) */}
         <HomeFacts />
