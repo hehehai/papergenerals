@@ -25,7 +25,7 @@ const rulesXiangqiPage = {
     },
     title: t({ zh: "中国象棋规则", en: "How to Play Xiangqi (Chinese Chess)" }),
     lead: t({
-      zh: "**一句话：**象棋是两个人下的棋，红方先走，两人轮流走一步。谁先把对方的「将」（红方叫「帅」）**将死**，或者让对方**一步棋也走不了**，谁就赢。下面一节讲一件事，每节都有图。",
+      zh: "**一句话：**象棋是两个人下的棋，红方先走，两人轮流走一步。谁先把对方的「将」（红方叫「帅」）**将死**，或者让对方**一步棋也走不了**，谁就赢。下面每节讲一件事，都配了图。",
       en: "**In one sentence:** xiangqi is a game for two players. Red moves first, then the players take turns, one move each. You win by **checkmating** the other side's General — or by leaving them **with no legal move at all**. Each part below covers one idea and comes with a diagram.",
     }),
     sections: [
@@ -136,7 +136,7 @@ const rulesXiangqiPage = {
           }),
           t({
             zh: "车走到对方棋子上，就把它吃掉。",
-            en: "Like every piece except the Cannon, it captures by moving onto the other side's piece.",
+            en: "It captures by moving onto an enemy piece in its path.",
           }),
         ],
       },
@@ -187,7 +187,7 @@ const rulesXiangqiPage = {
           }),
           t({
             zh: "图里两个将帅中间只有一匹黑马，所以这匹马不能走开。高手常常利用这一条，用自己的帅帮忙将死对方，这种杀法叫「[白脸将](/checkmates/xiangqi#bai-lian-jiang)」。",
-            en: "In the diagram only a black Horse stands between them, so that Horse is stuck where it is. Good players use this: their own General helps to trap the other one — see the [facing-generals mate](/checkmates/xiangqi#bai-lian-jiang).",
+            en: "In the diagram only a black Horse stands between them, so that Horse is stuck where it is. Good players use this: their own General helps to trap the other one — see the [white-faced general mate](/checkmates/xiangqi#bai-lian-jiang).",
           }),
         ],
       },
@@ -222,7 +222,7 @@ const rulesXiangqiPage = {
             en: "**No legal move**: if it is the other side's turn and they have no legal move at all, they lose — even when they are not in check. **This is the opposite of chess**, where the same thing (stalemate) is a draw.",
           }),
           t({
-            zh: "另外，对方**认输**，或者下快棋时对方**时间用完**，你也赢了。",
+            zh: "另外，对方**认输**，或者限时对局里对方**时间用完**，你也赢了。",
             en: "You also win when the other player **resigns**, or when their **clock runs out** in a timed game.",
           }),
         ],
@@ -236,8 +236,8 @@ const rulesXiangqiPage = {
             en: "A game is drawn when both players agree to it.",
           }),
           t({
-            zh: "同一个局面一次又一次地出现，谁都不肯变，比赛就要裁判来判：通常是和棋，但如果有一方一直在「长将」（每一步都将军）或「长捉」（每一步都追着对方的子要吃），这一方要改走别的，不改就判负。",
-            en: "When the same position keeps coming back because neither player will change, the result depends on why. Usually it is a draw — but a player who keeps checking (perpetual check) or keeps chasing a piece (perpetual chase) must stop, or lose. In tournaments the referee decides.",
+            zh: "同一个局面一次又一次地出现，谁都不肯变，比赛就要裁判来判：通常是和棋。但如果有一方一直在「长将」（每一步都将军），这一方判负；一直「长捉」（每一步都追着对方**没有保护**的子要吃）的一方要改走别的，不改也判负。",
+            en: "When the same position keeps coming back because neither player will change, the result depends on why. Usually it is a draw — but a player who keeps checking (perpetual check) loses; a player who keeps chasing an unprotected piece (perpetual chase) must change, or lose. In tournaments the referee decides.",
           }),
           t({
             zh: "很长时间双方都没有吃子，也会判和（下面写了我们网站的具体算法）。",
@@ -282,8 +282,8 @@ const rulesXiangqiPage = {
           en: "Checkmate, or the other side has no legal move: you win.",
         }),
         t({
-          zh: "同一个局面出现第三次时：如果这一轮重复里，有一方的**每一步都在将军**（长将），这一方判负；否则判和。",
-          en: "When a position appears for the third time: if one side **gave check with every one of its moves** in that repeating cycle (perpetual check), that side loses; otherwise it is a draw.",
+          zh: "同一个局面出现第三次时：如果这一轮重复里，**只有一方**每一步都在将军（长将），这一方判负；否则判和。",
+          en: "When a position appears for the third time: if **only one side** gave check with every one of its moves in that repeating cycle (perpetual check), that side loses; otherwise it is a draw.",
         }),
         t({
           zh: "我们**只判长将，不判长捉**（一直追着对方的子要吃）。长捉在正式比赛里也要判，但规则太细，电脑还判不好。",
