@@ -5,7 +5,6 @@
  * learn-chess.test.ts.
  */
 import {
-  ChessGame,
   createGame,
   gameFromMoves,
   sameSquare,
@@ -13,10 +12,12 @@ import {
   type Square,
   type Variant,
   type VariantGame,
-  whyIllegalChess,
-  whyIllegalXiangqi,
 } from "@papergenerals/game";
+import { whyIllegal } from "../why-illegal";
 import type { LessonStep, PracticeGoal, PracticeStep, QuizStep } from "./types";
+
+// (moved to game/why-illegal.ts: the content pages' puzzles use it too)
+export { whyIllegal };
 
 /** The same squares (a goal's move matches whatever piece a pawn promotes to). */
 const sameFromTo = (a: Move, b: Move) =>
@@ -31,27 +32,6 @@ export const stepGame = (
   moves.length
     ? gameFromMoves(variant, moves, step.fen)
     : createGame(variant, step.fen);
-
-/**
- * Why the side to move may not play `move` in `game`, in words (a reason
- * code: `horse_leg`, `castle_through_check`…), or null when it is legal.
- * Chess needs the whole position (castling rights, en passant), so this
- * takes the game, not just the board.
- */
-export function whyIllegal(
-  variant: Variant,
-  game: VariantGame,
-  move: Move
-): string | null {
-  switch (variant) {
-    case "xiangqi":
-      return whyIllegalXiangqi(game.board, game.turn, move);
-    case "chess":
-      return game instanceof ChessGame ? whyIllegalChess(game.fen, move) : null;
-    default:
-      return null;
-  }
-}
 
 /** Does this (legal) move reach the goal? `after` is the game after it. */
 export function goalReached(
