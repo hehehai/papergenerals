@@ -422,6 +422,10 @@ export function AiGameView() {
             onVariant={previewVariant}
           />
         )}
+        {/* (「这个局面没法开始」 from /ai?fen=… lands on the setup page) */}
+        {loaded && setupOpen && toast && (
+          <HudToast key={toast.id} text={toast.text} />
+        )}
       </main>
     </GameVariantProvider>
   );

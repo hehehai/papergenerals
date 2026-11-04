@@ -63,8 +63,8 @@ const aiGameContent = {
       yes: t({ zh: "从这个局面开始", en: "Start from here" }),
       no: t({ zh: "回到没下完的那盘", en: "Back to my game" }),
       bad: t({
-        zh: "这个局面没法开始，换一盘新的吧",
-        en: "That position can't be played. Start a new game instead.",
+        zh: "这个局面没法开始",
+        en: "Can't start from that position",
       }),
     },
     levelChanged: insert(
