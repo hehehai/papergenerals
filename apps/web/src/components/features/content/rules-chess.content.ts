@@ -67,8 +67,8 @@ const rulesChessPage = {
         heading: t({ zh: "车：横竖直走", en: "Rook: straight lines" }),
         paragraphs: [
           t({
-            zh: "**车**沿着横线或竖线走，几格都行，不能跳过别的棋子。走到对方棋子的格子上，就把它吃掉——国际象棋里每种子都是这样吃子的。",
-            en: "The **rook** moves any number of squares up, down, left or right, but can't jump over pieces. It captures by landing on an enemy piece — every chess piece captures that way.",
+            zh: "**车**沿着横线或竖线走，几格都行，不能跳过别的棋子。走到对方棋子的格子上，就把它吃掉——国际象棋里每种子都是这样吃子的（只有「吃过路兵」是个例外，后面会讲）。",
+            en: "The **rook** moves any number of squares up, down, left or right, but can't jump over pieces. It captures by landing on an enemy piece — every chess piece captures that way (en passant, below, is the one exception).",
           }),
         ],
       },
@@ -121,8 +121,8 @@ const rulesChessPage = {
             en: "The **knight** moves in an L: two squares straight, then one to the side.",
           }),
           t({
-            zh: "国际象棋的马**可以跳过任何棋子**，没有「蹩马腿」。图里马被自己的兵围着，照样能跳出去。",
-            en: "It is the only piece that **jumps over other pieces** — nothing can block it. In the diagram the knight is boxed in by its own pawns and still jumps out.",
+            zh: "国际象棋的马**可以跳过任何棋子**，没有「蹩马腿」。图里马旁边挡着自己的兵，照样能跳过去。",
+            en: "It is the only piece that **jumps over other pieces** — nothing can block it. In the diagram the knight has its own pawns next to it and still jumps over them.",
           }),
         ],
       },
@@ -190,7 +190,7 @@ const rulesChessPage = {
             en: "A pawn that reaches the far row **must become a queen, rook, bishop or knight** — your choice, never a king or another pawn. Most of the time players choose a queen.",
           }),
           t({
-            zh: "被吃掉的棋子不用拿回来，所以一方可以有两个后。",
+            zh: "升变出来的子不一定是你被吃掉的那个，所以一方可以同时有两个后。",
             en: "The new piece doesn't have to be one you lost, so you can have two queens.",
           }),
         ],
@@ -207,8 +207,8 @@ const rulesChessPage = {
             en: "When a king is attacked, it is in **check**. The side in check must get out of it at once: **move the king, block the attack, or capture the attacker**. You may never make a move that leaves your own king attacked.",
           }),
           t({
-            zh: "**将死**：被将军，而且怎么走都解不了。图里白车在底线将军，黑王被自己的三个兵挡住，走不了——这叫「底线杀」，[歌剧院对局](/games/chess/opera-game)最后就是这样赢的。",
-            en: "**Checkmate**: in check with no way out. In the diagram the white rook checks along the back row and the black king is hemmed in by its own pawns — a back-rank mate, the same way [the Opera Game](/games/chess/opera-game) ends.",
+            zh: "**将死**：被将军，而且怎么走都解不了。图里白车在底线将军，黑王被自己的三个兵挡住，走不了——这叫「底线杀」。[歌剧院对局](/games/chess/opera-game)最后也是用车在底线将死对方，只是靠一个象在远处帮忙。",
+            en: "**Checkmate**: in check with no way out. In the diagram the white rook checks along the back row and the black king is hemmed in by its own pawns — a back-rank mate. [The Opera Game](/games/chess/opera-game) also ends with a rook mate on the back row, helped by a bishop from afar.",
           }),
           t({
             zh: "**逼和**：轮到一方走，他**没有被将军，但是一步合法的棋都没有**。这时是**和棋**！所以快赢的时候要小心，别把对方逼得动不了。这一点和中国象棋相反（中国象棋这样算输，叫「困毙」）。",
@@ -221,7 +221,7 @@ const rulesChessPage = {
         heading: t({ zh: "其他和棋", en: "Other draws" }),
         paragraphs: [
           t({
-            zh: "除了逼和，下面几种情况也是和棋：双方**同意和棋**；剩下的子**谁也不可能将死对方**（比如只剩两个王）；同一个局面**出现三次**；双方连续 **50 步**都没有吃子、也没有走兵。",
+            zh: "除了逼和，下面几种情况也是和棋：双方**同意和棋**；剩下的子**谁也不可能将死对方**（比如只剩两个王）；同一个局面**出现三次**；双方各走 **50 步**都没有吃子、也没有走兵。",
             en: "Besides stalemate, a game is drawn when the players **agree**; when **nobody can possibly checkmate** any more (two bare kings, for example); when the same position **comes up three times**; or after **50 moves by each side** without a capture or a pawn move.",
           }),
           t({
@@ -239,8 +239,8 @@ const rulesChessPage = {
             en: "Don't worry about remembering everything — **moving the pieces** is the fastest way to learn. Our 20-step [chess lesson](/learn/chess) lets you try castling, en passant and promotion yourself.",
           }),
           t({
-            zh: "然后看看一盘有名的对局：[歌剧院对局](/games/chess/opera-game)只有 17 步，几乎用到了这一页的所有规则。准备好了就[和电脑下一盘](/ai)，或者在[首页](/)开个房间和朋友下。也会下中国象棋？看看[两种棋的区别](/xiangqi-vs-chess)。",
-            en: "Then watch a famous game: [the Opera Game](/games/chess/opera-game) is only 17 moves long and uses almost every rule on this page. When you're ready, [play the computer](/ai) or open a room on the [home page](/) for a friend. Curious about Chinese chess? See [how xiangqi differs](/xiangqi-vs-chess).",
+            zh: "然后看看一盘有名的对局：[歌剧院对局](/games/chess/opera-game)只有 17 步，里面有出子、钉住、**长易位**、弃后和将死。准备好了就[和电脑下一盘](/ai)，或者在[首页](/)开个房间和朋友下。也会下中国象棋？看看[两种棋的区别](/xiangqi-vs-chess)。",
+            en: "Then watch a famous game: [the Opera Game](/games/chess/opera-game) is only 17 moves long and shows development, pins, **castling long**, a queen sacrifice and checkmate. When you're ready, [play the computer](/ai) or open a room on the [home page](/) for a friend. Curious about Chinese chess? See [how xiangqi differs](/xiangqi-vs-chess).",
           }),
         ],
       },
@@ -250,7 +250,7 @@ const rulesChessPage = {
       items: [
         t({ zh: "将死对方：赢。", en: "Checkmate: you win." }),
         t({
-          zh: "逼和、双方都没有足够的子将死对方、同一局面出现第三次、双方连续 50 步不吃子也不动兵：**马上自动判和**，不用谁提出。",
+          zh: "逼和、双方都没有足够的子将死对方、同一局面出现第三次、双方各走 50 步不吃子也不动兵：**马上自动判和**，不用谁提出。",
           en: "Stalemate, not enough pieces left to checkmate, a position appearing for the third time, or 50 moves by each side without a capture or a pawn move: **an automatic draw** — nobody has to claim it.",
         }),
         t({
