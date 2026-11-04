@@ -10,18 +10,20 @@
 
 公开页面（可被搜索、在 sitemap 里、中英各一份）都登记在 **`apps/web/src/lib/seo-pages.ts` 的 `SEO_PAGES`**：sitemap、llms-full.txt 和校验脚本都读它。
 
-| 页面             | 中文标题（`<title>`）                         | English title                                            | 分享图     | 结构化数据（JSON-LD）                | 服务端渲染的内容                |
-| ---------------- | --------------------------------------------- | -------------------------------------------------------- | ---------- | ------------------------------------ | ------------------------------- |
-| `/` · `/zh`      | 纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩 | Paper Generals · Hand-drawn chess & xiangqi, free online | `home`     | Organization、WebSite、**VideoGame** | 整页 + 底部「纸上谈兵是什么？」 |
-| `/ai`            | 人机对战 · 纸上谈兵                           | Play the computer · Paper Generals                       | `ai`       | Organization、WebSite                | 页面摘要（§4）                  |
-| `/learn`         | 学下棋：象棋和国际象棋新手教程 · 纸上谈兵     | Learn to play chess & xiangqi · Paper Generals           | `learn`    | + **ItemList（两门 Course）**        | 整页 + 「规则一页纸」           |
-| `/learn/xiangqi` | 中国象棋新手教程 · 纸上谈兵                   | Learn Xiangqi (Chinese chess) · …                        | `learn`    | + **Course**、BreadcrumbList         | 课程摘要 + 课程内容（§4）       |
-| `/learn/chess`   | 国际象棋新手教程 · 纸上谈兵                   | Learn chess for beginners · …                            | `learn`    | + **Course**、BreadcrumbList         | 同上                            |
-| `/workshop`      | 棋子工坊 · 纸上谈兵                           | Piece Workshop · Paper Generals                          | `workshop` | Organization、WebSite                | 页面摘要（§4）                  |
-| `/faq`           | 常见问题 · 纸上谈兵                           | FAQ · Paper Generals                                     | `home`     | + **FAQPage**、BreadcrumbList        | 整页（14 个问答）               |
-| `/about`         | 关于 · 纸上谈兵                               | About · Paper Generals                                   | `home`     | Organization、WebSite                | 整页 + 「一眼看懂」             |
+| 页面             | 中文标题（`<title>`）                                 | English title                                                | 分享图     | 结构化数据（JSON-LD）                | 服务端渲染的内容                                               |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------------------------ | ---------- | ------------------------------------ | -------------------------------------------------------------- |
+| `/` · `/zh`      | 纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩         | Paper Generals · Hand-drawn chess & xiangqi, free online     | `home`     | Organization、WebSite、**VideoGame** | 整页 + 底部「纸上谈兵是什么？」                                |
+| `/ai`            | 中国象棋、国际象棋人机对战：免费，四档难度 · 纸上谈兵 | Play chess & xiangqi vs the computer, free · Paper Generals  | `ai`       | Organization、WebSite                | 页面摘要（§4）                                                 |
+| `/learn`         | 学下棋：象棋和国际象棋新手教程 · 纸上谈兵             | Learn to play chess & xiangqi · Paper Generals               | `learn`    | + **ItemList（两门 Course）**        | 整页 + 「规则一页纸」                                          |
+| `/learn/xiangqi` | 中国象棋新手教程 · 纸上谈兵                           | Learn Xiangqi (Chinese chess) · …                            | `learn`    | + **Course**、BreadcrumbList         | 课程摘要 + 课程内容（§4）                                      |
+| `/learn/chess`   | 国际象棋新手教程 · 纸上谈兵                           | Learn chess for beginners · …                                | `learn`    | + **Course**、BreadcrumbList         | 同上                                                           |
+| `/workshop`      | 自己画象棋棋子 · 棋子工坊 · 纸上谈兵                  | Draw your own chess pieces · Piece Workshop · Paper Generals | `workshop` | Organization、WebSite                | 页面摘要（§4）                                                 |
+| `/faq`           | 常见问题：免费在线象棋怎么玩 · 纸上谈兵               | FAQ: free chess & xiangqi online for kids · Paper Generals   | `home`     | + **FAQPage**、BreadcrumbList        | 整页（14 个问答）                                              |
+| `/about`         | 关于 · 纸上谈兵                                       | About · Paper Generals                                       | `home`     | Organization、WebSite                | 整页 + 「一眼看懂」+「谁做的、为什么做」（作者、最后更新日期） |
+| `/privacy`       | 隐私政策 · 纸上谈兵                                   | Privacy policy · Paper Generals                              | `home`     | Organization、WebSite                | 整页（最后更新日期）                                           |
+| `/terms`         | 服务条款 · 纸上谈兵                                   | Terms of service · Paper Generals                            | `home`     | Organization、WebSite                | 整页（最后更新日期）                                           |
 
-每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3）。
+每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3），以及两个图标：`/favicon.svg` 和 `/favicon.ico`（16 / 32 / 48 px，给必应、RSS 阅读器和老浏览器；由 `favicon.svg` 生成：`node scripts/pwa-icons.mjs --favicon`）。
 
 **不进搜索的页面**（`noindex, nofollow`，没有 canonical / hreflang；同时在 `robots.txt` 里 `Disallow`）：房间 `/r/CODE`（分享图 `room`，标题带房间号）、登录注册和账号（`/signin` `/signup` `/forget-password` `/reset-password` `/verify-email` `/account/*` `/feedback`）、`/prices`（隐藏）、404、`/offline`、`/dev/*`、`/panel`。登记在 `NOINDEX_PREFIXES`。
 
@@ -42,28 +44,30 @@ createPageMeta({
 ```
 
 - 文字放在页面字典的 `meta: { title, description, ogAlt }`，SSR 页面在 `loader` 里 `metaOf(await getIntlayerAsync(...))`；`ssr: false` 的页面在 `head` 里静态 `getIntlayer`（两种语言都进路由文件 → 主包，**只放这几行**）。见 [多语言开发.md §4](多语言开发.md)。
-- 标题：中文 ≤ 30 字左右、英文 ≤ 60 个字符；描述：中文 50–80 字、英文 120–160 个字符；**每页不同**（校验脚本会查重复）。写真实的内容，不堆关键词。
+- 标题：中文 ≤ 30 字左右、英文 ≤ 60 个字符（含后缀「 · Paper Generals」）；描述：中文 50–80 字、英文 120–155 个字符（Google 约在 155–160 处截断，**英文超过 160 个字符校验脚本直接失败**）；**每页不同**（校验脚本会查重复）。写真实的内容，不堆关键词；标题里写这页能干什么（「人机对战」→「中国象棋、国际象棋人机对战」），中文品牌可以写成「纸上谈兵 · 手绘象棋」这样帮助区分成语，但不要每页都堆。
+- 首页的 `<h1>` 是品牌字标加一行看得见的小字「免费在线下中国象棋和国际象棋 / Play chess & xiangqi online, free」（`home.content.ts headline`），让 H1 也说明这页是干什么的。
 - 根布局（`__root.tsx`）只给默认值，后台 `/panel` 一律 noindex。
 
 ## 3. 结构化数据（JSON-LD）
 
 `lib/json-ld.ts` 生成，`schema.org` 词汇；文字都来自页面字典，所以和页面上显示的一致。
 
-| 类型                     | 在哪          | 怎么输出                                     | 内容                                                                                                          |
-| ------------------------ | ------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Organization             | 每页          | 根 head                                      | 名字、logo（`/icons/icon-512.png`）、`sameAs`：作者的 X、GitHub（`site.authorLinks`）                         |
-| WebSite                  | 每页          | 根 head                                      | 当前语言的站名、网址、语言、publisher                                                                         |
-| VideoGame                | 首页          | `<JsonLd>`（`home-facts.tsx`）               | 描述、类型、平台（Web browser / PWA）、免费 Offer、单人 / 双人、语言、功能列表、受众（字典 `home-page.game`） |
-| ItemList → Course ×2     | `/learn`      | `<JsonLd>`（`learn-rules.tsx`）              | 两门课：名称、描述、学什么（棋子）、免费、在线                                                                |
-| Course + BreadcrumbList  | `/learn/<棋>` | 路由 head（`ssr: false` 页面没有服务端组件） | 课程名、描述、提供者、免费；面包屑 首页 › 学下棋 › 课程                                                       |
-| FAQPage + BreadcrumbList | `/faq`        | `<JsonLd>`（`faq-view.tsx`）                 | 页面上的全部问答                                                                                              |
+| 类型                     | 在哪          | 怎么输出                                     | 内容                                                                                                                                                                                                                                                                                     |
+| ------------------------ | ------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organization             | 每页          | 根 head                                      | 名字、logo（`/icons/icon-512.png`）、`founder`：**Person**（`site.maker` hehehai，`sameAs` 是作者的 GitHub、X `site.authorLinks`）。**没有 `sameAs`**：网站还没有自己的官方账号，作者的个人主页属于 Person，不属于组织；以后有官方的 YouTube / B 站 / 小红书等再加到 Organization.sameAs |
+| WebSite                  | 每页          | 根 head                                      | 当前语言的站名、网址、语言、publisher                                                                                                                                                                                                                                                    |
+| VideoGame                | 首页          | `<JsonLd>`（`home-facts.tsx`）               | 描述、类型、平台（Web browser / PWA）、免费 Offer、单人 / 双人、语言、功能列表、受众（字典 `home-page.game`）                                                                                                                                                                            |
+| ItemList → Course ×2     | `/learn`      | `<JsonLd>`（`learn-rules.tsx`）              | 两门课：名称、描述、学什么（棋子）、免费、在线                                                                                                                                                                                                                                           |
+| Course + BreadcrumbList  | `/learn/<棋>` | 路由 head（`ssr: false` 页面没有服务端组件） | 课程名、描述、提供者（内联的 Organization：`@type`、`@id`、`name`、`url`，不只写 `@id`）、免费；面包屑 首页 › 学下棋 › 课程                                                                                                                                                              |
+| FAQPage + BreadcrumbList | `/faq`        | `<JsonLd>`（`faq-view.tsx`）                 | 页面上的全部问答                                                                                                                                                                                                                                                                         |
 
 规则：
 
 - **只标页面上看得见的东西**：FAQ 的每个问答都在页面上（校验脚本会对照页面文字检查）；没有评分、评论就不加 `aggregateRating`。
 - 页面自己的数据用 `components/shared/json-ld.tsx` 的 `<JsonLd data={...} />` 和页面一起渲染（服务端输出，`<` 已转义）；全站的放在根 head。
 - `HowTo` 没有用：Google 已经不展示 HowTo，课程用 `Course` 更准确。
-- Google 富媒体结果：Course 列表、面包屑可能展示；FAQ 富媒体结果现在只给政府 / 医疗网站，但 FAQPage 仍然帮助搜索引擎和 AI 理解页面。VideoGame（属于 SoftwareApplication）没有评分，不会出星级，但会被当作「这是什么」的事实来源。
+- Google 富媒体结果：**FAQ 和 Course 的富媒体结果 Google 已经大幅收紧，不要指望出现**（FAQ 摘要基本不再给普通网站展示；课程列表至少要 3 门课，我们只有 2 门，「课程信息」这类结果也在逐步下线）。FAQPage、Course 照样保留：搜索引擎和 AI 助手用它们理解页面。面包屑可能展示。VideoGame（属于 SoftwareApplication）没有评分，不会出星级，但会被当作「这是什么」的事实来源。
+- 作者 Person 只放在 Organization.founder 里（每页都有）；以后有规则 / 指南这类文章页，可以用 `Article` 的 `author` 指向同一个 `@id`（`https://papergenerals.com/#maker`）。
 
 ## 4. 只在浏览器渲染的页面：服务端摘要
 
@@ -74,18 +78,24 @@ createPageMeta({
 - 内容要和页面一致（改了页面的功能就改 `page-intro.content.ts`）。
 - 每个摘要有三块：一句话介绍和要点（`points` / `outline`）、**正文 `sections`**（小标题 + 段落，写真实功能，中文 ≥ 300 字、英文同等信息量；2026-10 起的草稿待审阅）、**一张真实截图** `image`（`public/images/intro/<页>-<zh|en>.jpg`，960×600，≤ 200 KB，alt 写明画面内容；来自 `docs/screenshots`，中英各一张）。`sections` 也进 `/llms-full.txt`。
 
+加载占位的字（「正在削铅笔 / Sharpening pencils」、首页棋盘上的「象棋，来吗？/ Chess? Ready!」便签）用 CSS 画（`content: attr(data-label)`），不在 HTML 的文字里：人和读屏照样看得到，不跑 JS 的爬虫拿到的正文更干净。
+
 不要把 `pendingComponent` 加进代码分割（`vite.config.ts` 的 `codeSplittingOptions`）：`ssr: false` 的路由在服务端不加载拆出去的 chunk，摘要会被流式输出到页面最后的隐藏 div 里。
 
 ## 5. 可见的「关于 / 玩法 / 规则 / 常见问题」内容（GEO）
 
 给人看、也给搜索引擎和 AI 助手引用的事实，都写在字典里、页面上看得见：
 
-| 内容                                                                                         | 位置                                         | 字典                                                      |
-| -------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------- |
-| 纸上谈兵是什么？（4 条：免费不用下载、和朋友或电脑、不会也能学、装到桌面离线玩）             | 首页底部                                     | `home-page`（`routes/{-$locale}/(app)/index.content.ts`） |
-| 一眼看懂（名字、能下什么、怎么玩、价格、在哪儿玩、语言、账号、适合谁）+ 第四张「跟小老师学」 | 关于页                                       | `about-page`                                              |
-| 规则一页纸（两种棋的棋盘、每种棋子怎么走、特殊规则、怎么算赢）                               | `/learn`                                     | `learn-rules`                                             |
-| 常见问题（4 组 14 问）                                                                       | `/faq`（页脚「常见问题」、首页、关于页链接） | `faq-page`                                                |
+| 内容                                                                                                         | 位置                                                 | 字典                                                             |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| 纸上谈兵是什么？（4 条：免费不用下载、和朋友或电脑、不会也能学、装到桌面离线玩）                             | 首页底部                                             | `home-page`（`routes/{-$locale}/(app)/index.content.ts`）        |
+| 一眼看懂（名字、能下什么、怎么玩、价格、在哪儿玩、语言、账号、作者、上线时间、适合谁）+ 第四张「跟小老师学」 | 关于页                                               | `about-page`                                                     |
+| 谁做的、为什么做（作者 hehehai、上线日期、为谁做、怎么做的、GitHub / X 链接、最后更新日期）                  | 关于页底部                                           | `about-page` `maker`                                             |
+| 隐私政策、服务条款（**草稿，法律措辞待用户审阅**）                                                           | `/privacy`、`/terms`（页脚「关于」一栏、关于页底部） | `privacy-page`、`terms-page`（`components/features/app/legal/`） |
+| 规则一页纸（两种棋的棋盘、每种棋子怎么走、特殊规则、怎么算赢）                                               | `/learn`                                             | `learn-rules`                                                    |
+| 常见问题（4 组 14 问）                                                                                       | `/faq`（页脚「常见问题」、首页、关于页链接）         | `faq-page`                                                       |
+
+**「最后更新」日期**：关于页、隐私政策、服务条款顶部 / 底部显示的日期就是 `SEO_PAGES` 里这页的 `lastmod`（`components/shared/last-updated.tsx`），改了文字就改 `lastmod`，页面和 sitemap 一起变。隐私政策里每一句都对应代码现在的做法（收集什么、存在 Cloudflare、Google Analytics、Turnstile、aihubmix、删除账号会删什么）：**改了这些功能就要改隐私政策**。
 
 **写这些文字的规则**：只写网站现在真的能做的事（改功能时一起改）；对小朋友和家长友好、简短；品牌统一写「纸上谈兵」/「Paper Generals」，第一次出现时两种都给（「纸上谈兵（英文名 Paper Generals）」/「Paper Generals (纸上谈兵 in Chinese)」）。数字（19 步 / 20 步、四个难度、AI 润色每天有次数）变了要同步。
 
@@ -140,13 +150,13 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 
 1. 路由 + 页面字典（`meta: { title, description, ogAlt }`），`head` 里 `createPageMeta({ ..., url: "/新页面", og })`；
 2. `SEO_PAGES` 加一条（lastmod 写今天）；不公开的加进 `NOINDEX_PREFIXES` 并 `noIndex: true`，在 `public/robots.txt` 加 Disallow（`/新页面` 和 `/zh/新页面` 两条）；
-3. 需要的话在 `lib/llms.ts` 的 `pageLinks` 里加链接（llms-full.txt 的页面列表自动来自 `SEO_PAGES`）；
+3. 在 `lib/llms.ts` 的 `pageLinks` 里加链接（校验脚本要求 llms.txt 链到每个公开页；llms-full.txt 的页面列表自动来自 `SEO_PAGES`）；
 4. 新中文字：`pnpm --filter web fonts`；
 5. 构建 + `node scripts/seo-check.mjs`。
 
 ## 11. 上线后（需要在各平台后台操作）
 
-- **Google Search Console**：添加网域 `papergenerals.com`（DNS TXT 验证，Cloudflare 里加记录），提交 `https://papergenerals.com/sitemap.xml`；用「网址检查」看首页 `/`、`/zh`、`/learn/chess` 渲染后的 HTML 和结构化数据（「增强功能」里会出现 面包屑 / 课程 / 常见问题）。
+- **Google Search Console**：添加网域 `papergenerals.com`（DNS TXT 验证，Cloudflare 里加记录），提交 `https://papergenerals.com/sitemap.xml`；用「网址检查」看首页 `/`、`/zh`、`/learn/chess` 渲染后的 HTML 和结构化数据（「增强功能」里可能出现面包屑；课程、常见问题的富媒体结果 Google 已大幅收紧，不要指望，见 §3）。
 - **换成英文默认之后（L1）**：Search Console 里重新提交 sitemap（地址不变，内容换成新网址）；「网址检查」抽查几个旧地址（`/en/learn` 应显示「已重定向」，`/learn/xiangqi` 现在是英文页面）。旧的中文无前缀地址在 Google 里会慢慢换成 `/zh/...`（同一个地址现在是英文页、hreflang 指向 `/zh/...`），几周内搜索结果里的中文标题可能和英文混着出现，正常。百度只收中文：在百度资源平台提交 sitemap 后，可以用「抓取诊断」看 `/zh`。不要在 robots.txt 里挡 `/en/`。
 - **Bing Webmaster Tools**：可以直接从 Search Console 导入；提交 sitemap。必应的数据也供 ChatGPT 搜索、Copilot 使用。可以打开 IndexNow（Cloudflare「Crawler Hints」一键开启）。
 - **百度搜索资源平台**：添加站点（验证）、提交 sitemap；百度对境外主机抓取较慢，主要靠提交。
