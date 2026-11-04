@@ -15,6 +15,9 @@ import {
   winningMoves,
   xiangqiPositionProblems,
 } from "@papergenerals/game";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import {
   matePuzzle,
@@ -24,7 +27,8 @@ import {
 } from "../checkmates/xiangqi";
 import { ALL_FIGURES, FAMOUS_GAMES } from "../figures";
 import { sanTokens } from "../games/san";
-import type { Puzzle } from "../types";
+import diagrams from "../diagrams.json";
+import { figureKey, figureSrc, type Puzzle } from "../types";
 
 function legal(variant: "chess" | "xiangqi", fen: string) {
   if (variant === "xiangqi") {
@@ -155,3 +159,28 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
     });
   }
 );
+
+describe("diagram pictures", () => {
+  const manifest = diagrams as Record<
+    string,
+    { variant: string; width: number; height: number; hash: string }
+  >;
+  const publicDir = fileURLToPath(new URL("../../../public", import.meta.url));
+
+  it.each(ALL_FIGURES.map((f) => [f.id, f] as const))(
+    "%s: exported and up to date (scripts/content-diagrams.mjs)",
+    (_, f) => {
+      const entry = manifest[f.id];
+      expect(entry, "in src/content/diagrams.json").toBeDefined();
+      expect(entry!.hash, "drawn from this position and marks").toBe(
+        createHash("sha256").update(figureKey(f)).digest("hex").slice(0, 16)
+      );
+      expect(entry!.variant).toBe(f.variant);
+      for (const locale of ["en", "zh"] as const)
+        expect(
+          existsSync(`${publicDir}${figureSrc(f.id, f.variant, locale)}`),
+          figureSrc(f.id, f.variant, locale)
+        ).toBe(true);
+    }
+  );
+});

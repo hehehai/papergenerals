@@ -38,12 +38,36 @@ export interface Puzzle {
   solution: Move[];
 }
 
-/** Sizes of the exported diagrams (CSS px; the files are twice as large). */
+/** Sizes of the exported diagrams (CSS px; the files are 1.5 × as large). */
 export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
   chess: { width: 480, height: 480 },
   xiangqi: { width: 440, height: 512 },
 };
 
-/** Where a diagram's picture is (`/images/content/ma-hou-pao-zh.webp`). */
-export const figureSrc = (id: string, locale: "zh" | "en") =>
-  `/images/content/${id}-${locale}.webp`;
+/**
+ * Where a diagram's picture is: xiangqi boards differ by language (file
+ * numbers 九…一 / 9…1, the river's words), one per language
+ * (`/images/content/ma-hou-pao-zh.webp`); chess boards are the same in both
+ * (`/images/content/chess-start.webp`).
+ */
+export const figureSrc = (
+  id: string,
+  variant: "chess" | "xiangqi",
+  locale: "zh" | "en"
+) =>
+  variant === "chess"
+    ? `/images/content/${id}.webp`
+    : `/images/content/${id}-${locale}.webp`;
+
+/**
+ * What a diagram draws, as one string: its picture is up to date while
+ * src/content/diagrams.json holds the hash of this (tests).
+ */
+export const figureKey = (f: Figure) =>
+  JSON.stringify([
+    f.variant,
+    f.fen,
+    f.orientation ?? "r",
+    f.lastMove ?? null,
+    f.marks ?? [],
+  ]);

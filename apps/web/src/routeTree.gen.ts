@@ -44,6 +44,7 @@ import { Route as Char123LocaleChar125RCodeRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125appuserAccountRouteRouteImport } from './routes/{-$locale}/(app)/(user)/account/route'
 import { Route as Char123LocaleChar125appuserFeedbackRouteImport } from './routes/{-$locale}/(app)/(user)/feedback'
 import { Route as Char123LocaleChar125appDevAvatarsRouteImport } from './routes/{-$locale}/(app)/dev.avatars'
+import { Route as Char123LocaleChar125appDevDiagramRouteImport } from './routes/{-$locale}/(app)/dev.diagram'
 import { Route as Char123LocaleChar125appDevDoodleRouteImport } from './routes/{-$locale}/(app)/dev.doodle'
 import { Route as Char123LocaleChar125appDevSetsRouteImport } from './routes/{-$locale}/(app)/dev.sets'
 import { Route as Char123LocaleChar125appDevStickersRouteImport } from './routes/{-$locale}/(app)/dev.stickers'
@@ -250,6 +251,12 @@ const Char123LocaleChar125appDevAvatarsRoute =
     path: '/dev/avatars',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appDevDiagramRoute =
+  Char123LocaleChar125appDevDiagramRouteImport.update({
+    id: '/dev/diagram',
+    path: '/dev/diagram',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appDevDoodleRoute =
   Char123LocaleChar125appDevDoodleRouteImport.update({
     id: '/dev/doodle',
@@ -345,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/account': typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
   '/{-$locale}/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
   '/{-$locale}/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
+  '/{-$locale}/dev/diagram': typeof Char123LocaleChar125appDevDiagramRoute
   '/{-$locale}/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
@@ -387,6 +395,7 @@ export interface FileRoutesByTo {
   '/panel': typeof adminPanelIndexRoute
   '/{-$locale}/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
   '/{-$locale}/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
+  '/{-$locale}/dev/diagram': typeof Char123LocaleChar125appDevDiagramRoute
   '/{-$locale}/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
@@ -435,6 +444,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/(user)/account': typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
   '/{-$locale}/(app)/(user)/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
   '/{-$locale}/(app)/dev/avatars': typeof Char123LocaleChar125appDevAvatarsRoute
+  '/{-$locale}/(app)/dev/diagram': typeof Char123LocaleChar125appDevDiagramRoute
   '/{-$locale}/(app)/dev/doodle': typeof Char123LocaleChar125appDevDoodleRoute
   '/{-$locale}/(app)/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/(app)/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
@@ -482,6 +492,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/account'
     | '/{-$locale}/feedback'
     | '/{-$locale}/dev/avatars'
+    | '/{-$locale}/dev/diagram'
     | '/{-$locale}/dev/doodle'
     | '/{-$locale}/dev/sets'
     | '/{-$locale}/dev/stickers'
@@ -524,6 +535,7 @@ export interface FileRouteTypes {
     | '/panel'
     | '/{-$locale}/feedback'
     | '/{-$locale}/dev/avatars'
+    | '/{-$locale}/dev/diagram'
     | '/{-$locale}/dev/doodle'
     | '/{-$locale}/dev/sets'
     | '/{-$locale}/dev/stickers'
@@ -571,6 +583,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/(user)/account'
     | '/{-$locale}/(app)/(user)/feedback'
     | '/{-$locale}/(app)/dev/avatars'
+    | '/{-$locale}/(app)/dev/diagram'
     | '/{-$locale}/(app)/dev/doodle'
     | '/{-$locale}/(app)/dev/sets'
     | '/{-$locale}/(app)/dev/stickers'
@@ -840,6 +853,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appDevAvatarsRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/dev/diagram': {
+      id: '/{-$locale}/(app)/dev/diagram'
+      path: '/dev/diagram'
+      fullPath: '/{-$locale}/dev/diagram'
+      preLoaderRoute: typeof Char123LocaleChar125appDevDiagramRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/dev/doodle': {
       id: '/{-$locale}/(app)/dev/doodle'
       path: '/dev/doodle'
@@ -953,6 +973,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appuserAccountRouteRoute: typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
   Char123LocaleChar125appuserFeedbackRoute: typeof Char123LocaleChar125appuserFeedbackRoute
   Char123LocaleChar125appDevAvatarsRoute: typeof Char123LocaleChar125appDevAvatarsRoute
+  Char123LocaleChar125appDevDiagramRoute: typeof Char123LocaleChar125appDevDiagramRoute
   Char123LocaleChar125appDevDoodleRoute: typeof Char123LocaleChar125appDevDoodleRoute
   Char123LocaleChar125appDevSetsRoute: typeof Char123LocaleChar125appDevSetsRoute
   Char123LocaleChar125appDevStickersRoute: typeof Char123LocaleChar125appDevStickersRoute
@@ -977,6 +998,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appuserFeedbackRoute,
     Char123LocaleChar125appDevAvatarsRoute:
       Char123LocaleChar125appDevAvatarsRoute,
+    Char123LocaleChar125appDevDiagramRoute:
+      Char123LocaleChar125appDevDiagramRoute,
     Char123LocaleChar125appDevDoodleRoute:
       Char123LocaleChar125appDevDoodleRoute,
     Char123LocaleChar125appDevSetsRoute: Char123LocaleChar125appDevSetsRoute,
