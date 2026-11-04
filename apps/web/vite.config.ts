@@ -29,10 +29,22 @@ export default defineConfig({
         rolldownOptions: {
           output: {
             codeSplitting: {
-              // Everything the entry imports statically loads on every page
-              // anyway: one chunk instead of ~30 small ones (fewer requests
-              // and modulepreload links, better compression).
-              groups: [{ name: "app", tags: ["$initial"] }],
+              // What the entry imports statically loads on every page anyway:
+              // two chunks (React; the router and the app) instead of ~30
+              // small ones — fewer requests and modulepreload links, better
+              // compression. One single chunk was faster still for the home
+              // page but made the `ssr: false` pages (人机, 教程) render
+              // ~0.5 s later on a slow phone; `maxSize` broke the module
+              // order (docs/性能.md §10).
+              groups: [
+                {
+                  name: "react",
+                  test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                  tags: ["$initial"],
+                  priority: 2,
+                },
+                { name: "app", tags: ["$initial"], priority: 1 },
+              ],
             },
           },
           treeshake: {
