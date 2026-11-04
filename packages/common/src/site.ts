@@ -44,6 +44,12 @@ export const site = {
     { name: "X", handle: "@York_981", url: "https://x.com/York_981" },
     { name: "GitHub", handle: "hehehai", url: "https://github.com/hehehai" },
   ],
+  /**
+   * The person who makes the site (the `Person` of the structured data,
+   * the Organization's founder; the about page's 「谁做的」). Their pages
+   * are `authorLinks`.
+   */
+  maker: { name: "hehehai", url: "https://github.com/hehehai" },
   icons: [{ rel: "icon", url: "/favicon.svg", type: "image/svg+xml" }],
   /**
    * Paid plans (会员 / 订阅 / 价格) are hidden while this is false: no price

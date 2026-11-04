@@ -11,6 +11,7 @@ type Schema = Record<string, unknown>;
 
 const CONTEXT = "https://schema.org";
 const ORG_ID = `${site.url}/#organization`;
+const PERSON_ID = `${site.url}/#maker`;
 const IN_LANGUAGE: Record<AppLocale, string> = { zh: "zh-CN", en: "en" };
 const FREE = {
   "@type": "Offer",
@@ -33,7 +34,25 @@ function image(name: OgImage, locale: AppLocale, caption?: string) {
   };
 }
 
-/** The site's maker (every page, from the root head). */
+/**
+ * The person who makes the site (site.maker): the Organization's founder.
+ * `sameAs`: their own pages (GitHub, X).
+ */
+export function personSchema(): Schema {
+  return {
+    "@type": "Person",
+    "@id": PERSON_ID,
+    name: site.maker.name,
+    url: site.maker.url,
+    sameAs: site.authorLinks.map((link) => link.url),
+  };
+}
+
+/**
+ * The site (every page, from the root head). No `sameAs` while the site has
+ * no official accounts of its own: the maker's personal pages belong to the
+ * founder (Person), not to the site.
+ */
 export function organizationSchema(): Schema {
   return {
     "@context": CONTEXT,
@@ -48,7 +67,7 @@ export function organizationSchema(): Schema {
       width: 512,
       height: 512,
     },
-    sameAs: site.authorLinks.map((link) => link.url),
+    founder: personSchema(),
   };
 }
 
@@ -129,7 +148,14 @@ export function courseSchema(
     educationalLevel: "Beginner",
     isAccessibleForFree: true,
     image: image("learn", locale),
-    provider: { "@id": ORG_ID },
+    // Inline (not only an @id): validators read the course's provider on
+    // its own and want a name.
+    provider: {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      name: site.siteName,
+      url: site.url,
+    },
     offers: FREE,
     hasCourseInstance: {
       "@type": "CourseInstance",
