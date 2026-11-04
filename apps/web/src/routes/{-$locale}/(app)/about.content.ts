@@ -7,7 +7,7 @@ const aboutPageContent = {
       title: t({ zh: "关于", en: "About" }),
       description: t({
         zh: "纸上谈兵（Paper Generals）是什么：免费的手绘中国象棋和国际象棋网站，可以约朋友对弈、和电脑练习、跟新手教程学规则、亲手画棋子，能装到桌面、离线玩。",
-        en: "What Paper Generals (纸上谈兵) is: a free, hand-drawn chess and xiangqi site — play friends or the computer, learn the rules, draw your own pieces, install it and play offline.",
+        en: "What Paper Generals (纸上谈兵) is and who makes it: a free, hand-drawn chess and xiangqi site. Play friends or the computer, learn, draw your pieces.",
       }),
       ogAlt: t({
         zh: "纸上谈兵：笔记本纸上的中国象棋和国际象棋棋盘，旁边贴着手绘的棋子小人",
@@ -96,6 +96,17 @@ const aboutPageContent = {
           }),
         },
         {
+          label: t({ zh: "作者", en: "Made by" }),
+          value: t({
+            zh: "hehehai（GitHub：hehehai，X：@York_981）",
+            en: "hehehai (GitHub: hehehai, X: @York_981)",
+          }),
+        },
+        {
+          label: t({ zh: "上线", en: "Online since" }),
+          value: t({ zh: "2026 年 10 月", en: "October 2026" }),
+        },
+        {
           label: t({ zh: "适合谁", en: "Who it’s for" }),
           value: t({
             zh: "小朋友和家长，想学下棋或者想轻松下一盘的大人",
@@ -113,7 +124,28 @@ const aboutPageContent = {
       en: "Questions or ideas? Pass us a little note ✎",
     }),
     feedback: t({ zh: "意见反馈", en: "Send feedback" }),
-    madeBy: t({ zh: "作者：", en: "Made by" }),
+    /** 「谁做的、为什么做」 (only what the repository's docs say). */
+    maker: {
+      title: t({ zh: "谁做的、为什么做", en: "Who makes it, and why" }),
+      who: t({
+        zh: "纸上谈兵由 hehehai 制作和维护，2026 年 10 月 20 日上线。在 GitHub（hehehai）和 X（@York_981）上可以找到作者，也可以在那里公开留言。",
+        en: "Paper Generals is made and run by hehehai, and went online on 20 October 2026. You can find the maker on GitHub (hehehai) and X (@York_981), and say hello there in public.",
+      }),
+      why: t({
+        zh: "想法很简单：把中国象棋和国际象棋画在笔记本纸上，让学棋、下棋像和朋友在纸上涂涂画画一样轻松。它首先是做给小朋友和家长的，也欢迎想轻松下一盘的大人；所以免费、不用下载，不注册也能玩。",
+        en: "The idea is simple: chess and xiangqi drawn on a page of a notebook, so that learning and playing feel as easy as doodling with a friend. It is made for kids and parents first, and for any grown-up who wants a relaxed game — so it is free, nothing to download, and no account needed.",
+      }),
+      how: t({
+        zh: "怎么做的：棋子角色、贴纸和涂鸦都是用代码一笔一笔「画」出来的彩铅风格，没有用现成的图片；两种棋的电脑对手是自己写的引擎；小老师的配音用语音合成生成，音效来自免费的 CC0 素材。网站运行在 Cloudflare 上。",
+        en: "How it’s made: the piece characters, stickers and doodles are drawn in code, stroke by stroke, in colored pencil style — no stock pictures. The computer opponents for both games are engines written for the site, the teachers’ voices are made with text-to-speech, and the sound effects are free CC0 recordings. The site runs on Cloudflare.",
+      }),
+      links: t({ zh: "作者的主页：", en: "The maker’s pages:" }),
+      legal: t({
+        zh: "隐私政策",
+        en: "Privacy policy",
+      }),
+      terms: t({ zh: "服务条款", en: "Terms of service" }),
+    },
   },
 } satisfies Dictionary;
 

@@ -17,6 +17,7 @@ import {
 } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/common/piece-character";
 import { AppCard } from "@/components/features/pwa/app-card";
+import { LastUpdated } from "@/components/shared/last-updated";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
@@ -155,36 +156,73 @@ function AboutComponent() {
           </div>
         </div>
 
-        {/* 作者 / Made by: the author's X and GitHub */}
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <span className="font-hand text-2xl text-ink-soft">{c.madeBy}</span>
-          {site.authorLinks.map((link) => (
-            <DoodleButton
-              icon={
-                <span
-                  className={
-                    link.name === "X"
-                      ? "i-hugeicons-new-twitter"
-                      : "i-hugeicons-github"
+        {/* 谁做的 / Who makes it: the maker, their X and GitHub, the date */}
+        <section aria-labelledby="about-maker" className="mt-12">
+          <h2 className="font-hand text-4xl" id="about-maker">
+            {c.maker.title}
+          </h2>
+          <DoodleCard
+            className="mt-4 px-6 py-5 sm:px-8"
+            rotate={-0.4}
+            seed="about-maker"
+            tone="paper"
+          >
+            {[c.maker.who, c.maker.why, c.maker.how].map((text, i) => (
+              <p
+                className="mt-3 font-read text-[1rem] text-ink-soft leading-loose first:mt-0"
+                key={i}
+              >
+                {text}
+              </p>
+            ))}
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <span className="font-hand text-2xl text-ink-soft">
+                {c.maker.links}
+              </span>
+              {site.authorLinks.map((link) => (
+                <DoodleButton
+                  icon={
+                    <span
+                      className={
+                        link.name === "X"
+                          ? "i-hugeicons-new-twitter"
+                          : "i-hugeicons-github"
+                      }
+                    />
                   }
-                />
-              }
-              key={link.url}
-              render={
-                <a
-                  aria-label={`${link.name} ${link.handle}`}
-                  href={link.url}
-                  rel="me noopener noreferrer"
-                  target="_blank"
-                />
-              }
-              size="sm"
-              tone="plain"
+                  key={link.url}
+                  render={
+                    <a
+                      aria-label={`${link.name} ${link.handle}`}
+                      href={link.url}
+                      rel="me noopener noreferrer"
+                      target="_blank"
+                    />
+                  }
+                  size="sm"
+                  tone="plain"
+                >
+                  {link.handle}
+                </DoodleButton>
+              ))}
+            </div>
+          </DoodleCard>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+            <LastUpdated path="/about" />
+            <LocalizedLink
+              className="dd-focus font-read text-crayon-blue text-sm underline decoration-dashed underline-offset-4"
+              to="/privacy"
             >
-              {link.handle}
-            </DoodleButton>
-          ))}
-        </div>
+              {c.maker.legal}
+            </LocalizedLink>
+            <LocalizedLink
+              className="dd-focus font-read text-crayon-blue text-sm underline decoration-dashed underline-offset-4"
+              to="/terms"
+            >
+              {c.maker.terms}
+            </LocalizedLink>
+          </div>
+        </section>
       </div>
       <div
         aria-hidden="true"
