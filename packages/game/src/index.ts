@@ -16,5 +16,7 @@ export * from "./emotes";
 export * from "./chess/index";
 export * from "./tutor";
 export * from "./xiangqi/explain";
+export * from "./xiangqi/import";
+export * from "./puzzle";
 export * from "./live-games";
 export * from "./fair-play";
