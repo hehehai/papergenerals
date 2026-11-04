@@ -29,7 +29,7 @@ const learnPageContent = {
         en: "Learn Xiangqi (Chinese chess)",
       }),
       description: t({
-        zh: "认识棋盘和七种棋子，学会将军、将死，做一步杀小练习，最后和教学电脑下一盘拿毕业证书。",
+        zh: "认识棋盘和帅、仕、相、马、车、炮、兵七种棋子，学会马走日、蹩马腿、炮隔子吃，再学将军、将死和困毙，做一步杀小练习，最后和教学电脑下一盘拿毕业证书。",
         en: "Meet the board and the seven pieces, learn check and checkmate, solve mate-in-one puzzles and win a game for your certificate.",
       }),
     },
@@ -37,7 +37,7 @@ const learnPageContent = {
       title: t({ zh: "国际象棋新手教程", en: "Learn chess for beginners" }),
       description: t({
         zh: "认识棋盘和六种棋子，学会王车易位、吃过路兵、升变、将军和将死，分清逼和，做一步杀小练习，最后和教学电脑下一盘拿毕业证书。",
-        en: "Meet the board and the six pieces, learn castling, en passant, promotion, check, checkmate and stalemate, solve mate-in-one puzzles and win a game for your certificate.",
+        en: "Meet the board and the six pieces, learn castling, en passant, promotion, check, checkmate and stalemate, then win a game for your certificate.",
       }),
     },
   },

@@ -11,6 +11,11 @@ const homeContent = {
       zh: "不会下棋？跟小老师一步一步学 →",
       en: "New to the game? Learn step by step →",
     }),
+    /** Under the brand, inside the h1: what the site is, in search words. */
+    headline: t({
+      zh: "免费在线下中国象棋和国际象棋",
+      en: "Play chess & xiangqi online, free",
+    }),
     tagline: t({
       zh: "在笔记本上，和朋友杀一盘",
       en: "Grab a notebook, beat a friend",

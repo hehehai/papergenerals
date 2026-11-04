@@ -73,17 +73,24 @@ export function HomeView({
       >
         {/* left: title, menu, player card */}
         <section className="min-w-0 lg:row-span-2 xl:row-span-1">
-          {locale === "en" ? (
-            <h1 className="font-brush text-[clamp(3.6rem,16vw,5.6rem)] text-ink leading-[0.86]">
-              Paper <br />
-              <span className="text-crayon-red">G</span>enerals
-            </h1>
-          ) : (
-            <h1 className="whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] text-ink leading-none tracking-[0.04em]">
-              纸上<span className="text-crayon-red">谈</span>兵
-            </h1>
-          )}
-          <TitleSwoosh />
+          {/* The brand as drawn, plus a small line saying what the site
+              is: the h1 is what search engines read as the page's topic. */}
+          <h1 className="text-ink">
+            {locale === "en" ? (
+              <span className="block font-brush text-[clamp(3.6rem,16vw,5.6rem)] leading-[0.86]">
+                Paper <br />
+                <span className="text-crayon-red">G</span>enerals
+              </span>
+            ) : (
+              <span className="block whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] leading-none tracking-[0.04em]">
+                纸上<span className="text-crayon-red">谈</span>兵
+              </span>
+            )}
+            <TitleSwoosh />{" "}
+            <span className="mt-0.5 block font-cute text-[1.1rem] text-pencil leading-snug sm:text-[1.2rem]">
+              {c.headline}
+            </span>
+          </h1>
           <p className="mt-1 font-hand text-[1.75rem] text-ink-soft leading-tight sm:text-[2rem]">
             {c.tagline}
           </p>
