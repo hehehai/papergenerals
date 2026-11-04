@@ -23,6 +23,15 @@ const llmsContent = {
     faq: t({ zh: "常见问题", en: "Frequently asked questions" }),
     pieces: t({ zh: "棋子怎么走", en: "How the pieces move" }),
     win: t({ zh: "怎么算赢", en: "How to win" }),
+    guides: t({ zh: "规则和杀法", en: "Rules and checkmates" }),
+    famous: t({ zh: "名局", en: "Famous games" }),
+    articles: t({
+      zh: "文章：规则、杀法、名局（全文）",
+      en: "Articles: rules, checkmates, famous games (full text)",
+    }),
+    moves: t({ zh: "完整棋谱", en: "All the moves" }),
+    puzzle: t({ zh: "试一试", en: "Try it" }),
+    answer: t({ zh: "答案", en: "Answer" }),
   },
 } satisfies Dictionary;
 
