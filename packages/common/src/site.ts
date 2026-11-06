@@ -50,6 +50,12 @@ export const site = {
    * are `authorLinks`.
    */
   maker: { name: "hehehai", url: "https://github.com/hehehai" },
+  /**
+   * The public contact address (privacy, terms, FAQ, parents' guide,
+   * printables, about, footer, structured data, /llms.txt). Written out in
+   * full as a `mailto:` link: no obfuscation.
+   */
+  email: "york@papergenerals.com",
   icons: [{ rel: "icon", url: "/favicon.svg", type: "image/svg+xml" }],
   /**
    * Paid plans (会员 / 订阅 / 价格) are hidden while this is false: no price

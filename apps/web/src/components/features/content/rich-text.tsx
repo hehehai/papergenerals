@@ -1,7 +1,8 @@
 /**
  * Paragraphs of the content pages' dictionaries with a little markup:
  * `**bold**` and `[words](/learn/xiangqi?step=horse#x)` (site pages, kept in
- * the reader's language) or `[words](https://…)` (other sites, new tab).
+ * the reader's language), `[words](https://…)` (other sites, new tab) or
+ * `[words](mailto:…)`.
  * The markup itself: src/content/markup.ts.
  */
 import type { ReactNode } from "react";
@@ -57,6 +58,12 @@ export function Rich({ text }: { text: string }) {
             {words}
           </SiteLink>
         )
+      );
+    else if (href!.startsWith("mailto:"))
+      out.push(
+        <a className={LINK_CLASS} href={href} key={m.index}>
+          {words}
+        </a>
       );
     else
       out.push(
