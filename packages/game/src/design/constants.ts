@@ -114,6 +114,7 @@ export const BUILTIN_ART_IDS = [
   "heroes",
   "space",
   "dinos",
+  "xiyou",
 ] as const;
 export type BuiltinArtId = (typeof BUILTIN_ART_IDS)[number];
 

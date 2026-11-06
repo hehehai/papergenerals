@@ -116,6 +116,23 @@ const pieceSetsContent = {
           Q: t({ zh: "腕龙女王", en: "Brachio Queen" }),
         },
       },
+      xiyou: {
+        name: t({ zh: "西游取经", en: "Journey West" }),
+        hint: t({
+          zh: "师徒四人去取经",
+          en: "Monkey, Pigsy and friends head west",
+        }),
+        characters: {
+          K: t({ zh: "唐僧", en: "Tang Monk" }),
+          A: t({ zh: "沙僧", en: "Sandy" }),
+          B: t({ zh: "猪八戒", en: "Pigsy" }),
+          N: t({ zh: "白龙马", en: "White Dragon Horse" }),
+          R: t({ zh: "孙悟空", en: "Monkey King" }),
+          C: t({ zh: "筋斗云", en: "Somersault Cloud" }),
+          P: t({ zh: "花果山小猴", en: "Little Monkey" }),
+          Q: t({ zh: "女儿国国王", en: "Queen of Womenland" }),
+        },
+      },
     },
   },
 } satisfies Dictionary;
