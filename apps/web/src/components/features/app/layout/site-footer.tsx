@@ -65,6 +65,9 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/checkmates/xiangqi">
                 {c.footer.checkmates}
               </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/puzzles">
+                {c.footer.puzzles}
+              </LocalizedLink>
               <LocalizedLink className={linkClassName} to="/xiangqi-vs-chess">
                 {c.footer.vs}
               </LocalizedLink>
