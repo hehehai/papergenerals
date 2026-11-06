@@ -5,10 +5,11 @@ import { type Dictionary, t } from "intlayer";
  * data: src/content/games/xiangqi/juzhongmi-horse-sacrifice.ts). An OLD
  * MANUAL's line, not a real game: the page says so (the book's own 凡例
  * rule 8). Facts: 东萍「橘中秘」 (版本、凡例、叙), 360百科「橘中秘」「弃马十三着」,
- * zh.wikipedia 「橘中秘」; the orange legend: 张岱《夜航船》卷十八 (quoting
- * 《幽怪录》) and 《古今图书集成·职方典》「巴橘」 (both on Wikisource). Move
- * judgements checked with our engine (drafts/juzhongmi-horse-sacrifice/notes.md).
- * Draft, to be reviewed.
+ * zh.wikipedia 「橘中秘」; the orange legend: 《太平广记》卷四十「巴邛人」 (two
+ * oranges, two old men in each), 张岱《夜航船》卷十八 and 《古今图书集成·职方典》
+ * 「巴橘」 (all on Wikisource). Move judgements checked with Pikafish and
+ * 象棋云库 chessdb.cn (review #15), plus the modern notes on 联众 / 永乐
+ * (「去马，劣！应改走士6进5」).
  */
 const gameJuzhongmiHorseSacrificePage = {
   key: "game-juzhongmi-horse-sacrifice-page",
@@ -96,12 +97,12 @@ const gameJuzhongmiHorseSacrificePage = {
         }),
         paragraphs: [
           t({
-            zh: "《橘中秘》是明朝末年朱晋桢编的象棋书，崇祯五年（1632 年）刊印。它和清代的《梅花谱》并称两大古谱，明清两代翻印过很多版本，到今天还常被拿来讲开局。书里的很多局取自更早的《适情雅趣》，朱晋桢重新整理、分类，写成了一本条理清楚的教材。",
-            en: "The Juzhongmi (“Secrets inside the Orange”) is a xiangqi book compiled by Zhu Jinzhen at the very end of the Ming dynasty and printed in 1632. Together with the later Meihua Pu (“Plum Blossom Manual”) it is counted as one of the two great old xiangqi manuals. It was reprinted in many editions over the following centuries, and teachers still use it to explain openings today. Many of its lines come from an even older book, the Shiqing Yaqu; Zhu Jinzhen sorted and arranged them into a clear textbook.",
+            zh: "《橘中秘》是明朝末年朱晋桢编的象棋书，崇祯五年（1632 年）刊印。它和清代的《梅花谱》并称两大古谱，明清两代翻印过很多版本，影响很大。书里的很多局取自更早的《适情雅趣》，朱晋桢重新整理、分类，写成了一本条理清楚的教材。",
+            en: "The Juzhongmi (“Secrets inside the Orange”) is a xiangqi book compiled by Zhu Jinzhen at the very end of the Ming dynasty and printed in 1632. Together with the later Meihua Pu (“Plum Blossom Manual”) it is counted as one of the two great old xiangqi manuals. It was reprinted in many editions over the following centuries. Many of its lines come from an even older book, the Shiqing Yaqu; Zhu Jinzhen sorted and arranged them into a clear textbook.",
           }),
           t({
-            zh: "书名让人想起一个古老的故事：四川有人剖开一个特别大的橘子，发现里面坐着两位白胡子老人，正在下棋，一位还说「橘中之乐，不减商山」——在橘子里下棋的快乐，一点也不比住在商山（古时候有名的隐士住的山）差。这本书的序里也写道：「橘中虽隘，自觉天地之宽」，橘子里虽然窄，下起棋来却觉得天地很宽。",
-            en: "The title brings to mind an old Chinese tale. A man in Sichuan cut open an enormous orange and found two white-bearded old men inside, playing a board game. “The joy inside an orange,” one of them said, “is no less than on Mount Shang” — a mountain where famous hermits once lived. The book's preface picks up the image: the inside of an orange is small, but over a board the world feels wide.",
+            zh: "书名让人想起一个古老的故事：四川有人剖开两个特别大的橘子，每个橘子里都坐着两位白胡子老人，正在下棋，其中一位还说「橘中之乐，不减商山」——在橘子里下棋的快乐，一点也不比住在商山（古时候有名的隐士住的山）差。这本书的序里也写道：「橘中虽隘，自觉天地之宽」，橘子里虽然窄，下起棋来却觉得天地很宽。",
+            en: "The title brings to mind an old Chinese tale. A man in Sichuan cut open two enormous oranges and found, in each one, two white-bearded old men playing a board game. “The joy inside an orange,” one of them said, “is no less than on Mount Shang” — a mountain where famous hermits once lived. The book's preface picks up the image: the inside of an orange is small, but over a board the world feels wide.",
           }),
           t({
             zh: "要注意：书里的「全局」不是两个人真的下过的棋，而是作者设计好的变化。书的《凡例》里说得很明白：防守一方的应着有时「低不可言」，是故意这样写，好让人看出进攻一方的高明。所以这一局里黑方的错，是作者特意放进去的「坑」，我们正好用它来学：哪里是陷阱，怎样才不会掉进去。",
@@ -125,7 +126,7 @@ const gameJuzhongmiHorseSacrificePage = {
             en: "**2. H2+3 H8+7** — both sides bring out a Horse to guard the middle. Old books and today's teachers agree: **in the opening, bring out your Chariots and Horses first** — they are your strongest pieces, and the sooner they join the game, the better.",
           }),
           t({
-            zh: "**3. 车一进一 车9平8 4. 车一平六 车8进6**：红方的车先向前一步，再横着走到 6 路，这叫「**横车**」；黑方的车直接沿着自己那一路往前冲，这叫「**直车**」。原局名「顺炮横车破直车」，说的就是这个。",
+            zh: "**3. 车一进一 车9平8 4. 车一平六 车8进6**：红方的车先向前一步，再横着走到六路，这叫「**横车**」；黑方的车直接沿着自己那一路往前冲，这叫「**直车**」。原局名「顺炮横车破直车」，说的就是这个。",
             en: "**3. R1+1 R9.8 4. R1.6 R8+6** — Red's Chariot steps up one point and then slides sideways to file 6: a **crossing chariot**. Black's Chariot charges straight up its own file: a **straight chariot**. That is where the line's old title comes from: “the crossing chariot beats the straight chariot”.",
           }),
           t({
@@ -142,16 +143,16 @@ const gameJuzhongmiHorseSacrificePage = {
         }),
         paragraphs: [
           t({
-            zh: "**6. 车九进一！**红方另一个车也向前一步，准备横过来帮忙。可这样一来，原来在车旁边的那匹红马就没人保护了：黑炮隔着红炮当炮架，正好能打到它。这就是「**弃马**」——故意把马送给对方。",
-            en: "**6. R9+1!** — Red's other Chariot steps up, ready to slide across and join the attack. But now the red Horse in the corner has no protector, and Black's Cannon, using Red's own cannon as its screen, can jump over and take it. This is the **horse sacrifice**: Red offers the Horse on purpose.",
+            zh: "**6. 车九进一**红方另一个车也向前一步，准备横过来帮忙。可这样一来，原来在车旁边的那匹红马就没人保护了：黑炮隔着红炮当炮架，正好能打到它。这就是「**弃马**」——故意把马送给对方。",
+            en: "**6. R9+1** — Red's other Chariot steps up, ready to slide across and join the attack. But now the red Horse in the corner has no protector, and Black's Cannon, using Red's own cannon as its screen, can jump over and take it. This is the **horse sacrifice**: Red offers the Horse on purpose.",
           }),
           t({
             zh: "**6…炮2进7**：黑方吃了马，多了一个子。看上去黑方赚了，可是黑炮跑到了红方的底线上，离自己的将很远；红方的两个车和两个炮却都已经站好了位置。",
             en: "**6…C2+7** — Black takes the Horse. Black is now a whole piece up, and the Cannon sits on Red's back row. It looks like a good deal — but that Cannon is now far away from its own General, while Red's two Chariots and two Cannons are all in place.",
           }),
           t({
-            zh: "我们用自己的引擎查了一下：其实送马这一步电脑并不喜欢，红方分数掉了大约 0.7 个兵；黑方吃马也不算错，吃完以后黑方并不吃亏。所以**吃马本身不是输棋的原因**。这个陷阱厉害的地方在于：吃了马以后，黑方只要再走错一步，就来不及了。",
-            en: "We checked with our own engine. The computer actually does not like the sacrifice much: Red drops about 0.7 of a soldier in its score. And taking the Horse is not a mistake either — after it, Black is not worse at all. So **grabbing the Horse is not what loses**. What makes the trap dangerous is that after taking it, a single wrong move later is enough to lose at once.",
+            zh: "用电脑查一查：送马这一步电脑并不太喜欢，红方的分数掉了一点。黑方吃马也不是最好的应法，电脑和后人给这本书做的注解都更喜欢先补士（士6进5）；吃了以后黑方有点吃亏，但还远远没有输。所以**吃马本身不是输棋的原因**。这个陷阱厉害的地方在于：吃了马以后，黑方只要再走错一步，就来不及了。",
+            en: "We checked with the computer. It does not like the sacrifice much: Red's score drops a little. Taking the Horse is not Black's best reply either — the computer, like later commentators on the book, prefers guarding with an Advisor first (A6+5). After the capture Black is a bit worse, but far from lost. So **grabbing the Horse is not what loses**. What makes the trap dangerous is that after taking it, one more wrong move is enough to lose at once.",
           }),
         ],
       },
@@ -167,8 +168,8 @@ const gameJuzhongmiHorseSacrificePage = {
             en: "**7. C8+5** — Red's other Cannon jumps deep into Black's half, on the same row as Black's central Cannon. Using that Cannon as a screen, it now aims at Black's Horse on file 7.",
           }),
           t({
-            zh: "**7…马7退8？**黑马退回了它开局时的老家。可是这匹马原来守着中间的卒，它一走，中路就空了。引擎在这里给黑方扣了将近 7 个兵的分：本来双方差不多，这一步之后黑方已经输定了。引擎说更好的是把吃马的炮退回来防守（炮2退2）。",
-            en: "**7…H7-8?** — The black Horse retreats all the way back to the point it started from. But that Horse was guarding the middle Soldier, and now the centre is open. Our engine marks this move down by almost 7 soldiers: the game was about even, and after this Black is lost. The engine prefers bringing the greedy Cannon back to defend (C2-2).",
+            zh: "**7…马7退8？**黑马退回了它开局时的老家。可是这匹马原来守着中间的卒，它一走，中路就空了。电脑看，走这一步之前黑方只是稍微吃亏，走了以后黑方已经输定了。电脑认为更好的是把吃马的炮退回到自己这边来帮忙（炮2退5），或者先补士。",
+            en: "**7…H7-8?** — The black Horse retreats all the way back to the point it started from. But that Horse was guarding the middle Soldier, and now the centre is open. Before this move Black was only a little worse; after it, the computer says Black is lost. It prefers bringing the greedy Cannon back to its own side to help (C2-5), or guarding with an Advisor first.",
           }),
           t({
             zh: "**8. 炮五进四 士6进5**：红方的中炮吃掉中卒，同时将军。黑方补士挡住。红方的两个炮现在一前一后都对着黑方的九宫（将住的那个米字格），黑将的处境越来越紧。",
@@ -184,12 +185,12 @@ const gameJuzhongmiHorseSacrificePage = {
         }),
         paragraphs: [
           t({
-            zh: "**9. 车九平六 将5平6 10. 前车进一！士5退4**：红方第二个车也来到 6 路，两个车排成一串。黑将往旁边躲。接着红方前面的车冲进去吃士，又是送子——黑士吃掉了这个车。现在红方已经少了一匹马和一个车，可黑将身边的保护也被一层层剥掉了。",
+            zh: "**9. 车九平六 将5平6 10. 前车进一！士5退4**：红方第二个车也来到六路，两个车排成一串。黑将往旁边躲。接着红方前面的车冲进去吃士，又是送子——黑士吃掉了这个车。现在红方已经少了一匹马和一个车，可黑将身边的保护也被一层层剥掉了。",
             en: "**9. R9.6 K5.6 10. The front chariot takes the Advisor! A5-4** — Red's second Chariot lines up behind the first on file 6, and the black General steps aside. Then the front Chariot crashes in and takes an Advisor — another gift — and the other Advisor takes it back. Red is now a Horse and a Chariot down, but layer by layer the General's guards are being peeled away.",
           }),
           t({
-            zh: "**11. 车六平四 炮5平6 12. 车四进六 将6平5**：剩下的红车横到 4 路将军，黑方用炮挡；红车干脆连炮一起吃掉，再将一军，黑将只能回到中间。从第 11 回合起，引擎已经能算出红方一路将死的走法。",
-            en: "**11. R6.4 C5.6 12. R4+6 K6.5** — the last red Chariot swings over to file 4 with check. Black blocks with the Cannon; the Chariot simply takes it, with check again, and the General has to step back to the middle. From move 11 on, our engine can see a forced mate for Red.",
+            zh: "**11. 车六平四 炮5平6 12. 车四进六 将6平5**：剩下的红车横到四路将军，黑方用炮挡；红车干脆连炮一起吃掉，再将一军，黑将只能回到中间。从第 11 回合起，电脑已经能算出红方一路将死的走法。",
+            en: "**11. R6.4 C5.6 12. R4+6 K6.5** — the last red Chariot swings over to file 4 with check. Black blocks with the Cannon; the Chariot simply takes it, with check again, and the General has to step back to the middle. From move 11 on, the computer can see a forced mate for Red.",
           }),
           t({
             zh: "**13. 炮八平五**：红炮横回中路，两个红炮叠在同一条线上，后面的炮隔着前面的炮将军——这就是「**重炮**」杀。黑将往前（朝红方那边）走一步，还在后炮的射程里；往 6 路走，红车看着；4 路被自己的士挡住了。就算把士塞到将的前面，前面的炮又隔着士将军。**将死**！",
@@ -202,12 +203,12 @@ const gameJuzhongmiHorseSacrificePage = {
         heading: t({ zh: "我们能学到什么", en: "What we can learn" }),
         paragraphs: [
           t({
-            zh: "**① 开局先出车马。**红方前 6 回合把两个车、一匹马和中炮都走了出来；黑方吃马的那个炮跑到了角落里，什么忙也帮不上。子力出来得多的一方，打起仗来人手多。",
-            en: "**1. Bring out your Chariots and Horses first.** In six moves Red got both Chariots, a Horse and the central Cannon into play. Black's Cannon that grabbed the Horse ended up stuck in a corner, no help to anyone. The side with more pieces in play has more helpers when the fighting starts.",
+            zh: "**① 开局先出车马。**红方前 6 回合把两个车、一匹马和中炮都走了出来；黑方吃马的那个炮跑到了红方底线的边上，什么忙也帮不上。子力出来得多的一方，打起仗来人手多。",
+            en: "**1. Bring out your Chariots and Horses first.** In six moves Red got both Chariots, a Horse and the central Cannon into play. Black's Cannon that grabbed the Horse ended up on the edge of Red's back row, no help to anyone. The side with more pieces in play has more helpers when the fighting starts.",
           }),
           t({
-            zh: "**② 对方白送的东西，先想一想。**吃马本身并不坏，坏的是吃完以后放松了。对方送子的时候，问问自己：他想干什么？我吃了以后，哪里会变弱？",
-            en: "**2. When something is free, stop and think.** Taking the Horse was not bad in itself; relaxing afterwards was. When your opponent gives you a piece, ask: what does he want? If I take it, what gets weaker on my side?",
+            zh: "**② 对方白送的东西，先想一想。**吃马不是最好的选择，但真正要命的是吃完以后放松了。对方送子的时候，问问自己：他想干什么？我吃了以后，哪里会变弱？",
+            en: "**2. When something is free, stop and think.** Taking the Horse was not the best choice, but relaxing afterwards is what really lost. When your opponent gives you a piece, ask: what does he want? If I take it, what gets weaker on my side?",
           }),
           t({
             zh: "**③ 守住中路。**当头炮瞄着的就是中卒和将。黑马一离开中间，红炮马上吃中卒将军。保护中路的子，不要随便调走。",
@@ -242,7 +243,7 @@ const gameJuzhongmiHorseSacrificePage = {
           en: "Red to move and mate in one. Hint: a Cannon needs exactly one piece between it and its target.",
         }),
         alt: t({
-          zh: "第 13 回合之前的局面：红炮一个在中路，一个在黑方 2 路；红车在 4 路，看着将的一侧",
+          zh: "第 13 回合之前的局面：红炮一个在中路，一个在黑方 2 路；红车在四路，看着将的一侧",
           en: "Before move 13: one red Cannon on the middle file, another deep on the left, and a red Chariot watching one side of the General",
         }),
       },
@@ -253,7 +254,7 @@ const gameJuzhongmiHorseSacrificePage = {
           en: "Red to move and mate in two. Start with a Chariot check that drives the General back to the middle.",
         }),
         alt: t({
-          zh: "第 12 回合之前的局面：红车在红方 4 路，黑将在 6 路，黑炮挡在将的前面",
+          zh: "第 12 回合之前的局面：红车在红方四路，黑将在黑方 6 路，黑炮挡在将的前面",
           en: "Before move 12: a red Chariot on Red's file 4, the black General on file 6 with a black Cannon in front of it",
         }),
       },
@@ -281,7 +282,7 @@ const gameJuzhongmiHorseSacrificePage = {
       },
       "juzhongmi-horse-sacrifice-final": {
         alt: t({
-          zh: "最后局面：两个红炮叠在中路，红车在 4 路看住将的右边，黑将左边是自己的士",
+          zh: "最后局面：两个红炮叠在中路，红车在四路看住将的右边，黑将左边是自己的士",
           en: "Final position: two red Cannons stacked on the middle file, a red Chariot guarding the General's right, its own Advisor blocking the left",
         }),
         caption: t({

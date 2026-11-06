@@ -125,16 +125,16 @@ const gamesPage = {
         title: t({ zh: "李智屏 先胜 吕钦", en: "Li Zhiping vs Lü Qin" }),
         year: t({ zh: "2004", en: "2004" }),
         line: t({
-          zh: "五届全国冠军吕钦用马吃了红方送到嘴边的炮，结果红方马、车、炮连将三步，17 个回合他就认输了。",
-          en: "Five-time national champion Lü Qin takes a cannon left in front of his horse — then three checks in a row, and he resigns on move 17.",
+          zh: "全国冠军吕钦用马吃了红方送到嘴边的炮，结果红方马、车、炮连将三步，17 个回合他就认输了。",
+          en: "National champion Lü Qin takes a cannon left in front of his horse — then three checks in a row, and he resigns on move 17.",
         }),
       },
       "juzhongmi-horse-sacrifice": {
         title: t({ zh: "《橘中秘》弃马局", en: "The Horse Sacrifice" }),
         year: t({ zh: "1632（古谱）", en: "1632 (old book)" }),
         line: t({
-          zh: "将近四百年前的一本象棋书，第一局：红方故意送马，13 个回合用两个炮将死。真正的错误不是吃马，而是后面那一步。",
-          en: "The first line of a nearly 400-year-old xiangqi book: Red gives away a horse and mates with two cannons in 13 moves — and the real mistake comes after the horse is taken.",
+          zh: "将近四百年前的一本象棋书，第一局：红方故意送马，13 个回合用两个炮将死。吃马已经不太好，真正要命的是后面那一步。",
+          en: "The first line of a nearly 400-year-old xiangqi book: Red gives away a horse and mates with two cannons in 13 moves — taking the horse is risky, but the losing mistake comes one move later.",
         }),
       },
     },
@@ -169,16 +169,16 @@ const gamesPage = {
         }),
         paragraphs: [
           t({
-            zh: "象棋里还有一类有名的局面，不是从开局下起，而是直接摆好的残局，叫「排局」。其中流传最广的是「**七星聚会**」，被叫作「江湖四大名局」之首，也有人叫它「残局之王」。",
-            en: "Xiangqi also has famous positions that don't start from the opening at all: composed endgames, set up on the board. The best known is **Seven Stars Gathering**, passed down since the Qing dynasty and counted first among the “four great street endgames”.",
+            zh: "象棋里还有一类有名的局面，不是从开局下起，而是直接摆好的残局，叫「排局」。其中流传最广的是「**七星聚会**」，它是「江湖四大名局」之一，也有人叫它「残局之王」。",
+            en: "Xiangqi also has famous positions that don't start from the opening at all: composed endgames, set up on the board. The best known is **Seven Stars Gathering**, passed down since the Qing dynasty and counted among the “four great street endgames”.",
           }),
           t({
             zh: "它的名字来自棋盘上红黑双方各有七个子，就像七颗星。清代的好几本棋谱都收了它，局名略有不同。",
             en: "It is named for the seven pieces each side has on the board, like seven stars. Several Qing-dynasty books include it, under slightly different names.",
           }),
           t({
-            zh: "这个局面看上去红方马上就能赢，其实处处是陷阱，走错一步反而会被将死。以前常有人在街头摆出这类残局，和过路的人打赌，所以叫「江湖残局」。双方都走对的话，通常是和棋——这种棋太深，我们这里只讲故事，不演全解。",
-            en: "It looks as if Red is about to win, but it is full of traps, and one wrong step gets Red mated instead. People used to set positions like this up in the street and bet passers-by they couldn't win — hence “street endgames”. With the best moves on both sides it usually ends in a draw. It is very deep, so we only tell its story here.",
+            zh: "这个局面看上去红方马上就能赢，其实处处是陷阱，走错一步反而会被将死。以前街头常有人摆出这类残局，引过路的人下注，所以叫「江湖残局」——看着容易，其实很难赢，遇到了可千万别上当。双方都走对的话，通常是和棋——这种棋太深，我们这里只讲故事，不演全解。",
+            en: "It looks as if Red is about to win, but it is full of traps, and one wrong step gets Red mated instead. People used to set positions like this up in the street and get passers-by to bet on them — hence “street endgames”. They look easy but are very hard to win, so never fall for one. With the best moves on both sides it usually ends in a draw. It is very deep, so we only tell its story here.",
           }),
         ],
       },
@@ -195,8 +195,8 @@ const gamesPage = {
             en: "Xiangqi moves on our English pages use WXF notation: **C2.5** means “the Cannon on file 2 moves sideways to file 5”, with + for forward and − for back. Files are counted from each player's own right. [The xiangqi rules](/rules/xiangqi) say more.",
           }),
           t({
-            zh: "每一局的着法都用我们自己的规则引擎一步一步检查过，并且和至少两个棋谱来源对过；页面最下面写着来源。",
-            en: "Every game's moves were replayed by our own rules engine and checked against at least two sources, listed at the bottom of each page.",
+            zh: "每一局的着法都按棋规一步一步回放检查过，并且和至少两个棋谱来源对过；页面最下面写着来源。",
+            en: "Every game's moves were replayed move by move under the rules and checked against at least two sources, listed at the bottom of each page.",
           }),
         ],
       },

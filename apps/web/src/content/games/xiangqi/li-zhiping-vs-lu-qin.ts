@@ -1,9 +1,9 @@
 /**
  * 李智屏 先胜 吕钦 / Li Zhiping vs Lü Qin: 2004 年（将军杯）全国象棋甲级联赛,
- * 湖北（中盐宏博）主场对广东（王老吉）, 宜昌, July 2004. Round and day differ
+ * 湖北（中盐宏博）主场对广东（王老吉）, 宜昌, 2004. Round and day differ
  * between the sources (象棋巫师: 第10轮, 2004-07-21, 湖北宜昌; 东萍: 第08轮,
- * 2004-07-07, 第01台; 广象网: 第10轮), so the page gives only "July 2004,
- * Yichang". Opening A36 飞相对进7卒. Black resigned after 17.炮二进五: Red
+ * 2004-07-07, 第01台; 广象网: 第10轮, 2004-05-18), so the page gives only
+ * "2004, Yichang". Opening A36 飞相对进7卒. Black resigned after 17.炮二进五: Red
  * mates in two more moves whatever Black does (checked).
  *
  * Moves: 象棋巫师 xqbase gameid=3152 and 广象网 gdchess (MOVE_STR) are
@@ -25,7 +25,7 @@ export const LI_ZHIPING_VS_LU_QIN: XiangqiFamousGame = {
   tags: {
     Event: "2004年将军杯全国象棋甲级联赛（湖北中盐宏博—广东王老吉）", // i18n-keep: the source as it names itself / PGN tag
     Site: "湖北宜昌", // i18n-keep: the source as it names itself / PGN tag
-    Date: "2004.07",
+    Date: "2004",
     Red: "李智屏（湖北）", // i18n-keep: the source as it names itself / PGN tag
     Black: "吕钦（广东）", // i18n-keep: the source as it names itself / PGN tag
     Result: "1-0",

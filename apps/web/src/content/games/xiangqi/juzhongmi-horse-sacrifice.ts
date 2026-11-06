@@ -63,8 +63,8 @@ export const JUZHONGMI_HORSE_SACRIFICE: XiangqiFamousGame = {
     },
     finish: {
       puzzles: [
-        "juzhongmi-horse-sacrifice-two",
         "juzhongmi-horse-sacrifice-mate",
+        "juzhongmi-horse-sacrifice-two",
       ],
       puzzlesAfter: 1,
       figures: ["juzhongmi-horse-sacrifice-final"],

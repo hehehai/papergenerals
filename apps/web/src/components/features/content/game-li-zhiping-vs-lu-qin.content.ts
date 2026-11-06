@@ -3,12 +3,15 @@ import { type Dictionary, t } from "intlayer";
 /**
  * /games/xiangqi/li-zhiping-vs-lu-qin 李智屏 先胜 吕钦 (docs/内容页开发.md;
  * data: src/content/games/xiangqi/li-zhiping-vs-lu-qin.ts). Facts: xqbase
- * gameid=3152, 广象网 and 东萍 (event, opening, moves; round and day differ,
- * so the page says only July 2004), 武汉晚报 via 搜狐体育 2005-06-30 (宜昌);
+ * gameid=3152, 广象网 and 东萍 (event, opening, moves; month, round and day
+ * differ, so the page says only 2004), 武汉晚报 via 搜狐体育 2005-06-30 (宜昌);
  * en/zh Wikipedia 「Lü Qin / 吕钦」, zh「全国象棋个人赛」 and 广象网 player
  * pages (born 1962-08-10; national titles 1986, 1988, 1999, 2003, 2004);
- * 广象网 and 百度百科 (李智屏: born 1972, 象棋大师). Move judgements checked
- * with our engine (drafts/li-zhiping-vs-lu-qin/notes.md). Draft.
+ * 广象网 and 百度百科 (李智屏: born 1972, 象棋大师). His fifth title came in
+ * November 2004, after this game, so the page says "four times then". Move
+ * judgements checked with Pikafish and 象棋云库 chessdb.cn (review #15): the
+ * real mistake is 13…车6平5 (车6平9 was best); 14.炮八平一 is Red's one
+ * strong move; 14…马7进9 turns a bad position into a forced mate.
  */
 const gameLiZhipingVsLuQinPage = {
   key: "game-li-zhiping-vs-lu-qin-page",
@@ -19,8 +22,8 @@ const gameLiZhipingVsLuQinPage = {
         en: "Li Zhiping vs Lü Qin: a champion beaten in 17 moves",
       }),
       description: t({
-        zh: "2004 年象棋甲级联赛，李智屏只用 17 个回合就逼得五届全国冠军吕钦认输。一个送到马嘴边的炮，接着马、车、炮连续三步将军。一步步回放，看懂红方的攻杀。",
-        en: "In the 2004 Chinese xiangqi league, Li Zhiping beat five-time national champion Lü Qin in 17 moves: a cannon left as bait, then three checks in a row.",
+        zh: "2004 年象棋甲级联赛，李智屏只用 17 个回合就逼得四届全国冠军吕钦认输。一个送到马嘴边的炮，接着马、车、炮连续三步将军。一步步回放，看懂红方的攻杀。",
+        en: "In the 2004 Chinese xiangqi league, Li Zhiping beat four-time national champion Lü Qin in 17 moves: a cannon left as bait, then three checks in a row.",
       }),
       ogAlt: t({
         zh: "最后局面：红炮隔着红马将军，红车封住黑将下面的横线",
@@ -33,8 +36,8 @@ const gameLiZhipingVsLuQinPage = {
       en: "2004 Chinese league: a 17-move attack",
     }),
     lead: t({
-      zh: "**再厉害的高手，也可能一步走错就输。**2004 年的全国象棋甲级联赛上，一共拿过五次全国冠军的特级大师吕钦执黑对湖北队的李智屏。第 14 回合，红方把一个炮放到了黑马嘴边；吕钦吃了它，红方马上用马、车、炮连着将了三军。只下了 17 个回合，吕钦就认输了。",
-      en: "**Even a great master can lose with one wrong step.** In the 2004 Chinese xiangqi league, grandmaster Lü Qin — national champion five times — played Black against Li Zhiping of the Hubei team. On move 14 Red left a Cannon right in front of a black Horse. Lü took it, and Red answered with three checks in a row, by a Horse, a Chariot and a Cannon. After only 17 moves, Lü resigned.",
+      zh: "**再厉害的高手，也可能一步走错就输。**2004 年的全国象棋甲级联赛上，当时已经四次拿到全国冠军（这一年秋天又拿了第五次）的特级大师吕钦，执黑对湖北队的李智屏。第 14 回合，红方把一个炮放到了黑马嘴边；吕钦吃了它，红方马上用马、车、炮连着将了三军。只下了 17 个回合，吕钦就认输了。",
+      en: "**Even a great master can lose with one wrong step.** In the 2004 Chinese xiangqi league, grandmaster Lü Qin — already a four-time national champion, with a fifth title to come that autumn — played Black against Li Zhiping of the Hubei team. On move 14 Red left a Cannon right in front of a black Horse. Lü took it, and Red answered with three checks in a row, by a Horse, a Chariot and a Cannon. After only 17 moves, Lü resigned.",
     }),
     facts: {
       title: t({ zh: "这盘棋的档案", en: "The game at a glance" }),
@@ -63,8 +66,8 @@ const gameLiZhipingVsLuQinPage = {
         {
           label: t({ zh: "时间地点", en: "When and where" }),
           value: t({
-            zh: "2004 年 7 月，湖北宜昌",
-            en: "July 2004, Yichang, Hubei province",
+            zh: "2004 年，湖北宜昌",
+            en: "2004, Yichang, Hubei province",
           }),
         },
         {
@@ -107,12 +110,12 @@ const gameLiZhipingVsLuQinPage = {
             en: "Lü Qin, born in 1962, is a grandmaster from the Guangdong team. He won the Chinese national individual championship five times (1986, 1988, 1999, 2003 and 2004) and has also been world champion. Together with Xu Yinchuan he was nicknamed one of the “Two Heroes of the South”. In the xiangqi world he is counted among the very best players of his time.",
           }),
           t({
-            zh: "全国象棋甲级联赛（大家简称「象甲」）是各省市的队伍之间的比赛，一个队派几名棋手，和对方的棋手一对一地下。2004 年 7 月，广东队到湖北宜昌比赛，吕钦遇上了湖北队的李智屏。李智屏 1972 年出生，是湖北的象棋大师，比吕钦小十岁。",
-            en: "The National Xiangqi League is a competition between teams from different provinces and cities: each team sends several players, who play the other team's players one against one. In July 2004 the Guangdong team came to Yichang in Hubei province, and Lü Qin sat down opposite Li Zhiping of the Hubei team. Li, born in 1972, is a xiangqi master from Hubei, ten years younger than Lü.",
+            zh: "全国象棋甲级联赛（大家简称「象甲」）是各省市的队伍之间的比赛，一个队派几名棋手，和对方的棋手一对一地下。2004 年，广东队到湖北宜昌比赛，吕钦遇上了湖北队的李智屏。李智屏 1972 年出生，是湖北的象棋大师，比吕钦小十岁。",
+            en: "The National Xiangqi League is a competition between teams from different provinces and cities: each team sends several players, who play the other team's players one against one. In 2004 the Guangdong team came to Yichang in Hubei province, and Lü Qin sat down opposite Li Zhiping of the Hubei team. Li, born in 1972, is a xiangqi master from Hubei, ten years younger than Lü.",
           }),
           t({
-            zh: "下面就是这盘棋。它只有 17 个回合，最后的攻杀又快又清楚：红方用一个炮当诱饵，黑方一吃，红方连将三步，黑方就没救了。第二年两队再见面时，当地报纸还提到，吕钦报了「去年在宜昌负于李智屏」的一箭之仇。",
-            en: "This is that game. It lasts only 17 moves, and the attack at the end is fast and clear: Red uses a Cannon as bait, Black takes it, Red gives three checks in a row, and Black is lost. When the two teams met again the next year, a local newspaper wrote that Lü had finally taken revenge for “last year's loss to Li Zhiping in Yichang”.",
+            zh: "下面就是这盘棋。它只有 17 个回合，最后的攻杀又快又清楚：红方用一个炮当诱饵，黑方一吃，红方连将三步，黑方就没救了。第二年两队又一次交手时，当地报纸还提到，吕钦报了「去年在宜昌负于李智屏」的一箭之仇。",
+            en: "This is that game. It lasts only 17 moves, and the attack at the end is fast and clear: Red uses a Cannon as bait, Black takes it, Red gives three checks in a row, and Black is lost. When the two teams met again in the following season, a local newspaper wrote that Lü had finally taken revenge for “last year's loss to Li Zhiping in Yichang”.",
           }),
         ],
       },
@@ -132,8 +135,8 @@ const gameLiZhipingVsLuQinPage = {
             en: "**10. C8+4 H5+7 11. H6+5 P5+1 12. H5+3** — step by step the red Horse hops forward until it stands by the river on Black's side, getting closer and closer to the black General. **12…C8.9 13. The front chariot moves to file 2 (R+.2) R6.5** — Black moves a Cannon to the edge, and the black Chariot takes Red's middle Soldier.",
           }),
           t({
-            zh: "到这里，我们的引擎看双方差不多，谁也没有明显的优势。黑方还多吃了红方一个兵。一切看起来都很平静——危险就藏在下一步。留意黑方 7 路的马和边上的卒，它们马上就要登场了。",
-            en: "At this point our engine sees the game as roughly even; neither side has a clear advantage, and Black has even won a Soldier. Everything looks calm. The danger is hidden in the very next move. Keep an eye on the black Horse on file 7 and the black Soldier on the edge: both are about to matter.",
+            zh: "到这里，黑方还多吃了红方一个兵，一切看起来都很平静。可是用电脑一查，黑车去吃中兵其实已经出了问题：电脑更喜欢吃红方的边兵（车6平9）。危险就藏在下一步。留意黑方 7 路的马和边上的卒，它们马上就要登场了。",
+            en: "Black has even won a Soldier, and everything looks calm. But the computer says taking the middle Soldier was already a problem: it prefers taking Red's edge Soldier instead (R6.9). The danger is hidden in the very next move. Keep an eye on the black Horse on file 7 and the black Soldier on the edge: both are about to matter.",
           }),
         ],
       },
@@ -145,16 +148,16 @@ const gameLiZhipingVsLuQinPage = {
         }),
         paragraphs: [
           t({
-            zh: "**14. 炮八平一**：红炮隔着一个卒当炮架，横着打掉了黑方边上的卒。可它落下的地方，正好在黑马能跳到的点上。黑马吃炮，红马也能把黑马吃回来，看上去就是一个炮换一匹马。",
-            en: "**14. C8.1** — the red Cannon jumps along the row over a Soldier and takes another black Soldier on the edge. But it lands right on a point the black Horse can jump to. If the black Horse takes it, the red Horse can take back — it looks like a simple swap of a Cannon for a Horse.",
+            zh: "**14. 炮八平一！**红炮隔着一个卒当炮架，横着打掉了黑方边上的卒。可它落下的地方，正好在黑马能跳到的点上。黑马吃炮，红马也能把黑马吃回来，看上去就是一个炮换一匹马。这是一步好棋：电脑看，红方别的走法都没有这么厉害。",
+            en: "**14. C8.1!** — the red Cannon jumps along the row over a Soldier and takes another black Soldier on the edge. But it lands right on a point the black Horse can jump to. If the black Horse takes it, the red Horse can take back — it looks like a simple swap of a Cannon for a Horse. This is a strong move: the computer finds nothing else nearly as good for Red.",
           }),
           t({
-            zh: "**14…马7进9？**吕钦吃了炮。红方没有急着吃回黑马，而是马上开始将军。这是整盘棋的转折点：我们的引擎在这一步之前看双方差不多，这一步之后，它算出红方已经可以一路将死黑方。引擎认为黑方应该先用边炮吃掉红方的边兵（炮9进4），那样双方还是差不多。",
-            en: "**14…H7+9?** — Lü takes the Cannon. Red does not bother taking the Horse back; instead the checks begin at once. This is the turning point of the game. Before this move our engine sees an even game; right after it, the engine finds a forced checkmate for Red. It suggests Black should have used its edge Cannon to take Red's edge Soldier instead (C9+4), and the game would still have been about even.",
+            zh: "**14…马7进9？**吕钦吃了炮。红方没有急着吃回黑马，而是马上开始将军。这是整盘棋的转折点：吃炮以前，黑方虽然已经不好下，还能抵抗；吃了以后，电脑算出红方可以一路将死黑方。电脑认为黑方应该用边炮吃掉红方的边兵（炮9进4），不过就算那样，黑方也还是很难守。",
+            en: "**14…H7+9?** — Lü takes the Cannon. Red does not bother taking the Horse back; instead the checks begin at once. This is the turning point of the game. Before it, Black was already in trouble but could still fight; after it, the computer finds a forced checkmate for Red. It suggests taking Red's edge Soldier with the edge Cannon instead (C9+4) — though even then Black would have had a hard time.",
           }),
           t({
-            zh: "为什么吃一个炮会输？因为那匹黑马原来站在 7 路，离黑将不远，它一离开，黑将身边就空了一块。下面你会看到，红方最后一步的炮，正是从黑马原来挡着的那条横线打过去的。",
-            en: "Why does winning a Cannon lose the game? Because that black Horse used to stand on file 7, not far from the General. Once it leaves, a hole opens next to the General. As you will see, Red's final Cannon check travels along exactly the row the black Horse used to block.",
+            zh: "为什么吃一个炮会输？因为那匹黑马原来站在 7 路，离黑将不远，它一离开，黑将身边就空了一块。",
+            en: "Why does winning a Cannon lose the game? Because that black Horse used to stand on file 7, not far from the General. Once it leaves, a hole opens next to the General.",
           }),
         ],
       },
@@ -220,8 +223,8 @@ const gameLiZhipingVsLuQinPage = {
       "li-zhiping-vs-lu-qin-finish": {
         title: t({ zh: "试一试：第 17 回合", en: "Try it: move 17" }),
         prompt: t({
-          zh: "轮到红方走。找到吕钦认输的那一步：走了这一步，不管黑方怎么应，红方最多再走两步就能将死。提示：炮需要一个炮架。",
-          en: "Red to move. Find the move that made Lü Qin resign: after it, whatever Black does, Red mates within two more moves. Hint: a Cannon needs a screen.",
+          zh: "轮到红方走。找到让吕钦认输的那一步。真实的对局走完这一步就结束了；在这道题里，棋盘会替黑方走一步（用将吃掉红马），你再走一步把黑将将死。提示：炮需要一个炮架。",
+          en: "Red to move. Find the move that made Lü Qin resign. The real game ended there; in this puzzle the board will answer for Black (the General takes the Horse), and then you deliver mate. Hint: a Cannon needs a screen.",
         }),
         alt: t({
           zh: "第 17 回合之前的局面：黑将被赶到了九宫最前面，红马在将的旁边，红车在将身后的横线上",

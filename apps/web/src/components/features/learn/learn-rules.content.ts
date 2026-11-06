@@ -162,7 +162,7 @@ const learnRulesContent = {
         en: "Xiangqi vs chess: what's the difference?",
       }),
       games: t({
-        zh: "名局：歌剧院对局、世纪之局、许银川的双车杀……一步一步看",
+        zh: "名局：歌剧院对局、世纪之局、许银川的车马杀……一步一步看",
         en: "Famous games, move by move: the Opera Game, the Game of the Century and more",
       }),
       kids: t({
