@@ -55,6 +55,14 @@ const contentUi = {
         zh: "这步没有将军，对方还能慢慢想办法。",
         en: "That move isn't even check, so the other side has time.",
       }),
+      rightPiece: t({
+        zh: "对啦！吃到子了！",
+        en: "Yes! You won a piece!",
+      }),
+      notPiece: t({
+        zh: "这步可以走，但吃不到子。再找找！",
+        en: "That's a legal move, but it doesn't win a piece. Look again!",
+      }),
       illegal: t({
         zh: "这步不合规则，换一步试试。",
         en: "That move isn't allowed. Try another one.",
