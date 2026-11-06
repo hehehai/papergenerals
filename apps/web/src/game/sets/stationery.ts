@@ -665,14 +665,14 @@ const queen: Body = (pen, p) => {
   });
   // the wrapper flaring into a skirt, zigzag print
   const skirt =
-    "M-14,-38 L14,-38 C16,-26 20,-13 22.5,-3 Q0,1.5 -22.5,-3 C-20,-13 -16,-26 -14,-38 Z";
+    "M-14,-38 L14,-38 C18,-27 25,-14 29,-3 Q0,2 -29,-3 C-25,-14 -18,-27 -14,-38 Z";
   blob(pen, skirt, side(p, 1.9));
   clipped(pen, skirt, () => {
-    let d = "M-24,-14";
-    for (let i = 0; i < 12; i++)
-      d += ` L${-24 + (i + 1) * 4},${i % 2 ? -14 : -18}`;
+    let d = "M-30,-14";
+    for (let i = 0; i < 15; i++)
+      d += ` L${-30 + (i + 1) * 4},${i % 2 ? -14 : -18}`;
     plain(pen, d, p.dark, 1.5);
-    blob(pen, "M-26,-6 Q0,-2 26,-6 L26,4 L-26,4 Z", {
+    blob(pen, "M-32,-6 Q0,-2 32,-6 L32,4 L-32,4 Z", {
       fill: p.dark,
       light: p.main,
       gap: 1.8,
