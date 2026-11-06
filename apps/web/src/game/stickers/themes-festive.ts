@@ -1,6 +1,8 @@
 /**
  * More 一键装扮 themes (spread at the end of `DECOR_THEMES` in themes.ts):
- * 春节、圣诞、生日派对、海盗、万圣节、中秋、酷酷、学霸、萌萌.
+ * 春节、圣诞、生日派对、海盗、万圣节、中秋、酷酷、学霸、萌萌. The three big
+ * holidays also use the stickers of more-festival.ts (虎头帽 / 元宝 / 大吉橘,
+ * 驯鹿角 / 铃铛 / 拐杖糖 / 雪花, 巫师帽 / 小幽灵 / 小蝙蝠 / 糖果).
  *
  * Every piece type gets 1–3 stickers; 帅/将 the biggest and most, 兵/卒 the
  * smallest, the rest varied so a whole set looks designed. Positions only
@@ -102,43 +104,53 @@ export const FESTIVE_THEMES: DecorTheme[] = [
     emoji: "🧧",
     apply: (type, at) => {
       const h = at.head * SIZE[type];
+      // 虎头帽: the children's tiger-head hat, a little lower than a crown
+      const tiger = (k: number) =>
+        pin("tigerhat", at.top, h * k, [0, 12], {
+          rot: type === "P" ? 0.1 : 0,
+        });
       switch (type) {
         case "K":
           return [
-            prop("lantern", at, h * 0.68, 1, 0),
-            prop("lantern", at, h * 0.58, -1, 0.06),
-            pin("fu", at.neck, fitDown(at, h * 0.55, 68), [0, -24]),
+            tiger(1.0),
+            prop("lantern", at, h * 0.64, 1, 0),
+            prop("yuanbao", at, h * 0.6, -1, -0.12),
+            pin("fu", at.neck, fitDown(at, h * 0.5, 68), [0, -24]),
           ];
         case "A":
           return [
-            prop("hongbao", at, h * 0.75, 1, 0, { rot: -0.15 }),
-            prop("lantern", at, h * 0.6, -1, 0.15),
+            prop("hongbao", at, h * 0.72, 1, 0, { rot: -0.15 }),
+            prop("tangerine", at, h * 0.56, -1, -0.05),
           ];
         case "B":
           return [
-            prop("hongbao", at, h * 0.75, -1, 0, { rot: 0.15 }),
-            mark("sparkle", at, h * 0.45, 1, { color: "#fcc419" }),
+            tiger(0.95),
+            prop("hongbao", at, h * 0.72, -1, 0, { rot: 0.15 }),
           ];
         case "N":
         case "C": {
           const d: Dir = type === "N" ? -1 : 1;
           return [
             prop("firecracker", at, h * 0.85, d, 0.05),
-            mark("sparkle", at, h * 0.45, -d as Dir),
+            mark("sparkle", at, h * 0.45, -d as Dir, { color: "#fcc419" }),
           ];
         }
         case "R":
           return [
-            prop("lantern", at, h * 0.75, 1, 0.1),
-            prop("hongbao", at, h * 0.6, -1, 0, { rot: 0.15 }),
+            prop("lantern", at, h * 0.72, 1, 0.1),
+            prop("yuanbao", at, h * 0.6, -1, -0.1),
           ];
         case "Q":
           return [
-            prop("lantern", at, h * 0.62, -1, 0.06),
-            mark("sparkle", at, h * 0.45, 1, { color: "#fcc419" }),
+            prop("lantern", at, h * 0.6, -1, 0.06),
+            prop("tangerine", at, h * 0.5, 1, -0.05),
+            mark("sparkle", at, h * 0.42, 1, { color: "#fcc419" }),
           ];
         default:
-          return [prop("hongbao", at, h * 0.7, 1, 0, { rot: -0.12 })];
+          return [
+            tiger(0.95),
+            prop("hongbao", at, h * 0.62, 1, 0, { rot: -0.12 }),
+          ];
       }
     },
   },
@@ -150,27 +162,37 @@ export const FESTIVE_THEMES: DecorTheme[] = [
       const hat = pin("santahat", at.top, h * 1.05, [-4, 18], {
         rot: type === "P" ? 0.12 : -0.06,
       });
+      const antlers = (k: number) => pin("antlers", at.top, h * k, [0, 30]);
+      const flake = (dir: Dir) =>
+        mark("snowflake", at, h * 0.4, dir, { rot: 0.2 });
       switch (type) {
         case "K":
           return [
             hat,
             prop("giftbox", at, h * 0.62, 1, -0.1, { color: "#37b24d" }),
             prop("snowman", at, h * 0.62, -1, -0.05),
+            flake(1),
           ];
         case "A":
+          return [antlers(1.05), prop("candycane", at, h * 0.62, 1, 0)];
         case "R":
-          return [
-            hat,
-            prop("giftbox", at, h * 0.65, type === "A" ? -1 : 1, -0.05),
-          ];
+          return [hat, prop("giftbox", at, h * 0.65, 1, -0.05), flake(-1)];
         case "B":
           return [hat, prop("snowman", at, h * 0.65, 1)];
         case "C":
-          return [hat, mark("star", at, h * 0.45, -1)];
+          return [hat, prop("bell", at, h * 0.5, -1, 0.05), flake(1)];
         case "N":
-          return [hat, mark("sparkle", at, h * 0.45, -1)];
+          // a reindeer: antlers and a jingle bell on the chest
+          return [
+            antlers(1.1),
+            pin("bell", at.neck, fitDown(at, h * 0.38, 72), [0, -32]),
+          ];
         case "Q":
-          return [hat, mark("star", at, h * 0.42, 1, { color: "#fcc419" })];
+          return [
+            hat,
+            prop("candycane", at, h * 0.6, 1, 0),
+            mark("star", at, h * 0.42, -1, { color: "#fcc419" }),
+          ];
         default:
           return [hat];
       }
@@ -253,35 +275,43 @@ export const FESTIVE_THEMES: DecorTheme[] = [
       const h = at.head * SIZE[type];
       const pumpkin = (k: number, dir: Dir) =>
         prop("pumpkin", at, h * k, dir, -0.1);
-      const wisp = (dir: Dir) =>
-        mark("flame", at, h * 0.42, dir, { color: "#be4bdb" });
+      const witch = (k: number) =>
+        pin("witchhat", at.top, h * k, [0, 20], {
+          rot: type === "K" ? -0.04 : -0.1,
+        });
       const ears = pin("catears", at.top, h * 0.95, [0, 26], {
         color: "#343a40",
       });
+      const bat = (dir: Dir) =>
+        mark("bat", at, h * 0.55, dir, { rot: -dir * 0.15 });
+      const ghost = (k: number, dir: Dir) =>
+        prop("ghost", at, h * k, dir, 0.05);
+      const candy = (k: number, dir: Dir) =>
+        prop("candy", at, h * k, dir, -0.08);
       switch (type) {
         case "K":
-          return [
-            pin("catears", at.top, h * 1.0, [0, 26], { color: "#343a40" }),
-            pumpkin(0.68, 1),
-            wisp(-1),
-          ];
+          return [witch(1.15), pumpkin(0.66, 1), bat(-1)];
         case "A":
-          return [pumpkin(0.62, -1), wisp(1)];
+          return [ears, ghost(0.6, -1)];
         case "B":
-          return [ears, pumpkin(0.62, 1)];
+          return [witch(1.05), candy(0.58, 1)];
         case "N":
           return [
             pin("cape", at.neck, fitDown(at, h * 0.9, 62), [0, -20]),
-            wisp(1),
+            bat(1),
           ];
         case "R":
-          return [pumpkin(0.66, 1)];
+          return [pumpkin(0.64, 1), ghost(0.56, -1)];
         case "C":
-          return [pumpkin(0.62, -1), wisp(1)];
+          return [pumpkin(0.6, -1), bat(1)];
         case "Q":
-          return [ears, pumpkin(0.6, -1)];
+          return [
+            witch(1.05),
+            candy(0.52, -1),
+            mark("flame", at, h * 0.42, 1, { color: "#be4bdb" }),
+          ];
         default:
-          return [ears];
+          return [ears, candy(0.5, 1)];
       }
     },
   },
