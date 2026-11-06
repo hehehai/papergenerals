@@ -182,6 +182,23 @@ const pieceSetsContent = {
           Q: t({ zh: "机器人女王", en: "Robot Queen" }),
         },
       },
+      stationery: {
+        name: t({ zh: "文具英雄", en: "Stationery Heroes" }),
+        hint: t({
+          zh: "披风面罩的文具小队",
+          en: "Caped heroes from the pencil case",
+        }),
+        characters: {
+          K: t({ zh: "铅笔队长", en: "Captain Pencil" }),
+          A: t({ zh: "橡皮盾卫", en: "Eraser Guard" }),
+          B: t({ zh: "尺子博士", en: "Doctor Ruler" }),
+          N: t({ zh: "回形针飞马", en: "Paperclip Pegasus" }),
+          R: t({ zh: "订书机战车", en: "Stapler Tank" }),
+          C: t({ zh: "弹弓手", en: "Slingshot Kid" }),
+          P: t({ zh: "小图钉", en: "Little Thumbtack" }),
+          Q: t({ zh: "彩虹蜡笔女侠", en: "Rainbow Crayon Heroine" }),
+        },
+      },
     },
   },
 } satisfies Dictionary;
