@@ -6,8 +6,8 @@
  * (docs/套装与贴纸开发.md §6, IP 安全):
  * 帅/将 山神 (an old mountain spirit, three-peak hat, 灵芝 staff, cloud
  * beard) · 仕/士 门神小将 (folk door guardian, big brows, 锏) · 相/象 白泽 (the
- * wise white beast, curly mane, little horns) · 马 麒麟 (scales, one horn,
- * flame mane) · 车 镇宅石狮 (stone lion with an embroidered ball) · 炮 宝葫芦
+ * wise beast: a side-colour coat, long white locks, big horns) · 马 麒麟 (scales, one horn,
+ * flame mane) · 车 镇宅石狮 (stone lion in a silk drape, with an embroidered ball) · 炮 宝葫芦
  * (a gourd puffing an ink cloud) · 兵/卒 灯笼精 (a little lantern spirit) ·
  * 后 (chess queen) 九尾狐仙 (a white fox, nine tails fanned out, tiara).
  * Robes, armour, mane, scales, tails, the gourd and the lantern take the
@@ -299,52 +299,62 @@ const baize: Body = (pen, p) => {
     tone(SNOW, 1.4, 2.6)
   );
   blob(pen, curls(5, 5, 22, -31, 7), deep(p, 1.2));
-  // sitting body
-  blob(
-    pen,
-    "M-17,-30 C-22,-20 -22,-8 -17,-2 Q0,1 17,-2 C22,-8 22,-20 17,-30 Z",
-    tone(SNOW, 1.9, 3.8)
-  );
-  // ink spots
-  for (const [x, y, r] of [
-    [-12, -14, 2.4],
-    [11, -20, 2],
-    [8, -9, 1.6],
-  ] as const)
-    dot(pen, x, y, r, r * 0.8, WASH.fill, 0.7);
-  // front paws
+  // sitting body: a side-colour coat with cloud scrolls
+  const coat =
+    "M-17,-30 C-22,-20 -22,-8 -17,-2 Q0,1 17,-2 C22,-8 22,-20 17,-30 Z";
+  blob(pen, coat, side(p, 1.9));
+  clipped(pen, coat, () => {
+    scroll(pen, -11, -17, 1, p.light);
+    scroll(pen, 12, -21, -1, p.light);
+  });
+  // white socks
   for (const x of [-7, 7])
     blob(
       pen,
-      `M${x - 4.5},-16 L${x - 4.8},-1.5 Q${x},1 ${x + 4.8},-1.5 L${x + 4.5},-16 Z`,
+      `M${x - 4.5},-12 L${x - 4.8},-1.5 Q${x},1 ${x + 4.8},-1.5 L${x + 4.5},-12 Z`,
       tone(SNOW, 1.5, 3)
     );
-  // a big curly mane (side colour) around the head
-  blob(pen, curls(25, 21, 0, -50, 13), { ...side(p, 2), gap: 2.6 });
-  clipped(pen, curls(25, 21, 0, -50, 13), () => {
-    for (let i = 0; i < 13; i++) {
-      const a = (i / 13) * Math.PI * 2;
-      scroll(pen, Math.cos(a) * 20, -50 + Math.sin(a) * 17, 0.5, p.dark, 1.2);
-    }
-  });
-  // little horns
+  // long white locks flowing down both sides of the head
   for (const s of [-1, 1])
     blob(
       pen,
       taper(
         [
-          [s * 8, -64],
-          [s * 11, -72],
-          [s * 9, -78],
+          [s * 12, -60],
+          [s * 19, -52],
+          [s * 21, -42],
+          [s * 19, -32],
+          [s * 22, -26],
         ],
-        4,
-        1.6
+        9,
+        4
       ),
-      gold(1.1, 1.4)
+      tone(SNOW, 1.5, 3)
+    );
+  // big curling horns
+  for (const s of [-1, 1])
+    blob(
+      pen,
+      taper(
+        [
+          [s * 7, -60],
+          [s * 12, -70],
+          [s * 12, -79],
+          [s * 7, -85],
+        ],
+        5,
+        1.8
+      ),
+      gold(1.2, 1.5)
     );
   // white face, goat beard
   blob(pen, E(0, -49, 16, 14.5), tone(SNOW, 1.8, 4));
   blob(pen, "M-4.5,-37 Q0,-27 4.5,-37 Q0,-35 -4.5,-37 Z", tone(SNOW, 1.2, 2));
+  blob(
+    pen,
+    "M-11,-59 C-9,-66 -2,-67 0,-62 C2,-67 9,-66 11,-59 Q0,-61 -11,-59 Z",
+    tone(SNOW, 1.2, 2.4)
+  );
   // a third eye of wisdom (a little 石青 / 朱砂 jewel)
   blob(pen, E(0, -58, 2.2, 3), {
     fill: p.dark,
@@ -457,6 +467,20 @@ const stoneLion: Body = (pen, p) => {
       tone(STONE, 1.5, 3)
     );
   blob(pen, E(11, -24, 5, 4), tone(STONE, 1.3, 2.4));
+  // a big side-colour silk drape (红绸) over the body, knotted on the chest
+  blob(
+    pen,
+    "M-18,-34 C-21,-26 -21,-17 -19,-11 L-9,-14 C-7,-20 -3,-24 0,-25 C3,-24 7,-20 9,-14 L19,-11 C21,-17 21,-26 18,-34 Z",
+    side(p, 1.8)
+  );
+  clipped(
+    pen,
+    "M-18,-34 C-21,-26 -21,-17 -19,-11 L-9,-14 C-7,-20 -3,-24 0,-25 C3,-24 7,-20 9,-14 L19,-11 C21,-17 21,-26 18,-34 Z",
+    () => {
+      scroll(pen, -13, -22, 1, p.light);
+      scroll(pen, 13, -22, -1, p.light);
+    }
+  );
   // a side-colour ribbon with a bell round the neck
   blob(pen, "M-15,-37 Q0,-31 15,-37 L15,-33 Q0,-27 -15,-33 Z", deep(p, 1.2));
   blob(pen, E(0, -29, 3.4, 3.4), gold(1.1, 1.4));
