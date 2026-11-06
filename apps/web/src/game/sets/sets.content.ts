@@ -134,6 +134,23 @@ const pieceSetsContent = {
           Q: t({ zh: "女儿国国王", en: "Queen of Womenland" }),
         },
       },
+      inkspirits: {
+        name: t({ zh: "水墨神魔", en: "Ink Spirits" }),
+        hint: t({
+          zh: "山海经里的神兽和小神仙",
+          en: "Mythical beasts in ink wash",
+        }),
+        characters: {
+          K: t({ zh: "山神", en: "Mountain Spirit" }),
+          A: t({ zh: "门神小将", en: "Door Guardian" }),
+          B: t({ zh: "白泽", en: "Baize the Wise Beast" }),
+          N: t({ zh: "麒麟", en: "Qilin" }),
+          R: t({ zh: "镇宅石狮", en: "Stone Lion" }),
+          C: t({ zh: "宝葫芦", en: "Magic Gourd" }),
+          P: t({ zh: "灯笼精", en: "Lantern Sprite" }),
+          Q: t({ zh: "九尾狐仙", en: "Nine-Tailed Fox" }),
+        },
+      },
     },
   },
 } satisfies Dictionary;
