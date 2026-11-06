@@ -318,6 +318,7 @@ const REQUIRED = {
   BreadcrumbList: ["itemListElement"],
   ItemList: ["itemListElement"],
   CollectionPage: ["name", "description", "url", "inLanguage", "mainEntity"],
+  Quiz: ["name", "description", "url", "inLanguage", "hasPart"],
   Article: [
     "headline",
     "description",
@@ -408,6 +409,19 @@ function checkLd(where, items, doc, page) {
             !visible.includes(q.acceptedAnswer.text.replace(/\s+/g, ""))
           )
             fail(where, `FAQ not visible on the page: ${q.name}`);
+        }
+      }
+      if (type === "Quiz") {
+        // 每日一题: each question's prompt and answer are on the page.
+        const visible = doc.text.replace(/\s+/g, "");
+        for (const q of node.hasPart ?? []) {
+          if (q["@type"] !== "Question" || !q.text || !q.acceptedAnswer?.text)
+            fail(where, "Quiz question without text / acceptedAnswer.text");
+          else if (
+            !visible.includes(q.text.replace(/\s+/g, "")) ||
+            !visible.includes(q.acceptedAnswer.text.replace(/\s+/g, ""))
+          )
+            fail(where, `Quiz question not visible on the page: ${q.text}`);
         }
       }
       if (type === "BreadcrumbList" || type === "ItemList")
