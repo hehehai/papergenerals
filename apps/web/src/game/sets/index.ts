@@ -27,6 +27,7 @@ export const SET_CATEGORIES = [
   "animals",
   "food",
   "fantasy",
+  "myths",
   "ancient",
   "daily",
 ] as const;
@@ -51,7 +52,7 @@ export const CHARACTER_SETS: Record<BuiltinArtId, SetEntry> = {
   heroes: { category: "ancient", load: () => import("./heroes") },
   space: { category: "fantasy", load: () => import("./space") },
   dinos: { category: "animals", load: () => import("./dinos") },
-  xiyou: { category: "ancient", load: () => import("./xiyou") },
+  xiyou: { category: "myths", load: () => import("./xiyou") },
 };
 
 /** Set ids in gallery order (= `BUILTIN_ART_IDS` order). */

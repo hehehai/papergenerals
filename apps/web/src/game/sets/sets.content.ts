@@ -14,6 +14,7 @@ const pieceSetsContent = {
       animals: t({ zh: "动物", en: "Animals" }),
       food: t({ zh: "美食", en: "Treats" }),
       fantasy: t({ zh: "奇幻", en: "Fantasy" }),
+      myths: t({ zh: "神话传说", en: "Myths & Legends" }),
       ancient: t({ zh: "古风", en: "Ancient China" }),
       daily: t({ zh: "日常", en: "Everyday" }),
     },
