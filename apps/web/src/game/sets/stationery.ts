@@ -3,7 +3,8 @@
  * in our chibi colored-pencil look. The theme only borrows the generic
  * superhero kit (a cape, a small eye-band mask, the hands-on-hips pose) and
  * puts it on stationery whose powers come from what it is:
- * 帅/将 铅笔队长 (a colored pencil, the sharpened tip as his helmet) ·
+ * 帅/将 铅笔头领 (a colored pencil, the sharpened tip as his helmet, a
+ * little gold crown on the lead) ·
  * 仕/士 橡皮盾卫 (an eraser with a block of eraser for a shield) ·
  * 相/象 尺子博士 (a ruler in round goggles, with a protractor) ·
  * 马 回形针飞马 (a paperclip-bent horse with paperclip wings) ·
@@ -14,10 +15,8 @@
  * skirt and a rainbow-drawing crayon wand).
  * Chest badges are sticky notes with stationery doodles (a paper plane, a
  * paperclip), our own mark.
- * IP 安全 (docs/套装与贴纸开发.md §6): no web patterns, no pointy bat ears,
- * no letter in a chest diamond, no round star shield, no glowing chest
- * reactor, no hammer, no big green brute, no claws, no letter-A badge; the
- * queen avoids the star-diadem + red-and-blue + lasso combination. Bodies,
+ * IP 安全 (docs/套装与贴纸开发.md §6): no badge, pattern, mask or colour
+ * scheme of any existing superhero; the self-check is in the docs. Bodies,
  * capes and masks take the side colour (朱红 / 靛蓝), so red vs blue reads at
  * a glance and no classic costume colours show up.
  */
@@ -146,25 +145,8 @@ function glove(pen: Pen, x: number, y: number, r = 3.5) {
  * stay visible) and two tails fluttering out on side `d`. Draw `face` on
  * top at the same (x, y, s).
  */
-function mask(pen: Pen, p: Pal, x: number, y: number, s = 1, d = 1) {
+function mask(pen: Pen, p: Pal, x: number, y: number, s = 1) {
   const k = (v: number) => v * s;
-  for (const [ty, ey] of [
-    [-4, -1],
-    [3, 5],
-  ] as const)
-    blob(
-      pen,
-      taper(
-        [
-          [x + d * k(12), y + k(ty * 0.3)],
-          [x + d * k(18), y + k(ty * 0.7)],
-          [x + d * k(23), y + k(ey + ty * 0.4)],
-        ],
-        k(3.6),
-        k(2.2)
-      ),
-      dark(p, 1)
-    );
   blob(
     pen,
     `M${x - k(14.5)},${y - k(1)} C${x - k(14)},${y - k(7)} ${x - k(5)},${y - k(7.5)} ${x},${y - k(4.5)} ` +
@@ -194,7 +176,7 @@ const CLIP =
 
 // ---------------------------------------------------------------- 帅 / 将
 
-/** 帅 / 将 — 铅笔队长: a colored pencil, the sharpened tip as his helmet. */
+/** 帅 / 将 — 铅笔头领: a colored pencil, the sharpened tip as his helmet. */
 const captain: Body = (pen, p) => {
   cape(pen, p, -60, 13, 28);
   boots(pen, [-6, 6]);
@@ -227,6 +209,14 @@ const captain: Body = (pen, p) => {
     side(p, 1.4)
   );
   blob(pen, "M-4.6,-79.5 L0,-88 L4.6,-79.5 Q0,-78 -4.6,-79.5 Z", deep(p, 1.3));
+  // the leader's little gold crown on the lead tip
+  blob(
+    pen,
+    "M-6,-80 L-7,-88 L-3,-84.5 L0,-92 L3,-84.5 L7,-88 L6,-80 Q0,-78.5 -6,-80 Z",
+    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.3, gap: 1.8 }
+  );
+  for (const x of [-7, 0, 7])
+    dot(pen, x, x ? -89 : -93, 1.4, 1.4, WHITE, 1, true);
   // hands on hips (the hero stance)
   for (const s of [-1, 1]) {
     arm(pen, [
@@ -237,8 +227,8 @@ const captain: Body = (pen, p) => {
     glove(pen, s * 18, -25.5);
   }
   badge(pen, 0, -31, 0.95, PLANE);
-  mask(pen, p, 0, -48, 0.8);
-  face(pen, 0, -48, 0.8);
+  mask(pen, p, 0, -48, 0.9);
+  face(pen, 0, -48, 0.9);
 };
 
 // ---------------------------------------------------------------- 仕 / 士
@@ -295,8 +285,8 @@ const eraser: Body = (pen, p) => {
     [-31, -4],
   ] as const)
     dot(pen, x, y, 1.4, 1.1, PINK.fill, 0.9);
-  mask(pen, p, 0, -59, 0.85, -1);
-  face(pen, 0, -59, 0.85);
+  mask(pen, p, 0, -59, 0.95);
+  face(pen, 0, -59, 0.95);
 };
 
 // ---------------------------------------------------------------- 相 / 象
@@ -485,7 +475,7 @@ const pegasus: Body = (pen, p) =>
       gap: 3,
     });
     dot(pen, 38.5, -57, 1.4, 1.2, INK);
-    mask(pen, p, 22, -62, 0.74, -1);
+    mask(pen, p, 22, -62, 0.74);
     face(pen, 22, -62, 0.74);
   });
 
@@ -540,7 +530,7 @@ const stapler: Body = (pen, p) =>
         });
         plain(pen, "M6,-21 L56,-21", WHITE, 1.4);
       });
-      mask(pen, p, 44, -12, 0.95, -1);
+      mask(pen, p, 44, -12, 0.95);
       face(pen, 44, -12, 0.95, "joy");
     });
   });
@@ -611,7 +601,7 @@ const slingshot: Body = (pen, p) => {
     });
   });
   glove(pen, 24, -47.5);
-  mask(pen, p, 0, -36, 0.85, -1);
+  mask(pen, p, 0, -36, 0.85);
   face(pen, 0, -36, 0.85);
 };
 
@@ -619,7 +609,7 @@ const slingshot: Body = (pen, p) => {
 
 /** 兵 / 卒 — 小图钉: a flat-headed thumbtack standing on its pin. */
 const pushpin: Body = (pen, p) => {
-  cape(pen, p, -50, 12, 22, -14);
+  cape(pen, p, -46, 12, 22, -14);
   // the steel pin
   blob(pen, "M-2.6,-26 L0,0 L2.6,-26 Z", {
     ...tone(STEEL as Tone, 1.3),
@@ -627,36 +617,36 @@ const pushpin: Body = (pen, p) => {
   });
   plain(pen, "M-0.8,-24 L-0.2,-6", WHITE, 0.8);
   // the round head, its rim showing a little underneath
-  blob(pen, E(1.5, -45, 23, 22), deep(p, 1.8));
-  blob(pen, E(0, -47, 23, 22), { ...side(p, 2), gap: 3 });
-  clipped(pen, E(0, -47, 23, 22), () =>
-    plain(pen, "M-15,-62 A19,19 0 0 0 -19,-38", WHITE, 1.8)
+  blob(pen, E(1.2, -42.5, 19.5, 18.5), deep(p, 1.8));
+  blob(pen, E(0, -44, 19.5, 18.5), { ...side(p, 2), gap: 3 });
+  clipped(pen, E(0, -44, 19.5, 18.5), () =>
+    plain(pen, "M-12,-57 A16,16 0 0 0 -16,-37", WHITE, 1.8)
   );
-  plain(pen, "M13,-33 A18,17 0 0 0 16,-58", p.dark, 1.4);
-  dot(pen, -11, -61, 3.6, 2.2, WHITE, 0.85);
+  plain(pen, "M11,-32 A15,14 0 0 0 13.5,-53", p.dark, 1.4);
+  dot(pen, -9, -56, 3.2, 2, WHITE, 0.85);
   // waving: one fist up
   arm(
     pen,
     [
-      [-21, -40],
-      [-27, -33],
-      [-24, -26],
+      [-18, -38],
+      [-24, -31],
+      [-21, -24],
     ],
     3.2
   );
-  glove(pen, -22.5, -25, 3.3);
+  glove(pen, -19.5, -23, 3.3);
   arm(
     pen,
     [
-      [21, -50],
-      [27, -56],
-      [27, -63],
+      [18, -47],
+      [24, -53],
+      [24, -60],
     ],
     3.2
   );
-  glove(pen, 27, -65, 3.4);
-  mask(pen, p, 0, -47, 0.9, -1);
-  face(pen, 0, -47, 0.9);
+  glove(pen, 24, -62, 3.4);
+  mask(pen, p, 0, -44, 0.9);
+  face(pen, 0, -44, 0.9);
 };
 
 // ---------------------------------------------------------------- 后
@@ -725,8 +715,8 @@ const queen: Body = (pen, p) => {
     });
   });
   glove(pen, 27.5, -42.5, 3.3);
-  mask(pen, p, 0, -57, 0.82, -1);
-  face(pen, 0, -57, 0.82);
+  mask(pen, p, 0, -57, 0.9);
+  face(pen, 0, -57, 0.9);
   for (const s of [-1, 1])
     plain(pen, `M${s * 8.5},-59.5 L${s * 11},-60.8`, INK, 1.1);
 };
@@ -749,7 +739,7 @@ export default defineSet({
   sounds: { K: "whistle", C: "spring", R: "woodblock", Q: "bell" },
   anchors: {
     K: {
-      top: [0, -66],
+      top: [0, -70],
       eyes: [0, -48],
       mouth: [0, -43],
       neck: [0, -35],
@@ -791,11 +781,11 @@ export default defineSet({
       head: 30,
     },
     P: {
-      top: [0, -69],
-      eyes: [0, -47],
-      mouth: [0, -42],
-      neck: [0, -28],
-      head: 40,
+      top: [0, -63],
+      eyes: [0, -44],
+      mouth: [0, -39],
+      neck: [0, -27],
+      head: 34,
     },
     Q: {
       top: [0, -87],
