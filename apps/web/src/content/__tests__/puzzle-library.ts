@@ -32,7 +32,9 @@ export function libraryTests(v: "chess" | "xiangqi", file: PuzzleFile) {
     const levels = file.puzzles.map((p) => p.level);
     expect(levels).toEqual([...levels].sort());
     for (const p of file.puzzles)
-      expect(p.id).toMatch(v === "chess" ? /^c-[0-9A-Za-z]+$/ : /^x-\d{4}$/);
+      expect(p.id).toMatch(
+        v === "chess" ? /^c-[0-9A-Za-z]+$/ : /^x-[0-9a-f]{8}$/
+      );
     if (v === "chess")
       for (const p of file.puzzles) expect(p.id).toBe(`c-${p.ref}`);
   });

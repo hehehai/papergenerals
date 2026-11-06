@@ -23,7 +23,6 @@ import {
   forcedWins,
   gameFromMoves,
   inCheck,
-  materialRival,
   materialScores,
   type Move,
 } from "@papergenerals/game";
@@ -50,7 +49,7 @@ const arg = (name: string) => {
 };
 
 /** How many puzzles of each level to keep. */
-const WANT: Record<PuzzleLevel, number> = { 1: 150, 2: 120, 3: 120 };
+const WANT: Record<PuzzleLevel, number> = { 1: 170, 2: 120, 3: 120 };
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -107,6 +106,8 @@ interface Candidate {
   fen: string;
   moves: string;
   rating: number;
+  /** ★★: a hanging piece or a fork (the plainest ways to win a piece) — tried first. */
+  plain: boolean;
 }
 
 async function chess(csv: string) {
@@ -136,17 +137,26 @@ async function chess(csv: string) {
       !/\bmate/.test(themes) &&
       /\b(oneMove|short)\b/.test(themes) &&
       WIN_A_PIECE.test(themes) &&
-      r <= 1300 &&
+      r <= 1200 &&
       (plies === 1 || plies === 3)
     )
       level = 2;
     if (!level) continue;
     // Under-promotions are not for beginners.
     if (/[rbn]( |$)/.test(moves)) continue;
-    candidates.push({ ref, level, fen, moves, rating: r });
+    candidates.push({
+      ref,
+      level,
+      fen,
+      moves,
+      rating: r,
+      plain: /\b(hangingPiece|fork)\b/.test(themes),
+    });
   }
   console.log(`chess: ${candidates.length} candidates`);
-  candidates.sort((a, b) => hash(a.ref) - hash(b.ref));
+  candidates.sort(
+    (a, b) => Number(b.plain) - Number(a.plain) || hash(a.ref) - hash(b.ref)
+  );
   const kept: StoredPuzzle[] = [];
   const have: Record<PuzzleLevel, number> = { 1: 0, 2: 0, 3: 0 };
   const rejected: Record<string, number> = {};
@@ -245,7 +255,11 @@ function fenOfGrid(grid: Grid): string {
   return `${rows.join("/")} w`;
 }
 
-/** An endgame-like position, Red to move. */
+/**
+ * An endgame-like position, Red to move: Black's pieces stay on their own
+ * half (crossed pawns not on Red's back rank), Red's attackers are up the
+ * board — no stray pieces in odd corners.
+ */
 function randomXiangqi(): string {
   const grid: Grid = Array.from({ length: 10 }, () => Array(9).fill(""));
   // Black: king, some of its advisors and elephants at home, a few pieces.
@@ -262,9 +276,9 @@ function randomXiangqi(): string {
     if (t === "p") {
       const at = chance(0.6)
         ? P(pick(["a6", "c6", "e6", "g6", "i6"]))
-        : pick(ALL_POINTS.filter(([, y]) => y <= 4));
+        : pick(ALL_POINTS.filter(([, y]) => y >= 1 && y <= 4));
       place(grid, "p", at);
-    } else place(grid, t, pick(ALL_POINTS));
+    } else place(grid, t, pick(ALL_POINTS.filter(([, y]) => y >= 4)));
   }
   // Red: king, a few defenders at home, two to four attackers up the board.
   place(grid, "K", P(pick(["e0", "e0", "d0", "f0", "e1", "d1", "f1"])));
@@ -285,32 +299,73 @@ function randomXiangqi(): string {
         "P",
         pick(ALL_POINTS.filter(([x, y]) => y >= 6 && x >= 2 && x <= 6))
       );
-    else
-      place(
-        grid,
-        t,
-        pick(ALL_POINTS.filter(([, y]) => (chance(0.75) ? y >= 4 : y >= 0)))
-      );
+    else place(grid, t, pick(ALL_POINTS.filter(([, y]) => y >= 4)));
   }
   return fenOfGrid(grid);
+}
+
+/** The grid of a FEN's placement. */
+function gridOf(fen: string): Grid {
+  const grid: Grid = Array.from({ length: 10 }, () => Array(9).fill(""));
+  fen
+    .split(" ")[0]!
+    .split("/")
+    .forEach((row, i) => {
+      let x = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) x += Number(ch);
+        else grid[9 - i]![x++] = ch;
+      }
+    });
+  return grid;
 }
 
 function pieces(fen: string) {
   return fen.split(" ")[0]!.replace(/[0-9/]/g, "").length;
 }
 
-/** The answer the defender plays: one after which the mate is unique. */
+/**
+ * How much a defender's answer means to a child (lower first): 1 takes an
+ * attacker, 2 blocks the check / guards the palace, 3 moves the king,
+ * 4 anything else (a pawn push far away: 「对方怎么会走这步？」).
+ */
+function replyKind(after: string, r: Move): number {
+  const { board } = boardFromFen(after);
+  if (board[r.to[1]]![r.to[0]]) return 1;
+  const piece = board[r.from[1]]![r.from[0]]!;
+  if (piece.type === "K") return 3;
+  if (inCheck(board, "b")) return 2;
+  // Not in check: a move into the palace, or next to the king, guards it.
+  const [x, y] = r.to;
+  const palace = x >= 3 && x <= 5 && y >= 7;
+  let near = false;
+  for (let yy = 7; yy <= 9; yy++)
+    for (let xx = 3; xx <= 5; xx++) {
+      const k = board[yy]![xx];
+      if (k?.side === "b" && k.type === "K")
+        near = Math.abs(xx - x) <= 1 && Math.abs(yy - y) <= 1;
+    }
+  return palace || near ? 2 : 4;
+}
+
+/**
+ * The answer the defender plays: one after which the mate is unique, the
+ * most meaningful kind there is (replyKind); none of kind 4 only.
+ */
 function defence(fen: string, first: Move): Move[] | null {
   const after = fenOf(gameFromMoves("xiangqi", [first], fen));
   const replies = allMoves(after);
-  const good: Move[][] = [];
+  const good: { line: Move[]; kind: number }[] = [];
   for (const r of replies) {
     const fen2 = fenOf(gameFromMoves("xiangqi", [r], after));
     const mates = forcedWins("xiangqi", fen2, 1);
-    if (mates.length === 1) good.push([first, r, mates[0]!]);
+    if (mates.length === 1)
+      good.push({ line: [first, r, mates[0]!], kind: replyKind(after, r) });
   }
   if (!good.length || good.length < replies.length / 2) return null;
-  return pick(good);
+  const best = Math.min(...good.map((g) => g.kind));
+  if (best === 4) return null;
+  return pick(good.filter((g) => g.kind === best)).line;
 }
 
 function allMoves(fen: string): Move[] {
@@ -328,6 +383,58 @@ function pieceLine(fen: string, first: Move): Move[] | null {
   const fen2 = fenOf(gameFromMoves("xiangqi", [reply], after));
   const next = materialScores("xiangqi", fen2, 1).moves[0]?.move;
   return next ? [first, reply, next] : null;
+}
+
+function passes(fen: string, level: PuzzleLevel, solution: Move[]) {
+  const moves = solution.map((m) => uci(m, false)).join(" ");
+  const p = readPuzzle("xiangqi", { id: "probe", level, fen, moves });
+  try {
+    return puzzleProblems(p).length === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The puzzle without the pieces it doesn't need: each piece but the kings
+ * is taken away in turn, and stays away when the puzzle still holds with
+ * the same first move (mate in two: its answer is chosen again).
+ */
+function declutter(
+  fen: string,
+  level: PuzzleLevel,
+  solution: Move[]
+): { fen: string; solution: Move[] } {
+  let cur = { fen, solution };
+  for (let changed = true; changed;) {
+    changed = false;
+    const grid = gridOf(cur.fen);
+    for (const [x, y] of ALL_POINTS) {
+      const c = grid[y]![x];
+      if (!c || c === "k" || c === "K") continue;
+      grid[y]![x] = "";
+      const next = fenOfGrid(grid);
+      grid[y]![x] = c;
+      if (positionProblems("xiangqi", next).length) continue;
+      if (inCheck(boardFromFen(next).board, "r")) continue;
+      let sol: Move[] | null = cur.solution;
+      if (level === 3) {
+        const first = cur.solution[0]!;
+        const m1 = forcedWins("xiangqi", next, 1);
+        const m2 = m1.length ? [] : forcedWins("xiangqi", next, 2);
+        sol =
+          m2.length === 1 && uci(m2[0]!, false) === uci(first, false)
+            ? defence(next, first)
+            : null;
+      }
+      if (sol && passes(next, level, sol)) {
+        cur = { fen: next, solution: sol };
+        changed = true;
+        break;
+      }
+    }
+  }
+  return cur;
 }
 
 function xiangqi() {
@@ -348,7 +455,7 @@ function xiangqi() {
     // Red not in check: the puzzle is about attacking.
     if (inCheck(boardFromFen(fen).board, "r")) continue;
     const n = pieces(fen);
-    if (n > 14) continue;
+    if (n > 12) continue;
     const mates1 = forcedWins("xiangqi", fen, 1);
     let solution: Move[] | null = null;
     let level: PuzzleLevel | null = null;
@@ -369,28 +476,31 @@ function xiangqi() {
         if (
           best &&
           best.score - now >= 3 &&
-          (!second || second.score <= best.score - 2)
+          (!second || second.score <= Math.min(best.score - 2, now))
         ) {
-          // One move (take a piece) or two (attack two, take one).
-          const one = materialRival("xiangqi", fen, 1, best.move, 2);
-          solution =
-            one && !one.rival && one.score - now >= 3
-              ? [best.move]
-              : pieceLine(fen, best.move);
+          // One move (take a piece) or two (attack two, take one); the
+          // checks want the last move to take something.
+          const { board } = boardFromFen(fen);
+          solution = board[best.move.to[1]]![best.move.to[0]]
+            ? [best.move]
+            : pieceLine(fen, best.move);
           level = 2;
         }
       }
     }
     if (!solution || !level) continue;
-    const stored: StoredPuzzle = {
-      id: "",
+    if (!passes(fen, level, solution)) continue;
+    // Take away every piece the puzzle doesn't need.
+    const clean = declutter(fen, level, solution);
+    if (kept.some((k) => k.fen === clean.fen)) continue;
+    kept.push({
+      // From the position: the same puzzle keeps its id when the library is
+      // made again (records on people's devices hold ids).
+      id: `x-${hash(clean.fen).toString(16).padStart(8, "0")}`,
       level,
-      fen,
-      moves: solution.map((m) => uci(m, false)).join(" "),
-    };
-    const p = readPuzzle("xiangqi", { ...stored, id: "probe" });
-    if (puzzleProblems(p).length) continue;
-    kept.push(stored);
+      fen: clean.fen,
+      moves: clean.solution.map((m) => uci(m, false)).join(" "),
+    });
     have[level]++;
     if (kept.length % 20 === 0)
       console.log(
@@ -398,8 +508,6 @@ function xiangqi() {
         have
       );
   }
-  // Ids in the order found (stable for this seed).
-  kept.forEach((p, i) => (p.id = `x-${String(i + 1).padStart(4, "0")}`));
   write({
     variant: "xiangqi",
     source: "Paper Generals (generated and checked by our rules engine)",

@@ -11,9 +11,11 @@
  *   only one that wins that fast (the last step of a mate in two may have
  *   other mates: the board accepts any mate there), and there is no faster
  *   win.
- * - Win-a-piece puzzles (★★): a material-only search (tactics.ts) — the
- *   solution gains at least MIN_GAIN, every other move at each step is at
- *   least MARGIN worse, and there is no mate in two.
+ * - Win-a-piece puzzles (★★): the solver's last move captures (not a
+ *   promotion), the line itself wins at least MIN_GAIN and keeps it after
+ *   the answer; by a material-only search (tactics.ts) no other move at any
+ *   step wins anything at all (nor comes within MARGIN of the answer); no
+ *   mate in two.
  */
 import {
   boardFromFen,
@@ -21,6 +23,7 @@ import {
   forcedWins,
   gameFromMoves,
   materialRival,
+  materialScores,
   type Move,
   positionKey,
   sameSquare,
@@ -33,7 +36,7 @@ import {
 import { type DailyPuzzle, solverMoves } from "./types";
 
 /** ★★: what the solution must win (pawn = 1), and by how much it must beat every other move. */
-export const MIN_GAIN = 2;
+export const MIN_GAIN = 3;
 export const MARGIN = 2;
 /** Plies searched after the solver's move when k of its moves are left: the answer, the next move, … */
 export const PLIES_AFTER = (k: number) => 2 * k - 1;
@@ -115,6 +118,18 @@ export function puzzleProblems(p: DailyPuzzle): string[] {
   if (n > 2) return ["win-a-piece puzzles are one or two moves"];
   if (end.over) return ["a win-a-piece puzzle ends the game"];
   if (forcedWins(p.variant, p.fen, 2).length) return ["there is a mate"];
+  // The win is on the board: the solver's last move takes something (not
+  // a promotion), the line itself wins MIN_GAIN, and keeps it.
+  const last = end.moves[end.moves.length - 1]!;
+  if (!last.captured) return ["the last move doesn't capture"];
+  if (last.promotion) return ["the last move promotes"];
+  const before = materialScores(p.variant, p.fen, 0).now;
+  const after = fenOf(end);
+  const onBoard = -materialScores(p.variant, after, 0).now - before;
+  if (onBoard < MIN_GAIN) return [`the line wins only ${onBoard}`];
+  const replies = materialScores(p.variant, after, 1).moves;
+  const kept = -(replies[0]?.score ?? 0) - before;
+  if (kept < MIN_GAIN) return [`keeps only ${kept}`];
   for (let i = 0; i < n; i++) {
     // After the solver's move: the answer, …, then captures until quiet.
     const res = materialRival(
@@ -122,12 +137,15 @@ export function puzzleProblems(p: DailyPuzzle): string[] {
       fens[i]!,
       PLIES_AFTER(n - i),
       p.solution[2 * i]!,
-      MARGIN
+      MARGIN,
+      // Every other move wins nothing at all: a child who takes something
+      // else is never told 「不对」 for a good move.
+      0
     );
     if (!res) return [`step ${i + 1} is not legal`];
     if (i === 0 && res.score - res.now < MIN_GAIN)
       return [`gains only ${res.score - res.now}`];
-    if (res.rival) return [`step ${i + 1}: another move wins as much`];
+    if (res.rival) return [`step ${i + 1}: another move wins something`];
   }
   return [];
 }
