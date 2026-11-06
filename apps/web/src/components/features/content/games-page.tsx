@@ -21,6 +21,7 @@ import { SEO_PAGES } from "@/lib/seo-pages";
 import { ArticleLayout, ArticleSection } from "./article-layout";
 import { FigureImage, figureVariant } from "./content-figure";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
+import { H3, META, PROSE, PROSE_SM, SUBTITLE } from "./typography";
 
 type Text = { value: string };
 type Item = { title: Text; year: Text; line: Text };
@@ -48,9 +49,7 @@ export function GamesPage() {
       kind="collection"
       lead={
         <>
-          <p className="font-hand text-[1.6rem] text-pencil leading-snug">
-            {c.subtitle}
-          </p>
+          <p className={SUBTITLE}>{c.subtitle}</p>
           <p className="mt-3">
             <Rich text={c.lead.value} />
           </p>
@@ -79,10 +78,8 @@ export function GamesPage() {
           id={level}
           key={level}
         >
-          <p className="mt-3 font-read text-[1.05rem] text-ink-soft leading-loose">
-            {c.groups[level].intro}
-          </p>
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+          <p className={`mt-3 ${PROSE}`}>{c.groups[level].intro}</p>
+          <ul className="content-wide mt-6 grid gap-6 sm:grid-cols-2">
             {FAMOUS_GAMES.filter((g) => g.level === level).map((g) => (
               <GameCard game={g} item={items[g.slug]!} key={g.slug} />
             ))}
@@ -120,7 +117,7 @@ function GameCard({ game, item }: { game: FamousGame; item: Item }) {
           id={game.cover}
         />
       </LocalizedLink>
-      <h3 className="mt-3 font-cute text-[1.3rem] text-ink">
+      <h3 className={`mt-3 ${H3}`}>
         <LocalizedLink
           className={LINK_CLASS}
           to={gamePath(game) as LocalizedTo}
@@ -128,13 +125,11 @@ function GameCard({ game, item }: { game: FamousGame; item: Item }) {
           {item.title.value}
         </LocalizedLink>
       </h3>
-      <p className="mt-1 font-read text-pencil text-sm">
+      <p className={`mt-1 ${META}`}>
         {c.variants[game.variant as "chess" | "xiangqi"]} · {item.year.value} ·{" "}
         {c.moves({ n: String(moves) })}
       </p>
-      <p className="mt-2 font-read text-[1.02rem] text-ink-soft leading-relaxed">
-        {item.line.value}
-      </p>
+      <p className={`mt-2 ${PROSE_SM}`}>{item.line.value}</p>
     </li>
   );
 }

@@ -17,6 +17,7 @@ import { LocalizedLink } from "@/components/i18n/localized-link";
 import { JsonLd } from "@/components/shared/json-ld";
 import { toLocale } from "@/lib/i18n";
 import { breadcrumbSchema, faqSchema } from "@/lib/json-ld";
+import { H3, PROSE, SUBTITLE } from "../../content/typography";
 
 /** Pages an answer can point to. */
 type MoreLink =
@@ -59,13 +60,13 @@ export function FaqView() {
           className="absolute top-3 right-3 w-16 sm:right-10 sm:w-24"
         />
       </div>
-      <div className="relative mx-auto max-w-3xl">
+      <div className="relative content-column">
         <h1 className="font-brush text-[clamp(2.75rem,11vw,4.25rem)] leading-none">
           <Underline color="#e0572e" seed="faq-title">
             {c.title}
           </Underline>
         </h1>
-        <p className="mt-4 font-hand text-2xl text-ink-soft">{c.subtitle}</p>
+        <p className={`mt-4 ${SUBTITLE}`}>{c.subtitle}</p>
 
         {c.groups.map((group, gi) => (
           <section
@@ -86,16 +87,14 @@ export function FaqView() {
               <div className="divide-y-[1.5px] divide-dashed divide-[rgb(47_43_58/0.22)]">
                 {group.items.map((item) => (
                   <div className="py-5" key={item.question.value}>
-                    <h3 className="font-cute text-[1.35rem] text-ink leading-snug">
-                      {item.question}
-                    </h3>
-                    <p className="mt-2 font-read text-[1rem] text-ink-soft leading-loose">
+                    <h3 className={H3}>{item.question}</h3>
+                    <p className={`mt-2 ${PROSE}`}>
                       {item.answer}
                       {"more" in item && item.more && (
                         <>
                           {" "}
                           <LocalizedLink
-                            className="dd-focus whitespace-nowrap font-hand text-[1.2rem] text-crayon-blue underline decoration-dashed underline-offset-4"
+                            className="dd-focus whitespace-nowrap font-medium text-crayon-blue underline decoration-dashed underline-offset-4"
                             to={String(item.more) as MoreLink}
                           >
                             {c.moreLink}

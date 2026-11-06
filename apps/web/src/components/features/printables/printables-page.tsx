@@ -20,6 +20,7 @@ import { collectionPageSchema } from "@/lib/json-ld";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { ArticleLayout, ArticleSection } from "../content/article-layout";
 import { Paragraphs, Rich } from "../content/rich-text";
+import { H3, META, PROSE } from "../content/typography";
 
 /** The printables shown in a language: certificates in that language only. */
 export function printablesFor(locale: "zh" | "en") {
@@ -29,6 +30,12 @@ export function printablesFor(locale: "zh" | "en") {
 /** A printable's words: certificates share theirs across languages. */
 export const wordsKey = (p: Printable) => (p.lang ? p.id.slice(0, -3) : p.id);
 
+/**
+ * Previews are drawn at 2 × their size (printables.json): shown a little
+ * larger than that size in the wider reading column, still sharp.
+ */
+export const PREVIEW_ZOOM = 1.15;
+
 const KIND_ORDER = ["play", "coloring", "template", "certificate"] as const;
 
 /** A4 / Letter links of one printable (also used by other pages). */
@@ -37,7 +44,7 @@ export function PrintableDownloads({ id }: { id: string }) {
   const made = madeFile(id);
   if (!made) return null;
   return (
-    <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-cute text-[1.02rem]">
+    <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-cute text-[1.0625rem] md:text-[1.125rem]">
       <span className="text-pencil">{c.download}</span>
       {PAPERS.map((paper) => (
         <a
@@ -48,12 +55,12 @@ export function PrintableDownloads({ id }: { id: string }) {
           type="application/pdf"
         >
           {paper === "a4" ? c.a4 : c.letter}
-          <span className="font-read text-pencil text-sm">
+          <span className={META}>
             {c.size({ kb: String(Math.round(made.bytes[paper] / 1024)) })}
           </span>
         </a>
       ))}
-      <span className="font-read text-pencil text-sm">
+      <span className={META}>
         {made.pages === 1 ? c.onePage : c.pages({ n: String(made.pages) })}
       </span>
     </p>
@@ -131,28 +138,28 @@ function PrintableCard({ item }: { item: Printable }) {
     : null;
   return (
     <div
-      className="mt-6 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.22)] border-dashed px-4 py-4 sm:px-5"
+      className="mt-6 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.22)] border-dashed px-4 py-4 sm:px-6 sm:py-5"
       id={wordsKey(item)}
     >
-      <h3 className="font-cute text-[1.3rem] text-ink">{w.name}</h3>
+      <h3 className={H3}>{w.name}</h3>
       {made && (
         <img
           alt={c.preview({ name: w.name.value }).value}
-          className="mt-3 block h-auto w-full rounded-sm bg-[#e9e4da] shadow-[0_2px_6px_rgb(80_60_30/0.18)]"
+          className="mx-auto mt-4 block h-auto w-full rounded-sm bg-[#e9e4da] shadow-[0_2px_6px_rgb(80_60_30/0.18)]"
           decoding="async"
           height={made.preview.height}
           loading="lazy"
           src={previewPath(item.id)}
-          style={{ maxWidth: made.preview.width }}
+          style={{ maxWidth: Math.round(made.preview.width * PREVIEW_ZOOM) }}
           width={made.preview.width}
         />
       )}
-      <p className="mt-3 font-read text-[1.02rem] text-ink-soft leading-loose">
+      <p className={`mt-3 ${PROSE}`}>
         <Rich text={w.text.value} />
       </p>
       <PrintableDownloads id={item.id} />
       {other && madeFile(other) && (
-        <p className="mt-2 font-read text-pencil text-sm">
+        <p className={`mt-2 ${META}`}>
           <a
             className="dd-focus underline decoration-dashed underline-offset-4 hover:text-crayon-red"
             download

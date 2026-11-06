@@ -13,6 +13,7 @@ import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
+import { H3, PROSE_SM, SUMMARY } from "./typography";
 
 /** The answer of a pattern's puzzle as the page's language writes it. */
 function answerOf(fen: string, locale: "zh" | "en", index: number) {
@@ -65,7 +66,7 @@ export function CheckmatesXiangqiPage() {
               <>
                 <span className="mr-2 text-crayon-red">{i + 1}.</span>
                 {text.name}
-                <span className="ml-3 font-hand text-[0.6em] text-pencil">
+                <span className="ml-3 font-cute text-[0.55em] text-pencil">
                   {text.other}
                 </span>
               </>
@@ -84,14 +85,14 @@ export function CheckmatesXiangqiPage() {
                 <Rich text={text.mistake.value} />
               </p>
             </NoteBox>
-            <h3 className="mt-8 font-cute text-[1.35rem] text-ink">
+            <h3 className={`mt-8 ${H3}`}>
               {c.tryLabel} · {c.prompt}
             </h3>
             <BoardIsland
               alt={text.tryAlt.value}
               caption={
-                <details className="mt-1 font-read text-[1rem] text-ink-soft">
-                  <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
+                <details className={`mt-1 ${PROSE_SM}`}>
+                  <summary className={SUMMARY}>
                     {c.hintLabel} / {c.answerLabel}
                   </summary>
                   <p className="mt-1">

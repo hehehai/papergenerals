@@ -9,6 +9,7 @@ import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleCard, Underline } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { LastUpdated } from "@/components/shared/last-updated";
+import { LEAD, PROSE } from "../../content/typography";
 
 export interface LegalSection {
   heading: ReactNode;
@@ -36,16 +37,14 @@ export function LegalPage({
   const c = useIntlayer("legal");
   return (
     <div className="relative px-4 pt-10 pb-20 sm:px-8">
-      <div className="relative mx-auto max-w-3xl">
-        <h1 className="font-brush text-[clamp(2.75rem,11vw,4.25rem)] leading-none">
+      <div className="relative content-column">
+        <h1 className="font-brush text-[clamp(2.75rem,11vw,4.5rem)] leading-none">
           <Underline color="#e0572e" seed={`legal-${path}`}>
             {title}
           </Underline>
         </h1>
         <LastUpdated className="mt-4" path={path} />
-        <p className="mt-6 font-read text-[1.05rem] text-ink-soft leading-loose">
-          {lead}
-        </p>
+        <p className={`mt-6 ${LEAD}`}>{lead}</p>
 
         <DoodleCard
           className="mt-8 px-5 py-2 sm:px-8"
@@ -57,20 +56,17 @@ export function LegalPage({
           <div className="divide-y-[1.5px] divide-dashed divide-[rgb(47_43_58/0.22)]">
             {sections.map((section, i) => (
               <section className="py-6" key={i}>
-                <h2 className="font-cute text-[1.45rem] text-ink leading-snug">
+                <h2 className="font-cute text-[1.5rem] text-ink leading-snug md:text-[1.75rem]">
                   <span className="mr-2 text-crayon-red">{i + 1}.</span>
                   {section.heading}
                 </h2>
                 {section.paragraphs.map((p, j) => (
-                  <p
-                    className="mt-3 font-read text-[1rem] text-ink-soft leading-loose"
-                    key={j}
-                  >
+                  <p className={`mt-3 ${PROSE}`} key={j}>
                     {p}
                   </p>
                 ))}
                 {section.privacy && (
-                  <p className="mt-3 font-read text-[1rem]">
+                  <p className={`mt-3 ${PROSE}`}>
                     <LocalizedLink className={LINK} to="/privacy">
                       {c.privacyLink}
                     </LocalizedLink>

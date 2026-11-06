@@ -42,10 +42,10 @@ export interface Puzzle {
   mateIn?: number;
 }
 
-/** Sizes of the exported diagrams (CSS px; the files are 1.5 × as large). */
+/** Sizes of the exported diagrams (CSS px, also their widest on a page; the files are 1.75 × as large). */
 export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
-  chess: { width: 480, height: 480 },
-  xiangqi: { width: 440, height: 512 },
+  chess: { width: 600, height: 600 },
+  xiangqi: { width: 550, height: 640 },
 };
 
 /**

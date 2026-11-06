@@ -21,6 +21,7 @@ import { articleSchema, breadcrumbSchema } from "@/lib/json-ld";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { figureVariant } from "./content-figure";
 import { LINK_CLASS } from "./rich-text";
+import { H3, LEAD, META, PROSE_SM } from "./typography";
 
 export interface Crumb {
   name: string;
@@ -93,8 +94,11 @@ export function ArticleLayout({
           breadcrumbSchema(locale, [...crumbs, { name: title, path }]),
         ]}
       />
-      <div className="relative mx-auto max-w-3xl">
-        <nav aria-label="Breadcrumb" className="font-cute text-[0.95rem]">
+      <div className="relative content-column">
+        <nav
+          aria-label="Breadcrumb"
+          className="font-read text-[0.95rem] md:text-base"
+        >
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-pencil">
             {crumbs.map((crumb) => (
               <li className="flex items-center gap-2" key={crumb.path}>
@@ -112,15 +116,15 @@ export function ArticleLayout({
             </li>
           </ol>
         </nav>
-        <h1 className="mt-4 font-brush text-[clamp(2.4rem,9vw,3.75rem)] leading-[1.1]">
+        <h1 className="mt-4 font-brush text-[clamp(2.6rem,10vw,4.5rem)] leading-[1.1]">
           <Underline color="#e0572e" seed={`article-${path}`}>
             {title}
           </Underline>
         </h1>
-        <div className="mt-5 font-read text-[1.12rem] text-ink-soft leading-loose">
-          {lead}
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-read text-pencil text-sm">
+        <div className={`mt-5 ${LEAD}`}>{lead}</div>
+        <div
+          className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 ${META}`}
+        >
           <span>
             {(byline === "engine" ? c.byline : c.bylinePlain)({
               name: (
@@ -143,10 +147,12 @@ export function ArticleLayout({
             aria-labelledby="article-toc"
             className="mt-8 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.25)] border-dashed px-5 py-4"
           >
-            <p className="font-hand text-2xl text-ink" id="article-toc">
+            <p className={H3} id="article-toc">
               {c.toc}
             </p>
-            <ol className="mt-2 grid list-decimal gap-x-8 gap-y-1 pl-6 font-cute text-[1.02rem] text-ink-soft sm:grid-cols-2">
+            <ol
+              className={`mt-2 grid list-decimal gap-x-8 gap-y-1.5 pl-6 sm:grid-cols-2 ${PROSE_SM}`}
+            >
               {toc.map((t) => (
                 <li key={t.id}>
                   <a
@@ -179,11 +185,11 @@ export function ArticleSection({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="mt-12 scroll-mt-20"
+      className="mt-14 scroll-mt-20"
       id={id}
     >
       <h2
-        className="font-brush text-[clamp(1.8rem,6vw,2.4rem)] text-ink leading-tight"
+        className="font-brush text-[clamp(2rem,7vw,2.85rem)] text-ink leading-tight"
         id={`${id}-title`}
       >
         {heading}
@@ -205,16 +211,16 @@ export function NoteBox({
 }) {
   return (
     <aside
-      className={`mt-6 rounded-sm border-[1.5px] border-dashed px-5 py-4 ${
+      className={`mt-8 rounded-sm border-[1.5px] border-dashed px-5 py-4 sm:px-6 sm:py-5 ${
         tone === "yellow"
           ? "border-[#d9a520] bg-[#fff6d6]"
           : "border-[#7c93c9] bg-[#eef3ff]"
       }`}
     >
-      <p className="font-cute text-[1.2rem] text-ink">{title}</p>
-      <div className="font-read text-[1rem] text-ink-soft leading-loose">
-        {children}
-      </div>
+      <p className="font-cute text-[1.3rem] text-ink md:text-[1.45rem]">
+        {title}
+      </p>
+      <div className={PROSE_SM}>{children}</div>
     </aside>
   );
 }

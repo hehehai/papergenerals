@@ -24,7 +24,12 @@ export function LastUpdated({
   // (server and browser) shows the same date.
   const [y, m, d] = day.split("-").map(Number);
   return (
-    <p className={cn("font-read text-pencil text-sm", className)}>
+    <p
+      className={cn(
+        "font-read text-[0.95rem] text-pencil md:text-base",
+        className
+      )}
+    >
       {label}
       <time dateTime={day}>
         {formatDate(new Date(y!, m! - 1, d!), day, locale)}

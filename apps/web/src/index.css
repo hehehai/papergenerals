@@ -234,6 +234,28 @@
   }
 }
 
+/*
+ * Content pages (docs/内容页开发.md §11): the reading column — about 40
+ * Chinese characters or 80 Latin ones a line at the body size — and blocks
+ * wider than it (tables, card grids, pictures side by side), centred on it.
+ */
+@utility content-column {
+  margin-inline: auto;
+  max-width: 50rem;
+  &:lang(en) {
+    max-width: 46rem;
+  }
+}
+@utility content-wide {
+  --content-wide: min(70rem, 100vw - 2rem);
+  width: var(--content-wide);
+  max-width: none;
+  margin-inline: calc((100% - var(--content-wide)) / 2);
+  @media (width >= 40rem) {
+    --content-wide: min(70rem, 100vw - 4rem);
+  }
+}
+
 @utility flex-center {
   @apply items-center justify-center;
 }
