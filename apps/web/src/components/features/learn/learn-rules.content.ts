@@ -165,6 +165,10 @@ const learnRulesContent = {
         zh: "名局：歌剧院对局、世纪之局、许银川的车马杀……一步一步看",
         en: "Famous games, move by move: the Opera Game, the Game of the Century and more",
       }),
+      puzzles: t({
+        zh: "每日一题：每天一道象棋题、一道国际象棋题，免费不限次",
+        en: "Daily puzzles: a new xiangqi and chess puzzle every day, free and unlimited",
+      }),
       kids: t({
         zh: "带孩子学象棋：几岁开始、先学什么、怎么陪练",
         en: "Teaching kids xiangqi: when to start, what first, how to help",

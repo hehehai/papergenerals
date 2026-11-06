@@ -21,6 +21,7 @@
     "test": "vp test run",
     "tutorial:audio": "node scripts/tutorial-audio.mjs",
     "fonts": "node scripts/fonts.mjs",
+    "puzzles": "tsx --tsconfig tsconfig.json scripts/puzzles.ts",
     "emotes": "node scripts/emotes.mjs",
     "fonts:check": "node scripts/fonts.mjs --check"
   },
@@ -93,6 +94,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "drizzle-orm": "catalog:",
     "subset-font": "^2.9.0",
+    "tsx": "^4.23.15",
     "vite": "^8.3.4",
     "wrangler": "^4.149.0"
   }

@@ -17,6 +17,14 @@ const homeContent = {
       chess: t({ zh: "国际象棋", en: "chess" }),
       checkmates: t({ zh: "基本杀法", en: "checkmates" }),
     },
+    /** Under the rules line: 每日一题. */
+    puzzles: {
+      label: t({ zh: "练习：", en: "Practice:" }),
+      link: t({
+        zh: "每日一题（象棋、国际象棋）",
+        en: "daily chess & xiangqi puzzles",
+      }),
+    },
     /** Under the rules line: for parents and teachers. */
     families: {
       label: t({ zh: "家长和老师：", en: "Parents & teachers:" }),

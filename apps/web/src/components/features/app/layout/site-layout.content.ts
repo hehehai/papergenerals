@@ -54,6 +54,7 @@ const siteLayoutContent = {
       rulesXiangqi: t({ zh: "中国象棋规则", en: "Xiangqi rules" }),
       rulesChess: t({ zh: "国际象棋规则", en: "Chess rules" }),
       checkmates: t({ zh: "象棋基本杀法", en: "Xiangqi checkmates" }),
+      puzzles: t({ zh: "每日一题", en: "Daily puzzles" }),
       vs: t({ zh: "象棋和国际象棋的区别", en: "Xiangqi vs chess" }),
       games: t({ zh: "名局", en: "Famous games" }),
       families: t({ zh: "家长与老师", en: "Parents & teachers" }),

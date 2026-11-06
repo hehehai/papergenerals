@@ -38,6 +38,8 @@ export type IslandMode =
       solution: Move[];
       /** The answer as written (`Rd8#`, `马七进六`). */
       answer: string;
+      /** What the last move does: checkmate (default) or win a piece (每日一题 ★★). */
+      goal?: "mate" | "material";
     };
 
 export interface IslandProps {
@@ -49,6 +51,17 @@ export interface IslandProps {
   fen: string;
   mode: IslandMode;
   caption?: ReactNode;
+  /**
+   * Drawn instead of the diagram `figure` (每日一题: a server-drawn SVG of
+   * the day's position); `figure` then only names the board (test hook).
+   */
+  picture?: ReactNode;
+  /** Width of `picture` (CSS px; the diagram's width otherwise). */
+  width?: number;
+  /** A puzzle solved by the reader (not by 「看答案」). */
+  onSolved?: () => void;
+  /** 「看答案」 pressed. */
+  onAnswer?: () => void;
 }
 
 /** The frame both the stand-in and the live board use (same size). */
@@ -57,13 +70,15 @@ export function IslandFrame({
   board,
   controls,
   caption,
+  width: wide,
 }: {
   figure: string;
   board: ReactNode;
   controls: ReactNode;
   caption?: ReactNode;
+  width?: number;
 }) {
-  const { width } = figureSize(figure);
+  const width = wide ?? figureSize(figure).width;
   return (
     <figure
       className="mx-auto mt-6"
@@ -247,7 +262,7 @@ export function BoardIsland(props: IslandProps) {
   const message = useStartMessage(props);
   const standIn = (
     <IslandFrame
-      board={<FigureImage alt={props.alt} id={props.figure} />}
+      board={props.picture ?? <FigureImage alt={props.alt} id={props.figure} />}
       caption={props.caption}
       controls={
         <IslandControls
@@ -261,6 +276,7 @@ export function BoardIsland(props: IslandProps) {
         />
       }
       figure={props.figure}
+      width={props.width}
     />
   );
   return (

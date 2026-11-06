@@ -20,3 +20,4 @@ export * from "./xiangqi/import";
 export * from "./puzzle";
 export * from "./live-games";
 export * from "./fair-play";
+export * from "./tactics";

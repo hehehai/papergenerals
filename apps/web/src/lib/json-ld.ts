@@ -385,6 +385,41 @@ export function articleListSchema(
   ];
 }
 
+export interface LearningResourceTexts {
+  /** The page's H1. */
+  name: string;
+  description: string;
+  about: Schema[];
+}
+
+/**
+ * /puzzles (每日一题): a LearningResource (practice puzzles for beginners,
+ * free). No Question parts: a puzzle can't be answered from its words
+ * alone, and Google's Q&A markup is for flashcard pages.
+ */
+export function learningResourceSchema(
+  locale: AppLocale,
+  path: string,
+  t: LearningResourceTexts
+): Schema {
+  const url = absoluteUrl(path, locale);
+  return {
+    "@context": CONTEXT,
+    "@type": "LearningResource",
+    "@id": `${url}#puzzles`,
+    name: t.name,
+    description: t.description,
+    url,
+    inLanguage: IN_LANGUAGE[locale],
+    educationalLevel: "beginner",
+    learningResourceType: "practice puzzles",
+    isAccessibleForFree: true,
+    isPartOf: { "@id": websiteId(locale) },
+    publisher: { "@id": ORG_ID },
+    about: t.about,
+  };
+}
+
 /** A game (Chess, Xiangqi) as the `about` of an article. */
 export const gameThing = (variant: "chess" | "xiangqi"): Schema => ({
   "@type": "Thing",

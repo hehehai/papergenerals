@@ -22,6 +22,7 @@ import forParents from "@/components/features/content/for-parents.content";
 import kids from "@/components/features/content/xiangqi-for-kids.content";
 import lunar from "@/components/features/content/lunar-new-year.content";
 import printables from "@/components/features/printables/printables.content";
+import puzzles from "@/components/features/puzzles/puzzles.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -37,7 +38,8 @@ function texts(node: unknown, out: Pair[] = []): Pair[] {
   if (!node || typeof node !== "object") return out;
   const n = node as { nodeType?: string; translation?: Pair };
   if (n.nodeType === "translation" && n.translation) {
-    out.push(n.translation);
+    // (plurals: counts, not text with links)
+    if (typeof n.translation.zh === "string") out.push(n.translation);
     return out;
   }
   for (const v of Object.values(node)) texts(v, out);
@@ -70,6 +72,7 @@ const DICTS = {
   forParents,
   lunar,
   printables,
+  puzzles,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -134,6 +137,11 @@ const ANCHORS: Record<string, Set<string>> = {
     ...printables.content.sections.map((s) => s.id),
   ]),
 };
+ANCHORS["/puzzles"] = new Set([
+  "xiangqi",
+  "chess",
+  ...Object.keys(puzzles.content.toc),
+]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),

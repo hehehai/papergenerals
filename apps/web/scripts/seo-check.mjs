@@ -81,6 +81,7 @@ const EXPECTED_LD = {
   "/learn/chess": ["Course", "BreadcrumbList"],
   "/printables": ["CollectionPage", "ItemList", "BreadcrumbList"],
   "/games": ["CollectionPage", "ItemList", "BreadcrumbList"],
+  "/puzzles": ["LearningResource", "BreadcrumbList"],
 };
 /** Pages that must answer noindex (examples of each kind). */
 const NOINDEX_PAGES = [
@@ -322,6 +323,7 @@ const REQUIRED = {
   BreadcrumbList: ["itemListElement"],
   ItemList: ["itemListElement"],
   CollectionPage: ["name", "description", "url", "inLanguage", "mainEntity"],
+  LearningResource: ["name", "description", "url", "inLanguage"],
   Article: [
     "headline",
     "description",

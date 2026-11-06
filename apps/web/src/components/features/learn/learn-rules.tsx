@@ -49,6 +49,7 @@ export function LearnRules() {
       <ul className="mt-2 flex flex-col gap-1.5 font-cute text-[17px]">
         {(
           [
+            ["/puzzles", c.more.puzzles],
             ["/checkmates/xiangqi", c.more.checkmates],
             ["/xiangqi-vs-chess", c.more.vs],
             ["/games", c.more.games],
