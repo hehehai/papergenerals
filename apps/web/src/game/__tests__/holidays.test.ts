@@ -10,7 +10,7 @@ const on = (y: number, m: number, d: number) => new Date(y, m - 1, d, 9);
 
 describe("应节 themes", () => {
   it("has 春节 and 中秋 for the coming years, in the right season", () => {
-    for (let y = 2026; y <= 2035; y++) {
+    for (const y of Object.keys(LUNAR_HOLIDAYS).map(Number)) {
       const h = LUNAR_HOLIDAYS[y]!;
       expect(h).toBeDefined();
       // 春节 falls between Jan 21 and Feb 20, 中秋 between Sep 7 and Oct 8
@@ -21,8 +21,33 @@ describe("应节 themes", () => {
       expect(ma).toBeGreaterThanOrEqual(907);
       expect(ma).toBeLessThanOrEqual(1008);
     }
-    expect(LUNAR_HOLIDAYS[2027]!.springFestival).toEqual([2, 6]);
-    expect(LUNAR_HOLIDAYS[2026]!.midAutumn).toEqual([9, 25]);
+    // the whole table, checked against a lunar calendar: a typo fails here
+    expect(
+      Object.entries(LUNAR_HOLIDAYS).map(
+        ([y, h]) =>
+          `${y} ${h.springFestival.join("/")} ${h.midAutumn.join("/")}`
+      )
+    ).toEqual([
+      "2025 1/29 10/6",
+      "2026 2/17 9/25",
+      "2027 2/6 9/15",
+      "2028 1/26 10/3",
+      "2029 2/13 9/22",
+      "2030 2/3 9/12",
+      "2031 1/23 10/1",
+      "2032 2/11 9/19",
+      "2033 1/31 9/8",
+      "2034 2/19 9/27",
+      "2035 2/8 9/16",
+      "2036 1/28 10/4",
+    ]);
+  });
+
+  it("covers at least the next three years (extend the table in time)", () => {
+    const years = Object.keys(LUNAR_HOLIDAYS).map(Number);
+    expect(Math.max(...years)).toBeGreaterThanOrEqual(
+      new Date().getFullYear() + 3
+    );
   });
 
   it("puts the nearest holiday first", () => {

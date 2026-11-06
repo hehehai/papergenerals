@@ -141,6 +141,7 @@ export function DecorControls({
               type="button"
               data-theme={t.id}
               data-seasonal={seasonal.includes(t.id) || undefined}
+              title={seasonal.includes(t.id) ? c.inSeason.value : undefined}
               onClick={() => onTheme(t)}
               className="dd-focus relative isolate shrink-0 px-3 py-1 font-hand text-xl whitespace-nowrap transition-transform hover:-rotate-2"
             >

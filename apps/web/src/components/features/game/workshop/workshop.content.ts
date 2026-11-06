@@ -232,7 +232,7 @@ const workshopContent = {
       }),
       clearThemes: t({ zh: "✕ 清除装饰", en: "✕ Remove all" }),
       /** Badge on a holiday theme when the holiday is near (game/stickers/holidays.ts). */
-      inSeason: t({ zh: "应节", en: "In season" }),
+      inSeason: t({ zh: "应节", en: "Seasonal" }),
       stickers: t({ zh: "贴纸", en: "Stickers" }),
       stickersNote: insert(
         t({
