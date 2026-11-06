@@ -2,7 +2,7 @@
   "blank-pieces": {
     "pages": 3,
     "bytes": {
-      "a4": 197876,
+      "a4": 197884,
       "letter": 199490
     },
     "preview": {
@@ -24,7 +24,7 @@
   "certificate-chess-zh": {
     "pages": 1,
     "bytes": {
-      "a4": 379721,
+      "a4": 379839,
       "letter": 379844
     },
     "preview": {
@@ -35,8 +35,8 @@
   "certificate-xiangqi-en": {
     "pages": 1,
     "bytes": {
-      "a4": 378539,
-      "letter": 378763
+      "a4": 378518,
+      "letter": 378612
     },
     "preview": {
       "width": 480,
@@ -46,8 +46,8 @@
   "certificate-xiangqi-zh": {
     "pages": 1,
     "bytes": {
-      "a4": 377856,
-      "letter": 377861
+      "a4": 377927,
+      "letter": 377932
     },
     "preview": {
       "width": 480,
@@ -57,7 +57,7 @@
   "chess-print-and-play": {
     "pages": 3,
     "bytes": {
-      "a4": 570978,
+      "a4": 571018,
       "letter": 571736
     },
     "preview": {
@@ -68,8 +68,8 @@
   "coloring-chess": {
     "pages": 1,
     "bytes": {
-      "a4": 351016,
-      "letter": 351031
+      "a4": 351032,
+      "letter": 351047
     },
     "preview": {
       "width": 300,
@@ -90,8 +90,8 @@
   "xiangqi-lunar-new-year": {
     "pages": 2,
     "bytes": {
-      "a4": 631725,
-      "letter": 651499
+      "a4": 639049,
+      "letter": 658871
     },
     "preview": {
       "width": 500,
@@ -102,7 +102,7 @@
     "pages": 3,
     "bytes": {
       "a4": 678443,
-      "letter": 700220
+      "letter": 700172
     },
     "preview": {
       "width": 640,
