@@ -45,6 +45,15 @@ describe("material search", () => {
     expect(r).toEqual({ now: -2, score: 3, rival: null });
   });
 
+  it("with otherGain 0, any other move that wins something is a rival", () => {
+    // Nxa7 wins the rook; Kxe2 only a pawn — far behind, but not nothing.
+    const fen = "4k3/r7/8/1N6/8/8/4p3/4K3 w - - 0 1";
+    const take = { from: [1, 4], to: [0, 6] } as const;
+    expect(materialRival("chess", fen, 1, take, 2)?.rival).toBeNull();
+    const r = materialRival("chess", fen, 1, take, 2, 0);
+    expect(r?.rival?.move).toEqual({ from: [4, 0], to: [4, 1] });
+  });
+
   it("finds a knight fork two moves deep", () => {
     // Nc7+ forks king and rook: after the king moves, Nxa8.
     const fen = "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1";

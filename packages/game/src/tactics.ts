@@ -296,7 +296,12 @@ export function materialRival(
   fen: string,
   plies: number,
   move: Move,
-  margin: number
+  margin: number,
+  /**
+   * Also a rival: any other move that gains more than this over the
+   * material now (0: every other move that wins anything at all).
+   */
+  otherGain = Number.POSITIVE_INFINITY
 ): { now: number; score: number; rival: ScoredMove | null } | null {
   const k = kit(variant, fen);
   const now = material(k);
@@ -316,7 +321,8 @@ export function materialRival(
   k.pos.make(mine);
   const score = -searchAfter(k, plies, -Infinity, Infinity);
   k.pos.unmake();
-  const bar = score - margin; // a rival scores more than this
+  // A rival scores more than this.
+  const bar = Math.min(score - margin, now + otherGain);
   for (const m of moves) {
     if (m === mine) continue;
     k.pos.make(m);
