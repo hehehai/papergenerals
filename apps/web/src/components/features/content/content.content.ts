@@ -8,6 +8,7 @@ const contentUi = {
       home: t({ zh: "首页", en: "Home" }),
       learn: t({ zh: "学下棋", en: "Learn" }),
       games: t({ zh: "名局", en: "Famous games" }),
+      printables: t({ zh: "打印资料", en: "Printables" }),
     },
     byline: insert(
       t({
@@ -15,6 +16,7 @@ const contentUi = {
         en: "By {{name}} · every move and position checked by our own rules engine",
       })
     ),
+    bylinePlain: insert(t({ zh: "作者 {{name}}", en: "By {{name}}" })),
     toc: t({ zh: "这一页讲什么", en: "On this page" }),
     colon: t({ zh: "：", en: ": " }),
     figure: t({ zh: "图", en: "Diagram" }),

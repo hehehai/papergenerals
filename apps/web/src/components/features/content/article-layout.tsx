@@ -34,8 +34,11 @@ export function ArticleLayout({
   description,
   lead,
   figures,
+  images = [],
   about,
   toc,
+  kind = "article",
+  byline = "engine",
   children,
 }: {
   /** The page's path without the language (`/rules/xiangqi`). */
@@ -48,30 +51,44 @@ export function ArticleLayout({
   lead: ReactNode;
   /** Diagram ids shown on the page (structured data `image`). */
   figures: string[];
+  /** Other pictures on the page (site paths: previews, screenshots). */
+  images?: string[];
   about?: Record<string, unknown>[];
   /** Sections to list at the top: anchor id → heading. */
   toc?: { id: string; label: string }[];
+  /**
+   * "article" carries the Article structured data; "collection" (the
+   * printables) only the breadcrumbs — the page adds its CollectionPage.
+   */
+  kind?: "article" | "collection";
+  /** "engine": 「着法和局面都用规则引擎检查过」 (pages with positions); "plain": the author only. */
+  byline?: "engine" | "plain";
   children: ReactNode;
 }) {
   const c = useIntlayer("content-ui");
   const locale = toLocale(useLocale().locale);
   const page = SEO_PAGES.find((p) => p.path === path);
-  const images = figures.map((id) =>
-    absoluteUrl(figureSrc(id, figureVariant(id), locale), "en")
-  );
+  const pictures = [
+    ...figures.map((id) => figureSrc(id, figureVariant(id), locale)),
+    ...images,
+  ].map((src) => absoluteUrl(src, "en"));
   return (
     <article className="relative px-4 pt-8 pb-20 sm:px-8">
       <JsonLd
         data={[
-          articleSchema(locale, path, {
-            headline: title,
-            description,
-            images,
-            published: page?.article?.published ?? page?.lastmod ?? "",
-            modified: page?.lastmod ?? "",
-            about,
-            sections: toc?.map((t) => t.label),
-          }),
+          ...(kind === "article"
+            ? [
+                articleSchema(locale, path, {
+                  headline: title,
+                  description,
+                  images: pictures,
+                  published: page?.article?.published ?? page?.lastmod ?? "",
+                  modified: page?.lastmod ?? "",
+                  about,
+                  sections: toc?.map((t) => t.label),
+                }),
+              ]
+            : []),
           breadcrumbSchema(locale, [...crumbs, { name: title, path }]),
         ]}
       />
@@ -104,7 +121,7 @@ export function ArticleLayout({
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-read text-pencil text-sm">
           <span>
-            {c.byline({
+            {(byline === "engine" ? c.byline : c.bylinePlain)({
               name: (
                 <a
                   className={LINK_CLASS}

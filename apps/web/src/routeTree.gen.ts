@@ -30,10 +30,14 @@ import { Route as Char123LocaleChar125appSplatRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125app404RouteImport } from './routes/{-$locale}/(app)/404'
 import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$locale}/(app)/about'
 import { Route as Char123LocaleChar125appFaqRouteImport } from './routes/{-$locale}/(app)/faq'
+import { Route as Char123LocaleChar125appForParentsRouteImport } from './routes/{-$locale}/(app)/for-parents'
+import { Route as Char123LocaleChar125appLunarNewYearRouteImport } from './routes/{-$locale}/(app)/lunar-new-year'
 import { Route as Char123LocaleChar125appPricesRouteImport } from './routes/{-$locale}/(app)/prices'
+import { Route as Char123LocaleChar125appPrintablesRouteImport } from './routes/{-$locale}/(app)/printables'
 import { Route as Char123LocaleChar125appPrivacyRouteImport } from './routes/{-$locale}/(app)/privacy'
 import { Route as Char123LocaleChar125appTermsRouteImport } from './routes/{-$locale}/(app)/terms'
 import { Route as Char123LocaleChar125appWorkshopRouteImport } from './routes/{-$locale}/(app)/workshop'
+import { Route as Char123LocaleChar125appXiangqiForKidsRouteImport } from './routes/{-$locale}/(app)/xiangqi-for-kids'
 import { Route as Char123LocaleChar125appXiangqiVsChessRouteImport } from './routes/{-$locale}/(app)/xiangqi-vs-chess'
 import { Route as Char123LocaleChar125authForgetPasswordRouteImport } from './routes/{-$locale}/(auth)/forget-password'
 import { Route as Char123LocaleChar125authLoginRouteImport } from './routes/{-$locale}/(auth)/login'
@@ -41,6 +45,7 @@ import { Route as Char123LocaleChar125authResetPasswordRouteImport } from './rou
 import { Route as Char123LocaleChar125authSigninRouteImport } from './routes/{-$locale}/(auth)/signin'
 import { Route as Char123LocaleChar125authSignupRouteImport } from './routes/{-$locale}/(auth)/signup'
 import { Route as Char123LocaleChar125authVerifyEmailRouteImport } from './routes/{-$locale}/(auth)/verify-email'
+import { Route as Char123LocaleChar125DevPrintRouteImport } from './routes/{-$locale}/dev.print'
 import { Route as Char123LocaleChar125RCodeRouteImport } from './routes/{-$locale}/r.$code'
 import { Route as Char123LocaleChar125appuserAccountRouteRouteImport } from './routes/{-$locale}/(app)/(user)/account/route'
 import { Route as Char123LocaleChar125appuserFeedbackRouteImport } from './routes/{-$locale}/(app)/(user)/feedback'
@@ -172,10 +177,28 @@ const Char123LocaleChar125appFaqRoute =
     path: '/faq',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appForParentsRoute =
+  Char123LocaleChar125appForParentsRouteImport.update({
+    id: '/for-parents',
+    path: '/for-parents',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appLunarNewYearRoute =
+  Char123LocaleChar125appLunarNewYearRouteImport.update({
+    id: '/lunar-new-year',
+    path: '/lunar-new-year',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appPricesRoute =
   Char123LocaleChar125appPricesRouteImport.update({
     id: '/prices',
     path: '/prices',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appPrintablesRoute =
+  Char123LocaleChar125appPrintablesRouteImport.update({
+    id: '/printables',
+    path: '/printables',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appPrivacyRoute =
@@ -194,6 +217,12 @@ const Char123LocaleChar125appWorkshopRoute =
   Char123LocaleChar125appWorkshopRouteImport.update({
     id: '/workshop',
     path: '/workshop',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appXiangqiForKidsRoute =
+  Char123LocaleChar125appXiangqiForKidsRouteImport.update({
+    id: '/xiangqi-for-kids',
+    path: '/xiangqi-for-kids',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appXiangqiVsChessRoute =
@@ -237,6 +266,12 @@ const Char123LocaleChar125authVerifyEmailRoute =
     id: '/verify-email',
     path: '/verify-email',
     getParentRoute: () => Char123LocaleChar125authRouteRoute,
+  } as any)
+const Char123LocaleChar125DevPrintRoute =
+  Char123LocaleChar125DevPrintRouteImport.update({
+    id: '/dev/print',
+    path: '/dev/print',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125RCodeRoute =
   Char123LocaleChar125RCodeRouteImport.update({
@@ -371,10 +406,14 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
+  '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
+  '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
+  '/{-$locale}/xiangqi-for-kids': typeof Char123LocaleChar125appXiangqiForKidsRoute
   '/{-$locale}/xiangqi-vs-chess': typeof Char123LocaleChar125appXiangqiVsChessRoute
   '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
   '/{-$locale}/login': typeof Char123LocaleChar125authLoginRoute
@@ -382,6 +421,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/signin': typeof Char123LocaleChar125authSigninRoute
   '/{-$locale}/signup': typeof Char123LocaleChar125authSignupRoute
   '/{-$locale}/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
+  '/{-$locale}/dev/print': typeof Char123LocaleChar125DevPrintRoute
   '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/panel/': typeof adminPanelIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125appIndexRoute
@@ -421,10 +461,14 @@ export interface FileRoutesByTo {
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
+  '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
+  '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
+  '/{-$locale}/xiangqi-for-kids': typeof Char123LocaleChar125appXiangqiForKidsRoute
   '/{-$locale}/xiangqi-vs-chess': typeof Char123LocaleChar125appXiangqiVsChessRoute
   '/{-$locale}/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
   '/{-$locale}/login': typeof Char123LocaleChar125authLoginRoute
@@ -432,6 +476,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/signin': typeof Char123LocaleChar125authSigninRoute
   '/{-$locale}/signup': typeof Char123LocaleChar125authSignupRoute
   '/{-$locale}/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
+  '/{-$locale}/dev/print': typeof Char123LocaleChar125DevPrintRoute
   '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/panel': typeof adminPanelIndexRoute
   '/{-$locale}/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
@@ -473,10 +518,14 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/(app)/about': typeof Char123LocaleChar125appAboutRoute
   '/{-$locale}/(app)/faq': typeof Char123LocaleChar125appFaqRoute
+  '/{-$locale}/(app)/for-parents': typeof Char123LocaleChar125appForParentsRoute
+  '/{-$locale}/(app)/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/(app)/prices': typeof Char123LocaleChar125appPricesRoute
+  '/{-$locale}/(app)/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/(app)/privacy': typeof Char123LocaleChar125appPrivacyRoute
   '/{-$locale}/(app)/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/(app)/workshop': typeof Char123LocaleChar125appWorkshopRoute
+  '/{-$locale}/(app)/xiangqi-for-kids': typeof Char123LocaleChar125appXiangqiForKidsRoute
   '/{-$locale}/(app)/xiangqi-vs-chess': typeof Char123LocaleChar125appXiangqiVsChessRoute
   '/{-$locale}/(auth)/forget-password': typeof Char123LocaleChar125authForgetPasswordRoute
   '/{-$locale}/(auth)/login': typeof Char123LocaleChar125authLoginRoute
@@ -484,6 +533,7 @@ export interface FileRoutesById {
   '/{-$locale}/(auth)/signin': typeof Char123LocaleChar125authSigninRoute
   '/{-$locale}/(auth)/signup': typeof Char123LocaleChar125authSignupRoute
   '/{-$locale}/(auth)/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
+  '/{-$locale}/dev/print': typeof Char123LocaleChar125DevPrintRoute
   '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/(admin)/panel/': typeof adminPanelIndexRoute
   '/{-$locale}/(app)/': typeof Char123LocaleChar125appIndexRoute
@@ -526,10 +576,14 @@ export interface FileRouteTypes {
     | '/{-$locale}/404'
     | '/{-$locale}/about'
     | '/{-$locale}/faq'
+    | '/{-$locale}/for-parents'
+    | '/{-$locale}/lunar-new-year'
     | '/{-$locale}/prices'
+    | '/{-$locale}/printables'
     | '/{-$locale}/privacy'
     | '/{-$locale}/terms'
     | '/{-$locale}/workshop'
+    | '/{-$locale}/xiangqi-for-kids'
     | '/{-$locale}/xiangqi-vs-chess'
     | '/{-$locale}/forget-password'
     | '/{-$locale}/login'
@@ -537,6 +591,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/signin'
     | '/{-$locale}/signup'
     | '/{-$locale}/verify-email'
+    | '/{-$locale}/dev/print'
     | '/{-$locale}/r/$code'
     | '/panel/'
     | '/{-$locale}/'
@@ -576,10 +631,14 @@ export interface FileRouteTypes {
     | '/{-$locale}/404'
     | '/{-$locale}/about'
     | '/{-$locale}/faq'
+    | '/{-$locale}/for-parents'
+    | '/{-$locale}/lunar-new-year'
     | '/{-$locale}/prices'
+    | '/{-$locale}/printables'
     | '/{-$locale}/privacy'
     | '/{-$locale}/terms'
     | '/{-$locale}/workshop'
+    | '/{-$locale}/xiangqi-for-kids'
     | '/{-$locale}/xiangqi-vs-chess'
     | '/{-$locale}/forget-password'
     | '/{-$locale}/login'
@@ -587,6 +646,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/signin'
     | '/{-$locale}/signup'
     | '/{-$locale}/verify-email'
+    | '/{-$locale}/dev/print'
     | '/{-$locale}/r/$code'
     | '/panel'
     | '/{-$locale}/feedback'
@@ -627,10 +687,14 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/404'
     | '/{-$locale}/(app)/about'
     | '/{-$locale}/(app)/faq'
+    | '/{-$locale}/(app)/for-parents'
+    | '/{-$locale}/(app)/lunar-new-year'
     | '/{-$locale}/(app)/prices'
+    | '/{-$locale}/(app)/printables'
     | '/{-$locale}/(app)/privacy'
     | '/{-$locale}/(app)/terms'
     | '/{-$locale}/(app)/workshop'
+    | '/{-$locale}/(app)/xiangqi-for-kids'
     | '/{-$locale}/(app)/xiangqi-vs-chess'
     | '/{-$locale}/(auth)/forget-password'
     | '/{-$locale}/(auth)/login'
@@ -638,6 +702,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(auth)/signin'
     | '/{-$locale}/(auth)/signup'
     | '/{-$locale}/(auth)/verify-email'
+    | '/{-$locale}/dev/print'
     | '/{-$locale}/r/$code'
     | '/(admin)/panel/'
     | '/{-$locale}/(app)/'
@@ -820,11 +885,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appFaqRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/for-parents': {
+      id: '/{-$locale}/(app)/for-parents'
+      path: '/for-parents'
+      fullPath: '/{-$locale}/for-parents'
+      preLoaderRoute: typeof Char123LocaleChar125appForParentsRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/lunar-new-year': {
+      id: '/{-$locale}/(app)/lunar-new-year'
+      path: '/lunar-new-year'
+      fullPath: '/{-$locale}/lunar-new-year'
+      preLoaderRoute: typeof Char123LocaleChar125appLunarNewYearRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/prices': {
       id: '/{-$locale}/(app)/prices'
       path: '/prices'
       fullPath: '/{-$locale}/prices'
       preLoaderRoute: typeof Char123LocaleChar125appPricesRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/printables': {
+      id: '/{-$locale}/(app)/printables'
+      path: '/printables'
+      fullPath: '/{-$locale}/printables'
+      preLoaderRoute: typeof Char123LocaleChar125appPrintablesRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/privacy': {
@@ -846,6 +932,13 @@ declare module '@tanstack/react-router' {
       path: '/workshop'
       fullPath: '/{-$locale}/workshop'
       preLoaderRoute: typeof Char123LocaleChar125appWorkshopRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/xiangqi-for-kids': {
+      id: '/{-$locale}/(app)/xiangqi-for-kids'
+      path: '/xiangqi-for-kids'
+      fullPath: '/{-$locale}/xiangqi-for-kids'
+      preLoaderRoute: typeof Char123LocaleChar125appXiangqiForKidsRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/xiangqi-vs-chess': {
@@ -896,6 +989,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/{-$locale}/verify-email'
       preLoaderRoute: typeof Char123LocaleChar125authVerifyEmailRouteImport
       parentRoute: typeof Char123LocaleChar125authRouteRoute
+    }
+    '/{-$locale}/dev/print': {
+      id: '/{-$locale}/dev/print'
+      path: '/dev/print'
+      fullPath: '/{-$locale}/dev/print'
+      preLoaderRoute: typeof Char123LocaleChar125DevPrintRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/r/$code': {
       id: '/{-$locale}/r/$code'
@@ -1065,10 +1165,14 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125app404Route: typeof Char123LocaleChar125app404Route
   Char123LocaleChar125appAboutRoute: typeof Char123LocaleChar125appAboutRoute
   Char123LocaleChar125appFaqRoute: typeof Char123LocaleChar125appFaqRoute
+  Char123LocaleChar125appForParentsRoute: typeof Char123LocaleChar125appForParentsRoute
+  Char123LocaleChar125appLunarNewYearRoute: typeof Char123LocaleChar125appLunarNewYearRoute
   Char123LocaleChar125appPricesRoute: typeof Char123LocaleChar125appPricesRoute
+  Char123LocaleChar125appPrintablesRoute: typeof Char123LocaleChar125appPrintablesRoute
   Char123LocaleChar125appPrivacyRoute: typeof Char123LocaleChar125appPrivacyRoute
   Char123LocaleChar125appTermsRoute: typeof Char123LocaleChar125appTermsRoute
   Char123LocaleChar125appWorkshopRoute: typeof Char123LocaleChar125appWorkshopRoute
+  Char123LocaleChar125appXiangqiForKidsRoute: typeof Char123LocaleChar125appXiangqiForKidsRoute
   Char123LocaleChar125appXiangqiVsChessRoute: typeof Char123LocaleChar125appXiangqiVsChessRoute
   Char123LocaleChar125appIndexRoute: typeof Char123LocaleChar125appIndexRoute
   Char123LocaleChar125appuserAccountRouteRoute: typeof Char123LocaleChar125appuserAccountRouteRouteWithChildren
@@ -1092,10 +1196,18 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125app404Route: Char123LocaleChar125app404Route,
     Char123LocaleChar125appAboutRoute: Char123LocaleChar125appAboutRoute,
     Char123LocaleChar125appFaqRoute: Char123LocaleChar125appFaqRoute,
+    Char123LocaleChar125appForParentsRoute:
+      Char123LocaleChar125appForParentsRoute,
+    Char123LocaleChar125appLunarNewYearRoute:
+      Char123LocaleChar125appLunarNewYearRoute,
     Char123LocaleChar125appPricesRoute: Char123LocaleChar125appPricesRoute,
+    Char123LocaleChar125appPrintablesRoute:
+      Char123LocaleChar125appPrintablesRoute,
     Char123LocaleChar125appPrivacyRoute: Char123LocaleChar125appPrivacyRoute,
     Char123LocaleChar125appTermsRoute: Char123LocaleChar125appTermsRoute,
     Char123LocaleChar125appWorkshopRoute: Char123LocaleChar125appWorkshopRoute,
+    Char123LocaleChar125appXiangqiForKidsRoute:
+      Char123LocaleChar125appXiangqiForKidsRoute,
     Char123LocaleChar125appXiangqiVsChessRoute:
       Char123LocaleChar125appXiangqiVsChessRoute,
     Char123LocaleChar125appIndexRoute: Char123LocaleChar125appIndexRoute,
@@ -1162,6 +1274,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125appRouteRoute: typeof Char123LocaleChar125appRouteRouteWithChildren
   Char123LocaleChar125authRouteRoute: typeof Char123LocaleChar125authRouteRouteWithChildren
   Char123LocaleChar125AiRoute: typeof Char123LocaleChar125AiRoute
+  Char123LocaleChar125DevPrintRoute: typeof Char123LocaleChar125DevPrintRoute
   Char123LocaleChar125RCodeRoute: typeof Char123LocaleChar125RCodeRoute
 }
 
@@ -1172,6 +1285,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125authRouteRoute:
       Char123LocaleChar125authRouteRouteWithChildren,
     Char123LocaleChar125AiRoute: Char123LocaleChar125AiRoute,
+    Char123LocaleChar125DevPrintRoute: Char123LocaleChar125DevPrintRoute,
     Char123LocaleChar125RCodeRoute: Char123LocaleChar125RCodeRoute,
   }
 

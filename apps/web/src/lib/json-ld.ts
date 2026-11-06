@@ -255,6 +255,72 @@ export function articleSchema(
   };
 }
 
+export interface CollectionTexts {
+  /** The page's H1. */
+  name: string;
+  description: string;
+  /** Each file: name, description, the PDF and its preview (site paths). */
+  items: {
+    name: string;
+    description: string;
+    file: string;
+    image: string;
+    /** Printed in one language only (certificates); else both. */
+    language?: AppLocale;
+  }[];
+  modified: string;
+}
+
+/**
+ * /printables: a CollectionPage whose main entity is the list of files
+ * (ItemList of DigitalDocument PDFs, each with its preview picture).
+ */
+export function collectionPageSchema(
+  locale: AppLocale,
+  path: string,
+  t: CollectionTexts
+): Schema[] {
+  const url = absoluteUrl(path, locale);
+  const listId = `${url}#files`;
+  return [
+    {
+      "@context": CONTEXT,
+      "@type": "CollectionPage",
+      "@id": `${url}#page`,
+      name: t.name,
+      description: t.description,
+      url,
+      inLanguage: IN_LANGUAGE[locale],
+      dateModified: t.modified,
+      isPartOf: { "@id": websiteId(locale) },
+      publisher: { "@id": ORG_ID },
+      mainEntity: { "@id": listId },
+    },
+    {
+      "@context": CONTEXT,
+      "@type": "ItemList",
+      "@id": listId,
+      itemListElement: t.items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "DigitalDocument",
+          name: item.name,
+          description: item.description,
+          url: absoluteUrl(item.file, "en"),
+          encodingFormat: "application/pdf",
+          image: absoluteUrl(item.image, "en"),
+          inLanguage: item.language
+            ? IN_LANGUAGE[item.language]
+            : ["zh-CN", "en"],
+          isAccessibleForFree: true,
+          author: { "@id": PERSON_ID },
+        },
+      })),
+    },
+  ];
+}
+
 /** A game (Chess, Xiangqi) as the `about` of an article. */
 export const gameThing = (variant: "chess" | "xiangqi"): Schema => ({
   "@type": "Thing",
