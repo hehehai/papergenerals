@@ -85,6 +85,17 @@ export const STICKER_IDS = [
   "haha",
   "flame",
   "rainbow",
+  "witchhat",
+  "ghost",
+  "bat",
+  "candy",
+  "antlers",
+  "candycane",
+  "bell",
+  "snowflake",
+  "tigerhat",
+  "tangerine",
+  "yuanbao",
 ] as const;
 export type StickerId = (typeof STICKER_IDS)[number];
 export const MAX_STICKERS = 8;
