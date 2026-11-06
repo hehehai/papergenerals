@@ -31,6 +31,7 @@ import {
   stickerIdsOf,
 } from "@/game/stickers";
 import { useStickerText } from "@/game/stickers/sticker-text";
+import { seasonalThemes, withSeasonalFirst } from "@/game/stickers/holidays";
 import { DECOR_THEMES, type DecorTheme } from "@/game/stickers/themes";
 import { CaptureIcon } from "./workshop-ui";
 
@@ -123,15 +124,23 @@ export function DecorControls({
   }
   const cat =
     STICKER_CATEGORIES.find((c) => c.id === tab) ?? STICKER_CATEGORIES[0];
+  // 应节: a holiday near today puts its theme first, with a badge (the
+  // workshop renders on the client only, so `new Date()` is the device's).
+  const [seasonal] = useState(() => seasonalThemes());
+  const themes = withSeasonalFirst(DECOR_THEMES, seasonal);
   return (
     <>
       <Section title={c.themes} note={c.themesNote}>
-        <div className="flex flex-wrap gap-2 pb-1" data-testid="decor-themes">
-          {DECOR_THEMES.map((t) => (
+        <div
+          className="flex flex-wrap gap-2 pt-2.5 pb-1"
+          data-testid="decor-themes"
+        >
+          {themes.map((t) => (
             <button
               key={t.id}
               type="button"
               data-theme={t.id}
+              data-seasonal={seasonal.includes(t.id) || undefined}
               onClick={() => onTheme(t)}
               className="dd-focus relative isolate shrink-0 px-3 py-1 font-hand text-xl whitespace-nowrap transition-transform hover:-rotate-2"
             >
@@ -145,6 +154,11 @@ export function DecorControls({
               />
               {t.emoji ? `${t.emoji} ` : ""}
               {text.theme(t.id)}
+              {seasonal.includes(t.id) && (
+                <span className="absolute -top-2.5 -right-2 rotate-6 rounded-full border border-[#c92a2a] bg-[#fff0f0] px-1.5 font-hand text-sm leading-5 text-[#c92a2a] shadow-sm">
+                  {c.inSeason}
+                </span>
+              )}
             </button>
           ))}
           <button
