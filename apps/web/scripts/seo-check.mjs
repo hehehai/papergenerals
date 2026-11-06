@@ -12,11 +12,16 @@
  *   server-rendered text, <img alt>, JSON-LD (parses, schema.org types
  *   with their required fields, the types each page should carry, FAQ
  *   answers visible on the page);
- * - content pages (SEO_PAGES `article`: rules, checkmates, famous games):
- *   Article (author Person, dateModified = lastmod) + BreadcrumbList, at
- *   least 1200 Chinese / 5000 English characters of text, diagrams that
- *   exist (WebP, width and height), links to a lesson and to /ai, and the
- *   whole move list of a famous game (`data-ply` = `article.plies`);
+ * - content pages (SEO_PAGES `article`: rules, checkmates, famous games,
+ *   guides): Article (author Person, dateModified = lastmod) +
+ *   BreadcrumbList, at least 1200 Chinese / 5000 English characters of
+ *   text, pictures that exist (WebP, width and height: diagrams, printable
+ *   previews, screenshots), links to a lesson and to /ai, and the whole
+ *   move list of a famous game (`data-ply` = `article.plies`);
+ * - collection pages (SEO_PAGES `collection`: /printables): CollectionPage
+ *   + ItemList of the files + BreadcrumbList, previews with width and
+ *   height; on every page, each linked PDF answers 200 application/pdf
+ *   with a Cache-Control;
  * - pages that must stay out of search (rooms, sign-in, offline, 404 —
  *   also content pages that don't exist, /games/chess/nope):
  *   noindex, no canonical;
@@ -73,6 +78,7 @@ const EXPECTED_LD = {
   "/learn": ["ItemList"],
   "/learn/xiangqi": ["Course", "BreadcrumbList"],
   "/learn/chess": ["Course", "BreadcrumbList"],
+  "/printables": ["CollectionPage", "ItemList", "BreadcrumbList"],
 };
 /** Pages that must answer noindex (examples of each kind). */
 const NOINDEX_PAGES = [
@@ -310,6 +316,7 @@ const REQUIRED = {
   FAQPage: ["mainEntity"],
   BreadcrumbList: ["itemListElement"],
   ItemList: ["itemListElement"],
+  CollectionPage: ["name", "description", "url", "inLanguage", "mainEntity"],
   Article: [
     "headline",
     "description",
@@ -429,26 +436,33 @@ function checkLd(where, items, doc, page) {
  * the whole move list in the HTML.
  */
 const checkedDiagrams = new Set();
-async function checkArticle(where, page, locale, doc, ld) {
-  for (const t of ["Article", "BreadcrumbList"])
-    if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
-  const length = [...doc.text].length;
-  if (length < (locale === "zh" ? 1200 : 5000))
-    fail(where, `article text only ${length} characters`);
-  const figures = doc.imgs.filter((i) => i.src?.startsWith("/images/content/"));
-  if (!figures.length) fail(where, "no diagram (<img src=/images/content/…>)");
-  for (const img of figures) {
+/** Pictures of content pages: diagrams, printable previews, screenshots. */
+const PICTURE = /^\/images\/(content|printables|guides)\//;
+async function checkPictures(where, doc) {
+  const pictures = doc.imgs.filter((i) => PICTURE.test(i.src ?? ""));
+  if (!pictures.length)
+    fail(where, "no picture (<img src=/images/content|printables|guides/…>)");
+  for (const img of pictures) {
     if (!img.width || !img.height)
-      fail(where, `diagram without width / height: ${img.src}`);
+      fail(where, `picture without width / height: ${img.src}`);
     if (checkedDiagrams.has(img.src)) continue;
     checkedDiagrams.add(img.src);
     const { res } = await get(BASE + img.src);
     if (res.status !== 200 || res.headers.get("content-type") !== "image/webp")
       fail(
         where,
-        `diagram ${img.src}: ${res.status} ${res.headers.get("content-type")}`
+        `picture ${img.src}: ${res.status} ${res.headers.get("content-type")}`
       );
   }
+}
+
+async function checkArticle(where, page, locale, doc, ld) {
+  for (const t of ["Article", "BreadcrumbList"])
+    if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
+  const length = [...doc.text].length;
+  if (length < (locale === "zh" ? 1200 : 5000))
+    fail(where, `article text only ${length} characters`);
+  await checkPictures(where, doc);
   const paths = doc.hrefs.map((h) => {
     const p = h.replace(SITE, "").split(/[?#]/)[0];
     return p.replace(/^\/zh(?=\/|$)/, "") || "/";
@@ -461,6 +475,48 @@ async function checkArticle(where, page, locale, doc, ld) {
       where,
       `move list has ${doc.plies} plies (want ${page.article.plies})`
     );
+}
+
+/**
+ * Collection pages (SEO_PAGES `collection`: /printables): the list of files
+ * in the structured data, a text worth reading, previews with sizes.
+ */
+async function checkCollection(where, locale, doc, ld) {
+  for (const t of ["CollectionPage", "ItemList", "BreadcrumbList"])
+    if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
+  const length = [...doc.text].length;
+  if (length < (locale === "zh" ? 800 : 3000))
+    fail(where, `collection text only ${length} characters`);
+  await checkPictures(where, doc);
+  if (!doc.hrefs.some((h) => h.endsWith(".pdf"))) fail(where, "no PDF linked");
+}
+
+/** Every PDF a page links: 200, application/pdf, cached. */
+const checkedFiles = new Map();
+async function checkFiles(where, doc) {
+  for (const href of new Set(doc.hrefs.filter((h) => h.endsWith(".pdf")))) {
+    if (!href.startsWith("/printables/")) {
+      fail(where, `PDF outside /printables/: ${href}`);
+      continue;
+    }
+    if (!checkedFiles.has(href))
+      checkedFiles.set(
+        href,
+        fetch(BASE + href, { method: "HEAD", redirect: "manual" }).then(
+          (res) => {
+            const type = res.headers.get("content-type") ?? "";
+            const cache = res.headers.get("cache-control") ?? "";
+            if (res.status !== 200 || !type.startsWith("application/pdf"))
+              return `PDF ${href}: ${res.status} ${type}`;
+            if (!/max-age=\d+/.test(cache))
+              return `PDF ${href}: no Cache-Control max-age (${cache})`;
+            return null;
+          }
+        )
+      );
+    const problem = await checkedFiles.get(href);
+    if (problem) fail(where, problem);
+  }
 }
 
 // ------------------------------------------------------------- fetching
@@ -616,6 +672,8 @@ for (const page of SEO_PAGES)
         fail(where, `<img> without alt: ${img.src?.slice(0, 60)}`);
     const ld = checkLd(where, doc.ld, doc, page.path);
     if (page.article) await checkArticle(where, page, locale, doc, ld);
+    if (page.collection) await checkCollection(where, locale, doc, ld);
+    await checkFiles(where, doc);
     rows.push({
       page: url,
       title,

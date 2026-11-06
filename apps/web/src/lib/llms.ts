@@ -14,6 +14,7 @@ import { getIntlayer } from "intlayer";
 import { plainText } from "@/content/markup";
 import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
 import { OPERA_GAME } from "@/content/games/chess/opera-game";
+import { PAPERS, PRINTABLES, pdfPath } from "@/content/printables";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { SEO_PAGES } from "@/lib/seo-pages";
 
@@ -42,6 +43,10 @@ function texts(locale: AppLocale) {
     checkmates: getIntlayer("checkmates-xiangqi-page", locale),
     vs: getIntlayer("xiangqi-vs-chess-page", locale),
     opera: getIntlayer("game-opera-game-page", locale),
+    kids: getIntlayer("xiangqi-for-kids-page", locale),
+    parents: getIntlayer("for-parents-page", locale),
+    printables: getIntlayer("printables-page", locale),
+    lunar: getIntlayer("lunar-new-year-page", locale),
   };
 }
 
@@ -86,6 +91,13 @@ function pageLinks(locale: AppLocale): string[] {
     `## ${h.famous}`,
     "",
     line(t.opera.title, "/games/chess/opera-game", t.opera.meta.description),
+    "",
+    `## ${h.families}`,
+    "",
+    line(t.kids.title, "/xiangqi-for-kids", t.kids.meta.description),
+    line(t.parents.title, "/for-parents", t.parents.meta.description),
+    line(t.printables.title, "/printables", t.printables.meta.description),
+    line(t.lunar.title, "/lunar-new-year", t.lunar.meta.description),
     "",
     `## ${h.about}`,
     "",
@@ -329,6 +341,97 @@ function articles(locale: AppLocale): string[] {
     "",
     ...OPERA_GAME.sources.map((src) => `- ${src.name}: ${src.url}`),
     "",
+    ...families(locale),
+  ];
+}
+
+/** The pages for parents and teachers in full, and the printable files. */
+function families(locale: AppLocale): string[] {
+  const t = texts(locale);
+  const h = HEAD[locale];
+  const colon = h.colon;
+  const heading = (title: unknown, path: string, lead: unknown) => [
+    `### ${s(title)}`,
+    "",
+    url(path, locale),
+    "",
+    plainText(s(lead)),
+    "",
+  ];
+  const section = (title: unknown, body: string[]) => [
+    `#### ${s(title)}`,
+    "",
+    ...body,
+  ];
+  const k = t.kids;
+  const p = t.parents;
+  const l = t.lunar;
+  const pr = t.printables;
+  const shown = PRINTABLES.filter((x) => !x.lang || x.lang === locale);
+  return [
+    ...heading(k.title, "/xiangqi-for-kids", k.lead),
+    ...section(k.age.heading, paras(k.age.paragraphs)),
+    ...section(k.order.heading, [
+      ...paras([k.order.intro]),
+      ...k.order.steps.map((x, i) => `${i + 1}. ${plainText(s(x))}`),
+      "",
+      ...paras([k.order.after]),
+    ]),
+    ...section(k.puzzle.heading, paras([k.puzzle.intro, k.puzzle.more])),
+    ...k.sections.flatMap((sec) => section(sec.heading, paras(sec.paragraphs))),
+    ...section(
+      k.trouble.heading,
+      k.trouble.items.flatMap((x) => [
+        `- ${s(x.problem)}${colon}${plainText(s(x.fix))}`,
+      ])
+    ),
+    "",
+    ...section(k.next.heading, paras(k.next.paragraphs)),
+    ...heading(p.title, "/for-parents", p.lead),
+    ...p.sections.flatMap((sec) => section(sec.heading, paras(sec.paragraphs))),
+    ...section(p.safety.heading, [
+      ...paras([p.safety.intro]),
+      ...p.safety.items.map(
+        (x) => `- ${s(x.title)}${colon}${plainText(s(x.text))}`
+      ),
+      "",
+    ]),
+    ...section(p.parentsCan.heading, [
+      ...p.parentsCan.items.map((x) => `- ${plainText(s(x))}`),
+      "",
+    ]),
+    ...section(p.contact.heading, paras(p.contact.paragraphs)),
+    ...heading(l.title, "/lunar-new-year", l.lead),
+    ...section(l.when.heading, paras(l.when.paragraphs)),
+    ...l.activities.items.flatMap((x) => section(x.title, paras(x.paragraphs))),
+    ...section(l.classroom.heading, [
+      ...paras([l.classroom.intro]),
+      `${s(l.classroom.prep.title)}${colon}`,
+      ...l.classroom.prep.items.map((x) => `- ${plainText(s(x))}`),
+      "",
+      ...l.classroom.steps.map(
+        (x) => `- ${s(x.time)} · ${s(x.title)}${colon}${plainText(s(x.text))}`
+      ),
+      "",
+      ...paras([l.classroom.tips]),
+    ]),
+    ...heading(pr.title, "/printables", pr.lead),
+    ...section(h.files, [
+      ...shown.map((x) => {
+        const w =
+          pr.items[
+            (x.lang ? x.id.slice(0, -3) : x.id) as keyof typeof pr.items
+          ];
+        const files = PAPERS.map(
+          (paper) => `${paper.toUpperCase()} ${site.url}${pdfPath(x.id, paper)}`
+        ).join(" · ");
+        return `- ${s(w.name)}${colon}${plainText(s(w.text))} (${files})`;
+      }),
+      "",
+    ]),
+    ...pr.sections.flatMap((sec) =>
+      section(sec.heading, paras(sec.paragraphs))
+    ),
   ];
 }
 

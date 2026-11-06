@@ -9,6 +9,10 @@ import opera from "@/components/features/content/game-opera-game.content";
 import rulesChess from "@/components/features/content/rules-chess.content";
 import rulesXiangqi from "@/components/features/content/rules-xiangqi.content";
 import vs from "@/components/features/content/xiangqi-vs-chess.content";
+import forParents from "@/components/features/content/for-parents.content";
+import kids from "@/components/features/content/xiangqi-for-kids.content";
+import lunar from "@/components/features/content/lunar-new-year.content";
+import printables from "@/components/features/printables/printables.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -30,7 +34,17 @@ function texts(node: unknown, out: Pair[] = []): Pair[] {
   return out;
 }
 
-const DICTS = { rulesXiangqi, rulesChess, checkmates, vs, opera };
+const DICTS = {
+  rulesXiangqi,
+  rulesChess,
+  checkmates,
+  vs,
+  opera,
+  kids,
+  forParents,
+  lunar,
+  printables,
+};
 
 /** Anchors each content page has (section ids, pattern ids…). */
 const ANCHORS: Record<string, Set<string>> = {
@@ -50,6 +64,35 @@ const ANCHORS: Record<string, Set<string>> = {
     "replay",
     "moves",
     ...opera.content.sections.map((s) => s.id),
+  ]),
+  "/xiangqi-for-kids": new Set([
+    "age",
+    "order",
+    "try",
+    "trouble",
+    "next",
+    ...kids.content.sections.map((s) => s.id),
+  ]),
+  "/for-parents": new Set([
+    "safety",
+    "what-you-can-do",
+    "contact",
+    ...forParents.content.sections.map((s) => s.id),
+  ]),
+  "/lunar-new-year": new Set([
+    "when",
+    "activities",
+    "classroom",
+    "more",
+    ...lunar.content.activities.items.map((s) => s.id),
+  ]),
+  "/printables": new Set([
+    "play",
+    "coloring",
+    "template",
+    "certificate",
+    ...Object.keys(printables.content.items),
+    ...printables.content.sections.map((s) => s.id),
   ]),
 };
 const STEPS: Record<string, Set<string>> = {

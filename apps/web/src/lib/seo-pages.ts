@@ -20,14 +20,20 @@ export interface SeoPage {
    * to /ai — the SEO check holds them to that. `published`: first day online.
    */
   article?: { published: string; plies?: number };
+  /**
+   * Collection pages (/printables): CollectionPage + ItemList of files
+   * instead of an Article; the SEO check fetches every PDF linked and
+   * every preview picture. `published`: first day online.
+   */
+  collection?: { published: string };
 }
 
 export const SEO_PAGES: SeoPage[] = [
-  { path: "/", lastmod: "2026-11-04", changefreq: "weekly", priority: 1 },
+  { path: "/", lastmod: "2026-11-06", changefreq: "weekly", priority: 1 },
   { path: "/ai", lastmod: "2026-11-04", changefreq: "monthly", priority: 0.9 },
   {
     path: "/learn",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.9,
   },
@@ -51,7 +57,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/faq",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.7,
   },
@@ -64,14 +70,14 @@ export const SEO_PAGES: SeoPage[] = [
   // Content pages (docs/内容页开发.md).
   {
     path: "/rules/xiangqi",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
   },
   {
     path: "/rules/chess",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -85,7 +91,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/xiangqi-vs-chess",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-04" },
@@ -97,6 +103,35 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.6,
     // The move list on the page has this many plies.
     article: { published: "2026-11-04", plies: 33 },
+  },
+  // Second batch (2026-11): children, parents, printables, Lunar New Year.
+  {
+    path: "/xiangqi-for-kids",
+    lastmod: "2026-11-06",
+    changefreq: "monthly",
+    priority: 0.8,
+    article: { published: "2026-11-06" },
+  },
+  {
+    path: "/for-parents",
+    lastmod: "2026-11-06",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-06" },
+  },
+  {
+    path: "/printables",
+    lastmod: "2026-11-06",
+    changefreq: "monthly",
+    priority: 0.7,
+    collection: { published: "2026-11-06" },
+  },
+  {
+    path: "/lunar-new-year",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06" },
   },
   {
     path: "/privacy",
