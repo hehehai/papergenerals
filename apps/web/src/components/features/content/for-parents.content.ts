@@ -47,8 +47,8 @@ const forParentsPage = {
             en: "**There's no right age.** What matters more is whether your child can sit with a game for ten or fifteen minutes, tell straight from diagonal, and want another go after losing. Our rule of thumb (experience, not research): four- and five-year-olds can start with naming pieces and setting up the board, and move on to whole games once they can sit still.",
           }),
           t({
-            zh: "**先学哪一种**，看家里谁会下、身边谁在下：家里老人会下象棋、孩子在学中文，先学[中国象棋](/xiangqi-for-kids)很自然；学校有国际象棋社，就先学[国际象棋](/rules/chess)。两种棋的目标一样（抓住对方的王），很多棋子是「亲戚」，学会一种，另一种会快很多。区别在[这一页](/xiangqi-vs-chess)。",
-            en: "**Which game first** depends on who your child can play with. If a grandparent plays xiangqi or your child is learning Chinese, [xiangqi](/xiangqi-for-kids) is a natural start; if school has a chess club, start with [chess](/rules/chess). Both games share the same goal (trap the king), many pieces are relatives, and learning one makes the other much quicker. The differences are explained [here](/xiangqi-vs-chess).",
+            zh: "**先学哪一种**，看家里谁会下、身边谁在下：家里老人会下象棋、孩子在学中文，先学[中国象棋](/xiangqi-for-kids)很自然；学校有国际象棋社，就先学[国际象棋](/rules/chess)。两种棋的目标一样（将死对方的将或王），很多棋子是「亲戚」，学会一种，另一种会快很多。区别在[这一页](/xiangqi-vs-chess)。",
+            en: "**Which game first** depends on who your child can play with. If a grandparent plays xiangqi or your child is learning Chinese, [xiangqi](/xiangqi-for-kids) is a natural start; if school has a chess club, start with [chess](/rules/chess). Both games share the same goal (checkmate the other side's General or king), many pieces are relatives, and learning one makes the other much quicker. The differences are explained [here](/xiangqi-vs-chess).",
           }),
           t({
             zh: "两门课程都在[学下棋](/learn)里：[中国象棋](/learn/xiangqi) 19 步、[国际象棋](/learn/chess) 20 步，每一步都有配音，最后和教学电脑下一盘拿证书。",
@@ -90,12 +90,12 @@ const forParentsPage = {
         heading: t({ zh: "屏幕时间", en: "Screen time" }),
         paragraphs: [
           t({
-            zh: "世界卫生组织（WHO）2019 年的建议：1 岁的孩子不建议久坐看屏幕；2 到 4 岁，久坐看屏幕的时间每天不超过 1 小时，越少越好（[原文](https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more)）。",
-            en: "The World Health Organization's 2019 guidelines: sedentary screen time is not recommended for one-year-olds, and for ages 2 to 4 it should be no more than one hour a day — less is better ([source](https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more)).",
+            zh: "世界卫生组织（WHO）2019 年针对 **5 岁以下**儿童的指南：1 岁以下不建议看屏幕，1 岁不建议久坐看屏幕；2 到 4 岁，久坐看屏幕的时间每天不超过 1 小时，越少越好。这份指南不管 5 岁以上的孩子（[原文](https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more)）。",
+            en: "The World Health Organization's 2019 guidelines are for **children under 5**: no screen time for babies under one, no sedentary screen time at age one, and for ages 2 to 4 no more than one hour a day — less is better. They don't cover older children ([source](https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more)).",
           }),
           t({
-            zh: "美国儿科学会（AAP）建议每个家庭一起定一份「家庭媒体计划」，比如吃饭时和睡前不用屏幕、给读书和户外活动、家庭游戏留出时间，大人自己也做榜样（[原文](https://www.healthychildren.org/English/family-life/Media/Pages/How-to-Make-a-Family-Media-Use-Plan.aspx)）。",
-            en: "The American Academy of Pediatrics suggests a family media plan: screen-free times such as meals and bedtime, room for reading, outdoor play and family games, and grown-ups setting the example ([source](https://www.healthychildren.org/English/family-life/Media/Pages/How-to-Make-a-Family-Media-Use-Plan.aspx)).",
+            zh: "美国儿科学会（AAP）建议每个家庭一起定一份「家庭媒体计划」，比如吃饭时、写作业时和睡前不用屏幕、给读书和户外活动、家庭游戏留出时间，大人自己也做榜样（[原文](https://www.healthychildren.org/English/family-life/Media/Pages/How-to-Make-a-Family-Media-Use-Plan.aspx)）。",
+            en: "The American Academy of Pediatrics suggests a family media plan: screen-free times such as meals, homework and bedtime, room for reading, outdoor play and family games, and grown-ups setting the example ([source](https://www.healthychildren.org/English/family-life/Media/Pages/How-to-Make-a-Family-Media-Use-Plan.aspx)).",
           }),
           t({
             zh: "下面是**我们的建议**，不是医学意见：一盘棋是个很好的停止点，约好「下完这一盘就休息」；能一起下就一起下，屏幕前多说话；有时候干脆不用屏幕——打印一套[纸棋盘和棋子](/printables)放在桌上，效果一样。",
@@ -140,8 +140,8 @@ const forParentsPage = {
             en: "New rooms are listed publicly by default",
           }),
           text: t({
-            zh: "和别人下棋要开房间。开房间时「公开到房间列表」**默认是打开的**：房间会出现在首页的房间列表里，陌生人也能点进来坐下。关掉它，就只有拿到链接、房间号或二维码的人才能进来。",
-            en: "Playing another person happens in a room. When you create one, “Show in the room list” is **switched on by default**: the room then appears in the list on the home page, and anyone can sit down. Switch it off and only people with the link, room code or QR code can come in.",
+            zh: "和别人下棋要开房间。开房间时「公开到房间列表」**默认是打开的**：房间会出现在首页的房间列表里，陌生人也能点进来坐下，列表里会显示房主的名字和手绘头像。关掉它，就只有拿到链接、房间号或二维码的人才能进来。",
+            en: "Playing another person happens in a room. When you create one, “Show in the room list” is **switched on by default**: the room then appears in the list on the home page, showing the host's name and drawn avatar, and anyone can sit down. Switch it off and only people with the link, room code or QR code can come in.",
           }),
         },
         {
@@ -160,8 +160,8 @@ const forParentsPage = {
             en: "Chat is filtered, but no filter is perfect",
           }),
           text: t({
-            zh: "房间里可以发快捷短语、贴图，也可以打字（每条最多 60 个字）。打的字会自动过滤：脏话、侮辱和色情的词会被打码；网址、联系方式（电话、微信号、QQ 号等）和广告整条发不出去。观众有自己的聊天频道，对局进行时下棋的人看不到观众的聊天。现在**还没有**举报或屏蔽某个人的按钮。",
-            en: "In a room players can send quick phrases, stickers and typed messages (up to 60 characters each). Typed messages are filtered automatically: swear words, insults and sexual words are blacked out, and a message with a web address, contact details (phone numbers, messaging IDs) or advertising is not sent at all. Spectators chat in their own channel, which the players can't see while their game is on. There is **no** report or block button yet.",
+            zh: "房间里可以发快捷短语、贴图，也可以打字（每条最多 60 个字）。打的字会自动过滤：脏话、侮辱和色情的词会被打码；网址、联系方式（电话、微信号、QQ 号等）和广告整条发不出去。下棋双方的聊天，观众也看得到；观众另有自己的聊天频道，对局进行时下棋的人看不到。现在**还没有**举报或屏蔽某个人的按钮。",
+            en: "In a room players can send quick phrases, stickers and typed messages (up to 60 characters each). Typed messages are filtered automatically: swear words, insults and sexual words are blacked out, and a message with a web address, contact details (phone numbers, messaging IDs) or advertising is not sent at all. Spectators can read the players' chat; they also have their own channel, which the players can't see while their game is on. There is **no** report or block button yet.",
           }),
         },
         {
@@ -180,8 +180,8 @@ const forParentsPage = {
             en: "Drawn pieces and uploaded pictures",
           }),
           text: t({
-            zh: "在[棋子工坊](/workshop)里画的棋子，可以放进自己的照片（「添加图片」）。保存时，做好的棋子图片会上传到网站（游客也一样），下棋时对手会看到它，除非开房间时关掉了「允许自绘棋子」，或者对手选了只看经典棋子。上传的图片**目前没有自动审核**，所以请不要把孩子的脸或其他能认出身份的照片做成棋子。",
-            en: "Pieces drawn in the [Piece Workshop](/workshop) can include your own photos (“+ Add image”). When the set is saved, the finished piece pictures are uploaded to the site (for guests too), and opponents see them during a game — unless “Allow hand-drawn pieces” was switched off for the room, or the opponent chose to see classic pieces only. Uploaded pictures are **not automatically checked** yet, so please don't turn photos of your child's face, or anything that identifies them, into pieces.",
+            zh: "在[棋子工坊](/workshop)里画的棋子，可以放进自己的照片（「添加图片」）。保存时，做好的棋子图片会上传到网站（游客也一样），下棋时对手和观众会看到它，除非开房间时关掉了「允许自绘棋子」，或者对手选了只看经典棋子。登录的用户，原始照片也会存在自己的账号下，别的用户看不到。上传的图片**目前没有自动审核**，所以请不要把孩子的脸或其他能认出身份的照片做成棋子。",
+            en: "Pieces drawn in the [Piece Workshop](/workshop) can include your own photos (“+ Add image”). When the set is saved, the finished piece pictures are uploaded to the site (for guests too), and opponents and spectators see them during a game — unless “Allow hand-drawn pieces” was switched off for the room, or the opponent chose to see classic pieces only. For signed-in users the original photo is also stored with their account, where other users can't see it. Uploaded pictures are **not automatically checked** yet, so please don't turn photos of your child's face, or anything that identifies them, into pieces.",
           }),
         },
         {
@@ -190,8 +190,8 @@ const forParentsPage = {
             en: "Accounts and the data we keep",
           }),
           text: t({
-            zh: "注册是选填的。不满 13 岁（或当地规定的年龄）的孩子，注册前请先问家长。注册后我们会保存邮箱、昵称、对局记录和画的棋子；网站用 Google Analytics 统计访问量，没有广告，也没有付费功能。详细的内容和删除办法见[隐私政策](/privacy)。",
-            en: "Accounts are optional. Children under 13 (or the age where you live) should ask a parent before signing up. With an account we keep the email address, nickname, game records and drawn pieces; the site uses Google Analytics to count visits, and has no ads and nothing to buy. The details, and how to delete everything, are in our [privacy policy](/privacy).",
+            zh: "注册是选填的。不满 13 岁（或当地规定的年龄）的孩子，注册前请先问家长。注册后我们会保存邮箱、昵称、对局记录和画的棋子；游客和有账号的人下棋，这盘棋（包括游客名字）也会记在对方的战绩里；网站用 Google Analytics 统计访问量，没有广告，也没有付费功能。详细的内容和删除办法见[隐私政策](/privacy)。",
+            en: "Accounts are optional. Children under 13 (or the age where you live) should ask a parent before signing up. With an account we keep the email address, nickname, game records and drawn pieces; when a guest plays someone with an account, that game (with the guest's name) is also kept in the other player's record; the site uses Google Analytics to count visits, and has no ads and nothing to buy. The details, and how to delete everything, are in our [privacy policy](/privacy).",
           }),
         },
       ],

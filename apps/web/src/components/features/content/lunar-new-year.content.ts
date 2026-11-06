@@ -19,7 +19,7 @@ const lunarNewYearPage = {
       }),
       description: t({
         zh: "2027 年春节是 2 月 6 日（羊年）。和远方的家人在线下一盘象棋、打印春节纸象棋、画自己的生肖棋子、讲楚河汉界的故事，附 30–45 分钟中文学校课堂流程。",
-        en: "Lunar New Year 2027 is February 6 (Year of the Goat). Play xiangqi with family far away, print a paper set, hear its stories — plus a 45-minute class plan.",
+        en: "Lunar New Year 2027 is February 6 (Year of the Goat). Play xiangqi with family far away, print a paper set, hear its stories, plus a 30–45 minute class plan.",
       }),
       ogAlt: t({
         zh: "春节和孩子下象棋：家庭活动和课堂活动",
@@ -41,8 +41,8 @@ const lunarNewYearPage = {
       }),
       paragraphs: [
         t({
-          zh: "农历正月初一是公历 **2027 年 2 月 6 日（星期六）**，这一年是**羊年**（丁未年）。春节的日子每年都不一样：2026 年是 2 月 17 日（马年），2028 年是 1 月 26 日（猴年）。（来源：[维基百科「春节」](https://en.wikipedia.org/wiki/Chinese_New_Year)）",
-          en: "The first day of the first lunar month is **Saturday, February 6, 2027**, the start of the **Year of the Goat** (also called the Sheep or Ram). The date moves every year: in 2026 it was February 17 (Horse), in 2028 it will be January 26 (Monkey). (Source: [Wikipedia, “Chinese New Year”](https://en.wikipedia.org/wiki/Chinese_New_Year))",
+          zh: "农历正月初一是公历 **2027 年 2 月 6 日（星期六）**，这一年是**羊年**（丁未年）。春节的日子每年都不一样：2026 年是 2 月 17 日（马年），2028 年是 1 月 26 日（猴年）。（来源：[维基百科「春节」](https://zh.wikipedia.org/wiki/%E6%98%A5%E8%8A%82)、英文维基百科[「Chinese New Year」](https://en.wikipedia.org/wiki/Chinese_New_Year)）",
+          en: "The first day of the first lunar month is **Saturday, February 6, 2027**, the start of the **Year of the Goat** (also called the Sheep or Ram). The date moves every year: in 2026 it was February 17 (Horse), in 2028 it will be January 26 (Monkey). (Source: [Wikipedia, “Chinese New Year”](https://en.wikipedia.org/wiki/Chinese_New_Year); in Chinese, [“Spring Festival”](https://zh.wikipedia.org/wiki/%E6%98%A5%E8%8A%82))",
         }),
       ],
     },
@@ -71,8 +71,8 @@ const lunarNewYearPage = {
               en: "On the [home page](/) choose “New room”, pick xiangqi, set the clock to “No clock”, and **switch off “Show in the room list”**. Then send the link, room code or QR code to grandma and grandpa. They open it and sit down opposite you: no sign-up, nothing to install.",
             }),
             t({
-              zh: "爷爷奶奶的浏览器是中文，看到的就是中文页面；孩子用英文页面也没关系，快捷短语（「你好！」「好棋！」）会按各自的语言显示。可以一边视频通话一边下。房间的安全设置见[家长指南](/for-parents)。",
-              en: "If their browser is in Chinese they get the site in Chinese, while your child can stay on English; quick phrases like “Hi!” and “Nice move!” show up in each player's own language. Keep a video call open next to the board. Room safety settings are explained in our [parents' guide](/for-parents).",
+              zh: "爷爷奶奶的浏览器是中文，看到的就是中文页面；孩子用英文页面也没关系，快捷短语（「你好！」「好棋！」）会按各自的语言显示。在微信里打不开，就点右上角选「在浏览器打开」；国内网速可能慢一点。可以一边视频通话一边下。房间的安全设置见[家长指南](/for-parents)。",
+              en: "If their browser is in Chinese they get the site in Chinese, while your child can stay on English; quick phrases like “Hi!” and “Nice move!” show up in each player's own language. If the link won't open inside WeChat, tap the menu at the top right and choose “Open in browser”; the site may load a little slower in mainland China. Keep a video call open next to the board. Room safety settings are explained in our [parents' guide](/for-parents).",
             }),
           ],
         },
@@ -118,8 +118,8 @@ const lunarNewYearPage = {
               en: "**The river.** Over two thousand years ago, two rivals fought for China: Xiang Yu of Chu and Liu Bang of Han. In 203 BC they agreed to split the land along a canal called the Hong Canal, near today's Xingyang in Henan — the west for Han, the east for Chu. Liu Bang won in the end and founded the Han dynasty. That is why the river across a xiangqi board is often labelled 楚河 汉界, “Chu River, Han Border”. The game itself took its final shape much later; the words were borrowed from the story. (Sources: Wikipedia, [“Chu–Han Contention”](https://en.wikipedia.org/wiki/Chu%E2%80%93Han_Contention) and [“Xiangqi”](https://en.wikipedia.org/wiki/Xiangqi); Chinese Wikipedia, [“Hong Canal”](https://zh.wikipedia.org/wiki/%E9%B8%BF%E6%B2%9F))",
             }),
             t({
-              zh: "**纸上谈兵。**战国时，赵国将军赵括从小熟读兵书，谈起打仗头头是道，却没有真正带过兵。公元前 260 年的长平之战，他代替老将廉颇领兵，结果大败。后人就用「纸上谈兵」说只会讲道理、不会做事。（来源：《史记·廉颇蔺相如列传》，见维基百科[「赵括」](https://en.wikipedia.org/wiki/Zhao_Kuo)）我们网站的名字就是这个成语——不过在这里，纸上谈兵是件好事：在纸上画的棋盘上，想怎么谈兵都行。",
-              en: "**“Fighting on paper.”** In the Warring States period, a young general named Zhao Kuo had read every book about war and could talk battles brilliantly, but had never led an army. Sent to replace a veteran at the Battle of Changping in 260 BC, he lost badly. Ever since, 纸上谈兵 (“discussing war on paper”) has meant all theory and no practice. (Source: Records of the Grand Historian, via [Wikipedia, “Zhao Kuo”](https://en.wikipedia.org/wiki/Zhao_Kuo)) It's also our site's Chinese name — though here, fighting on paper is exactly the point.",
+              zh: "**纸上谈兵。**战国时，赵国将军赵括从小熟读兵书，谈起打仗头头是道，却没有实战经验。公元前 260 年的长平之战，他代替老将廉颇领兵，结果大败。后人就用「纸上谈兵」说只会讲道理、不会做事。（来源：《史记·廉颇蔺相如列传》，见维基百科[「赵括」](https://zh.wikipedia.org/wiki/%E8%B5%B5%E6%8B%AC)、英文维基百科[「Zhao Kuo」](https://en.wikipedia.org/wiki/Zhao_Kuo)）我们网站的名字就是这个成语——不过在这里，纸上谈兵是件好事：在纸上画的棋盘上，想怎么谈兵都行。",
+              en: "**“Fighting on paper.”** In the Warring States period, a young general named Zhao Kuo had read every book about war and could talk battles brilliantly, but had no real experience of battle. Sent to replace a veteran at the Battle of Changping in 260 BC, he lost badly. Ever since, 纸上谈兵 (“discussing war on paper”) has meant all theory and no practice. (Source: Records of the Grand Historian, via [Wikipedia, “Zhao Kuo”](https://en.wikipedia.org/wiki/Zhao_Kuo); in Chinese, [“Zhao Kuo”](https://zh.wikipedia.org/wiki/%E8%B5%B5%E6%8B%AC)) It's also our site's Chinese name — though here, fighting on paper is exactly the point.",
             }),
           ],
         },
@@ -131,8 +131,8 @@ const lunarNewYearPage = {
         en: "A classroom plan (30–45 minutes)",
       }),
       intro: t({
-        zh: "适合 6–12 岁、刚接触象棋的学生，两人一组。时间可以按班级调整；低年级可以把第 4 段换成涂色。",
-        en: "For beginners aged about 6–12, working in pairs. Adjust the timings to your class; younger groups can swap part 4 for coloring.",
+        zh: "适合 6–12 岁、刚接触象棋的学生，两人一组。时间可以按班级调整；低年级可以把「下一盘」换成涂色。",
+        en: "For beginners aged about 6–12, working in pairs. Adjust the timings to your class; younger groups can swap “Play a game” for coloring.",
       }),
       prep: {
         title: t({ zh: "课前准备", en: "Before the lesson" }),
@@ -171,16 +171,16 @@ const lunarNewYearPage = {
           time: t({ zh: "5–15 分钟", en: "5–15 min" }),
           title: t({ zh: "认识七种棋子", en: "Meet the seven pieces" }),
           text: t({
-            zh: "一个一个摆：帅、仕、相、马、车、炮、兵。顺便认字——「车」读 jū，「将」和「帅」都是大将。让孩子照着棋盘上的淡圆圈把棋子摆好。",
-            en: "Set them out one by one: General, Advisor, Elephant, Horse, Chariot, Cannon, Soldier. Show the character on each (车 is the Chariot, 马 the Horse). Pairs then set up their boards using the faint circles printed on them.",
+            zh: "一个一个摆：帅、仕、相、马、车、炮、兵。顺便认字——黑方有几个字不一样：将、士、象、卒；「车」在象棋里一般读 jū。让孩子照着棋盘上的淡圆圈把棋子摆好。",
+            en: "Set them out one by one: General, Advisor, Elephant, Horse, Chariot, Cannon, Soldier. Show the character on each (车 is the Chariot, 马 the Horse); a few of Black's are different: 将, 士, 象, 卒. Pairs then set up their boards using the faint circles printed on them.",
           }),
         },
         {
           time: t({ zh: "15–25 分钟", en: "15–25 min" }),
           title: t({ zh: "走法小游戏", en: "Movement mini-games" }),
           text: t({
-            zh: "「兵卒过河」：每人只摆帅和五个兵，轮流走，谁先让一个兵走到对方底线谁赢。再试「马走日」：摆一个马，数一数它能跳到几个点，找一找被蹩住的马腿。",
-            en: "“Soldier race”: each side gets only its General and five Soldiers; take turns, and the first Soldier to reach the far side wins. Then “Horse hop”: put one Horse on the board, count the points it can reach, and find a blocked leg.",
+            zh: "「兵卒赛跑」：每人只摆五个兵（帅可以不摆），轮流走，兵怎么走就怎么吃。谁先让一个兵走到对方最后一条线谁赢。再试「马走日」：摆一个马，数一数它能跳到几个点，找一找被蹩住的马腿。",
+            en: "“Soldier race”: each side gets only its five Soldiers (leave the Generals out); take turns, and Soldiers capture the way they move. The first Soldier to reach the other side's last line wins. Then “Horse hop”: put one Horse on the board, count the points it can reach, and find a blocked leg.",
           }),
         },
         {
@@ -201,7 +201,7 @@ const lunarNewYearPage = {
         },
       ],
       tips: t({
-        zh: "只有 30 分钟？去掉「下一盘」，用「兵卒过河」收尾。想讲杀法，可以用[象棋基本杀法](/checkmates/xiangqi)里的题目做全班竞猜。",
+        zh: "只有 30 分钟？去掉「下一盘」，用「兵卒赛跑」收尾。想讲杀法，可以用[象棋基本杀法](/checkmates/xiangqi)里的题目做全班竞猜。",
         en: "Only 30 minutes? Drop the full game and finish with the Soldier race. For an older group, use a puzzle from our [basic xiangqi checkmates](/checkmates/xiangqi) as a whole-class challenge.",
       }),
     },

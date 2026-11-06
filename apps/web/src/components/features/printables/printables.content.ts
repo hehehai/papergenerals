@@ -112,8 +112,8 @@ const printablesPage = {
           en: "Xiangqi certificate for kids",
         }),
         text: t({
-          zh: "手绘彩虹证书，写上名字、日期，由老师或家长签名：学会了七种棋子的走法，懂得将军和将死，还下完了一盘棋。横版 1 页。",
-          en: "A hand-drawn rainbow certificate with spaces for a name, a date and a teacher's or parent's signature: “knows how all seven pieces move, how to give check and checkmate, and played a whole game”. One landscape page.",
+          zh: "手绘彩虹证书，写上名字、日期，由老师或家长签名：学会了七种棋子的走法，懂得将军和将死，还下了一盘棋。横版 1 页。",
+          en: "A hand-drawn rainbow certificate with spaces for a name, a date and a teacher's or parent's signature: “knows how all seven pieces move, how to give check and checkmate, and played a game”. One landscape page.",
         }),
       },
       "certificate-chess": {
@@ -137,8 +137,8 @@ const printablesPage = {
             en: "Print at **actual size (100%)**, not “fit to page”, so the pieces match the board. Pick the A4 file for A4 paper and the Letter file for US Letter.",
           }),
           t({
-            zh: "棋子用厚一点的纸（卡纸）打印更结实；也可以剪下来贴在硬纸板、瓶盖或者旧的跳棋上。只有黑白打印机的话：国际象棋的白子是空心的、黑子是实心的，一眼能分清；象棋两边的车、马、炮是同一个字，可以给一方涂上颜色。",
-            en: "Card stock makes sturdier pieces, or glue them onto cardboard, bottle caps or old checkers. Printing in black and white? Chess is fine (White's pieces are hollow, Black's solid), but in xiangqi both sides' Chariots, Horses and Cannons share a character, so color one side in.",
+            zh: "棋子用厚一点的纸（卡纸）打印更结实；也可以剪下来贴在硬纸板、瓶盖或者旧的围棋子、硬币上。只有黑白打印机的话：国际象棋的白子是空心的、黑子是实心的，一眼能分清；象棋两边的车、马、炮是同一个字，可以给一方涂上颜色。",
+            en: "Card stock makes sturdier pieces, or glue them onto cardboard, bottle caps, old Go stones or coins. Printing in black and white? Chess is fine (White's pieces are hollow, Black's solid), but in xiangqi both sides' Chariots, Horses and Cannons share a character, so color one side in.",
           }),
           t({
             zh: "还不会下？跟着[中国象棋课程](/learn/xiangqi)或[国际象棋课程](/learn/chess)学，规则也可以看[中国象棋规则](/rules/xiangqi)和[国际象棋规则](/rules/chess)。下纸棋之余，也可以和[电脑](/ai)练一盘。",
@@ -168,8 +168,8 @@ const printablesPage = {
         heading: t({ zh: "可以分享吗？", en: "Can I share them?" }),
         paragraphs: [
           t({
-            zh: "可以。在家里、学校、中文学校和兴趣班都可以免费打印和复印，发给学生和家长。分享的时候，请直接分享这个页面的链接，这样大家拿到的总是最新的版本。棋子的图案都是纸上谈兵自己画的，字体是开源字体（SIL OFL）。",
-            en: "Yes. Print and copy them for free at home, at school, in Chinese school or a club, and hand them out to students and parents. When you share, please link to this page so everyone gets the latest version. The piece art is drawn by Paper Generals itself and the fonts are open-source (SIL OFL).",
+            zh: "可以。在家里、学校、中文学校和兴趣班都可以免费打印和复印，发给学生和家长。分享的时候，请直接分享这个页面的链接，这样大家拿到的总是最新的版本。请不要拿去出售。棋子的图案都是纸上谈兵自己画的，字体是开源字体（SIL OFL）。",
+            en: "Yes. Print and copy them for free at home, at school, in Chinese school or a club, and hand them out to students and parents. When you share, please link to this page so everyone gets the latest version. Please don't sell them. The piece art is drawn by Paper Generals itself and the fonts are open-source (SIL OFL).",
           }),
         ],
       },

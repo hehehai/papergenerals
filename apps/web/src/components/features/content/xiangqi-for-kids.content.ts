@@ -56,7 +56,7 @@ const xiangqiForKidsPage = {
         }),
         t({
           zh: "认字不多也没关系。课程的每一步都有小老师配音，棋子的样子也可以先当成图案记。中文学校的孩子还能顺便认识帅、车、马、炮这些字。",
-          en: "Children who can't read Chinese can still learn: every step of our lessons is read aloud by the little teachers, and the characters on the pieces work fine as pictures at first. On the English site the pieces keep their characters (帅, 车, 马…), just like a real set.",
+          en: "Children who can't read Chinese can still learn: every step of our lessons is read aloud by the little teachers, and the characters on the pieces work fine as pictures at first. On the English site the pieces keep their characters (帅, 车, 马…), as on a physical set.",
         }),
       ],
     },
@@ -136,15 +136,15 @@ const xiangqiForKidsPage = {
           }),
           t({
             zh: "**让孩子执红。**红方先走，孩子会觉得自己是主角。刚开始大人可以少摆几个子，比如不要两个车，这在象棋里叫「让子」；孩子赢得多了，再慢慢把子加回来。",
-            en: "**Let your child play Red.** Red moves first, which feels good. At the start, play with fewer pieces yourself — leaving out your two Chariots is a classic handicap in xiangqi — and put them back as your child starts winning.",
+            en: "**Let your child play Red.** Red moves first, which feels good. At the start, play with fewer pieces yourself — leaving out your two Chariots is one way to give a handicap (让子) — and put them back as your child starts winning.",
           }),
           t({
             zh: "**边下边说。**大人走棋时说出来：「我的马要跳过来吃你的炮了」。孩子走错了，先问「你想让它去哪里？」，再一起看看为什么不行。",
             en: "**Think out loud.** Say what you're doing: “My Horse is going to jump over and take your Cannon.” When your child makes an illegal move, ask “Where did you want it to go?” before explaining why it can't.",
           }),
           t({
-            zh: "**玩小游戏，不一定每次都下整盘。**比如只摆兵和帅，看谁先让一个兵走到对方底线；或者摆一个马，让孩子数一数它能跳到几个点。",
-            en: "**Mini-games count.** Set up only Soldiers and Generals and race to get a Soldier to the far side; or put one Horse on the board and count how many points it can reach.",
+            zh: "**玩小游戏，不一定每次都下整盘。**比如每人只摆五个兵，兵怎么走就怎么吃，看谁先让一个兵走到对方最后一条线；或者摆一个马，让孩子数一数它能跳到几个点。",
+            en: "**Mini-games count.** Set up only the five Soldiers each (they capture the way they move) and race to get one to the other side's last line; or put one Horse on the board and count how many points it can reach.",
           }),
           t({
             zh: "**夸具体的地方。**「你那步炮打得好，隔着马吃到了车」比「你真聪明」更有用，孩子知道下次该怎么做。",
@@ -164,8 +164,8 @@ const xiangqiForKidsPage = {
             en: "**Against the computer**: [play the computer](/ai) at four levels (Beginner, Normal, Expert, Master), take moves back and ask for hints; an unfinished game is saved for next time. The computer thinks inside the browser, with no network needed and no chat, so it is a good way to practise alone. Start with Beginner.",
           }),
           t({
-            zh: "**和家人下**：在[首页](/)点「创建房间」，选中国象棋，再把链接、房间号或二维码发给对方，对方打开就能坐到你对面，不用注册。爷爷奶奶在国内也能一起下：他们的浏览器是中文，打开链接看到的就是中文页面；快捷短语（「你好！」「好棋！」）也会按各自的语言显示。",
-            en: "**Against family**: on the [home page](/) choose “New room”, pick xiangqi and send the link, room code or QR code. Whoever opens it sits down opposite you, with no account needed. It works across countries: grandparents whose browser is in Chinese see the site in Chinese, and the quick phrases (“Hi!”, “Nice move!”) show up in each player's own language.",
+            zh: "**和家人下**：在[首页](/)点「创建房间」，选中国象棋，再把链接、房间号或二维码发给对方，对方打开就能坐到你对面，不用注册。爷爷奶奶在国内也能一起下：他们的浏览器是中文，打开链接看到的就是中文页面；快捷短语（「你好！」「好棋！」）也会按各自的语言显示。在微信里打不开，就点右上角选「在浏览器打开」；国内网速可能慢一点。",
+            en: "**Against family**: on the [home page](/) choose “New room”, pick xiangqi and send the link, room code or QR code. Whoever opens it sits down opposite you, with no account needed. It works across countries: grandparents whose browser is in Chinese see the site in Chinese, and the quick phrases (“Hi!”, “Nice move!”) show up in each player's own language. If the link won't open inside WeChat, tap the menu at the top right and choose “Open in browser”; the site may load a little slower in mainland China.",
           }),
           t({
             zh: "**只和认识的人下**：开房间时把「公开到房间列表」关掉（它默认是打开的），这样只有拿到链接或房间号的人才能进来。房间里的聊天、观战这些设置，在[给家长的说明](/for-parents)里写得更细。",
@@ -210,8 +210,8 @@ const xiangqiForKidsPage = {
             en: "“Why can't I move there?”",
           }),
           fix: t({
-            zh: "常见的原因有：送将（走完以后自己的将被吃）、[将帅见面](/rules/xiangqi#flying-general)、相过河、仕出九宫。在课程和「试一试」里走错了，网站会说出原因，大人不用自己去查。",
-            en: "Usually it's one of these: the move would leave your own General in check, the [two Generals would face each other](/rules/xiangqi#flying-general), an Elephant tried to cross the river, or an Advisor tried to leave the palace. In our lessons and puzzles the site tells you the reason for an illegal move, so you don't have to look it up.",
+            zh: "常见的原因有：送将（走完以后自己的将会被对方吃掉）、[将帅见面](/rules/xiangqi#flying-general)、相过河或者象眼被塞住、仕出九宫。在课程和「试一试」里走错了，网站会说出原因，大人不用自己去查。",
+            en: "Usually it's one of these: the move would leave your own General in check, the [two Generals would face each other](/rules/xiangqi#flying-general), an Elephant tried to cross the river or its centre point is blocked, or an Advisor tried to leave the palace. In our lessons and puzzles the site tells you the reason for an illegal move, so you don't have to look it up.",
           }),
         },
         {
