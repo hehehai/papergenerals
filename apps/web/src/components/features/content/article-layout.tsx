@@ -123,7 +123,7 @@ export function ArticleLayout({
         </h1>
         <div className={`mt-5 ${LEAD}`}>{lead}</div>
         <div
-          className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 ${META}`}
+          className={`mt-4 flex flex-col gap-y-1 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 ${META}`}
         >
           <span>
             {(byline === "engine" ? c.byline : c.bylinePlain)({
@@ -139,7 +139,11 @@ export function ArticleLayout({
               ),
             })}
           </span>
-          <span aria-hidden="true">·</span>
+          {/* Narrow screens: byline and date on their own lines, no dot
+              (a wrapped line must not start with "·"). */}
+          <span aria-hidden="true" className="hidden lg:inline">
+            ·
+          </span>
           <LastUpdated path={path} />
         </div>
         {toc && toc.length > 0 && (
