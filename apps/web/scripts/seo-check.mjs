@@ -79,6 +79,7 @@ const EXPECTED_LD = {
   "/learn/xiangqi": ["Course", "BreadcrumbList"],
   "/learn/chess": ["Course", "BreadcrumbList"],
   "/printables": ["CollectionPage", "ItemList", "BreadcrumbList"],
+  "/puzzles": ["Quiz", "BreadcrumbList"],
 };
 /** Pages that must answer noindex (examples of each kind). */
 const NOINDEX_PAGES = [

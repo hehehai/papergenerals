@@ -321,6 +321,49 @@ export function collectionPageSchema(
   ];
 }
 
+export interface QuizTexts {
+  /** The page's H1. */
+  name: string;
+  description: string;
+  /** Today's puzzles: the prompt and the answer, both visible on the page. */
+  questions: { name: string; text: string; answer: string }[];
+  about: Schema[];
+}
+
+/**
+ * /puzzles (每日一题): a Quiz (a learning resource) whose parts are the
+ * day's puzzles, each a Question with its answer (folded on the page,
+ * but in the HTML).
+ */
+export function quizSchema(
+  locale: AppLocale,
+  path: string,
+  t: QuizTexts
+): Schema {
+  const url = absoluteUrl(path, locale);
+  return {
+    "@context": CONTEXT,
+    "@type": "Quiz",
+    "@id": `${url}#quiz`,
+    name: t.name,
+    description: t.description,
+    url,
+    inLanguage: IN_LANGUAGE[locale],
+    educationalLevel: "beginner",
+    learningResourceType: "puzzle",
+    isAccessibleForFree: true,
+    isPartOf: { "@id": websiteId(locale) },
+    publisher: { "@id": ORG_ID },
+    about: t.about,
+    hasPart: t.questions.map((q) => ({
+      "@type": "Question",
+      name: q.name,
+      text: q.text,
+      acceptedAnswer: { "@type": "Answer", text: q.answer },
+    })),
+  };
+}
+
 /** A game (Chess, Xiangqi) as the `about` of an article. */
 export const gameThing = (variant: "chess" | "xiangqi"): Schema => ({
   "@type": "Thing",

@@ -2,22 +2,20 @@
  * The checks of one 每日一题 library file (puzzles-chess.test.ts,
  * puzzles-xiangqi.test.ts: two files, so they run in parallel).
  */
-import { forcedWins, sameSquare, winningMoves } from "@papergenerals/game";
+import {
+  forcedWins,
+  type Move,
+  sameSquare,
+  winningMoves,
+} from "@papergenerals/game";
 import { expect, it } from "vite-plus/test";
 import { puzzleProblems } from "../puzzles/check";
 import { type PuzzleFile, readPuzzle } from "../puzzles/types";
 
-const sameMoves = (
-  a: { from: number[]; to: number[] }[],
-  b: { from: number[]; to: number[] }[]
-) =>
+const sameMoves = (a: Move[], b: Move[]) =>
   a.length === b.length &&
   a.every((m) =>
-    b.some(
-      (n) =>
-        sameSquare(m.from as [number, number], n.from as [number, number]) &&
-        sameSquare(m.to as [number, number], n.to as [number, number])
-    )
+    b.some((n) => sameSquare(m.from, n.from) && sameSquare(m.to, n.to))
   );
 
 export function libraryTests(v: "chess" | "xiangqi", file: PuzzleFile) {

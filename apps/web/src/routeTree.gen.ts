@@ -35,6 +35,7 @@ import { Route as Char123LocaleChar125appLunarNewYearRouteImport } from './route
 import { Route as Char123LocaleChar125appPricesRouteImport } from './routes/{-$locale}/(app)/prices'
 import { Route as Char123LocaleChar125appPrintablesRouteImport } from './routes/{-$locale}/(app)/printables'
 import { Route as Char123LocaleChar125appPrivacyRouteImport } from './routes/{-$locale}/(app)/privacy'
+import { Route as Char123LocaleChar125appPuzzlesRouteImport } from './routes/{-$locale}/(app)/puzzles'
 import { Route as Char123LocaleChar125appTermsRouteImport } from './routes/{-$locale}/(app)/terms'
 import { Route as Char123LocaleChar125appWorkshopRouteImport } from './routes/{-$locale}/(app)/workshop'
 import { Route as Char123LocaleChar125appXiangqiForKidsRouteImport } from './routes/{-$locale}/(app)/xiangqi-for-kids'
@@ -205,6 +206,12 @@ const Char123LocaleChar125appPrivacyRoute =
   Char123LocaleChar125appPrivacyRouteImport.update({
     id: '/privacy',
     path: '/privacy',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appPuzzlesRoute =
+  Char123LocaleChar125appPuzzlesRouteImport.update({
+    id: '/puzzles',
+    path: '/puzzles',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appTermsRoute =
@@ -411,6 +418,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
+  '/{-$locale}/puzzles': typeof Char123LocaleChar125appPuzzlesRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/xiangqi-for-kids': typeof Char123LocaleChar125appXiangqiForKidsRoute
@@ -466,6 +474,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
+  '/{-$locale}/puzzles': typeof Char123LocaleChar125appPuzzlesRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/xiangqi-for-kids': typeof Char123LocaleChar125appXiangqiForKidsRoute
@@ -523,6 +532,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/(app)/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/(app)/privacy': typeof Char123LocaleChar125appPrivacyRoute
+  '/{-$locale}/(app)/puzzles': typeof Char123LocaleChar125appPuzzlesRoute
   '/{-$locale}/(app)/terms': typeof Char123LocaleChar125appTermsRoute
   '/{-$locale}/(app)/workshop': typeof Char123LocaleChar125appWorkshopRoute
   '/{-$locale}/(app)/xiangqi-for-kids': typeof Char123LocaleChar125appXiangqiForKidsRoute
@@ -581,6 +591,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/prices'
     | '/{-$locale}/printables'
     | '/{-$locale}/privacy'
+    | '/{-$locale}/puzzles'
     | '/{-$locale}/terms'
     | '/{-$locale}/workshop'
     | '/{-$locale}/xiangqi-for-kids'
@@ -636,6 +647,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/prices'
     | '/{-$locale}/printables'
     | '/{-$locale}/privacy'
+    | '/{-$locale}/puzzles'
     | '/{-$locale}/terms'
     | '/{-$locale}/workshop'
     | '/{-$locale}/xiangqi-for-kids'
@@ -692,6 +704,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/prices'
     | '/{-$locale}/(app)/printables'
     | '/{-$locale}/(app)/privacy'
+    | '/{-$locale}/(app)/puzzles'
     | '/{-$locale}/(app)/terms'
     | '/{-$locale}/(app)/workshop'
     | '/{-$locale}/(app)/xiangqi-for-kids'
@@ -918,6 +931,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/{-$locale}/privacy'
       preLoaderRoute: typeof Char123LocaleChar125appPrivacyRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/puzzles': {
+      id: '/{-$locale}/(app)/puzzles'
+      path: '/puzzles'
+      fullPath: '/{-$locale}/puzzles'
+      preLoaderRoute: typeof Char123LocaleChar125appPuzzlesRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/terms': {
@@ -1170,6 +1190,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appPricesRoute: typeof Char123LocaleChar125appPricesRoute
   Char123LocaleChar125appPrintablesRoute: typeof Char123LocaleChar125appPrintablesRoute
   Char123LocaleChar125appPrivacyRoute: typeof Char123LocaleChar125appPrivacyRoute
+  Char123LocaleChar125appPuzzlesRoute: typeof Char123LocaleChar125appPuzzlesRoute
   Char123LocaleChar125appTermsRoute: typeof Char123LocaleChar125appTermsRoute
   Char123LocaleChar125appWorkshopRoute: typeof Char123LocaleChar125appWorkshopRoute
   Char123LocaleChar125appXiangqiForKidsRoute: typeof Char123LocaleChar125appXiangqiForKidsRoute
@@ -1204,6 +1225,7 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appPrintablesRoute:
       Char123LocaleChar125appPrintablesRoute,
     Char123LocaleChar125appPrivacyRoute: Char123LocaleChar125appPrivacyRoute,
+    Char123LocaleChar125appPuzzlesRoute: Char123LocaleChar125appPuzzlesRoute,
     Char123LocaleChar125appTermsRoute: Char123LocaleChar125appTermsRoute,
     Char123LocaleChar125appWorkshopRoute: Char123LocaleChar125appWorkshopRoute,
     Char123LocaleChar125appXiangqiForKidsRoute:
