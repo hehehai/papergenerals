@@ -10,6 +10,7 @@ import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
+import { CAPTION, H3, H4, PROSE } from "./typography";
 
 const SET = "xiangqi-lunar-new-year";
 
@@ -43,9 +44,7 @@ export function LunarNewYearPage() {
       <ArticleSection heading={c.activities.heading} id="activities">
         {c.activities.items.map((item) => (
           <div id={String(item.id)} key={String(item.id)}>
-            <h3 className="mt-8 font-cute text-[1.35rem] text-ink">
-              {item.title}
-            </h3>
+            <h3 className={`mt-8 ${H3}`}>{item.title}</h3>
             {String(item.id) === "print" && made && (
               <figure
                 className="mx-auto mt-4"
@@ -60,7 +59,7 @@ export function LunarNewYearPage() {
                   src={previewPath(SET)}
                   width={made.preview.width}
                 />
-                <figcaption className="mt-2 text-center font-hand text-[1.2rem] text-pencil leading-snug">
+                <figcaption className={`mt-2 text-center ${CAPTION}`}>
                   {p.items[SET].name}
                 </figcaption>
               </figure>
@@ -91,14 +90,12 @@ export function LunarNewYearPage() {
         <ol className="mt-6 space-y-4">
           {c.classroom.steps.map((step, i) => (
             <li className="grid gap-x-4 sm:grid-cols-[7.5rem_1fr]" key={i}>
-              <span className="font-hand text-[1.3rem] text-crayon-red">
+              <span className="font-cute text-[1.3rem] text-crayon-red md:text-[1.4rem]">
                 {step.time}
               </span>
               <div>
-                <h3 className="font-cute text-[1.2rem] text-ink">
-                  {step.title}
-                </h3>
-                <p className="mt-1 font-read text-[1.02rem] text-ink-soft leading-loose">
+                <h3 className={H4}>{step.title}</h3>
+                <p className={`mt-1 ${PROSE}`}>
                   <Rich text={step.text.value} />
                 </p>
               </div>

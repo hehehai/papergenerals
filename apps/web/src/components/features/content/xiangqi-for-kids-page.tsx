@@ -14,6 +14,7 @@ import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
+import { H3, PROSE, PROSE_SM, SUMMARY } from "./typography";
 
 export function XiangqiForKidsPage() {
   const c = useIntlayer("xiangqi-for-kids-page");
@@ -57,7 +58,9 @@ export function XiangqiForKidsPage() {
           id="xiangqi-start"
         />
         <Paragraphs items={[c.order.intro]} />
-        <ol className="mt-3 list-decimal space-y-2 pl-6 font-read text-[1.05rem] text-ink-soft leading-loose marker:font-cute marker:text-crayon-red">
+        <ol
+          className={`mt-3 list-decimal space-y-2 pl-6 marker:font-cute marker:text-crayon-red ${PROSE}`}
+        >
           {c.order.steps.map((step, i) => (
             <li key={i}>
               <Rich text={step.value} />
@@ -68,14 +71,14 @@ export function XiangqiForKidsPage() {
       </ArticleSection>
       <ArticleSection heading={c.puzzle.heading} id="try">
         <Paragraphs items={[c.puzzle.intro]} />
-        <h3 className="mt-6 font-cute text-[1.35rem] text-ink">
+        <h3 className={`mt-6 ${H3}`}>
           {ui.island.tryTitle} · {c.puzzle.prompt}
         </h3>
         <BoardIsland
           alt={c.puzzle.alt.value}
           caption={
-            <details className="mt-1 font-read text-[1rem] text-ink-soft">
-              <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
+            <details className={`mt-1 ${PROSE_SM}`}>
+              <summary className={SUMMARY}>
                 {c.puzzle.hintLabel} / {c.puzzle.answerLabel}
               </summary>
               <p className="mt-1">

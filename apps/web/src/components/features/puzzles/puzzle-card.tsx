@@ -22,6 +22,7 @@ import { BoardIsland, fenTurn, ISLAND_BUTTON } from "../content/board-island";
 import { PositionDiagram } from "../content/position-diagram";
 import { LINK_CLASS } from "../content/rich-text";
 import { saveSolve, usePuzzleRecord } from "./puzzle-record";
+import { H3, META, PROSE_SM, SUMMARY } from "../content/typography";
 
 const noop = () => () => {};
 /** True once the page runs in the browser (buttons work from then on). */
@@ -99,7 +100,7 @@ export function PuzzleCard({
       heading={practice ? c.practice[variant] : c.daily[variant]}
       id={variant}
     >
-      <p className="mt-2 font-cute text-[1.05rem] text-pencil">
+      <p className="mt-2 font-cute text-[1.15rem] text-pencil md:text-[1.25rem]">
         <span className="text-crayon-red">{c.levels[level]}</span>
         {/* ✓: today's puzzle counts when solved today (as in 我的记录). */}
         {(practice
@@ -108,18 +109,16 @@ export function PuzzleCard({
           <span className="ml-3 text-[#2f9e44]">✓ {c.record.done}</span>
         )}
       </p>
-      <h3 className="mt-2 font-cute text-[1.35rem] text-ink">{prompt}</h3>
+      <h3 className={`mt-2 ${H3}`}>{prompt}</h3>
       <div data-puzzle={view.id}>
         <BoardIsland
           alt={alt}
           caption={
             // Two folds: opening the hint doesn't show the answer; opening
             // the answer counts like 「看答案」 (a solve after it isn't recorded).
-            <div className="mt-1 flex flex-col items-center font-read text-[1rem] text-ink-soft">
+            <div className={`mt-1 flex flex-col items-center ${PROSE_SM}`}>
               <details>
-                <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
-                  {c.hintLabel}
-                </summary>
+                <summary className={SUMMARY}>{c.hintLabel}</summary>
                 <p className="mt-1">{c.hints[level]}</p>
               </details>
               <details
@@ -127,9 +126,7 @@ export function PuzzleCard({
                   if (e.currentTarget.open) markAnswered();
                 }}
               >
-                <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
-                  {c.answerLabel}
-                </summary>
+                <summary className={SUMMARY}>{c.answerLabel}</summary>
                 <p className="mt-1" data-testid="puzzle-answer">
                   {c.answerLabel}
                   {ui.colon}
@@ -168,7 +165,7 @@ export function PuzzleCard({
         {status !== "playing" && (
           <div className="flex flex-wrap items-center justify-center gap-3">
             {status === "solved" && (
-              <span className="font-hand text-[1.3rem] text-[#2f9e44]">
+              <span className="font-cute text-[1.3rem] text-[#2f9e44]">
                 {c.nice}
               </span>
             )}
@@ -186,14 +183,14 @@ export function PuzzleCard({
             </button>
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-center gap-2 font-cute text-[1rem] text-pencil">
+        <div className="flex flex-wrap items-center justify-center gap-2 font-cute text-[1.0625rem] text-pencil">
           <span>{c.pickLevel}</span>
           {PUZZLE_LEVELS.map((l) => (
             <button
               aria-pressed={view.level === l}
               className={cn(
                 ISLAND_BUTTON,
-                "h-9 px-2.5 text-[0.95rem]",
+                "h-10 px-3 text-[1rem]",
                 view.level === l && "bg-[#fff1b8]"
               )}
               data-testid={`puzzle-level-${l}`}
@@ -207,7 +204,7 @@ export function PuzzleCard({
           ))}
           {practice && (
             <button
-              className={cn(ISLAND_BUTTON, "h-9 px-2.5 text-[0.95rem]")}
+              className={cn(ISLAND_BUTTON, "h-10 px-3 text-[1rem]")}
               data-testid="puzzle-today"
               onClick={() => {
                 setView(daily);
@@ -219,7 +216,7 @@ export function PuzzleCard({
             </button>
           )}
         </div>
-        <p className="text-center font-read text-pencil text-sm">
+        <p className={`text-center ${META}`}>
           {view.ref
             ? c.source.chess({
                 link: (

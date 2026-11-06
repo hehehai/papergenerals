@@ -342,7 +342,7 @@ export default function BoardIslandLive({
               />
             </div>
           )}
-          <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border-[1.5px] border-[rgb(47_43_58/0.45)] bg-white/85 font-cute text-[0.85rem]">
+          <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border-[1.5px] border-[rgb(47_43_58/0.45)] bg-white/85 font-cute text-[0.95rem]">
             {(["3d", "2d"] as const).map((k) => (
               <button
                 aria-pressed={kind === k}

@@ -17,6 +17,7 @@ import { useInView } from "@/hooks/use-in-view";
 import { cn } from "@/lib/utils";
 import { aiSearch } from "./ai-link";
 import { FigureImage, figureSize } from "./content-figure";
+import { CAPTION } from "./typography";
 
 const LiveBoard = lazy(() => import("./board-island-live"));
 
@@ -81,18 +82,18 @@ export function IslandFrame({
   const width = wide ?? figureSize(figure).width;
   return (
     <figure
-      className="mx-auto mt-6"
+      className="mx-auto mt-8"
       data-island={figure}
       style={{ maxWidth: width }}
     >
       <div className="relative overflow-hidden rounded-sm shadow-[0_2px_6px_rgb(80_60_30/0.18)]">
         {board}
       </div>
-      <div className="mt-2 flex min-h-[3.25rem] flex-wrap items-center justify-center gap-2">
+      <div className="mt-3 flex min-h-[3.5rem] flex-wrap items-center justify-center gap-2">
         {controls}
       </div>
       {caption && (
-        <figcaption className="mt-1 text-center font-hand text-[1.2rem] text-pencil leading-snug">
+        <figcaption className={`mt-1 text-center ${CAPTION}`}>
           {caption}
         </figcaption>
       )}
@@ -101,7 +102,7 @@ export function IslandFrame({
 }
 
 export const ISLAND_BUTTON =
-  "dd-focus inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border-[1.5px] border-[rgb(47_43_58/0.55)] bg-white/80 px-3 font-cute text-[1rem] text-ink transition-colors hover:bg-[#fff6d6] disabled:cursor-default disabled:opacity-45 disabled:hover:bg-white/80";
+  "dd-focus inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md border-[1.5px] border-[rgb(47_43_58/0.55)] bg-white/80 px-3.5 font-cute text-[1.0625rem] text-ink md:text-[1.125rem] transition-colors hover:bg-[#fff6d6] disabled:cursor-default disabled:opacity-45 disabled:hover:bg-white/80";
 
 /** The side to move in a FEN (both variants write it second: w / r / b). */
 export const fenTurn = (fen: string): Side =>
@@ -151,7 +152,7 @@ export function IslandControls({
       <p
         aria-live="polite"
         className={cn(
-          "min-h-[1.75rem] w-full text-center font-hand text-[1.25rem] leading-snug",
+          "min-h-[1.75rem] w-full text-center font-medium font-read text-[1.0625rem] leading-snug md:text-[1.125rem]",
           success ? "text-[#2f9e44]" : "text-ink-soft"
         )}
         data-testid="island-message"
@@ -230,7 +231,7 @@ export function IslandControls({
           </button>
         </>
       )}
-      <div className="flex min-h-10 w-full justify-center">
+      <div className="flex min-h-11 w-full justify-center">
         {ai && (
           <LocalizedLink
             className={cn(ISLAND_BUTTON, "text-crayon-blue")}

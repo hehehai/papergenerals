@@ -29,6 +29,7 @@ import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { MoveList } from "./move-list";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
+import { H3, H4, META, PROSE, PROSE_SM, SUBTITLE, SUMMARY } from "./typography";
 
 const START: Record<FamousGame["variant"], { fen: string; figure: string }> = {
   chess: {
@@ -86,7 +87,7 @@ function MoreGames({ game }: { game: FamousGame }) {
   >;
   return (
     <ArticleSection heading={hub.more.heading} id="more-games">
-      <ul className="mt-4 space-y-3 font-read text-[1.05rem] text-ink-soft">
+      <ul className={`mt-4 space-y-3 ${PROSE}`}>
         {moreGames(game).map((g) => (
           <li key={g.slug}>
             <LocalizedLink
@@ -100,7 +101,7 @@ function MoreGames({ game }: { game: FamousGame }) {
           </li>
         ))}
       </ul>
-      <p className="mt-4 font-read text-[1.05rem]">
+      <p className={`mt-4 ${PROSE}`}>
         <LocalizedLink className={LINK_CLASS} to="/games">
           {hub.more.all}
         </LocalizedLink>
@@ -140,19 +141,13 @@ export function FamousGamePage({
       : played.join(" ");
     return (
       <div className="mt-10" id={pid} key={pid}>
-        <h3 className="font-cute text-[1.35rem] text-ink">
-          {puzzleText[pid]!.title.value}
-        </h3>
-        <p className="mt-1 font-read text-[1.05rem] text-ink-soft">
-          {puzzleText[pid]!.prompt.value}
-        </p>
+        <h3 className={H3}>{puzzleText[pid]!.title.value}</h3>
+        <p className={`mt-1 ${PROSE}`}>{puzzleText[pid]!.prompt.value}</p>
         <BoardIsland
           alt={puzzleText[pid]!.alt.value}
           caption={
-            <details className="mt-1 font-read text-[1rem] text-ink-soft">
-              <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
-                {ui.island.answer}
-              </summary>
+            <details className={`mt-1 ${PROSE_SM}`}>
+              <summary className={SUMMARY}>{ui.island.answer}</summary>
               <p className="mt-1 font-medium">{answer}</p>
             </details>
           }
@@ -188,9 +183,7 @@ export function FamousGamePage({
       figures={game.figures.map((f) => f.id)}
       lead={
         <>
-          <p className="font-hand text-[1.6rem] text-pencil leading-snug">
-            {c.subtitle}
-          </p>
+          <p className={SUBTITLE}>{c.subtitle}</p>
           <p className="mt-3">
             <Rich text={c.lead.value} />
           </p>
@@ -239,13 +232,9 @@ export function FamousGamePage({
       })}
       <ArticleSection heading={ui.moveList.title} id="moves">
         <MoveList labels={labels} />
-        <p className="mt-4 font-read text-[0.95rem] text-pencil leading-relaxed">
-          {c.movesNote}
-        </p>
-        <h3 className="mt-6 font-cute text-[1.2rem] text-ink">
-          {c.sourcesTitle}
-        </h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5 font-read text-[0.95rem] text-ink-soft">
+        <p className={`mt-4 ${META}`}>{c.movesNote}</p>
+        <h3 className={`mt-6 ${H4}`}>{c.sourcesTitle}</h3>
+        <ul className={`mt-2 list-disc space-y-1 pl-5 ${PROSE_SM}`}>
           {game.sources.map((s) => (
             <li key={s.url}>
               <a

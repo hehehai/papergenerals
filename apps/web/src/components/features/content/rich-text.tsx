@@ -11,6 +11,7 @@ import {
 } from "@/components/i18n/localized-link";
 
 import { MARKUP as TOKEN } from "@/content/markup";
+import { PROSE } from "./typography";
 
 export const LINK_CLASS =
   "dd-focus text-crayon-blue underline decoration-dashed underline-offset-4";
@@ -76,7 +77,7 @@ export function Rich({ text }: { text: string }) {
   return <>{out}</>;
 }
 
-/** Paragraphs (`font-read`, the site's reading face). */
+/** Paragraphs (PROSE: the reading face at the body size). */
 export function Paragraphs({
   items,
   className = "",
@@ -87,10 +88,7 @@ export function Paragraphs({
   return (
     <>
       {items.map((p, i) => (
-        <p
-          className={`mt-3 font-read text-[1.05rem] text-ink-soft leading-loose ${className}`}
-          key={i}
-        >
+        <p className={`mt-4 ${PROSE} ${className}`} key={i}>
           <Rich text={typeof p === "string" ? p : p.value} />
         </p>
       ))}

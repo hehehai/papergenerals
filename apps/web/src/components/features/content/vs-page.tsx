@@ -8,6 +8,10 @@ import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection } from "./article-layout";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
+import { H4, PROSE_SM } from "./typography";
+
+const CELL =
+  "px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1 max-sm:before:mr-2 max-sm:before:font-cute max-sm:before:text-crayon-red max-sm:before:content-[attr(data-label)]";
 
 const FIGURES = ["xiangqi-start", "chess-start"] as const;
 
@@ -32,7 +36,7 @@ export function XiangqiVsChessPage() {
       title={c.title.value}
       toc={toc}
     >
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="content-wide mt-8 grid gap-6 sm:grid-cols-2">
         {FIGURES.map((id) => (
           <ContentFigure
             alt={c.figures[id].alt.value}
@@ -44,46 +48,47 @@ export function XiangqiVsChessPage() {
         ))}
       </div>
       <ArticleSection heading={c.tableTitle} id="table">
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-collapse font-read text-[0.98rem] text-ink-soft leading-relaxed">
-            <thead>
-              <tr className="font-cute text-[1.1rem] text-ink">
+        {/* Phones: each row becomes a little card (topic, then 象棋 / 国际象棋 labelled). */}
+        <div className="content-wide mt-6">
+          <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
+            <thead className="max-sm:sr-only">
+              <tr className={H4}>
                 <th
-                  className="w-[22%] border-[rgb(47_43_58/0.35)] border-b-2 px-2 py-2 text-left"
+                  className="w-[22%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
                   scope="col"
                 >
                   <span className="sr-only">{c.tableTitle}</span>
                 </th>
                 <th
-                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-2 py-2 text-left"
+                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
                   scope="col"
                 >
                   {c.columns.xiangqi}
                 </th>
                 <th
-                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-2 py-2 text-left"
+                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
                   scope="col"
                 >
                   {c.columns.chess}
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {c.rows.map((row, i) => (
                 <tr
-                  className="border-[rgb(47_43_58/0.2)] border-b border-dashed align-top"
+                  className="border-[rgb(47_43_58/0.2)] border-b border-dashed align-top max-sm:block max-sm:py-3"
                   key={i}
                 >
                   <th
-                    className="px-2 py-2 text-left font-cute text-[1.02rem] text-ink"
+                    className="px-3 py-3 text-left font-cute text-[1.125rem] text-ink max-sm:block max-sm:px-0 max-sm:py-1 md:text-[1.25rem]"
                     scope="row"
                   >
                     {row.topic}
                   </th>
-                  <td className="px-2 py-2">
+                  <td className={CELL} data-label={c.columns.xiangqi.value}>
                     <Rich text={row.xiangqi.value} />
                   </td>
-                  <td className="px-2 py-2">
+                  <td className={CELL} data-label={c.columns.chess.value}>
                     <Rich text={row.chess.value} />
                   </td>
                 </tr>

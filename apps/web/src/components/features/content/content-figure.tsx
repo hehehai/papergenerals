@@ -9,6 +9,7 @@ import diagrams from "@/content/diagrams.json";
 import { figureSrc } from "@/content/types";
 import { toLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { CAPTION } from "./typography";
 
 const SIZES = diagrams as Record<
   string,
@@ -64,7 +65,7 @@ export function ContentFigure({
   const { width } = figureSize(id);
   return (
     <figure
-      className={cn("mx-auto mt-6", className)}
+      className={cn("mx-auto mt-8", className)}
       id={`fig-${id}`}
       style={{ maxWidth: width }}
     >
@@ -72,7 +73,7 @@ export function ContentFigure({
         <FigureImage alt={alt} id={id} />
       </div>
       {caption && (
-        <figcaption className="mt-2 text-center font-hand text-[1.2rem] text-pencil leading-snug">
+        <figcaption className={`mt-2.5 text-center ${CAPTION}`}>
           {caption}
         </figcaption>
       )}

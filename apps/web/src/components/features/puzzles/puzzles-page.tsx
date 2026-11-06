@@ -17,6 +17,7 @@ import { ArticleLayout, ArticleSection } from "../content/article-layout";
 import { Paragraphs, Rich } from "../content/rich-text";
 import { PuzzleCard } from "./puzzle-card";
 import { streakOf, usePuzzleRecord } from "./puzzle-record";
+import { H4, META } from "../content/typography";
 
 export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
   const c = useIntlayer("puzzles-page");
@@ -74,7 +75,7 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
         <>
           <Rich text={c.lead.value} />
           <p
-            className="mt-3 font-cute text-[1.05rem] text-pencil"
+            className="mt-3 font-read text-[1rem] text-pencil md:text-[1.0625rem]"
             data-testid="puzzle-day"
           >
             {c.day({ date })}
@@ -128,10 +129,10 @@ function PuzzleRecordBox({ day }: { day: string }) {
   const today = record?.days[day] ?? [];
   return (
     <div
-      className="mt-4 rounded-sm border-[#d9a520] border-[1.5px] border-dashed bg-[#fff6d6] px-4 py-3 font-cute text-[1.05rem] text-ink"
+      className="mt-4 rounded-sm border-[#d9a520] border-[1.5px] border-dashed bg-[#fff6d6] px-5 py-4 font-read text-[1.0625rem] text-ink md:text-[1.125rem]"
       data-testid="puzzle-record"
     >
-      <p className="font-hand text-[1.3rem]">{c.title}</p>
+      <p className={H4}>{c.title}</p>
       {record && (
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <span className="text-crayon-red">
@@ -148,7 +149,7 @@ function PuzzleRecordBox({ day }: { day: string }) {
           <span className="text-pencil">{c.total(record.solved.length)}</span>
         </p>
       )}
-      <p className="font-read text-pencil text-sm">{c.local}</p>
+      <p className={META}>{c.local}</p>
     </div>
   );
 }

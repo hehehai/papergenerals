@@ -9,6 +9,7 @@ import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { Paragraphs, Rich } from "./rich-text";
+import { CAPTION, H4, PROSE } from "./typography";
 
 /** The room options screenshot (docs/screenshots/guides, 2× pixels). */
 export const ROOM_SHOT = { width: 400, height: 560 };
@@ -55,10 +56,8 @@ export function ForParentsPage() {
               className="rounded-sm border-[1.5px] border-[rgb(47_43_58/0.2)] border-dashed px-4 py-3"
               key={i}
             >
-              <dt className="font-cute text-[1.15rem] text-ink">
-                {item.title}
-              </dt>
-              <dd className="mt-1 font-read text-[1.02rem] text-ink-soft leading-loose">
+              <dt className={H4}>{item.title}</dt>
+              <dd className={`mt-1 ${PROSE}`}>
                 <Rich text={item.text.value} />
               </dd>
             </div>
@@ -76,7 +75,7 @@ export function ForParentsPage() {
               width={ROOM_SHOT.width}
             />
           </div>
-          <figcaption className="mt-2 text-center font-hand text-[1.2rem] text-pencil leading-snug">
+          <figcaption className={`mt-2 text-center ${CAPTION}`}>
             {c.shot.caption}
           </figcaption>
         </figure>
