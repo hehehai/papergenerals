@@ -41,7 +41,7 @@ const contentUi = {
         en: "Play on from here against the computer",
       }),
       tryTitle: t({ zh: "试一试", en: "Try it" }),
-      yourMove: insert(t({ zh: "轮到{{side}}走", en: "{{side}} to move" })),
+      yourMove: insert(t({ zh: "轮到{{side}}走。", en: "{{side}} to move." })),
       right: t({ zh: "对啦！将死了！", en: "Yes! That's checkmate!" }),
       rightStep: t({
         zh: "走得好！看对方怎么应……",
