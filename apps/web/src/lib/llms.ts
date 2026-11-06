@@ -28,6 +28,21 @@ const GAME_WORDS: Record<
   (locale: AppLocale) => ReturnType<typeof operaWords>
 > = {
   "opera-game": operaWords,
+  "juzhongmi-horse-sacrifice": (locale) =>
+    getIntlayer(
+      "game-juzhongmi-horse-sacrifice-page",
+      locale
+    ) as unknown as ReturnType<typeof operaWords>,
+  "li-zhiping-vs-lu-qin": (locale) =>
+    getIntlayer(
+      "game-li-zhiping-vs-lu-qin-page",
+      locale
+    ) as unknown as ReturnType<typeof operaWords>,
+  "dong-xubin-vs-xu-yinchuan": (locale) =>
+    getIntlayer(
+      "game-dong-xubin-vs-xu-yinchuan-page",
+      locale
+    ) as unknown as ReturnType<typeof operaWords>,
   "lasker-thomas": (locale) =>
     getIntlayer("game-lasker-thomas-page", locale) as unknown as ReturnType<
       typeof operaWords

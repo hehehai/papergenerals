@@ -11,6 +11,9 @@ import gameImmortalGame from "@/components/features/content/game-immortal-game.c
 import gameLegalTrap from "@/components/features/content/game-legal-trap.content";
 import gameRetiTartakower from "@/components/features/content/game-reti-tartakower.content";
 import gameLaskerThomas from "@/components/features/content/game-lasker-thomas.content";
+import gameDongXubinVsXuYinchuan from "@/components/features/content/game-dong-xubin-vs-xu-yinchuan.content";
+import gameLiZhipingVsLuQin from "@/components/features/content/game-li-zhiping-vs-lu-qin.content";
+import gameJuzhongmiHorseSacrifice from "@/components/features/content/game-juzhongmi-horse-sacrifice.content";
 import gamesHub from "@/components/features/content/games.content";
 import rulesChess from "@/components/features/content/rules-chess.content";
 import rulesXiangqi from "@/components/features/content/rules-xiangqi.content";
@@ -44,6 +47,11 @@ function texts(node: unknown, out: Pair[] = []): Pair[] {
 /** Each famous game's dictionary, by slug (FAMOUS_GAMES). */
 const GAME_DICTS: Record<string, typeof opera> = {
   "opera-game": opera,
+  "juzhongmi-horse-sacrifice":
+    gameJuzhongmiHorseSacrifice as unknown as typeof opera,
+  "li-zhiping-vs-lu-qin": gameLiZhipingVsLuQin as unknown as typeof opera,
+  "dong-xubin-vs-xu-yinchuan":
+    gameDongXubinVsXuYinchuan as unknown as typeof opera,
   "lasker-thomas": gameLaskerThomas as unknown as typeof opera,
   "reti-tartakower": gameRetiTartakower as unknown as typeof opera,
   "legal-trap": gameLegalTrap as unknown as typeof opera,

@@ -114,6 +114,10 @@ const learnContent = {
           zh: "📖 看一盘名局怎样用将死收尾：歌剧院对局 →",
           en: "📖 See a famous game end in checkmate: the Opera Game →",
         }),
+        xqGame: t({
+          zh: "📖 看一局古谱名局：《橘中秘》弃马局，13 个回合用重炮将死 →",
+          en: "📖 See a famous old game: the Juzhongmi horse sacrifice, mate in 13 moves →",
+        }),
       },
       startOver: t({ zh: "从头再来", en: "Start over" }),
       startOverAsk: t({

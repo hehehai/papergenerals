@@ -255,8 +255,8 @@ const xiangqiVsChessPage = {
             en: "Paper Generals has both games, each with a lesson led by two little teachers: [Learn xiangqi](/learn/xiangqi) (19 steps) and [Learn chess](/learn/chess) (20 steps), where you move every piece yourself. Then [play the computer](/ai) or open a room on the [home page](/) and send the link to a friend.",
           }),
           t({
-            zh: "想看完整的规则：[中国象棋规则](/rules/xiangqi)、[国际象棋规则](/rules/chess)。想看一盘有名的对局：[歌剧院对局](/games/chess/opera-game)。",
-            en: "Full rules: [how to play xiangqi](/rules/xiangqi) and [how to play chess](/rules/chess). And for a famous game: [the Opera Game](/games/chess/opera-game).",
+            zh: "想看完整的规则：[中国象棋规则](/rules/xiangqi)、[国际象棋规则](/rules/chess)。想看高手怎么下：[名局](/games)里两种棋都有，比如国际象棋的[歌剧院对局](/games/chess/opera-game)。",
+            en: "Full rules: [how to play xiangqi](/rules/xiangqi) and [how to play chess](/rules/chess). And to watch the masters: the [famous games](/games) page has both, starting with [the Opera Game](/games/chess/opera-game).",
           }),
         ],
       },

@@ -55,7 +55,7 @@ function checkPuzzle(p: Puzzle) {
   expect(after.result, `${p.id}: the solver wins`).toBe(
     createGame(p.variant, p.fen).turn
   );
-  const n = Math.ceil(p.solution.length / 2);
+  const n = p.mateIn ?? Math.ceil(p.solution.length / 2);
   const wins = winningMoves(p.variant, p.fen, n);
   const answers = [p.solution[0]!, ...(p.alsoWins ?? [])];
   if (p.alsoWins)
@@ -208,6 +208,11 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
         for (const p of game.puzzles) {
           expect(p.fen, p.id).toBe(fens[p.ply]);
           p.solution.forEach((m, i) => {
+            // (past a resignation the solution goes on with a natural answer)
+            if (p.ply + i >= moves.length) {
+              expect(game.end, `${p.id} past the end`).toBe("resign");
+              return;
+            }
             const played = moves[p.ply + i]!;
             expect(
               sameSquare(m.from, played.from) && sameSquare(m.to, played.to),
@@ -220,6 +225,7 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
             fen: p.fen,
             solution: p.solution,
             ...(p.alsoWins && { alsoWins: p.alsoWins }),
+            ...(p.mateIn && { mateIn: p.mateIn }),
           });
         }
       }

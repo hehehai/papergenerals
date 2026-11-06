@@ -148,6 +148,27 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.6,
     article: { published: "2026-11-06", plies: 35 },
   },
+  {
+    path: "/games/xiangqi/dong-xubin-vs-xu-yinchuan",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 62 },
+  },
+  {
+    path: "/games/xiangqi/li-zhiping-vs-lu-qin",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 33 },
+  },
+  {
+    path: "/games/xiangqi/juzhongmi-horse-sacrifice",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 25 },
+  },
   // Second batch (2026-11): children, parents, printables, Lunar New Year.
   {
     path: "/xiangqi-for-kids",

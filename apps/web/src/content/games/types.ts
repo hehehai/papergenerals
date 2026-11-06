@@ -33,6 +33,13 @@ export interface GamePuzzle {
    * these are all of them. Only for one-move puzzles.
    */
   alsoWins?: Move[];
+  /**
+   * The puzzle wins in this many of the solver's moves against any defence
+   * (default: as many as the solution has). Longer when the solution goes
+   * past the end of the game with the other side's natural answer (the
+   * board plays it; the tests check the first move is still the only win).
+   */
+  mateIn?: number;
 }
 
 /** Where a section of the page shows its diagrams and puzzles. */

@@ -107,6 +107,30 @@
     "height": 512,
     "hash": "ddb3dc95e4b35324"
   },
+  "dong-xubin-vs-xu-yinchuan-final": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "2700b14201ca9ce5"
+  },
+  "dong-xubin-vs-xu-yinchuan-mate": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "f0b0fda52ae30c85"
+  },
+  "dong-xubin-vs-xu-yinchuan-net": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "bdc99c963975d3f0"
+  },
+  "dong-xubin-vs-xu-yinchuan-open-file": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "16d60e07b0fc53bd"
+  },
   "game-of-the-century-be6": {
     "variant": "chess",
     "width": 480,
@@ -161,6 +185,36 @@
     "height": 480,
     "hash": "c82fdac2893cb1be"
   },
+  "juzhongmi-horse-sacrifice-bait": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "73c690e7ced90fd0"
+  },
+  "juzhongmi-horse-sacrifice-final": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "5525eee3164d6420"
+  },
+  "juzhongmi-horse-sacrifice-mate": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "6e847786b3207123"
+  },
+  "juzhongmi-horse-sacrifice-mistake": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "696e9b7bc3703bf4"
+  },
+  "juzhongmi-horse-sacrifice-two": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "6598ac3b65667718"
+  },
   "lasker-thomas-final": {
     "variant": "chess",
     "width": 480,
@@ -214,6 +268,30 @@
     "width": 480,
     "height": 480,
     "hash": "09546a305f8728ae"
+  },
+  "li-zhiping-vs-lu-qin-bait": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "b2858cbefe183708"
+  },
+  "li-zhiping-vs-lu-qin-check": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "61e51dab5894ee28"
+  },
+  "li-zhiping-vs-lu-qin-final": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "7af47bb72cd9a547"
+  },
+  "li-zhiping-vs-lu-qin-finish": {
+    "variant": "xiangqi",
+    "width": 440,
+    "height": 512,
+    "hash": "80cb84981afdff7e"
   },
   "ma-hou-pao": {
     "variant": "xiangqi",

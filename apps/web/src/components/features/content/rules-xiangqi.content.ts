@@ -264,8 +264,8 @@ const rulesXiangqiPage = {
         heading: t({ zh: "接下来做什么", en: "What to do next" }),
         paragraphs: [
           t({
-            zh: "规则看完了，最快的学法是**动手走**：跟着小老师上一遍 19 步的[象棋入门课](/learn/xiangqi)，每个棋子都会让你亲手走一走；再去试试[10 种基本杀法](/checkmates/xiangqi)。",
-            en: "The fastest way to learn the rules is to **move the pieces yourself**: our 19-step [xiangqi lesson](/learn/xiangqi) lets you try every piece with two little teachers. Then have a go at the [10 basic checkmates](/checkmates/xiangqi).",
+            zh: "规则看完了，最快的学法是**动手走**：跟着小老师上一遍 19 步的[象棋入门课](/learn/xiangqi)，每个棋子都会让你亲手走一走；再去试试[10 种基本杀法](/checkmates/xiangqi)。想看高手怎么下，[名局](/games)里有古谱《橘中秘》的[弃马局](/games/xiangqi/juzhongmi-horse-sacrifice)，13 个回合就分出胜负。",
+            en: "The fastest way to learn the rules is to **move the pieces yourself**: our 19-step [xiangqi lesson](/learn/xiangqi) lets you try every piece with two little teachers. Then have a go at the [10 basic checkmates](/checkmates/xiangqi). To watch strong players, the [famous games](/games) page starts with [a 13-move win from a 1632 book](/games/xiangqi/juzhongmi-horse-sacrifice).",
           }),
           t({
             zh: "准备好了，就[和电脑下一盘](/ai)（有四档难度，可以悔棋），或者回[首页](/)开个房间，把链接发给朋友。会下国际象棋？看看[象棋和国际象棋有什么不一样](/xiangqi-vs-chess)。",

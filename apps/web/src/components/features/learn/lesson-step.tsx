@@ -358,7 +358,9 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
             ? l.more.rules
             : more.kind === "mates"
               ? l.more.mates
-              : l.more.game}
+              : more.kind === "xqGame"
+                ? l.more.xqGame
+                : l.more.game}
         </LocalizedLink>
       )}
       <nav className="mt-2 flex items-center gap-2 border-t border-dashed border-[rgba(47,43,58,.25)] pt-4">

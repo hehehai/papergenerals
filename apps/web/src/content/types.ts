@@ -38,6 +38,8 @@ export interface Puzzle {
   solution: Move[];
   /** Other first moves that win as fast (one-move puzzles with two mates). */
   alsoWins?: Move[];
+  /** Wins within this many of the solver's moves against any defence (default: the solution's). */
+  mateIn?: number;
 }
 
 /** Sizes of the exported diagrams (CSS px; the files are 1.5 × as large). */

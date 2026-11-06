@@ -36,8 +36,7 @@ function xiangqiWins(
       (n > 1 &&
         replies.every(
           (r) =>
-            xiangqiWins(applyMove(after, r).board, side, n - 1, true).length >
-            0
+            xiangqiWins(applyMove(after, r).board, side, n - 1, true).length > 0
         ));
     if (win) {
       wins.push(move);
