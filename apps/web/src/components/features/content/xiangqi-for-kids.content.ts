@@ -136,7 +136,7 @@ const xiangqiForKidsPage = {
           }),
           t({
             zh: "**让孩子执红。**红方先走，孩子会觉得自己是主角。刚开始大人可以少摆几个子，比如不要两个车，这在象棋里叫「让子」；孩子赢得多了，再慢慢把子加回来。",
-            en: "**Let your child play Red.** Red moves first, which feels good. At the start, play with fewer pieces yourself — leaving out your two Chariots is one way to give a handicap (让子) — and put them back as your child starts winning.",
+            en: "**Let your child play Red.** Red moves first, which feels good. At the start, play with fewer pieces yourself — leaving out your two Chariots is one way to give a handicap — and put them back as your child starts winning.",
           }),
           t({
             zh: "**边下边说。**大人走棋时说出来：「我的马要跳过来吃你的炮了」。孩子走错了，先问「你想让它去哪里？」，再一起看看为什么不行。",
