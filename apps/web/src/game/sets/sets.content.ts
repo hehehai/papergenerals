@@ -165,6 +165,23 @@ const pieceSetsContent = {
           Q: t({ zh: "王后", en: "Queen" }),
         },
       },
+      paperbots: {
+        name: t({ zh: "纸盒机器人", en: "Paper Bots" }),
+        hint: t({
+          zh: "纸盒和瓶盖拼的机器人",
+          en: "Robots made of boxes and bottle caps",
+        }),
+        characters: {
+          K: t({ zh: "机器人大王", en: "Robot King" }),
+          A: t({ zh: "护卫机器人", en: "Guard Bot" }),
+          B: t({ zh: "博士机器人", en: "Professor Bot" }),
+          N: t({ zh: "弹簧机器马", en: "Spring Horse" }),
+          R: t({ zh: "履带小车", en: "Crawler Cart" }),
+          C: t({ zh: "弹簧发射器", en: "Spring Launcher" }),
+          P: t({ zh: "小螺丝机器人", en: "Little Screw Bot" }),
+          Q: t({ zh: "机器人女王", en: "Robot Queen" }),
+        },
+      },
     },
   },
 } satisfies Dictionary;
