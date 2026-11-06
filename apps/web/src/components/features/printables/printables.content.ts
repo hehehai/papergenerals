@@ -13,11 +13,11 @@ const printablesPage = {
     meta: {
       title: t({
         zh: "免费打印：象棋纸棋盘、棋子、涂色页和证书",
-        en: "Free printables: xiangqi & chess boards, pieces, certificates",
+        en: "Free printables: xiangqi & chess boards, pieces",
       }),
       description: t({
         zh: "免费下载打印：中国象棋和国际象棋的纸棋盘和棋子（Print & Play）、春节版纸象棋、涂色页、空白棋子模板和可以写名字的证书，A4 和 Letter 都有。",
-        en: "Free PDFs: printable xiangqi and chess boards and pieces, a Lunar New Year set, chess coloring pages, blank piece templates and certificates for kids. A4 and Letter.",
+        en: "Free PDFs: printable xiangqi and chess boards and pieces, a Lunar New Year set, chess coloring pages, blank templates and kids' certificates. A4 or Letter.",
       }),
       ogAlt: t({
         zh: "纸上谈兵打印资料：纸棋盘、棋子、涂色页和证书",

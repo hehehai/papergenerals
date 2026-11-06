@@ -488,13 +488,18 @@ async function checkCollection(where, locale, doc, ld) {
   if (length < (locale === "zh" ? 800 : 3000))
     fail(where, `collection text only ${length} characters`);
   await checkPictures(where, doc);
-  if (!doc.hrefs.some((h) => h.endsWith(".pdf"))) fail(where, "no PDF linked");
+  if (!doc.hrefs.some((h) => h.startsWith("/printables/")))
+    fail(where, "no PDF linked");
 }
 
 /** Every PDF a page links: 200, application/pdf, cached. */
 const checkedFiles = new Map();
 async function checkFiles(where, doc) {
-  for (const href of new Set(doc.hrefs.filter((h) => h.endsWith(".pdf")))) {
+  // (PDFs on other sites, like the official rules, are theirs)
+  const own = doc.hrefs.filter(
+    (h) => h.endsWith(".pdf") && !/^https?:/.test(h)
+  );
+  for (const href of new Set(own)) {
     if (!href.startsWith("/printables/")) {
       fail(where, `PDF outside /printables/: ${href}`);
       continue;

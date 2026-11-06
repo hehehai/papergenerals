@@ -15,11 +15,11 @@ const lunarNewYearPage = {
     meta: {
       title: t({
         zh: "春节和孩子下象棋：家庭和中文学校活动",
-        en: "Lunar New Year xiangqi activities for kids and classrooms",
+        en: "Lunar New Year xiangqi activities for kids",
       }),
       description: t({
         zh: "2027 年春节是 2 月 6 日（羊年）。和远方的家人在线下一盘象棋、打印春节纸象棋、画自己的生肖棋子、讲楚河汉界的故事，附 30–45 分钟中文学校课堂流程。",
-        en: "Lunar New Year 2027 falls on February 6 (Year of the Goat). Play xiangqi with far-away family, print a paper set, hear the river's story — and a 45-minute class plan.",
+        en: "Lunar New Year 2027 is February 6 (Year of the Goat). Play xiangqi with family far away, print a paper set, hear its stories — plus a 45-minute class plan.",
       }),
       ogAlt: t({
         zh: "春节和孩子下象棋：家庭活动和课堂活动",

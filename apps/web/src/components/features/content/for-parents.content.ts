@@ -15,7 +15,7 @@ const forParentsPage = {
     meta: {
       title: t({
         zh: "家长指南：陪孩子学下棋，网站安全吗",
-        en: "Parents' guide: kids, chess, xiangqi and online safety",
+        en: "Parents' guide: kids, chess and safety",
       }),
       description: t({
         zh: "孩子几岁学棋、先学象棋还是国际象棋、怎么陪练、屏幕时间怎么安排，以及纸上谈兵现在的安全情况：房间、聊天、观战、上传的图片和我们收集什么。",
