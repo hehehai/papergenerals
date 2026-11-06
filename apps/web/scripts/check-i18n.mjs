@@ -37,6 +37,9 @@ const EXCLUDED = {
   "routes/{-$locale}/(app)/dev.sets.tsx": "dev preview page",
   "routes/{-$locale}/(app)/dev.avatars.tsx": "dev preview page",
   "routes/{-$locale}/(app)/dev.stickers.tsx": "dev preview page",
+  // the printed sheets of /printables: 中文 and English on one page on
+  // purpose (dev page /dev/print → PDFs, docs/内容页开发.md §9)
+  "components/features/printables/print-sheets.tsx": "bilingual printed sheets",
   // paid plans are hidden (site.billingEnabled = false): /prices and
   // /account/subscription are 404; translate them when billing comes back
   "routes/{-$locale}/(app)/prices.tsx": "hidden billing",

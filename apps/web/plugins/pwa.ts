@@ -39,9 +39,15 @@ const OFFLINE_PAGES = ["/", "/ai", "/learn", "/learn/xiangqi", "/learn/chess"];
 
 /**
  * public/ files not worth precaching: the share images, crawler files, CF
- * config, and the pictures of account emails (read by mail clients only).
+ * config, the pictures of account emails (read by mail clients only), and
+ * the printables (PDFs of a few hundred KB each, their previews, the
+ * guides' screenshots: downloaded when someone opens /printables, never
+ * at install).
  */
 const SKIP_STATIC = [
+  /^\/printables\//,
+  /^\/images\/printables\//,
+  /^\/images\/guides\//,
   /^\/_headers$/,
   /^\/\.assetsignore$/,
   /^\/robots\.txt$/,

@@ -76,7 +76,7 @@ function render(
   def: CharacterSetDef,
   type: SetPieceType,
   side: Side,
-  mode: "art" | "sil",
+  mode: Pen["mode"],
   grow = 0,
   color = "#000",
   /** CPU-backed canvas: it gets scanned with getImageData. */
@@ -309,4 +309,35 @@ export function characterUrl(
     urls.set(key, u);
   }
   return u;
+}
+
+/**
+ * The character as a coloring-page drawing (/printables): only its pencil
+ * outlines in ink (the "line" pen), on white, `px` on its longer side, plus
+ * the flat silhouette's outline so the shape reads as one figure. Browser
+ * only; not cached (print sheets draw each once).
+ */
+export function characterLineArt(
+  def: CharacterSetDef,
+  type: SetPieceType,
+  side: Side,
+  px: number
+): HTMLCanvasElement {
+  const box = def.box ?? DEFAULT_BOX;
+  const scale = px / Math.max(box.x1 - box.x0, box.y1 - box.y0);
+  const lines = render(def, type, side, "line", 0, "#000", true, scale);
+  const b0 = opaqueBox(lines);
+  const pad = Math.round(scale * 2);
+  const b = {
+    x: Math.max(0, b0.x - pad),
+    y: Math.max(0, b0.y - pad),
+    w: Math.min(lines.width, b0.w + 2 * pad),
+    h: Math.min(lines.height, b0.h + 2 * pad),
+  };
+  const out = makeCanvas(b.w, b.h, { cpu: true });
+  const ctx = out.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, b.w, b.h);
+  ctx.drawImage(lines, -b.x, -b.y);
+  return out;
 }
