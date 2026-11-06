@@ -5,7 +5,10 @@
  */
 import { useIntlayer } from "react-intlayer";
 import { madeFile, previewPath } from "@/content/printables";
-import { PrintableDownloads } from "../printables/printables-page";
+import {
+  PREVIEW_ZOOM,
+  PrintableDownloads,
+} from "../printables/printables-page";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { ContentFigure } from "./content-figure";
@@ -48,7 +51,9 @@ export function LunarNewYearPage() {
             {String(item.id) === "print" && made && (
               <figure
                 className="mx-auto mt-4"
-                style={{ maxWidth: made.preview.width }}
+                style={{
+                  maxWidth: Math.round(made.preview.width * PREVIEW_ZOOM),
+                }}
               >
                 <img
                   alt={p.preview({ name: p.items[SET].name.value }).value}

@@ -29,7 +29,7 @@ import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { MoveList } from "./move-list";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
-import { H3, H4, META, PROSE, PROSE_SM, SUBTITLE, SUMMARY } from "./typography";
+import { H3, H4, PROSE, PROSE_SM, SUBTITLE, SUMMARY } from "./typography";
 
 const START: Record<FamousGame["variant"], { fen: string; figure: string }> = {
   chess: {
@@ -232,7 +232,7 @@ export function FamousGamePage({
       })}
       <ArticleSection heading={ui.moveList.title} id="moves">
         <MoveList labels={labels} />
-        <p className={`mt-4 ${META}`}>{c.movesNote}</p>
+        <p className={`mt-4 ${PROSE_SM}`}>{c.movesNote}</p>
         <h3 className={`mt-6 ${H4}`}>{c.sourcesTitle}</h3>
         <ul className={`mt-2 list-disc space-y-1 pl-5 ${PROSE_SM}`}>
           {game.sources.map((s) => (

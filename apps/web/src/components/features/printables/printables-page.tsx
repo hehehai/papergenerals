@@ -30,6 +30,12 @@ export function printablesFor(locale: "zh" | "en") {
 /** A printable's words: certificates share theirs across languages. */
 export const wordsKey = (p: Printable) => (p.lang ? p.id.slice(0, -3) : p.id);
 
+/**
+ * Previews are drawn at 2 × their size (printables.json): shown a little
+ * larger than that size in the wider reading column, still sharp.
+ */
+export const PREVIEW_ZOOM = 1.15;
+
 const KIND_ORDER = ["play", "coloring", "template", "certificate"] as const;
 
 /** A4 / Letter links of one printable (also used by other pages). */
@@ -144,7 +150,7 @@ function PrintableCard({ item }: { item: Printable }) {
           height={made.preview.height}
           loading="lazy"
           src={previewPath(item.id)}
-          style={{ maxWidth: made.preview.width }}
+          style={{ maxWidth: Math.round(made.preview.width * PREVIEW_ZOOM) }}
           width={made.preview.width}
         />
       )}
