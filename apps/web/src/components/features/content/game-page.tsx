@@ -16,7 +16,11 @@ import {
   type LocalizedTo,
 } from "@/components/i18n/localized-link";
 import { FAMOUS_GAMES, gamePath } from "@/content/games";
-import { gameLabels, xiangqiGameMoves } from "@/content/games/labels";
+import {
+  gameLabels,
+  puzzleAnswer,
+  xiangqiGameMoves,
+} from "@/content/games/labels";
 import type { FamousGame } from "@/content/games/types";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
@@ -129,7 +133,11 @@ export function FamousGamePage({
   >;
   const renderPuzzle = (pid: string) => {
     const p = game.puzzles.find((x) => x.id === pid)!;
-    const answer = labels.slice(p.ply, p.ply + p.solution.length).join(" ");
+    const { played, past } = puzzleAnswer(game, p, locale);
+    // Past a resignation the board plays on: say where the game stopped.
+    const answer = past.length
+      ? `${played.join(" ")} ${ui.island.pastEnd.value} ${past.join(" ")}`
+      : played.join(" ");
     return (
       <div className="mt-10" id={pid} key={pid}>
         <h3 className="font-cute text-[1.35rem] text-ink">

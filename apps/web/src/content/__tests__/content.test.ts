@@ -29,7 +29,12 @@ import {
   XIANGQI_MATES,
 } from "../checkmates/xiangqi";
 import { ALL_FIGURES, FAMOUS_GAMES } from "../figures";
-import { gameLabels, gamePlies, xiangqiGameMoves } from "../games/labels";
+import {
+  gameLabels,
+  gamePlies,
+  puzzleAnswer,
+  xiangqiGameMoves,
+} from "../games/labels";
 import { sanTokens } from "../games/san";
 import type { FamousGame } from "../games/types";
 import diagrams from "../diagrams.json";
@@ -230,6 +235,21 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
         }
       }
     );
+
+    it("writes every puzzle's whole answer (also past a resignation)", () => {
+      for (const p of game.puzzles)
+        for (const locale of ["zh", "en"] as const) {
+          const { played, past } = puzzleAnswer(game, p, locale);
+          expect([...played, ...past], `${p.id} ${locale}`).toHaveLength(
+            p.solution.length
+          );
+          if (game.variant === "xiangqi")
+            expect(
+              xiangqiMovesFromNotation([...played, ...past], p.fen),
+              `${p.id} ${locale} reads back`
+            ).toEqual(p.solution);
+        }
+    });
 
     it("places every diagram and puzzle once", () => {
       const placed = Object.values(game.places).flatMap((pl) => [

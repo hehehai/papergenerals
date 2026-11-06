@@ -67,6 +67,11 @@ const contentUi = {
       again: t({ zh: "再来一次", en: "Try again" }),
       showAnswer: t({ zh: "看答案", en: "Show the answer" }),
       answer: t({ zh: "答案", en: "Answer" }),
+      /** Between the game's moves and a puzzle's moves past a resignation. */
+      pastEnd: t({
+        zh: "（对局到这里就认输了，题目接着走：）",
+        en: "(the game ended here with a resignation; the puzzle goes on:)",
+      }),
       hintTap: t({
         zh: "点一个棋子，再点它要去的地方。",
         en: "Tap a piece, then tap where it should go.",
