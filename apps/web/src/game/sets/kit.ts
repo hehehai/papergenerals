@@ -413,6 +413,11 @@ export interface CharacterAnchors {
   neck: [number, number];
   /** Head width (hats and glasses are sized from it). */
   head: number;
+  /**
+   * Already wears a tall hat (a wizard's pointed hat…): 一键装扮 leaves out
+   * its hats instead of stacking a second one on top.
+   */
+  hat?: boolean;
 }
 
 /**

@@ -839,6 +839,8 @@ export default defineSet({
       mouth: [0, -38],
       neck: [0, -31],
       head: 38,
+      // the pointed hat: themes skip their hats
+      hat: true,
     },
     N: {
       top: [20, -73],
