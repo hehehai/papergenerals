@@ -135,7 +135,7 @@ const pieceSetsContent = {
         },
       },
       inkspirits: {
-        name: t({ zh: "水墨神魔", en: "Ink Spirits" }),
+        name: t({ zh: "水墨神兽", en: "Ink Spirits" }),
         hint: t({
           zh: "古代传说里的神兽和小神仙",
           en: "Mythical beasts in ink wash",

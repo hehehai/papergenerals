@@ -1,5 +1,5 @@
 /**
- * 水墨神魔 — gods and mythical beasts of old Chinese tales (《山海经》 and
+ * 水墨神兽 — gods and mythical beasts of old Chinese tales (《山海经》 and
  * folk belief, public domain), drawn as our own chibi characters with an
  * ink-wash mood: dark ink outlines, grey washes, a little 朱砂 / 石青.
  * Only the mood (dark, ink, spirits) is borrowed; every design is original
