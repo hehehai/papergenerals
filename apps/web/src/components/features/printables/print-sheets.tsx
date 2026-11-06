@@ -26,7 +26,7 @@ import { chessGlyphSvgPaths, glyphHollow } from "@/game/chess-glyphs";
 import { drawCutout } from "@/game/cutout";
 import { loadSet } from "@/game/sets";
 import { characterCutout, characterLineArt } from "@/game/sets/cutout";
-import { drawStickers, stickerCanvases } from "@/game/stickers";
+import { drawStickers, STICKER_INFO, stickerCanvases } from "@/game/stickers";
 import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
 import { loadExtFonts } from "@/lib/ext-fonts";
 import { type Paper, PAPER_MM } from "@/content/printables";
@@ -52,18 +52,26 @@ const GREY_FILL = "#bdb5a8";
  * when scripts/printables.mjs provides them (`window.__pgPrintFonts`):
  * Chromium's printing sometimes falls back to a system face for the site's
  * split subsets. Without them (opening /dev/print by hand) the site's faces.
- * 马善政 has no 漢 (the river's word): 龙藏体 behind it, like the site.
+ * None of the three faces has 漢: the river says 楚河 汉界.
  */
 const EN = {
   brush:
     '"Caveat Brush", "PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
-  hand: '"Caveat", "PG Print hand", "Long Cang", "Long Cang Ext"',
+  // 中文 in 站酷快乐体: 龙藏体 writes 时 装 黑 in traditional / Japanese forms
+  hand: '"Caveat", "PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
 };
 const ZH = {
   brush:
     '"PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
-  hand: '"PG Print hand", "Long Cang", "Long Cang Ext"',
+  hand: '"PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
 };
+
+/**
+ * The face of a piece's 汉字: the brush, except Black's 士 — in 马善政 its
+ * upright is so short that children read 土 or 上.
+ */
+const pieceFont = (type: SetPieceType, side: Side) =>
+  type === "A" && side === "b" ? ZH.hand : ZH.brush;
 
 declare global {
   interface Window {
@@ -382,7 +390,7 @@ function XiangqiBoard({
           />
           <Text
             fill={side === "r" ? "#e2b4a6" : "#b4bbe0"}
-            font={ZH.brush}
+            font={pieceFont(t, side)}
             size={0.42 * s}
             x={X(f)}
             y={Y(r) + 0.03 * s}
@@ -474,7 +482,7 @@ function ChessGlyph({
     <g transform={`translate(${x - size / 2} ${y - size / 2}) scale(${k})`}>
       <path
         d={fill}
-        fill={hollow ? "#ffffff" : faint ? "#e4dfe6" : ink}
+        fill={hollow ? "#ffffff" : faint ? "#b3abb6" : ink}
         stroke={ink}
         strokeLinejoin="round"
         strokeWidth={4.5}
@@ -648,8 +656,8 @@ const MOVES: Record<
   xiangqi: [
     {
       type: "K",
-      zh: "帅 / 将：在九宫里走，一次横着或竖着走一格。",
-      en: "General: stays in the palace, one step along a line.",
+      zh: "帅 / 将：在九宫里走，一次横竖走一格；两个将帅不能在一条线上直接见面。",
+      en: "General: stays in the palace, one step along a line; the two Generals may never face each other on an open line.",
     },
     {
       type: "A",
@@ -685,8 +693,8 @@ const MOVES: Record<
   chess: [
     {
       type: "K",
-      zh: "王：向任何方向走一格。",
-      en: "King: one square in any direction.",
+      zh: "王：向任何方向走一格。王车易位、吃过路兵这些特别走法见规则页。",
+      en: "King: one square in any direction. Castling and en passant: see the rules page.",
     },
     {
       type: "Q",
@@ -921,7 +929,7 @@ function ClassicXiangqiDisc(
       <Rough d={inner} />
       <Text
         fill={INK[side]}
-        font={ZH.brush}
+        font={pieceFont(type, side)}
         size={dia * 0.5}
         x={cx}
         y={cy + dia * 0.02}
@@ -998,7 +1006,7 @@ function PictureDisc(
       {game === "xiangqi" ? (
         <Text
           fill={INK[side]}
-          font={ZH.brush}
+          font={pieceFont(type, side)}
           size={br * 1.35}
           x={bx}
           y={by + br * 0.06}
@@ -1057,7 +1065,7 @@ const stickerUrls = new Map<string, string>();
 function stickerUrl(id: StickerId) {
   let u = stickerUrls.get(id);
   if (!u) {
-    const { front } = stickerCanvases(id, "");
+    const { front } = stickerCanvases(id, STICKER_INFO[id].color);
     const c = document.createElement("canvas");
     c.width = 300;
     c.height = 300;
@@ -1243,9 +1251,9 @@ function BlankDisc(
       <DiscRing cx={cx} cy={cy} dashed dia={dia} side={side} />
       <Text
         fill={side === "r" ? "#d9a294" : "#a2abd9"}
-        size={dia * 0.15}
+        size={dia * 0.12}
         x={cx}
-        y={cy + dia * 0.36}
+        y={cy + dia * 0.27}
       >
         {label}
       </Text>
@@ -1310,11 +1318,11 @@ const CERT_WORDS = {
     title: "棋艺小证书",
     xiangqi: {
       subtitle: "纸上谈兵 · 中国象棋",
-      body: "________________ 同学：\n学会了中国象棋七种棋子的走法，\n懂得将军和将死，还和家人、同学下完了一盘棋。\n特发此证，继续加油！",
+      body: "________________ 同学：\n学会了中国象棋七种棋子的走法，\n懂得将军和将死，还和家人、同学下了一盘棋。\n特发此证，继续加油！",
     },
     chess: {
       subtitle: "纸上谈兵 · 国际象棋",
-      body: "________________ 同学：\n学会了国际象棋六种棋子的走法，\n懂得将军和将死，还和家人、同学下完了一盘棋。\n特发此证，继续加油！",
+      body: "________________ 同学：\n学会了国际象棋六种棋子的走法，\n懂得将军和将死，还和家人、同学下了一盘棋。\n特发此证，继续加油！",
     },
     teachers: "老师 / 家长：______________",
     date: "日期：____________",
@@ -1324,11 +1332,11 @@ const CERT_WORDS = {
     title: "Certificate",
     xiangqi: {
       subtitle: "Paper Generals · Xiangqi (Chinese chess)",
-      body: "This certifies that ________________\nknows how all seven pieces move,\nhow to give check and checkmate,\nand played a whole game with family or friends.\nWell done, keep playing!",
+      body: "This certifies that ________________\nknows how all seven pieces move,\nhow to give check and checkmate,\nand played a game with family or friends.\nWell done, keep playing!",
     },
     chess: {
       subtitle: "Paper Generals · Chess",
-      body: "This certifies that ________________\nknows how all six pieces move,\nhow to give check and checkmate,\nand played a whole game with family or friends.\nWell done, keep playing!",
+      body: "This certifies that ________________\nknows how all six pieces move,\nhow to give check and checkmate,\nand played a game with family or friends.\nWell done, keep playing!",
     },
     teachers: "Teacher / parent: ______________",
     date: "Date: ____________",

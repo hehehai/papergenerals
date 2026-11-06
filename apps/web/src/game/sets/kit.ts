@@ -125,14 +125,24 @@ export function blob(pen: Pen, d: string, o: BlobOpts = {}) {
     return;
   }
   if (pen.mode === "line") {
-    // every shape as an ink outline (a wash-only shape too), no colour
+    // every shape as an ink outline (a wash-only shape too), no colour;
+    // one steady pass, so the areas stay easy to colour in. A filled shape
+    // is painted white first: it hides the lines under it, as the colours
+    // do in the art (no crossing lines on the coloring page)
+    if (o.fill || o.light) {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill(path);
+      ctx.restore();
+    }
     pen.rc.path(
       d,
       opts(pen, {
         stroke: LINE_INK,
         strokeWidth: Math.max(1.3, sw * 0.9),
-        roughness: o.rough ?? 1,
-        bowing: o.bow ?? 0.8,
+        roughness: Math.min(o.rough ?? 1, 0.45),
+        bowing: 0.4,
+        disableMultiStroke: true,
       })
     );
     return;
