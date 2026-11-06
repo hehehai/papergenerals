@@ -16,10 +16,12 @@ import {
   type SetPieceType,
   paperArtOf,
   type Sticker,
+  type StickerId,
 } from "@papergenerals/game";
 import { CLASSIC_DISC_TOP } from "../draw-strokes";
 import { getLoadedSet } from "../sets";
 import { characterAnchors } from "../sets/cutout";
+import { STICKER_CATEGORIES, stickerIdsOf } from ".";
 import { FESTIVE_THEMES } from "./themes-festive";
 import { type DecorTheme, type PieceAnchors, placed } from "./themes-kit";
 
@@ -126,11 +128,27 @@ export const DECOR_THEMES: DecorTheme[] = [
   ...FESTIVE_THEMES,
 ];
 
+/**
+ * Hat stickers (worn on the head): left out on characters that already wear
+ * a tall hat (`CharacterAnchors.hat`, e.g. the knights set's wizard).
+ */
+const HATS = new Set<StickerId>([
+  ...stickerIdsOf(STICKER_CATEGORIES.find((c) => c.id === "headwear")!),
+  "witchhat",
+  "tigerhat",
+  "antlers",
+]);
+
 /** The stickers a theme gives every piece type (≤ MAX_STICKERS each). */
 export function applyTheme(
   theme: DecorTheme,
   type: SetPieceType,
   design: PieceDesign | null
 ): Sticker[] {
-  return theme.apply(type, pieceAnchors(design, type)).slice(0, MAX_STICKERS);
+  const at = pieceAnchors(design, type);
+  const out = theme.apply(type, at);
+  return (at.hat ? out.filter((s) => !HATS.has(s.id)) : out).slice(
+    0,
+    MAX_STICKERS
+  );
 }

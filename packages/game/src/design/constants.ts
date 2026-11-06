@@ -85,6 +85,17 @@ export const STICKER_IDS = [
   "haha",
   "flame",
   "rainbow",
+  "witchhat",
+  "ghost",
+  "bat",
+  "candy",
+  "antlers",
+  "candycane",
+  "bell",
+  "snowflake",
+  "tigerhat",
+  "tangerine",
+  "yuanbao",
 ] as const;
 export type StickerId = (typeof STICKER_IDS)[number];
 export const MAX_STICKERS = 8;
@@ -114,6 +125,11 @@ export const BUILTIN_ART_IDS = [
   "heroes",
   "space",
   "dinos",
+  "xiyou",
+  "inkspirits",
+  "knights",
+  "paperbots",
+  "stationery",
 ] as const;
 export type BuiltinArtId = (typeof BUILTIN_ART_IDS)[number];
 

@@ -25,6 +25,8 @@ export interface PieceAnchors {
   neck: P;
   /** Head width (canvas units). */
   head: number;
+  /** The character already wears a tall hat: themes skip their hats. */
+  hat?: boolean;
 }
 
 export interface DecorTheme {

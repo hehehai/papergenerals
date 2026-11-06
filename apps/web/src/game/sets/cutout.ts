@@ -65,6 +65,7 @@ export function characterAnchors(def: CharacterSetDef, type: SetPieceType) {
     mouth: unitsToCanvas(a.mouth),
     neck: unitsToCanvas(a.neck),
     head: a.head * UNIT,
+    ...(a.hat ? { hat: true } : {}),
   };
 }
 

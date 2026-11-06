@@ -1,4 +1,4 @@
-/** 贴纸分类「节日」 — 春节、中秋、万圣节、圣诞、生日. */
+/** 贴纸分类「节日」 — 春节、中秋、万圣节、圣诞、生日（后加的在 more-festival.ts）. */
 import {
   arc,
   brush,
@@ -23,6 +23,7 @@ import {
   smooth,
   tapered,
 } from "./kit";
+import { moreFestival } from "./more-festival";
 
 const GOLD = "#fcc419";
 
@@ -569,5 +570,6 @@ export default defineCategory({
         );
       },
     },
+    ...moreFestival,
   },
 });
