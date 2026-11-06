@@ -240,6 +240,10 @@ const xiangqiVsChessPage = {
             zh: "两种棋的基本道理是相通的：**先把子走出来、保护好自己的王、几个子一起进攻**。学会一种，另一种的规则很快就能上手，难的是改掉「习惯」（比如会下国际象棋的人，下象棋时总想让马跳过别的子）。",
             en: "The big ideas carry over: **get your pieces out, keep your king safe, attack with several pieces together.** Once you know one game, you can pick up the other's rules quickly; the hard part is unlearning habits (like expecting a Horse to jump over pieces).",
           }),
+          t({
+            zh: "带孩子入门的具体办法（几岁开始、先学什么、怎么陪练）见[少儿象棋入门](/xiangqi-for-kids)和[家长指南](/for-parents)。",
+            en: "For getting a child started (what age, what first, how to practise together), see [xiangqi for kids](/xiangqi-for-kids) and our [parents' guide](/for-parents).",
+          }),
         ],
       },
       {

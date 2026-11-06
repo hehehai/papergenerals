@@ -1,0 +1,112 @@
+{
+  "blank-pieces": {
+    "pages": 3,
+    "bytes": {
+      "a4": 197876,
+      "letter": 199490
+    },
+    "preview": {
+      "width": 500,
+      "height": 352
+    }
+  },
+  "certificate-chess-en": {
+    "pages": 1,
+    "bytes": {
+      "a4": 368836,
+      "letter": 368950
+    },
+    "preview": {
+      "width": 480,
+      "height": 343
+    }
+  },
+  "certificate-chess-zh": {
+    "pages": 1,
+    "bytes": {
+      "a4": 379721,
+      "letter": 379844
+    },
+    "preview": {
+      "width": 480,
+      "height": 343
+    }
+  },
+  "certificate-xiangqi-en": {
+    "pages": 1,
+    "bytes": {
+      "a4": 378539,
+      "letter": 378763
+    },
+    "preview": {
+      "width": 480,
+      "height": 343
+    }
+  },
+  "certificate-xiangqi-zh": {
+    "pages": 1,
+    "bytes": {
+      "a4": 377856,
+      "letter": 377861
+    },
+    "preview": {
+      "width": 480,
+      "height": 343
+    }
+  },
+  "chess-print-and-play": {
+    "pages": 3,
+    "bytes": {
+      "a4": 570978,
+      "letter": 571736
+    },
+    "preview": {
+      "width": 640,
+      "height": 301
+    }
+  },
+  "coloring-chess": {
+    "pages": 1,
+    "bytes": {
+      "a4": 351016,
+      "letter": 351031
+    },
+    "preview": {
+      "width": 300,
+      "height": 420
+    }
+  },
+  "coloring-xiangqi": {
+    "pages": 1,
+    "bytes": {
+      "a4": 458634,
+      "letter": 458658
+    },
+    "preview": {
+      "width": 300,
+      "height": 420
+    }
+  },
+  "xiangqi-lunar-new-year": {
+    "pages": 2,
+    "bytes": {
+      "a4": 631725,
+      "letter": 651499
+    },
+    "preview": {
+      "width": 500,
+      "height": 352
+    }
+  },
+  "xiangqi-print-and-play": {
+    "pages": 3,
+    "bytes": {
+      "a4": 678443,
+      "letter": 700220
+    },
+    "preview": {
+      "width": 640,
+      "height": 301
+    }
+  }
+}

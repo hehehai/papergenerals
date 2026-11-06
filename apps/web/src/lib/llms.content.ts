@@ -25,9 +25,11 @@ const llmsContent = {
     win: t({ zh: "怎么算赢", en: "How to win" }),
     guides: t({ zh: "规则和杀法", en: "Rules and checkmates" }),
     famous: t({ zh: "名局", en: "Famous games" }),
+    families: t({ zh: "家长和老师", en: "For parents and teachers" }),
+    files: t({ zh: "可以下载的文件", en: "Files to download" }),
     articles: t({
-      zh: "文章：规则、杀法、名局（全文）",
-      en: "Articles: rules, checkmates, famous games (full text)",
+      zh: "文章：规则、杀法、名局、家长和老师（全文）",
+      en: "Articles: rules, checkmates, famous games, parents and teachers (full text)",
     }),
     moves: t({ zh: "完整棋谱", en: "All the moves" }),
     puzzle: t({ zh: "试一试", en: "Try it" }),

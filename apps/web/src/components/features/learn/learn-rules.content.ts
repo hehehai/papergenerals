@@ -165,6 +165,18 @@ const learnRulesContent = {
         zh: "名局：歌剧院对局（莫菲，1858）",
         en: "A famous game: the Opera Game (Morphy, 1858)",
       }),
+      kids: t({
+        zh: "带孩子学象棋：几岁开始、先学什么、怎么陪练",
+        en: "Teaching kids xiangqi: when to start, what first, how to help",
+      }),
+      parents: t({
+        zh: "家长指南：屏幕时间和网站的安全情况",
+        en: "Parents' guide: screen time and staying safe on the site",
+      }),
+      printables: t({
+        zh: "免费打印：纸棋盘、棋子、涂色页和证书",
+        en: "Free printables: paper boards, pieces, coloring pages, certificates",
+      }),
     },
   },
 } satisfies Dictionary;

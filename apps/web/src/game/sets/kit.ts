@@ -48,17 +48,21 @@ export const LEAF = { fill: "#7fae5a", light: "#cde8ad", line: "#4f7a34" };
 export const INK = "#2b2430";
 export const BLUSH = "#f08c8c";
 export const WHITE = "#fffdf7";
+/** The one pencil of the coloring pages ("line" pens). */
+export const LINE_INK = "#2f2a33";
 
 // ---------------------------------------------------------------- pen
 
 /**
  * "art" draws the character; "sil" fills every shape flat and strokes it
- * `grow` units wider (the caller sets the colour) — the dilated silhouette.
+ * `grow` units wider (the caller sets the colour) — the dilated silhouette;
+ * "line" draws only the pencil outlines in ink, no colour (the coloring
+ * pages of /printables: `characterLineArt` in ./cutout.ts).
  */
 export interface Pen {
   ctx: CanvasRenderingContext2D;
   rc: RoughCanvas;
-  mode: "art" | "sil";
+  mode: "art" | "sil" | "line";
   grow: number;
   seed: number;
 }
@@ -120,6 +124,29 @@ export function blob(pen: Pen, d: string, o: BlobOpts = {}) {
     }
     return;
   }
+  if (pen.mode === "line") {
+    // every shape as an ink outline (a wash-only shape too), no colour;
+    // one steady pass, so the areas stay easy to colour in. A filled shape
+    // is painted white first: it hides the lines under it, as the colours
+    // do in the art (no crossing lines on the coloring page)
+    if (o.fill || o.light) {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill(path);
+      ctx.restore();
+    }
+    pen.rc.path(
+      d,
+      opts(pen, {
+        stroke: LINE_INK,
+        strokeWidth: Math.max(1.3, sw * 0.9),
+        roughness: Math.min(o.rough ?? 1, 0.45),
+        bowing: 0.4,
+        disableMultiStroke: true,
+      })
+    );
+    return;
+  }
   if (o.light) {
     ctx.save();
     ctx.globalAlpha = o.op ?? 1;
@@ -162,7 +189,7 @@ export function line(
   pen.rc.linearPath(
     pts,
     opts(pen, {
-      stroke: o.stroke ?? INK,
+      stroke: pen.mode === "line" ? LINE_INK : (o.stroke ?? INK),
       strokeWidth: sw,
       roughness: o.rough ?? 0.9,
       bowing: 1,
@@ -175,7 +202,7 @@ export function plain(pen: Pen, d: string, stroke: string, width: number) {
   if (pen.mode === "sil") return;
   const { ctx } = pen;
   ctx.save();
-  ctx.strokeStyle = stroke;
+  ctx.strokeStyle = pen.mode === "line" ? LINE_INK : stroke;
   ctx.lineWidth = width;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -205,6 +232,26 @@ export function dot(
     ctx.fill();
     ctx.lineWidth = pen.grow;
     ctx.stroke();
+    return;
+  }
+  if (pen.mode === "line") {
+    // eyes stay ink; blush, highlights and tiny dots go; the rest outlined
+    if (fill === INK) {
+      ctx.save();
+      ctx.fillStyle = LINE_INK;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (alpha >= 0.9 && Math.max(rx, ry) > 2.4) {
+      ctx.save();
+      ctx.strokeStyle = LINE_INK;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     return;
   }
   ctx.save();
@@ -296,6 +343,14 @@ export function taper(center: [number, number][], w0: number, w1 = w0): string {
 /** A flat fill (no outline, no hachure). Art only. */
 export function blobFill(pen: Pen, d: string, fill: string) {
   if (pen.mode === "sil") return;
+  if (pen.mode === "line") {
+    pen.ctx.save();
+    pen.ctx.strokeStyle = LINE_INK;
+    pen.ctx.lineWidth = 1.1;
+    pen.ctx.stroke(new Path2D(d));
+    pen.ctx.restore();
+    return;
+  }
   pen.ctx.save();
   pen.ctx.fillStyle = fill;
   pen.ctx.fill(new Path2D(d));

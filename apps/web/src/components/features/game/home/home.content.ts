@@ -17,6 +17,12 @@ const homeContent = {
       chess: t({ zh: "国际象棋", en: "chess" }),
       checkmates: t({ zh: "基本杀法", en: "checkmates" }),
     },
+    /** Under the rules line: for parents and teachers. */
+    families: {
+      label: t({ zh: "家长和老师：", en: "Parents & teachers:" }),
+      kids: t({ zh: "少儿入门", en: "kids' guide" }),
+      printables: t({ zh: "打印棋盘", en: "printables" }),
+    },
     /** Under the brand, inside the h1: what the site is, in search words. */
     headline: t({
       zh: "免费在线下中国象棋和国际象棋",

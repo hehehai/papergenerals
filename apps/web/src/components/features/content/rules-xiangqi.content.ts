@@ -271,6 +271,10 @@ const rulesXiangqiPage = {
             zh: "准备好了，就[和电脑下一盘](/ai)（有四档难度，可以悔棋），或者回[首页](/)开个房间，把链接发给朋友。会下国际象棋？看看[象棋和国际象棋有什么不一样](/xiangqi-vs-chess)。",
             en: "When you feel ready, [play the computer](/ai) (four levels, undo allowed) or open a room on the [home page](/) and send the link to a friend. Already know chess? Read [how xiangqi and chess differ](/xiangqi-vs-chess).",
           }),
+          t({
+            zh: "带孩子学？看看[少儿象棋入门](/xiangqi-for-kids)，还可以打印一套[纸棋盘和棋子](/printables)在桌上下。",
+            en: "Teaching a child? Read [xiangqi for kids](/xiangqi-for-kids), or print a [paper board and pieces](/printables) to play on the table.",
+          }),
         ],
       },
     ],

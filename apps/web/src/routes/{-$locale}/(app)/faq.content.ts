@@ -168,9 +168,21 @@ const faqPageContent = {
               en: "Is it good for kids?",
             }),
             answer: t({
-              zh: "适合。画面是手绘的彩铅小人，教程用简单的话一步一步讲、每一步都有配音，从来没下过棋也能从头学起。和电脑下棋不需要联网，也不用和别人聊天。房间只有拿到链接或房间号的人才能进来（除非开房间时选了公开到房间列表），房间里可以发快捷短语和文字，建议小朋友和认识的人一起下。",
-              en: "Yes. Everything is drawn with colored pencils, and the lessons explain each step in simple words, out loud, so kids can start from zero. Playing the computer needs no internet and no chatting with anyone. Only people with the link or the room code can enter a room (unless it was listed publicly), and rooms have quick phrases and text chat, so we suggest kids play with people they know.",
+              zh: "适合。画面是手绘的彩铅小人，教程用简单的话一步一步讲、每一步都有配音，从来没下过棋也能从头学起。和电脑下棋不需要联网，也不用和别人聊天。开房间时「公开到房间列表」默认是打开的，陌生人也能加入；关掉它，就只有拿到链接或房间号的人才能进来。房间里可以发快捷短语和文字（会过滤脏话和联系方式），建议小朋友和认识的人一起下。家长指南里有更多安全说明。",
+              en: "Yes. Everything is drawn with colored pencils, and the lessons explain each step in simple words, out loud, so kids can start from zero. Playing the computer needs no internet and no chatting with anyone. A new room is shown in the public room list unless you switch off “Show in the room list”, and then only people with the link or room code can come in. Rooms have quick phrases and text chat (swear words and contact details are filtered), so we suggest kids play with people they know. Our parents' guide has the details.",
             }),
+            more: "/for-parents",
+          },
+          {
+            question: t({
+              zh: "有可以打印的棋盘和棋子吗？",
+              en: "Can I print a board and pieces?",
+            }),
+            answer: t({
+              zh: "有。打印资料里有中国象棋和国际象棋的纸棋盘和棋子、春节版纸象棋、涂色页、空白棋子模板和可以写名字的证书，A4 和 Letter 两种尺寸，免费下载。",
+              en: "Yes. Our printables include paper boards and pieces for xiangqi and chess, a Lunar New Year set, coloring pages, blank piece templates and certificates with a space for a name, in A4 and US Letter, free to download.",
+            }),
+            more: "/printables",
           },
           {
             question: t({
