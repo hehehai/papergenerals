@@ -16,7 +16,7 @@ const gamesPage = {
       }),
       description: t({
         zh: "给孩子和新手的名局：歌剧院对局、世纪之局、不朽之局，还有许银川、吕钦的象棋对局和古谱《橘中秘》。每局都能一步一步回放、自己试一试，还能从任何一步接着和电脑下。",
-        en: "Famous chess and xiangqi games for kids and beginners: the Opera Game, the Game of the Century, the Immortal Game and more. Replay each move, try the key moves yourself, then play on.",
+        en: "Famous chess and xiangqi games for kids and beginners: the Opera Game, the Game of the Century and more. Replay every move, try the key ones, play on.",
       }),
       ogAlt: t({
         zh: "纸上谈兵名局：国际象棋和中国象棋的经典对局",
@@ -93,8 +93,8 @@ const gamesPage = {
       },
       "reti-tartakower": {
         title: t({
-          zh: "雷蒂对塔塔科维（1910）",
-          en: "Réti vs Tartakower (1910)",
+          zh: "雷蒂对塔塔科维",
+          en: "Réti vs Tartakower",
         }),
         year: t({ zh: "1910", en: "1910" }),
         line: t({
@@ -104,8 +104,8 @@ const gamesPage = {
       },
       "lasker-thomas": {
         title: t({
-          zh: "爱德华·拉斯克对汤姆斯（1912）",
-          en: "Edward Lasker vs George Thomas (1912)",
+          zh: "爱德华·拉斯克对汤姆斯",
+          en: "Edward Lasker vs George Thomas",
         }),
         year: t({ zh: "1912", en: "1912" }),
         line: t({

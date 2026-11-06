@@ -16,7 +16,7 @@ const gameLiZhipingVsLuQinPage = {
     meta: {
       title: t({
         zh: "17 回合攻杀特级大师：李智屏 先胜 吕钦（2004）",
-        en: "Li Zhiping vs Lü Qin (2004): a grandmaster beaten in 17 moves",
+        en: "Li Zhiping vs Lü Qin: a champion beaten in 17 moves",
       }),
       description: t({
         zh: "2004 年象棋甲级联赛，李智屏只用 17 个回合就逼得五届全国冠军吕钦认输。一个送到马嘴边的炮，接着马、车、炮连续三步将军。一步步回放，看懂红方的攻杀。",

@@ -16,7 +16,7 @@ const gameJuzhongmiHorseSacrificePage = {
     meta: {
       title: t({
         zh: "《橘中秘》弃马十三招：古谱里的当头炮速胜",
-        en: "The Horse Sacrifice: a 13-move win from a 1632 xiangqi book",
+        en: "The Horse Sacrifice: a 13-move win from 1632",
       }),
       description: t({
         zh: "明代古谱《橘中秘》的第一局：红方当头炮开局，故意送一匹马，13 个回合用「重炮」将死黑方。一步步回放，看清陷阱在哪里、黑方真正错在哪一步。",
@@ -192,7 +192,7 @@ const gameJuzhongmiHorseSacrificePage = {
             en: "**11. R6.4 C5.6 12. R4+6 K6.5** — the last red Chariot swings over to file 4 with check. Black blocks with the Cannon; the Chariot simply takes it, with check again, and the General has to step back to the middle. From move 11 on, our engine can see a forced mate for Red.",
           }),
           t({
-            zh: "**13. 炮八平五**：红炮横回中路，两个红炮叠在同一条线上，后面的炮隔着前面的炮将军——这就是「**重炮**」杀。黑将往前走一步，还在后炮的射程里；往 6 路走，红车看着；4 路被自己的士挡住了。就算把士塞到将的前面，前面的炮又隔着士将军。**将死**！",
+            zh: "**13. 炮八平五**：红炮横回中路，两个红炮叠在同一条线上，后面的炮隔着前面的炮将军——这就是「**重炮**」杀。黑将往前（朝红方那边）走一步，还在后炮的射程里；往 6 路走，红车看着；4 路被自己的士挡住了。就算把士塞到将的前面，前面的炮又隔着士将军。**将死**！",
             en: "**13. C8.5** — the Cannon slides back to the middle. Now two red Cannons stand on the same file, and the back one checks over the front one: the **double-cannon mate**. If the General steps forward, it is still in the back Cannon's line; one side is watched by the red Chariot; on the other side its own Advisor is in the way. And if Black pushes the Advisor in front of the General, the front Cannon checks over it instead. **Checkmate!**",
           }),
         ],
