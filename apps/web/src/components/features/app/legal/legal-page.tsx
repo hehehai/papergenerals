@@ -8,12 +8,13 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleCard, Underline } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
+import { EmailText } from "@/components/shared/email-text";
 import { LastUpdated } from "@/components/shared/last-updated";
 
 export interface LegalSection {
   heading: ReactNode;
   paragraphs: ReactNode[];
-  /** Show the contact links (Feedback, the maker's GitHub and X). */
+  /** Show the contact links (Feedback, email, the maker's GitHub and X). */
   contact?: boolean;
   /** Link to the privacy policy (from the terms). */
   privacy?: boolean;
@@ -66,7 +67,7 @@ export function LegalPage({
                     className="mt-3 font-read text-[1rem] text-ink-soft leading-loose"
                     key={j}
                   >
-                    {p}
+                    <EmailText text={p} />
                   </p>
                 ))}
                 {section.privacy && (
@@ -84,6 +85,14 @@ export function LegalPage({
                       tone="blue"
                     >
                       {c.feedback}
+                    </DoodleButton>
+                    <DoodleButton
+                      icon={<span className="i-hugeicons-mail-01" />}
+                      render={<a href={`mailto:${site.email}`} />}
+                      size="sm"
+                      tone="plain"
+                    >
+                      {site.email}
                     </DoodleButton>
                     {site.authorLinks.map((link) => (
                       <DoodleButton

@@ -14,6 +14,7 @@ import {
   Whale,
 } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
+import { EmailText } from "@/components/shared/email-text";
 import { JsonLd } from "@/components/shared/json-ld";
 import { toLocale } from "@/lib/i18n";
 import { breadcrumbSchema, faqSchema } from "@/lib/json-ld";
@@ -90,7 +91,7 @@ export function FaqView() {
                       {item.question}
                     </h3>
                     <p className="mt-2 font-read text-[1rem] text-ink-soft leading-loose">
-                      {item.answer}
+                      <EmailText text={item.answer} />
                       {"more" in item && item.more && (
                         <>
                           {" "}

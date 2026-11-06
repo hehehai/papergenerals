@@ -200,8 +200,8 @@ const faqPageContent = {
               en: "How do I contact you?",
             }),
             answer: t({
-              zh: "登录以后，在「意见反馈」里写张小纸条给我们，我们会在那里回复你。也可以在 GitHub（hehehai）或 X（@York_981）上公开联系作者。",
-              en: "Log in and send us a note from “Feedback”; we reply right there. You can also reach the maker publicly on GitHub (hehehai) or X (@York_981).",
+              zh: "写信到 york@papergenerals.com；或者登录以后，在「意见反馈」里写张小纸条给我们，我们会在那里回复你。也可以在 GitHub（hehehai）或 X（@York_981）上公开联系作者。",
+              en: "Email us at york@papergenerals.com, or log in and send us a note from “Feedback”; we reply right there. You can also reach the maker publicly on GitHub (hehehai) or X (@York_981).",
             }),
             more: "/feedback",
           },

@@ -146,8 +146,8 @@ const privacyPageContent = {
             en: "Paper Generals is made for kids and families. Kids can play, learn and draw without an account, and playing the computer needs no internet and no chat. If you are under 13 (or under the age your country requires), please ask a parent or guardian before creating an account. Rooms have chat (rude words and contact details are filtered), so we suggest kids play with people they know.",
           }),
           t({
-            zh: "家长如果发现孩子在这里留下了个人信息，可以用下面的方式联系我们，我们会删除。",
-            en: "If you are a parent and think your child has given us personal information, contact us (below) and we will delete it.",
+            zh: "家长如果发现孩子在这里留下了个人信息，写信到 york@papergenerals.com 告诉我们，我们会删除。",
+            en: "If you are a parent and think your child has given us personal information, email york@papergenerals.com and we will delete it.",
           }),
         ],
       },
@@ -159,12 +159,12 @@ const privacyPageContent = {
             en: "Log in, open My account → Settings and choose Delete account. This permanently deletes your account, sign-in sessions, linked Google / GitHub logins, saved piece sets, synced settings, AI touch-up log and your feedback.",
           }),
           t({
-            zh: "对局记录会留在对手的历史里（显示当时的名字），但不再和任何账号关联。你上传过的图片文件会和账号断开，可能在存储里再留一段时间，直到清理掉；想马上删除，可以联系我们。",
-            en: "Game records stay in your opponents’ history (with the name used in that game) but are no longer linked to any account. Picture files you uploaded are unlinked from your account and may stay in storage until they are cleaned up; contact us if you want them removed sooner.",
+            zh: "对局记录会留在对手的历史里（显示当时的名字），但不再和任何账号关联。你上传过的图片文件会和账号断开，可能在存储里再留一段时间，直到清理掉；想马上删除，可以写信到 york@papergenerals.com。",
+            en: "Game records stay in your opponents’ history (with the name used in that game) but are no longer linked to any account. Picture files you uploaded are unlinked from your account and may stay in storage until they are cleaned up; email york@papergenerals.com if you want them removed sooner.",
           }),
           t({
-            zh: "游客的数据在你自己的浏览器里：清除本网站的数据就删掉了。你随时可以在「我的账户」里改名字、头像和邮箱；想知道我们存了你的哪些信息，或者想删除某样东西，也可以联系我们。",
-            en: "Guest data lives in your browser: clear this site’s data to remove it. You can change your name, avatar and email in My account at any time; to ask what we keep about you or to have something deleted, contact us.",
+            zh: "游客的数据在你自己的浏览器里：清除本网站的数据就删掉了。你随时可以在「我的账户」里改名字、头像和邮箱；想知道我们存了你的哪些信息，或者想删除某样东西，也可以写信到 york@papergenerals.com。",
+            en: "Guest data lives in your browser: clear this site’s data to remove it. You can change your name, avatar and email in My account at any time; to ask what we keep about you or to have something deleted, email york@papergenerals.com.",
           }),
         ],
       },
@@ -172,8 +172,8 @@ const privacyPageContent = {
         heading: t({ zh: "联系我们", en: "Contact" }),
         paragraphs: [
           t({
-            zh: "登录后在网站的「意见反馈」里写给我们，或者在 GitHub（hehehai）、X（@York_981）上公开联系作者。",
-            en: "Send us a note from Feedback on the site (after logging in), or reach the maker publicly on GitHub (hehehai) or X (@York_981).",
+            zh: "写信到 york@papergenerals.com：删除账号或数据、问我们存了你哪些信息、和孩子有关的问题，都可以发到这个邮箱。登录后也可以在网站的「意见反馈」里写给我们，或者在 GitHub（hehehai）、X（@York_981）上公开联系作者。",
+            en: "Email us at york@papergenerals.com — to have your account or data deleted, to ask what we keep about you, or about anything to do with a child. You can also send a note from Feedback on the site (after logging in), or reach the maker publicly on GitHub (hehehai) or X (@York_981).",
           }),
         ],
         contact: true,

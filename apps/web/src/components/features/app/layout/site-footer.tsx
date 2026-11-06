@@ -142,7 +142,7 @@ export function SiteFooter() {
   );
 }
 
-/** 「作者」: the author's X and GitHub (site.authorLinks). */
+/** 「作者」: the author's X and GitHub (site.authorLinks) and the email. */
 function AuthorLinks({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-2">
@@ -167,6 +167,13 @@ function AuthorLinks({ label }: { label: string }) {
           {link.handle}
         </a>
       ))}
+      <a
+        className="dd-focus inline-flex items-center gap-1 text-ink-soft underline decoration-dashed underline-offset-4 transition-colors hover:text-crayon-red"
+        href={`mailto:${site.email}`}
+      >
+        <span aria-hidden="true" className="i-hugeicons-mail-01" />
+        {site.email}
+      </a>
     </span>
   );
 }
