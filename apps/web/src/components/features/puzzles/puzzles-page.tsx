@@ -12,17 +12,16 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { utcDay } from "@/content/puzzles/daily";
 import type { DailyPuzzles } from "@/functions/daily-puzzles";
 import { toLocale } from "@/lib/i18n";
-import { gameThing, quizSchema } from "@/lib/json-ld";
+import { gameThing, learningResourceSchema } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection } from "../content/article-layout";
 import { Paragraphs, Rich } from "../content/rich-text";
-import { PuzzleCard, usePuzzleWords } from "./puzzle-card";
+import { PuzzleCard } from "./puzzle-card";
 import { streakOf, usePuzzleRecord } from "./puzzle-record";
 
 export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
   const c = useIntlayer("puzzles-page");
   const ui = useIntlayer("content-ui");
   const locale = toLocale(useLocale().locale);
-  const words = usePuzzleWords();
   const router = useRouter();
 
   // Left open past midnight UTC (or a cached page): load the new day's.
@@ -31,9 +30,16 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
       if (utcDay() !== daily.day) void router.invalidate();
     };
     check();
-    const onFocus = () => check();
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    // (phones coming back from the background don't always fire focus)
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [daily.day, router]);
 
   const date = new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", {
@@ -81,15 +87,10 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
       toc={toc}
     >
       <JsonLd
-        data={quizSchema(locale, "/puzzles", {
+        data={learningResourceSchema(locale, "/puzzles", {
           name: c.title.value,
           description: c.meta.description.value,
           about: [gameThing("xiangqi"), gameThing("chess")],
-          questions: puzzles.map((p) => ({
-            name: `${c.daily[p.variant].value} · ${c.levels[String(p.level) as "1" | "2" | "3"].value}`,
-            text: words(p).prompt,
-            answer: p.answer[locale],
-          })),
         })}
       />
       {puzzles.map((p) => (

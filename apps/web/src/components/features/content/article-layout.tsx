@@ -59,7 +59,7 @@ export function ArticleLayout({
   /**
    * "article" carries the Article structured data; "collection" (the
    * printables) and "page" (每日一题) only the breadcrumbs — the page adds
-   * its CollectionPage / Quiz.
+   * its CollectionPage / LearningResource.
    */
   kind?: "article" | "collection" | "page";
   /** "engine": 「着法和局面都用规则引擎检查过」 (pages with positions); "plain": the author only. */

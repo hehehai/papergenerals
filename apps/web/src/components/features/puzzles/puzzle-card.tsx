@@ -83,6 +83,9 @@ export function PuzzleCard({
     }
   };
 
+  const markAnswered = () =>
+    setStatus((s) => (s === "solved" ? s : "answered"));
+
   const onSolved = () => {
     if (status !== "answered")
       saveSolve(view.id, variant, practice ? null : day);
@@ -98,7 +101,10 @@ export function PuzzleCard({
     >
       <p className="mt-2 font-cute text-[1.05rem] text-pencil">
         <span className="text-crayon-red">{c.levels[level]}</span>
-        {record?.solved.includes(view.id) && (
+        {/* ✓: today's puzzle counts when solved today (as in 我的记录). */}
+        {(practice
+          ? record?.solved.includes(view.id)
+          : record?.days[day]?.includes(variant)) && (
           <span className="ml-3 text-[#2f9e44]">✓ {c.record.done}</span>
         )}
       </p>
@@ -107,21 +113,30 @@ export function PuzzleCard({
         <BoardIsland
           alt={alt}
           caption={
-            <details className="mt-1 font-read text-[1rem] text-ink-soft">
-              <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
-                {c.hintLabel} / {c.answerLabel}
-              </summary>
-              <p className="mt-1">
-                {c.hintLabel}
-                {ui.colon}
-                {c.hints[level]}
-              </p>
-              <p data-testid="puzzle-answer">
-                {c.answerLabel}
-                {ui.colon}
-                <strong>{view.answer[locale]}</strong>
-              </p>
-            </details>
+            // Two folds: opening the hint doesn't show the answer; opening
+            // the answer counts like 「看答案」 (a solve after it isn't recorded).
+            <div className="mt-1 flex flex-col items-center font-read text-[1rem] text-ink-soft">
+              <details>
+                <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
+                  {c.hintLabel}
+                </summary>
+                <p className="mt-1">{c.hints[level]}</p>
+              </details>
+              <details
+                onToggle={(e) => {
+                  if (e.currentTarget.open) markAnswered();
+                }}
+              >
+                <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
+                  {c.answerLabel}
+                </summary>
+                <p className="mt-1" data-testid="puzzle-answer">
+                  {c.answerLabel}
+                  {ui.colon}
+                  <strong>{view.answer[locale]}</strong>
+                </p>
+              </details>
+            </div>
           }
           fen={view.fen}
           figure={`puzzle-${variant}`}
@@ -132,7 +147,7 @@ export function PuzzleCard({
             answer: view.answer[locale],
             goal: view.level === 2 ? "material" : "mate",
           }}
-          onAnswer={() => setStatus((s) => (s === "solved" ? s : "answered"))}
+          onAnswer={markAnswered}
           onSolved={onSolved}
           picture={
             <PositionDiagram

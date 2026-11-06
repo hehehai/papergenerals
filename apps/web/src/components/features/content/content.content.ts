@@ -60,8 +60,8 @@ const contentUi = {
         en: "Yes! You won a piece!",
       }),
       notPiece: t({
-        zh: "这步可以走，但吃不到子。再找找！",
-        en: "That's a legal move, but it doesn't win a piece. Look again!",
+        zh: "这步不是答案，还有一步能赢得更多。再找找！",
+        en: "Not this one — another move wins more. Look again!",
       }),
       illegal: t({
         zh: "这步不合规则，换一步试试。",

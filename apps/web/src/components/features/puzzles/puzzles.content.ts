@@ -169,8 +169,8 @@ const puzzlesPage = {
           en: "The week goes like this: **mate in one on Monday, Wednesday and Friday, win a piece on Tuesday and Thursday, mate in two at the weekend** (more time to think). Everyone gets the same puzzles on the same day; they change at midnight UTC.",
         }),
         t({
-          zh: "做完了还想做？点「再来一题」，会从同一个难度里挑一道你还没做过的；也可以换个难度。两种棋各有三百多道题，不限次数，全部免费。",
-          en: "Want more? “Another one!” picks a puzzle of the same level that you haven't solved yet, or pick another level. There are over three hundred puzzles for each game — no limits, all free.",
+          zh: "做完了还想做？点「再来一题」，会从同一个难度里挑一道你还没做过的；也可以换个难度。两种棋各有四百多道题，不限次数，全部免费。",
+          en: "Want more? “Another one!” picks a puzzle of the same level that you haven't solved yet, or pick another level. There are over four hundred puzzles for each game — no limits, all free.",
         }),
       ],
       sources: [
@@ -189,8 +189,8 @@ const puzzlesPage = {
       ],
       record: [
         t({
-          zh: "做对今天的题（象棋或国际象棋，一道就行），连续天数就多一天；哪天没做，就从头算。练习题会算进「一共做对」，但不算连续天数。",
-          en: "Solve one of today's puzzles (xiangqi or chess) and your streak grows by a day; miss a day and it starts again. Practice puzzles count towards your total, not the streak.",
+          zh: "做对今天的题（象棋或国际象棋，一道就行），连续天数就多一天；哪天没做，就从头算。练习题会算进「一共做对」，但不算连续天数。先点了「看答案」（或者打开了答案）再走对的，不算做对。",
+          en: "Solve one of today's puzzles (xiangqi or chess) and your streak grows by a day; miss a day and it starts again. Practice puzzles count towards your total, not the streak. Solving it after “Show the answer” (or opening the answer) doesn't count.",
         }),
         t({
           zh: "记录只存在这台设备的浏览器里，不用注册，也不会上传到我们的服务器。换一台设备，或者清除了浏览器数据，记录就没有了。",

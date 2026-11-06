@@ -321,46 +321,38 @@ export function collectionPageSchema(
   ];
 }
 
-export interface QuizTexts {
+export interface LearningResourceTexts {
   /** The page's H1. */
   name: string;
   description: string;
-  /** Today's puzzles: the prompt and the answer, both visible on the page. */
-  questions: { name: string; text: string; answer: string }[];
   about: Schema[];
 }
 
 /**
- * /puzzles (每日一题): a Quiz (a learning resource) whose parts are the
- * day's puzzles, each a Question with its answer (folded on the page,
- * but in the HTML).
+ * /puzzles (每日一题): a LearningResource (practice puzzles for beginners,
+ * free). No Question parts: a puzzle can't be answered from its words
+ * alone, and Google's Q&A markup is for flashcard pages.
  */
-export function quizSchema(
+export function learningResourceSchema(
   locale: AppLocale,
   path: string,
-  t: QuizTexts
+  t: LearningResourceTexts
 ): Schema {
   const url = absoluteUrl(path, locale);
   return {
     "@context": CONTEXT,
-    "@type": "Quiz",
-    "@id": `${url}#quiz`,
+    "@type": "LearningResource",
+    "@id": `${url}#puzzles`,
     name: t.name,
     description: t.description,
     url,
     inLanguage: IN_LANGUAGE[locale],
     educationalLevel: "beginner",
-    learningResourceType: "puzzle",
+    learningResourceType: "practice puzzles",
     isAccessibleForFree: true,
     isPartOf: { "@id": websiteId(locale) },
     publisher: { "@id": ORG_ID },
     about: t.about,
-    hasPart: t.questions.map((q) => ({
-      "@type": "Question",
-      name: q.name,
-      text: q.text,
-      acceptedAnswer: { "@type": "Answer", text: q.answer },
-    })),
   };
 }
 
