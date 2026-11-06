@@ -39,14 +39,18 @@ export function LearnRules() {
       >
         {c.title}
       </h2>
-      <p className="mt-1 font-hand text-[21px] text-pencil">{c.subtitle}</p>
+      <p className="mt-2 font-cute text-[20px] text-pencil sm:text-[22px]">
+        {c.subtitle}
+      </p>
       <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
         {(["chess", "xiangqi"] as const).map((variant) => (
           <RulesCard key={variant} variant={variant} />
         ))}
       </div>
-      <h3 className="mt-8 font-hand text-[26px] text-ink">{c.more.title}</h3>
-      <ul className="mt-2 flex flex-col gap-1.5 font-cute text-[17px]">
+      <h3 className="mt-10 font-cute text-[26px] text-ink sm:text-[28px]">
+        {c.more.title}
+      </h3>
+      <ul className="mt-3 flex flex-col gap-2 font-read text-[18px] sm:text-[19px]">
         {(
           [
             ["/puzzles", c.more.puzzles],
@@ -88,47 +92,47 @@ function RulesCard({
     >
       <div className="flex items-center gap-2.5">
         <VariantIcon className="text-[34px]" variant={variant} />
-        <h3 className="font-brush text-[28px] leading-none text-ink">
+        <h3 className="font-brush text-[30px] leading-none text-ink sm:text-[34px]">
           {r.headline}
         </h3>
       </div>
-      <p className="font-read text-[15px] leading-relaxed text-ink-soft">
+      <p className="font-read text-[17px] leading-[1.75] text-ink-soft sm:text-[18px]">
         {r.board}
       </p>
-      <h4 className="mt-1 font-hand text-[22px] text-crayon-red">
+      <h4 className="mt-1 font-cute text-[21px] text-crayon-red sm:text-[22px]">
         {c.piecesTitle}
       </h4>
       <dl className="flex flex-col gap-2">
         {r.pieces.map((p) => (
           <div key={p.name.value}>
-            <dt className="inline font-cute text-[16px] text-ink">
+            <dt className="inline font-cute text-[18px] text-ink">
               {p.name}
               {c.colon}
             </dt>
-            <dd className="inline font-read text-[15px] leading-relaxed text-ink-soft">
+            <dd className="inline font-read text-[17px] leading-[1.75] text-ink-soft sm:text-[18px]">
               {p.move}
             </dd>
           </div>
         ))}
       </dl>
-      <p className="font-read text-[15px] leading-relaxed text-ink-soft">
+      <p className="font-read text-[17px] leading-[1.75] text-ink-soft sm:text-[18px]">
         {r.special}
       </p>
-      <h4 className="mt-1 font-hand text-[22px] text-crayon-red">
+      <h4 className="mt-1 font-cute text-[21px] text-crayon-red sm:text-[22px]">
         {c.winTitle}
       </h4>
-      <p className="font-read text-[15px] leading-relaxed text-ink-soft">
+      <p className="font-read text-[17px] leading-[1.75] text-ink-soft sm:text-[18px]">
         {r.win}
       </p>
       <LocalizedLink
-        className="dd-focus mt-1 self-start font-hand text-[20px] text-crayon-blue underline decoration-dashed underline-offset-4"
+        className="dd-focus mt-1 self-start font-cute text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4"
         params={{ variant }}
         to="/learn/$variant"
       >
         {c.lessonLink}
       </LocalizedLink>
       <LocalizedLink
-        className="dd-focus self-start font-hand text-[20px] text-crayon-blue underline decoration-dashed underline-offset-4"
+        className="dd-focus self-start font-cute text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4"
         data-testid={`learn-rules-${variant}`}
         to={variant === "chess" ? "/rules/chess" : "/rules/xiangqi"}
       >

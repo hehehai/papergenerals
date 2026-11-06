@@ -27,16 +27,18 @@ export function LearnChooser() {
   const { chooser: c } = useIntlayer("learn");
   const names = useTeacherNames();
   return (
-    <div className="container mx-auto max-w-5xl px-4 pt-8 pb-16 sm:pt-12">
+    <div className="container mx-auto max-w-[70rem] px-4 pt-8 pb-16 sm:pt-12">
       <div className="relative">
         <StarGarland className="pointer-events-none absolute -top-6 right-0 w-56 opacity-80 max-sm:hidden" />
-        <h1 className="font-brush text-[44px] leading-tight text-ink sm:text-[60px]">
+        <h1 className="font-brush text-[48px] leading-tight text-ink sm:text-[72px]">
           <Underline color="#e0572e">{c.title}</Underline>
         </h1>
-        <div className="mt-4 flex items-center gap-3">
-          <TeacherAvatar size={64} who="a" />
-          <TeacherAvatar size={64} who="b" />
-          <p className="max-w-xl font-read text-[17px] leading-relaxed text-ink-soft">
+        <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <div className="flex shrink-0 gap-3">
+            <TeacherAvatar size={64} who="a" />
+            <TeacherAvatar size={64} who="b" />
+          </div>
+          <p className="max-w-2xl font-read text-[18px] leading-[1.7] text-ink-soft sm:text-[21px]">
             {c.subtitle}
             <span className="sr-only">
               {names.a} · {names.b}
@@ -51,7 +53,7 @@ export function LearnChooser() {
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
         <LocalizedLink
-          className="dd-focus font-hand text-[22px] text-crayon-blue underline decoration-dashed underline-offset-4"
+          className="dd-focus font-cute text-[21px] text-crayon-blue sm:text-[22px] underline decoration-dashed underline-offset-4"
           to="/ai"
         >
           {c.playInstead}
@@ -96,7 +98,7 @@ function CourseCard({ variant }: { variant: Variant }) {
     >
       <div className="flex items-center gap-3">
         <VariantIcon className="text-[46px]" variant={variant} />
-        <h2 className="font-brush text-[34px] leading-none text-ink">
+        <h2 className="font-brush text-[36px] leading-none text-ink sm:text-[40px]">
           {words.variantName(variant)}
         </h2>
         {!entry && (
@@ -110,12 +112,12 @@ function CourseCard({ variant }: { variant: Variant }) {
           </DoodleBadge>
         )}
       </div>
-      <p className="font-read text-[16px] leading-relaxed text-ink-soft">
+      <p className="font-read text-[18px] leading-[1.75] text-ink-soft sm:text-[19px]">
         {variant === "chess" ? c.chessBlurb : c.xiangqiBlurb}
       </p>
       {entry && (
         <>
-          <p className="font-hand text-[19px] text-pencil">
+          <p className="font-read text-[16px] text-pencil sm:text-[17px]">
             {c.steps({ count: total })}
             {progress && progress.done.length > 0 && (
               <>
