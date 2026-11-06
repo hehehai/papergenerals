@@ -107,16 +107,18 @@ function MoreGames({ game }: { game: FamousGame }) {
 
 export function FamousGamePage({
   game,
-  c,
+  c: words,
 }: {
   game: FamousGame;
-  c: GameWords;
+  /** The game's dictionary (`useIntlayer("game-<slug>-page")`), shaped like GameWords. */
+  c: unknown;
 }) {
+  const c = words as GameWords;
   const ui = useIntlayer("content-ui");
   const locale = toLocale(useLocale().locale);
   const path = gamePath(game);
   const labels = gameLabels(game, locale);
-  const start = START[game.variant];
+  const start = (game.variant === "chess" && game.start) || START[game.variant];
   const figureText = c.figures as unknown as Record<
     string,
     { alt: Text; caption: Text }

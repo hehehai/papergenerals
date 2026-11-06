@@ -6,6 +6,11 @@
 import { describe, expect, it } from "vite-plus/test";
 import checkmates from "@/components/features/content/checkmates-xiangqi.content";
 import opera from "@/components/features/content/game-opera-game.content";
+import gameGameOfTheCentury from "@/components/features/content/game-game-of-the-century.content";
+import gameImmortalGame from "@/components/features/content/game-immortal-game.content";
+import gameLegalTrap from "@/components/features/content/game-legal-trap.content";
+import gameRetiTartakower from "@/components/features/content/game-reti-tartakower.content";
+import gameLaskerThomas from "@/components/features/content/game-lasker-thomas.content";
 import gamesHub from "@/components/features/content/games.content";
 import rulesChess from "@/components/features/content/rules-chess.content";
 import rulesXiangqi from "@/components/features/content/rules-xiangqi.content";
@@ -39,6 +44,11 @@ function texts(node: unknown, out: Pair[] = []): Pair[] {
 /** Each famous game's dictionary, by slug (FAMOUS_GAMES). */
 const GAME_DICTS: Record<string, typeof opera> = {
   "opera-game": opera,
+  "lasker-thomas": gameLaskerThomas as unknown as typeof opera,
+  "reti-tartakower": gameRetiTartakower as unknown as typeof opera,
+  "legal-trap": gameLegalTrap as unknown as typeof opera,
+  "immortal-game": gameImmortalGame as unknown as typeof opera,
+  "game-of-the-century": gameGameOfTheCentury as unknown as typeof opera,
 };
 
 const DICTS = {

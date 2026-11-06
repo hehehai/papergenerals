@@ -113,6 +113,41 @@ export const SEO_PAGES: SeoPage[] = [
     // The move list on the page has this many plies.
     article: { published: "2026-11-04", plies: 33 },
   },
+  {
+    path: "/games/chess/game-of-the-century",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 82 },
+  },
+  {
+    path: "/games/chess/immortal-game",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 45 },
+  },
+  {
+    path: "/games/chess/legal-trap",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 13 },
+  },
+  {
+    path: "/games/chess/reti-tartakower",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 21 },
+  },
+  {
+    path: "/games/chess/lasker-thomas",
+    lastmod: "2026-11-06",
+    changefreq: "yearly",
+    priority: 0.6,
+    article: { published: "2026-11-06", plies: 35 },
+  },
   // Second batch (2026-11): children, parents, printables, Lunar New Year.
   {
     path: "/xiangqi-for-kids",

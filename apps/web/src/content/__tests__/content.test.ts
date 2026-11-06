@@ -57,12 +57,17 @@ function checkPuzzle(p: Puzzle) {
   );
   const n = Math.ceil(p.solution.length / 2);
   const wins = winningMoves(p.variant, p.fen, n);
-  expect(wins.length, `${p.id}: one answer`).toBe(1);
-  const first = p.solution[0]!;
-  expect(
-    sameSquare(wins[0]!.from, first.from) && sameSquare(wins[0]!.to, first.to),
-    `${p.id}: the answer is the solution`
-  ).toBe(true);
+  const answers = [p.solution[0]!, ...(p.alsoWins ?? [])];
+  if (p.alsoWins)
+    expect(p.solution.length, `${p.id}: alsoWins in one move`).toBe(1);
+  expect(wins.length, `${p.id}: one answer (or the listed ones)`).toBe(
+    answers.length
+  );
+  for (const a of answers)
+    expect(
+      wins.some((w) => sameSquare(w.from, a.from) && sameSquare(w.to, a.to)),
+      `${p.id}: ${JSON.stringify(a)} wins`
+    ).toBe(true);
   if (n > 1)
     expect(
       winningMoves(p.variant, p.fen, n - 1),
@@ -117,7 +122,12 @@ describe("xiangqi checkmates", () => {
 function replayGame(game: FamousGame) {
   if (game.variant === "chess") {
     const parsed = parsePgn(game.pgn);
-    return { moves: parsed.moves, fens: parsed.fens, tags: parsed.headers };
+    return {
+      moves: parsed.moves,
+      fens: parsed.fens,
+      tags: parsed.headers,
+      start: game.start?.fen,
+    };
   }
   const moves = xiangqiGameMoves(game);
   let board = initialBoard();
@@ -126,16 +136,16 @@ function replayGame(game: FamousGame) {
     board = applyMove(board, m).board;
     fens.push(positionKey(board, i % 2 === 0 ? "b" : "r"));
   });
-  return { moves, fens, tags: game.tags };
+  return { moves, fens, tags: game.tags, start: undefined };
 }
 
 describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
   "famous game %s",
   (_, game) => {
-    const { moves, fens, tags } = replayGame(game);
+    const { moves, fens, tags, start } = replayGame(game);
 
     it("replays, and the notation shown is the engine's", () => {
-      const g = gameFromMoves(game.variant, moves);
+      const g = gameFromMoves(game.variant, moves, start);
       if (game.variant === "chess") {
         const parsed = parsePgn(game.pgn);
         expect(parsed.san).toEqual(game.san);
@@ -148,11 +158,21 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
         expect(xiangqiMovesFromNotation(gameLabels(game, "en"))).toEqual(moves);
       }
       expect(gamePlies(game)).toBe(moves.length);
+      if (game.variant === "chess") {
+        // An odds game starts from its [FEN] tag, and shows that position first.
+        expect(start ?? fens[0], "start = the PGN's first position").toBe(
+          fens[0]
+        );
+        if (game.start)
+          expect(
+            game.figures.find((f) => f.id === game.start!.figure)?.ply
+          ).toBe(0);
+      }
     });
 
     it("ends as recorded", () => {
       expect(tags.Result).toBe(game.result);
-      const g = gameFromMoves(game.variant, moves);
+      const g = gameFromMoves(game.variant, moves, start);
       if (game.end === "resign") {
         expect(g.over).toBe(false);
         return;
@@ -180,24 +200,30 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
       ).toBe(true);
     });
 
-    it("asks puzzles the game answers, with one answer each", () => {
-      for (const p of game.puzzles) {
-        expect(p.fen, p.id).toBe(fens[p.ply]);
-        p.solution.forEach((m, i) => {
-          const played = moves[p.ply + i]!;
-          expect(
-            sameSquare(m.from, played.from) && sameSquare(m.to, played.to),
-            `${p.id} move ${i + 1}`
-          ).toBe(true);
-        });
-        checkPuzzle({
-          id: p.id,
-          variant: game.variant,
-          fen: p.fen,
-          solution: p.solution,
-        });
+    // (a mate in three takes chess.js some seconds to prove unique)
+    it(
+      "asks puzzles the game answers, with one answer each",
+      { timeout: 90_000 },
+      () => {
+        for (const p of game.puzzles) {
+          expect(p.fen, p.id).toBe(fens[p.ply]);
+          p.solution.forEach((m, i) => {
+            const played = moves[p.ply + i]!;
+            expect(
+              sameSquare(m.from, played.from) && sameSquare(m.to, played.to),
+              `${p.id} move ${i + 1}`
+            ).toBe(true);
+          });
+          checkPuzzle({
+            id: p.id,
+            variant: game.variant,
+            fen: p.fen,
+            solution: p.solution,
+            ...(p.alsoWins && { alsoWins: p.alsoWins }),
+          });
+        }
       }
-    });
+    );
 
     it("places every diagram and puzzle once", () => {
       const placed = Object.values(game.places).flatMap((pl) => [

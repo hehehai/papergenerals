@@ -157,6 +157,12 @@ export default function BoardIslandLive({
     }
     // Legal (the board only allows legal moves) but not the answer.
     const after = cache.get(next, variant, fen).game;
+    // Another move that wins on the spot (a second mate on the last move,
+    // like 41...Ba3# next to 41...Rc2#) is right too.
+    if (after.over && after.result === solver) {
+      setNote("right");
+      return;
+    }
     setNote(after.inCheck ? "notMate" : "notCheck");
     setBusy(true);
     later(() => {
@@ -259,7 +265,8 @@ export default function BoardIslandLive({
     mode.kind === "puzzle"
       ? {
           turn: `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
-          right: c.right.value,
+          right:
+            current.reason === "stalemate" ? c.rightStuck.value : c.right.value,
           step: c.rightStep.value,
           notMate: c.notMate.value,
           notCheck: c.notCheck.value,

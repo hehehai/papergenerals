@@ -107,6 +107,114 @@
     "height": 512,
     "hash": "ddb3dc95e4b35324"
   },
+  "game-of-the-century-be6": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "f0c71f7bfd8703de"
+  },
+  "game-of-the-century-final": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "71bc33a42d9dad70"
+  },
+  "game-of-the-century-mate": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "9430ff6d344deb07"
+  },
+  "game-of-the-century-na4": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "00876da80ef46391"
+  },
+  "immortal-game-bd6": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "f729974a27e0f26b"
+  },
+  "immortal-game-final": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "291fb2b9ea8f3ac6"
+  },
+  "immortal-game-finish": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "e9812c9b0dc40c4f"
+  },
+  "immortal-game-ke2": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "41c6157e31b2f85e"
+  },
+  "immortal-game-mate": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "c82fdac2893cb1be"
+  },
+  "lasker-thomas-final": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "1ca3c3ca1ceea629"
+  },
+  "lasker-thomas-hunt": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "2357920208779784"
+  },
+  "lasker-thomas-mate": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "dcc92a16299280e2"
+  },
+  "lasker-thomas-sac": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "48695c7fdcf89c27"
+  },
+  "legal-trap-bait": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "c8c4394229f365db"
+  },
+  "legal-trap-final": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "b14b1d75a4b1e10d"
+  },
+  "legal-trap-mate1": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "f38e98750a588993"
+  },
+  "legal-trap-mate2": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "8fd8d338abab3658"
+  },
+  "legal-trap-odds": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "09546a305f8728ae"
+  },
   "ma-hou-pao": {
     "variant": "xiangqi",
     "width": 440,
@@ -160,6 +268,36 @@
     "width": 480,
     "height": 480,
     "hash": "4fd68145ce53e2dc"
+  },
+  "reti-tartakower-castled": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "3f77c107ee7fa9a7"
+  },
+  "reti-tartakower-double": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "845842af496c16d8"
+  },
+  "reti-tartakower-double-check": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "7dda6fb31908503d"
+  },
+  "reti-tartakower-final": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "20750080a8394521"
+  },
+  "reti-tartakower-queen": {
+    "variant": "chess",
+    "width": 480,
+    "height": 480,
+    "hash": "8c7524da786683d9"
   },
   "shuang-che-cuo": {
     "variant": "xiangqi",

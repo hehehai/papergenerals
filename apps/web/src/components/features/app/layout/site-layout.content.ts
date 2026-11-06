@@ -55,7 +55,7 @@ const siteLayoutContent = {
       rulesChess: t({ zh: "国际象棋规则", en: "Chess rules" }),
       checkmates: t({ zh: "象棋基本杀法", en: "Xiangqi checkmates" }),
       vs: t({ zh: "象棋和国际象棋的区别", en: "Xiangqi vs chess" }),
-      operaGame: t({ zh: "名局：歌剧院对局", en: "The Opera Game" }),
+      games: t({ zh: "名局", en: "Famous games" }),
       families: t({ zh: "家长与老师", en: "Parents & teachers" }),
       kids: t({ zh: "少儿象棋入门", en: "Xiangqi for kids" }),
       parents: t({ zh: "家长指南与安全", en: "Parents' guide & safety" }),

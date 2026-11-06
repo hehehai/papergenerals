@@ -67,6 +67,52 @@ const gamesPage = {
           en: "Morphy develops fast, gives up his queen and mates in 17 moves, in an opera box in Paris. The best first famous game.",
         }),
       },
+      "game-of-the-century": {
+        title: t({ zh: "世纪之局", en: "The Game of the Century" }),
+        year: t({ zh: "1956", en: "1956" }),
+        line: t({
+          zh: "13 岁的费舍尔不救自己的后，用车、象、马一路将军，把白王将死。",
+          en: "Thirteen-year-old Bobby Fischer lets his queen go, then hunts the king down with rook, bishops and knight.",
+        }),
+      },
+      "immortal-game": {
+        title: t({ zh: "不朽之局", en: "The Immortal Game" }),
+        year: t({ zh: "1851", en: "1851" }),
+        line: t({
+          zh: "安德森送掉一个象、两个车和后，只用三个小子就将死了对方。",
+          en: "Anderssen gives away a bishop, both rooks and his queen, then mates with just three minor pieces.",
+        }),
+      },
+      "legal-trap": {
+        title: t({ zh: "勒加尔陷阱", en: "Légal's Trap" }),
+        year: t({ zh: "1750（传说）", en: "1750 (legend)" }),
+        line: t({
+          zh: "传说中的对局：让车的勒加尔故意送后，只用一个象和两个马 7 步将死。贪吃的代价。",
+          en: "A legendary game: giving rook odds, Legall offers his queen and mates in 7 moves with a bishop and two knights.",
+        }),
+      },
+      "reti-tartakower": {
+        title: t({
+          zh: "雷蒂对塔塔科维（1910）",
+          en: "Réti vs Tartakower (1910)",
+        }),
+        year: t({ zh: "1910", en: "1910" }),
+        line: t({
+          zh: "黑方贪吃一个马，雷蒂立刻弃后，再用一步双将，11 步将死塔塔科维。",
+          en: "Black grabs a knight; Réti sacrifices his queen and mates in 11 moves with a double check.",
+        }),
+      },
+      "lasker-thomas": {
+        title: t({
+          zh: "爱德华·拉斯克对汤姆斯（1912）",
+          en: "Edward Lasker vs George Thomas (1912)",
+        }),
+        year: t({ zh: "1912", en: "1912" }),
+        line: t({
+          zh: "爱德华·拉斯克弃后，一路将军，把黑王从 g8 赶到白方底线的 g1 将死。",
+          en: "Edward Lasker sacrifices his queen and chases the black king from g8 all the way to g1.",
+        }),
+      },
     },
     sections: [
       {

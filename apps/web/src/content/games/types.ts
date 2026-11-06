@@ -27,6 +27,12 @@ export interface GamePuzzle {
   fen: string;
   /** The game's next moves from `ply` (the player's, the answer, …). */
   solution: Move[];
+  /**
+   * Other first moves that win just as fast (a second checkmate, like
+   * 18.O-O-O# next to 18.Kd2#): the board takes them too, the tests check
+   * these are all of them. Only for one-move puzzles.
+   */
+  alsoWins?: Move[];
 }
 
 /** Where a section of the page shows its diagrams and puzzles. */
@@ -65,6 +71,11 @@ export interface ChessFamousGame extends GameBase {
   variant: "chess";
   /** The PGN, tags first (Event, Site, Date, White, Black, Result). */
   pgn: string;
+  /**
+   * Odds games: the position the game starts from (the PGN's [FEN] tag,
+   * checked by the tests) and its diagram (the replay's picture).
+   */
+  start?: { fen: string; figure: string };
   /** Every ply as chess.js writes it (SAN), checked by the tests. */
   san: string[];
 }

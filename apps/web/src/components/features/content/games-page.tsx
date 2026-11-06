@@ -82,7 +82,7 @@ export function GamesPage() {
           <p className="mt-3 font-read text-[1.05rem] text-ink-soft leading-loose">
             {c.groups[level].intro}
           </p>
-          <ul className="mt-2 grid gap-5 sm:grid-cols-2">
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2">
             {FAMOUS_GAMES.filter((g) => g.level === level).map((g) => (
               <GameCard game={g} item={items[g.slug]!} key={g.slug} />
             ))}
@@ -107,7 +107,7 @@ function GameCard({ game, item }: { game: FamousGame; item: Item }) {
   const moves = Math.ceil(gamePlies(game) / 2);
   return (
     <li
-      className="mt-4 flex flex-col rounded-sm border-[1.5px] border-[rgb(47_43_58/0.22)] border-dashed px-4 py-4"
+      className="flex flex-col rounded-sm border-[1.5px] border-[rgb(47_43_58/0.22)] border-dashed px-4 py-4"
       id={game.slug}
     >
       <LocalizedLink

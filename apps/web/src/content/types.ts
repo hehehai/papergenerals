@@ -36,6 +36,8 @@ export interface Puzzle {
   variant: Variant;
   fen: string;
   solution: Move[];
+  /** Other first moves that win as fast (one-move puzzles with two mates). */
+  alsoWins?: Move[];
 }
 
 /** Sizes of the exported diagrams (CSS px; the files are 1.5 × as large). */

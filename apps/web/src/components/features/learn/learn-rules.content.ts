@@ -161,9 +161,9 @@ const learnRulesContent = {
         zh: "中国象棋和国际象棋有什么区别？",
         en: "Xiangqi vs chess: what's the difference?",
       }),
-      opera: t({
-        zh: "名局：歌剧院对局（莫菲，1858）",
-        en: "A famous game: the Opera Game (Morphy, 1858)",
+      games: t({
+        zh: "名局：歌剧院对局、世纪之局、许银川的双车杀……一步一步看",
+        en: "Famous games, move by move: the Opera Game, the Game of the Century and more",
       }),
       kids: t({
         zh: "带孩子学象棋：几岁开始、先学什么、怎么陪练",

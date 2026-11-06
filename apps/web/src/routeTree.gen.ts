@@ -65,7 +65,12 @@ import { Route as Char123LocaleChar125appuserAccountAvatarRouteImport } from './
 import { Route as Char123LocaleChar125appuserAccountProfileRouteImport } from './routes/{-$locale}/(app)/(user)/account/profile'
 import { Route as Char123LocaleChar125appuserAccountSettingsRouteImport } from './routes/{-$locale}/(app)/(user)/account/settings'
 import { Route as Char123LocaleChar125appuserAccountSubscriptionRouteImport } from './routes/{-$locale}/(app)/(user)/account/subscription'
+import { Route as Char123LocaleChar125appGamesChessGameOfTheCenturyRouteImport } from './routes/{-$locale}/(app)/games/chess/game-of-the-century'
+import { Route as Char123LocaleChar125appGamesChessImmortalGameRouteImport } from './routes/{-$locale}/(app)/games/chess/immortal-game'
+import { Route as Char123LocaleChar125appGamesChessLaskerThomasRouteImport } from './routes/{-$locale}/(app)/games/chess/lasker-thomas'
+import { Route as Char123LocaleChar125appGamesChessLegalTrapRouteImport } from './routes/{-$locale}/(app)/games/chess/legal-trap'
 import { Route as Char123LocaleChar125appGamesChessOperaGameRouteImport } from './routes/{-$locale}/(app)/games/chess/opera-game'
+import { Route as Char123LocaleChar125appGamesChessRetiTartakowerRouteImport } from './routes/{-$locale}/(app)/games/chess/reti-tartakower'
 
 const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
   id: '/llms-full.txt',
@@ -388,10 +393,40 @@ const Char123LocaleChar125appuserAccountSubscriptionRoute =
     path: '/subscription',
     getParentRoute: () => Char123LocaleChar125appuserAccountRouteRoute,
   } as any)
+const Char123LocaleChar125appGamesChessGameOfTheCenturyRoute =
+  Char123LocaleChar125appGamesChessGameOfTheCenturyRouteImport.update({
+    id: '/games/chess/game-of-the-century',
+    path: '/games/chess/game-of-the-century',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appGamesChessImmortalGameRoute =
+  Char123LocaleChar125appGamesChessImmortalGameRouteImport.update({
+    id: '/games/chess/immortal-game',
+    path: '/games/chess/immortal-game',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appGamesChessLaskerThomasRoute =
+  Char123LocaleChar125appGamesChessLaskerThomasRouteImport.update({
+    id: '/games/chess/lasker-thomas',
+    path: '/games/chess/lasker-thomas',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appGamesChessLegalTrapRoute =
+  Char123LocaleChar125appGamesChessLegalTrapRouteImport.update({
+    id: '/games/chess/legal-trap',
+    path: '/games/chess/legal-trap',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appGamesChessOperaGameRoute =
   Char123LocaleChar125appGamesChessOperaGameRouteImport.update({
     id: '/games/chess/opera-game',
     path: '/games/chess/opera-game',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appGamesChessRetiTartakowerRoute =
+  Char123LocaleChar125appGamesChessRetiTartakowerRouteImport.update({
+    id: '/games/chess/reti-tartakower',
+    path: '/games/chess/reti-tartakower',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 
@@ -449,7 +484,12 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
   '/{-$locale}/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
+  '/{-$locale}/games/chess/game-of-the-century': typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
+  '/{-$locale}/games/chess/immortal-game': typeof Char123LocaleChar125appGamesChessImmortalGameRoute
+  '/{-$locale}/games/chess/lasker-thomas': typeof Char123LocaleChar125appGamesChessLaskerThomasRoute
+  '/{-$locale}/games/chess/legal-trap': typeof Char123LocaleChar125appGamesChessLegalTrapRoute
   '/{-$locale}/games/chess/opera-game': typeof Char123LocaleChar125appGamesChessOperaGameRoute
+  '/{-$locale}/games/chess/reti-tartakower': typeof Char123LocaleChar125appGamesChessRetiTartakowerRoute
   '/{-$locale}/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
 }
 export interface FileRoutesByTo {
@@ -503,7 +543,12 @@ export interface FileRoutesByTo {
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
   '/{-$locale}/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
+  '/{-$locale}/games/chess/game-of-the-century': typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
+  '/{-$locale}/games/chess/immortal-game': typeof Char123LocaleChar125appGamesChessImmortalGameRoute
+  '/{-$locale}/games/chess/lasker-thomas': typeof Char123LocaleChar125appGamesChessLaskerThomasRoute
+  '/{-$locale}/games/chess/legal-trap': typeof Char123LocaleChar125appGamesChessLegalTrapRoute
   '/{-$locale}/games/chess/opera-game': typeof Char123LocaleChar125appGamesChessOperaGameRoute
+  '/{-$locale}/games/chess/reti-tartakower': typeof Char123LocaleChar125appGamesChessRetiTartakowerRoute
   '/{-$locale}/account': typeof Char123LocaleChar125appuserAccountIndexRoute
 }
 export interface FileRoutesById {
@@ -563,7 +608,12 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/(user)/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/(app)/(user)/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
   '/{-$locale}/(app)/(user)/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
+  '/{-$locale}/(app)/games/chess/game-of-the-century': typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
+  '/{-$locale}/(app)/games/chess/immortal-game': typeof Char123LocaleChar125appGamesChessImmortalGameRoute
+  '/{-$locale}/(app)/games/chess/lasker-thomas': typeof Char123LocaleChar125appGamesChessLaskerThomasRoute
+  '/{-$locale}/(app)/games/chess/legal-trap': typeof Char123LocaleChar125appGamesChessLegalTrapRoute
   '/{-$locale}/(app)/games/chess/opera-game': typeof Char123LocaleChar125appGamesChessOperaGameRoute
+  '/{-$locale}/(app)/games/chess/reti-tartakower': typeof Char123LocaleChar125appGamesChessRetiTartakowerRoute
   '/{-$locale}/(app)/(user)/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
 }
 export interface FileRouteTypes {
@@ -622,7 +672,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/account/profile'
     | '/{-$locale}/account/settings'
     | '/{-$locale}/account/subscription'
+    | '/{-$locale}/games/chess/game-of-the-century'
+    | '/{-$locale}/games/chess/immortal-game'
+    | '/{-$locale}/games/chess/lasker-thomas'
+    | '/{-$locale}/games/chess/legal-trap'
     | '/{-$locale}/games/chess/opera-game'
+    | '/{-$locale}/games/chess/reti-tartakower'
     | '/{-$locale}/account/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -676,7 +731,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/account/profile'
     | '/{-$locale}/account/settings'
     | '/{-$locale}/account/subscription'
+    | '/{-$locale}/games/chess/game-of-the-century'
+    | '/{-$locale}/games/chess/immortal-game'
+    | '/{-$locale}/games/chess/lasker-thomas'
+    | '/{-$locale}/games/chess/legal-trap'
     | '/{-$locale}/games/chess/opera-game'
+    | '/{-$locale}/games/chess/reti-tartakower'
     | '/{-$locale}/account'
   id:
     | '__root__'
@@ -735,7 +795,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/(user)/account/profile'
     | '/{-$locale}/(app)/(user)/account/settings'
     | '/{-$locale}/(app)/(user)/account/subscription'
+    | '/{-$locale}/(app)/games/chess/game-of-the-century'
+    | '/{-$locale}/(app)/games/chess/immortal-game'
+    | '/{-$locale}/(app)/games/chess/lasker-thomas'
+    | '/{-$locale}/(app)/games/chess/legal-trap'
     | '/{-$locale}/(app)/games/chess/opera-game'
+    | '/{-$locale}/(app)/games/chess/reti-tartakower'
     | '/{-$locale}/(app)/(user)/account/'
   fileRoutesById: FileRoutesById
 }
@@ -1143,11 +1208,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appuserAccountSubscriptionRouteImport
       parentRoute: typeof Char123LocaleChar125appuserAccountRouteRoute
     }
+    '/{-$locale}/(app)/games/chess/game-of-the-century': {
+      id: '/{-$locale}/(app)/games/chess/game-of-the-century'
+      path: '/games/chess/game-of-the-century'
+      fullPath: '/{-$locale}/games/chess/game-of-the-century'
+      preLoaderRoute: typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/games/chess/immortal-game': {
+      id: '/{-$locale}/(app)/games/chess/immortal-game'
+      path: '/games/chess/immortal-game'
+      fullPath: '/{-$locale}/games/chess/immortal-game'
+      preLoaderRoute: typeof Char123LocaleChar125appGamesChessImmortalGameRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/games/chess/lasker-thomas': {
+      id: '/{-$locale}/(app)/games/chess/lasker-thomas'
+      path: '/games/chess/lasker-thomas'
+      fullPath: '/{-$locale}/games/chess/lasker-thomas'
+      preLoaderRoute: typeof Char123LocaleChar125appGamesChessLaskerThomasRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/games/chess/legal-trap': {
+      id: '/{-$locale}/(app)/games/chess/legal-trap'
+      path: '/games/chess/legal-trap'
+      fullPath: '/{-$locale}/games/chess/legal-trap'
+      preLoaderRoute: typeof Char123LocaleChar125appGamesChessLegalTrapRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/games/chess/opera-game': {
       id: '/{-$locale}/(app)/games/chess/opera-game'
       path: '/games/chess/opera-game'
       fullPath: '/{-$locale}/games/chess/opera-game'
       preLoaderRoute: typeof Char123LocaleChar125appGamesChessOperaGameRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/games/chess/reti-tartakower': {
+      id: '/{-$locale}/(app)/games/chess/reti-tartakower'
+      path: '/games/chess/reti-tartakower'
+      fullPath: '/{-$locale}/games/chess/reti-tartakower'
+      preLoaderRoute: typeof Char123LocaleChar125appGamesChessRetiTartakowerRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
   }
@@ -1208,7 +1308,12 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appRulesXiangqiRoute: typeof Char123LocaleChar125appRulesXiangqiRoute
   Char123LocaleChar125appGamesIndexRoute: typeof Char123LocaleChar125appGamesIndexRoute
   Char123LocaleChar125appLearnIndexRoute: typeof Char123LocaleChar125appLearnIndexRoute
+  Char123LocaleChar125appGamesChessGameOfTheCenturyRoute: typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
+  Char123LocaleChar125appGamesChessImmortalGameRoute: typeof Char123LocaleChar125appGamesChessImmortalGameRoute
+  Char123LocaleChar125appGamesChessLaskerThomasRoute: typeof Char123LocaleChar125appGamesChessLaskerThomasRoute
+  Char123LocaleChar125appGamesChessLegalTrapRoute: typeof Char123LocaleChar125appGamesChessLegalTrapRoute
   Char123LocaleChar125appGamesChessOperaGameRoute: typeof Char123LocaleChar125appGamesChessOperaGameRoute
+  Char123LocaleChar125appGamesChessRetiTartakowerRoute: typeof Char123LocaleChar125appGamesChessRetiTartakowerRoute
 }
 
 const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRouteChildren =
@@ -1257,8 +1362,18 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appGamesIndexRoute,
     Char123LocaleChar125appLearnIndexRoute:
       Char123LocaleChar125appLearnIndexRoute,
+    Char123LocaleChar125appGamesChessGameOfTheCenturyRoute:
+      Char123LocaleChar125appGamesChessGameOfTheCenturyRoute,
+    Char123LocaleChar125appGamesChessImmortalGameRoute:
+      Char123LocaleChar125appGamesChessImmortalGameRoute,
+    Char123LocaleChar125appGamesChessLaskerThomasRoute:
+      Char123LocaleChar125appGamesChessLaskerThomasRoute,
+    Char123LocaleChar125appGamesChessLegalTrapRoute:
+      Char123LocaleChar125appGamesChessLegalTrapRoute,
     Char123LocaleChar125appGamesChessOperaGameRoute:
       Char123LocaleChar125appGamesChessOperaGameRoute,
+    Char123LocaleChar125appGamesChessRetiTartakowerRoute:
+      Char123LocaleChar125appGamesChessRetiTartakowerRoute,
   }
 
 const Char123LocaleChar125appRouteRouteWithChildren =

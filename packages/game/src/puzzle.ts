@@ -2,7 +2,9 @@
  * Mate puzzles (content pages: 「试一试」): which moves of the side to move
  * win by force within n of its own moves. Tests use it to prove that a
  * puzzle has exactly one answer, so a child is never told 「不对」 for
- * another good move. Plain brute force: fine for n ≤ 2.
+ * another good move. Brute force, with two shortcuts that keep mates in
+ * three fast: inside the search one winning move is enough (checks are
+ * tried first), and a mate in one is a move chess.js already writes with #.
  *
  * A win is what ends the game for us: chess checkmate (stalemate is a
  * draw); xiangqi, the other side has no legal move (将死 or 困毙, both lose).
@@ -19,41 +21,55 @@ import {
   hasAnyLegalMove,
 } from "./xiangqi/rules";
 
-function xiangqiWins(board: Board, side: Side, n: number): Move[] {
+function xiangqiWins(
+  board: Board,
+  side: Side,
+  n: number,
+  firstOnly = false
+): Move[] {
   const wins: Move[] = [];
   for (const move of allLegalMoves(board, side)) {
     const after = applyMove(board, move).board;
     const replies = allLegalMoves(after, other(side));
-    if (!replies.length) {
+    const win =
+      !replies.length ||
+      (n > 1 &&
+        replies.every(
+          (r) =>
+            xiangqiWins(applyMove(after, r).board, side, n - 1, true).length >
+            0
+        ));
+    if (win) {
       wins.push(move);
-      continue;
+      if (firstOnly) return wins;
     }
-    if (
-      n > 1 &&
-      replies.every(
-        (r) => xiangqiWins(applyMove(after, r).board, side, n - 1).length > 0
-      )
-    )
-      wins.push(move);
   }
   return wins;
 }
 
-function chessWins(chess: Chess, n: number): Move[] {
+function chessWins(chess: Chess, n: number, firstOnly = false): Move[] {
   const wins: Move[] = [];
-  for (const m of chess.moves({ verbose: true })) {
-    chess.move(m);
-    let win = chess.isCheckmate();
-    if (!win && n > 1 && !chess.isGameOver()) {
-      win = chess.moves({ verbose: true }).every((r) => {
-        chess.move(r);
-        const ok = chessWins(chess, n - 1).length > 0;
-        chess.undo();
-        return ok;
-      });
+  let moves = chess.moves({ verbose: true });
+  // Looking for any win: checks first, they are the usual way in.
+  if (firstOnly)
+    moves = [
+      ...moves.filter((m) => /[+#]$/.test(m.san)),
+      ...moves.filter((m) => !/[+#]$/.test(m.san)),
+    ];
+  for (const m of moves) {
+    let win = m.san.endsWith("#");
+    if (!win && n > 1) {
+      chess.move(m);
+      if (!chess.isGameOver())
+        win = chess.moves({ verbose: true }).every((r) => {
+          chess.move(r);
+          const ok = chessWins(chess, n - 1, true).length > 0;
+          chess.undo();
+          return ok;
+        });
+      chess.undo();
     }
-    chess.undo();
-    if (win)
+    if (win) {
       wins.push({
         from: squareOf(m.from),
         to: squareOf(m.to),
@@ -61,6 +77,8 @@ function chessWins(chess: Chess, n: number): Move[] {
           promotion: typeOfSymbol(m.promotion) as PromotionPieceType,
         }),
       });
+      if (firstOnly) return wins;
+    }
   }
   return wins;
 }

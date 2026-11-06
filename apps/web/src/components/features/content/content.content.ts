@@ -43,6 +43,11 @@ const contentUi = {
       tryTitle: t({ zh: "试一试", en: "Try it" }),
       yourMove: insert(t({ zh: "轮到{{side}}走", en: "{{side}} to move" })),
       right: t({ zh: "对啦！将死了！", en: "Yes! That's checkmate!" }),
+      /** Xiangqi: the last move leaves the other side without a move (困毙, a win too). */
+      rightStuck: t({
+        zh: "对啦！对方一步棋也走不了，这叫「困毙」，也算赢！",
+        en: "Yes! The other side has no move left — in xiangqi that's a win too!",
+      }),
       rightStep: t({
         zh: "走得好！看对方怎么应……",
         en: "Good move! Now watch the reply…",

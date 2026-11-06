@@ -28,6 +28,27 @@ const GAME_WORDS: Record<
   (locale: AppLocale) => ReturnType<typeof operaWords>
 > = {
   "opera-game": operaWords,
+  "lasker-thomas": (locale) =>
+    getIntlayer("game-lasker-thomas-page", locale) as unknown as ReturnType<
+      typeof operaWords
+    >,
+  "reti-tartakower": (locale) =>
+    getIntlayer("game-reti-tartakower-page", locale) as unknown as ReturnType<
+      typeof operaWords
+    >,
+  "legal-trap": (locale) =>
+    getIntlayer("game-legal-trap-page", locale) as unknown as ReturnType<
+      typeof operaWords
+    >,
+  "immortal-game": (locale) =>
+    getIntlayer("game-immortal-game-page", locale) as unknown as ReturnType<
+      typeof operaWords
+    >,
+  "game-of-the-century": (locale) =>
+    getIntlayer(
+      "game-game-of-the-century-page",
+      locale
+    ) as unknown as ReturnType<typeof operaWords>,
 };
 function operaWords(locale: AppLocale) {
   return getIntlayer("game-opera-game-page", locale);

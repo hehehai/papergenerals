@@ -51,7 +51,7 @@ export function LearnRules() {
           [
             ["/checkmates/xiangqi", c.more.checkmates],
             ["/xiangqi-vs-chess", c.more.vs],
-            ["/games/chess/opera-game", c.more.opera],
+            ["/games", c.more.games],
             ["/xiangqi-for-kids", c.more.kids],
             ["/for-parents", c.more.parents],
             ["/printables", c.more.printables],
