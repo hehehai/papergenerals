@@ -15,8 +15,7 @@
  * PUZZLE NOTE for the merge: in this game every short finish has two
  * answers (18.Kd2# and 18.O-O-O# both mate; 17.Rh2+ and 17.O-O-O both mate
  * in two), so no position after move 10 has a single answer. The draft
- * puzzle is the last move with BOTH mates accepted (`alsoMates`, a field
- * GamePuzzle does not have yet); see notes.md for the options.
+ * puzzle is the last move with BOTH mates accepted (`alsoWins`).
  *
  * Words: game-lasker-thomas.content.ts (`game-lasker-thomas-page`). Draft.
  */
@@ -154,14 +153,13 @@ export const LASKER_THOMAS: ChessFamousGame = {
   puzzles: [
     {
       // The last move: mate in one. TWO answers (18.Kd2#, played, and
-      // 18.O-O-O#); needs the "also accept" extension — see notes.md.
+      // 18.O-O-O#), so both are accepted via `alsoWins`.
       id: "lasker-thomas-mate",
       ply: 34,
       fen: "rn3r2/pbppq1p1/1p2pN2/8/3P2NP/6P1/PPP1BP1R/R3K1k1 w Q - 5 18",
       solution: [cmv("e1d2")],
       // 18.O-O-O# mates too (some books print it; Lasker played Kd2#).
       alsoWins: [cmv("e1c1")],
-      // alsoMates: [cmv("e1c1")],
     },
   ],
 };

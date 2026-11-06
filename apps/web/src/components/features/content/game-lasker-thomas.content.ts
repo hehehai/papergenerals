@@ -7,7 +7,7 @@ import { type Dictionary, t } from "intlayer";
  * Miniature」 (date 29 October 1912, clock conditions, Kd2 rather than
  * O-O-O, Lasker's own later accounts) and 「Edward Lasker」, and Wikipedia
  * 「Edward Lasker」「Sir George Thomas, 7th Baronet」. Judgements of moves
- * checked with our engine (drafts/lasker-thomas/notes.md). Draft.
+ * checked with Stockfish (independent review, thread 15). Draft.
  */
 const gameLaskerThomasPage = {
   key: "game-lasker-thomas-page",
@@ -62,7 +62,7 @@ const gameLaskerThomasPage = {
         {
           label: t({ zh: "地点", en: "Where" }),
           value: t({
-            zh: "伦敦，City of London 国际象棋俱乐部；非正式对局，用棋钟（谁也不能比对方多用 5 分钟以上）",
+            zh: "伦敦，伦敦城国际象棋俱乐部（City of London Chess Club）；非正式对局，用棋钟（谁也不能比对方多用 5 分钟以上）",
             en: "London, the City of London Chess Club; a casual game with clocks (neither player could fall more than five minutes behind the other)",
           }),
         },
@@ -103,7 +103,7 @@ const gameLaskerThomasPage = {
             en: "First, a common mix-up. Chess history has two famous Laskers. **Emanuel Lasker** was world champion; the hero of this game is **Edward Lasker**, a German-born engineer who was also a very strong player. According to Edward, the two were only distant relatives. Some books really did credit this game to the world champion by mistake.",
           }),
           t({
-            zh: "1912 年，26 岁的爱德华·拉斯克来到伦敦，加入了伦敦城里的 City of London 国际象棋俱乐部。10 月 29 日，他在那里和**乔治·汤姆斯**下了一盘不算正式比赛的棋。两人用了棋钟，约好谁也不能比对方多用 5 分钟以上——对方下得快，自己也得跟着快。",
+            zh: "1912 年，26 岁的爱德华·拉斯克来到伦敦，加入了伦敦城国际象棋俱乐部。10 月 29 日，他在那里和**乔治·汤姆斯**下了一盘不算正式比赛的棋。两人用了棋钟，约好谁也不能比对方多用 5 分钟以上——对方下得快，自己也得跟着快。",
             en: "In 1912, 26-year-old Edward Lasker came to London and joined the City of London Chess Club. There, on 29 October, he played a casual game against **George Thomas**. They used clocks, with one rule: neither player could fall more than five minutes behind the other — if your opponent played fast, you had to play fast too.",
           }),
           t({
@@ -129,8 +129,8 @@ const gameLaskerThomasPage = {
             en: "Books print these opening moves in several different orders, all reaching the same position. We use the order of the earliest reports, which is also the one in Lasker's own notebook from the time.",
           }),
           t({
-            zh: "**10.Qh5 Qe7??**：白后来到 h5，盯着 h7。黑方走了 Qe7，这是输掉整盘棋的一步：引擎说，走完这步，白方就能强行将死黑方。在这之前，黑方并不差——引擎认为 **10...Bxe5** 把 e5 的白马换掉，黑方甚至稍好一点。拉斯克后来也写过，黑方应该走 Bxe5。",
-            en: "**10.Qh5 Qe7??** — the white queen comes to h5, eyeing h7. Black's Qe7 is the move that loses the game: our engine says White now has a forced mate. Until then Black was doing fine — the engine even thinks **10...Bxe5**, taking the strong knight on e5, would have left Black slightly better. Lasker himself later wrote that Bxe5 was the right move.",
+            zh: "**10.Qh5 Qe7??**：白后来到 h5，盯着 h7。黑方走了 Qe7，这是输掉整盘棋的一步：电脑说，走完这步，白方就能强行将死黑方。在这之前，黑方并不差——**10...Bxe5** 把 e5 的白马换掉，局面就大致平衡。（拉斯克在书里打趣说，要是换了别人输，准会抱怨：「我要是先吃掉 e5 的马，你就输了！」）",
+            en: "**10.Qh5 Qe7??** — the white queen comes to h5, eyeing h7. Black's Qe7 is the move that loses the game: the computer says White now has a forced mate. Until then Black was doing fine — **10...Bxe5**, taking the strong knight on e5, would have kept the game about level. (Lasker joked that a less gracious loser would have said: “Had I taken the knight on e5, you would have lost!”)",
           }),
         ],
       },
@@ -167,8 +167,8 @@ const gameLaskerThomasPage = {
             en: "**13.Neg4+ Kg5 14.h4+ Kf4 15.g3+ Kf3** — knight and pawns give check one after another. From move 13 on, the black king has only one legal square each time, and each step takes it deeper into White's camp: g5, f4, f3. Even pawns can give check!",
           }),
           t({
-            zh: "其实白方还有更快的赢法：第 14 步走 **14.f4+**，能早一步将死；第 16 步走 **16.Kf1** 或者王车短易位，也能早一步。我们的引擎在这两步都选了这些更快的走法。拉斯克自己后来也写过，他是事后才知道还有更快的杀法。不过他实战走的每一步，都没有给黑王留下逃路。",
-            en: "In fact White had faster wins: **14.f4+** would have mated a move sooner, and so would **16.Kf1** or castling short on move 16. Our engine picks these quicker moves too. Lasker himself later wrote that he only learned about them after the game. Still, every move he actually played kept the black king trapped.",
+            zh: "其实白方还能更快：第 16 步走 **16.Kf1** 或者王车短易位，下一步 17.Nh2 就将死，比实战早一步。拉斯克自己后来也写过，他是事后才知道还有更快的杀法（别人还跟他提过另一种走法 14.f4+）。不过他实战走的每一步，都没有给黑王留下逃路。",
+            en: "In fact White could have mated a move sooner: **16.Kf1** or castling short, followed by 17.Nh2 mate. Lasker himself later wrote that he only learned this after the game (he was also told about 14.f4+). Still, every move he actually played kept the black king trapped.",
           }),
           t({
             zh: "**16.Be2+ Kg2 17.Rh2+ Kg1**：白象、白车接着将军，黑王被赶到了 g1——这是白方的底线，离它出发的 g8 整整七排。黑王从开局的家一路走到了对方的家门口。",
@@ -188,8 +188,8 @@ const gameLaskerThomasPage = {
             en: "**18.Kd2#** — the white king steps from e1 to d2, clearing the first row, and the rook on a1 suddenly checks all the way to g1! Around the black king: h1 and g2 are covered by the rook on h2; f1 by the bishop on e2; the pawn on f2 is protected by the rook, and the rook on h2 by the knight on g4, so the king can't take either. **Checkmate!**",
           }),
           t({
-            zh: "这里还有一种同样能将死的走法：**18.O-O-O#**，王车长易位，车落到 d1，同样沿着第一排将军。有些书就写成了长易位。可是拉斯克自己几次发表这盘棋，写的都是 Kd2，研究棋史的爱德华·温特也认为实战走的是 Kd2。拉斯克后来写道，他也想过易位，那样也许更好看；可他身上「讲效率的工程师」占了上风——Kd2 只要动一个子。",
-            en: "There was another mate here: **18.O-O-O#**, castling long, which puts the rook on d1 and checks along the same row. Some books even print the game that way. But every time Lasker himself published the game he gave Kd2, and the chess historian Edward Winter agrees that Kd2 was the move played. Lasker later wrote that he did consider castling, which might have been more spectacular, but “the efficiency-minded engineer” in him won: Kd2 only moves one piece.",
+            zh: "这里还有一种同样能将死的走法：**18.O-O-O#**，王车长易位，车落到 d1，同样沿着第一排将军。有些书就写成了长易位。可是拉斯克自己发表的棋谱、还有他当天的记录本，写的都是 Kd2，研究棋史的爱德华·温特也认为实战走的是 Kd2。拉斯克后来写道，他也想过易位，那样也许更好看；可他身上「讲效率的工程师」占了上风——Kd2 只要动一个子。",
+            en: "There was another mate here: **18.O-O-O#**, castling long, which puts the rook on d1 and checks along the same row. Some books even print the game that way. But the scores Lasker himself published all give Kd2 (and so does his notebook from the day), and the chess historian Edward Winter agrees that Kd2 was the move played. Lasker later wrote that he did consider castling, which might have been more spectacular, but “the efficiency-minded engineer” in him won: Kd2 only moves one piece.",
           }),
           t({
             zh: "据拉斯克回忆，汤姆斯输了以后很有风度，还称赞了这盘棋。他还在书里讲过：二十多年后，1933 年在芝加哥，这盘棋又被搬上了一块巨大的棋盘：由真人扮演棋子，拉斯克和当时的世界冠军阿廖欣在台上把它重下了一遍。",
@@ -206,8 +206,8 @@ const gameLaskerThomasPage = {
             en: "**1. The pawns in front of your king matter.** Once the h7 pawn was gone, White's queen, knights and bishop poured in. After castling, look after the pawns in front of your king.",
           }),
           t({
-            zh: "**② 一直将军，对方就没时间反击。**黑方虽然多了一个后，可是每一步都要先躲将军，那个后一次也没用上。",
-            en: "**2. Keep giving check, and your opponent never gets a free move.** Black was a whole queen up, but every move had to answer a check, so that queen never got to do anything.",
+            zh: "**② 一直将军，对方就没时间反击。**黑方虽然子力多得多，可是每一步都要先躲将军，那个后一次也没用上。",
+            en: "**2. Keep giving check, and your opponent never gets a free move.** Black had far more material, but every move had to answer a check, so that queen never got to do anything.",
           }),
           t({
             zh: "**③ 将死的办法常常不止一种。**这盘棋最后，Kd2 和 O-O-O 都能将死；前面还有更快的杀法。找到一种好棋之后，再看看有没有更好的。",

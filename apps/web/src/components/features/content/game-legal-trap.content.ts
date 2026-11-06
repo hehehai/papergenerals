@@ -7,7 +7,7 @@ import { type Dictionary, t } from "intlayer";
  * replay shows, and George Walker's older 1835 score). Facts from
  * Wikipedia 「Légal Trap」 and 「Legall de Kermeur」, Walker (1835) p. 91,
  * Edward Winter C.N. 5720, and Stephan Maaß (ChessBase, 2011). Judgements
- * of moves checked with our engine (drafts/legal-trap/notes.md). Draft.
+ * of moves checked with Stockfish (independent review, thread 15). Draft.
  */
 const gameLegalTrapPage = {
   key: "game-legal-trap-page",
@@ -32,8 +32,8 @@ const gameLegalTrapPage = {
       en: "A legendary 7-move mate: give up the queen, win the game",
     }),
     lead: t({
-      zh: "**这是一盘「传说中的对局」**：着法流传了两百多年，可是谁和谁下的、哪一年下的、每一步到底怎么走，书里的说法都不一样。不过它留下的那个陷阱是真的，直到今天，初学者还偶尔会掉进去：白方故意让对方吃掉自己的后，然后只用一个象和两个马，两步就将死了对方。",
-      en: "**This is a legendary game.** Its moves have been passed down for more than two hundred years, but the books disagree about who played it, when, and even exactly which moves were made. The trap it shows is real, though, and beginners still fall into it now and then: White lets the opponent take the queen, then mates in two moves with just a bishop and two knights.",
+      zh: "**这是一盘「传说中的对局」**：着法流传了将近两百年，可是谁和谁下的、哪一年下的、每一步到底怎么走，书里的说法都不一样。不过它留下的那个陷阱是真的，直到今天，初学者还偶尔会掉进去：白方故意让对方吃掉自己的后，然后只用一个象和两个马，两步就将死了对方。",
+      en: "**This is a legendary game.** Its moves have been passed down for nearly two hundred years, but the books disagree about who played it, when, and even exactly which moves were made. The trap it shows is real, though, and beginners still fall into it now and then: White lets the opponent take the queen, then mates in two moves with just a bishop and two knights.",
     }),
     facts: {
       title: t({ zh: "这盘棋的档案", en: "The game at a glance" }),
@@ -48,7 +48,7 @@ const gameLegalTrapPage = {
         {
           label: t({ zh: "黑方", en: "Black" }),
           value: t({
-            zh: "通常写作「圣布里」（Saint Brie）；我们查到的最早的书里只写了「St. B***」，到底是谁不清楚",
+            zh: "通常写作「圣布里」（Saint Brie）；我们查到的最早的记载里只写了「St. B***」，到底是谁不清楚",
             en: "Usually called “Saint Brie”; the oldest book we found only prints “M. de St. B***”, so nobody knows who he was",
           }),
         },
@@ -102,8 +102,8 @@ const gameLegalTrapPage = {
         }),
         paragraphs: [
           t({
-            zh: "18 世纪的巴黎，下棋的人最爱去一家叫「摄政咖啡馆」的店。那里的高手里，有一位贵族叫**勒加尔·德·凯尔默**。据记载，他常年坐在同一个位子上，一边下棋一边吸鼻烟。他还是大棋手**菲利多尔**的老师——就是那位后来比老师下得更好的学生。",
-            en: "In 18th-century Paris, chess players gathered at a café called the Café de la Régence. One of its best players was a nobleman named **Legall de Kermeur**. Old accounts describe him sitting in the same seat year after year, taking snuff as he played. He was also the teacher of the great **Philidor** — a pupil who later became even stronger than his master.",
+            zh: "18 世纪的巴黎，下棋的人最爱去一家叫「摄政咖啡馆」的店。那里的高手里，有一位贵族叫**勒加尔·德·凯尔默**。据记载，他常年坐在咖啡馆里同一个位子上。他还是大棋手**菲利多尔**的老师——就是那位后来比老师下得更好的学生。",
+            en: "In 18th-century Paris, chess players gathered at a café called the Café de la Régence. One of its best players was a nobleman named **Legall de Kermeur**. Old accounts describe him sitting in the same seat in the café year after year. He was also the teacher of the great **Philidor** — a pupil who later became even stronger than his master.",
           }),
           t({
             zh: "那时候，高手和水平差一些的人下棋，常常「**让子**」：开局前先拿掉自己一个子，让比赛公平一点。这盘棋里，勒加尔让了一个**车**——他的 a1 格一开始就是空的。少了一个车，等于一开局就少了大约五个兵的力量。",
@@ -123,7 +123,7 @@ const gameLegalTrapPage = {
         }),
         paragraphs: [
           t({
-            zh: "说不准。我们查到的较早记载，是 1835 年英国人乔治·沃克（George Walker）编的一本棋谱。书里说这是勒加尔和「一位朋友」下的让车棋，对手的名字只写了「**St. B***」**，后面全是星号。今天大家说的「圣布里」（Saint Brie），书里并没有写全。",
+            zh: "说不准。我们查到的最早的记载，是 1835 年英国人乔治·沃克（George Walker）编的一本棋谱。书里说这是勒加尔和「一位朋友」下的让车棋，对手的名字只写了「**St. B***」**，后面全是星号。今天大家说的「圣布里」（Saint Brie），书里并没有写全。",
             en: "Nobody can say for sure. The oldest account we found is in a book of games put together by George Walker in London in 1835. It calls this a rook-odds game between Legall and “a friend”, and prints the opponent's name only as **“M. de St. B***”** — the rest is stars. The name “Saint Brie” that everyone uses today is not spelled out there.",
           }),
           t({
@@ -131,8 +131,8 @@ const gameLegalTrapPage = {
             en: "**The year is disputed too.** Most books say 1750. But under the game Walker wrote that Legall, at the age of eighty-five, was still the best player in France apart from his pupil Philidor. Legall was born in 1702, so eighty-five means around 1787 — and some researchers think that is when the game was really played, and that 1750 is a later mistake.",
           }),
           t({
-            zh: "**最奇怪的是着法本身。**沃克书里的走法是 1.e4 e5 2.Bc4 d6 3.Nf3 Nc6 4.Nc3 Bg4 5.Nxe5——这样走，黑方只要用马吃掉白马，就白赚一个子，陷阱根本不成立。沃克自己在注释里也说，黑方应该吃马。后来的很多书换成了下面回放里的版本（第 4 步是 ...g6，也有书写成 ...h6），陷阱就变得「天衣无缝」了。研究者怀疑，这是后人为了让故事更漂亮，把着法改过了。",
-            en: "**Strangest of all are the moves.** Walker's version goes 1.e4 e5 2.Bc4 d6 3.Nf3 Nc6 4.Nc3 Bg4 5.Nxe5 — and there Black could simply take the knight with his own knight and win a piece; the trap would fail. Walker's own note says Black should have taken the knight. Many later books print the version in the replay above instead (with 4...g6, or 4...h6 in some), where the trap works perfectly. Researchers suspect someone tidied up the moves to make the story nicer.",
+            zh: "**最奇怪的是着法本身。**沃克书里的走法是 1.e4 e5 2.Bc4 d6 3.Nf3 Nc6 4.Nc3 Bg4 5.Nxe5——这样走，黑方只要用马吃掉白马，就白赚一个子，陷阱根本不成立。沃克自己在注释里也说，黑方应该吃马。后来的很多书换成了上面回放里的版本（第 4 步是 ...g6，也有书写成 ...h6），陷阱就变得「天衣无缝」了。研究者怀疑，是后人为了去掉原来的漏洞，把着法改过了。",
+            en: "**Strangest of all are the moves.** Walker's version goes 1.e4 e5 2.Bc4 d6 3.Nf3 Nc6 4.Nc3 Bg4 5.Nxe5 — and there Black could simply take the knight with his own knight and win a piece; the trap would fail. Walker's own note says Black should have taken the knight. Many later books print the version in the replay above instead (with 4...g6, or 4...h6 in some), where the trap works perfectly. Researchers suspect the moves were later altered to remove the flaw.",
           }),
           t({
             zh: "还有一个故事，同样只是传说：勒加尔先碰了一下 f3 的马，又像突然发现「马被钉住了」似的把手缩回去。对手提醒他「摸子走子」，他才「不得不」走 Nxe5，对手一高兴就吃了后。不管是真是假，下面我们就按流传最广的版本来看。",
@@ -153,8 +153,8 @@ const gameLegalTrapPage = {
             en: "**3...Bg4** — the black bishop **pins** the knight: if the knight leaves f3, the bishop can take the white queen on d1. Black is already a rook up, and now thinks the knight can't move.",
           }),
           t({
-            zh: "**4.Nc3 g6?**：白方又出一个马，它马上要派上大用场。黑方走 g6，这一步对出子没什么帮助。我们的引擎给 4...g6 扣了大约一个兵的分，它更喜欢 4...Nf6，先把马出来。",
-            en: "**4.Nc3 g6?** — White develops the other knight, which is about to become very important. Black's 4...g6 does little for development. Our engine marks it down by about a pawn and prefers 4...Nf6, bringing a knight out.",
+            zh: "**4.Nc3 g6?**：白方又出一个马，它马上要派上大用场。黑方走 g6，这一步对出子没什么帮助。电脑不喜欢 4...g6，它更喜欢 4...Nf6，先把马出来。",
+            en: "**4.Nc3 g6?** — White develops the other knight, which is about to become very important. Black's 4...g6 does little for development. The computer doesn't like it and prefers 4...Nf6, bringing a knight out.",
           }),
         ],
       },
@@ -170,12 +170,12 @@ const gameLegalTrapPage = {
             en: "**5.Nxe5!** — the knight takes the pawn on e5, even though it was pinned! With the knight gone, nothing stands between the black bishop and the white queen on d1. It looks as if Legall has blundered.",
           }),
           t({
-            zh: "**5...Bxd1??**：黑方高高兴兴吃掉了后。后是最厉害的子，吃掉它好像就赢定了。可是这一步输掉了整盘棋：引擎一看就说，白方两步将死。黑方应该怎么走？引擎推荐 **5...Be6**，不吃后，把象撤回来，黑方仍然多不少子。",
-            en: "**5...Bxd1??** — Black happily takes the queen. The queen is the strongest piece, so taking it feels like winning. But this move loses the whole game: our engine immediately sees mate in two. What should Black have played? The engine suggests **5...Be6**, pulling the bishop back instead of grabbing; Black would still be well ahead.",
+            zh: "**5...Bxd1??**：黑方高高兴兴吃掉了后。后是最厉害的子，吃掉它好像就赢定了。可是这一步输掉了整盘棋：电脑一看就知道，白方两步将死。黑方应该怎么走？不吃后就行，比如 **5...Be6** 把象撤回来，或者 5...dxe5 吃马，黑方都仍然多不少子。",
+            en: "**5...Bxd1??** — Black happily takes the queen. The queen is the strongest piece, so taking it feels like winning. But this move loses the whole game: the computer immediately sees mate in two. What should Black have played? Anything but the queen — **5...Be6**, pulling the bishop back, or 5...dxe5 taking the knight; either way Black stays well ahead.",
           }),
           t({
-            zh: "**为什么 5.Nxe5 在这个版本里是好棋？**如果黑方不吃后，而是 5...dxe5 吃马，白方就走 6.Qxg4 把象吃回来，没有亏；引擎认为 5.Nxe5 正是这个局面里白方最好的一步。可是黑方偏偏选了吃后——这一步会马上被将死。",
-            en: "**Why is 5.Nxe5 good in this version?** If Black takes the knight instead with 5...dxe5, White plays 6.Qxg4 and wins the bishop back, losing nothing. Our engine picks 5.Nxe5 as White's best move here. But Black chose the one move that runs straight into mate: taking the queen.",
+            zh: "**为什么 5.Nxe5 在这个版本里是好棋？**如果黑方不吃后，而是 5...dxe5 吃马，白方就走 6.Qxg4 把象吃回来，没有亏；电脑认为 5.Nxe5 在这里一点也不亏，和最好的走法差不多。可是黑方偏偏选了吃后——这一步会马上被将死。",
+            en: "**Why is 5.Nxe5 good in this version?** If Black takes the knight instead with 5...dxe5, White plays 6.Qxg4 and wins the bishop back, losing nothing. The computer rates 5.Nxe5 about as good as anything else here. But Black chose the one move that runs straight into mate: taking the queen.",
           }),
         ],
       },
@@ -217,8 +217,8 @@ const gameLegalTrapPage = {
             en: "**3. Checkmate beats material.** At the end Black had far more pieces and still lost. The goal is always the enemy king.",
           }),
           t({
-            zh: "**④ 名局也要多看几个来源。**这盘棋流传了两百多年，可是着法、年份、人名都有不同的说法。读到「传说」的时候，记得问一句：最早是谁写下来的？",
-            en: "**4. Even famous games deserve a second look.** This one has been retold for over two hundred years, yet the moves, the year and the names all differ from book to book. When you meet a legend, ask: who wrote it down first?",
+            zh: "**④ 名局也要多看几个来源。**这盘棋流传了快两百年，可是着法、年份、人名都有不同的说法。读到「传说」的时候，记得问一句：最早是谁写下来的？",
+            en: "**4. Even famous games deserve a second look.** This one has been retold for nearly two hundred years, yet the moves, the year and the names all differ from book to book. When you meet a legend, ask: who wrote it down first?",
           }),
         ],
       },

@@ -7,15 +7,14 @@ import { type Dictionary, t } from "intlayer";
  * German Wikipedia 「Réti – Tartakower, Wien 1910」 and Edward Winter's
  * feature article (Marco's report of 1 April 1910: a casual game with
  * clocks and a 10-crown stake; the first printings end 10.Bg5+ and
- * resigns). Judgements of moves checked with our engine
- * (drafts/reti-tartakower/notes.md). Draft.
+ * resigns). Judgements of moves checked with Stockfish (independent review, thread 15). Draft.
  */
 const gameRetiTartakowerPage = {
   key: "game-reti-tartakower-page",
   content: {
     meta: {
       title: t({
-        zh: "雷蒂对塔塔科维：弃后之后的双将杀（1910）",
+        zh: "雷蒂对塔塔科维：弃后、双将，11 步杀（1910）",
         en: "Réti vs Tartakower (1910): queen sac, double check",
       }),
       description: t({
@@ -33,7 +32,7 @@ const gameRetiTartakowerPage = {
     }),
     subtitle: t({
       zh: "送后、双将，11 步将死",
-      en: "A queen sacrifice, a double check, mate in 11",
+      en: "A queen sacrifice, a double check, checkmate on move 11",
     }),
     lead: t({
       zh: "**这是国际象棋里最有名的短局之一。**1910 年在维也纳，年轻的雷蒂和已经很有名气的塔塔科维下了一盘不算正式比赛的棋。黑方吃了一个看上去白送的马，结果雷蒂把**后**送到对方王的面前，再用一步「**双将**」，三步就把黑王将死了。",
@@ -45,7 +44,7 @@ const gameRetiTartakowerPage = {
         {
           label: t({ zh: "白方", en: "White" }),
           value: t({
-            zh: "里查德·雷蒂（Richard Réti，1889 年生，当时 20 岁）",
+            zh: "理查德·雷蒂（Richard Réti，也译列蒂；1889 年生，当时 20 岁）",
             en: "Richard Réti (born 1889, then 20)",
           }),
         },
@@ -66,13 +65,13 @@ const gameRetiTartakowerPage = {
         {
           label: t({ zh: "地点", en: "Where" }),
           value: t({
-            zh: "维也纳，非正式对局：有棋钟，每小时 15 步，双方押了 10 克朗",
-            en: "Vienna; a casual game, but with clocks (15 moves an hour) and a stake of 10 crowns",
+            zh: "维也纳，非正式对局：有棋钟，每小时 15 步，还有 10 克朗的小彩头",
+            en: "Vienna; a casual game, but with clocks (15 moves an hour) and a small stake of 10 crowns",
           }),
         },
         {
           label: t({ zh: "开局", en: "Opening" }),
-          value: t({ zh: "卡罗-卡恩防御", en: "Caro–Kann Defence" }),
+          value: t({ zh: "卡罗-康防御", en: "Caro–Kann Defence" }),
         },
         {
           label: t({ zh: "结果", en: "Result" }),
@@ -103,12 +102,12 @@ const gameRetiTartakowerPage = {
         }),
         paragraphs: [
           t({
-            zh: "一百多年前的维也纳，到处是咖啡馆，很多棋手就在咖啡馆和棋社里下棋、聊天。**里查德·雷蒂**那时才 20 岁，在维也纳读大学，学的是数学。**萨维利·塔塔科维**比他大两岁，学法律，已经是一位有名的年轻高手了。",
-            en: "A little over a hundred years ago, Vienna was a city of cafés, and chess players met in cafés and clubs to play and talk. **Richard Réti** was just 20, studying mathematics at the university. **Savielly Tartakower**, two years older and a law student, was already a well-known young master.",
+            zh: "一百多年前的维也纳，到处是咖啡馆，很多棋手就在咖啡馆和棋社里下棋、聊天。**理查德·雷蒂**那时才 20 岁，他是来维也纳上大学、学数学的。**萨维利·塔塔科维**比他大两岁，刚在维也纳读完法律、拿到博士学位，已经是一位有名的年轻高手了。",
+            en: "A little over a hundred years ago, Vienna was a city of cafés, and chess players met in cafés and clubs to play and talk. **Richard Réti** was just 20; he had come to Vienna to study mathematics. **Savielly Tartakower**, two years older, had just earned a doctorate in law and was already a well-known young master.",
           }),
           t({
-            zh: "这盘棋不是正式比赛，可两个人下得很认真：据当时报纸的报道，他们用了棋钟，每小时要走 15 步，还各押了 10 克朗的赌注。报纸说这盘棋是件稀罕事：大名鼎鼎的塔塔科维，竟然 10 步就被一位年轻棋手打了个措手不及。报纸还补了一句：下一盘，塔塔科维赢回来了。",
-            en: "It was not a tournament game, but both of them took it seriously: according to the newspaper report, they played with clocks at 15 moves an hour, for a stake of 10 crowns each. The paper called the game a curiosity — the famous Tartakower caught off guard by a young master in just ten moves. It added that Tartakower won the next game.",
+            zh: "这盘棋不是正式比赛，可两个人下得很认真：据当时报纸的报道，他们用了棋钟，每小时要走 15 步，还定了 10 克朗的小彩头。报纸说这盘棋是件稀罕事：大名鼎鼎的塔塔科维，竟然 10 步就被一位年轻棋手打了个措手不及。报纸还补了一句：下一盘，塔塔科维赢回来了。",
+            en: "It was not a tournament game, but both of them took it seriously: according to the newspaper report, they played with clocks at 15 moves an hour, for a small stake of 10 crowns. The paper called the game a curiosity — the famous Tartakower caught off guard by a young master in just ten moves. It added that Tartakower won the next game.",
           }),
           t({
             zh: "后来两个人都成了世界顶尖的棋手。雷蒂提出了很多新的下法，今天还有一个开局叫「**雷蒂开局**」（1.Nf3，也译「列蒂开局」），就是用他的名字命名的；塔塔科维写了很多书，留下很多妙语。这盘 11 步的短局，则常常被拿来讲「双将」。",
@@ -121,7 +120,7 @@ const gameRetiTartakowerPage = {
         heading: t({ zh: "第 1–4 步：开局", en: "Moves 1–4: the opening" }),
         paragraphs: [
           t({
-            zh: "**1.e4 c6 2.d4 d5**：黑方用的开局叫「**卡罗-卡恩防御**」，名字来自两位 19 世纪的棋手。黑方先走 c6，准备用 d5 去顶白方中间的兵。",
+            zh: "**1.e4 c6 2.d4 d5**：黑方用的开局叫「**卡罗-康防御**」，名字来自两位 19 世纪的棋手。黑方先走 c6，准备用 d5 去顶白方中间的兵。",
             en: "**1.e4 c6 2.d4 d5** — Black chose the **Caro–Kann Defence**, named after two 19th-century players. The little move c6 prepares d5, challenging White's centre pawn.",
           }),
           t({
@@ -142,20 +141,20 @@ const gameRetiTartakowerPage = {
         }),
         paragraphs: [
           t({
-            zh: "**5.Qd3 e5**：白后来到 d3，保护 e4 的马。黑方走 e5 送一个兵，想快点打开局面。我们的引擎觉得 5...e5 不太好（扣了大约四分之一个兵），它更喜欢 5...Nxe4，先把马换掉。",
-            en: "**5.Qd3 e5** — the white queen guards the knight on e4. Black offers a pawn with e5 to open the game up quickly. Our engine isn't keen on 5...e5 (it costs about a quarter of a pawn) and prefers 5...Nxe4, trading knights first.",
+            zh: "**5.Qd3 e5**：白后来到 d3，保护 e4 的马。黑方走 e5 送一个兵，想快点打开局面。电脑不喜欢 5...e5，它更喜欢 5...Nxe4，先把马换掉。",
+            en: "**5.Qd3 e5** — the white queen guards the knight on e4. Black offers a pawn with e5 to open the game up quickly. The computer doesn't like 5...e5 and prefers 5...Nxe4, trading knights first.",
           }),
           t({
             zh: "**6.dxe5 Qa5+ 7.Bd2 Qxe5**：白方吃兵，黑后跳出来将军，顺手把兵吃了回来。现在黑后在 e5，和 f6 的马一起盯着 e4 的白马。注意：为了挡住将军，白象来到了 d2，正好站在 d 线上——这个小细节后面会派上大用场。",
             en: "**6.dxe5 Qa5+ 7.Bd2 Qxe5** — White takes the pawn, the black queen gives check and then wins the pawn back. Now the queen on e5 and the knight on f6 both aim at the white knight on e4. Notice that to block the check, White put the bishop on d2 — right on the d-file. That small detail will turn out to be very important.",
           }),
           t({
-            zh: "**8.O-O-O!**：白方**长易位**，王躲到左边，车一下子来到 d1。看看 d 线：车、象、后排成一列，一直对着黑方的 d8 格——就在黑王旁边。引擎认为这是这里最好的一步。",
-            en: "**8.O-O-O!** — White **castles long**: the king tucks itself away and the rook jumps to d1. Look down the d-file: rook, bishop and queen stand in a line, pointing at d8 — right next to the black king. Our engine rates this as the best move here.",
+            zh: "**8.O-O-O!**：白方**长易位**，王躲到左边，车一下子来到 d1。看看 d 线：车、象、后排成一列，一直对着黑方的 d8 格——就在黑王旁边。电脑认为这是这里最好的一步。",
+            en: "**8.O-O-O!** — White **castles long**: the king tucks itself away and the rook jumps to d1. Look down the d-file: rook, bishop and queen stand in a line, pointing at d8 — right next to the black king. The computer rates this as the best move here.",
           }),
           t({
-            zh: "**8...Nxe4??**：e4 的白马被两个黑子攻击，只有白后一个保护。黑马吃掉它，白后要是吃回来，反而会被黑后吃掉——看上去黑方白赚一个马。可这是一个致命的错误：引擎说，这一步之后白方三步就能将死黑方。黑方应该走 **8...Be7**，先把象出来，挡住 d8 这个格子。",
-            en: "**8...Nxe4??** — the e4 knight is attacked twice and guarded only by the queen. Black takes it, and if the white queen recaptures, the black queen simply takes her — so Black seems to win a knight for free. But it's a fatal mistake: our engine finds a forced mate in three. Black should have played **8...Be7**, developing the bishop and covering the d8 square.",
+            zh: "**8...Nxe4??**：e4 的白马被两个黑子攻击，只有白后一个保护。黑马吃掉它，白后要是吃回来，反而会被黑后吃掉——看上去黑方白赚一个马。可这是一个致命的错误：电脑说，这一步之后白方三步就能将死黑方。黑方应该走 **8...Be7**，先把象出来，挡住 d8 这个格子。",
+            en: "**8...Nxe4??** — the e4 knight is attacked twice and guarded only by the queen. Black takes it, and if the white queen recaptures, the black queen simply takes her — so Black seems to win a knight for free. But it's a fatal mistake: the computer finds a forced mate in three. Black should have played **8...Be7**, developing the bishop and covering the d8 square.",
           }),
         ],
       },
