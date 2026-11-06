@@ -151,6 +151,20 @@ const pieceSetsContent = {
           Q: t({ zh: "九尾狐仙", en: "Nine-Tailed Fox" }),
         },
       },
+      knights: {
+        name: t({ zh: "龙与骑士", en: "Knights & Dragons" }),
+        hint: t({ zh: "城堡里的小王国", en: "A little kingdom with a castle" }),
+        characters: {
+          K: t({ zh: "国王", en: "King" }),
+          A: t({ zh: "骑士卫兵", en: "Knight Guard" }),
+          B: t({ zh: "小魔法师", en: "Little Wizard" }),
+          N: t({ zh: "披甲战马", en: "Armored Steed" }),
+          R: t({ zh: "城堡塔楼", en: "Castle Tower" }),
+          C: t({ zh: "小龙", en: "Baby Dragon" }),
+          P: t({ zh: "小侍从", en: "Little Squire" }),
+          Q: t({ zh: "王后", en: "Queen" }),
+        },
+      },
     },
   },
 } satisfies Dictionary;

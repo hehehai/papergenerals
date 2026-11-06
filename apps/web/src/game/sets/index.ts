@@ -54,6 +54,7 @@ export const CHARACTER_SETS: Record<BuiltinArtId, SetEntry> = {
   dinos: { category: "animals", load: () => import("./dinos") },
   xiyou: { category: "myths", load: () => import("./xiyou") },
   inkspirits: { category: "myths", load: () => import("./inkspirits") },
+  knights: { category: "fantasy", load: () => import("./knights") },
 };
 
 /** Set ids in gallery order (= `BUILTIN_ART_IDS` order). */
