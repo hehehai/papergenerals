@@ -4,7 +4,7 @@
  * come from the novel's text only, never from a film, TV series, cartoon or
  * game design (see docs/套装与贴纸开发.md §6, IP 安全):
  * 帅/将 唐僧 (毗卢帽, 袈裟, 锡杖 — the master everybody protects, like the
- * general) · 仕/士 沙僧 (挑担, big wooden beads, a beard) · 相/象 猪八戒 (big
+ * general) · 仕/士 沙僧 (挑担, big wooden beads, flame-red hair and beard) · 相/象 猪八戒 (big
  * floppy ears, 九齿钉耙) · 马 白龙马 (a white horse with little dragon horns) ·
  * 车 孙悟空 (直裰 + 虎皮裙 + 金箍 + 金箍棒 "iron with gold bands at both ends",
  * the strongest piece of xiangqi) · 炮 筋斗云 (leaps over pieces like the
@@ -39,6 +39,8 @@ import {
 
 const SKIN = { fill: "#efb48c", light: "#fde4cc", line: "#8a5a3c" };
 const HAIR = { fill: "#3a2e2c", light: "#5e4c46", line: "#241c1a" };
+/** Sandy's flame-red hair and beard (「一头红焰发」 in the novel). */
+const RED_HAIR = { fill: "#8f3a1e", light: "#c9744a", line: "#4a1a0c" };
 /** Monkey fur and the bare face patch. */
 const FUR = { fill: "#a86b38", light: "#e6c08e", line: "#62401e" };
 const MUZZLE = { fill: "#eebd94", light: "#fdebd8", line: "#8a5a3c" };
@@ -347,18 +349,19 @@ const sandy: Body = (pen, p) => {
       gap: 1.6,
     });
   }
-  // head: bald on top, curly hair at the sides, a round beard
+  // head: bald on top, flame-red hair at the sides and a round beard (the
+  // novel gives him 「一头红焰发」)
   head(pen, 0, -51, 19, 17);
   for (const s of [-1, 1])
     blob(
       pen,
       `M${s * 18},-58 C${s * 23},-55 ${s * 22.5},-47 ${s * 20},-43 C${s * 22},-40 ${s * 19},-37 ${s * 16},-39 L${s * 15},-50 Z`,
-      { ...tone(HAIR, 1.2), gap: 1.8 }
+      { ...tone(RED_HAIR, 1.2), gap: 1.8 }
     );
   blob(
     pen,
     "M-13,-42 C-15,-36 -10,-30 0,-30 C10,-30 15,-36 13,-42 Q8,-38 4,-40 Q0,-37.5 -4,-40 Q-8,-38 -13,-42 Z",
-    { ...tone(HAIR, 1.3), gap: 1.8 }
+    { ...tone(RED_HAIR, 1.3), gap: 1.8 }
   );
   dot(pen, -5, -63, 2.6, 1.6, WHITE, 0.7);
   // face (mouth hidden in the beard)

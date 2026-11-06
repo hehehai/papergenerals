@@ -118,7 +118,7 @@ const pieceSetsContent = {
         },
       },
       xiyou: {
-        name: t({ zh: "西游取经", en: "Journey West" }),
+        name: t({ zh: "西游取经", en: "Journey to the West" }),
         hint: t({
           zh: "师徒四人去取经",
           en: "Monkey, Pigsy and friends head west",
@@ -131,13 +131,13 @@ const pieceSetsContent = {
           R: t({ zh: "孙悟空", en: "Monkey King" }),
           C: t({ zh: "筋斗云", en: "Somersault Cloud" }),
           P: t({ zh: "花果山小猴", en: "Little Monkey" }),
-          Q: t({ zh: "女儿国国王", en: "Queen of Womenland" }),
+          Q: t({ zh: "女儿国国王", en: "Queen of the Women's Kingdom" }),
         },
       },
       inkspirits: {
         name: t({ zh: "水墨神魔", en: "Ink Spirits" }),
         hint: t({
-          zh: "山海经里的神兽和小神仙",
+          zh: "古代传说里的神兽和小神仙",
           en: "Mythical beasts in ink wash",
         }),
         characters: {
@@ -189,14 +189,14 @@ const pieceSetsContent = {
           en: "Caped heroes from the pencil case",
         }),
         characters: {
-          K: t({ zh: "铅笔队长", en: "Captain Pencil" }),
+          K: t({ zh: "铅笔头领", en: "Chief Pencil" }),
           A: t({ zh: "橡皮盾卫", en: "Eraser Guard" }),
           B: t({ zh: "尺子博士", en: "Doctor Ruler" }),
           N: t({ zh: "回形针飞马", en: "Paperclip Pegasus" }),
           R: t({ zh: "订书机战车", en: "Stapler Tank" }),
           C: t({ zh: "弹弓手", en: "Slingshot Kid" }),
           P: t({ zh: "小图钉", en: "Little Thumbtack" }),
-          Q: t({ zh: "彩虹蜡笔女侠", en: "Rainbow Crayon Heroine" }),
+          Q: t({ zh: "彩虹蜡笔女侠", en: "Rainbow Crayon Queen" }),
         },
       },
     },

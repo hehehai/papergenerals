@@ -16,9 +16,8 @@
  * small fixed-colour accessories.
  *
  * IP 安全 (docs/套装与贴纸开发.md §6): generic cardboard craft robots only — no
- * vehicle-to-robot transforming, no faction emblem or badge of any kind, no
- * red-and-blue flame truck / yellow sports car look, no V-shaped forehead
- * antenna or armoured mecha helmet; no franchise names anywhere.
+ * transforming, no emblem, colour scheme or head design of any existing robot;
+ * the self-check is in the docs.
  */
 import {
   type BlobOpts,
