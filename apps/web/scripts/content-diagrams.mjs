@@ -28,8 +28,8 @@ const arg = (name, fallback) => {
 const BASE = arg("--base", "http://localhost:3020").replace(/\/$/, "");
 const ONLY = arg("--only", "");
 /** Pixels per CSS px of the saved pictures. */
-const SCALE = Number(arg("--scale", "1.5"));
-const QUALITY = Number(arg("--quality", "0.72"));
+const SCALE = Number(arg("--scale", "1.75"));
+const QUALITY = Number(arg("--quality", "0.5"));
 
 const webDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const outDir = path.join(webDir, "public/images/content");
