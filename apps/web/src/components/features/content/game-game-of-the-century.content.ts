@@ -5,8 +5,8 @@ import { type Dictionary, t } from "intlayer";
  * src/content/games/chess/game-of-the-century.ts). Facts from Wikipedia
  * 「Game of the Century (chess)」 and 「Bobby Fischer」, Edward Winter's
  * Chess Notes, Chess.com and Frank Brady (ChessBase excerpt). Judgements
- * of moves were checked with our engine (master, 4 s and 10 s; numbers in
- * the #13 notes). Draft, to be reviewed.
+ * of moves were checked with Stockfish 18 (#15 review, threads/15-reports).
+ * Pages say "the computer", never "our engine", and give no scores.
  */
 const gameGameOfTheCenturyPage = {
   key: "game-game-of-the-century-page",
@@ -102,8 +102,8 @@ const gameGameOfTheCenturyPage = {
         }),
         paragraphs: [
           t({
-            zh: "鲍比·费舍尔 1943 年 3 月 9 日生在美国芝加哥。6 岁那年，他和姐姐照着一副棋盒里附的说明书，自己学会了下国际象棋。1956 年夏天，他拿到了美国少年冠军，于是被请去参加这年 10 月在纽约举行的罗森瓦尔德杯——来比赛的都是美国最强的一批棋手。",
-            en: "Bobby Fischer was born in Chicago on 9 March 1943. When he was six, he and his sister learned chess on their own, from the instructions that came with a chess set. In the summer of 1956 he won the US Junior Championship, and that autumn he was invited to the Rosenwald Trophy in New York, a tournament for some of the very best players in the country.",
+            zh: "鲍比·费舍尔 1943 年 3 月 9 日生在美国芝加哥。6 岁那年，他和姐姐照着一副棋盒里附的说明书，自己学会了下国际象棋。1956 年 7 月，他拿到了美国少年冠军；这年 10 月，他又被邀请参加在纽约举行的罗森瓦尔德杯——只请美国最强的 12 位棋手。",
+            en: "Bobby Fischer was born in Chicago on 9 March 1943. When he was six, he and his sister learned chess on their own, from the instructions that came with a chess set. In July 1956 he won the US Junior Championship, and that October he was invited to the Rosenwald Trophy in New York, a tournament for the twelve best players in the country.",
           }),
           t({
             zh: "他在这次比赛里的总成绩并不突出。可是在马歇尔国际象棋俱乐部的这一盘里，他的对手是唐纳德·伯恩——当时美国最强的大师之一，比他大十多岁——这盘棋却让所有人都记住了这个孩子。",
@@ -137,16 +137,16 @@ const gameGameOfTheCenturyPage = {
         }),
         paragraphs: [
           t({
-            zh: "**11.Bg5?**：白象又走了一步（它第 5 步已经走过一次）。我们的引擎在这里更想走 11.Be2，先出子，再易位。走了 11.Bg5 以后，白方原来那一点点优势就没有了。",
-            en: "**11.Bg5?** — the same bishop moves again (it already moved on move 5). Our engine prefers 11.Be2: develop a piece, then castle. After 11.Bg5 White's small advantage is gone.",
+            zh: "**11.Bg5?**：白象又走了一步（它第 5 步已经走过一次）。电脑在这里更想走 11.Be2，先出子，再易位。走了 11.Bg5 以后，白方原来那一点点优势没有了，黑方马上就有了好棋。",
+            en: "**11.Bg5?** — the same bishop moves again (it already moved on move 5). The computer prefers 11.Be2: develop a piece, then castle. After 11.Bg5 White's small advantage is gone, and Black gets a strong reply.",
           }),
           t({
-            zh: "**11...Na4!**：费舍尔把马跳到了棋盘边上，而且正好站在白马能吃到的地方！很多书上说「马在边上不好」，可这匹马有它的道理：它去打 c3 的白马，而 c3 的白马是唯一保护 e4 兵的子。我们的引擎在这里也首选 11...Na4。",
-            en: "**11...Na4!** — Fischer jumps his knight to the edge of the board, right where the white knight can take it! Books often say “a knight on the rim is dim”, but this one has a job: it attacks the knight on c3, and that knight is the only thing guarding the pawn on e4. Our engine also picks 11...Na4 as the best move here.",
+            zh: "**11...Na4!**：费舍尔把马跳到了棋盘边上，而且正好站在白马能吃到的地方！很多书上说「马在边上不好」，可这匹马有它的道理：它去打 c3 的白马，而 c3 的白马是唯一保护 e4 兵的子。电脑在这里也首选 11...Na4。",
+            en: "**11...Na4!** — Fischer jumps his knight to the edge of the board, right where the white knight can take it! Books often say “a knight on the rim is dim”, but this one has a job: it attacks the knight on c3, and that knight is the only thing guarding the pawn on e4. The computer also picks 11...Na4 as the best move here.",
           }),
           t({
-            zh: "要是白方吃马（12.Nxa4），黑马就吃 e4 兵（12...Nxe4），白后和 g5 的白象一下子都被这匹马攻击，引擎认为那样黑方占优。伯恩没有吃，走了 **12.Qa3**。接着 **12...Nxc3 13.bxc3 Nxe4**：黑方还是把 e4 兵吃掉了。",
-            en: "If White takes the knight (12.Nxa4), the other black knight takes on e4 (12...Nxe4) and suddenly attacks both the white queen and the bishop on g5; our engine says Black is better then. Byrne didn't take. He played **12.Qa3**, and after **12...Nxc3 13.bxc3 Nxe4** Black won the e4 pawn anyway.",
+            zh: "要是白方吃马（12.Nxa4），黑马就吃 e4 兵（12...Nxe4），白后和 g5 的白象一下子都被这匹马攻击，电脑认为那样黑方占优。伯恩没有吃，走了 **12.Qa3**。接着 **12...Nxc3 13.bxc3 Nxe4**：黑方还是把 e4 兵吃掉了。",
+            en: "If White takes the knight (12.Nxa4), the other black knight takes on e4 (12...Nxe4) and suddenly attacks both the white queen and the bishop on g5; the computer says Black is better then. Byrne didn't take. He played **12.Qa3**, and after **12...Nxc3 13.bxc3 Nxe4** Black won the e4 pawn anyway.",
           }),
           t({
             zh: "**14.Bxe7 Qb6 15.Bc4 Nxc3 16.Bc5 Rfe8+ 17.Kf1**：白象吃了 e7 兵，黑马又吃了 c3 兵。然后黑车从 f8 来到 e8 将军，白王只好走到 f1。王一动，**就再也不能王车易位了**，h1 的白车也被关在角落里。",
@@ -166,12 +166,12 @@ const gameGameOfTheCenturyPage = {
             en: "Look at the diagram: the white bishop on c5 is attacking the black queen on b6. The queen is the most valuable piece, and almost anyone would move it to safety.",
           }),
           t({
-            zh: "**17...Be6!!**：费舍尔偏偏不管自己的后，把象走到 e6，去打 c4 的白象。这就是让这盘棋出名的一步。它的意思是：你吃我的后可以，但我的象、马、车会一步接一步地将军，把子赢回来。我们的引擎在这里也首选 17...Be6；要是黑方去救后，比如走 17...Nb5，引擎反而认为白方占优。",
-            en: "**17...Be6!!** — Fischer ignores his queen and moves his bishop to e6, attacking the white bishop on c4. This is the move that made the game famous. The message is: go ahead, take my queen — but then my bishop, knight and rooks will give check after check and win the material back. Our engine also chooses 17...Be6 here; if Black tries to save the queen with, say, 17...Nb5, the engine thinks White is better.",
+            zh: "**17...Be6!!**：费舍尔偏偏不管自己的后，把象走到 e6，去打 c4 的白象。这就是让这盘棋出名的一步。它的意思是：你吃我的后可以，但我的象、马、车会一步接一步地将军，把子赢回来。电脑在这里也首选 17...Be6；要是黑方去救后，比如走 17...Nb5，电脑反而认为白方占优。",
+            en: "**17...Be6!!** — Fischer ignores his queen and moves his bishop to e6, attacking the white bishop on c4. This is the move that made the game famous. The message is: go ahead, take my queen — but then my bishop, knight and rooks will give check after check and win the material back. The computer also chooses 17...Be6 here; if Black tries to save the queen with, say, 17...Nb5, the computer thinks White is better.",
           }),
           t({
-            zh: "**18.Bxb6**：伯恩吃掉了后。引擎认为这不是白方最好的一步：18.Bd3 输得少一些，不过黑方还是占优。白方别的走法也不好，比如去吃 e6 的象（18.Bxe6），黑方能逼出一个将死。",
-            en: "**18.Bxb6** — Byrne takes the queen. Our engine says this was not White's best: 18.Bd3 would have lost less, though Black would still be better. Other tries fail too: if White takes the bishop on e6 instead (18.Bxe6), Black has a forced checkmate.",
+            zh: "**18.Bxb6**：伯恩吃掉了后。电脑认为这不是白方最好的一步：18.Bd3 输得少一些，不过黑方还是占优。白方别的走法也不好，比如去吃 e6 的象（18.Bxe6），黑方能逼出一个将死。",
+            en: "**18.Bxb6** — Byrne takes the queen. The computer says this was not White's best: 18.Bd3 would have lost less, though Black would still be better. Other tries fail too: if White takes the bishop on e6 instead (18.Bxe6), Black has a forced checkmate.",
           }),
         ],
       },
@@ -195,8 +195,8 @@ const gameGameOfTheCenturyPage = {
             en: "**23...axb6** — the checks stop, and a black pawn captures the bishop on b6, the very bishop that took the queen. With the a-pawn gone, the black rook on a8 now stares straight at the white queen on a3. **24.Qb4 Ra4 25.Qxb6 Nxd1** — the rook chases the queen away, and the knight takes the white rook on d1.",
           }),
           t({
-            zh: "数一数：黑方有两个车、两个象和一个马，白方只有一个后、一个车和一个马，而且这个车还被关在 h1 出不来。费舍尔用一个后换回来的东西比后多得多，我们的引擎这时给黑方的分数大约是多五个兵。",
-            en: "Count the pieces: Black has two rooks, two bishops and a knight; White has a queen, a rook and a knight — and that rook is still locked in on h1. Fischer got back much more than his queen was worth. Our engine now rates Black about five pawns ahead.",
+            zh: "数一数：黑方有两个车、两个象和一个马，白方只有一个后、一个车和一个马，而且这个车还被关在 h1 出不来。费舍尔用一个后换回来的东西比后多得多，电脑认为这时黑方已经大占优势。",
+            en: "Count the pieces: Black has two rooks, two bishops and a knight; White has a queen, a rook and a knight — and that rook is still locked in on h1. Fischer got back much more than his queen was worth. The computer now rates Black far ahead.",
           }),
         ],
       },
@@ -208,16 +208,16 @@ const gameGameOfTheCenturyPage = {
         }),
         paragraphs: [
           t({
-            zh: "后面的十几步，费舍尔不着急：他把子一个个放到互相保护的位置上，白后来回走，却找不到好吃的东西。从 **35...Bc5+** 开始，黑方每一步都是将军：象、马、象、象、马、马……白王从 g1 一路被赶到 c1。最后两步留给你来走。",
-            en: "For the next dozen moves Fischer takes his time, putting his pieces where they protect each other; the white queen wanders about but finds nothing to win. From **35...Bc5+** onwards every black move is a check — bishop, knight, bishop, bishop, knight, knight — and the white king is driven from g1 all the way to c1. The last two moves are yours to find.",
+            zh: "后面的十几步，费舍尔又顺手吃掉两个兵、换掉一对车，然后把子放到互相保护的位置上；白后冲进黑方阵地，却找不到好吃的东西。从 **35...Bc5+** 开始，黑方每一步都是将军：象、马、象、象、马、马……白王从 g1 一路被赶到 c1。最后两步留给你来走。",
+            en: "Over the next dozen moves Fischer picks up two more pawns, trades a pair of rooks and puts his pieces where they protect each other; the white queen goes raiding but finds nothing to win. From **35...Bc5+** onwards every black move is a check — bishop, knight, bishop, bishop, knight, knight — and the white king is driven from g1 all the way to c1. The last two moves are yours to find.",
           }),
           t({
-            zh: "**40...Nc3+ 41.Kc1 Rc2#**：黑车走到 c2 将军，b3 的黑象保护着它，白王不能吃车。b1 和 d1 被 c3 的马看住，b2 和 d2 被车看住（d2 还被 b4 的象看住）——**将死**！白后远远地停在 b8，一点忙也帮不上。",
-            en: "**40...Nc3+ 41.Kc1 Rc2#** — the rook checks on c2, protected by the bishop on b3, so the king can't take it. The knight on c3 covers b1 and d1, and the rook covers b2 and d2 (the bishop on b4 guards d2 as well): **checkmate!** The white queen sits far away on b8, unable to help.",
+            zh: "**40...Nc3+ 41.Kc1 Rc2#**：黑车走到 c2 将军，b3 的黑象保护着它，白王不能吃车。b1 和 d1 被 c3 的马看住，b2 和 d2 被车看住——**将死**！白后远远地停在 b8，一点忙也帮不上。",
+            en: "**40...Nc3+ 41.Kc1 Rc2#** — the rook checks on c2, protected by the bishop on b3, so the king can't take it. The knight on c3 covers b1 and d1, and the rook covers b2 and d2: **checkmate!** The white queen sits far away on b8, unable to help.",
           }),
           t({
-            zh: "电脑在这里挑出了一点小毛病：费舍尔其实还有更快的杀法，比如第 37 步走 37...Re2+。不过他走的这条路每一步都在将军，白方一口气也喘不过来，结果是一样的。",
-            en: "The computer does find one small thing: Fischer had a slightly faster mate, for example 37...Re2+ on move 37. But the route he chose was check, check, check all the way, giving White no time to breathe — and it ended the same way.",
+            zh: "克莫赫当年就指出：第 37 步走 37...Re2+，能早一步将死。不过他走的这条路每一步都在将军，白方一口气也喘不过来，结果是一样的。",
+            en: "Kmoch himself noted that 37...Re2+ would have mated one move sooner. But the route he chose was check, check, check all the way, giving White no time to breathe — and it ended the same way.",
           }),
         ],
       },
@@ -238,8 +238,8 @@ const gameGameOfTheCenturyPage = {
             en: "**3. Look for discovered checks.** Move the front piece so the piece behind it gives check. Your opponent must answer the check, and the piece you moved is free to grab something.",
           }),
           t({
-            zh: "**④ 规矩是帮你想棋的，不是替你想棋的。**「马不要放边上」「不要丢后」都是好规矩，可 11...Na4 和 17...Be6 两步都「不守规矩」，引擎却都认为它们是这里最好的走法。走之前先看一看对方会怎么应。",
-            en: "**4. Rules of thumb help you think — they don't think for you.** “Keep knights off the edge” and “don't lose your queen” are good rules, yet 11...Na4 and 17...Be6 break them, and our engine still says both were the best moves. Before you move, look at how your opponent can answer.",
+            zh: "**④ 规矩是帮你想棋的，不是替你想棋的。**「马不要放边上」「不要丢后」都是好规矩，可 11...Na4 和 17...Be6 两步都「不守规矩」，电脑却都认为它们是这里最好的走法。走之前先看一看对方会怎么应。",
+            en: "**4. Rules of thumb help you think — they don't think for you.** “Keep knights off the edge” and “don't lose your queen” are good rules, yet 11...Na4 and 17...Be6 break them, and the computer still says both were the best moves. Before you move, look at how your opponent can answer.",
           }),
         ],
       },
@@ -294,12 +294,12 @@ const gameGameOfTheCenturyPage = {
       },
       "game-of-the-century-final": {
         alt: t({
-          zh: "最后局面：黑车在 c2 将军，b3 的象保护它，c3 的马和 b4 的象封住白王，白后远在 b8",
-          en: "Final position: the black rook checks on c2, protected by the bishop on b3; the knight on c3 and bishop on b4 cut off the king; the white queen is far away on b8",
+          zh: "最后局面：黑车在 c2 将军，b3 的象保护它，c3 的马看住 b1 和 d1，白后远在 b8",
+          en: "Final position: the black rook checks on c2, protected by the bishop on b3; the knight on c3 covers b1 and d1; the white queen is far away on b8",
         }),
         caption: t({
           zh: "41...Rc2#：车、象、马一起将死",
-          en: "41...Rc2#: rook, bishops and knight mate together",
+          en: "41...Rc2#: rook, bishop and knight mate together",
         }),
       },
     },

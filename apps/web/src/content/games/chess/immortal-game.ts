@@ -15,7 +15,8 @@
  * Some books play 18...Qxa1+ 19.Ke2 Bxg1 20.e5: the same position after
  * move 20.
  *
- * Draft (#13): checked with /tmp/c13/scripts (chess.js, our engine).
+ * Draft (#13): checked with /tmp/c13/scripts (chess.js); move judgements
+ * on the page checked with Stockfish 18 (#15 review).
  * Words: game-immortal-game.content.ts (`game-immortal-game-page`).
  */
 import { cmv, sq, sqs } from "../../coords";
@@ -176,7 +177,7 @@ Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 cxb5 12. h4 Qg6 13. h5 Qg5 14. Qf3 Ng8
     sacrifices: { figures: ["immortal-game-bd6"] },
     finish: {
       figures: ["immortal-game-ke2", "immortal-game-final"],
-      puzzles: ["immortal-game-mate", "immortal-game-finish"],
+      puzzles: ["immortal-game-finish", "immortal-game-mate"],
       puzzlesAfter: 1,
     },
   },

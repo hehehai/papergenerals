@@ -7,8 +7,9 @@ import { type Dictionary, t } from "intlayer";
  * 「London 1851 chess tournament」, Edward Winter's feature article, and
  * Chess.com. The date, the place, who named it and whether the final
  * moves were played are all disputed, and the page says so. Judgements of
- * moves were checked with our engine (master, 4 s and 10 s; numbers in the
- * #13 notes). Draft, to be reviewed.
+ * moves were checked with Stockfish 18 (#15 review, threads/15-reports) and
+ * the published analysis (Hübner, Réti, Steinitz via Wikipedia). Pages say
+ * "the computer", never "our engine", and give no scores.
  */
 const gameImmortalGamePage = {
   key: "game-immortal-game-page",
@@ -132,12 +133,12 @@ const gameImmortalGamePage = {
         }),
         paragraphs: [
           t({
-            zh: "**1.e4 e5 2.f4**：白方第二步就把 f 兵送了出去，这叫「**王翼弃兵**」——「弃」就是故意送掉。用一个兵换来更快的出子和一条打开的 f 线，那个年代的棋手特别喜欢这种开局。**2...exf4 3.Bc4 Qh4+ 4.Kf1**：黑后将军，白王只好走到 f1，以后就不能王车易位了。",
+            zh: "**1.e4 e5 2.f4**：白方第二步就把 f 兵送了出去，这叫「**王翼弃兵**」——「弃」就是故意送掉。用一个兵换来更快的出子和一条打开的 f 线，那个年代的棋手特别喜欢这种开局。**2...exf4 3.Bc4 Qh4+ 4.Kf1**：黑后将军，白王走到 f1 躲开，以后就不能王车易位了。",
             en: "**1.e4 e5 2.f4** — on move two White already offers the f-pawn. This is the **King's Gambit**; a gambit is an opening where you give something away on purpose. One pawn buys faster development and an open f-file, and players of that era loved it. **2...exf4 3.Bc4 Qh4+ 4.Kf1** — the black queen checks, the white king steps to f1, and White can never castle.",
           }),
           t({
-            zh: "**4...b5**：黑方也回送一个兵（这一路叫「布赖恩反弃兵」）。接下来 **5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6**：黑兵在攻击 b5 的白象，安德森却不救它，走 **10.g4 Nf6 11.Rg1!**，**11...cxb5**，黑方吃掉了象。这是安德森送出的第一个子。我们的引擎认为，这时黑方占优，大约多一个多兵。",
-            en: "**4...b5** — Black gives a pawn back (this line is called the Bryan Countergambit). Then **5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6** — the black pawn attacks the bishop on b5, but Anderssen doesn't save it. After **10.g4 Nf6 11.Rg1! cxb5** Black has taken the bishop: the first piece Anderssen gave away. Our engine rates Black more than a pawn ahead here.",
+            zh: "**4...b5**：黑方也回送一个兵（这一路叫「布赖恩反弃兵」）。接下来 **5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6**：黑兵在攻击 b5 的白象，安德森却不救它，走 **10.g4 Nf6 11.Rg1!**，**11...cxb5**，黑方吃掉了象，这是安德森送出的第一个子。黑方虽然多了一个象，可是后被追着跑，别的子都还在家里。电脑认为，这时反而是**白方**占优；研究过这盘棋的特级大师许布纳（Robert Hübner）也说，黑方这里不该吃象。",
+            en: "**4...b5** — Black gives a pawn back (this line is called the Bryan Countergambit). Then **5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6** — the black pawn attacks the bishop on b5, but Anderssen doesn't save it. After **10.g4 Nf6 11.Rg1! cxb5** Black has taken the bishop: the first piece Anderssen gave away. Black is a piece up, but his queen is being chased and his other pieces are still at home — the computer actually prefers **White** here, and Grandmaster Robert Hübner called taking the bishop Black's critical mistake.",
           }),
         ],
       },
@@ -182,8 +183,8 @@ const gameImmortalGamePage = {
             en: "**21.Nxg7+ Kd8 22.Qf6+!!** — the knight takes on g7 with check, and the king has only d8. Then Anderssen gives away his last big piece, the queen, on f6. **22...Nxf6** — the knight leaves g8 to take the queen, and now nobody guards e7.",
           }),
           t({
-            zh: "**23.Be7#**：白象走到 e7 将军，d5 的马保护着它，黑王不能吃。c7 被 d5 的马看住，e8 被 g7 的马看住，c8 和 d7 是黑方自己的子——黑王一步也走不了，**将死**！",
-            en: "**23.Be7#** — the bishop checks from e7, protected by the knight on d5, so the king can't take it. The d5 knight also covers c7, the g7 knight covers e8, and c8 and d7 are blocked by Black's own pieces: the king has nowhere to go. **Checkmate!**",
+            zh: "**23.Be7#**：白象走到 e7 将军，d5 的马保护着它，黑王不能吃。c7 被 d5 的马看住，e8 被 g7 的马看住，c8 和 d7 是黑方自己的子——黑王一步也走不了，**将死**！白方剩下的三个子每个都在干活，这样的将死叫「模范杀」。",
+            en: "**23.Be7#** — the bishop checks from e7, protected by the knight on d5, so the king can't take it. The d5 knight also covers c7, the g7 knight covers e8, and c8 and d7 are blocked by Black's own pieces: the king has nowhere to go. **Checkmate!** All three remaining white pieces play a part — a so-called *model mate*.",
           }),
           t({
             zh: "看看最后的棋盘：黑方的后、两个车、两个象、两个马一个都不少，只丢了三个兵；白方先后送掉了一个象、两个车和一个后，只剩两个马和一个象。可就是这三个小子，把黑王将死了。",
@@ -199,20 +200,20 @@ const gameImmortalGamePage = {
         }),
         paragraphs: [
           t({
-            zh: "**不完美。**这是 170 多年前的一盘友谊赛，两个人都下得很冲。我们用自己的引擎（每一步算 4 秒，关键几步再算 10 秒）看了一遍，发现了这些地方：",
-            en: "**No.** This was a friendly game played more than 170 years ago, and both players went all-out for attack. We ran it through our own engine (4 seconds a move, 10 seconds for the key moments) and found these things:",
+            zh: "**不完美。**这是 170 多年前的一盘友谊赛，两个人都下得很冲。用今天的国际象棋引擎（Stockfish）看一遍，再对照研究者的分析，能发现这些地方：",
+            en: "**No.** This was a friendly game played more than 170 years ago, and both players went all-out for attack. Checked with a modern engine (Stockfish) and the work of later analysts, it shows these things:",
           }),
           t({
-            zh: "**17.Nd5**：引擎更喜欢 17.d4，那样白方明显占优；走了 17.Nd5，局面差不多又变回了均势。**18.Bd6** 是这盘棋最有名的一步，也是引擎最不喜欢的一步：它认为白方走 18.Nc7+ 才能保持平衡，而走了 18.Bd6，黑方本来可以先吃 a1 的车并将军（18...Qxa1+），那样黑方会大占优势。早在 1879 年，第一位世界冠军斯坦尼茨就提出过 18...Qxa1+ 这个走法。",
-            en: "**17.Nd5**: the engine prefers 17.d4, which keeps a clear advantage for White; after 17.Nd5 the game is roughly level again. **18.Bd6** is the most famous move of the game — and the one the engine likes least. It thinks 18.Nc7+ keeps the balance, while after 18.Bd6 Black could have taken the a1 rook with check first (18...Qxa1+) and been much better. Back in 1879, Wilhelm Steinitz, the first world champion, already suggested 18...Qxa1+.",
+            zh: "**17.Nd5**：雷蒂（Richard Réti）建议先走 17.d4，电脑也觉得 17.d4 更好；不过走了 17.Nd5，白方照样大占优势。**18.Bd6** 是这盘棋最有名的一步，却不是最好的一步。许布纳指出，18.d4、18.Be3 或 18.Re1 都能更省事地赢，用不着送掉两个车，电脑也同意。走了 18.Bd6，黑方最好先吃 a1 的车并将军（18...Qxa1+），斯坦尼茨（后来的第一位世界冠军）1879 年就提出过这一步。那样白方虽然还占优，要赢就难多了。",
+            en: "**17.Nd5**: Richard Réti recommended 17.d4 first, and the computer agrees — but even after 17.Nd5 White is still clearly winning. **18.Bd6** is the most famous move of the game, but not the best one. Hübner pointed out that 18.d4, 18.Be3 or 18.Re1 would all have won more simply, without giving up both rooks, and the computer agrees. After 18.Bd6, Black's best was to take the a1 rook with check first (18...Qxa1+), as Wilhelm Steinitz, later the first world champion, suggested in 1879. White would still be better, but winning would have been much harder.",
           }),
           t({
-            zh: "黑方实际走的 18...Bxg1，引擎认为黑方仍然占优。到了 **20.Ke2**，就是基席里茨基说自己认输的地方，引擎却认为黑方并没有输：比如 20...Ba6 还能顽强地防守下去。常见棋谱里的 20...Na6，才让白方三步就将死了。",
-            en: "Even after the move Black actually played, 18...Bxg1, the engine still prefers Black. And at **20.Ke2** — where Kieseritzky says he resigned — the engine thinks Black was not lost at all: 20...Ba6, for example, puts up a stubborn defence. It is 20...Na6, the move in most printed versions, that allows mate in three.",
+            zh: "黑方实际走的 18...Bxg1 是一步错棋，走完以后白方又大占优势。到了 **20.Ke2**，也就是基席里茨基说自己认输的地方，电脑也认为白方已经赢定了：黑方最顽强的 20...Ba6 也只能多撑一会儿。常见棋谱里的 20...Na6，让白方三步就将死了。",
+            en: "The move Black actually played, 18...Bxg1, was a mistake: after it White is clearly winning again. And at **20.Ke2** — where Kieseritzky says he resigned — the computer agrees that White is winning: even the toughest defence, 20...Ba6, only holds out a little longer. 20...Na6, the move in most printed versions, allows mate in three.",
           }),
           t({
-            zh: "所以「不朽之局」不是每一步都对。它能流传到今天，是因为想法大胆、结尾漂亮：一方子力少得多，却靠子的位置好把对方将死了。看名局也要像看故事书一样，既欣赏它，也知道它哪里不对。",
-            en: "So the Immortal Game is not correct at every move. It lives on because of its bold ideas and its beautiful ending: a side with far less material wins because its pieces stand on the right squares. Enjoy a famous game like a good story — and know where it goes wrong, too.",
+            zh: "所以「不朽之局」不是每一步都对：黑方走错了好几步，安德森也错过了更简单的赢法。它能流传到今天，是因为想法大胆、结尾漂亮：一方子力少得多，却靠子的位置好把对方将死了。看名局也要像看故事书一样，既欣赏它，也知道它哪里不对。",
+            en: "So the Immortal Game is not correct at every move: Black went wrong several times, and Anderssen missed simpler wins. It lives on because of its bold ideas and its beautiful ending: a side with far less material wins because its pieces stand on the right squares. Enjoy a famous game like a good story — and know where it goes wrong, too.",
           }),
         ],
       },
@@ -267,8 +268,8 @@ const gameImmortalGamePage = {
       },
       "immortal-game-finish": {
         title: t({
-          zh: "试一试：送后",
-          en: "Try it: give up the queen",
+          zh: "试一试：两步将死",
+          en: "Try it: mate in two",
         }),
         prompt: t({
           zh: "白马刚刚吃掉 g7 兵将军，黑王躲到了 d8。轮到白方走，两步将死黑方。第一步要很大胆！",

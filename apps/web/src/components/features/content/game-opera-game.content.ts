@@ -5,7 +5,8 @@ import { type Dictionary, t } from "intlayer";
  * src/content/games/chess/opera-game.ts). Facts from Wikipedia 「Opera
  * Game」 and 「Paul Morphy」 and Edward Winter's Chess Notes; which opera
  * was on stage is disputed, and the page says so. Judgements of moves were
- * checked with our engine (threads/6.md). Draft, to be reviewed.
+ * rechecked with Stockfish 18 in #13 (40 s a position); pages say "the
+ * computer", never "our engine", and give no scores.
  */
 const gameOperaGamePage = {
   key: "game-opera-game-page",
@@ -119,8 +120,8 @@ const gameOperaGamePage = {
             en: "**1.e4 e5 2.Nf3 d6** — Black chose the Philidor Defence, named after François-André Philidor, the great player of the 1700s. Fittingly, Philidor also wrote operas. It is a solid opening, but a little passive.",
           }),
           t({
-            zh: "**3.d4 Bg4**：黑象钉住了白马。很多人评过这一步（包括后来的世界冠军斯坦尼茨和费舍尔），都说它不好，我们自己的引擎也给黑方扣了将近一个兵的分。",
-            en: "**3.d4 Bg4** pins the white knight. Many great players, including world champions Steinitz and Fischer, called this move weak — and our own engine marks it down by almost a pawn.",
+            zh: "**3.d4 Bg4**：黑象钉住了白马。很多人评过这一步（包括后来的世界冠军斯坦尼茨和费舍尔），都说它不好，电脑也认为这步不如先吃 d4 兵（3...exd4），走了以后白方的优势更大了。",
+            en: "**3.d4 Bg4** pins the white knight. Many great players, including world champions Steinitz and Fischer, called this move weak — and the computer agrees: taking on d4 first (3...exd4) was better, and after 3...Bg4 White's advantage grows.",
           }),
           t({
             zh: "**4.dxe5 Bxf3 5.Qxf3 dxe5**：黑方用象换掉了马，白后顺势来到 f3。这时白方已经出动了后，黑方却还没有一个子离开第一排，白方出子快多了。",

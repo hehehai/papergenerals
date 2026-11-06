@@ -11,7 +11,8 @@
  * and Winter (after Spence's tournament book); Brady's biography says the
  * seventh round, so the page does not mention the round.
  *
- * Draft (#13): checked with /tmp/c13/scripts (chess.js, our engine).
+ * Draft (#13): checked with /tmp/c13/scripts (chess.js); move judgements
+ * on the page checked with Stockfish 18 (#15 review).
  * Words: game-game-of-the-century.content.ts
  * (`game-game-of-the-century-page`).
  */
@@ -182,14 +183,15 @@ b5 33. h4 h5 34. Ne5 Kg7 35. Kg1 Bc5+ 36. Kf1 Ng3+ 37. Ke1 Bb4+ 38. Kd1 Bb3+
       ],
     },
     {
-      // 41...Rc2#: rook, two bishops and a knight; the white queen is far
-      // away on b8.
+      // 41...Rc2#: rook, the b3 bishop and the c3 knight (the b4 bishop
+      // plays no part: its diagonal to d2 is blocked by the knight); the
+      // white queen is far away on b8.
       id: "game-of-the-century-final",
       ply: 82,
       fen: "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/2r3P1/2K5 w - - 16 42",
       marks: [
         { kind: "ring", at: sqs("c1"), color: "red" },
-        { kind: "ring", at: sqs("c2 b3 b4 c3"), color: "orange" },
+        { kind: "ring", at: sqs("c2 b3 c3"), color: "orange" },
         { kind: "arrow", from: sq("b3"), to: sq("c2"), color: "blue" },
         { kind: "cross", at: sqs("b1 b2 d1 d2") },
         { kind: "ring", at: sqs("b8"), color: "pencil" },
