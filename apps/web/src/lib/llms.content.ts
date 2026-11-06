@@ -6,6 +6,10 @@ const llmsContent = {
   content: {
     colon: t({ zh: "：", en: ": " }),
     madeBy: t({ zh: "作者的主页", en: "The author’s page" }),
+    email: t({
+      zh: "联系邮箱（删除数据、安全问题、授权等）",
+      en: "Contact email (data deletion, safety, permissions and more)",
+    }),
     play: t({ zh: "下棋", en: "Play" }),
     learn: t({ zh: "学下棋", en: "Learn" }),
     about: t({ zh: "了解纸上谈兵", en: "About" }),

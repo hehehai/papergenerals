@@ -65,7 +65,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/about",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.6,
   },
@@ -207,13 +207,13 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/privacy",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "yearly",
     priority: 0.3,
   },
   {
     path: "/terms",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "yearly",
     priority: 0.3,
   },

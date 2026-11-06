@@ -98,8 +98,8 @@ const aboutPageContent = {
         {
           label: t({ zh: "作者", en: "Made by" }),
           value: t({
-            zh: "hehehai（GitHub：hehehai，X：@York_981）",
-            en: "hehehai (GitHub: hehehai, X: @York_981)",
+            zh: "hehehai（GitHub：hehehai，X：@York_981，邮箱：york@papergenerals.com）",
+            en: "hehehai (GitHub: hehehai, X: @York_981, email: york@papergenerals.com)",
           }),
         },
         {
@@ -128,8 +128,8 @@ const aboutPageContent = {
     maker: {
       title: t({ zh: "谁做的、为什么做", en: "Who makes it, and why" }),
       who: t({
-        zh: "纸上谈兵由 hehehai 制作和维护，2026 年 10 月 20 日上线。在 GitHub（hehehai）和 X（@York_981）上可以找到作者，也可以在那里公开留言。",
-        en: "Paper Generals is made and run by hehehai, and went online on 20 October 2026. You can find the maker on GitHub (hehehai) and X (@York_981), and say hello there in public.",
+        zh: "纸上谈兵由 hehehai 制作和维护，2026 年 10 月 20 日上线。在 GitHub（hehehai）和 X（@York_981）上可以找到作者，也可以在那里公开留言；想私下联系，写信到 york@papergenerals.com。",
+        en: "Paper Generals is made and run by hehehai, and went online on 20 October 2026. You can find the maker on GitHub (hehehai) and X (@York_981), and say hello there in public; to write privately, email york@papergenerals.com.",
       }),
       why: t({
         zh: "想法很简单：把中国象棋和国际象棋画在笔记本纸上，让学棋、下棋像和朋友在纸上涂涂画画一样轻松。它首先是做给小朋友和家长的，也欢迎想轻松下一盘的大人；所以免费、不用下载，不注册也能玩。",

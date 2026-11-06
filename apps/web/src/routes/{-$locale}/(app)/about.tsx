@@ -17,6 +17,7 @@ import {
 } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/common/piece-character";
 import { AppCard } from "@/components/features/pwa/app-card";
+import { EmailText } from "@/components/shared/email-text";
 import { LastUpdated } from "@/components/shared/last-updated";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { toLocale } from "@/lib/i18n";
@@ -130,7 +131,7 @@ function AboutComponent() {
                   {row.label}
                 </dt>
                 <dd className="font-read text-[0.98rem] text-ink-soft leading-relaxed">
-                  {row.value}
+                  <EmailText text={row.value} />
                 </dd>
               </div>
             ))}
@@ -172,13 +173,21 @@ function AboutComponent() {
                 className="mt-3 font-read text-[1rem] text-ink-soft leading-loose first:mt-0"
                 key={i}
               >
-                {text}
+                <EmailText text={text} />
               </p>
             ))}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="font-hand text-2xl text-ink-soft">
                 {c.maker.links}
               </span>
+              <DoodleButton
+                icon={<span className="i-hugeicons-mail-01" />}
+                render={<a href={`mailto:${site.email}`} />}
+                size="sm"
+                tone="plain"
+              >
+                {site.email}
+              </DoodleButton>
               {site.authorLinks.map((link) => (
                 <DoodleButton
                   icon={

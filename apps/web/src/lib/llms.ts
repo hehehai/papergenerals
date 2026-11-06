@@ -167,6 +167,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...site.authorLinks.map(
       (link) => `- [${link.name} ${link.handle}](${link.url}): ${s(h.madeBy)}`
     ),
+    `- [${site.email}](mailto:${site.email}): ${s(h.email)}`,
   ];
 }
 

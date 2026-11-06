@@ -112,8 +112,8 @@ const termsPageContent = {
         heading: t({ zh: "联系我们", en: "Contact" }),
         paragraphs: [
           t({
-            zh: "登录后在网站的「意见反馈」里写给我们，或者在 GitHub（hehehai）、X（@York_981）上公开联系作者。",
-            en: "Send us a note from Feedback on the site (after logging in), or reach the maker publicly on GitHub (hehehai) or X (@York_981).",
+            zh: "写信到 york@papergenerals.com，或者登录后在网站的「意见反馈」里写给我们；也可以在 GitHub（hehehai）、X（@York_981）上公开联系作者。",
+            en: "Email us at york@papergenerals.com, or send a note from Feedback on the site (after logging in). You can also reach the maker publicly on GitHub (hehehai) or X (@York_981).",
           }),
         ],
         contact: true,

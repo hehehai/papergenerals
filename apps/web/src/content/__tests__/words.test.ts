@@ -154,7 +154,7 @@ describe.each(Object.entries(DICTS))("%s", (_, dict) => {
   it("links to pages, sections and lesson steps that exist", () => {
     for (const { zh, en } of pairs)
       for (const href of [...linksOf(zh), ...linksOf(en)]) {
-        if (href.startsWith("https://")) continue;
+        if (href.startsWith("https://") || href.startsWith("mailto:")) continue;
         const [rest = "", hash] = href.split("#");
         const [path = "", query] = rest.split("?");
         expect(PAGES.has(path), href).toBe(true);

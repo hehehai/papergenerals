@@ -160,8 +160,8 @@ const forParentsPage = {
             en: "Chat is filtered, but no filter is perfect",
           }),
           text: t({
-            zh: "房间里可以发快捷短语、贴图，也可以打字（每条最多 60 个字）。打的字会自动过滤：脏话、侮辱和色情的词会被打码；网址、联系方式（电话、微信号、QQ 号等）和广告整条发不出去。下棋双方的聊天，观众也看得到；观众另有自己的聊天频道，对局进行时下棋的人看不到。现在**还没有**举报或屏蔽某个人的按钮。",
-            en: "In a room players can send quick phrases, stickers and typed messages (up to 60 characters each). Typed messages are filtered automatically: swear words, insults and sexual words are blacked out, and a message with a web address, contact details (phone numbers, messaging IDs) or advertising is not sent at all. Spectators can read the players' chat; they also have their own channel, which the players can't see while their game is on. There is **no** report or block button yet.",
+            zh: "房间里可以发快捷短语、贴图，也可以打字（每条最多 60 个字）。打的字会自动过滤：脏话、侮辱和色情的词会被打码；网址、联系方式（电话、微信号、QQ 号等）和广告整条发不出去。下棋双方的聊天，观众也看得到；观众另有自己的聊天频道，对局进行时下棋的人看不到。现在**还没有**举报或屏蔽某个人的按钮；看到不合适的聊天、名字或棋子图片，请写信到 [york@papergenerals.com](mailto:york@papergenerals.com) 告诉我们，写上大概的时间和对方的名字。",
+            en: "In a room players can send quick phrases, stickers and typed messages (up to 60 characters each). Typed messages are filtered automatically: swear words, insults and sexual words are blacked out, and a message with a web address, contact details (phone numbers, messaging IDs) or advertising is not sent at all. Spectators can read the players' chat; they also have their own channel, which the players can't see while their game is on. There is **no** report or block button yet; if you see an unsuitable message, name or piece picture, please email [york@papergenerals.com](mailto:york@papergenerals.com) with roughly when it happened and the other player's name.",
           }),
         },
         {
@@ -250,8 +250,8 @@ const forParentsPage = {
       heading: t({ zh: "有问题？", en: "Questions?" }),
       paragraphs: [
         t({
-          zh: "登录后可以在「意见反馈」里写给我们，也可以在 [GitHub](https://github.com/hehehai) 或 [X](https://x.com/York_981) 上公开联系作者。发现孩子留下了个人信息，联系我们，我们会删除。常见问题在[这里](/faq)。",
-          en: "Signed-in users can write to us under Feedback, or reach the maker publicly on [GitHub](https://github.com/hehehai) or [X](https://x.com/York_981). If your child has left personal information on the site, contact us and we will delete it. Common questions are answered in our [FAQ](/faq).",
+          zh: "写信到 [york@papergenerals.com](mailto:york@papergenerals.com)：安全问题、不合适的内容、孩子的数据，都可以发到这个邮箱。登录后也可以在「意见反馈」里写给我们，或者在 [GitHub](https://github.com/hehehai) 或 [X](https://x.com/York_981) 上公开联系作者。发现孩子留下了个人信息，写信告诉我们，我们会删除。常见问题在[这里](/faq)。",
+          en: "Email us at [york@papergenerals.com](mailto:york@papergenerals.com) about safety, anything unsuitable you have seen, or your child's data. Signed-in users can also write to us under Feedback, or reach the maker publicly on [GitHub](https://github.com/hehehai) or [X](https://x.com/York_981). If your child has left personal information on the site, email us and we will delete it. Common questions are answered in our [FAQ](/faq).",
         }),
       ],
     },

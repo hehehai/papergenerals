@@ -120,6 +120,11 @@ export function SiteFooter() {
               </span>
               <span aria-hidden="true">·</span>
               <AuthorLinks label={c.footer.madeBy.value} />
+              <span aria-hidden="true">·</span>
+              <a className={AUTHOR_LINK} href={`mailto:${site.email}`}>
+                <span aria-hidden="true" className="i-hugeicons-mail-01" />
+                {site.email}
+              </a>
             </p>
             <p className="pr-32 font-hand text-pencil text-xl sm:pr-40 md:pr-64">
               {c.footer.motto}
@@ -142,6 +147,9 @@ export function SiteFooter() {
   );
 }
 
+const AUTHOR_LINK =
+  "dd-focus inline-flex items-center gap-1 text-ink-soft underline decoration-dashed underline-offset-4 transition-colors hover:text-crayon-red";
+
 /** 「作者」: the author's X and GitHub (site.authorLinks). */
 function AuthorLinks({ label }: { label: string }) {
   return (
@@ -149,7 +157,7 @@ function AuthorLinks({ label }: { label: string }) {
       <span>{label}</span>
       {site.authorLinks.map((link) => (
         <a
-          className="dd-focus inline-flex items-center gap-1 text-ink-soft underline decoration-dashed underline-offset-4 transition-colors hover:text-crayon-red"
+          className={AUTHOR_LINK}
           href={link.url}
           key={link.url}
           rel="me noopener noreferrer"
