@@ -130,27 +130,23 @@ function PuzzleRecordBox({ day }: { day: string }) {
       className="mt-4 rounded-sm border-[#d9a520] border-[1.5px] border-dashed bg-[#fff6d6] px-4 py-3 font-cute text-[1.05rem] text-ink"
       data-testid="puzzle-record"
     >
-      <p>
-        <span className="font-hand text-[1.3rem]">{c.title}</span>
-        {record && (
-          <>
-            <span className="ml-3 text-crayon-red">
-              {streak ? `🔥 ${c.streak(streak).value}` : c.start}
-            </span>
-            <span className="ml-3">
-              {c.today}
-              {(["xiangqi", "chess"] as const).map((variant) => (
-                <span className="ml-2" key={variant}>
-                  {v[variant]} {today.includes(variant) ? "✓" : "·"}
-                </span>
-              ))}
-            </span>
-            <span className="ml-3 text-pencil">
-              {c.total(record.solved.length)}
-            </span>
-          </>
-        )}
-      </p>
+      <p className="font-hand text-[1.3rem]">{c.title}</p>
+      {record && (
+        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="text-crayon-red">
+            {streak ? `🔥 ${c.streak(streak).value}` : c.start}
+          </span>
+          <span>
+            {c.today}
+            {(["xiangqi", "chess"] as const).map((variant) => (
+              <span className="ml-2 whitespace-nowrap" key={variant}>
+                {v[variant]} {today.includes(variant) ? "✓" : "·"}
+              </span>
+            ))}
+          </span>
+          <span className="text-pencil">{c.total(record.solved.length)}</span>
+        </p>
+      )}
       <p className="font-read text-pencil text-sm">{c.local}</p>
     </div>
   );
