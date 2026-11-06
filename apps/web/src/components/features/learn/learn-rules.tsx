@@ -52,6 +52,9 @@ export function LearnRules() {
             ["/checkmates/xiangqi", c.more.checkmates],
             ["/xiangqi-vs-chess", c.more.vs],
             ["/games/chess/opera-game", c.more.opera],
+            ["/xiangqi-for-kids", c.more.kids],
+            ["/for-parents", c.more.parents],
+            ["/printables", c.more.printables],
           ] as const
         ).map(([to, label]) => (
           <li key={to}>

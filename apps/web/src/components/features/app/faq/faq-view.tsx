@@ -27,7 +27,9 @@ type MoreLink =
   | "/workshop"
   | "/feedback"
   | "/xiangqi-vs-chess"
-  | "/rules/xiangqi";
+  | "/rules/xiangqi"
+  | "/for-parents"
+  | "/printables";
 
 const TONES = ["white", "paper", "white", "paper"] as const;
 

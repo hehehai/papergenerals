@@ -248,6 +248,23 @@ export function HomeView({
               {c.rules.checkmates}
             </LocalizedLink>
           </p>
+          <p className="mt-1 ml-8 flex flex-wrap items-baseline gap-x-2 font-hand text-[1.15rem] text-pencil">
+            <span>{c.families.label}</span>
+            <LocalizedLink
+              className="dd-focus underline decoration-dashed underline-offset-4 hover:text-ink"
+              data-testid="home-kids"
+              to="/xiangqi-for-kids"
+            >
+              {c.families.kids}
+            </LocalizedLink>
+            <span aria-hidden="true">·</span>
+            <LocalizedLink
+              className="dd-focus underline decoration-dashed underline-offset-4 hover:text-ink"
+              to="/printables"
+            >
+              {c.families.printables}
+            </LocalizedLink>
+          </p>
           <InstallEntry className="mt-2.5" variant="link" withHint />
         </section>
 

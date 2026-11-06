@@ -242,6 +242,10 @@ const rulesChessPage = {
             zh: "然后看看一盘有名的对局：[歌剧院对局](/games/chess/opera-game)只有 17 步，里面有出子、钉住、**长易位**、弃后和将死。准备好了就[和电脑下一盘](/ai)，或者在[首页](/)开个房间和朋友下。也会下中国象棋？看看[两种棋的区别](/xiangqi-vs-chess)。",
             en: "Then watch a famous game: [the Opera Game](/games/chess/opera-game) is only 17 moves long and shows development, pins, **castling long**, a queen sacrifice and checkmate. When you're ready, [play the computer](/ai) or open a room on the [home page](/) for a friend. Curious about Chinese chess? See [how xiangqi differs](/xiangqi-vs-chess).",
           }),
+          t({
+            zh: "想离开屏幕下一盘？打印一套[国际象棋纸棋盘和棋子](/printables)；给家长的建议在[家长指南](/for-parents)。",
+            en: "Want a game away from the screen? Print a [paper chess board and pieces](/printables); tips for parents are in our [parents' guide](/for-parents).",
+          }),
         ],
       },
     ],

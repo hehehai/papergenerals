@@ -31,7 +31,7 @@ export function SiteFooter() {
     <footer className="relative drop-shadow-[0_-3px_4px_rgb(80_60_30/0.1)]">
       <div className="paper-torn relative overflow-hidden pt-14">
         <div className="container relative mx-auto max-w-7xl px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-6">
             <div className="col-span-2">
               <LocalizedLink className="group dd-focus inline-flex" to="/">
                 <SiteWordmark className="flex items-center gap-2" />
@@ -73,6 +73,20 @@ export function SiteFooter() {
                 to="/games/chess/opera-game"
               >
                 {c.footer.operaGame}
+              </LocalizedLink>
+            </FooterColumn>
+            <FooterColumn title={c.footer.families.value}>
+              <LocalizedLink className={linkClassName} to="/xiangqi-for-kids">
+                {c.footer.kids}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/for-parents">
+                {c.footer.parents}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/printables">
+                {c.footer.printables}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/lunar-new-year">
+                {c.footer.lunarNewYear}
               </LocalizedLink>
             </FooterColumn>
             <FooterColumn title={c.footer.about.value}>
