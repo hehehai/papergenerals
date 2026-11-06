@@ -13,7 +13,7 @@ export function answerText(p: DailyPuzzle, locale: "zh" | "en"): string {
   if (p.variant === "xiangqi")
     return game.moves
       .map((m) => (locale === "zh" ? m.notation : (m.wxf ?? m.notation)))
-      .join(locale === "zh" ? "，" : ", ");
+      .join(locale === "zh" ? "，" : ", "); // i18n-keep: separator of Chinese move lists
   const fields = p.fen.trim().split(/\s+/);
   let n = Number(fields[5]) || 1;
   let white = fields[1] !== "b";

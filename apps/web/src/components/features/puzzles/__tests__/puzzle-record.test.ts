@@ -6,7 +6,7 @@ import {
   withSolve,
 } from "../puzzle-record";
 
-describe("每日一题 record", () => {
+describe("daily puzzle record", () => {
   it("counts days in a row with a daily puzzle solved", () => {
     let r = emptyRecord();
     r = withSolve(r, "x-0001", "xiangqi", "2026-11-04");

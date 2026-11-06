@@ -56,6 +56,7 @@ export function PuzzleCard({
   day: string;
 }) {
   const c = useIntlayer("puzzles-page");
+  const ui = useIntlayer("content-ui");
   const locale = toLocale(useLocale().locale);
   const hydrated = useHydrated();
   const record = usePuzzleRecord();
@@ -112,12 +113,12 @@ export function PuzzleCard({
               </summary>
               <p className="mt-1">
                 {c.hintLabel}
-                {locale === "zh" ? "：" : ": "}
+                {ui.colon}
                 {c.hints[level]}
               </p>
               <p data-testid="puzzle-answer">
                 {c.answerLabel}
-                {locale === "zh" ? "：" : ": "}
+                {ui.colon}
                 <strong>{view.answer[locale]}</strong>
               </p>
             </details>
