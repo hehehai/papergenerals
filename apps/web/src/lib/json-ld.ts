@@ -36,7 +36,7 @@ function image(name: OgImage, locale: AppLocale, caption?: string) {
 
 /**
  * The person who makes the site (site.maker): the Organization's founder.
- * `sameAs`: their own pages (GitHub, X).
+ * `sameAs`: their own pages (GitHub, X); `email`: the site's contact address.
  */
 export function personSchema(): Schema {
   return {
@@ -44,6 +44,7 @@ export function personSchema(): Schema {
     "@id": PERSON_ID,
     name: site.maker.name,
     url: site.maker.url,
+    email: site.email,
     sameAs: site.authorLinks.map((link) => link.url),
   };
 }
@@ -66,6 +67,13 @@ export function organizationSchema(): Schema {
       url: `${site.url}/icons/icon-512.png`,
       width: 512,
       height: 512,
+    },
+    email: site.email,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: site.email,
+      availableLanguage: ["English", "Chinese"],
     },
     founder: personSchema(),
   };
