@@ -249,6 +249,16 @@ export function HomeView({
             </LocalizedLink>
           </p>
           <p className="mt-1 ml-8 flex flex-wrap items-baseline gap-x-2 font-hand text-[1.15rem] text-pencil">
+            <span>{c.puzzles.label}</span>
+            <LocalizedLink
+              className="dd-focus underline decoration-dashed underline-offset-4 hover:text-ink"
+              data-testid="home-puzzles"
+              to="/puzzles"
+            >
+              {c.puzzles.link}
+            </LocalizedLink>
+          </p>
+          <p className="mt-1 ml-8 flex flex-wrap items-baseline gap-x-2 font-hand text-[1.15rem] text-pencil">
             <span>{c.families.label}</span>
             <LocalizedLink
               className="dd-focus underline decoration-dashed underline-offset-4 hover:text-ink"

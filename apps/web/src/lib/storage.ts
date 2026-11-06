@@ -62,6 +62,12 @@ export const STORAGE_KEYS = {
    * or 2D (game/content-board.ts). Per device, like 画质.
    */
   contentBoard: "pg-content-board",
+  /**
+   * 每日一题: puzzles solved and the days with a daily puzzle solved, for
+   * the streak (components/features/puzzles/puzzle-record.ts). This device
+   * only, not synced.
+   */
+  puzzles: "pg-puzzles",
 } as const;
 
 /** `prefsMeta`: change times of synced settings on this device. */

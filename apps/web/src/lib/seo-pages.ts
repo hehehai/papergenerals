@@ -84,7 +84,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/checkmates/xiangqi",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-04" },
@@ -132,6 +132,13 @@ export const SEO_PAGES: SeoPage[] = [
     changefreq: "yearly",
     priority: 0.6,
     article: { published: "2026-11-06" },
+  },
+  // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
+  {
+    path: "/puzzles",
+    lastmod: "2026-11-06",
+    changefreq: "daily",
+    priority: 0.8,
   },
   {
     path: "/privacy",

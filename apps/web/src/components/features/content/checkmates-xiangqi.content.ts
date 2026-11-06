@@ -412,6 +412,10 @@ const checkmatesXiangqiPage = {
           zh: "[象棋入门课](/learn/xiangqi?step=drill-1)的最后有三道「一步杀」，接着做做看；然后[和电脑下一盘](/ai)，试着用上今天学的杀法。规则还有不清楚的地方，回到[中国象棋规则](/rules/xiangqi)查一查。",
           en: "The [xiangqi lesson](/learn/xiangqi?step=drill-1) ends with three mate-in-one drills — try them next. Then [play the computer](/ai) and use today's patterns for real. Unsure about a rule? Look it up in [how to play xiangqi](/rules/xiangqi).",
         }),
+        t({
+          zh: "想每天都练一练？[每日一题](/puzzles)每天有一道象棋题、一道国际象棋题，一步杀、两步杀都有，做完还能接着做。",
+          en: "Want a little practice every day? [Daily puzzles](/puzzles) has a new xiangqi and chess puzzle each day — mates in one and two — and more whenever you want them.",
+        }),
       ],
     },
     tryLabel: t({ zh: "试一试", en: "Try it" }),

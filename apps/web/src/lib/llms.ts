@@ -47,6 +47,7 @@ function texts(locale: AppLocale) {
     parents: getIntlayer("for-parents-page", locale),
     printables: getIntlayer("printables-page", locale),
     lunar: getIntlayer("lunar-new-year-page", locale),
+    puzzles: getIntlayer("puzzles-page", locale),
   };
 }
 
@@ -87,6 +88,7 @@ function pageLinks(locale: AppLocale): string[] {
       t.checkmates.meta.description
     ),
     line(t.vs.title, "/xiangqi-vs-chess", t.vs.meta.description),
+    line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
     "",
     `## ${h.famous}`,
     "",
@@ -432,6 +434,13 @@ function families(locale: AppLocale): string[] {
     ...pr.sections.flatMap((sec) =>
       section(sec.heading, paras(sec.paragraphs))
     ),
+    // 每日一题: how it works (the puzzles change every day: not listed).
+    ...heading(t.puzzles.title, "/puzzles", t.puzzles.lead),
+    ...section(t.puzzles.toc.how, paras(t.puzzles.sections.how)),
+    ...section(t.puzzles.toc.levels, paras(t.puzzles.sections.levels)),
+    ...section(t.puzzles.toc.sources, paras(t.puzzles.sections.sources)),
+    ...section(t.puzzles.toc.record, paras(t.puzzles.sections.record)),
+    ...section(t.puzzles.toc.parents, paras(t.puzzles.sections.parents)),
   ];
 }
 

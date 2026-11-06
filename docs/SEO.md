@@ -31,6 +31,7 @@
 | `/for-parents`            | 家长指南：陪孩子学下棋，网站安全吗                    | Parents' guide: kids, chess, xiangqi and online safety        | `learn`    | + **Article**、BreadcrumbList                                               | 整页（安全现状逐条对照代码）+ 「创建房间」截图                 |
 | `/printables`             | 免费打印：象棋纸棋盘、棋子、涂色页和证书              | Free printables: xiangqi & chess boards, pieces, certificates | `learn`    | + **CollectionPage**、**ItemList**（DigitalDocument × PDF）、BreadcrumbList | 整页：每份资料的预览图、说明、A4 / Letter 下载链接             |
 | `/lunar-new-year`         | 春节和孩子下象棋：家庭和中文学校活动                  | Lunar New Year xiangqi activities for kids and classrooms     | `learn`    | + **Article**、BreadcrumbList                                               | 整页 + 课堂流程 + 春节版纸象棋的下载链接                       |
+| `/puzzles`                | 每日一题：象棋和国际象棋小谜题                        | Daily chess & xiangqi puzzles, free                           | `learn`    | + **LearningResource**、BreadcrumbList                                      | 整页 + 今天两道题（说明、SVG 局面图、折叠答案）；每天换（UTC） |
 
 每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3），以及两个图标：`/favicon.svg` 和 `/favicon.ico`（16 / 32 / 48 px，给必应、RSS 阅读器和老浏览器；由 `favicon.svg` 生成：`node scripts/pwa-icons.mjs --favicon`）。
 
@@ -77,6 +78,7 @@ createPageMeta({
 - `HowTo` 没有用：Google 已经不展示 HowTo，课程用 `Course` 更准确。
 - Google 富媒体结果：**FAQ 和 Course 的富媒体结果 Google 已经大幅收紧，不要指望出现**（FAQ 摘要基本不再给普通网站展示；课程列表至少要 3 门课，我们只有 2 门，「课程信息」这类结果也在逐步下线）。FAQPage、Course 照样保留：搜索引擎和 AI 助手用它们理解页面。面包屑可能展示。VideoGame（属于 SoftwareApplication）没有评分，不会出星级，但会被当作「这是什么」的事实来源。
 - 作者 Person 在 Organization.founder 里（每页都有），**内容页的 `Article.author` 是同一个 Person**（同一个 `@id` `https://papergenerals.com/#maker`，内联 name / url / sameAs）。
+- **LearningResource**（`/puzzles` 每日一题，`learningResourceSchema`）：页面名、描述、`educationalLevel: beginner`、`learningResourceType`、免费、`about` 两种棋。**不放 Question / Quiz**：题目文字离开局面图答不了，Google 的教育问答标记（要求 `eduQuestionType: Flashcard`）是给抽认卡页的，用了是误用。`SEO_PAGES` 的 `lastmod` 只在说明文字改了时才改（`changefreq: daily`）。
 - **CollectionPage + ItemList**（`/printables`，`collectionPageSchema`）：页面名、描述、`dateModified`、`mainEntity` 指向文件列表；列表里每份资料是 `DigitalDocument`（名字、说明、A4 的 PDF 地址、`encodingFormat: application/pdf`、预览图、语言、免费、作者）。PDF 的地址和预览图都在页面上看得见。
 - **Article**（内容页，`articleSchema`，`components/features/content/article-layout.tsx` 和页面一起渲染）：headline（= H1）、description（= meta description）、image（页面上的插图 + 分享图）、`datePublished`（`SEO_PAGES` 的 `article.published`）、`dateModified`（= `lastmod`）、author、publisher（内联 Organization + logo）、inLanguage、`about`（Chess / Xiangqi 链维基百科；名局加棋手 Person）、`articleSection`（目录）。Article 没有专门的富媒体结果，作用是帮助实体识别和 AI 引用。不用 Event（那是给将要举行的活动的）、HowTo、FAQPage。
 

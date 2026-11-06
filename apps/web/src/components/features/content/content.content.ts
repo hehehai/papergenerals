@@ -41,7 +41,7 @@ const contentUi = {
         en: "Play on from here against the computer",
       }),
       tryTitle: t({ zh: "试一试", en: "Try it" }),
-      yourMove: insert(t({ zh: "轮到{{side}}走", en: "{{side}} to move" })),
+      yourMove: insert(t({ zh: "轮到{{side}}走。", en: "{{side}} to move." })),
       right: t({ zh: "对啦！将死了！", en: "Yes! That's checkmate!" }),
       rightStep: t({
         zh: "走得好！看对方怎么应……",
@@ -54,6 +54,14 @@ const contentUi = {
       notCheck: t({
         zh: "这步没有将军，对方还能慢慢想办法。",
         en: "That move isn't even check, so the other side has time.",
+      }),
+      rightPiece: t({
+        zh: "对啦！吃到子了！",
+        en: "Yes! You won a piece!",
+      }),
+      notPiece: t({
+        zh: "这步不是答案，还有一步能赢得更多。再找找！",
+        en: "Not this one — another move wins more. Look again!",
       }),
       illegal: t({
         zh: "这步不合规则，换一步试试。",

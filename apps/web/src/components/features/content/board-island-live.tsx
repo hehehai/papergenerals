@@ -67,7 +67,9 @@ export default function BoardIslandLive({
         : (mode.moves ?? (mode.pgn ? parsePgn(mode.pgn).moves : [])),
     [mode]
   );
-  const c = useIntlayer("content-ui").island;
+  const ui = useIntlayer("content-ui");
+  const c = ui.island;
+  const colon = ui.colon.value;
   const kind = useContentBoardKind();
   const cache = useMemo(() => new ReplayCache(), []);
 
@@ -76,7 +78,14 @@ export default function BoardIslandLive({
   const movesRef = useRef(moves);
   movesRef.current = moves;
   const [note, setNote] = useState<
-    "turn" | "right" | "step" | "notMate" | "notCheck" | "answer" | "illegal"
+    | "turn"
+    | "right"
+    | "step"
+    | "notMate"
+    | "notCheck"
+    | "notPiece"
+    | "answer"
+    | "illegal"
   >("turn");
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -140,10 +149,19 @@ export default function BoardIslandLive({
     const expected = mode.solution[played.length];
     const next = [...played, move];
     goTo(next);
-    if (expected && sameFromTo(expected, move)) {
+    const after = cache.get(next, variant, fen).game;
+    // A mate puzzle's last move: any mate will do (tests prove the earlier
+    // moves are the only ones that win in time).
+    const anyMate =
+      mode.goal !== "material" &&
+      played.length === mode.solution.length - 1 &&
+      after.over &&
+      after.result === solver;
+    if ((expected && sameFromTo(expected, move)) || anyMate) {
       const reply = mode.solution[next.length];
-      if (!reply) {
+      if (!reply || anyMate) {
         setNote("right");
+        props.onSolved?.();
         return;
       }
       setNote("step");
@@ -156,8 +174,13 @@ export default function BoardIslandLive({
       return;
     }
     // Legal (the board only allows legal moves) but not the answer.
-    const after = cache.get(next, variant, fen).game;
-    setNote(after.inCheck ? "notMate" : "notCheck");
+    setNote(
+      mode.goal === "material"
+        ? "notPiece"
+        : after.inCheck
+          ? "notMate"
+          : "notCheck"
+    );
     setBusy(true);
     later(() => {
       goTo(played);
@@ -177,6 +200,7 @@ export default function BoardIslandLive({
     timers.current.forEach(clearTimeout);
     setBusy(true);
     setNote("answer");
+    props.onAnswer?.();
     goTo([]);
     mode.solution.forEach((_, i) =>
       later(
@@ -259,11 +283,12 @@ export default function BoardIslandLive({
     mode.kind === "puzzle"
       ? {
           turn: `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
-          right: c.right.value,
+          right: mode.goal === "material" ? c.rightPiece.value : c.right.value,
           step: c.rightStep.value,
           notMate: c.notMate.value,
           notCheck: c.notCheck.value,
-          answer: `${c.answer.value}${mode.answer}`,
+          notPiece: c.notPiece.value,
+          answer: `${c.answer.value}${colon}${mode.answer}`,
           illegal: illegalText(variant, illegal) ?? c.illegal.value,
         }[note]
       : ply === 0
@@ -281,11 +306,17 @@ export default function BoardIslandLive({
     <IslandFrame
       board={
         <>
-          <FigureImage
-            alt={props.alt}
-            className={cn(drawn && active && "invisible")}
-            id={props.figure}
-          />
+          {props.picture ? (
+            <div className={cn(drawn && active && "invisible")}>
+              {props.picture}
+            </div>
+          ) : (
+            <FigureImage
+              alt={props.alt}
+              className={cn(drawn && active && "invisible")}
+              id={props.figure}
+            />
+          )}
           {active && (
             <div
               className={cn(
@@ -355,6 +386,7 @@ export default function BoardIslandLive({
         />
       }
       figure={props.figure}
+      width={props.width}
     />
   );
 }
