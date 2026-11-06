@@ -1,14 +1,24 @@
 /**
- * A famous game's page (/games/chess/opera-game; the template for the
- * next ones, docs/内容页开发.md): key facts, a replay board, the story and
- * the game in three parts with diagrams, 「试一试」 boards, what to learn,
- * and the full move list with its sources. Everything but the boards is
- * server-rendered; the boards start as pictures.
+ * A famous game's page (`/games/<variant>/<slug>`, docs/内容页开发.md §6),
+ * for chess and xiangqi alike: key facts, a replay board, the story and the
+ * game in parts with diagrams, 「试一试」 boards, what to learn, the full
+ * move list with its sources, and links to more games. Everything but the
+ * boards is server-rendered; the boards start as pictures.
+ *
+ * One page per game: its route calls `useIntlayer("game-<slug>-page")`
+ * (dictionary keys must be literal) and hands the words to `FamousGamePage`.
+ * Every game dictionary has the shape of the Opera Game's.
  */
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
-import { OPERA_GAME } from "@/content/games/chess/opera-game";
+import { useIntlayer, useLocale } from "react-intlayer";
+import {
+  LocalizedLink,
+  type LocalizedTo,
+} from "@/components/i18n/localized-link";
+import { FAMOUS_GAMES, gamePath } from "@/content/games";
+import { gameLabels, xiangqiGameMoves } from "@/content/games/labels";
 import type { FamousGame } from "@/content/games/types";
+import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { BoardIsland } from "./board-island";
@@ -16,31 +26,28 @@ import { ContentFigure } from "./content-figure";
 import { MoveList } from "./move-list";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
 
-const CHESS_START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-
-/**
- * Where the diagrams and puzzles go: in which section, puzzles after its
- * first `puzzlesAfter` paragraphs (before the text gives the answer away),
- * diagrams at its end.
- */
-const PLACES: Record<
-  string,
-  { figures: string[]; puzzles: string[]; puzzlesAfter?: number }
-> = {
-  middle: { figures: ["opera-game-qb3", "opera-game-castled"], puzzles: [] },
-  finish: {
-    figures: ["opera-game-final"],
-    puzzles: ["opera-game-queen", "opera-game-mate"],
-    puzzlesAfter: 1,
+const START: Record<FamousGame["variant"], { fen: string; figure: string }> = {
+  chess: {
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    figure: "chess-start",
+  },
+  xiangqi: {
+    fen: "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w",
+    figure: "xiangqi-start",
   },
 };
+
+/** The words of a game page (every `game-<slug>-page` has this shape). */
+export type GameWords = ReturnType<typeof useIntlayer<"game-opera-game-page">>;
+
+type Text = { value: string };
 
 function Facts({
   title,
   rows,
 }: {
   title: ReactNode;
-  rows: readonly { label: { value: string }; value: { value: string } }[];
+  rows: readonly { label: Text; value: Text }[];
 }) {
   return (
     <NoteBox title={title}>
@@ -56,27 +63,71 @@ function Facts({
   );
 }
 
-export function OperaGamePage() {
-  const c = useIntlayer("game-opera-game-page");
+/** Up to three other games: same game first, then the same level. */
+export function moreGames(game: FamousGame): FamousGame[] {
+  const others = FAMOUS_GAMES.filter((g) => g !== game);
+  const score = (g: FamousGame) =>
+    (g.variant === game.variant ? 2 : 0) + (g.level === game.level ? 1 : 0);
+  return [...others]
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 3)
+    .sort((a, b) => FAMOUS_GAMES.indexOf(a) - FAMOUS_GAMES.indexOf(b));
+}
+
+function MoreGames({ game }: { game: FamousGame }) {
+  const hub = useIntlayer("games-page");
+  const items = hub.items as unknown as Record<
+    string,
+    { title: Text; line: Text }
+  >;
+  return (
+    <ArticleSection heading={hub.more.heading} id="more-games">
+      <ul className="mt-4 space-y-3 font-read text-[1.05rem] text-ink-soft">
+        {moreGames(game).map((g) => (
+          <li key={g.slug}>
+            <LocalizedLink
+              className={LINK_CLASS}
+              to={gamePath(g) as LocalizedTo}
+            >
+              {items[g.slug]!.title.value}
+            </LocalizedLink>
+            {hub.dash}
+            {items[g.slug]!.line.value}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 font-read text-[1.05rem]">
+        <LocalizedLink className={LINK_CLASS} to="/games">
+          {hub.more.all}
+        </LocalizedLink>
+      </p>
+    </ArticleSection>
+  );
+}
+
+export function FamousGamePage({
+  game,
+  c,
+}: {
+  game: FamousGame;
+  c: GameWords;
+}) {
   const ui = useIntlayer("content-ui");
-  const game: FamousGame = OPERA_GAME;
-  const path = `/games/${game.variant}/${game.slug}`;
-  const puzzle = (id: string) => game.puzzles.find((p) => p.id === id)!;
+  const locale = toLocale(useLocale().locale);
+  const path = gamePath(game);
+  const labels = gameLabels(game, locale);
+  const start = START[game.variant];
   const figureText = c.figures as unknown as Record<
     string,
-    { alt: { value: string }; caption: { value: string } }
+    { alt: Text; caption: Text }
   >;
   const puzzleText = c.puzzles as unknown as Record<
     string,
-    {
-      title: { value: string };
-      prompt: { value: string };
-      alt: { value: string };
-    }
+    { title: Text; prompt: Text; alt: Text }
   >;
   const renderPuzzle = (pid: string) => {
-    const p = puzzle(pid);
-    const san = game.san.slice(p.ply, p.ply + p.solution.length);
+    const p = game.puzzles.find((x) => x.id === pid)!;
+    const answer = labels.slice(p.ply, p.ply + p.solution.length).join(" ");
     return (
       <div className="mt-10" id={pid} key={pid}>
         <h3 className="font-cute text-[1.35rem] text-ink">
@@ -92,16 +143,12 @@ export function OperaGamePage() {
               <summary className="dd-focus cursor-pointer font-hand text-[1.2rem] text-pencil">
                 {ui.island.answer}
               </summary>
-              <p className="mt-1 font-medium">{san.join(" ")}</p>
+              <p className="mt-1 font-medium">{answer}</p>
             </details>
           }
           fen={p.fen}
           figure={pid}
-          mode={{
-            kind: "puzzle",
-            solution: p.solution,
-            answer: san.join(" "),
-          }}
+          mode={{ kind: "puzzle", solution: p.solution, answer }}
           variant={game.variant}
         />
       </div>
@@ -115,16 +162,17 @@ export function OperaGamePage() {
   return (
     <ArticleLayout
       about={[
-        gameThing("chess"),
-        {
+        gameThing(game.variant === "chess" ? "chess" : "xiangqi"),
+        ...game.people.map((p) => ({
           "@type": "Person",
-          name: "Paul Morphy",
-          sameAs: "https://en.wikipedia.org/wiki/Paul_Morphy",
-        },
+          name: p.name,
+          ...(p.sameAs && { sameAs: p.sameAs }),
+        })),
       ]}
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },
         { name: ui.crumbs.learn.value, path: "/learn" },
+        { name: ui.crumbs.games.value, path: "/games" },
       ]}
       description={c.meta.description.value}
       figures={game.figures.map((f) => f.id)}
@@ -147,25 +195,28 @@ export function OperaGamePage() {
         <Paragraphs items={[c.replay.intro]} />
         <BoardIsland
           alt={c.replay.alt.value}
-          fen={CHESS_START}
-          figure="chess-start"
-          mode={{ kind: "replay", pgn: game.pgn, labels: game.san }}
+          fen={start.fen}
+          figure={start.figure}
+          mode={
+            game.variant === "chess"
+              ? { kind: "replay", pgn: game.pgn, labels }
+              : { kind: "replay", moves: xiangqiGameMoves(game), labels }
+          }
           variant={game.variant}
         />
       </ArticleSection>
       {c.sections.map((s) => {
         const id = String(s.id);
-        const place = PLACES[id];
+        const place = game.places[id];
+        const split = place?.puzzles?.length
+          ? (place.puzzlesAfter ?? s.paragraphs.length)
+          : s.paragraphs.length;
         return (
           <ArticleSection heading={s.heading} id={id} key={id}>
-            <Paragraphs
-              items={s.paragraphs.slice(0, place?.puzzlesAfter ?? undefined)}
-            />
-            {place?.puzzles.map((pid) => renderPuzzle(pid))}
-            {place?.puzzlesAfter !== undefined && (
-              <Paragraphs items={s.paragraphs.slice(place.puzzlesAfter)} />
-            )}
-            {place?.figures.map((fid) => (
+            <Paragraphs items={s.paragraphs.slice(0, split)} />
+            {place?.puzzles?.map((pid) => renderPuzzle(pid))}
+            <Paragraphs items={s.paragraphs.slice(split)} />
+            {place?.figures?.map((fid) => (
               <ContentFigure
                 alt={figureText[fid]!.alt.value}
                 caption={figureText[fid]!.caption.value}
@@ -177,7 +228,7 @@ export function OperaGamePage() {
         );
       })}
       <ArticleSection heading={ui.moveList.title} id="moves">
-        <MoveList labels={game.san} />
+        <MoveList labels={labels} />
         <p className="mt-4 font-read text-[0.95rem] text-pencil leading-relaxed">
           {c.movesNote}
         </p>
@@ -199,6 +250,7 @@ export function OperaGamePage() {
           ))}
         </ul>
       </ArticleSection>
+      <MoreGames game={game} />
     </ArticleLayout>
   );
 }

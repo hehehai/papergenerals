@@ -321,6 +321,70 @@ export function collectionPageSchema(
   ];
 }
 
+export interface ArticleListTexts {
+  name: string;
+  description: string;
+  modified: string;
+  /** Each article: its title, one line about it, its page and picture (site paths). */
+  items: {
+    name: string;
+    description: string;
+    path: string;
+    image: string;
+  }[];
+}
+
+/**
+ * /games: a CollectionPage whose main entity is the list of the famous
+ * games' articles (each is a page of its own, with its own Article).
+ */
+export function articleListSchema(
+  locale: AppLocale,
+  path: string,
+  t: ArticleListTexts
+): Schema[] {
+  const url = absoluteUrl(path, locale);
+  const listId = `${url}#games`;
+  return [
+    {
+      "@context": CONTEXT,
+      "@type": "CollectionPage",
+      "@id": `${url}#page`,
+      name: t.name,
+      description: t.description,
+      url,
+      inLanguage: IN_LANGUAGE[locale],
+      dateModified: t.modified,
+      isPartOf: { "@id": websiteId(locale) },
+      publisher: { "@id": ORG_ID },
+      mainEntity: { "@id": listId },
+    },
+    {
+      "@context": CONTEXT,
+      "@type": "ItemList",
+      "@id": listId,
+      numberOfItems: t.items.length,
+      itemListElement: t.items.map((item, index) => {
+        const itemUrl = absoluteUrl(item.path, locale);
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Article",
+            "@id": `${itemUrl}#article`,
+            headline: item.name,
+            description: item.description,
+            url: itemUrl,
+            image: absoluteUrl(item.image, "en"),
+            inLanguage: IN_LANGUAGE[locale],
+            author: { "@id": PERSON_ID },
+          },
+        };
+      }),
+    },
+  ];
+}
+
 /** A game (Chess, Xiangqi) as the `about` of an article. */
 export const gameThing = (variant: "chess" | "xiangqi"): Schema => ({
   "@type": "Thing",

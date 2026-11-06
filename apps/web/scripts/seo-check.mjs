@@ -18,10 +18,11 @@
  *   text, pictures that exist (WebP, width and height: diagrams, printable
  *   previews, screenshots), links to a lesson and to /ai, and the whole
  *   move list of a famous game (`data-ply` = `article.plies`);
- * - collection pages (SEO_PAGES `collection`: /printables): CollectionPage
- *   + ItemList of the files + BreadcrumbList, previews with width and
- *   height; on every page, each linked PDF answers 200 application/pdf
- *   with a Cache-Control;
+ * - collection pages (SEO_PAGES `collection`): CollectionPage + ItemList +
+ *   BreadcrumbList, pictures with width and height; /printables links a
+ *   PDF, /games links every famous game in SEO_PAGES (and its ItemList
+ *   lists them all); on every page, each linked PDF answers 200
+ *   application/pdf with a Cache-Control;
  * - pages that must stay out of search (rooms, sign-in, offline, 404 —
  *   also content pages that don't exist, /games/chess/nope):
  *   noindex, no canonical;
@@ -79,6 +80,7 @@ const EXPECTED_LD = {
   "/learn/xiangqi": ["Course", "BreadcrumbList"],
   "/learn/chess": ["Course", "BreadcrumbList"],
   "/printables": ["CollectionPage", "ItemList", "BreadcrumbList"],
+  "/games": ["CollectionPage", "ItemList", "BreadcrumbList"],
 };
 /** Pages that must answer noindex (examples of each kind). */
 const NOINDEX_PAGES = [
@@ -99,6 +101,9 @@ const NOINDEX_PAGES = [
   "/checkmates/chess",
   "/games/chess/nope",
   "/zh/games/chess/nope",
+  "/games/xiangqi/nope",
+  "/zh/games/xiangqi/nope",
+  "/games/go/opera-game",
   "/no-such-page",
   "/zh/no-such-page",
 ];
@@ -481,15 +486,43 @@ async function checkArticle(where, page, locale, doc, ld) {
  * Collection pages (SEO_PAGES `collection`: /printables): the list of files
  * in the structured data, a text worth reading, previews with sizes.
  */
-async function checkCollection(where, locale, doc, ld) {
+async function checkCollection(where, page, locale, doc, ld) {
   for (const t of ["CollectionPage", "ItemList", "BreadcrumbList"])
     if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
   const length = [...doc.text].length;
   if (length < (locale === "zh" ? 800 : 3000))
     fail(where, `collection text only ${length} characters`);
   await checkPictures(where, doc);
-  if (!doc.hrefs.some((h) => h.startsWith("/printables/")))
-    fail(where, "no PDF linked");
+  if (page.collection.of === "files") {
+    if (!doc.hrefs.some((h) => h.startsWith("/printables/")))
+      fail(where, "no PDF linked");
+    return;
+  }
+  // /games: a link to every famous game, and all of them in the ItemList
+  const games = SEO_PAGES.filter((p) => p.path.startsWith("/games/"));
+  const linked = new Set(
+    doc.hrefs.map((h) =>
+      h
+        .replace(SITE, "")
+        .split(/[?#]/)[0]
+        .replace(/^\/zh(?=\/)/, "")
+    )
+  );
+  for (const g of games)
+    if (!linked.has(g.path)) fail(where, `no link to ${g.path}`);
+  const listed = doc.ld
+    .flatMap((raw) => {
+      try {
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [data];
+      } catch {
+        return [];
+      }
+    })
+    .filter((n) => n["@type"] === "ItemList")
+    .flatMap((n) => n.itemListElement ?? []);
+  if (listed.length !== games.length)
+    fail(where, `ItemList has ${listed.length} games (want ${games.length})`);
 }
 
 /** Every PDF a page links: 200, application/pdf, cached. */
@@ -677,7 +710,7 @@ for (const page of SEO_PAGES)
         fail(where, `<img> without alt: ${img.src?.slice(0, 60)}`);
     const ld = checkLd(where, doc.ld, doc, page.path);
     if (page.article) await checkArticle(where, page, locale, doc, ld);
-    if (page.collection) await checkCollection(where, locale, doc, ld);
+    if (page.collection) await checkCollection(where, page, locale, doc, ld);
     await checkFiles(where, doc);
     rows.push({
       page: url,

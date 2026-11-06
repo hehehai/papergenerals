@@ -23,9 +23,11 @@ export interface SeoPage {
   /**
    * Collection pages (/printables): CollectionPage + ItemList of files
    * instead of an Article; the SEO check fetches every PDF linked and
-   * every preview picture. `published`: first day online.
+   * every preview picture. `published`: first day online. `of`: what
+   * the list holds — "files" (PDFs, /printables) or "games" (the famous
+   * games' pages, /games: the check wants a link to every one).
    */
-  collection?: { published: string };
+  collection?: { published: string; of: "files" | "games" };
 }
 
 export const SEO_PAGES: SeoPage[] = [
@@ -97,8 +99,15 @@ export const SEO_PAGES: SeoPage[] = [
     article: { published: "2026-11-04" },
   },
   {
+    path: "/games",
+    lastmod: "2026-11-06",
+    changefreq: "monthly",
+    priority: 0.7,
+    collection: { published: "2026-11-06", of: "games" },
+  },
+  {
     path: "/games/chess/opera-game",
-    lastmod: "2026-11-04",
+    lastmod: "2026-11-06",
     changefreq: "yearly",
     priority: 0.6,
     // The move list on the page has this many plies.
@@ -124,7 +133,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-06",
     changefreq: "monthly",
     priority: 0.7,
-    collection: { published: "2026-11-06" },
+    collection: { published: "2026-11-06", of: "files" },
   },
   {
     path: "/lunar-new-year",

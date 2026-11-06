@@ -8,14 +8,30 @@
  * Everything written here is checked (src/content/__tests__/games.test.ts):
  * the PGN replays with chess.js, `san` is what chess.js writes for it, each
  * FEN is the position after its ply, and the puzzles have one answer.
- * Words: game-opera-game.content.ts (`game-opera-game`).
+ * Words: game-opera-game.content.ts (`game-opera-game-page`).
  */
 import { cmv, sq, sqs } from "../../coords";
-import type { FamousGame } from "../types";
+import type { ChessFamousGame } from "../types";
 
-export const OPERA_GAME: FamousGame = {
+export const OPERA_GAME: ChessFamousGame = {
   slug: "opera-game",
   variant: "chess",
+  level: "beginner",
+  people: [
+    {
+      name: "Paul Morphy",
+      sameAs: "https://en.wikipedia.org/wiki/Paul_Morphy",
+    },
+  ],
+  cover: "opera-game-final",
+  places: {
+    middle: { figures: ["opera-game-qb3", "opera-game-castled"] },
+    finish: {
+      figures: ["opera-game-final"],
+      puzzles: ["opera-game-queen", "opera-game-mate"],
+      puzzlesAfter: 1,
+    },
+  },
   pgn: `[Event "Casual game (consultation)"]
 [Site "Paris, Théâtre-Italien (Salle Ventadour)"]
 [Date "1858.??.??"]

@@ -13,13 +13,30 @@ import { boardFromFen, notation, wxfNotation } from "@papergenerals/game";
 import { getIntlayer } from "intlayer";
 import { plainText } from "@/content/markup";
 import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
-import { OPERA_GAME } from "@/content/games/chess/opera-game";
+import { FAMOUS_GAMES, gamePath } from "@/content/games";
+import { gameLabels } from "@/content/games/labels";
 import { PAPERS, PRINTABLES, pdfPath } from "@/content/printables";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { SEO_PAGES } from "@/lib/seo-pages";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
+
+/** Each famous game's dictionary (keys must be literal; same shape as the Opera Game's). */
+const GAME_WORDS: Record<
+  string,
+  (locale: AppLocale) => ReturnType<typeof operaWords>
+> = {
+  "opera-game": operaWords,
+};
+function operaWords(locale: AppLocale) {
+  return getIntlayer("game-opera-game-page", locale);
+}
+const gameWords = (slug: string, locale: AppLocale) => {
+  const words = GAME_WORDS[slug];
+  if (!words) throw new Error(`No dictionary for the game ${slug}`);
+  return words(locale);
+};
 
 const HEAD = {
   en: getIntlayer("llms", "en"),
@@ -42,7 +59,7 @@ function texts(locale: AppLocale) {
     rulesChess: getIntlayer("rules-chess-page", locale),
     checkmates: getIntlayer("checkmates-xiangqi-page", locale),
     vs: getIntlayer("xiangqi-vs-chess-page", locale),
-    opera: getIntlayer("game-opera-game-page", locale),
+    games: getIntlayer("games-page", locale),
     kids: getIntlayer("xiangqi-for-kids-page", locale),
     parents: getIntlayer("for-parents-page", locale),
     printables: getIntlayer("printables-page", locale),
@@ -90,7 +107,11 @@ function pageLinks(locale: AppLocale): string[] {
     "",
     `## ${h.famous}`,
     "",
-    line(t.opera.title, "/games/chess/opera-game", t.opera.meta.description),
+    line(t.games.title, "/games", t.games.meta.description),
+    ...FAMOUS_GAMES.map((g) => {
+      const w = gameWords(g.slug, locale);
+      return line(w.title, gamePath(g), w.meta.description);
+    }),
     "",
     `## ${h.families}`,
     "",
@@ -297,10 +318,23 @@ function articles(locale: AppLocale): string[] {
       "",
     ];
   });
-  const o = t.opera;
-  const sanText = OPERA_GAME.san
-    .map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}.${san}` : san))
-    .join(" ");
+  const games = FAMOUS_GAMES.flatMap((g) => {
+    const o = gameWords(g.slug, locale);
+    const moves = gameLabels(g, locale)
+      .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m}` : m))
+      .join(" ");
+    return [
+      ...page(o.title, gamePath(g), o.lead, o.sections),
+      ...o.facts.rows.map((r) => `- ${s(r.label)}${colon}${s(r.value)}`),
+      "",
+      `#### ${s(h.moves)}`,
+      "",
+      moves,
+      "",
+      ...g.sources.map((src) => `- ${src.name}: ${src.url}`),
+      "",
+    ];
+  });
   return [
     ...page(
       t.rulesXiangqi.title,
@@ -332,15 +366,8 @@ function articles(locale: AppLocale): string[] {
       "",
       ...paras(sec.paragraphs),
     ]),
-    ...page(o.title, "/games/chess/opera-game", o.lead, o.sections),
-    ...o.facts.rows.map((r) => `- ${s(r.label)}${colon}${s(r.value)}`),
-    "",
-    `#### ${s(h.moves)}`,
-    "",
-    sanText,
-    "",
-    ...OPERA_GAME.sources.map((src) => `- ${src.name}: ${src.url}`),
-    "",
+    ...page(t.games.title, "/games", t.games.lead, t.games.sections),
+    ...games,
     ...families(locale),
   ];
 }

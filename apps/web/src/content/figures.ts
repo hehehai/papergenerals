@@ -8,12 +8,12 @@ import {
   patternFigure,
   puzzleFigure,
 } from "./checkmates/xiangqi";
-import { OPERA_GAME } from "./games/chess/opera-game";
+import { FAMOUS_GAMES } from "./games";
 import type { FamousGame } from "./games/types";
 import { CHESS_RULE_FIGURES, XIANGQI_RULE_FIGURES } from "./rules/figures";
 import type { Figure } from "./types";
 
-export const FAMOUS_GAMES: FamousGame[] = [OPERA_GAME];
+export { FAMOUS_GAMES };
 
 function gameFigures(game: FamousGame): Figure[] {
   return [

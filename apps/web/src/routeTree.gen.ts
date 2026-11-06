@@ -55,6 +55,7 @@ import { Route as Char123LocaleChar125appDevDiagramRouteImport } from './routes/
 import { Route as Char123LocaleChar125appDevDoodleRouteImport } from './routes/{-$locale}/(app)/dev.doodle'
 import { Route as Char123LocaleChar125appDevSetsRouteImport } from './routes/{-$locale}/(app)/dev.sets'
 import { Route as Char123LocaleChar125appDevStickersRouteImport } from './routes/{-$locale}/(app)/dev.stickers'
+import { Route as Char123LocaleChar125appGamesIndexRouteImport } from './routes/{-$locale}/(app)/games/index'
 import { Route as Char123LocaleChar125appLearnIndexRouteImport } from './routes/{-$locale}/(app)/learn/index'
 import { Route as Char123LocaleChar125appLearnVariantRouteImport } from './routes/{-$locale}/(app)/learn/$variant'
 import { Route as Char123LocaleChar125appRulesChessRouteImport } from './routes/{-$locale}/(app)/rules/chess'
@@ -327,6 +328,12 @@ const Char123LocaleChar125appDevStickersRoute =
     path: '/dev/stickers',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appGamesIndexRoute =
+  Char123LocaleChar125appGamesIndexRouteImport.update({
+    id: '/games/',
+    path: '/games/',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appLearnIndexRoute =
   Char123LocaleChar125appLearnIndexRouteImport.update({
     id: '/learn/',
@@ -436,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
   '/{-$locale}/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
+  '/{-$locale}/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn/': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
@@ -489,6 +497,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
   '/{-$locale}/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
+  '/{-$locale}/games': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
@@ -548,6 +557,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/(app)/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
   '/{-$locale}/(app)/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
+  '/{-$locale}/(app)/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/(app)/learn/': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/(app)/(user)/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/(app)/(user)/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
@@ -606,6 +616,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/learn/$variant'
     | '/{-$locale}/rules/chess'
     | '/{-$locale}/rules/xiangqi'
+    | '/{-$locale}/games/'
     | '/{-$locale}/learn/'
     | '/{-$locale}/account/avatar'
     | '/{-$locale}/account/profile'
@@ -659,6 +670,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/learn/$variant'
     | '/{-$locale}/rules/chess'
     | '/{-$locale}/rules/xiangqi'
+    | '/{-$locale}/games'
     | '/{-$locale}/learn'
     | '/{-$locale}/account/avatar'
     | '/{-$locale}/account/profile'
@@ -717,6 +729,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/learn/$variant'
     | '/{-$locale}/(app)/rules/chess'
     | '/{-$locale}/(app)/rules/xiangqi'
+    | '/{-$locale}/(app)/games/'
     | '/{-$locale}/(app)/learn/'
     | '/{-$locale}/(app)/(user)/account/avatar'
     | '/{-$locale}/(app)/(user)/account/profile'
@@ -1060,6 +1073,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appDevStickersRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/games/': {
+      id: '/{-$locale}/(app)/games/'
+      path: '/games'
+      fullPath: '/{-$locale}/games/'
+      preLoaderRoute: typeof Char123LocaleChar125appGamesIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/learn/': {
       id: '/{-$locale}/(app)/learn/'
       path: '/learn'
@@ -1186,6 +1206,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appLearnVariantRoute: typeof Char123LocaleChar125appLearnVariantRoute
   Char123LocaleChar125appRulesChessRoute: typeof Char123LocaleChar125appRulesChessRoute
   Char123LocaleChar125appRulesXiangqiRoute: typeof Char123LocaleChar125appRulesXiangqiRoute
+  Char123LocaleChar125appGamesIndexRoute: typeof Char123LocaleChar125appGamesIndexRoute
   Char123LocaleChar125appLearnIndexRoute: typeof Char123LocaleChar125appLearnIndexRoute
   Char123LocaleChar125appGamesChessOperaGameRoute: typeof Char123LocaleChar125appGamesChessOperaGameRoute
 }
@@ -1232,6 +1253,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appRulesChessRoute,
     Char123LocaleChar125appRulesXiangqiRoute:
       Char123LocaleChar125appRulesXiangqiRoute,
+    Char123LocaleChar125appGamesIndexRoute:
+      Char123LocaleChar125appGamesIndexRoute,
     Char123LocaleChar125appLearnIndexRoute:
       Char123LocaleChar125appLearnIndexRoute,
     Char123LocaleChar125appGamesChessOperaGameRoute:

@@ -4,15 +4,18 @@
  * FEN what the engine derives, every puzzle with exactly one answer.
  */
 import {
+  applyMove,
   boardFromFen,
-  ChessGame,
   createGame,
   gameFromMoves,
   hasAnyLegalMove,
+  initialBoard,
   inCheck,
   parsePgn,
+  positionKey,
   sameSquare,
   winningMoves,
+  xiangqiMovesFromNotation,
   xiangqiPositionProblems,
 } from "@papergenerals/game";
 import { createHash } from "node:crypto";
@@ -26,7 +29,9 @@ import {
   XIANGQI_MATES,
 } from "../checkmates/xiangqi";
 import { ALL_FIGURES, FAMOUS_GAMES } from "../figures";
+import { gameLabels, gamePlies, xiangqiGameMoves } from "../games/labels";
 import { sanTokens } from "../games/san";
+import type { FamousGame } from "../games/types";
 import diagrams from "../diagrams.json";
 import { figureKey, figureSrc, type Puzzle } from "../types";
 
@@ -108,45 +113,81 @@ describe("xiangqi checkmates", () => {
   );
 });
 
+/** A game's moves, the position after every ply, its tags (chess: from the PGN). */
+function replayGame(game: FamousGame) {
+  if (game.variant === "chess") {
+    const parsed = parsePgn(game.pgn);
+    return { moves: parsed.moves, fens: parsed.fens, tags: parsed.headers };
+  }
+  const moves = xiangqiGameMoves(game);
+  let board = initialBoard();
+  const fens = [positionKey(board, "r")];
+  moves.forEach((m, i) => {
+    board = applyMove(board, m).board;
+    fens.push(positionKey(board, i % 2 === 0 ? "b" : "r"));
+  });
+  return { moves, fens, tags: game.tags };
+}
+
 describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
   "famous game %s",
   (_, game) => {
-    const parsed = parsePgn(game.pgn);
+    const { moves, fens, tags } = replayGame(game);
 
-    it("replays, and the SAN written is the engine's", () => {
-      expect(parsed.san).toEqual(game.san);
-      expect(sanTokens(game.pgn)).toEqual(game.san);
-      const g = gameFromMoves(game.variant, parsed.moves);
-      expect(g.moves.map((m) => m.notation)).toEqual(game.san);
+    it("replays, and the notation shown is the engine's", () => {
+      const g = gameFromMoves(game.variant, moves);
+      if (game.variant === "chess") {
+        const parsed = parsePgn(game.pgn);
+        expect(parsed.san).toEqual(game.san);
+        expect(sanTokens(game.pgn)).toEqual(game.san);
+        expect(g.moves.map((m) => m.notation)).toEqual(game.san);
+      } else {
+        // 炮二平五 / C2.5 are written by our rules, and read back to the same moves.
+        expect(g.moves.map((m) => m.notation)).toEqual(gameLabels(game, "zh"));
+        expect(xiangqiMovesFromNotation(gameLabels(game, "zh"))).toEqual(moves);
+        expect(xiangqiMovesFromNotation(gameLabels(game, "en"))).toEqual(moves);
+      }
+      expect(gamePlies(game)).toBe(moves.length);
     });
 
     it("ends as recorded", () => {
-      expect(parsed.headers.Result).toBe(game.result);
-      const g = gameFromMoves(game.variant, parsed.moves) as ChessGame;
-      if (game.end === "checkmate") {
-        expect(g.reason).toBe("checkmate");
-        expect(g.result).toBe(game.result === "1-0" ? "r" : "b");
-      } else expect(g.over).toBe(false);
+      expect(tags.Result).toBe(game.result);
+      const g = gameFromMoves(game.variant, moves);
+      if (game.end === "resign") {
+        expect(g.over).toBe(false);
+        return;
+      }
+      expect(g.reason).toBe(game.end);
+      expect(g.result).toBe(game.result === "1-0" ? "r" : "b");
     });
 
     it("has its sources and tags", () => {
       expect(game.sources.length).toBeGreaterThanOrEqual(2);
-      for (const tag of ["Event", "Site", "Date", "White", "Black", "Result"])
-        expect(parsed.headers[tag], tag).toBeTruthy();
+      const players =
+        game.variant === "chess" ? ["White", "Black"] : ["Red", "Black"];
+      for (const tag of ["Event", "Site", "Date", ...players, "Result"])
+        expect(tags[tag], tag).toBeTruthy();
+      expect(new Set(game.sources.map((x) => x.url)).size).toBe(
+        game.sources.length
+      );
     });
 
     it("draws the positions of its plies", () => {
-      for (const f of game.figures)
-        expect(f.fen, f.id).toBe(parsed.fens[f.ply]);
+      for (const f of game.figures) expect(f.fen, f.id).toBe(fens[f.ply]);
+      expect(
+        [...game.figures, ...game.puzzles].some((f) => f.id === game.cover),
+        "cover is one of its diagrams"
+      ).toBe(true);
     });
 
     it("asks puzzles the game answers, with one answer each", () => {
       for (const p of game.puzzles) {
-        expect(p.fen, p.id).toBe(parsed.fens[p.ply]);
+        expect(p.fen, p.id).toBe(fens[p.ply]);
         p.solution.forEach((m, i) => {
-          const played = parsed.moves[p.ply + i]!;
+          const played = moves[p.ply + i]!;
           expect(
-            sameSquare(m.from, played.from) && sameSquare(m.to, played.to)
+            sameSquare(m.from, played.from) && sameSquare(m.to, played.to),
+            `${p.id} move ${i + 1}`
           ).toBe(true);
         });
         checkPuzzle({
@@ -156,6 +197,16 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
           solution: p.solution,
         });
       }
+    });
+
+    it("places every diagram and puzzle once", () => {
+      const placed = Object.values(game.places).flatMap((pl) => [
+        ...(pl.figures ?? []),
+        ...(pl.puzzles ?? []),
+      ]);
+      expect(placed.sort()).toEqual(
+        [...game.figures, ...game.puzzles].map((f) => f.id).sort()
+      );
     });
   }
 );

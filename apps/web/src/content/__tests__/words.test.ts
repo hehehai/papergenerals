@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import checkmates from "@/components/features/content/checkmates-xiangqi.content";
 import opera from "@/components/features/content/game-opera-game.content";
+import gamesHub from "@/components/features/content/games.content";
 import rulesChess from "@/components/features/content/rules-chess.content";
 import rulesXiangqi from "@/components/features/content/rules-xiangqi.content";
 import vs from "@/components/features/content/xiangqi-vs-chess.content";
@@ -17,7 +18,8 @@ import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { XIANGQI_MATES } from "../checkmates/xiangqi";
-import { OPERA_GAME } from "../games/chess/opera-game";
+import { FAMOUS_GAMES, gamePath } from "../games";
+import { gamePlies } from "../games/labels";
 import { linksOf } from "../markup";
 
 type Pair = { zh: string; en: string };
@@ -34,12 +36,18 @@ function texts(node: unknown, out: Pair[] = []): Pair[] {
   return out;
 }
 
+/** Each famous game's dictionary, by slug (FAMOUS_GAMES). */
+const GAME_DICTS: Record<string, typeof opera> = {
+  "opera-game": opera,
+};
+
 const DICTS = {
+  ...GAME_DICTS,
+  gamesHub,
   rulesXiangqi,
   rulesChess,
   checkmates,
   vs,
-  opera,
   kids,
   forParents,
   lunar,
@@ -60,10 +68,23 @@ const ANCHORS: Record<string, Set<string>> = {
     "table",
     ...vs.content.sections.map((s) => s.id),
   ]),
-  "/games/chess/opera-game": new Set([
-    "replay",
-    "moves",
-    ...opera.content.sections.map((s) => s.id),
+  ...Object.fromEntries(
+    FAMOUS_GAMES.map((g) => [
+      gamePath(g),
+      new Set([
+        "replay",
+        "moves",
+        "more-games",
+        ...GAME_DICTS[g.slug]!.content.sections.map((s) => s.id),
+        ...g.puzzles.map((p) => p.id),
+      ]),
+    ])
+  ),
+  "/games": new Set([
+    "beginner",
+    "harder",
+    ...FAMOUS_GAMES.map((g) => g.slug),
+    ...gamesHub.content.sections.map((s) => s.id),
   ]),
   "/xiangqi-for-kids": new Set([
     "age",
@@ -137,20 +158,64 @@ describe("dictionaries match the data", () => {
     );
   });
 
-  it("the Opera Game has words for each diagram and puzzle", () => {
-    expect(Object.keys(opera.content.figures).sort()).toEqual(
-      OPERA_GAME.figures.map((f) => f.id).sort()
-    );
-    expect(Object.keys(opera.content.puzzles).sort()).toEqual(
-      OPERA_GAME.puzzles.map((p) => p.id).sort()
+  it("says 17 moves for the Opera Game, as many as the game has", () => {
+    const opera = FAMOUS_GAMES.find((g) => g.slug === "opera-game")!;
+    expect(Math.ceil(gamePlies(opera) / 2)).toBe(17);
+  });
+});
+
+describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
+  "famous game %s: words",
+  (slug, game) => {
+    const words = GAME_DICTS[slug]!.content;
+
+    it("has a dictionary, a page and a line on /games", () => {
+      expect(GAME_DICTS[slug]).toBeDefined();
+      expect(
+        Object.keys(gamesHub.content.items),
+        "games.content.ts items"
+      ).toContain(slug);
+      expect(
+        SEO_PAGES.find((p) => p.path === gamePath(game))?.article?.plies,
+        "SEO_PAGES plies"
+      ).toBe(gamePlies(game));
+    });
+
+    it("has words for each diagram and puzzle, and places them in its sections", () => {
+      expect(Object.keys(words.figures).sort()).toEqual(
+        game.figures.map((f) => f.id).sort()
+      );
+      expect(Object.keys(words.puzzles).sort()).toEqual(
+        game.puzzles.map((p) => p.id).sort()
+      );
+      const sections = new Set(words.sections.map((s) => s.id as string));
+      for (const id of Object.keys(game.places))
+        expect(sections.has(id), id).toBe(true);
+      for (const [id, place] of Object.entries(game.places)) {
+        const n = words.sections.find((s) => s.id === id)!.paragraphs.length;
+        if (place.puzzlesAfter !== undefined)
+          expect(place.puzzlesAfter, id).toBeLessThanOrEqual(n);
+      }
+    });
+
+    it("tells a story first and links on at the end", () => {
+      expect(words.sections[0]!.id).toBe("story");
+      expect(words.sections.at(-1)!.id).toBe("next");
+    });
+  }
+);
+
+describe("/games", () => {
+  it("lists every game and only those", () => {
+    expect(Object.keys(gamesHub.content.items).sort()).toEqual(
+      FAMOUS_GAMES.map((g) => g.slug).sort()
     );
   });
 
-  it("says 17 moves, as many as the game has", () => {
-    expect(Math.ceil(OPERA_GAME.san.length / 2)).toBe(17);
-    expect(
-      SEO_PAGES.find((p) => p.path === "/games/chess/opera-game")?.article
-        ?.plies
-    ).toBe(OPERA_GAME.san.length);
+  it("every game page is a public page", () => {
+    const pages = SEO_PAGES.filter((p) => p.path.startsWith("/games/")).map(
+      (p) => p.path
+    );
+    expect(pages.sort()).toEqual(FAMOUS_GAMES.map(gamePath).sort());
   });
 });
