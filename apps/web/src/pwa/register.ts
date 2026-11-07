@@ -20,9 +20,14 @@ let started = false;
 let reloading = false;
 let currentLocale: Locale = "en";
 
+// `navigator.serviceWorker` can be there but undefined, or a stub whose
+// register() resolves to nothing (crawlers' renderers, automation with
+// service workers blocked): every step below checks what it got.
 const supported = () =>
   typeof navigator !== "undefined" &&
-  "serviceWorker" in navigator &&
+  !!navigator.serviceWorker &&
+  typeof navigator.serviceWorker.register === "function" &&
+  typeof window !== "undefined" &&
   window.isSecureContext;
 
 /** Start (once per page): registers after load + idle. */
@@ -45,9 +50,13 @@ export function startServiceWorker(locale: Locale): void {
     return;
   }
   const go = () => {
-    const idle =
-      window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
-    idle(() => void register(), { timeout: 8000 });
+    const run = () =>
+      void register().catch((error) =>
+        console.warn("service worker setup failed", error)
+      );
+    if (typeof window.requestIdleCallback === "function")
+      window.requestIdleCallback(run, { timeout: 8000 });
+    else setTimeout(run, 1500);
   };
   if (document.readyState === "complete") go();
   else window.addEventListener("load", go, { once: true });
@@ -64,6 +73,8 @@ async function register() {
     console.warn("service worker not registered", error);
     return;
   }
+  // (a stub register() may resolve to nothing)
+  if (!reg || typeof reg.addEventListener !== "function") return;
   registration = reg;
   const sw = navigator.serviceWorker;
   // A version installed earlier, still waiting (e.g. the prompt was ignored).
@@ -87,12 +98,12 @@ async function register() {
     hadController = true;
   });
   // Files only this language needs + the pages kept for offline use.
-  void sw.ready.then((r) => warm(r, currentLocale));
+  void sw.ready?.then((r) => warm(r, currentLocale)).catch(() => {});
   watchForUpdates(reg);
 }
 
-function warm(reg: ServiceWorkerRegistration, locale: Locale) {
-  reg.active?.postMessage({ type: "warm", locale });
+function warm(reg: ServiceWorkerRegistration | undefined, locale: Locale) {
+  reg?.active?.postMessage({ type: "warm", locale });
 }
 
 /** The page's language changed (中文 ↔ English): keep that one offline too. */
@@ -133,7 +144,9 @@ export function applyUpdate(): void {
 /** One request / answer with the active worker (null without one). */
 async function ask<T>(message: unknown, timeout = 3000): Promise<T | null> {
   if (!supported()) return null;
-  const reg = registration ?? (await navigator.serviceWorker.getRegistration());
+  const reg =
+    registration ??
+    (await navigator.serviceWorker.getRegistration?.().catch(() => undefined));
   const target = reg?.active;
   if (!target) return null;
   return new Promise<T | null>((resolve) => {
