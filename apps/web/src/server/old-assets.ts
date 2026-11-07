@@ -92,7 +92,9 @@ export async function serveArchivedAsset(
     return null;
   }
   if (!object) return null;
-  return new Response(request.method === "HEAD" ? null : object.body, {
+  const head = request.method === "HEAD";
+  if (head) await object.body.cancel().catch(() => {});
+  return new Response(head ? null : object.body, {
     status: 200,
     headers: {
       "content-type": object.httpMetadata?.contentType ?? contentTypeOf(name),
