@@ -17,7 +17,7 @@ import { isChunkLoadError, reloadForStaleBuild } from "@/lib/stale-build";
 const WORDS = {
   en: {
     title: "Oops, the page tripped over",
-    body: "Something went wrong while loading this page. Try again — your games and settings are safe.",
+    body: "This page didn’t load properly. Try again — your games and settings are safe.",
     note: "Ouch!",
     retry: "Try again",
     home: "Back to home",
