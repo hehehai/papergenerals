@@ -6,6 +6,7 @@ import { handleRoomRequest } from "./game-server/router";
 import { CSP_NONCE_HEADER } from "./lib/csp-nonce";
 import { logMeter, meterEnv, meterOn } from "./server/cost-meter";
 import { isJunkPath, junkNotFound } from "./server/junk-paths";
+import { failedRenderAsError } from "./server/render-failure";
 import {
   archiveBuildAssets,
   archiveOnce,
@@ -52,7 +53,11 @@ async function render(request: Request) {
   headers.set(CSP_NONCE_HEADER, nonce);
   const response = withUnknownLessonStatus(
     withLocaleHeaders(
-      await handler.fetch(new Request(locale.request, { headers })),
+      // (a component that threw while rendering: 500 for crawlers)
+      await failedRenderAsError(
+        request,
+        await handler.fetch(new Request(locale.request, { headers }))
+      ),
       locale.headers
     ),
     new URL(request.url).pathname
