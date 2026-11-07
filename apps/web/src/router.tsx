@@ -1,15 +1,19 @@
 // Before anything that may load zod (see the file).
 import "./lib/zod-jitless";
 import { createRouter } from "@tanstack/react-router";
+import { ErrorPage } from "./components/features/app/layout/error-page";
 import { NotFoundPage } from "./components/features/app/layout/not-found";
 import Loader from "./components/shared/loader";
 import "./index.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { cspNonce } from "./lib/csp-nonce";
 import { createQueryClient, orpc } from "./lib/orpc";
+import { listenForStaleBuild } from "./lib/stale-build";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
+  // A page from an earlier build: reload once when its chunks are gone.
+  listenForStaleBuild();
   const queryClient = createQueryClient();
   const router = createRouter({
     routeTree,
@@ -29,6 +33,9 @@ export const getRouter = () => {
       </div>
     ),
     defaultNotFoundComponent: NotFoundPage,
+    // Instead of TanStack's English «Something went wrong!» (which Google
+    // once indexed as the home page): docs/SEO.md「错误页和状态码」.
+    defaultErrorComponent: ErrorPage,
     // Inline scripts (hydration data, streaming) carry the page's CSP nonce
     // (src/server/security-headers.ts).
     ssr: { nonce: cspNonce() },
