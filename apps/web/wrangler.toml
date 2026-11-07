@@ -6,6 +6,17 @@ main = "src/server.ts"
 [observability]
 enabled = true
 
+# The built files (dist/client, set by @cloudflare/vite-plugin). The binding
+# lets the Worker read them: it copies each build's JS / CSS into R2 so pages
+# loaded before a deploy still find their chunks (src/server/old-assets.ts).
+[assets]
+binding = "ASSETS"
+
+# Every 30 min: make sure the live build's JS / CSS is in R2 (and drop
+# builds older than 30 days) — src/server/old-assets.ts.
+[triggers]
+crons = ["*/30 * * * *"]
+
 [vars]
 NODE_ENV = "production"
 CORS_ORIGIN = "https://papergenerals.com"

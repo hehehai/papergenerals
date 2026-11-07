@@ -6,6 +6,7 @@ import babel from "@rolldown/plugin-babel";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 import tsconfigPaths from "vite-tsconfig-paths";
+import { buildAssetsList } from "./plugins/build-assets";
 import { appVersion, serviceWorker } from "./plugins/pwa";
 
 const PURE_BARRELS =
@@ -97,5 +98,8 @@ export default defineConfig({
     // (production builds; docs/部署指南.md §PWA).
     appVersion(),
     serviceWorker(),
+    // /build-assets.json: the built JS / CSS the Worker keeps in R2 for
+    // pages loaded before the next deploy (src/server/old-assets.ts).
+    buildAssetsList(),
   ],
 });

@@ -7,6 +7,11 @@ import { CSP_NONCE_HEADER } from "./lib/csp-nonce";
 import { logMeter, meterEnv, meterOn } from "./server/cost-meter";
 import { isJunkPath, junkNotFound } from "./server/junk-paths";
 import {
+  archiveBuildAssets,
+  archiveOnce,
+  serveArchivedAsset,
+} from "./server/old-assets";
+import {
   routeLocale,
   withLocaleHeaders,
   withUnknownLessonStatus,
@@ -19,6 +24,23 @@ import {
 
 export { GameRoom } from "./game-server/game-room";
 export { PlayerRooms } from "./game-server/player-rooms";
+
+/**
+ * A page that failed on the server (TanStack Start answers 500 when a
+ * loader / beforeLoad throws, or the render itself): never indexed, never
+ * cached (docs/SEO.md「错误页和状态码」).
+ */
+function withErrorStatusHeaders(response: Response): Response {
+  if (response.status < 500) return response;
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex");
+  headers.set("Cache-Control", "no-store");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 /** Pages and the API (TanStack Start): language first, then a CSP nonce. */
 async function render(request: Request) {
@@ -53,18 +75,24 @@ export default {
           (await handleMediaRequest(request, env)) ??
           (await handleCspReport(request, env));
         if (early) return withSecurityHeaders(early, url);
-        // Scanners and missing built files: a plain 404, no page rendering.
+        if (!import.meta.env.DEV) archiveOnce(env, ctx);
+        // Scanners and missing built files: a plain 404, no page rendering —
+        // except the JS / CSS of an earlier build, kept in R2 for pages
+        // loaded before the deploy (src/server/old-assets.ts).
         if (
           !import.meta.env.DEV &&
           !url.pathname.startsWith("/api/") &&
           isJunkPath(url.pathname)
         )
-          return withSecurityHeaders(junkNotFound(), url);
+          return withSecurityHeaders(
+            (await serveArchivedAsset(request, env)) ?? junkNotFound(),
+            url
+          );
         const { response, nonce } = await render(request);
         // Security headers on everything (src/server/security-headers.ts);
         // no CSP in `vite dev` (its injected inline scripts carry no nonce).
         return withSecurityHeaders(
-          response,
+          withErrorStatusHeaders(response),
           url,
           import.meta.env.DEV ? undefined : nonce
         );
@@ -72,5 +100,15 @@ export default {
     );
     if (metered) logMeter(request, response.status, metered.tally);
     return response;
+  },
+
+  /** Cron (wrangler.toml [triggers]): keep the live build's JS / CSS in R2. */
+  async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(
+      archiveBuildAssets(env).then(
+        (r) => r && !r.skipped && console.log("build assets archived", r),
+        (error) => console.warn("archiving build assets failed", error)
+      )
+    );
   },
 };

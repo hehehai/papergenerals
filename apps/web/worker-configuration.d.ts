@@ -3,6 +3,7 @@
 // Runtime types generated with workerd@1.20261006.1 2026-04-10 nodejs_compat,nodejs_compat_populate_process_env
 interface __BaseEnv_Env {
 	R2: R2Bucket;
+	ASSETS: Fetcher;
 	DB: D1Database;
 	RL_AI: RateLimit;
 	RL_ROOM: RateLimit;
