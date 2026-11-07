@@ -181,3 +181,24 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 - **Cloudflare**：Security → Bots 里确认没有打开「Block AI bots / AI Scrapers and Crawlers」，AI Crawl Control 没有把 GPTBot、ClaudeBot、PerplexityBot 等设为拦截；「Managed robots.txt」保持关闭（否则会改写我们的 robots.txt）。
 - 分享卡片预览：微信里发链接看卡片；[opengraph.xyz](https://www.opengraph.xyz/)、X Card Validator、Facebook Sharing Debugger（改了图要在 Facebook 里「重新抓取」）。
 - 结构化数据：Google [富媒体搜索结果测试](https://search.google.com/test/rich-results)、[Schema Markup Validator](https://validator.schema.org/)。
+
+## 12. 错误页和状态码
+
+> 2026-11-07（#19）。起因：Google 搜索结果里首页的摘要成了「Something went wrong! Show Error.」——TanStack Router 默认错误组件的英文。
+
+**原因（有证据）**：Googlebot 先抓 HTML，过几分钟到几小时才渲染（执行 JS），渲染时再去要页面引用的 `/assets/*.js|css`。我们每次部署都会把 `/assets/` 整个换成新构建的文件，旧文件名立刻 404。Cloudflare 的请求记录里，Googlebot 渲染器（Nexus 5X 手机 UA）在 11-04 11:39（11:37 抓 `/faq`，11:38:46 新版本部署）和 11-06 10:52 请求的旧分包 `route-*.js`、`(app)-*.js`、`index-*.css`、`getDictionaryAsync-*.js`……全部 404；分包加载失败，路由就落到了默认错误组件（本地把旧 HTML 配新构建能复现：页面只剩 `Something went wrong! Show Error`，标题为空）。
+
+现在的四层处理：
+
+| 层           | 做法                                                                                                                                                                                                                                                                                                                             | 代码                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 旧文件不消失 | 每个构建的 JS / CSS 清单写进 `/build-assets.json`；Worker 在这个构建在线时把它们复制到 R2 的 `build-assets/`（新 isolate 的第一个请求在后台做，cron 每 30 分钟兜底），`/assets/` 下找不到的文件先从 R2 取（`x-pg-archived: 1`，一年 immutable 缓存）。30 天没在线的构建和只被它们用到的文件自动删除。每个构建约 450 个文件、5 MB | `plugins/build-assets.ts`、`src/server/old-assets.ts`、`wrangler.toml` `[assets]` `[triggers]` |
+| 还是加载失败 | `vite:preloadError` 和错误页里认出「分包加载失败」，自动刷新一次拿新 HTML（sessionStorage 记一分钟内不重复；没有 sessionStorage 就不刷新，免得循环）                                                                                                                                                                             | `src/lib/stale-build.ts`                                                                       |
+| 错误页       | `defaultErrorComponent` 换成手绘风格的中英文错误页（重试 / 回首页，`<meta name="robots" content="noindex">`）。文字写在组件里、组件在主包里：分包加载失败时也能显示                                                                                                                                                              | `components/features/app/layout/error-page.tsx`                                                |
+| 状态码       | 服务端出错不能是 200：loader / beforeLoad 抛错 TanStack Start 自己返回 500；组件渲染时抛错（React 把那块 Suspense 标成 `<!--$!-->`、留给浏览器）对爬虫改成 500（爬虫的请求 TanStack 本来就等整页渲染完才回，读正文不影响普通用户的流式输出）。所有 5xx 页面加 `X-Robots-Tag: noindex` 和 `Cache-Control: no-store`               | `src/server.ts`、`src/server/render-failure.ts`                                                |
+
+- 404 不变：未知页面、`/learn/<不是棋种>` 仍是 404 + noindex。
+- 浏览器 API 缺失要能降级（爬虫渲染器、隐私模式、内嵌浏览器）：没有 Service Worker（或 `register()` 返回空）、localStorage / sessionStorage 抛错、没有 IndexedDB、没有 `requestIdleCallback`、没有 WebGL、超高视口（1024×9000），首页都要正常显示、棋盘在。用过的检查脚本思路：Playwright + Googlebot UA，`addInitScript` 去掉对应 API，看 `document.body.innerText` 里没有错误页、有棋盘。
+- 本地验证：构建 → `vite preview` → `curl -sI` 看状态码；旧 HTML + 新构建：先存一份首页 HTML，改代码重新构建并预览，用 Playwright 把首页换成旧 HTML，旧分包应当从 R2 返回（响应头 `x-pg-archived`）。
+
+**Google Search Console 里确认**：网址检查 → 输入 `https://papergenerals.com/` → 「测试实际网址」→「查看已测试的网页」：截图里有棋盘和标题、HTML 里没有「Something went wrong」、「更多信息」里页面资源没有大片「无法加载」→ 「请求编入索引」。`/zh` 同样做一遍。搜索结果里的摘要要等 Google 重新渲染后才会换（几天到几周）。
