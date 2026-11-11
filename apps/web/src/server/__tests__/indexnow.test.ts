@@ -4,6 +4,7 @@ import { SEO_PAGES } from "@/lib/seo-pages";
 import {
   ATTEMPT_KEY,
   INDEXNOW_ENDPOINT,
+  INDEXNOW_ENDPOINTS,
   INDEXNOW_KEY,
   type IndexNowBucket,
   publicPageUrls,
@@ -196,6 +197,32 @@ describe("submitChangedPages", () => {
         pages: PAGES,
       })
     ).toMatchObject({ ok: true, submitted: 4 });
+  });
+
+  it("a busy endpoint (429) hands the same batch to the next one", async () => {
+    const { bucket, objects } = fakeBucket();
+    const f = fakeFetch(429, 202);
+    const r = await submitChangedPages(env(bucket), {
+      now: T0,
+      fetch: f.fetch,
+      pages: PAGES,
+    });
+    expect(r).toMatchObject({ ok: true, status: 202, submitted: 4 });
+    expect(f.calls.map((c) => c.url)).toEqual([...INDEXNOW_ENDPOINTS]);
+    expect(f.calls[1].body).toEqual(f.calls[0].body);
+    expect(JSON.parse(objects.get(STATE_KEY) ?? "").pages).toEqual(PAGES);
+  });
+
+  it("a wrong request (422) is not retried elsewhere", async () => {
+    const { bucket } = fakeBucket();
+    const f = fakeFetch(422, 202);
+    const r = await submitChangedPages(env(bucket), {
+      now: T0,
+      fetch: f.fetch,
+      pages: PAGES,
+    });
+    expect(r).toMatchObject({ ok: false, status: 422 });
+    expect(f.calls).toHaveLength(1);
   });
 
   it("429 waits 2 hours, 403 / 422 a day, and the answer is kept in R2", async () => {

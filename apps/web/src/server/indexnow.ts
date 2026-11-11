@@ -23,7 +23,18 @@ import { getLocalizedUrl, type Locale, locales } from "intlayer";
 import { SEO_PAGES, type SeoPage } from "@/lib/seo-pages";
 
 export const INDEXNOW_KEY = "99a1cf9ca4a422fbbc7379d66fa34978";
-export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
+/**
+ * Tried in order. api.indexnow.org answered 429 to the very first push from
+ * the Worker (2026-11-11; shared Cloudflare egress IPs, probably) while the
+ * same request from elsewhere got 202 from Bing, so Bing's own endpoint goes
+ * first. All IndexNow engines share submissions, so one 200 / 202 is enough;
+ * on 429, 5xx or a network error the next endpoint gets the same batch.
+ */
+export const INDEXNOW_ENDPOINTS = [
+  "https://www.bing.com/indexnow",
+  "https://api.indexnow.org/indexnow",
+] as const;
+export const INDEXNOW_ENDPOINT = INDEXNOW_ENDPOINTS[0];
 export const STATE_KEY = "indexnow/state.json";
 export const ATTEMPT_KEY = "indexnow/last-attempt.json";
 /** One POST holds at most this many addresses (protocol limit). */
@@ -185,26 +196,35 @@ export async function submitChangedPages(
   let status: Attempt["status"] = 200;
   let detail: string | undefined;
   for (let i = 0; i < changed.length; i += MAX_URLS) {
-    try {
-      const res = await doFetch(INDEXNOW_ENDPOINT, {
-        method: "POST",
-        headers: { "content-type": "application/json; charset=utf-8" },
-        body: JSON.stringify({
-          host,
-          key: INDEXNOW_KEY,
-          keyLocation: `${site.url}/${INDEXNOW_KEY}.txt`,
-          urlList: changed.slice(i, i + MAX_URLS),
-        }),
-      });
-      status = res.status;
-      detail = STATUS_MEANING[res.status];
-      if (!res.ok) {
-        const body = (await res.text().catch(() => "")).slice(0, 300);
-        if (body) detail = `${detail ?? "error"}: ${body}`;
-      } else await res.body?.cancel();
-    } catch (error) {
-      status = "network";
-      detail = String(error).slice(0, 300);
+    const body = JSON.stringify({
+      host,
+      key: INDEXNOW_KEY,
+      keyLocation: `${site.url}/${INDEXNOW_KEY}.txt`,
+      urlList: changed.slice(i, i + MAX_URLS),
+    });
+    for (const endpoint of INDEXNOW_ENDPOINTS) {
+      try {
+        const res = await doFetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json; charset=utf-8" },
+          body,
+        });
+        status = res.status;
+        detail = STATUS_MEANING[res.status];
+        if (!res.ok) {
+          const text = (await res.text().catch(() => "")).slice(0, 300);
+          if (text) detail = `${detail ?? "error"}: ${text}`;
+        } else await res.body?.cancel();
+      } catch (error) {
+        status = "network";
+        detail = String(error).slice(0, 300);
+      }
+      detail = detail ? `${new URL(endpoint).host}: ${detail}` : undefined;
+      // Only "busy" or "broken" answers are worth another endpoint; 400 /
+      // 403 / 422 mean the request itself is wrong, everywhere.
+      const retryElsewhere =
+        status === "network" || status === 429 || (status as number) >= 500;
+      if (!retryElsewhere) break;
     }
     if (status !== 200 && status !== 202) break;
   }

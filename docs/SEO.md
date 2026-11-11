@@ -205,7 +205,7 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 
 ## 13. IndexNow（必应、Yandex 等的主动推送）
 
-> 2026-11-11（#21）。[IndexNow](https://www.indexnow.org/documentation) 是必应、Yandex、Seznam、Naver 等共用的协议：网站把新增或改动的网址 POST 给 `api.indexnow.org`，各家共享，比等爬虫快得多。Google 和百度不用它（Google 看 sitemap 和 GSC，百度用资源平台）。
+> 2026-11-11（#21）。[IndexNow](https://www.indexnow.org/documentation) 是必应、Yandex、Seznam、Naver 等共用的协议：网站把新增或改动的网址 POST 给 IndexNow 端点，各家共享（我们先发 `www.bing.com/indexnow`，遇到 429、5xx 或网络错误再换 `api.indexnow.org`：2026-11-11 第一次从 Worker 推送时 api.indexnow.org 回了 429，同样的请求从别处发给必应是 202），比等爬虫快得多。Google 和百度不用它（Google 看 sitemap 和 GSC，百度用资源平台）。
 
 | 项         | 做法                                                                                                                                                                                         |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
