@@ -6,6 +6,7 @@ import { handleRoomRequest } from "./game-server/router";
 import { CSP_NONCE_HEADER } from "./lib/csp-nonce";
 import { logMeter, meterEnv, meterOn } from "./server/cost-meter";
 import { isJunkPath, junkNotFound } from "./server/junk-paths";
+import { runIndexNow } from "./server/indexnow";
 import { failedRenderAsError } from "./server/render-failure";
 import {
   archiveBuildAssets,
@@ -107,7 +108,11 @@ export default {
     return response;
   },
 
-  /** Cron (wrangler.toml [triggers]): keep the live build's JS / CSS in R2. */
+  /**
+   * Cron (wrangler.toml [triggers]): keep the live build's JS / CSS in R2;
+   * submit new / changed public pages to IndexNow (src/server/indexnow.ts).
+   * Independent: one failing doesn't stop the other.
+   */
   async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(
       archiveBuildAssets(env).then(
@@ -115,5 +120,6 @@ export default {
         (error) => console.warn("archiving build assets failed", error)
       )
     );
+    ctx.waitUntil(runIndexNow(env));
   },
 };

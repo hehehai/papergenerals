@@ -13,7 +13,8 @@ enabled = true
 binding = "ASSETS"
 
 # Every 30 min: make sure the live build's JS / CSS is in R2 (and drop
-# builds older than 30 days) — src/server/old-assets.ts.
+# builds older than 30 days) — src/server/old-assets.ts; submit new or
+# changed public pages to IndexNow — src/server/indexnow.ts.
 [triggers]
 crons = ["*/30 * * * *"]
 
@@ -28,6 +29,9 @@ AI_DAILY_GLOBAL_CAP = "100"
 # Sender of verification / sign-in / reset mails (Cloudflare Email Service; the
 # domain must be onboarded under Email Service → Email Sending).
 EMAIL_FROM = "noreply@mail.papergenerals.com"
+# Submit public pages to IndexNow from the cron (src/server/indexnow.ts).
+# Production only: [env.development.vars] doesn't have it.
+INDEXNOW = "1"
 
 # Cloudflare Email Service (verification codes, sign-in links, password
 # resets). Sending to any recipient needs the Workers Paid plan.
