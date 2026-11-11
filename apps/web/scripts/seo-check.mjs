@@ -34,6 +34,7 @@
  * - /robots.txt allows every public page and the old /en/... addresses
  *   (so their 301 can be followed), disallows the noindex ones, points to
  *   the sitemap;
+ * - /<IndexNow key>.txt holds the key; bingbot gets / and /zh;
  * - /llms.txt, /llms-full.txt: served as text, link every public page.
  *
  * Usage:  node scripts/seo-check.mjs [--base http://localhost:3044] [--json]
@@ -937,6 +938,29 @@ const expectedUrls = new Set(
         );
     if (!body.includes(`Sitemap: ${SITE}/sitemap.xml`))
       fail("/robots.txt", "no Sitemap line");
+  }
+}
+
+// ------------------------------------------------------------- IndexNow
+// The key file the cron's submissions point to (src/server/indexnow.ts):
+// /<key>.txt holding just the key; and Bing's crawler gets the pages.
+{
+  const key = /INDEXNOW_KEY = "([0-9a-f]{32})"/.exec(
+    fs.readFileSync(path.join(webDir, "src/server/indexnow.ts"), "utf8")
+  )?.[1];
+  if (!key)
+    fail("IndexNow", "no 32-hex INDEXNOW_KEY in src/server/indexnow.ts");
+  else {
+    const { res, body } = await get(`${BASE}/${key}.txt`);
+    if (res.status !== 200) fail(`/${key}.txt`, `status ${res.status}`);
+    else if (body.trim() !== key)
+      fail(`/${key}.txt`, "doesn't hold exactly the key");
+  }
+  const bingbot =
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36";
+  for (const p of ["/", "/zh"]) {
+    const { res } = await get(BASE + p, { headers: { "user-agent": bingbot } });
+    if (res.status !== 200) fail(p, `bingbot gets ${res.status}`);
   }
 }
 
