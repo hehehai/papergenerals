@@ -176,7 +176,7 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 
 - **Google Search Console**：添加网域 `papergenerals.com`（DNS TXT 验证，Cloudflare 里加记录），提交 `https://papergenerals.com/sitemap.xml`；用「网址检查」看首页 `/`、`/zh`、`/learn/chess` 渲染后的 HTML 和结构化数据（「增强功能」里可能出现面包屑；课程、常见问题的富媒体结果 Google 已大幅收紧，不要指望，见 §3）。
 - **换成英文默认之后（L1）**：Search Console 里重新提交 sitemap（地址不变，内容换成新网址）；「网址检查」抽查几个旧地址（`/en/learn` 应显示「已重定向」，`/learn/xiangqi` 现在是英文页面）。旧的中文无前缀地址在 Google 里会慢慢换成 `/zh/...`（同一个地址现在是英文页、hreflang 指向 `/zh/...`），几周内搜索结果里的中文标题可能和英文混着出现，正常。百度只收中文：在百度资源平台提交 sitemap 后，可以用「抓取诊断」看 `/zh`。不要在 robots.txt 里挡 `/en/`。
-- **Bing Webmaster Tools**：可以直接从 Search Console 导入；提交 sitemap。必应的数据也供 ChatGPT 搜索、Copilot 使用。可以打开 IndexNow（Cloudflare「Crawler Hints」一键开启）。
+- **Bing Webmaster Tools**：可以直接从 Search Console 导入；提交 sitemap。必应的数据也供 ChatGPT 搜索、Copilot 使用。IndexNow 由我们的 Worker 自己推送（§13），**不要再开 Cloudflare「Crawler Hints」**（两套推送重复，出问题也分不清是谁）。
 - **百度搜索资源平台**：添加站点（验证）、提交 sitemap；百度对境外主机抓取较慢，主要靠提交。
 - **Cloudflare**：Security → Bots 里确认没有打开「Block AI bots / AI Scrapers and Crawlers」，AI Crawl Control 没有把 GPTBot、ClaudeBot、PerplexityBot 等设为拦截；「Managed robots.txt」保持关闭（否则会改写我们的 robots.txt）。
 - 分享卡片预览：微信里发链接看卡片；[opengraph.xyz](https://www.opengraph.xyz/)、X Card Validator、Facebook Sharing Debugger（改了图要在 Facebook 里「重新抓取」）。
@@ -202,3 +202,27 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 - 本地验证：构建 → `vite preview` → `curl -sI` 看状态码；旧 HTML + 新构建：先存一份首页 HTML，改代码重新构建并预览，用 Playwright 把首页换成旧 HTML，旧分包应当从 R2 返回（响应头 `x-pg-archived`）。
 
 **Google Search Console 里确认**：网址检查 → 输入 `https://papergenerals.com/` → 「测试实际网址」→「查看已测试的网页」：截图里有棋盘和标题、HTML 里没有「Something went wrong」、「更多信息」里页面资源没有大片「无法加载」→ 「请求编入索引」。`/zh` 同样做一遍。搜索结果里的摘要要等 Google 重新渲染后才会换（几天到几周）。
+
+## 13. IndexNow（必应、Yandex 等的主动推送）
+
+> 2026-11-11（#21）。[IndexNow](https://www.indexnow.org/documentation) 是必应、Yandex、Seznam、Naver 等共用的协议：网站把新增或改动的网址 POST 给 `api.indexnow.org`，各家共享，比等爬虫快得多。Google 和百度不用它（Google 看 sitemap 和 GSC，百度用资源平台）。
+
+| 项         | 做法                                                                                                                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| key        | `99a1cf9ca4a422fbbc7379d66fa34978`（32 位十六进制）。不是机密：常量 `INDEXNOW_KEY`（`src/server/indexnow.ts`）+ 静态文件 `public/<key>.txt`（内容就是 key），单测和 `seo-check` 保证两处一致 |
+| 什么时候推 | Worker 的 cron（`wrangler.toml` `[triggers]`，每 30 分钟，和旧构建归档同一个 cron、互不影响）。部署后最多 30 分钟推出去                                                                      |
+| 推什么     | `SEO_PAGES` × 英中的绝对网址（和 sitemap 一样）里**新增的、`lastmod` 变了的**，加上从 `SEO_PAGES` 删掉的（让搜索引擎回来看到 404 / noindex）。第一次全推。没变化就不发请求（只读一次 R2）    |
+| 记在哪     | R2 `indexnow/state.json`：上次被接受的 `{网址: lastmod}`、时间、状态码；`indexnow/last-attempt.json`：最近一次尝试（时间、状态码、网址数、成功与否、说明）                                   |
+| 开关       | `[vars] INDEXNOW = "1"`，只在生产的顶层配置里（`[env.development.vars]` 没有），所以本地 / 开发环境永远不推                                                                                  |
+
+- **只有 200 / 202 才写 `state.json`**，失败的下一轮重试：网络错误、5xx 下一个 cron 就重试；429（太频繁）等 2 小时；400 / 403（key 不对）/ 422（网址不属于这个域名或 key 不匹配）等 24 小时（不会自己好，要看日志修）。推送前先读一下自己的 `/<key>.txt`，不对就不推（记 `key-file`，1 小时后再试）。
+- **所以：页面内容真的改了就改 `lastmod`**（§6）——这既是 sitemap 的 lastmod，也是 IndexNow 推不推的依据。只改代码不改 lastmod，不推（符合 IndexNow「只推真的变了的网址」的要求，乱推会被降低信任）。
+- 想强制全部重推：删掉 R2 里的 `indexnow/state.json`（`wrangler r2 object delete papergenerals/indexnow/state.json --remote`），下一个 cron 全推。
+- 本地不会推：`vite preview` 不跑 cron。单测（`src/server/__tests__/indexnow.test.ts`）用假的 fetch 和 R2 覆盖：首次全推、只推变化、各状态码的重试和等待、key 文件不对不推、超过 1 万条分批。
+
+**上线后怎么看**：
+
+1. `curl https://papergenerals.com/99a1cf9ca4a422fbbc7379d66fa34978.txt` 返回 key；`seo-check --base https://papergenerals.com` 也会查。
+2. Cloudflare 控制台 → Workers → papergenerals → 日志（Observability），筛 `indexnow`：成功是 `indexnow { ok: true, status: 200, submitted: 58 }`（或 202：key 还在验证中，也算成功），失败是 warn。
+3. R2 → `papergenerals` → `indexnow/last-attempt.json`。
+4. Bing Webmaster Tools → IndexNow：能看到推送的网址和时间（一般几小时到一天后出现）。
