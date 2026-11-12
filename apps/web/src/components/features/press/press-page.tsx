@@ -146,7 +146,11 @@ export function PressPage() {
 
       <ArticleSection heading={c.toc.about} id="about">
         <p className={`mt-4 ${PROSE}`}>{c.about.intro}</p>
-        {(["en50", "en150", "en300", "zhShort", "zhLong"] as const).map((k) => (
+        {/* Chinese page: the Chinese descriptions first. */}
+        {(locale === "zh"
+          ? (["zhShort", "zhLong", "en50", "en150", "en300"] as const)
+          : (["en50", "en150", "en300"] as const)
+        ).map((k) => (
           <CopyBlock
             key={k}
             label={c.about[k].value}
@@ -155,6 +159,14 @@ export function PressPage() {
             text={c.texts[k].value}
           />
         ))}
+        {locale === "en" && (
+          <p className={`mt-4 ${PROSE_SM}`}>
+            {c.zhElsewhere}{" "}
+            <a className={LINK_CLASS} href="/zh/press#about" hrefLang="zh">
+              {c.zhElsewhereLink}
+            </a>
+          </p>
+        )}
       </ArticleSection>
 
       <ArticleSection heading={c.toc.logos} id="logos">
