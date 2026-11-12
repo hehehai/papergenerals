@@ -145,6 +145,10 @@ const aboutPageContent = {
         en: "Privacy policy",
       }),
       terms: t({ zh: "服务条款", en: "Terms of service" }),
+      press: t({
+        zh: "媒体素材（简介、logo、截图）",
+        en: "Press kit (descriptions, logo, screenshots)",
+      }),
     },
   },
 } satisfies Dictionary;

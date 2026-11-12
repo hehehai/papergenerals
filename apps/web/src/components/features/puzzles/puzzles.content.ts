@@ -156,6 +156,7 @@ const puzzlesPage = {
         }),
       },
       copy: t({ zh: "复制代码", en: "Copy code" }),
+      copyText: t({ zh: "复制", en: "Copy" }),
       copied: t({ zh: "已复制", en: "Copied" }),
       preview: t({ zh: "放到网页里是这样的：", en: "This is how it looks:" }),
     },

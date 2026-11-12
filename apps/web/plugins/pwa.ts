@@ -53,6 +53,8 @@ const SKIP_STATIC = [
   /^\/robots\.txt$/,
   /^\/images\/og[./]/,
   /^\/images\/email\//,
+  // the press kit (/press): screenshots and a zip, only for who asks
+  /^\/press\//,
 ];
 
 /** Route chunks user pages never load. */

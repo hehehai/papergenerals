@@ -19,6 +19,9 @@
 # The printables (/printables): fixed names, remade when a sheet changes.
 /printables/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# The press kit (/press): fixed names, remade by scripts/press-kit.mjs.
+/press/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /cursors/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon.svg

@@ -67,6 +67,7 @@ const siteLayoutContent = {
       }),
       privacy: t({ zh: "隐私政策", en: "Privacy" }),
       terms: t({ zh: "服务条款", en: "Terms" }),
+      press: t({ zh: "媒体素材", en: "Press kit" }),
       madeBy: t({ zh: "作者", en: "Made by" }),
       motto: t({
         zh: "落子无悔，纸上谈兵。",

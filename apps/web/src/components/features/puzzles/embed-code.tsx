@@ -8,17 +8,20 @@ import { embedCode, type EmbedVariant } from "@/lib/embed";
 import { toLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { ISLAND_BUTTON } from "../content/board-island";
-import { H4 } from "../content/typography";
+import { H4, PROSE_SM } from "../content/typography";
 
 /** A block of text to copy (code, a link) with its 「复制」 button. */
 export function CopyBlock({
   label,
   text,
   testId,
+  prose = false,
 }: {
   label: string;
   text: string;
   testId?: string;
+  /** Words to copy (a description), not code: the reading face. */
+  prose?: boolean;
 }) {
   const c = useIntlayer("puzzles-page").embed;
   const [copied, setCopied] = useState(false);
@@ -40,15 +43,27 @@ export function CopyBlock({
           onClick={() => void copy()}
           type="button"
         >
-          {copied ? `✓ ${c.copied.value}` : c.copy}
+          {copied ? `✓ ${c.copied.value}` : prose ? c.copyText : c.copy}
         </button>
       </div>
-      <pre
-        className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-sm border-[1.5px] border-[rgb(47_43_58/0.35)] border-dashed bg-white/80 px-4 py-3 font-mono text-[0.9rem] text-ink leading-relaxed"
-        data-testid={testId}
-      >
-        <code>{text}</code>
-      </pre>
+      {prose ? (
+        <p
+          className={cn(
+            "mt-2 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.35)] border-dashed bg-white/80 px-4 py-3",
+            PROSE_SM
+          )}
+          data-testid={testId}
+        >
+          {text}
+        </p>
+      ) : (
+        <pre
+          className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-sm border-[1.5px] border-[rgb(47_43_58/0.35)] border-dashed bg-white/80 px-4 py-3 font-mono text-[0.9rem] text-ink leading-relaxed"
+          data-testid={testId}
+        >
+          <code>{text}</code>
+        </pre>
+      )}
     </div>
   );
 }

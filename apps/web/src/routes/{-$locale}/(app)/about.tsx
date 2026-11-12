@@ -230,6 +230,12 @@ function AboutComponent() {
             >
               {c.maker.terms}
             </LocalizedLink>
+            <LocalizedLink
+              className="dd-focus font-read text-crayon-blue text-sm underline decoration-dashed underline-offset-4"
+              to="/press"
+            >
+              {c.maker.press}
+            </LocalizedLink>
           </div>
         </section>
       </div>

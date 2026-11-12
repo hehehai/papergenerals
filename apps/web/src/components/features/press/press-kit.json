@@ -1,0 +1,25 @@
+{
+  "zip": 6719478,
+  "files": {
+    "about-en.txt": 3798,
+    "about-zh.txt": 2453,
+    "logo/paper-generals-logo-1024.png": 79312,
+    "logo/paper-generals-logo-512.png": 36859,
+    "logo/paper-generals-logo.svg": 1001,
+    "logo/paper-generals-wordmark-en.png": 57701,
+    "logo/paper-generals-wordmark-zh.png": 53750,
+    "og-en.jpg": 136809,
+    "og-zh.jpg": 137495,
+    "screenshots/home-en.jpg": 686467,
+    "screenshots/home-zh.jpg": 712817,
+    "screenshots/learn.jpg": 661117,
+    "screenshots/m-home.jpg": 564441,
+    "screenshots/m-play.jpg": 425250,
+    "screenshots/m-puzzles.jpg": 472645,
+    "screenshots/play-2d.jpg": 580418,
+    "screenshots/play-3d.jpg": 591661,
+    "screenshots/printables.jpg": 510594,
+    "screenshots/puzzles.jpg": 475358,
+    "screenshots/workshop.jpg": 530533
+  }
+}

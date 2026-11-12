@@ -13,10 +13,14 @@ import { createPageMeta } from "@/lib/seo";
  * frame it (server/security-headers.ts).
  */
 export const Route = createFileRoute("/{-$locale}/embed/puzzle")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    variant: embedVariant(search.variant),
-  }),
-  loaderDeps: ({ search }) => ({ variant: search.variant }),
+  // (an address without ?variant= is served as is: chess, no redirect)
+  validateSearch: (
+    search: Record<string, unknown>
+  ): { variant?: "chess" | "xiangqi" } =>
+    search.variant === "chess" || search.variant === "xiangqi"
+      ? { variant: search.variant }
+      : {},
+  loaderDeps: ({ search }) => ({ variant: embedVariant(search.variant) }),
   component: function EmbedPuzzleRoute() {
     const { puzzle, day } = Route.useLoaderData();
     return <PuzzleEmbed day={day} puzzle={puzzle} />;

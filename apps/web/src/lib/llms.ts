@@ -101,6 +101,7 @@ function texts(locale: AppLocale) {
     printables: getIntlayer("printables-page", locale),
     lunar: getIntlayer("lunar-new-year-page", locale),
     puzzles: getIntlayer("puzzles-page", locale),
+    press: getIntlayer("press-page", locale),
   };
 }
 
@@ -162,6 +163,7 @@ function pageLinks(locale: AppLocale): string[] {
     "",
     line(t.faq.title, "/faq", t.faq.meta.description),
     line(t.about.titlePrefix, "/about", t.about.meta.description),
+    line(t.press.title, "/press", t.press.meta.description),
     line(t.privacy.title, "/privacy", t.privacy.meta.description),
     line(t.terms.title, "/terms", t.terms.meta.description),
     ...site.authorLinks.map(

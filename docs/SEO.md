@@ -33,6 +33,7 @@
 | `/printables`                  | 免费打印：象棋纸棋盘、棋子、涂色页和证书              | Free printables: xiangqi & chess boards, pieces, certificates | `learn`    | + **CollectionPage**、**ItemList**（DigitalDocument × PDF）、BreadcrumbList       | 整页：每份资料的预览图、说明、A4 / Letter 下载链接                                    |
 | `/lunar-new-year`              | 春节和孩子下象棋：家庭和中文学校活动                  | Lunar New Year xiangqi activities for kids and classrooms     | `learn`    | + **Article**、BreadcrumbList                                                     | 整页 + 课堂流程 + 春节版纸象棋的下载链接                                              |
 | `/puzzles`                     | 每日一题：象棋和国际象棋小谜题                        | Daily chess & xiangqi puzzles, free                           | `learn`    | + **LearningResource**、BreadcrumbList                                            | 整页 + 今天两道题（说明、SVG 局面图、折叠答案）；每天换（UTC）                        |
+| `/press`                       | 媒体素材：简介、logo 和截图                           | Press kit: logo, screenshots, descriptions                    | `home`     | + BreadcrumbList（首页 › 关于 › 媒体素材）                                        | 整页：事实、5 段可复制简介、logo、分享图、11 张截图、zip、作者、怎么链接、嵌入代码    |
 
 每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3），以及两个图标：`/favicon.svg` 和 `/favicon.ico`（16 / 32 / 48 px，给必应、RSS 阅读器和老浏览器；由 `favicon.svg` 生成：`node scripts/pwa-icons.mjs --favicon`）。
 
@@ -240,3 +241,12 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 - 推荐尺寸（`lib/embed.ts` `EMBED_SIZE`）：国际象棋 400×620，象棋 400×680；`max-width:100%`，手机上窄一点也放得下。复制用的代码由 `embedCode()` 生成，`/puzzles` 最后一节「把每日一题放到你的网站」和 `/press` 都用它（`EmbedCode` 组件，带「复制代码」按钮）。
 - 体积：打开小窗口下载的东西和 `/puzzles` 的 2D 棋盘一样（React、主包、2D 棋盘和规则代码，不含 three.js），数字见 threads/22.md。
 - 检查：`content/__tests__/puzzle-embed.test.ts`（选题、跨日换题、代码）、`security-headers.test.ts`（只有 embed 能被 iframe）、`locale-routing.test.ts`（不跳转、不写 cookie）、`seo-check.mjs`（线上 / 预览：头、noindex、没有 cookie、链接、其他页面仍禁止 iframe）。
+
+## 15. 媒体素材页（`/press`）
+
+> 2026-11-12（项目 threads/22.md，外链计划 threads/20.md §6–7）。所有外联、目录提交、媒体联系都指向这一页。
+
+- 页面：`routes/{-$locale}/(app)/press.tsx` → `components/features/press/press-page.tsx`，字典 `press-page`。入口：页脚「关于」一栏「媒体素材 / Press kit」、关于页底部。`SEO_PAGES` 有它（lastmod 改简介时改），llms.txt「关于」一节有链接。Organization 的 JSON-LD **不加 `sameAs`**（还没有品牌账号）。
+- 内容：一眼看懂（事实）、简介（英文约 50 / 150 / 300 词，中文短 / 长，**两种语言的页面都显示全部五段**，字典里不用 `t()`）、logo（兵字 SVG、透明 PNG 512 / 1024、带中英文名字的横版 PNG）、分享图（首页 OG 中英）、截图（电脑 8 张 2560×1600、手机 3 张 1170×2532，JPEG；页面上显示 640 宽的 WebP 小图）、作者和联系方式、怎么链接（推荐链接文字 = 品牌名；可复制的 HTML）、每日一题嵌入代码（§14）、使用说明。
+- **数字以代码为准**：四个难度、课程 19 / 20 步、九盘名局、十份打印资料（A4 和 US Letter 共 20 个 PDF）、十二套手绘套装、每种棋 400 多道题。改了这些功能就改字典里的简介和事实，再跑一次 `press-kit.mjs`（zip 里的 about-*.txt 来自字典）。
+- 文件：`public/press/`（`logo/`、`screenshots/`、`og-<en|zh>.jpg`、`about-<en|zh>.txt`、`paper-generals-press-kit.zip`），由 `apps/web/scripts/press-kit.mjs` 生成（生产构建 + `vite preview`，Playwright 截图，浏览器里编码 JPEG / WebP，自己写 zip，不需要别的工具）；它还写 `components/features/press/press-kit.json`（每个文件的大小，页面显示用）。`--only logo|shots|zip` 只做一部分。截图前设了 2D 画质 / 一次性提示已看过等本机设置，见脚本。

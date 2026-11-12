@@ -96,6 +96,9 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/faq">
                 {c.footer.faq}
               </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/press">
+                {c.footer.press}
+              </LocalizedLink>
               {site.billingEnabled && (
                 <LocalizedLink className={linkClassName} to="/prices">
                   {c.nav.pricing}

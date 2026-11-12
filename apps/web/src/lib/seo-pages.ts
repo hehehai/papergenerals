@@ -65,9 +65,16 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/about",
-    lastmod: "2026-11-06",
+    lastmod: "2026-11-12",
     changefreq: "monthly",
     priority: 0.6,
+  },
+  // 媒体素材 (docs/SEO.md §15): descriptions, logo, screenshots, how to link.
+  {
+    path: "/press",
+    lastmod: "2026-11-12",
+    changefreq: "monthly",
+    priority: 0.4,
   },
   // Content pages (docs/内容页开发.md).
   {

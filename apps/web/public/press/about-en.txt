@@ -1,0 +1,31 @@
+Paper Generals (纸上谈兵) — press kit
+
+Name: Paper Generals (纸上谈兵 in Chinese)
+Website: https://papergenerals.com (English) · https://papergenerals.com/zh (Chinese)
+What it is: A website for playing chess and xiangqi (Chinese chess) in the browser, hand-drawn on notebook paper
+Features: Play the computer (four levels) or a friend with a link; two beginner courses; daily puzzles; nine famous games; ten printables; draw your own pieces
+Price: Free; only the AI touch-up needs an account and has a daily limit
+Platforms: Any browser on phones, tablets and computers, nothing to download; installable
+Languages: English and Chinese
+Online since: 20 October 2026
+Made by: Independent developer hehehai
+
+About 50 words
+Paper Generals is a free website for playing chess and xiangqi (Chinese chess) on hand-drawn notebook paper. Play the computer or a friend with a link, learn with beginner lessons and daily puzzles, print free worksheets, and draw your own pieces. Nothing to download, no sign-up needed, in English and Chinese.
+
+About 150 words
+Paper Generals is a free website for playing chess and xiangqi (Chinese chess) on hand-drawn notebook paper. Play the computer or a friend with a link, learn with beginner lessons and daily puzzles, print free worksheets, and draw your own pieces. Nothing to download, no sign-up needed, in English and Chinese. The computer has four levels, with take-backs and hints. Two step-by-step courses (19 steps for xiangqi, 20 for chess) end with a game that earns a certificate. There is a new chess puzzle and a new xiangqi puzzle every day, and nine famous games to replay move by move. Ten printables, from boards to coloring pages, are free to print at home or at school. In the Piece Workshop you can draw every piece yourself; an optional AI touch-up needs an account and has a daily limit. Made by independent developer hehehai.
+
+About 300 words
+Paper Generals is a free website for playing chess and xiangqi (Chinese chess) on hand-drawn notebook paper. Play the computer or a friend with a link, learn with beginner lessons and daily puzzles, print free worksheets, and draw your own pieces. Nothing to download, no sign-up needed, in English and Chinese. The computer has four levels, with take-backs and hints. Two step-by-step courses (19 steps for xiangqi, 20 for chess) end with a game that earns a certificate. There is a new chess puzzle and a new xiangqi puzzle every day, and nine famous games to replay move by move. Ten printables, from boards to coloring pages, are free to print at home or at school. In the Piece Workshop you can draw every piece yourself; an optional AI touch-up needs an account and has a daily limit. Made by independent developer hehehai. It started from a simple wish: chess and xiangqi that feel as easy as doodling with a friend in a notebook. It is made for children and parents first, so it is free, runs in the browser on phones, tablets and computers, and lets you play as a guest. A room link is all a friend needs to join, so a grandparent and a grandchild can play from different cities. Few sites offer both games side by side, in two languages, with pieces you can draw yourself. There are also twelve ready-made hand-drawn piece sets, and the site installs like an app. Everything is drawn in code in a colored-pencil style, with no stock pictures; the computer opponents are engines written for the site, and the 3D board uses Three.js. It runs on Cloudflare and has been online since October 2026.
+
+Maker: hehehai
+Email: york@papergenerals.com
+GitHub: https://github.com/hehehai
+X: https://x.com/York_981
+Press kit: https://papergenerals.com/press
+
+How to link to us
+Link text: Paper Generals
+URL: https://papergenerals.com
+HTML: <a href="https://papergenerals.com">Paper Generals</a>
