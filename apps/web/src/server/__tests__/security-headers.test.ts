@@ -94,6 +94,8 @@ describe("security headers", () => {
       "/puzzles",
       "/press",
       "/embedded",
+      "/embed/nope",
+      "/zh/embed",
       "/en/embed/puzzle",
       "/r/ABCD",
     ]) {

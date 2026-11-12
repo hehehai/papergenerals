@@ -43,7 +43,6 @@ const puzzleEmbed = {
       chess: t({ zh: "国际象棋", en: "Chess" }),
     },
     hintLabel: t({ zh: "提示", en: "Hint" }),
-    answerLabel: t({ zh: "答案", en: "Answer" }),
     hints: {
       "1": t({
         zh: "先找出所有能将军的走法，再看哪一步让对方躲不开、挡不住、吃不掉。",

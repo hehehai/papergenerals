@@ -12,7 +12,8 @@
  *   install prompt, no toasts;
  * - search: noindex (meta and X-Robots-Tag), Disallowed in robots.txt.
  */
-export const EMBED_PATH = /^(?:\/zh)?\/embed(?:\/|$)/;
+/** Only the pages that are widgets (not every address under /embed/, like a 404). */
+export const EMBED_PATH = /^(?:\/zh)?\/embed\/puzzle$/;
 
 export const isEmbedPath = (path: string) => EMBED_PATH.test(path);
 
@@ -27,8 +28,8 @@ export const EMBED_SIZE: Record<
   EmbedVariant,
   { width: number; height: number }
 > = {
-  chess: { width: 400, height: 620 },
-  xiangqi: { width: 400, height: 680 },
+  chess: { width: 400, height: 640 },
+  xiangqi: { width: 400, height: 700 },
 };
 
 /** The iframe code people copy (from /puzzles and /press). */

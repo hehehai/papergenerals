@@ -40,9 +40,9 @@ Disallow: /zh/404
 Disallow: /dev
 Disallow: /zh/dev
 
-# Widgets for other sites' iframes (today's puzzle; noindex)
-Disallow: /embed/
-Disallow: /zh/embed/
+# The iframe widgets (/embed/puzzle, /zh/embed/puzzle) are not blocked here:
+# they say noindex themselves (meta + X-Robots-Tag), which a crawler can only
+# read if it may fetch them.
 
 # Admin, API, server functions, uploaded pictures and lesson audio
 Disallow: /panel

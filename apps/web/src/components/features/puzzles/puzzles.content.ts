@@ -158,7 +158,6 @@ const puzzlesPage = {
       copy: t({ zh: "复制代码", en: "Copy code" }),
       copyText: t({ zh: "复制", en: "Copy" }),
       copied: t({ zh: "已复制", en: "Copied" }),
-      preview: t({ zh: "放到网页里是这样的：", en: "This is how it looks:" }),
     },
     sections: {
       how: [
@@ -237,8 +236,8 @@ const puzzlesPage = {
           en: "Chess clubs, schools, teachers and parents can put a small daily puzzle box on their own site or blog. It changes by itself every day, and readers solve it right on your page — wrong moves are explained, and the answer is one tap away. Free, no sign-up, no need to ask us.",
         }),
         t({
-          zh: "把下面的代码贴进网页的 HTML 里就行（博客后台一般叫「自定义 HTML」或「嵌入」）。小窗口用 2D 棋盘，不放广告，不用 cookie，也不记录读者做了哪些题；底部有一行「每日一题 · 纸上谈兵」的链接，请保留。中文版把地址里的 /embed 换成 /zh/embed。",
-          en: "Paste the code below into your page's HTML (in most blog editors: a “Custom HTML” or “Embed” block). The box uses a 2D board, shows no ads, sets no cookies and keeps no record of your readers. Please keep the “Daily puzzle by Paper Generals” link at the bottom. For the Chinese version, change /embed to /zh/embed in the address.",
+          zh: "把下面的代码贴进网页的 HTML 里就行（博客后台一般叫「自定义 HTML」或「嵌入」）。小窗口用 2D 棋盘，不放广告，不用 cookie，也不记录读者做了哪些题；底部有一行「每日一题 · 纸上谈兵」的小链接，链回我们的网站。中文版把地址里的 /embed 换成 /zh/embed。",
+          en: "Paste the code below into your page's HTML (in most blog editors: a “Custom HTML” or “Embed” block). The box uses a 2D board, shows no ads, sets no cookies, and doesn't track your readers or save what they solve. At the bottom is a small “Daily puzzle by Paper Generals” link back to us. For the Chinese version, change /embed to /zh/embed in the address.",
         }),
       ],
     },

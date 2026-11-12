@@ -72,6 +72,11 @@ export interface IslandProps {
   newTab?: boolean;
   /** No 「从这个局面和电脑接着下」 row (the embed widget: room is short). */
   noAi?: boolean;
+  /**
+   * The first message only says how to move (「点一个棋子…」), not whose turn
+   * it is: the embed widget's heading already says 「红方先走，…」.
+   */
+  tapOnly?: boolean;
 }
 
 /** The frame both the stand-in and the live board use (same size). */
@@ -269,6 +274,7 @@ export function IslandControls({
 function useStartMessage(props: IslandProps): string {
   const c = useIntlayer("content-ui").island;
   if (props.mode.kind === "replay") return c.atStart.value;
+  if (props.tapOnly) return c.hintTap.value;
   const side =
     c.sides[fenTurn(props.fen)][props.variant as "xiangqi" | "chess"].value;
   return `${c.yourMove({ side }).value} ${c.hintTap.value}`;

@@ -56,6 +56,9 @@ describe("embed widget", () => {
     expect(isEmbedPath("/zh/embed/puzzle")).toBe(true);
     for (const p of [
       "/embedded",
+      "/embed/nope",
+      "/embed/puzzle/x",
+      "/zh/embed",
       "/puzzles",
       "/en/embed/puzzle",
       "/x/embed/puzzle",
@@ -67,7 +70,7 @@ describe("embed widget", () => {
   it("the iframe code people copy", () => {
     const code = embedCode("xiangqi", "zh", "Daily xiangqi puzzle");
     expect(code).toBe(
-      '<iframe src="https://papergenerals.com/zh/embed/puzzle?variant=xiangqi" width="400" height="680" title="Daily xiangqi puzzle" loading="lazy" style="border:0;max-width:100%"></iframe>'
+      '<iframe src="https://papergenerals.com/zh/embed/puzzle?variant=xiangqi" width="400" height="700" title="Daily xiangqi puzzle" loading="lazy" style="border:0;max-width:100%"></iframe>'
     );
     expect(
       embedCode("chess", "en", "Daily chess puzzle · Paper Generals")

@@ -283,7 +283,9 @@ export default function BoardIslandLive({
   const message =
     mode.kind === "puzzle"
       ? {
-          turn: `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
+          turn: props.tapOnly
+            ? c.hintTap.value
+            : `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
           right:
             mode.goal === "material"
               ? c.rightPiece.value

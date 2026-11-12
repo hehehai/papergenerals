@@ -990,11 +990,15 @@ const expectedUrls = new Set(
             "/robots.txt",
             `blocks the public page ${localized(page.path, l)}`
           );
-    for (const p of NOINDEX_PREFIXES)
+    for (const p of NOINDEX_PREFIXES.filter((p) => p !== "/embed/"))
       for (const l of p === "/offline" ? [DEFAULT_LOCALE] : LOCALES)
         // one offline page for both
         if (allowed(localized(p, l)))
           fail("/robots.txt", `doesn't disallow ${localized(p, l)}`);
+    // The iframe widgets are noindex by meta / header: crawlers must be let in.
+    for (const p of ["/embed/puzzle", "/zh/embed/puzzle"])
+      if (!allowed(p))
+        fail("/robots.txt", `blocks ${p} (its noindex can't be read)`);
     // Old English addresses must stay crawlable: they 301 to the new ones.
     for (const page of SEO_PAGES) {
       const old = page.path === "/" ? "/en" : `/en${page.path}`;

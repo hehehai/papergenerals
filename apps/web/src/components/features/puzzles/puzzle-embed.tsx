@@ -53,9 +53,16 @@ export function PuzzleEmbed({
     };
     window.addEventListener("focus", check);
     document.addEventListener("visibilitychange", onVisible);
+    // Open and untouched past 00:00 UTC: the new puzzle comes by itself.
+    const next = new Date(`${day}T00:00:00Z`).getTime() + 86_400_000;
+    const timer = window.setTimeout(
+      check,
+      Math.min(Math.max(next - Date.now() + 1000, 1000), 2_147_000_000)
+    );
     return () => {
       window.removeEventListener("focus", check);
       document.removeEventListener("visibilitychange", onVisible);
+      window.clearTimeout(timer);
     };
   }, [day, router]);
 
@@ -90,14 +97,6 @@ export function PuzzleEmbed({
                     {c.hints[level]}
                   </p>
                 </details>
-                <details>
-                  <summary className="cursor-pointer font-medium">
-                    {c.answerLabel}
-                  </summary>
-                  <p className="mt-1" data-testid="puzzle-answer">
-                    <strong>{puzzle.answer[locale]}</strong>
-                  </p>
-                </details>
               </div>
             }
             fen={puzzle.fen}
@@ -111,6 +110,7 @@ export function PuzzleEmbed({
             }}
             newTab
             noAi
+            tapOnly
             onSolved={() => setSolved(true)}
             picture={
               <PositionDiagram
