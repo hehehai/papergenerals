@@ -6,35 +6,15 @@
  * open past midnight).
  */
 import { createServerFn } from "@tanstack/react-start";
-import { dailyPuzzle, isDay, utcDay } from "@/content/puzzles/daily";
-import type { PuzzleView } from "@/content/puzzles/library";
+import { isDay, utcDay } from "@/content/puzzles/daily";
+import { type DailyPuzzles, dailyPuzzlesOf } from "@/content/puzzles/today";
 
-export interface DailyPuzzles {
-  day: string;
-  xiangqi: PuzzleView;
-  chess: PuzzleView;
-}
+export type { DailyPuzzles };
 
 export const getDailyPuzzles = createServerFn({ method: "GET" })
   .validator((data: { day?: string } | undefined) => ({
     day: isDay(data?.day) ? data.day : undefined,
   }))
-  .handler(async ({ data }): Promise<DailyPuzzles> => {
-    const day = data.day ?? utcDay();
-    const [{ puzzleView }, chess, xiangqi] = await Promise.all([
-      import("@/content/puzzles/library"),
-      import("@/content/puzzles/chess.json"),
-      import("@/content/puzzles/xiangqi.json"),
-    ]);
-    return {
-      day,
-      xiangqi: puzzleView(
-        "xiangqi",
-        dailyPuzzle(xiangqi.default.puzzles as never, day)
-      ),
-      chess: puzzleView(
-        "chess",
-        dailyPuzzle(chess.default.puzzles as never, day)
-      ),
-    };
-  });
+  .handler(async ({ data }): Promise<DailyPuzzles> =>
+    dailyPuzzlesOf(data.day ?? utcDay())
+  );

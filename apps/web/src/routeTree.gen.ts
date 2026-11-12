@@ -47,6 +47,7 @@ import { Route as Char123LocaleChar125authSigninRouteImport } from './routes/{-$
 import { Route as Char123LocaleChar125authSignupRouteImport } from './routes/{-$locale}/(auth)/signup'
 import { Route as Char123LocaleChar125authVerifyEmailRouteImport } from './routes/{-$locale}/(auth)/verify-email'
 import { Route as Char123LocaleChar125DevPrintRouteImport } from './routes/{-$locale}/dev.print'
+import { Route as Char123LocaleChar125EmbedPuzzleRouteImport } from './routes/{-$locale}/embed.puzzle'
 import { Route as Char123LocaleChar125RCodeRouteImport } from './routes/{-$locale}/r.$code'
 import { Route as Char123LocaleChar125appuserAccountRouteRouteImport } from './routes/{-$locale}/(app)/(user)/account/route'
 import { Route as Char123LocaleChar125appuserFeedbackRouteImport } from './routes/{-$locale}/(app)/(user)/feedback'
@@ -289,6 +290,12 @@ const Char123LocaleChar125DevPrintRoute =
     path: '/dev/print',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125EmbedPuzzleRoute =
+  Char123LocaleChar125EmbedPuzzleRouteImport.update({
+    id: '/embed/puzzle',
+    path: '/embed/puzzle',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125RCodeRoute =
   Char123LocaleChar125RCodeRouteImport.update({
     id: '/r/$code',
@@ -493,6 +500,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/signup': typeof Char123LocaleChar125authSignupRoute
   '/{-$locale}/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
   '/{-$locale}/dev/print': typeof Char123LocaleChar125DevPrintRoute
+  '/{-$locale}/embed/puzzle': typeof Char123LocaleChar125EmbedPuzzleRoute
   '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/panel/': typeof adminPanelIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125appIndexRoute
@@ -558,6 +566,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/signup': typeof Char123LocaleChar125authSignupRoute
   '/{-$locale}/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
   '/{-$locale}/dev/print': typeof Char123LocaleChar125DevPrintRoute
+  '/{-$locale}/embed/puzzle': typeof Char123LocaleChar125EmbedPuzzleRoute
   '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/panel': typeof adminPanelIndexRoute
   '/{-$locale}/feedback': typeof Char123LocaleChar125appuserFeedbackRoute
@@ -625,6 +634,7 @@ export interface FileRoutesById {
   '/{-$locale}/(auth)/signup': typeof Char123LocaleChar125authSignupRoute
   '/{-$locale}/(auth)/verify-email': typeof Char123LocaleChar125authVerifyEmailRoute
   '/{-$locale}/dev/print': typeof Char123LocaleChar125DevPrintRoute
+  '/{-$locale}/embed/puzzle': typeof Char123LocaleChar125EmbedPuzzleRoute
   '/{-$locale}/r/$code': typeof Char123LocaleChar125RCodeRoute
   '/(admin)/panel/': typeof adminPanelIndexRoute
   '/{-$locale}/(app)/': typeof Char123LocaleChar125appIndexRoute
@@ -693,6 +703,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/signup'
     | '/{-$locale}/verify-email'
     | '/{-$locale}/dev/print'
+    | '/{-$locale}/embed/puzzle'
     | '/{-$locale}/r/$code'
     | '/panel/'
     | '/{-$locale}/'
@@ -758,6 +769,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/signup'
     | '/{-$locale}/verify-email'
     | '/{-$locale}/dev/print'
+    | '/{-$locale}/embed/puzzle'
     | '/{-$locale}/r/$code'
     | '/panel'
     | '/{-$locale}/feedback'
@@ -824,6 +836,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(auth)/signup'
     | '/{-$locale}/(auth)/verify-email'
     | '/{-$locale}/dev/print'
+    | '/{-$locale}/embed/puzzle'
     | '/{-$locale}/r/$code'
     | '/(admin)/panel/'
     | '/{-$locale}/(app)/'
@@ -1132,6 +1145,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/print'
       fullPath: '/{-$locale}/dev/print'
       preLoaderRoute: typeof Char123LocaleChar125DevPrintRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/embed/puzzle': {
+      id: '/{-$locale}/embed/puzzle'
+      path: '/embed/puzzle'
+      fullPath: '/{-$locale}/embed/puzzle'
+      preLoaderRoute: typeof Char123LocaleChar125EmbedPuzzleRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/r/$code': {
@@ -1504,6 +1524,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125authRouteRoute: typeof Char123LocaleChar125authRouteRouteWithChildren
   Char123LocaleChar125AiRoute: typeof Char123LocaleChar125AiRoute
   Char123LocaleChar125DevPrintRoute: typeof Char123LocaleChar125DevPrintRoute
+  Char123LocaleChar125EmbedPuzzleRoute: typeof Char123LocaleChar125EmbedPuzzleRoute
   Char123LocaleChar125RCodeRoute: typeof Char123LocaleChar125RCodeRoute
 }
 
@@ -1515,6 +1536,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
       Char123LocaleChar125authRouteRouteWithChildren,
     Char123LocaleChar125AiRoute: Char123LocaleChar125AiRoute,
     Char123LocaleChar125DevPrintRoute: Char123LocaleChar125DevPrintRoute,
+    Char123LocaleChar125EmbedPuzzleRoute: Char123LocaleChar125EmbedPuzzleRoute,
     Char123LocaleChar125RCodeRoute: Char123LocaleChar125RCodeRoute,
   }
 

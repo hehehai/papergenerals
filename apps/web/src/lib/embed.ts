@@ -1,0 +1,44 @@
+/**
+ * Pages other sites may show in an iframe (docs/SEO.md「可嵌入的每日一题」):
+ * today's puzzle at /embed/puzzle (English) and /zh/embed/puzzle.
+ *
+ * They differ from every other page in a few places:
+ * - security headers (server/security-headers.ts): any site may frame them
+ *   (no X-Frame-Options, CSP `frame-ancestors *`); all other pages stay
+ *   unframeable;
+ * - locale routing (locale-routing.ts): served in the language of the
+ *   address as is — no redirect by browser language, no language cookie;
+ * - the root layout (routes/__root.tsx): no analytics, no account, no
+ *   install prompt, no toasts;
+ * - search: noindex (meta and X-Robots-Tag), Disallowed in robots.txt.
+ */
+export const EMBED_PATH = /^(?:\/zh)?\/embed(?:\/|$)/;
+
+export const isEmbedPath = (path: string) => EMBED_PATH.test(path);
+
+/** The puzzle widget's variants (`?variant=`; chess by default). */
+export type EmbedVariant = "chess" | "xiangqi";
+
+export const embedVariant = (v: unknown): EmbedVariant =>
+  v === "xiangqi" ? "xiangqi" : "chess";
+
+/** Suggested iframe size (CSS px) of the widget, per variant. */
+export const EMBED_SIZE: Record<
+  EmbedVariant,
+  { width: number; height: number }
+> = {
+  chess: { width: 400, height: 620 },
+  xiangqi: { width: 400, height: 680 },
+};
+
+/** The iframe code people copy (from /puzzles and /press). */
+export function embedCode(
+  variant: EmbedVariant,
+  locale: "en" | "zh",
+  title: string,
+  origin = "https://papergenerals.com"
+): string {
+  const { width, height } = EMBED_SIZE[variant];
+  const path = `${locale === "zh" ? "/zh" : ""}/embed/puzzle?variant=${variant}`;
+  return `<iframe src="${origin}${path}" width="${width}" height="${height}" title="${title}" loading="lazy" style="border:0;max-width:100%"></iframe>`;
+}

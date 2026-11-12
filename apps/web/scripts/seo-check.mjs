@@ -31,6 +31,10 @@
  *   without Accept-Language gets the English page;
  * - /sitemap.xml = the public pages in both languages, lastmod, alternates;
  * - every route file is either public (seo-pages.ts) or noindex;
+ * - the 每日一题 widget (/embed/puzzle, /zh/embed/puzzle) may be framed (no
+ *   X-Frame-Options, `frame-ancestors *`), is noindex, sets no cookie, isn't
+ *   redirected by language and has a followed credit link to /puzzles;
+ *   other pages still can't be framed;
  * - /robots.txt allows every public page and the old /en/... addresses
  *   (so their 301 can be followed), disallows the noindex ones, points to
  *   the sitemap;
@@ -108,6 +112,9 @@ const NOINDEX_PAGES = [
   "/games/go/opera-game",
   "/no-such-page",
   "/zh/no-such-page",
+  // the iframe widgets (lib/embed.ts)
+  "/embed/puzzle?variant=chess",
+  "/zh/embed/puzzle?variant=xiangqi",
 ];
 
 const failures = [];
@@ -795,6 +802,70 @@ for (const url of NOINDEX_PAGES) {
   if (doc.links.some((l) => l.rel === "canonical"))
     fail(url, "noindex page with a canonical");
 }
+// ------------------------------------------------------------- embeds
+// The 每日一题 widget (lib/embed.ts): any site may frame it, nothing else may;
+// today's puzzle in the HTML; a followed credit link to /puzzles; no cookie;
+// no language redirect.
+for (const [url, locale, variant] of [
+  ["/embed/puzzle?variant=chess", "en", "chess"],
+  ["/embed/puzzle?variant=xiangqi", "en", "xiangqi"],
+  ["/zh/embed/puzzle?variant=xiangqi", "zh", "xiangqi"],
+  ["/zh/embed/puzzle", "zh", "chess"],
+]) {
+  // a browser of the other language: still no redirect
+  const { res, body } = await get(BASE + url, {
+    headers: { "accept-language": ACCEPT[locale === "en" ? "zh" : "en"] },
+  });
+  if (res.status !== 200) {
+    fail(url, `status ${res.status}`);
+    continue;
+  }
+  const h = res.headers;
+  if (h.get("x-frame-options")) fail(url, "X-Frame-Options on an embed");
+  if (!/frame-ancestors \*/.test(h.get("content-security-policy") ?? ""))
+    fail(url, `CSP ${h.get("content-security-policy")}`);
+  if (!/noindex/.test(h.get("x-robots-tag") ?? ""))
+    fail(url, "no X-Robots-Tag: noindex");
+  if (h.get("set-cookie")) fail(url, `sets a cookie: ${h.get("set-cookie")}`);
+  if (!body.includes(`<html dir="ltr" lang="${HTML_LANG[locale]}"`))
+    fail(url, "wrong <html lang>");
+  if (!new RegExp(`data-island="embed-${variant}"`).test(body))
+    fail(url, `no ${variant} board`);
+  const credit = body.match(/<a [^>]*data-testid="embed-credit"[^>]*>/)?.[0];
+  if (!credit) fail(url, "no credit link");
+  else {
+    const href = credit.match(/href="([^"]+)"/)?.[1];
+    if (href !== localized("/puzzles", locale))
+      fail(url, `credit links to ${href}`);
+    if (!/target="_blank"/.test(credit)) fail(url, "credit not in a new tab");
+    if (/nofollow/.test(credit)) fail(url, "credit link is nofollow");
+  }
+  // the site header / footer are not in the widget
+  if (/<footer[^>]*>[\s\S]*?\/privacy/.test(body))
+    fail(url, "site footer in the widget");
+}
+// every other page stays unframeable
+for (const url of [
+  "/",
+  "/zh",
+  "/puzzles",
+  "/zh/puzzles",
+  "/press",
+  "/r/7K3P",
+]) {
+  const { res } = await get(BASE + url, {
+    headers: { "accept-language": ACCEPT.en },
+  });
+  if (res.headers.get("x-frame-options") !== "DENY")
+    fail(url, `X-Frame-Options ${res.headers.get("x-frame-options")}`);
+  if (
+    !/frame-ancestors 'none'/.test(
+      res.headers.get("content-security-policy") ?? ""
+    )
+  )
+    fail(url, "framing not forbidden");
+}
+
 // a game that doesn't exist: a real 404 status (the page is noindex too)
 for (const url of ["/learn/foo", "/zh/learn/foo"]) {
   const { res } = await get(BASE + url);

@@ -21,6 +21,7 @@ import { HTML_LANG, toLocale, useUrlLocale } from "@/lib/i18n";
 import type { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 import { INSTALL_CAPTURE } from "@/pwa/install";
+import { isEmbedPath } from "@/lib/embed";
 import { cn } from "@/lib/utils";
 import { useAfterLoad } from "@/hooks/use-after-load";
 import appCss from "../index.css?url";
@@ -108,12 +109,20 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootDocument() {
   useEffect(loadExtFontsWhenIdle, []);
-  // Google Analytics: production hosts only, after load + idle.
-  useEffect(loadAnalyticsWhenIdle, []);
   // Everything except the admin panel is drawn on notebook paper (always light).
   const paper = useRouterState({
     select: (s) => !s.location.pathname.startsWith("/panel"),
   });
+  // Pages made for other sites' iframes (/embed/…, lib/embed.ts): no
+  // analytics, no account, no install prompt, no toasts or dialogs.
+  const embed = useRouterState({
+    select: (s) => isEmbedPath(s.location.pathname),
+  });
+  // Google Analytics: production hosts only, after load + idle.
+  useEffect(() => {
+    if (!embed) loadAnalyticsWhenIdle();
+  }, [embed]);
+  const site = paper && !embed;
   // en pages have no prefix, zh pages live under /zh (see intlayer.config.ts);
   // /panel is outside {-$locale} and always zh.
   const locale = useUrlLocale();
@@ -139,10 +148,10 @@ function RootDocument() {
           >
             <Outlet />
             {/* askConfirm(): the hand-drawn confirm box of user pages. */}
-            {paper && <PageConfirmHost />}
-            {paper && <PwaLayer locale={locale} />}
-            {paper && <PrefsSync />}
-            {toaster && (
+            {site && <PageConfirmHost />}
+            {site && <PwaLayer locale={locale} />}
+            {site && <PrefsSync />}
+            {toaster && !embed && (
               <Suspense fallback={null}>
                 <Toaster
                   richColors

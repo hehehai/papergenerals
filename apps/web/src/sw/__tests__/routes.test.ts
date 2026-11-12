@@ -77,6 +77,10 @@ describe("routeRequest", () => {
     expect(route("/panel/feedback", { mode: "navigate" })).toEqual({
       kind: "bypass",
     });
+    // the iframe widgets: always today's, never a cached copy
+    for (const path of ["/embed/puzzle", "/zh/embed/puzzle"])
+      expect(route(path, { mode: "navigate" })).toEqual({ kind: "bypass" });
+    expect(route("/embedded", { mode: "navigate" }).kind).toBe("page");
   });
 
   it("only GET, only this origin", () => {

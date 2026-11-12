@@ -19,6 +19,10 @@
  *
  * The query string is kept on every redirect (`/r/CODE?watch=1`).
  *
+ * Widgets for other sites' iframes (`/embed/...`, `/zh/embed/...`; lib/embed.ts)
+ * are served in the language of their address: the site that embeds one
+ * picked it. No redirect by cookie or browser language, no cookie set.
+ *
  * Not localized (never redirected): non-GET/HEAD requests, WebSocket
  * upgrades, /api (oRPC, auth, rooms), /panel (admin, Chinese only), /media,
  * TanStack internals (/_serverFn…), /dev-sw, and files (a last segment with
@@ -26,6 +30,7 @@
  * and the build are answered by Cloudflare's asset layer before the Worker.
  */
 import { isVariant } from "@papergenerals/game";
+import { isEmbedPath } from "@/lib/embed";
 import {
   browserLocale,
   cookieLocale,
@@ -85,7 +90,7 @@ export function routeLocale(request: Request): LocaleRouting {
       response: redirect(
         rest + url.search,
         301,
-        saved === "en" ? undefined : "en"
+        saved === "en" || isEmbedPath(rest) ? undefined : "en"
       ),
     };
   }
@@ -95,6 +100,10 @@ export function routeLocale(request: Request): LocaleRouting {
       kind: "response",
       response: redirect(bare + url.search, 301),
     };
+
+  // An embed: the language of the address, no cookie.
+  if (isEmbedPath(bare))
+    return { kind: "next", request, headers: new Headers() };
 
   if (prefix === "zh") {
     const headers = new Headers();

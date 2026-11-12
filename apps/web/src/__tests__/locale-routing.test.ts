@@ -147,6 +147,32 @@ describe("routeLocale · /zh", () => {
   });
 });
 
+describe("routeLocale · embeds (/embed/…)", () => {
+  it("are served in their address's language: no redirect, no cookie", () => {
+    for (const [path, headers] of [
+      ["/embed/puzzle?variant=chess", { "accept-language": ZH_BROWSER }],
+      ["/embed/puzzle", { cookie: "INTLAYER_LOCALE=zh" }],
+      ["/zh/embed/puzzle?variant=xiangqi", { "accept-language": EN_BROWSER }],
+      ["/zh/embed/puzzle", { cookie: "INTLAYER_LOCALE=en" }],
+    ] as const) {
+      expect(outcome(req(path, headers))).toEqual({
+        status: "next",
+        path,
+        cookie: null,
+        vary: null,
+      });
+    }
+  });
+
+  it("an old /en address still redirects, without a cookie", () => {
+    expect(outcome(req("/en/embed/puzzle?variant=chess"))).toMatchObject({
+      status: 301,
+      location: "/embed/puzzle?variant=chess",
+      cookie: null,
+    });
+  });
+});
+
 describe("routeLocale · old /en addresses", () => {
   it("301 to the same page without the prefix, remembering English", () => {
     expect(

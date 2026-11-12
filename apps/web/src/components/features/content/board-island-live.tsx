@@ -70,7 +70,8 @@ export default function BoardIslandLive({
   const ui = useIntlayer("content-ui");
   const c = ui.island;
   const colon = ui.colon.value;
-  const kind = useContentBoardKind();
+  const chosen = useContentBoardKind();
+  const kind = props.board ?? chosen;
   const cache = useMemo(() => new ReplayCache(), []);
 
   // The moves on the board (from `fen`), and what the reader is told.
@@ -342,35 +343,40 @@ export default function BoardIslandLive({
               />
             </div>
           )}
-          <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border-[1.5px] border-[rgb(47_43_58/0.45)] bg-white/85 font-cute text-[0.95rem]">
-            {(["3d", "2d"] as const).map((k) => (
-              <button
-                aria-pressed={kind === k}
-                className={cn(
-                  "dd-focus px-2 py-0.5",
-                  kind === k ? "bg-[#fff1b8] text-ink" : "text-pencil"
-                )}
-                key={k}
-                onClick={() => pick(k)}
-                title={c.boardSwitch.value}
-                type="button"
-              >
-                {k === "3d" ? c.board3d : c.board2d}
-              </button>
-            ))}
-          </div>
+          {!props.board && (
+            <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border-[1.5px] border-[rgb(47_43_58/0.45)] bg-white/85 font-cute text-[0.95rem]">
+              {(["3d", "2d"] as const).map((k) => (
+                <button
+                  aria-pressed={kind === k}
+                  className={cn(
+                    "dd-focus px-2 py-0.5",
+                    kind === k ? "bg-[#fff1b8] text-ink" : "text-pencil"
+                  )}
+                  key={k}
+                  onClick={() => pick(k)}
+                  title={c.boardSwitch.value}
+                  type="button"
+                >
+                  {k === "3d" ? c.board3d : c.board2d}
+                </button>
+              ))}
+            </div>
+          )}
         </>
       }
       caption={props.caption}
       controls={
         <IslandControls
           ai={
-            current.over
-              ? null
-              : { variant, fen: positionFen(current), side: current.turn }
+            props.noAi
+              ? false
+              : current.over
+                ? null
+                : { variant, fen: positionFen(current), side: current.turn }
           }
           kind={mode.kind}
           message={message}
+          newTab={props.newTab}
           puzzle={{
             canReset: moves.length > 0 || note !== "turn",
             canAnswer: !busy && !solved,

@@ -505,6 +505,7 @@ function families(locale: AppLocale): string[] {
     ...section(t.puzzles.toc.sources, paras(t.puzzles.sections.sources)),
     ...section(t.puzzles.toc.record, paras(t.puzzles.sections.record)),
     ...section(t.puzzles.toc.parents, paras(t.puzzles.sections.parents)),
+    ...section(t.puzzles.toc.embed, paras(t.puzzles.sections.embed)),
   ];
 }
 

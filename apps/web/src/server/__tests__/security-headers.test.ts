@@ -68,6 +68,58 @@ describe("security headers", () => {
     expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
   });
 
+  it("only /embed/… pages may be framed by other sites", () => {
+    for (const path of ["/embed/puzzle", "/zh/embed/puzzle"]) {
+      const res = withSecurityHeaders(
+        page(),
+        new URL(`https://papergenerals.com${path}?variant=chess`),
+        "n"
+      );
+      const h = res.headers;
+      expect(h.get("x-frame-options")).toBeNull();
+      expect(h.get("content-security-policy")).toContain("frame-ancestors *");
+      expect(h.get("content-security-policy")).not.toContain(
+        "frame-ancestors 'none'"
+      );
+      expect(h.get("content-security-policy-report-only")).toContain(
+        "frame-ancestors *"
+      );
+      expect(h.get("x-robots-tag")).toBe("noindex");
+      expect(h.get("x-content-type-options")).toBe("nosniff");
+    }
+    // Every other page (and look-alike paths) stays unframeable.
+    for (const path of [
+      "/",
+      "/zh",
+      "/puzzles",
+      "/press",
+      "/embedded",
+      "/en/embed/puzzle",
+      "/r/ABCD",
+    ]) {
+      const h = withSecurityHeaders(
+        page(),
+        new URL(`https://papergenerals.com${path}`),
+        "n"
+      ).headers;
+      expect(h.get("x-frame-options"), path).toBe("DENY");
+      expect(h.get("content-security-policy"), path).toContain(
+        "frame-ancestors 'none'"
+      );
+      expect(h.get("content-security-policy-report-only"), path).toContain(
+        "frame-ancestors 'none'"
+      );
+      expect(h.get("x-robots-tag"), path).toBeNull();
+    }
+    // Not HTML (a file, the API): unchanged.
+    const json = withSecurityHeaders(
+      Response.json({}),
+      new URL("https://papergenerals.com/embed/puzzle"),
+      "n"
+    );
+    expect(json.headers.get("x-frame-options")).toBe("DENY");
+  });
+
   it("nonces are fresh base64", () => {
     const a = newNonce();
     expect(a).toMatch(/^[A-Za-z0-9+/]{22}==$/);

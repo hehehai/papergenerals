@@ -63,6 +63,8 @@ interface PageMetaOptions {
   type?: "website" | "article";
   /** Keep the page out of search results (rooms, account, 404). */
   noIndex?: boolean;
+  /** With noIndex: links may still be followed (the /embed widgets' credit link). */
+  follow?: boolean;
   /** The title as is, without « · Paper Generals » (the home page). */
   fullTitle?: boolean;
 }
@@ -95,6 +97,7 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
     url,
     type = "website",
     noIndex = false,
+    follow = false,
     fullTitle: asIs = false,
   } = options;
   const siteName = SITE_NAME[locale];
@@ -138,7 +141,11 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
     meta.push({ property: "og:url", content: canonicalUrl });
   }
   // Public pages (with a url) say so; the root's defaults say nothing.
-  if (noIndex) meta.push({ name: "robots", content: "noindex, nofollow" });
+  if (noIndex)
+    meta.push({
+      name: "robots",
+      content: follow ? "noindex, follow" : "noindex, nofollow",
+    });
   else if (url)
     meta.push({
       name: "robots",

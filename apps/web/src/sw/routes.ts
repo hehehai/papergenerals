@@ -15,7 +15,8 @@
  *   bypass    the browser goes to the network as if there were no SW:
  *             non-GET, other origins (Google Analytics / Tag Manager,
  *             Turnstile…), /api (incl. room sockets and polling),
- *             server functions, /panel, private workshop sources,
+ *             server functions, /panel, the /embed widgets, private
+ *             workshop sources,
  *             the SW itself, crawler files (sitemap, robots, llms.txt),
  *             dev server internals
  */
@@ -39,6 +40,9 @@ export interface RequestFacts {
 /** Never through the caches (prefix match on the path). */
 const NETWORK_ONLY = [
   "/api/",
+  // The iframe widgets (lib/embed.ts): today's puzzle, never an old copy.
+  "/embed/",
+  "/zh/embed/",
   "/_serverFn/",
   "/panel/",
   "/media/workshop-source/",

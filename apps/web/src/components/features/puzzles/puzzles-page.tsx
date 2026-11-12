@@ -15,6 +15,7 @@ import { toLocale } from "@/lib/i18n";
 import { gameThing, learningResourceSchema } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection } from "../content/article-layout";
 import { Paragraphs, Rich } from "../content/rich-text";
+import { EmbedCode } from "./embed-code";
 import { PuzzleCard } from "./puzzle-card";
 import { streakOf, usePuzzleRecord } from "./puzzle-record";
 import { H4, META } from "../content/typography";
@@ -59,6 +60,7 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
     { id: "sources", label: c.toc.sources.value },
     { id: "record", label: c.toc.record.value },
     { id: "parents", label: c.toc.parents.value },
+    { id: "embed", label: c.toc.embed.value },
   ];
   const puzzles = [daily.xiangqi, daily.chess];
 
@@ -115,6 +117,10 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
       </ArticleSection>
       <ArticleSection heading={c.toc.parents} id="parents">
         <Paragraphs items={c.sections.parents} />
+      </ArticleSection>
+      <ArticleSection heading={c.toc.embed} id="embed">
+        <Paragraphs items={c.sections.embed} />
+        <EmbedCode />
       </ArticleSection>
     </ArticleLayout>
   );

@@ -63,6 +63,15 @@ export interface IslandProps {
   onSolved?: () => void;
   /** 「看答案」 pressed. */
   onAnswer?: () => void;
+  /**
+   * Always this board, without the 3D / 2D switch (the embed widget: 2D
+   * only, so three.js is never loaded).
+   */
+  board?: "2d";
+  /** Links open in a new tab (the embed widget, inside another site). */
+  newTab?: boolean;
+  /** No 「从这个局面和电脑接着下」 row (the embed widget: room is short). */
+  noAi?: boolean;
 }
 
 /** The frame both the stand-in and the live board use (same size). */
@@ -136,14 +145,20 @@ export function IslandControls({
   replay,
   puzzle,
   ai,
+  newTab = false,
 }: {
   kind: IslandMode["kind"];
   message: string;
   success?: boolean;
   replay?: ReplayControls;
   puzzle?: PuzzleControls;
-  /** Where 「从这个局面和电脑接着下」 starts (null: the game is over). */
-  ai: { variant: Variant; fen: string; side: Side } | null;
+  /**
+   * Where 「从这个局面和电脑接着下」 starts (null: the game is over; false:
+   * never, and no room kept for it).
+   */
+  ai: { variant: Variant; fen: string; side: Side } | null | false;
+  /** 「从这个局面和电脑接着下」 opens a new tab (the embed widget). */
+  newTab?: boolean;
 }) {
   const c = useIntlayer("content-ui").island;
   const off = (cond: boolean) => !cond;
@@ -231,18 +246,21 @@ export function IslandControls({
           </button>
         </>
       )}
-      <div className="flex min-h-11 w-full justify-center">
-        {ai && (
-          <LocalizedLink
-            className={cn(ISLAND_BUTTON, "text-crayon-blue")}
-            data-testid="island-ai"
-            search={aiSearch(ai.variant, ai.fen, ai.side)}
-            to="/ai"
-          >
-            {c.continueAi}
-          </LocalizedLink>
-        )}
-      </div>
+      {ai !== false && (
+        <div className="flex min-h-11 w-full justify-center">
+          {ai && (
+            <LocalizedLink
+              className={cn(ISLAND_BUTTON, "text-crayon-blue")}
+              data-testid="island-ai"
+              search={aiSearch(ai.variant, ai.fen, ai.side)}
+              to="/ai"
+              {...(newTab && { target: "_blank", rel: "noopener" })}
+            >
+              {c.continueAi}
+            </LocalizedLink>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -267,13 +285,16 @@ export function BoardIsland(props: IslandProps) {
       caption={props.caption}
       controls={
         <IslandControls
-          ai={{
-            variant: props.variant,
-            fen: props.fen,
-            side: fenTurn(props.fen),
-          }}
+          ai={
+            !props.noAi && {
+              variant: props.variant,
+              fen: props.fen,
+              side: fenTurn(props.fen),
+            }
+          }
           kind={props.mode.kind}
           message={message}
+          newTab={props.newTab}
         />
       }
       figure={props.figure}

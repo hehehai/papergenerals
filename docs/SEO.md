@@ -226,3 +226,17 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 2. Cloudflare 控制台 → Workers → papergenerals → 日志（Observability），筛 `indexnow`：成功是 `indexnow { ok: true, status: 200, submitted: 58 }`（或 202：key 还在验证中，也算成功），失败是 warn。
 3. R2 → `papergenerals` → `indexnow/last-attempt.json`。
 4. Bing Webmaster Tools → IndexNow：能看到推送的网址和时间（一般几小时到一天后出现）。
+
+## 14. 可嵌入的每日一题（`/embed/puzzle`）
+
+> 2026-11-12（项目 threads/22.md，外链计划见 threads/20.md §7）。给棋社、学校、老师、家长的网站放一个每日一题的小窗口，底部「Daily puzzle by Paper Generals」链回 `/puzzles`。
+
+- 地址：英文 `/embed/puzzle?variant=chess|xiangqi`，中文 `/zh/embed/puzzle?variant=…`（`variant` 不对就是 chess）。路由 `routes/{-$locale}/embed.puzzle.tsx`，组件 `components/features/puzzles/puzzle-embed.tsx`，字典 `puzzle-embed`（小字典；难度、目标、提示和 `puzzles-page` 的重复，改了要两边一起改）。
+- 内容：今天这道题（和 `/puzzles` 同一道，`content/puzzles/today.ts`，UTC 0 点换；页面开过 0 点会重新取）、题目说明、服务端画的局面图，然后换成**只有 2D** 的「试一试」棋盘（`BoardIsland` 的 `board="2d"`：没有 3D/2D 开关，不加载 three.js）；走错会说原因、看答案、提示和答案折叠。没有「和电脑接着下」那一行（`noAi`，窗口高度有限）。底部两条链接都 `target=_blank`、普通链接（不加 nofollow）：「Daily puzzle by Paper Generals」→ `/puzzles`，「3D board & more ↗」→ `/puzzles#<棋种>`。
+- 不在 `(app)` 布局里（没有页头页脚）；根布局对 `/embed` 不加载 Google Analytics、不查登录、不弹安装提示和 toast（`isEmbedPath`）；不写做题记录（不调用 `saveSolve`）；不读写 cookie。
+- 语言：按地址，不按浏览器语言和 cookie 跳转，也不写语言 cookie（`locale-routing.ts`）；旧的 `/en/embed/…` 照样 301，但不写 cookie。
+- 安全头（`server/security-headers.ts`）：只有 `/embed/…` 和 `/zh/embed/…` 的 HTML 页面去掉 `X-Frame-Options`、`frame-ancestors *`，加 `X-Robots-Tag: noindex`。其他页面照旧 `DENY` + `frame-ancestors 'none'`。
+- 搜索：`<meta name="robots" content="noindex, follow">`、`X-Robots-Tag: noindex`；`NOINDEX_PREFIXES` 有 `/embed/`，robots.txt Disallow `/embed/`、`/zh/embed/`；不在 sitemap、llms.txt。Service Worker 不缓存（`sw/routes.ts` NETWORK_ONLY）。
+- 推荐尺寸（`lib/embed.ts` `EMBED_SIZE`）：国际象棋 400×620，象棋 400×680；`max-width:100%`，手机上窄一点也放得下。复制用的代码由 `embedCode()` 生成，`/puzzles` 最后一节「把每日一题放到你的网站」和 `/press` 都用它（`EmbedCode` 组件，带「复制代码」按钮）。
+- 体积：打开小窗口下载的东西和 `/puzzles` 的 2D 棋盘一样（React、主包、2D 棋盘和规则代码，不含 three.js），数字见 threads/22.md。
+- 检查：`content/__tests__/puzzle-embed.test.ts`（选题、跨日换题、代码）、`security-headers.test.ts`（只有 embed 能被 iframe）、`locale-routing.test.ts`（不跳转、不写 cookie）、`seo-check.mjs`（线上 / 预览：头、noindex、没有 cookie、链接、其他页面仍禁止 iframe）。

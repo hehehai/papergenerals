@@ -135,6 +135,29 @@ const puzzlesPage = {
       sources: t({ zh: "题目从哪来", en: "Where the puzzles come from" }),
       record: t({ zh: "连续天数", en: "Streaks" }),
       parents: t({ zh: "给家长和老师", en: "For parents and teachers" }),
+      embed: t({
+        zh: "把每日一题放到你的网站",
+        en: "Put the daily puzzle on your site",
+      }),
+    },
+    embed: {
+      code: {
+        chess: t({ zh: "国际象棋题", en: "Chess puzzle" }),
+        xiangqi: t({ zh: "象棋题", en: "Xiangqi puzzle" }),
+      },
+      iframeTitle: {
+        chess: t({
+          zh: "每日国际象棋题 · 纸上谈兵",
+          en: "Daily chess puzzle · Paper Generals",
+        }),
+        xiangqi: t({
+          zh: "每日象棋题 · 纸上谈兵",
+          en: "Daily xiangqi puzzle · Paper Generals",
+        }),
+      },
+      copy: t({ zh: "复制代码", en: "Copy code" }),
+      copied: t({ zh: "已复制", en: "Copied" }),
+      preview: t({ zh: "放到网页里是这样的：", en: "This is how it looks:" }),
     },
     sections: {
       how: [
@@ -205,6 +228,16 @@ const puzzlesPage = {
         t({
           zh: "刚开始学的孩子，先看[象棋规则](/rules/xiangqi)或[国际象棋规则](/rules/chess)，或者跟着[象棋入门课](/learn/xiangqi)、[国际象棋入门课](/learn/chess)走一遍。想多练杀法，看[象棋基本杀法](/checkmates/xiangqi)。还可以[打印棋盘和棋子](/printables)，把题摆在纸上。更多建议见[少儿象棋入门](/xiangqi-for-kids)和[家长指南](/for-parents)。",
           en: "New to the game? Start with the [xiangqi rules](/rules/xiangqi) or the [chess rules](/rules/chess), or go through the [xiangqi lessons](/learn/xiangqi) and [chess lessons](/learn/chess). For more mates, see [basic xiangqi checkmates](/checkmates/xiangqi). You can also [print a board and pieces](/printables) and set the puzzles up on paper. More tips: [xiangqi for kids](/xiangqi-for-kids) and the [parents' guide](/for-parents).",
+        }),
+      ],
+      embed: [
+        t({
+          zh: "棋社、学校、老师和家长的网站或博客，可以放一个每日一题的小窗口：每天自动换题，读者在你的页面里就能直接做，走错了一样会说原因，也能看答案。免费，不用注册，也不用告诉我们。",
+          en: "Chess clubs, schools, teachers and parents can put a small daily puzzle box on their own site or blog. It changes by itself every day, and readers solve it right on your page — wrong moves are explained, and the answer is one tap away. Free, no sign-up, no need to ask us.",
+        }),
+        t({
+          zh: "把下面的代码贴进网页的 HTML 里就行（博客后台一般叫「自定义 HTML」或「嵌入」）。小窗口用 2D 棋盘，不放广告，不用 cookie，也不记录读者做了哪些题；底部有一行「每日一题 · 纸上谈兵」的链接，请保留。中文版把地址里的 /embed 换成 /zh/embed。",
+          en: "Paste the code below into your page's HTML (in most blog editors: a “Custom HTML” or “Embed” block). The box uses a 2D board, shows no ads, sets no cookies and keeps no record of your readers. Please keep the “Daily puzzle by Paper Generals” link at the bottom. For the Chinese version, change /embed to /zh/embed in the address.",
         }),
       ],
     },

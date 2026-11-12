@@ -40,6 +40,10 @@ Disallow: /zh/404
 Disallow: /dev
 Disallow: /zh/dev
 
+# Widgets for other sites' iframes (today's puzzle; noindex)
+Disallow: /embed/
+Disallow: /zh/embed/
+
 # Admin, API, server functions, uploaded pictures and lesson audio
 Disallow: /panel
 Disallow: /api/

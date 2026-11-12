@@ -201,7 +201,7 @@ export const SEO_PAGES: SeoPage[] = [
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
   {
     path: "/puzzles",
-    lastmod: "2026-11-06",
+    lastmod: "2026-11-12",
     changefreq: "daily",
     priority: 0.8,
   },
@@ -238,4 +238,6 @@ export const NOINDEX_PREFIXES = [
   "/404",
   "/offline",
   "/dev",
+  // Widgets for other sites' iframes (lib/embed.ts): noindex, frameable.
+  "/embed/",
 ];
