@@ -40,7 +40,7 @@ node tools/piece-export/preview.mjs --in /tmp/pg-piece-export --sets forest,dino
 <out>/previews/all-sets.png  （--all）所有导出的套装各一排
 ```
 
-pychess 的象棋子集合里两种命名都有（`2dhanzi/RK.svg` 这种和 `ct2/red_king.svg` 这种），多数用 `red_king.svg`；
+pychess 的象棋子集合里两种命名都有（`2dhanzi/RK.svg` 这种，和 Ka、ct2w、ct3、eventhanzi 等用的 `red_king.svg` 这种；ct2 是 `red_king2.svg`），多数用 `red_king.svg`；
 真要提交时再看对方当时的约定（翻面象棋还要 `red_covered.svg` / `black_covered.svg`，这里没出）。
 
 每个 SVG：`viewBox="0 0 45 45"`，没有外部引用、没有 `<text>` / `<image>` / 字体（汉字是字形轮廓转成的 path），
