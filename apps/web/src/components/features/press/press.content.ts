@@ -28,8 +28,8 @@ const pressPage = {
     title: t({ zh: "媒体素材", en: "Press kit" }),
     crumbAbout: t({ zh: "关于", en: "About" }),
     lead: t({
-      zh: "写文章、做介绍、收录到网站目录、放进学校或棋社的推荐页？这里有你需要的东西：几种长度的简介、logo、截图和一个打包下载，还有作者的联系方式。都可以直接用，不用先问我们。",
-      en: "Writing about Paper Generals, listing it in a directory, or adding it to a school or club page? Everything you need is here: descriptions in several lengths, the logo, screenshots and a zip of it all, plus how to reach the maker. Use them freely, no need to ask first.",
+      zh: "写文章、做介绍、收录到网站目录、放进学校或棋社的推荐页？这里有你需要的东西：几种长度的简介、logo、截图和一个打包下载，还有作者的联系方式。写介绍、做收录可以直接用，不用先问我们（见「使用说明」）。",
+      en: "Writing about Paper Generals, listing it in a directory, or adding it to a school or club page? Everything you need is here: descriptions in several lengths, the logo, screenshots and a zip of it all, plus how to reach the maker. You're welcome to use them to write about or list Paper Generals — no need to ask first (see “Using these files”).",
     }),
     toc: {
       facts: t({ zh: "一眼看懂", en: "At a glance" }),
@@ -72,14 +72,14 @@ const pressPage = {
         label: t({ zh: "是什么", en: "What it is" }),
         value: t({
           zh: "在浏览器里下中国象棋和国际象棋的网站，画在笔记本纸上的手绘风格",
-          en: "A website for playing chess and xiangqi (Chinese chess) in the browser, hand-drawn on notebook paper",
+          en: "A website for playing chess and xiangqi (Chinese chess) in the browser, with a hand-drawn, notebook-paper look",
         }),
       },
       {
         label: t({ zh: "能做什么", en: "Features" }),
         value: t({
-          zh: "和电脑下（四个难度）、发链接约朋友下、两门新手课程、每日一题、九盘名局、十份打印资料、自己画棋子",
-          en: "Play the computer (four levels) or a friend with a link; two beginner courses; daily puzzles; nine famous games; ten printables; draw your own pieces",
+          zh: "和电脑下（四个难度）、发链接约朋友下、两门新手课程、每日一题、九盘名局、八份打印资料、自己画棋子",
+          en: "Play the computer (four levels), or invite a friend with a link; two beginner courses; daily puzzles; nine famous games; eight printables; draw your own pieces",
         }),
       },
       {
@@ -102,7 +102,7 @@ const pressPage = {
       },
       {
         label: t({ zh: "上线", en: "Online since" }),
-        value: t({ zh: "2026 年 10 月 20 日", en: "20 October 2026" }),
+        value: t({ zh: "2026 年 10 月 20 日", en: "October 20, 2026" }),
       },
       {
         label: t({ zh: "作者", en: "Made by" }),
@@ -134,17 +134,17 @@ const pressPage = {
     // English dictionary with Chinese text would put those characters into
     // the hand-written fonts every English page loads: scripts/fonts.mjs).
     texts: {
-      en50: "Paper Generals is a free website for playing chess and xiangqi (Chinese chess) on hand-drawn notebook paper. Play the computer or a friend with a link, learn with beginner lessons and daily puzzles, print free worksheets, and draw your own pieces. Nothing to download, no sign-up needed, in English and Chinese.",
+      en50: "Paper Generals is a free website for playing chess and xiangqi (Chinese chess), with boards and pieces that look hand-drawn on notebook paper. Play the computer, or invite a friend with a link; learn with beginner lessons and daily puzzles; print free worksheets; and draw your own pieces. Nothing to download, no sign-up, in English and Chinese.",
       en150:
-        "Paper Generals is a free website for playing chess and xiangqi (Chinese chess) on hand-drawn notebook paper. Play the computer or a friend with a link, learn with beginner lessons and daily puzzles, print free worksheets, and draw your own pieces. Nothing to download, no sign-up needed, in English and Chinese. The computer has four levels, with take-backs and hints. Two step-by-step courses (19 steps for xiangqi, 20 for chess) end with a game that earns a certificate. There is a new chess puzzle and a new xiangqi puzzle every day, and nine famous games to replay move by move. Ten printables, from boards to coloring pages, are free to print at home or at school. In the Piece Workshop you can draw every piece yourself; an optional AI touch-up needs an account and has a daily limit. Made by independent developer hehehai.",
+        "Paper Generals is a free website for playing chess and xiangqi (Chinese chess), with boards and pieces that look hand-drawn on notebook paper. Play the computer, or invite a friend with a link; learn with beginner lessons and daily puzzles; print free worksheets; and draw your own pieces. Nothing to download, no sign-up, in English and Chinese. The computer has four levels, with take-backs and hints. Two step-by-step courses (19 steps for xiangqi, 20 for chess) end with a short game against the computer; win it to get a certificate. There is a new chess puzzle and a new xiangqi puzzle every day, and nine famous games to replay move by move. Eight printables (20 PDFs in A4 and US Letter), from boards to certificates, are free to print at home, at school or at a club. In the Piece Workshop you can draw every piece yourself; an optional AI touch-up needs an account and has a daily limit. Made by independent developer hehehai.",
       en300:
-        "Paper Generals is a free website for playing chess and xiangqi (Chinese chess) on hand-drawn notebook paper. Play the computer or a friend with a link, learn with beginner lessons and daily puzzles, print free worksheets, and draw your own pieces. Nothing to download, no sign-up needed, in English and Chinese. The computer has four levels, with take-backs and hints. Two step-by-step courses (19 steps for xiangqi, 20 for chess) end with a game that earns a certificate. There is a new chess puzzle and a new xiangqi puzzle every day, and nine famous games to replay move by move. Ten printables, from boards to coloring pages, are free to print at home or at school. In the Piece Workshop you can draw every piece yourself; an optional AI touch-up needs an account and has a daily limit. Made by independent developer hehehai. It started from a simple wish: chess and xiangqi that feel as easy as doodling with a friend in a notebook. It is made for children and parents first, so it is free, runs in the browser on phones, tablets and computers, and lets you play as a guest. A room link is all a friend needs to join, so a grandparent and a grandchild can play from different cities. Few sites offer both games side by side, in two languages, with pieces you can draw yourself. There are also twelve ready-made hand-drawn piece sets, and the site installs like an app. Everything is drawn in code in a colored-pencil style, with no stock pictures; the computer opponents are engines written for the site, and the 3D board uses Three.js. It runs on Cloudflare and has been online since October 2026.",
+        "Paper Generals is a free website for playing chess and xiangqi (Chinese chess), with boards and pieces that look hand-drawn on notebook paper. Play the computer, or invite a friend with a link; learn with beginner lessons and daily puzzles; print free worksheets; and draw your own pieces. Nothing to download, no sign-up, in English and Chinese. The computer has four levels, with take-backs and hints. Two step-by-step courses (19 steps for xiangqi, 20 for chess) end with a short game against the computer; win it to get a certificate. There is a new chess puzzle and a new xiangqi puzzle every day, and nine famous games to replay move by move. Eight printables (20 PDFs in A4 and US Letter), from boards to certificates, are free to print at home, at school or at a club. In the Piece Workshop you can draw every piece yourself; an optional AI touch-up needs an account and has a daily limit.\n\nIt started from a simple wish: chess and xiangqi that feel as easy as doodling with a friend in a notebook. It is made for children and parents first: it is free, runs in the browser on phones, tablets and computers, and lets you play as a guest. A room link is all a friend needs to join, so a grandparent and a grandchild can play from different cities. Both games sit side by side, in two languages, and you can draw your own pieces or pick one of twelve ready-made hand-drawn sets. The site also installs like an app.\n\nThe pieces, stickers and doodles are drawn in code, stroke by stroke, in a colored-pencil style — no stock images. The computer opponents are engines written for the site, and the 3D board uses Three.js. Paper Generals runs on Cloudflare, is made by independent developer hehehai, and has been online since October 2026.",
       zhShort: t({
         zh: "纸上谈兵（英文名 Paper Generals）是一个免费的手绘风格下棋网站，打开浏览器就能下中国象棋和国际象棋：和电脑下，或者发个链接约朋友下；有新手课程和每日一题，有免费的打印资料，还能自己画棋子。不用下载，不用注册，中英双语。",
         en: "",
       }),
       zhLong: t({
-        zh: "纸上谈兵（英文名 Paper Generals）是一个免费的手绘风格下棋网站，打开浏览器就能下中国象棋和国际象棋：和电脑下，或者发个链接约朋友下；有新手课程和每日一题，有免费的打印资料，还能自己画棋子。不用下载，不用注册，中英双语。电脑有四个难度，可以悔棋、要提示。两门分步课程（象棋 19 步、国际象棋 20 步），学完和电脑赢一盘就发证书。每天各有一道象棋题和国际象棋题，还有九盘名局可以一步一步看。十份打印资料（棋盘、棋子、涂色页、证书，有 A4 和 US Letter 两种尺寸）可以在家里和学校免费打印。在棋子工坊里可以把每个棋子都自己画出来，也可以从十二套手绘套装里挑；可选的 AI 润色要登录，每天有次数限制。网站可以像 App 一样装到桌面。棋子、贴纸和涂鸦都是用代码一笔一笔画的彩铅风格，没有用图库；两种棋的电脑对手都是为这个网站写的引擎。作者是独立开发者 hehehai，2026 年 10 月上线。",
+        zh: "纸上谈兵（英文名 Paper Generals）是一个免费的手绘风格下棋网站，打开浏览器就能下中国象棋和国际象棋：和电脑下，或者发个链接约朋友下；有新手课程和每日一题，有免费的打印资料，还能自己画棋子。不用下载，不用注册，中英双语。电脑有四个难度，可以悔棋、要提示。两门分步课程（象棋 19 步、国际象棋 20 步），学完和电脑赢一盘就发证书。每天各有一道象棋题和国际象棋题，还有九盘名局可以一步一步看。八份打印资料（棋盘和棋子、涂色页、空白棋子模板、证书，共 20 个 PDF，有 A4 和 US Letter 两种尺寸），在家里、学校和棋社都可以免费打印。在棋子工坊里可以把每个棋子都自己画出来，也可以从十二套手绘套装里挑；可选的 AI 润色要登录，每天有次数限制。网站可以像 App 一样装到桌面。棋子、贴纸和涂鸦都是用代码一笔一笔画的彩铅风格，没有用图库；两种棋的电脑对手都是为这个网站写的引擎。作者是独立开发者 hehehai，2026 年 10 月上线。",
         en: "",
       }),
     },
@@ -236,16 +236,16 @@ const pressPage = {
     },
     use: [
       t({
-        zh: "这些简介、logo、分享图和截图，可以用在介绍、报道、评测、网站目录、学校和棋社的推荐页里，不用先问我们。请不要改 logo 的样子和颜色，也不要用它暗示我们推荐或赞助了什么。",
-        en: "You may use these descriptions, the logo, the share images and the screenshots to write about, review, list or recommend Paper Generals, without asking first. Please don't change the logo's shape or colors, or use it to suggest that we endorse or sponsor something.",
+        zh: "这些简介、logo、分享图和截图，可以用在介绍、报道、评测、网站目录、学校和棋社的推荐页里，不用先问我们。请不要改 logo 的样子和颜色，也不要用它暗示我们推荐或赞助了你或你的产品。这不是开放许可：名字、logo 和画作不能用在商品上，其他用途请先问我们。",
+        en: "You may use these descriptions, the logo, the share images and the screenshots to write about, review, list or recommend Paper Generals, without asking first. Please don't change the logo's shape or colors, or use it in a way that suggests we endorse or sponsor you or your product. This isn't an open license: our name, logo and artwork may not be used on products or in other ways without asking.",
       }),
       t({
         zh: "截图可以裁剪和缩放。数字（课程步数、题目数量、打印资料份数）以网站上的为准，素材包会跟着网站更新。",
         en: "Feel free to crop and resize the screenshots. Numbers (lesson steps, puzzles, printables) follow the live site, and this kit is updated with it.",
       }),
       t({
-        zh: "打印资料另有规则：在家里和学校可以免费打印复印，不要拿去出售（见[打印资料](/printables)）。有别的用途，或者需要更大的图，写信给我们。",
-        en: "The printables have their own terms: free to print and copy at home and at school, but not for sale (see [printables](/printables)). For anything else, or bigger pictures, write to us.",
+        zh: "打印资料另有规则：在家里、学校、中文学校和棋社都可以免费打印、复印和分发，但请不要拿去出售（见[打印资料](/printables)）。有别的用途，或者需要更大的图，请写信到 [york@papergenerals.com](mailto:york@papergenerals.com)。",
+        en: "The printables have their own terms: free to print, copy and hand out at home, at school or in a club, but please don't sell them (see [printables](/printables)). For any other use, or larger images, email [york@papergenerals.com](mailto:york@papergenerals.com).",
       }),
     ],
   },

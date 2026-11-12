@@ -49,7 +49,7 @@ export function CopyBlock({
       {prose ? (
         <p
           className={cn(
-            "mt-2 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.35)] border-dashed bg-white/80 px-4 py-3",
+            "mt-2 whitespace-pre-line rounded-sm border-[1.5px] border-[rgb(47_43_58/0.35)] border-dashed bg-white/80 px-4 py-3",
             PROSE_SM
           )}
           data-testid={testId}
