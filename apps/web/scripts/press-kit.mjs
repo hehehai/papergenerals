@@ -13,12 +13,15 @@
  *   English and Chinese) as transparent PNG.
  * - og-<en|zh>.jpg: the home page's share images (public/images/og/).
  * - screenshots/<name>.jpg: 8 on a computer (1280×800 CSS px at 2×) and 3
- *   on a phone (390×844 at 3×), JPEG 85 %; <name>.webp: 640 px wide
+ *   on a phone (390×844 at 3×), JPEG 80 %; <name>.webp: 640 px wide
  *   previews for the page.
  * - about-en.txt / about-zh.txt: the descriptions (dictionary press-page,
  *   read from .intlayer — run `pnpm --filter web check-types` or a build
- *   after changing them), the facts, the maker and how to link.
- * - paper-generals-press-kit.zip: all of the above except the previews.
+ *   after changing them), the facts, the maker, how to link and the terms
+ *   of use («Using these files» on the page).
+ * - The zip (all of the above except the previews) is not kept in git: the
+ *   build makes it from public/press/ (plugins/press-zip.ts). This script
+ *   only works out its size for the page (press-kit.json).
  *
  * Browser: playwright-core + Chromium with SwiftShader WebGL (the
  * PLAYWRIGHT_CORE / CHROME variables of scripts/perf/lib.mjs). Pictures are
@@ -27,7 +30,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import zlib from "node:zlib";
+import { pressKitFiles, pressKitZip } from "../plugins/press-zip.ts";
 import { launch } from "./perf/lib.mjs";
 
 const args = process.argv.slice(2);
@@ -37,9 +40,10 @@ const arg = (name, fallback) => {
 };
 const BASE = arg("--base", "http://localhost:3044").replace(/\/$/, "");
 const ONLY = new Set(arg("--only", "logo,shots,zip").split(","));
+/** `--shot puzzles,printables`: only these screenshots. */
+const SHOT = arg("--shot", "");
 const webDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(webDir, "public/press");
-const ZIP_NAME = "paper-generals-press-kit.zip";
 
 /** The screenshots: name, page, size, what to do before the picture. */
 const DESKTOP = { width: 1280, height: 800, scale: 2 };
@@ -76,11 +80,20 @@ const SHOTS = [
     path: "/puzzles",
     size: DESKTOP,
     board: "2d",
-    scrollTo: "#xiangqi",
+    // the chess card's prompt, with the whole board under it
+    scrollTo: "#chess h3",
+    offset: 124,
     wait: 6000,
   },
   { name: "workshop", path: "/workshop", size: DESKTOP, wait: 14000 },
-  { name: "printables", path: "/printables", size: DESKTOP, wait: 3000 },
+  {
+    name: "printables",
+    path: "/printables",
+    size: DESKTOP,
+    // the first sheet's preview pictures
+    scrollTo: "article section h3",
+    wait: 3000,
+  },
   { name: "home-zh", path: "/zh", size: DESKTOP, wait: 9000 },
   { name: "m-home", path: "/", size: PHONE, wait: 9000 },
   {
@@ -183,7 +196,12 @@ if (ONLY.has("logo")) {
   await ctx.close();
 
   // The mark with the name, as in the site header (its fonts and colors).
-  for (const zh of [false, true]) {
+  for (const [zh, light] of [
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ]) {
     const { ctx: c2, page: p2 } = await newPage(
       { width: 1280, height: 800, scale: 8 },
       { zh }
@@ -199,7 +217,14 @@ if (ONLY.has("logo")) {
         body::before, body::after { display: none !important; }
         header, header * { background: transparent !important;
           box-shadow: none !important; backdrop-filter: none !important; }
-        header::before, header::after { display: none !important; }`,
+        header::before, header::after { display: none !important; }
+        ${
+          // light: the name in paper white, for dark backgrounds
+          light
+            ? `header a span { color: #fbf8f1 !important; }
+               header a span .text-crayon-red { color: #ff8a65 !important; }`
+            : ""
+        }`,
     });
     await p2.evaluate(() => document.body.classList.remove("paper-grid"));
     const mark = p2.locator("header a[href] svg").first();
@@ -216,7 +241,7 @@ if (ONLY.has("logo")) {
     if (!box) throw new Error("no wordmark");
     const el = p2.locator("header a[href]:has(svg)").first();
     const png = await el.screenshot({ omitBackground: true });
-    const name = `paper-generals-wordmark-${zh ? "zh" : "en"}.png`;
+    const name = `paper-generals-wordmark-${zh ? "zh" : "en"}${light ? "-light" : ""}.png`;
     fs.writeFileSync(path.join(OUT, "logo", name), png);
     log(`${name}: ${(png.length / 1024).toFixed(0)} KB`);
     await c2.close();
@@ -231,7 +256,9 @@ if (ONLY.has("logo")) {
 
 // ------------------------------------------------------------------ shots
 if (ONLY.has("shots")) {
-  for (const shot of SHOTS) {
+  for (const shot of SHOTS.filter(
+    (s) => !SHOT || SHOT.split(",").includes(s.name)
+  )) {
     const zh = shot.path.startsWith("/zh");
     const { ctx, page } = await newPage(shot.size, { zh, board: shot.board });
     log(`${shot.name}: ${shot.path}`);
@@ -239,12 +266,18 @@ if (ONLY.has("shots")) {
     await page.evaluate(() => document.fonts.ready);
     if (shot.scrollTo) {
       await page.waitForTimeout(1000);
-      await page.evaluate((sel) => {
-        const el = document.querySelector(sel);
-        // (below the sticky site header)
-        if (el)
-          window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 84);
-      }, shot.scrollTo);
+      await page.evaluate(
+        ([sel, offset]) => {
+          const el = document.querySelector(sel);
+          // (below the sticky site header)
+          if (el)
+            window.scrollTo(
+              0,
+              el.getBoundingClientRect().top + scrollY - offset
+            );
+        },
+        [shot.scrollTo, shot.offset ?? 84]
+      );
     }
     if (shot.start) {
       // /ai?play=… opens the setup with the game picked: 「开局！」
@@ -275,7 +308,7 @@ if (ONLY.has("shots")) {
       await page.waitForTimeout(2500);
     }
     const png = await page.screenshot();
-    const jpg = await encode(page, png, "image/jpeg", 0.85);
+    const jpg = await encode(page, png, "image/jpeg", 0.8);
     const webp = await encode(page, png, "image/webp", 0.8, 640);
     fs.writeFileSync(path.join(OUT, `screenshots/${shot.name}.jpg`), jpg);
     fs.writeFileSync(path.join(OUT, `screenshots/${shot.name}.webp`), webp);
@@ -325,6 +358,24 @@ if (ONLY.has("zip")) {
     en: `How to link to us\nLink text: Paper Generals\nURL: ${site}\nHTML: <a href="${site}">Paper Generals</a>`,
     zh: `怎么链接我们\n链接文字：纸上谈兵\n网址：${site}/zh\nHTML：<a href="${site}/zh">纸上谈兵</a>`,
   };
+  /** «Using these files» as plain text (links written out). */
+  const terms = (l) => {
+    const prefix = l === "zh" ? "/zh" : "";
+    const plain = (t) =>
+      t
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\[([^\]]+)\]\(mailto:([^)]+)\)/g, "$2")
+        .replace(
+          /\[([^\]]+)\]\((\/[^)]*)\)/g,
+          (_, w, href) => `${w}: ${site}${prefix}${href}`
+        )
+        .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1 ($2)");
+    return [
+      l === "zh" ? "使用说明" : "Using these files",
+      ...pick(l).use.map((t) => `- ${plain(t)}`),
+      `${site}${prefix}/press#use`,
+    ].join("\n");
+  };
   fs.writeFileSync(
     path.join(OUT, "about-en.txt"),
     [
@@ -345,6 +396,8 @@ if (ONLY.has("zip")) {
       "",
       link.en,
       "",
+      terms("en"),
+      "",
     ].join("\n")
   );
   fs.writeFileSync(
@@ -364,29 +417,15 @@ if (ONLY.has("zip")) {
       "",
       link.zh,
       "",
+      terms("zh"),
+      "",
     ].join("\n")
   );
 
-  const files = [
-    "about-en.txt",
-    "about-zh.txt",
-    "og-en.jpg",
-    "og-zh.jpg",
-    ...fs.readdirSync(path.join(OUT, "logo")).map((f) => `logo/${f}`),
-    ...fs
-      .readdirSync(path.join(OUT, "screenshots"))
-      .filter((f) => f.endsWith(".jpg"))
-      .map((f) => `screenshots/${f}`),
-  ].sort();
-  const zip = makeZip(
-    files.map((f) => ({
-      name: `paper-generals-press-kit/${f}`,
-      data: fs.readFileSync(path.join(OUT, f)),
-    }))
-  );
-  fs.writeFileSync(path.join(OUT, ZIP_NAME), zip);
+  const files = pressKitFiles(OUT);
+  const zip = pressKitZip(OUT);
   log(
-    `${ZIP_NAME}: ${files.length} files, ${(zip.length / 1024).toFixed(0)} KB`
+    `zip (made by the build): ${files.length} files, ${(zip.length / 1024).toFixed(0)} KB`
   );
   // The sizes the page shows (press-page.tsx).
   const sizes = Object.fromEntries(
@@ -396,56 +435,4 @@ if (ONLY.has("zip")) {
     path.join(webDir, "src/components/features/press/press-kit.json"),
     `${JSON.stringify({ zip: zip.length, files: sizes }, null, 2)}\n`
   );
-}
-
-/** A plain zip (deflate for text and SVG, stored for pictures). */
-function makeZip(entries) {
-  const local = [];
-  const central = [];
-  let offset = 0;
-  // A fixed date (2026-01-01): the same files give the same zip.
-  const time = 0;
-  const date = ((2026 - 1980) << 9) | (1 << 5) | 1;
-  for (const { name, data } of entries) {
-    const deflate = /\.(txt|svg)$/.test(name);
-    const body = deflate ? zlib.deflateRawSync(data, { level: 9 }) : data;
-    const crc = zlib.crc32(data);
-    const nameBuf = Buffer.from(name, "utf8");
-    const head = Buffer.alloc(30);
-    head.writeUInt32LE(0x04034b50, 0);
-    head.writeUInt16LE(20, 4);
-    head.writeUInt16LE(0x0800, 6); // UTF-8 names
-    head.writeUInt16LE(deflate ? 8 : 0, 8);
-    head.writeUInt16LE(time, 10);
-    head.writeUInt16LE(date, 12);
-    head.writeUInt32LE(crc, 14);
-    head.writeUInt32LE(body.length, 18);
-    head.writeUInt32LE(data.length, 22);
-    head.writeUInt16LE(nameBuf.length, 26);
-    head.writeUInt16LE(0, 28);
-    local.push(head, nameBuf, body);
-    const dir = Buffer.alloc(46);
-    dir.writeUInt32LE(0x02014b50, 0);
-    dir.writeUInt16LE(20, 4);
-    dir.writeUInt16LE(20, 6);
-    dir.writeUInt16LE(0x0800, 8);
-    dir.writeUInt16LE(deflate ? 8 : 0, 10);
-    dir.writeUInt16LE(time, 12);
-    dir.writeUInt16LE(date, 14);
-    dir.writeUInt32LE(crc, 16);
-    dir.writeUInt32LE(body.length, 20);
-    dir.writeUInt32LE(data.length, 24);
-    dir.writeUInt16LE(nameBuf.length, 28);
-    dir.writeUInt32LE(offset, 42);
-    central.push(dir, nameBuf);
-    offset += 30 + nameBuf.length + body.length;
-  }
-  const dirBuf = Buffer.concat(central);
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
-  end.writeUInt32LE(dirBuf.length, 12);
-  end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...local, dirBuf, end]);
 }

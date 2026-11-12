@@ -155,12 +155,17 @@ const pressPage = {
     zhElsewhereLink: t({ zh: "", en: "Chinese press kit →" }),
     logos: {
       intro: t({
-        zh: "logo 是一枚手绘的「兵」字纸棋子。透明背景的 PNG 适合放在任何颜色上；SVG 可以随意放大。另有带名字的横版。",
-        en: "The logo is a hand-drawn paper piece with the character 兵 (“soldier”). The PNGs have a transparent background; the SVG scales to any size. There are also versions with the name next to it.",
+        zh: "logo 是一枚手绘的「兵」字纸棋子。透明背景的 PNG 适合放在任何颜色上；SVG 可以随意放大。另有带名字的横版，深色字和浅色字（用在深色背景上）各一版。",
+        en: "The logo is a hand-drawn paper piece with the character 兵 (“soldier”). The PNGs have a transparent background; the SVG scales to any size. There are also versions with the name next to it, in dark lettering and in light lettering for dark backgrounds.",
       }),
       mark: t({ zh: "logo（兵）", en: "Logo mark (兵)" }),
       wordmarkEn: t({ zh: "横版 · 英文名", en: "With the name · English" }),
       wordmarkZh: t({ zh: "横版 · 中文名", en: "With the name · Chinese" }),
+      light: t({
+        zh: "浅色字，用在深色背景上",
+        en: "Light lettering, for dark backgrounds",
+      }),
+      lightPng: t({ zh: "PNG（浅色字）", en: "PNG (light)" }),
       og: t({ zh: "分享图（1200×630）", en: "Share image (1200×630)" }),
       ogEn: t({ zh: "英文", en: "English" }),
       ogZh: t({ zh: "中文", en: "Chinese" }),

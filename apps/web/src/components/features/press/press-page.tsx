@@ -193,23 +193,42 @@ export function PressPage() {
           </figure>
           {(["en", "zh"] as const).map((l) => (
             <figure key={l}>
-              <div className="flex aspect-[3/2] items-center justify-center rounded-sm border-[1.5px] border-[rgb(47_43_58/0.25)] border-dashed bg-white/70 p-4">
-                <img
-                  alt={
-                    (l === "en" ? c.logos.wordmarkEn : c.logos.wordmarkZh).value
-                  }
-                  className="h-auto w-full max-w-[16rem]"
-                  height={384}
-                  loading="lazy"
-                  src={`${DIR}/logo/paper-generals-wordmark-${l}.png`}
-                  width={l === "en" ? 1656 : 1448}
-                />
+              <div className="grid aspect-[3/2] grid-rows-2 overflow-hidden rounded-sm border-[1.5px] border-[rgb(47_43_58/0.25)] border-dashed">
+                <div className="flex items-center justify-center bg-white/70 p-3">
+                  <img
+                    alt={
+                      (l === "en" ? c.logos.wordmarkEn : c.logos.wordmarkZh)
+                        .value
+                    }
+                    className="h-auto max-h-full w-full max-w-[14rem]"
+                    height={384}
+                    loading="lazy"
+                    src={`${DIR}/logo/paper-generals-wordmark-${l}.png`}
+                    width={l === "en" ? 1656 : 1448}
+                  />
+                </div>
+                <div className="flex items-center justify-center bg-[#2f2b3a] p-3">
+                  <img
+                    alt={c.logos.light.value}
+                    className="h-auto max-h-full w-full max-w-[14rem]"
+                    height={384}
+                    loading="lazy"
+                    src={`${DIR}/logo/paper-generals-wordmark-${l}-light.png`}
+                    width={l === "en" ? 1656 : 1448}
+                  />
+                </div>
               </div>
               <figcaption className={`mt-2 ${PROSE_SM}`}>
                 <p className={H4}>
                   {l === "en" ? c.logos.wordmarkEn : c.logos.wordmarkZh}
                 </p>
-                {download(`logo/paper-generals-wordmark-${l}.png`, "PNG")}
+                <p className="flex flex-wrap gap-x-3">
+                  {download(`logo/paper-generals-wordmark-${l}.png`, "PNG")}
+                  {download(
+                    `logo/paper-generals-wordmark-${l}-light.png`,
+                    c.logos.lightPng.value
+                  )}
+                </p>
               </figcaption>
             </figure>
           ))}
