@@ -49,3 +49,6 @@ coverage
 .cache
 tmp
 temp
+
+# The press kit zip is made by the build (apps/web/plugins/press-zip.ts)
+apps/web/public/press/*.zip

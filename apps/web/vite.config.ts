@@ -7,6 +7,7 @@ import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { buildAssetsList } from "./plugins/build-assets";
+import { pressZip } from "./plugins/press-zip";
 import { appVersion, serviceWorker } from "./plugins/pwa";
 
 const PURE_BARRELS =
@@ -101,5 +102,7 @@ export default defineConfig({
     // /build-assets.json: the built JS / CSS the Worker keeps in R2 for
     // pages loaded before the next deploy (src/server/old-assets.ts).
     buildAssetsList(),
+    // /press/paper-generals-press-kit.zip from public/press/ (docs/SEO.md §15).
+    pressZip(),
   ],
 });

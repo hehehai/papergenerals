@@ -844,6 +844,25 @@ for (const [url, locale, variant] of [
   if (/<footer[^>]*>[\s\S]*?\/privacy/.test(body))
     fail(url, "site footer in the widget");
 }
+// the press kit's zip (made by the build from public/press/: plugins/press-zip.ts)
+{
+  const kit = JSON.parse(
+    fs.readFileSync(
+      path.join(webDir, "src/components/features/press/press-kit.json"),
+      "utf8"
+    )
+  );
+  const res = await fetch(`${BASE}/press/paper-generals-press-kit.zip`, {
+    redirect: "manual",
+  });
+  const size = (await res.arrayBuffer()).byteLength;
+  if (res.status !== 200) fail("/press zip", `status ${res.status}`);
+  else if (size !== kit.zip)
+    fail(
+      "/press zip",
+      `${size} bytes, press-kit.json says ${kit.zip} (run scripts/press-kit.mjs --only zip)`
+    );
+}
 // every other page stays unframeable
 for (const url of [
   "/",
