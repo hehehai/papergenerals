@@ -147,6 +147,32 @@ describe("routeLocale · /zh", () => {
   });
 });
 
+describe("routeLocale · doubled slashes (no open redirect)", () => {
+  it("answers a plain 404, never a redirect to another site", () => {
+    for (const path of [
+      "//evil.com/x/",
+      "//evil.com/x",
+      "//evil.com",
+      "///evil.com",
+      "/en//evil.com/x",
+      "/en//evil.com/x/",
+      "/en///evil.com",
+      "/zh//evil.com/x",
+      "/learn//chess",
+      "/api//x",
+    ])
+      for (const headers of [
+        { "accept-language": EN_BROWSER },
+        { "accept-language": ZH_BROWSER },
+        { cookie: "INTLAYER_LOCALE=zh" },
+      ])
+        expect([path, outcome(req(path, headers))]).toMatchObject([
+          path,
+          { status: 404, location: null, cookie: null },
+        ]);
+  });
+});
+
 describe("routeLocale · embeds (/embed/…)", () => {
   it("are served in their address's language: no redirect, no cookie", () => {
     for (const [path, headers] of [

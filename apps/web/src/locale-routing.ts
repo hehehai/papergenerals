@@ -54,6 +54,9 @@ export const localeCookie = (locale: SiteLocale) =>
   `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax`;
 
 function redirect(location: string, status: 301 | 302, cookie?: SiteLocale) {
+  // Only ever to a path of this site (never `//host…`, an open redirect).
+  if (!location.startsWith("/") || location.startsWith("//"))
+    location = `/${location.replace(/^\/+/, "")}`;
   const headers = new Headers({
     location,
     // The answer depends on the cookie and the browser's language (302), or
@@ -65,9 +68,24 @@ function redirect(location: string, status: 301 | 302, cookie?: SiteLocale) {
   return new Response(null, { status, headers });
 }
 
+/** A plain 404 (no page rendering). */
+const notFound = () =>
+  new Response("Not found", {
+    status: 404,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
+
 export function routeLocale(request: Request): LocaleRouting {
   const url = new URL(request.url);
   const path = url.pathname;
+  // Doubled slashes (`//evil.com/x/`, `/en//evil.com/x`): no address of ours
+  // has them, and a redirect built from one (here or in the router) could
+  // start with `//` and send the browser to another site. Never passed on:
+  // a plain 404 (see notFound below).
+  if (path.includes("//")) return { kind: "response", response: notFound() };
   const page =
     (request.method === "GET" || request.method === "HEAD") &&
     !UNLOCALIZED.test(path) &&
