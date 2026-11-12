@@ -165,7 +165,7 @@ describe("routeLocale · doubled slashes (no open redirect)", () => {
         { "accept-language": EN_BROWSER },
         { "accept-language": ZH_BROWSER },
         { cookie: "INTLAYER_LOCALE=zh" },
-      ])
+      ] as Record<string, string>[])
         expect([path, outcome(req(path, headers))]).toMatchObject([
           path,
           { status: 404, location: null, cookie: null },
