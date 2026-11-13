@@ -13,13 +13,11 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { FAMOUS_GAMES, gamePath } from "@/content/games";
 import { gamePlies } from "@/content/games/labels";
 import type { FamousGame } from "@/content/games/types";
-import { plainText } from "@/content/markup";
-import { figureSrc } from "@/content/types";
 import { toLocale } from "@/lib/i18n";
 import { articleListSchema } from "@/lib/json-ld";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { ArticleLayout, ArticleSection } from "./article-layout";
-import { FigureImage, figureVariant } from "./content-figure";
+import { FigureImage } from "./content-figure";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
 import { H3, META, PROSE, PROSE_SM, SUBTITLE } from "./typography";
 
@@ -66,9 +64,7 @@ export function GamesPage() {
           modified: page?.lastmod ?? "",
           items: FAMOUS_GAMES.map((g) => ({
             name: items[g.slug]!.title.value,
-            description: plainText(items[g.slug]!.line.value),
             path: gamePath(g),
-            image: figureSrc(g.cover, figureVariant(g.cover), locale),
           })),
         })}
       />

@@ -400,12 +400,16 @@ function checkLd(where, items, doc, page) {
             "Organization.founder should be a Person with name, sameAs"
           );
       }
+      for (const k of ["datePublished", "dateModified"])
+        if (node[k] && !/T\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)$/.test(node[k]))
+          fail(where, `${type}.${k} without a time zone: ${node[k]}`);
       if (type === "Article") {
         const a = node.author;
         if (!a || a["@type"] !== "Person" || !a.name || !a.sameAs?.length)
           fail(where, "Article.author should be a Person with name, sameAs");
         const lastmod = SEO_PAGES.find((p) => p.path === page)?.lastmod;
-        if (node.dateModified !== lastmod)
+        // a date-time with a time zone, on the lastmod day (lib/json-ld.ts)
+        if (node.dateModified !== `${lastmod}T00:00:00+08:00`)
           fail(
             where,
             `Article.dateModified ${node.dateModified} ≠ lastmod ${lastmod}`
@@ -445,8 +449,14 @@ function checkLd(where, items, doc, page) {
             );
           if (type === "BreadcrumbList" && !String(li.item).startsWith(SITE))
             fail(where, `BreadcrumbList item ${i + 1} not a site URL`);
-          if (type === "ItemList" && !li.item?.["@type"])
-            fail(where, `ItemList item ${i + 1} without a typed item`);
+          // a typed item (courses, PDFs) or, for a list of pages that
+          // have their own markup (/games), only its url
+          if (
+            type === "ItemList" &&
+            !li.item?.["@type"] &&
+            !String(li.url).startsWith(`${SITE}/`)
+          )
+            fail(where, `ItemList item ${i + 1}: no typed item or page url`);
         });
     }
   }

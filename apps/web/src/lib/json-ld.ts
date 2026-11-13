@@ -21,6 +21,14 @@ const FREE = {
   availability: "https://schema.org/InStock",
 };
 
+/**
+ * A day (YYYY-MM-DD, SEO_PAGES lastmod) as an ISO date-time with a time zone
+ * (Google recommends one; else the day is read in Googlebot's zone). The
+ * days are the maker's (Beijing time). A full date-time is kept as it is.
+ */
+export const withTimeZone = (day: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day}T00:00:00+08:00` : day;
+
 const websiteId = (locale: AppLocale) => `${absoluteUrl("/", locale)}#website`;
 const gameId = (locale: AppLocale) => `${absoluteUrl("/", locale)}#game`;
 
@@ -243,8 +251,8 @@ export function articleSchema(
     mainEntityOfPage: url,
     inLanguage: IN_LANGUAGE[locale],
     image: [...t.images, ogImageUrl("learn", locale)],
-    datePublished: t.published,
-    dateModified: t.modified,
+    datePublished: withTimeZone(t.published),
+    dateModified: withTimeZone(t.modified),
     author: personSchema(),
     publisher: {
       "@type": "Organization",
@@ -299,7 +307,7 @@ export function collectionPageSchema(
       description: t.description,
       url,
       inLanguage: IN_LANGUAGE[locale],
-      dateModified: t.modified,
+      dateModified: withTimeZone(t.modified),
       isPartOf: { "@id": websiteId(locale) },
       publisher: { "@id": ORG_ID },
       mainEntity: { "@id": listId },
@@ -362,13 +370,8 @@ export interface ArticleListTexts {
   name: string;
   description: string;
   modified: string;
-  /** Each article: its title, one line about it, its page and picture (site paths). */
-  items: {
-    name: string;
-    description: string;
-    path: string;
-    image: string;
-  }[];
+  /** Each article: its title and page (site path). */
+  items: { name: string; path: string }[];
 }
 
 /**
@@ -391,7 +394,7 @@ export function articleListSchema(
       description: t.description,
       url,
       inLanguage: IN_LANGUAGE[locale],
-      dateModified: t.modified,
+      dateModified: withTimeZone(t.modified),
       isPartOf: { "@id": websiteId(locale) },
       publisher: { "@id": ORG_ID },
       mainEntity: { "@id": listId },
@@ -402,20 +405,14 @@ export function articleListSchema(
       "@id": listId,
       numberOfItems: t.items.length,
       itemListElement: t.items.map((item, index) => {
-        const itemUrl = absoluteUrl(item.path, locale);
+        // Google's «summary page» list: position, url (and a name) only.
+        // Each game's page has its own full Article; a partial copy here
+        // (same @id, fewer fields) only made validators complain.
         return {
           "@type": "ListItem",
           position: index + 1,
-          item: {
-            "@type": "Article",
-            "@id": `${itemUrl}#article`,
-            headline: item.name,
-            description: item.description,
-            url: itemUrl,
-            image: absoluteUrl(item.image, "en"),
-            inLanguage: IN_LANGUAGE[locale],
-            author: { "@id": PERSON_ID },
-          },
+          url: absoluteUrl(item.path, locale),
+          name: item.name,
         };
       }),
     },
