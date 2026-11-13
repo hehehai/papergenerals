@@ -1,7 +1,7 @@
 {
   "files": {
-    "LICENSE.txt": 1936,
-    "README.md": 4090,
+    "LICENSE.txt": 2371,
+    "README.md": 5260,
     "chess/forest-bw/bB.svg": 12380,
     "chess/forest-bw/bK.svg": 12584,
     "chess/forest-bw/bN.svg": 14411,
@@ -30,11 +30,12 @@
     "previews/chess-forest.png": 177686,
     "previews/cover-630x500.png": 114648,
     "previews/overview-1200x630.png": 152737,
-    "previews/xiangqi-forest-hanzi.png": 143904,
-    "previews/xiangqi-forest.png": 148685,
+    "previews/xiangqi-forest-hanzi.png": 140959,
+    "previews/xiangqi-forest.png": 145544,
     "xiangqi/forest-hanzi/black_advisor.svg": 16396,
     "xiangqi/forest-hanzi/black_cannon.svg": 21638,
     "xiangqi/forest-hanzi/black_chariot.svg": 15955,
+    "xiangqi/forest-hanzi/black_covered.svg": 10086,
     "xiangqi/forest-hanzi/black_elephant.svg": 21533,
     "xiangqi/forest-hanzi/black_horse.svg": 19239,
     "xiangqi/forest-hanzi/black_king.svg": 20132,
@@ -42,6 +43,7 @@
     "xiangqi/forest-hanzi/red_advisor.svg": 18707,
     "xiangqi/forest-hanzi/red_cannon.svg": 21637,
     "xiangqi/forest-hanzi/red_chariot.svg": 15955,
+    "xiangqi/forest-hanzi/red_covered.svg": 10081,
     "xiangqi/forest-hanzi/red_elephant.svg": 19707,
     "xiangqi/forest-hanzi/red_horse.svg": 19298,
     "xiangqi/forest-hanzi/red_king.svg": 18555,
@@ -49,6 +51,7 @@
     "xiangqi/forest/black_advisor.svg": 13006,
     "xiangqi/forest/black_cannon.svg": 13167,
     "xiangqi/forest/black_chariot.svg": 11211,
+    "xiangqi/forest/black_covered.svg": 10086,
     "xiangqi/forest/black_elephant.svg": 12379,
     "xiangqi/forest/black_horse.svg": 14411,
     "xiangqi/forest/black_king.svg": 12584,
@@ -56,11 +59,12 @@
     "xiangqi/forest/red_advisor.svg": 13002,
     "xiangqi/forest/red_cannon.svg": 13157,
     "xiangqi/forest/red_chariot.svg": 11210,
+    "xiangqi/forest/red_covered.svg": 10081,
     "xiangqi/forest/red_elephant.svg": 12369,
     "xiangqi/forest/red_horse.svg": 14466,
     "xiangqi/forest/red_king.svg": 12568,
     "xiangqi/forest/red_pawn.svg": 12080
   },
-  "count": 52,
-  "zip": 1154633
+  "count": 56,
+  "zip": 1160788
 }

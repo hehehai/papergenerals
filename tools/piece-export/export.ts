@@ -113,7 +113,8 @@ async function characterDrawer(id: string) {
   // as in sets/cutout.ts
   const BORDER = 3.2;
   const OUTLINE = 1.1;
-  return (type: SetType, side: Side): Drawn => {
+  const coveredBody = covered(kit);
+  return (type: SetType | "covered", side: Side): Drawn => {
     const pass = (mode: "art" | "sil", grow = 0, color = "#000") => {
       const ctx = new SvgCtx();
       ctx.lineCap = "round";
@@ -129,7 +130,8 @@ async function characterDrawer(id: string) {
       };
       const pal: Pal =
         PALETTE === "bw" ? BW[side] : (def.palette?.(side) ?? kit.PAL[side]);
-      def.bodies[type](pen, pal, side);
+      if (type === "covered") coveredBody(pen, pal);
+      else def.bodies[type](pen, pal, side);
       return ctx;
     };
     const outer = pass("sil", 2 * (BORDER + OUTLINE), CUT_INK);
@@ -139,6 +141,71 @@ async function characterDrawer(id: string) {
       layers: [outer, inner, art].map((c) => ({ els: c.els, clips: c.clips })),
       box: bboxOf(outer.els),
     };
+  };
+}
+
+/**
+ * The face-down piece of 揭棋 (Jieqi; pychess red_covered / black_covered):
+ * a round paper token in the side colour with a cream centre, a ring of
+ * little dots and a sprig of three leaves — no character, so it gives
+ * nothing away. Drawn with the set kit, so it gets the same ink outline,
+ * white cut-out edge and colored-pencil hatching as the figures.
+ */
+/** `kit`: the module sets/kit.ts (imported at run time, so untyped here). */
+function covered(kit: Record<string, any>) {
+  const { blob, E, plain, dot, group, LEAF, WOOD } = kit;
+  const CX = 0;
+  const CY = -44;
+  const leaf = (pen: unknown, rot: number, len: number, w: number) =>
+    group(pen, CX, CY + 6, rot, () => {
+      const d = `M0,0 Q${w},${-len * 0.45} 0,${-len} Q${-w},${-len * 0.45} 0,0 Z`;
+      blob(pen, d, {
+        fill: LEAF.fill,
+        light: LEAF.light,
+        stroke: LEAF.line,
+        sw: 1.5,
+        gap: 2.4,
+      });
+      plain(pen, `M0,-2 L0,${-len + 4}`, LEAF.line, 1);
+    });
+  return (pen: unknown, p: Pal) => {
+    blob(pen, E(CX, CY, 44, 44), {
+      fill: p.main,
+      light: p.light,
+      stroke: p.line,
+      sw: 2.2,
+      gap: 4,
+    });
+    blob(pen, E(CX, CY, 32, 32), {
+      light: "#f7f1e3",
+      stroke: p.line,
+      sw: 1.5,
+    });
+    // the ring of dots on the coloured band
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      dot(
+        pen,
+        CX + Math.cos(a) * 38,
+        CY + Math.sin(a) * 38,
+        2.3,
+        2.3,
+        "#f7f1e3",
+        0.95
+      );
+    }
+    // a little stem and three leaves
+    blob(
+      pen,
+      `M${CX},${CY + 20} C${CX - 1},${CY + 12} ${CX + 1},${CY + 9} ${CX},${CY + 6}`,
+      {
+        stroke: WOOD.line,
+        sw: 2.2,
+      }
+    );
+    leaf(pen, -0.95, 22, 8);
+    leaf(pen, 0.95, 22, 8);
+    leaf(pen, 0, 27, 9.5);
   };
 }
 
@@ -338,6 +405,27 @@ async function main() {
         const { d, f } = get(p.type, p.side, "chess");
         write(path.join(dir, "chess"), p.file, svgFile(d.layers, f));
       }
+      // 揭棋 face-down pieces, the same size as the tallest figure
+      const cov = (["r", "b"] as const).map((side) => ({
+        side,
+        d: draw("covered", side),
+      }));
+      const covFit = fitAll(
+        cov.map((c) => c.d),
+        true
+      ).map((f) => ({
+        ...f,
+        s: f.s * 0.94,
+        tx: SIZE / 2 - (SIZE / 2 - f.tx) * 0.94,
+        ty: SIZE / 2 - (SIZE / 2 - f.ty) * 0.94,
+      }));
+      cov.forEach((c, i) => {
+        const file = `${c.side === "r" ? "red" : "black"}_covered.svg`;
+        const svg = svgFile(c.d.layers, covFit[i]!);
+        write(path.join(dir, "xiangqi"), file, svg);
+        if (!flag("no-hanzi"))
+          write(path.join(dir, "xiangqi-hanzi"), file, svg);
+      });
       for (const p of XIANGQI) {
         const { d, f } = get(p.type, p.side, "xiangqi");
         write(path.join(dir, "xiangqi"), p.file, svgFile(d.layers, f));

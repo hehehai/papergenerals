@@ -95,7 +95,7 @@ for (const d of ["chess/forest", "chess/forest-bw"])
         problems.push(`missing ${d}/${c}${t}.svg`);
 for (const d of ["xiangqi/forest", "xiangqi/forest-hanzi"])
   for (const s of ["red", "black"])
-    for (const t of XQ)
+    for (const t of [...XQ, "covered"])
       if (!svgs.includes(`${d}/${s}_${t}.svg`))
         problems.push(`missing ${d}/${s}_${t}.svg`);
 
@@ -212,10 +212,12 @@ function pageHtml(title, dir, game) {
   const files =
     game === "chess"
       ? ["w", "b"].flatMap((c) => CHESS.map((t) => `${dir}/${c}${t}.svg`))
-      : ["red", "black"].flatMap((s) => XQ.map((t) => `${dir}/${s}_${t}.svg`));
+      : ["red", "black"].flatMap((s) =>
+          [...XQ, "covered"].map((t) => `${dir}/${s}_${t}.svg`)
+        );
   const board = game === "chess" ? chessBoard(dir, 60) : xqBoard(dir, 52);
   const pieces =
-    game === "chess" ? grid(files, 6, 76, "l") : grid(files, 7, 66, "p");
+    game === "chess" ? grid(files, 6, 76, "l") : grid(files, 8, 60, "p");
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style><div class="card"><div class="row">${board}${pieces}</div><div class="cap"><b>${title}</b> — ${CREDIT}</div></div>`;
 }
 
