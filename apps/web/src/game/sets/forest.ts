@@ -30,7 +30,10 @@ import {
 } from "./kit";
 
 /** The acorn soldier's cup (壳斗): warm tan, the same on both sides. */
-export const ACORN_CUP = { fill: "#a8743f", light: "#ecd2a6", line: "#5e3d1f" };
+export const ACORN_CUP = { fill: "#bb8a52", light: "#f3dfba", line: "#6a4525" };
+
+/** The criss-cross scales on the cup. */
+const SCALE_LINE = "#80562e";
 
 /** Acorn nut (the body, side colour): an egg, round on top, a soft point below. */
 export const ACORN_NUT =
@@ -66,8 +69,8 @@ export function acornCup(pen: Pen) {
   // criss-cross scales (the cup's texture, the acorn's mark)
   clipped(pen, ACORN_CAP, () => {
     for (let k = -40; k <= 40; k += 7.5) {
-      plain(pen, `M${k - 14},-38 L${k + 14},-66`, ACORN_CUP.line, 1.15);
-      plain(pen, `M${k + 14},-38 L${k - 14},-66`, ACORN_CUP.line, 1.15);
+      plain(pen, `M${k - 14},-38 L${k + 14},-66`, SCALE_LINE, 1.05);
+      plain(pen, `M${k + 14},-38 L${k - 14},-66`, SCALE_LINE, 1.05);
     }
   });
 }
