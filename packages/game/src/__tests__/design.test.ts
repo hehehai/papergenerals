@@ -711,7 +711,9 @@ describe("the queen slot (后, phase ⑥)", () => {
     const { Q, ...pieces } = SAMPLE_SET.pieces;
     const old = { ...pieces, P: LEGACY_SAMPLE_P };
     expect(normalizePieceSet({ pieces: old })?.pieces.Q).toEqual(Q);
-    expect(normalizePieceSet({ pieces: old })?.pieces.P).toEqual(LEGACY_SAMPLE_P);
+    expect(normalizePieceSet({ pieces: old })?.pieces.P).toEqual(
+      LEGACY_SAMPLE_P
+    );
   });
 
   it("a queen picked classic on purpose stays classic", () => {
