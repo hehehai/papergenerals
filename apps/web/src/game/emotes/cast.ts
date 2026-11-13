@@ -722,7 +722,7 @@ export function bee(pen: Pen, p: Pal, o: BeeOpts = {}) {
 export interface AcornOpts {
   mood?: Mood;
   /** What the right arm does. */
-  arm?: "spear" | "flag" | "scratch" | "down" | "up";
+  arm?: "spear" | "flag" | "scratch" | "down" | "up" | "hold";
   /** Face position nudge (eyes higher for a laughing roll…). */
   faceDy?: number;
   /** The flag's flutter (frame 0–2). */
@@ -785,6 +785,11 @@ export function acorn(pen: Pen, p: Pal, o: AcornOpts = {}) {
   } else if (arm === "down") {
     blob(pen, "M18.5,-20 Q24,-15 23,-8", { stroke: p.line, sw: 1.8 });
     blob(pen, "M-18.5,-20 Q-24,-15 -23,-8", { stroke: p.line, sw: 1.8 });
+  } else if (arm === "hold") {
+    // both arms bent in front, hands about (±13, -6) (the caller draws them
+    // on top of whatever they hold)
+    blob(pen, "M18.5,-20 Q22,-12 14,-6", { stroke: p.line, sw: 1.8 });
+    blob(pen, "M-18.5,-20 Q-22,-12 -14,-6", { stroke: p.line, sw: 1.8 });
   } else if (arm === "up") {
     blob(pen, "M19,-24 Q27,-28 29,-37", { stroke: p.line, sw: 1.8 });
     blob(pen, "M-19,-24 Q-27,-28 -29,-37", { stroke: p.line, sw: 1.8 });

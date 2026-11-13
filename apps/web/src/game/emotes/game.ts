@@ -1,11 +1,14 @@
 /** 对局 — check · chomp · boom · leap · castle · promote · handshake · again. */
 import {
   blob,
+  blobFill,
+  CREAM,
   dot,
   E,
   line,
   PAL,
   type Pen,
+  plain,
   taper,
   WHITE,
   WOOD,
@@ -130,56 +133,51 @@ export default defineEmotes({
     );
   },
 
-  /** 吃掉啦 — a round orange chomper bites a blue piece. */
+  /** 吃掉啦 — the acorn soldier takes a big bite out of a blue piece. */
   chomp(pen, f) {
-    const cx = -8;
-    const cy = 2;
-    const R = 38;
-    // the jaws open wide, snap shut on the piece, open a little
-    const open = [0.7, 0.36, 0.52][f]!;
-    const at = (a: number, r: number): P2 => [
-      cx + Math.cos(a) * r,
-      cy + Math.sin(a) * r,
-    ];
-    const [ux, uy] = at(-open, R);
-    const [lx, ly] = at(open, R);
-    pieceCoin(pen, f === 1 ? 20 : 24, cy, 15, PAL.b);
-    const body = `M${cx + 4},${cy} L${ux.toFixed(2)},${uy.toFixed(2)} A${R},${R} 0 1 0 ${lx.toFixed(2)},${ly.toFixed(2)} Z`;
-    blob(pen, body, {
-      fill: "#e8643a",
-      light: "#fcd2b2",
-      stroke: "#8f3a20",
-      sw: 2.2,
-      gap: 3,
+    // mouth open, the piece comes to it (crunch!), then chewing
+    const px = [16, 12.5, 14.5][f]!;
+    place(pen, -6, 47, 1.04, swing(f) * 0.03, () => {
+      acorn(pen, PAL.r, {
+        mood: f === 0 ? "wow" : "joy",
+        arm: "down",
+      });
+      const r = 12;
+      const cy = -13;
+      pieceCoin(pen, px, cy, r, PAL.b);
+      // the bite: two round notches out of the piece's edge by the mouth
+      if (f > 0)
+        for (const a of [Math.PI - 0.55, Math.PI + 0.2]) {
+          const bx = px + Math.cos(a) * r;
+          const by = cy + Math.sin(a) * r;
+          const q = 4.4;
+          if (pen.mode === "art") blobFill(pen, E(bx, by, q, q), WHITE);
+          plain(
+            pen,
+            `M${(bx + Math.cos(a + 2) * q).toFixed(2)},${(by + Math.sin(a + 2) * q).toFixed(2)} A${q},${q} 0 0 0 ${(bx + Math.cos(a - 2) * q).toFixed(2)},${(by + Math.sin(a - 2) * q).toFixed(2)}`,
+            PAL.b.line,
+            1.3
+          );
+        }
+      dot(pen, px + 10, -7, 3, 3, CREAM.fill, 1, true);
     });
-    blob(
-      pen,
-      `M${cx + 4},${cy} L${(ux - 4).toFixed(2)},${(uy + 3).toFixed(2)} L${(lx - 4).toFixed(2)},${(ly - 3).toFixed(2)} Z`,
-      { light: "#7a1f2a", stroke: "#5a1520", sw: 1.4 }
-    );
-    for (const t of [0.45, 0.65, 0.85])
-      for (const sgn of [-1, 1]) {
-        // along the jaw (from the mouth corner out), and into the mouth
-        const dx = Math.cos(open);
-        const dy = sgn * Math.sin(open);
-        const nx = Math.sin(open);
-        const ny = -sgn * Math.cos(open);
-        const [jx, jy] = at(sgn * open, R * t);
-        blob(
-          pen,
-          poly([
-            [jx - dx * 3.4, jy - dy * 3.4],
-            [jx + dx * 3.4, jy + dy * 3.4],
-            [jx + nx * 6.5, jy + ny * 6.5],
-          ]),
-          { light: WHITE, stroke: "#6a5a58", sw: 1.1 }
-        );
-      }
-    dot(pen, cx - 4, cy - 20, 4.4, f === 1 ? 2 : 5.2, "#2b2430");
-    if (f !== 1) dot(pen, cx - 2.6, cy - 22, 1.6, 1.6, "#fff");
-    dot(pen, cx - 16, cy - 10, 5, 3, "#f08c8c", 0.7);
+    // crumbs flying off the bite, and a crunch on the bite frame
+    if (f > 0)
+      for (const [x, y, r] of [
+        [-30, -8, 2.4],
+        [-36, 2, 1.8],
+        [-27, 6, 1.6],
+        [-38, -12, 1.4],
+      ] as const)
+        blob(pen, E(x - f * 2, y + f * 3, r, r), {
+          fill: PAL.b.main,
+          light: PAL.b.light,
+          stroke: PAL.b.line,
+          sw: 1,
+          gap: 1.6,
+        });
     if (f === 1)
-      burst(pen, 26, cy, 19, 27, [-1.2, -0.6, 0, 0.6, 1.2], "#2b2430", 2.2);
+      burst(pen, -8, 22, 26, 33, [2.2, 2.75, 3.3], "#2b2430", 2.2);
   },
 
   /** 炮来了 — the little cannon fires: a hand-drawn bang cloud. */
