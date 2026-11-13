@@ -84,7 +84,8 @@ export function PiecesPage() {
   const names = usePieceSetText();
   const alt = (file: string) => {
     const t = typeOf(file);
-    return `${t ? names.character("forest", t) : c.covered.value} (${file}.svg)`;
+    const name = t ? names.character("forest", t) : c.covered.value;
+    return c.pieceAlt({ name, file: `${file}.svg` }).value;
   };
   const toc = [
     { id: "pieces", label: c.toc.pieces.value },

@@ -66,6 +66,10 @@ const piecesPage = {
       en: "Forest Friends pieces in the starting positions of chess and xiangqi: Owl King, Peacock Queen, Wooden Cart, Little Elephant, Pony, Acorn Soldier, Bee Guard and Little Cannon",
     }),
     covered: t({ zh: "揭棋暗子", en: "Face-down Jieqi token" }),
+    /** Alt text of a piece: its character's name and the file. */
+    pieceAlt: insert(
+      t({ zh: "{{name}}（{{file}}）", en: "{{name}} ({{file}})" })
+    ),
     piecesIntro: t({
       zh: "猫头鹰王、孔雀女王、小木车、小象、小马和拿长矛的橡果兵；中国象棋另有蜜蜂卫士、小火炮，和揭棋用的暗子背面（最后一个，叶子纸片）。点一个棋子可以单独打开它的 SVG。",
       en: "Owl King, Peacock Queen, Wooden Cart, Little Elephant, Pony and the spear-carrying Acorn Soldier; xiangqi adds the Bee Guard, the Little Cannon and a face-down token for Jieqi (the last one, with the leaves). Click a piece to open its SVG on its own.",
