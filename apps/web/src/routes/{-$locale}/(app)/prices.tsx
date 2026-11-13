@@ -54,6 +54,8 @@ export const Route = createFileRoute("/{-$locale}/(app)/prices")({
       title: prices.title,
       description: prices.description,
       url: "/prices",
+      // Hidden (the site 404): noindex and no canonical, like any 404.
+      noIndex: !site.billingEnabled,
     });
   },
 });
