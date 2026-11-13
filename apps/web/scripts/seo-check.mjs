@@ -789,6 +789,9 @@ for (const page of SEO_PAGES)
   // one address per page: a trailing slash is a permanent redirect (not 307)
   await expect("redirects", "/learn/", {}, 301, "/learn");
   await expect("redirects", "/zh/", {}, 301, "/zh");
+  // capitals: public pages 301 to lowercase (room codes keep theirs)
+  await expect("redirects", "/Rules/Chess", {}, 301, "/rules/chess");
+  await expect("redirects", "/ZH/learn", {}, 301, "/zh/learn");
   await expect("redirects", "/en/r/7K3P?watch=1", {}, 301, "/r/7K3P?watch=1");
   await expect(
     "redirects",

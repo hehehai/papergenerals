@@ -31,6 +31,7 @@
  */
 import { isVariant } from "@papergenerals/game";
 import { isEmbedPath } from "@/lib/embed";
+import { SEO_PAGES } from "@/lib/seo-pages";
 import {
   browserLocale,
   cookieLocale,
@@ -42,6 +43,9 @@ const UNLOCALIZED = /^\/(?:api|panel|media|dev-sw|_[^/]*)(?:\/|$)/;
 const FILE = /\/[^/]*\.[a-z0-9]{1,12}$/i;
 /** The language prefix of a path: `/zh`, `/zh/...`, `/en`, `/en/...`. */
 const PREFIX = /^\/(zh|en)(?=\/|$)/;
+
+/** Public pages (sitemap), for the lowercase redirect below. */
+const PUBLIC_PATHS = new Set(SEO_PAGES.map((p) => p.path));
 
 /** One year, like the cookie the header switcher writes (intlayer.config.ts). */
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
@@ -96,6 +100,19 @@ export function routeLocale(request: Request): LocaleRouting {
   // One address per page: `/learn/` → `/learn`, `/zh/` → `/zh` (301, for
   // good; TanStack's own answer would be 307). Here, before the router.
   const bare = path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
+
+  // One address per page: `/Rules/Chess`, `/ZH/learn` → lowercase (301).
+  // Only public pages (sitemap): other paths may mean something in capitals
+  // (room codes `/r/7K3P`) and are left to the router.
+  if (/[A-Z]/.test(bare)) {
+    const lower = bare.toLowerCase();
+    const rest = lower.replace(/^\/(?:zh|en)(?=\/|$)/, "") || "/";
+    if (PUBLIC_PATHS.has(rest))
+      return {
+        kind: "response",
+        response: redirect(lower + url.search, 301),
+      };
+  }
 
   const saved = cookieLocale(request.headers.get("cookie"));
   const prefix = PREFIX.exec(bare)?.[1] as SiteLocale | undefined;

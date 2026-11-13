@@ -236,6 +236,27 @@ describe("routeLocale · old /en addresses", () => {
   });
 });
 
+describe("routeLocale · capitals (one address per page)", () => {
+  it("301 a public page in capitals to lowercase, query kept", () => {
+    expect(outcome(req("/Rules/Chess?x=1"))).toMatchObject({
+      status: 301,
+      location: "/rules/chess?x=1",
+      cookie: null,
+    });
+    expect(outcome(req("/LEARN")).location).toBe("/learn");
+    expect(outcome(req("/ZH/learn")).location).toBe("/zh/learn");
+    expect(outcome(req("/zh/FAQ/")).location).toBe("/zh/faq");
+    // (then /en → no prefix, as usual)
+    expect(outcome(req("/EN/About")).location).toBe("/en/about");
+  });
+
+  it("leaves other paths in capitals to the router (room codes, 404s)", () => {
+    for (const path of ["/r/7K3P", "/zh/r/7K3P", "/Nope", "/games/chess/Nope"])
+      expect(outcome(req(path)).status).toBe("next");
+    expect(outcome(req("/api/rooms/7K3P/ws")).status).toBe("next");
+  });
+});
+
 describe("routeLocale · not localized", () => {
   const untouched = (r: Request) => {
     const result = routeLocale(r);
