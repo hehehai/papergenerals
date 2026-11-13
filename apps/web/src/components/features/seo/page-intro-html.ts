@@ -39,6 +39,17 @@ export function introHtml(kind: IntroKind, locale: AppLocale): string {
     ["/learn", c.links.learn],
     ["/workshop", c.links.workshop],
     ["/faq", c.links.faq],
+    // The play-the-computer page also points at the content pages, so
+    // crawlers that only read the server HTML of this ssr:false page find them.
+    ...(kind === "ai"
+      ? ([
+          ["/rules/xiangqi", c.links.rulesXiangqi],
+          ["/rules/chess", c.links.rulesChess],
+          ["/checkmates/xiangqi", c.links.checkmates],
+          ["/puzzles", c.links.puzzles],
+          ["/games", c.links.games],
+        ] as [string, unknown][])
+      : []),
   ];
   return [
     `<h1 class="font-read text-[1.75rem] font-bold leading-tight text-ink">${esc(page.title)}</h1>`,

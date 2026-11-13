@@ -745,6 +745,24 @@ for (const page of SEO_PAGES)
     const ld = checkLd(where, doc.ld, doc, page.path);
     if (page.article) await checkArticle(where, page, locale, doc, ld);
     if (page.collection) await checkCollection(where, page, locale, doc, ld);
+    // /ai is ssr:false: its server summary links to the content pages.
+    if (page.path === "/ai") {
+      const paths = doc.hrefs.map(
+        (h) =>
+          h
+            .replace(SITE, "")
+            .split(/[?#]/)[0]
+            .replace(/^\/zh(?=\/|$)/, "") || "/"
+      );
+      for (const p of [
+        "/rules/xiangqi",
+        "/rules/chess",
+        "/checkmates/xiangqi",
+        "/puzzles",
+        "/games",
+      ])
+        if (!paths.includes(p)) fail(where, `no link to ${p}`);
+    }
     await checkFiles(where, doc);
     rows.push({
       page: url,

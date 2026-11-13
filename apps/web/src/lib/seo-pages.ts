@@ -32,7 +32,7 @@ export interface SeoPage {
 
 export const SEO_PAGES: SeoPage[] = [
   { path: "/", lastmod: "2026-11-06", changefreq: "weekly", priority: 1 },
-  { path: "/ai", lastmod: "2026-11-04", changefreq: "monthly", priority: 0.9 },
+  { path: "/ai", lastmod: "2026-11-13", changefreq: "monthly", priority: 0.9 },
   {
     path: "/learn",
     lastmod: "2026-11-06",

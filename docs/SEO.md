@@ -94,6 +94,7 @@ createPageMeta({
 - 第一屏照旧是铅笔 loading（位置、大小不变，没有布局偏移）；
 - 下面（第一屏以外）是一段**服务端岛**：`<h1>`、一句话介绍、要点 / 课程内容、站内链接。HTML 由 `page-intro-html.ts` 在服务端拼出来（字典 `page-intro`），放在 `dangerouslySetInnerHTML` 里——浏览器水合时不比较 innerHTML，原样保留，页面代码加载完就整个换成真正的页面。`import.meta.env.SSR` 让这段代码和字典**不进浏览器的包**（0 字节、0 请求）。
 - 内容要和页面一致（改了页面的功能就改 `page-intro.content.ts`）。
+- 站内链接：三类页面都有首页、人机对战、学下棋、棋子工坊、常见问题；`/ai` 另外多 5 个指向内容页（中国象棋规则、国际象棋规则、象棋基本杀法、每日一题、名局；文字和页脚一样），让只读服务端 HTML 的爬虫也能从 /ai 找到内容页。
 - 每个摘要有三块：一句话介绍和要点（`points` / `outline`）、**正文 `sections`**（小标题 + 段落，写真实功能，中文 ≥ 300 字、英文同等信息量；2026-10 起的草稿待审阅）、**一张真实截图** `image`（`public/images/intro/<页>-<zh|en>.jpg`，960×600，≤ 200 KB，alt 写明画面内容；来自 `docs/screenshots`，中英各一张）。`sections` 也进 `/llms-full.txt`。
 
 加载占位的字（「正在削铅笔 / Sharpening pencils」、首页棋盘上的「象棋，来吗？/ Chess? Ready!」便签）用 CSS 画（`content: attr(data-label)`），不在 HTML 的文字里：人和读屏照样看得到，不跑 JS 的爬虫拿到的正文更干净。
