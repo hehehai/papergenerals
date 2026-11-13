@@ -662,7 +662,9 @@ for (const page of SEO_PAGES)
     if (!title) fail(where, "no <title>");
     else {
       const len = [...title].length;
-      if (locale === "zh" ? len > 40 : len > 70)
+      // With the brand suffix: Google shows about 60 characters / 30 汉字
+      // (docs/SEO.md §2); a little over is fine, more gets rewritten.
+      if (locale === "zh" ? len > 32 : len > 65)
         warn(where, `title is long (${len}): ${title}`);
       if (titles.has(title)) fail(where, `same title as ${titles.get(title)}`);
       titles.set(title, where);
@@ -673,7 +675,7 @@ for (const page of SEO_PAGES)
       // Google cuts descriptions at about 155–160 characters (docs/SEO.md §2).
       if (locale === "en" && len > 160)
         fail(where, `description is ${len} characters (max 160)`);
-      else if (locale === "zh" ? len < 30 || len > 120 : len < 70)
+      else if (locale === "zh" ? len < 30 || len > 80 : len < 70)
         warn(where, `description length ${len}`);
       if (descriptions.has(description))
         fail(where, `same description as ${descriptions.get(description)}`);
