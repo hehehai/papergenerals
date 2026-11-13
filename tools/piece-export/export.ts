@@ -248,7 +248,7 @@ function svgFile(
   const { defs, body } = elementsToSvg(layers, DIGITS);
   const x = elementsToSvg(extra, 2);
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}" style="color-scheme:light only">` +
     (defs || x.defs ? `<defs>${defs}${x.defs}</defs>` : "") +
     `<g transform="matrix(${+fit.s.toFixed(5)} 0 0 ${+fit.s.toFixed(5)} ${+fit.tx.toFixed(3)} ${+fit.ty.toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${body}</g>` +
     (x.body

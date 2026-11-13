@@ -87,6 +87,8 @@ const EXPECTED_LD = {
   "/printables": ["CollectionPage", "ItemList", "BreadcrumbList"],
   "/games": ["CollectionPage", "ItemList", "BreadcrumbList"],
   "/puzzles": ["LearningResource", "BreadcrumbList"],
+  // the open piece set's previews, with their license (Google Images)
+  "/pieces": ["ImageObject", "BreadcrumbList"],
 };
 /** Pages that must answer noindex (examples of each kind). */
 const NOINDEX_PAGES = [
@@ -332,6 +334,13 @@ const REQUIRED = {
   ItemList: ["itemListElement"],
   CollectionPage: ["name", "description", "url", "inLanguage", "mainEntity"],
   LearningResource: ["name", "description", "url", "inLanguage"],
+  ImageObject: [
+    "contentUrl",
+    "license",
+    "acquireLicensePage",
+    "creditText",
+    "creator",
+  ],
   Article: [
     "headline",
     "description",
