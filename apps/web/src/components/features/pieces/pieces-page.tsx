@@ -5,7 +5,9 @@
  * tools/piece-export/forest-pack.mjs, which also writes pieces.json: their
  * sizes); the build zips them (plugins/press-zip.ts).
  */
+import type { SetPieceType } from "@papergenerals/game";
 import { useIntlayer, useLocale } from "react-intlayer";
+import { usePieceSetText } from "@/game/sets/set-text";
 import { JsonLd } from "@/components/shared/json-ld";
 import { toLocale } from "@/lib/i18n";
 import { licensedImagesSchema } from "@/lib/json-ld";
@@ -19,16 +21,37 @@ import pack from "./pieces.json";
 const DIR = "/pieces";
 export const PIECES_ZIP = `${DIR}/paper-generals-forest-pieces.zip`;
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
-const CREDIT_HTML = `Forest Friends pieces by <a href="https://papergenerals.com">Paper Generals</a> (papergenerals.com), licensed under <a href="${LICENSE_URL}">CC BY 4.0</a>`;
+const OVERVIEW = `${DIR}/previews/overview-1200x630.png`;
 
 const CHESS = ["w", "b"].flatMap((c) =>
   ["K", "Q", "R", "B", "N", "P"].map((t) => `${c}${t}`)
 );
 const XQ = ["red", "black"].flatMap((s) =>
-  ["king", "advisor", "elephant", "horse", "chariot", "cannon", "pawn"].map(
-    (t) => `${s}_${t}`
-  )
+  [
+    "king",
+    "advisor",
+    "elephant",
+    "horse",
+    "chariot",
+    "cannon",
+    "pawn",
+    "covered",
+  ].map((t) => `${s}_${t}`)
 );
+/** The piece type of a file name (wK, red_horse…); null: the Jieqi token. */
+const XQ_TYPE: Record<string, SetPieceType> = {
+  king: "K",
+  advisor: "A",
+  elephant: "B",
+  horse: "N",
+  chariot: "R",
+  cannon: "C",
+  pawn: "P",
+};
+const typeOf = (file: string): SetPieceType | null =>
+  file.includes("_")
+    ? (XQ_TYPE[file.split("_")[1]!] ?? null)
+    : (file[1] as SetPieceType);
 const GROUPS = [
   { key: "chess", dir: "chess/forest", files: CHESS, preview: "chess-forest" },
   {
@@ -58,6 +81,11 @@ export function PiecesPage() {
   const c = useIntlayer("pieces-page");
   const ui = useIntlayer("content-ui");
   const locale = toLocale(useLocale().locale);
+  const names = usePieceSetText();
+  const alt = (file: string) => {
+    const t = typeOf(file);
+    return `${t ? names.character("forest", t) : c.covered.value} (${file}.svg)`;
+  };
   const toc = [
     { id: "pieces", label: c.toc.pieces.value },
     { id: "files", label: c.toc.files.value },
@@ -85,14 +113,29 @@ export function PiecesPage() {
       ]}
       description={c.meta.description.value}
       figures={[]}
-      images={[`${DIR}/previews/overview-1200x630.png`]}
+      images={[OVERVIEW]}
       kind="page"
       lead={
         <>
           <Rich text={c.lead.value} />
           {zip}
+          <a
+            className="dd-focus mt-6 block overflow-hidden rounded-sm border-[1.5px] border-[rgb(47_43_58/0.25)]"
+            href={OVERVIEW}
+          >
+            <img
+              alt={c.overviewAlt.value}
+              className="block h-auto w-full"
+              data-testid="pieces-overview"
+              decoding="async"
+              height={630}
+              src={OVERVIEW}
+              width={1200}
+            />
+          </a>
         </>
       }
+      titleClassName="[overflow-wrap:anywhere] [text-wrap:balance] [word-break:keep-all]"
       path="/pieces"
       title={c.title.value}
       toc={toc}
@@ -100,17 +143,9 @@ export function PiecesPage() {
       <JsonLd
         data={licensedImagesSchema(locale, "/pieces", {
           license: LICENSE_URL,
-          credit: c.credit.text.value,
-          images: [
-            {
-              file: `${DIR}/previews/overview-1200x630.png`,
-              caption: c.meta.title.value,
-            },
-            ...GROUPS.map((g) => ({
-              file: `${DIR}/previews/${g.preview}.png`,
-              caption: c.groups[g.key].value,
-            })),
-          ],
+          credit: c.credit.short.value,
+          // only the picture shown on the page (Google wants it there)
+          images: [{ file: OVERVIEW, caption: c.overviewAlt.value }],
         })}
       />
       <ArticleSection heading={c.toc.pieces} id="pieces">
@@ -119,7 +154,7 @@ export function PiecesPage() {
           <figure className="mt-6" data-pieces={g.dir} key={g.dir}>
             <figcaption className={H4}>{c.groups[g.key]}</figcaption>
             <ul
-              className={`mt-2 grid gap-1.5 ${g.files.length === 12 ? "grid-cols-6" : "grid-cols-7"}`}
+              className={`mt-2 grid gap-1.5 ${g.files.length === 12 ? "grid-cols-6" : "grid-cols-8"}`}
             >
               {g.files.map((f) => (
                 <li key={f}>
@@ -129,7 +164,7 @@ export function PiecesPage() {
                     title={`${f}.svg`}
                   >
                     <img
-                      alt={`${f}.svg`}
+                      alt={alt(f)}
                       className="block aspect-square h-auto w-full"
                       decoding="async"
                       height={45}
@@ -175,7 +210,7 @@ export function PiecesPage() {
         <CopyBlock
           label={c.credit.htmlLabel.value}
           testId="pieces-credit-html"
-          text={CREDIT_HTML}
+          text={c.credit.html.value}
         />
         <p className={`mt-4 ${PROSE}`}>{c.credit.changed}</p>
       </ArticleSection>

@@ -40,6 +40,7 @@ export function ArticleLayout({
   toc,
   kind = "article",
   byline = "engine",
+  titleClassName = "",
   children,
 }: {
   /** The page's path without the language (`/rules/xiangqi`). */
@@ -65,6 +66,8 @@ export function ArticleLayout({
   kind?: "article" | "collection" | "page";
   /** "engine": 「着法和局面都用规则引擎检查过」 (pages with positions); "plain": the author only. */
   byline?: "engine" | "plain";
+  /** Extra classes of the H1 (line breaking of a long title). */
+  titleClassName?: string;
   children: ReactNode;
 }) {
   const c = useIntlayer("content-ui");
@@ -116,7 +119,9 @@ export function ArticleLayout({
             </li>
           </ol>
         </nav>
-        <h1 className="mt-4 font-brush text-[clamp(2.6rem,10vw,4.5rem)] leading-[1.1]">
+        <h1
+          className={`mt-4 font-brush text-[clamp(2.6rem,10vw,4.5rem)] leading-[1.1] ${titleClassName}`}
+        >
           <Underline color="#e0572e" seed={`article-${path}`}>
             {title}
           </Underline>

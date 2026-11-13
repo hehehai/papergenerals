@@ -352,7 +352,8 @@ export function licensedImagesSchema(
     acquireLicensePage: absoluteUrl(path, locale),
     creditText: t.credit,
     creator: { "@id": ORG_ID },
-    copyrightNotice: `© 2026 ${site.name}`,
+    // the maker holds the copyright (Paper Generals is not a company)
+    copyrightNotice: `Copyright (c) 2026 ${site.maker.name} (${site.name})`,
     isAccessibleForFree: true,
   }));
 }

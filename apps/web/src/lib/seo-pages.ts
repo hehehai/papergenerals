@@ -200,7 +200,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/printables",
-    lastmod: "2026-11-06",
+    lastmod: "2026-11-13",
     changefreq: "monthly",
     priority: 0.7,
     collection: { published: "2026-11-06", of: "files" },

@@ -168,8 +168,8 @@ const printablesPage = {
         heading: t({ zh: "可以分享吗？", en: "Can I share them?" }),
         paragraphs: [
           t({
-            zh: "可以。在家里、学校、中文学校和兴趣班都可以免费打印和复印，发给学生和家长。分享的时候，请直接分享这个页面的链接，这样大家拿到的总是最新的版本。请不要拿去出售。棋子的图案都是纸上谈兵自己画的，字体是开源字体（SIL OFL）。想用在别的地方，或者有授权方面的问题，请写信到 [york@papergenerals.com](mailto:york@papergenerals.com)。",
-            en: "Yes. Print and copy them for free at home, at school, in Chinese school or a club, and hand them out to students and parents. When you share, please link to this page so everyone gets the latest version. Please don't sell them. The piece art is drawn by Paper Generals itself and the fonts are open-source (SIL OFL). For any other use, or questions about permission, email [york@papergenerals.com](mailto:york@papergenerals.com).",
+            zh: "可以。在家里、学校、中文学校和兴趣班都可以免费打印和复印，发给学生和家长。分享的时候，请直接分享这个页面的链接，这样大家拿到的总是最新的版本。请不要拿去出售。棋子的图案都是纸上谈兵自己画的，字体是开源字体（SIL OFL）。想用在别的地方，或者有授权方面的问题，请写信到 [york@papergenerals.com](mailto:york@papergenerals.com)。棋子是森林套装的那几页，棋子图案本身采用 CC BY 4.0，可以另外[免费下载](/pieces)；PDF 本身仍按上面的规则。",
+            en: "Yes. Print and copy them for free at home, at school, in Chinese school or a club, and hand them out to students and parents. When you share, please link to this page so everyone gets the latest version. Please don't sell them. The piece art is drawn by Paper Generals itself and the fonts are open-source (SIL OFL). For any other use, or questions about permission, email [york@papergenerals.com](mailto:york@papergenerals.com). Where the sheets use the Forest Friends pieces, the pieces themselves are CC BY 4.0 and [free to download](/pieces); the PDFs themselves follow the terms above.",
           }),
         ],
       },
