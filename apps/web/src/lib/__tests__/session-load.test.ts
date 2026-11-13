@@ -39,3 +39,17 @@ describe("the (app) layout's session (never fails a page in the browser)", () =>
     ).rejects.toThrow("D1 down");
   });
 });
+
+describe("the router's error page never makes a page noindex", () => {
+  it("has no robots meta (a client error must not change indexing)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(
+      new URL(
+        "../../components/features/app/layout/error-page.tsx",
+        import.meta.url
+      ),
+      "utf8"
+    );
+    expect(src).not.toMatch(/name=["']robots["']|noindex["']/);
+  });
+});
