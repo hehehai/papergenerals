@@ -12,6 +12,16 @@ describe("browser fallbacks (no IntersectionObserver / ResizeObserver)", () => {
     expect(w.IntersectionObserver).toBe(real);
   });
 
+  it("never throws, even where the property is read-only", () => {
+    const w = {};
+    Object.defineProperty(w, "IntersectionObserver", {
+      value: undefined,
+      writable: false,
+      configurable: false,
+    });
+    expect(installBrowserFallbacks(w)).toEqual(["ResizeObserver"]);
+  });
+
   it("adds stand-ins that report the target visible / sized once", async () => {
     const w: Record<string, unknown> = {};
     expect(installBrowserFallbacks(w)).toEqual([

@@ -82,13 +82,22 @@ export function installBrowserFallbacks(
   w: Record<string, unknown> = globalThis as unknown as Record<string, unknown>
 ): string[] {
   const added: string[] = [];
-  if (typeof w.IntersectionObserver !== "function") {
-    w.IntersectionObserver = VisibleObserver;
-    added.push("IntersectionObserver");
-  }
-  if (typeof w.ResizeObserver !== "function") {
-    w.ResizeObserver = SizeObserver;
-    added.push("ResizeObserver");
-  }
+  const add = (name: string, value: unknown) => {
+    // Never let a stand-in break the page (a read-only property throws).
+    try {
+      Object.defineProperty(w, name, {
+        value,
+        configurable: true,
+        writable: true,
+      });
+      if (w[name] === value) added.push(name);
+    } catch {
+      // left without it
+    }
+  };
+  if (typeof w.IntersectionObserver !== "function")
+    add("IntersectionObserver", VisibleObserver);
+  if (typeof w.ResizeObserver !== "function")
+    add("ResizeObserver", SizeObserver);
   return added;
 }
