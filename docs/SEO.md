@@ -26,7 +26,7 @@
 | `/rules/chess`                 | 国际象棋规则：棋子怎么走、王车易位、吃过路兵、升变    | Chess rules: moves, castling, en passant, checkmate           | `learn`    | + **Article**、BreadcrumbList                                                                                                  | 整页（内容页）                                                                                 |
 | `/checkmates/xiangqi`          | 象棋基本杀法 10 招：马后炮、重炮、闷宫、铁门闩……      | 10 basic xiangqi checkmates, with puzzles                     | `learn`    | + **Article**、BreadcrumbList                                                                                                  | 整页 + 10 道「试一试」（答案折叠在页面里）                                                     |
 | `/xiangqi-vs-chess`            | 中国象棋和国际象棋有什么区别？一张表看懂              | Xiangqi vs chess: the differences, explained simply           | `learn`    | + **Article**、BreadcrumbList                                                                                                  | 整页 + 对比表                                                                                  |
-| `/games`                       | 国际象棋和中国象棋名局：一步一步看懂                  | Famous chess & xiangqi games, explained for beginners         | `learn`    | + **CollectionPage**、**ItemList**（每局一个 Article）、BreadcrumbList                                                         | 整页：按「初学可看 / 稍难一点」分组的 9 张名局卡片 + 怎么看名局、棋谱怎么读、七星聚会          |
+| `/games`                       | 国际象棋和中国象棋名局：一步一步看懂                  | Famous chess & xiangqi games, explained for beginners         | `learn`    | + **CollectionPage**、**ItemList**（每局一个只有 url、name 的 ListItem）、BreadcrumbList                                       | 整页：按「初学可看 / 稍难一点」分组的 9 张名局卡片 + 怎么看名局、棋谱怎么读、七星聚会          |
 | `/games/<棋种>/<slug>`（9 局） | 例：歌剧院对局：莫菲 17 步将死对手（1858）            | e.g. The Opera Game: Morphy's 17-move masterpiece (1858)      | `learn`    | + **Article**（about：棋种和棋手）、BreadcrumbList（首页 › 学下棋 › 名局 › 某局）                                              | 整页 + 完整棋谱（`<ol>`，每步 `data-ply`）+ 来源 + 更多名局                                    |
 | `/xiangqi-for-kids`            | 少儿象棋入门：孩子怎么学中国象棋                      | Xiangqi for kids: how to teach children Chinese chess         | `learn`    | + **Article**、BreadcrumbList                                                                                                  | 整页 + 一道「试一试」（一步杀）                                                                |
 | `/for-parents`                 | 家长指南：陪孩子学下棋，网站安全吗                    | Parents' guide: kids, chess, xiangqi and online safety        | `learn`    | + **Article**、BreadcrumbList                                                                                                  | 整页（安全现状逐条对照代码）+ 「创建房间」截图                                                 |
@@ -83,6 +83,8 @@ createPageMeta({
 - 作者 Person 在 Organization.founder 里（每页都有），**内容页的 `Article.author` 是同一个 Person**（同一个 `@id` `https://papergenerals.com/#maker`，内联 name / url / sameAs）。
 - **LearningResource**（`/puzzles` 每日一题，`learningResourceSchema`）：页面名、描述、`educationalLevel: beginner`、`learningResourceType`、免费、`about` 两种棋。**不放 Question / Quiz**：题目文字离开局面图答不了，Google 的教育问答标记（要求 `eduQuestionType: Flashcard`）是给抽认卡页的，用了是误用。`SEO_PAGES` 的 `lastmod` 只在说明文字改了时才改（`changefreq: daily`）。
 - **CollectionPage + ItemList**（`/printables`，`collectionPageSchema`）：页面名、描述、`dateModified`、`mainEntity` 指向文件列表；列表里每份资料是 `DigitalDocument`（名字、说明、A4 的 PDF 地址、`encodingFormat: application/pdf`、预览图、语言、免费、作者）。PDF 的地址和预览图都在页面上看得见。
+- **ItemList**（`/games`，`articleListSchema`）：Google「摘要页」的写法，每局只写 `ListItem` 的 `position`、`url`、`name`；完整的 Article 在每局自己的页面上（11-13 之前这里嵌了只有几个字段的 Article，同一个 `@id` 两处字段不一样，校验工具会警告）。
+- **日期**：结构化数据里的 `datePublished` / `dateModified` 都带时区：`SEO_PAGES` 的日期（北京时间的那一天）写成 `2026-11-06T00:00:00+08:00`（`withTimeZone`，`lib/json-ld.ts`）。sitemap 的 `lastmod` 仍只写日期。
 - **Article**（内容页，`articleSchema`，`components/features/content/article-layout.tsx` 和页面一起渲染）：headline（= H1）、description（= meta description）、image（页面上的插图 + 分享图）、`datePublished`（`SEO_PAGES` 的 `article.published`）、`dateModified`（= `lastmod`）、author、publisher（内联 Organization + logo）、inLanguage、`about`（Chess / Xiangqi 链维基百科；名局加棋手 Person）、`articleSection`（目录）。Article 没有专门的富媒体结果，作用是帮助实体识别和 AI 引用。不用 Event（那是给将要举行的活动的）、HowTo、FAQPage。
 
 ## 4. 只在浏览器渲染的页面：服务端摘要
@@ -154,13 +156,13 @@ node scripts/seo-check.mjs --base https://papergenerals.com   # 只读，可以�
 - 每个公开页面 × 英中（英文不带前缀、中文 `/zh`）：200、`<html lang>`、标题 / 描述（有、不重复、长度）、canonical、hreflang、robots、Open Graph / Twitter 全套、分享图存在且是 1200×630 JPEG（< 300 KB）、一个非空 `<h1>`、标题不跳级（警告）、服务端文字够多（中文 ≥ 180 字、英文 ≥ 350 字符）、`<img>` 有 alt；
 - JSON-LD：能解析、`@context`、每种类型的必填字段、URL 是绝对 https、Offer 免费、每页该有的类型、FAQ 问答在页面上看得见，并对照 **schema.org 官方词汇表**（第一次运行下载到 `node_modules/.cache/pg-seo/`）检查每个类型和属性存在、属性属于这个类型；
 - noindex 页面（房间、登录、404、未知课程…，两种语言）：有 noindex、没有 canonical；
-- 地址：带尾斜杠的地址（`/learn/`、`/zh/`）301 到不带斜杠的；`/learn/<不是棋种>` 返回 404 状态（页面 noindex）；
+- 地址：带尾斜杠的地址（`/learn/`、`/zh/`）301 到不带斜杠的；公开页的大写地址（`/Rules/Chess`、`/ZH/learn`）301 到小写（`locale-routing.ts`，只对 `SEO_PAGES` 里的页面：房间号 `/r/7K3P` 这类大写有意义的地址不动）；`/prices`（隐藏）是 noindex、没有 canonical；`/learn/<不是棋种>` 返回 404 状态（页面 noindex）；
 - 语言重定向：每个公开页的旧地址 `/en/...` → 301 到新地址；中文浏览器打开不带前缀的地址 → 302 `/zh/...`；没有 Accept-Language 的爬虫 → 200 英文；`?watch=1` 这类查询串保留；cookie 优先于浏览器语言；
 - sitemap = `SEO_PAGES` × 中英，lastmod、hreflang 对；
 - `src/routes/{-$locale}` 下每个路由文件都登记在 `SEO_PAGES` 或 `NOINDEX_PREFIXES` 里（加了页面忘了登记会失败）；
 - robots.txt 放行每个公开页和旧的 `/en/...` 地址、挡住每个 noindex 前缀（两种语言）、有 Sitemap 行；
 - llms.txt / llms-full.txt：text/plain、`# Paper Generals` 开头、链接到每个公开页面、不链接别的；
-- **内容页**（`SEO_PAGES` 里有 `article` 的）：Article（作者 Person、`dateModified` = `lastmod`）+ BreadcrumbList、正文中文 ≥ 1200 字 / 英文 ≥ 5000 字符、插图 `<img src=/images/content/…>` 存在（WebP）且有宽高、链到一门课程和 `/ai`、名局的完整棋谱在 HTML 里（`data-ply` 个数 = `article.plies`）；不存在的内容页（`/rules/go`、`/games/chess/nope`、`/games/xiangqi/nope`）是 404 + noindex；`/games`（`collection.of = "games"`）要链到 `SEO_PAGES` 里的每一局，ItemList 的局数要对。
+- **内容页**（`SEO_PAGES` 里有 `article` 的）：Article（作者 Person、`dateModified` = `lastmod` 那天 `T00:00:00+08:00`；所有 `date*` 都要带时区）+ BreadcrumbList、正文中文 ≥ 1200 字 / 英文 ≥ 5000 字符、插图 `<img src=/images/content/…>` 存在（WebP）且有宽高、链到一门课程和 `/ai`、名局的完整棋谱在 HTML 里（`data-ply` 个数 = `article.plies`）；不存在的内容页（`/rules/go`、`/games/chess/nope`、`/games/xiangqi/nope`）是 404 + noindex；`/games`（`collection.of = "games"`）要链到 `SEO_PAGES` 里的每一局，ItemList 的局数要对。
 
 Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-categories=seo --chrome-flags="--headless"`（`CHROME_PATH` 指向 Playwright 的 Chromium）。
 
@@ -196,10 +198,14 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | 旧文件不消失 | 每个构建的 JS / CSS 清单写进 `/build-assets.json`；Worker 在这个构建在线时把它们复制到 R2 的 `build-assets/`（新 isolate 的第一个请求在后台做，cron 每 30 分钟兜底），`/assets/` 下找不到的文件先从 R2 取（`x-pg-archived: 1`，一年 immutable 缓存）。30 天没在线的构建和只被它们用到的文件自动删除。每个构建约 450 个文件、5 MB | `plugins/build-assets.ts`、`src/server/old-assets.ts`、`wrangler.toml` `[assets]` `[triggers]` |
 | 还是加载失败 | `vite:preloadError` 和错误页里认出「分包加载失败」，自动刷新一次拿新 HTML（sessionStorage 记一分钟内不重复；没有 sessionStorage 就不刷新，免得循环）                                                                                                                                                                             | `src/lib/stale-build.ts`                                                                       |
-| 错误页       | `defaultErrorComponent` 换成手绘风格的中英文错误页（重试 / 回首页，`<meta name="robots" content="noindex">`）。文字写在组件里、组件在主包里：分包加载失败时也能显示                                                                                                                                                              | `components/features/app/layout/error-page.tsx`                                                |
+| 错误页       | `defaultErrorComponent` 换成手绘风格的中英文错误页（重试 / 回首页）。**不输出 robots meta**（见下文 11-13）。文字写在组件里、组件在主包里：分包加载失败时也能显示                                                                                                                                                                | `components/features/app/layout/error-page.tsx`                                                |
 | 状态码       | 服务端出错不能是 200：loader / beforeLoad 抛错 TanStack Start 自己返回 500；组件渲染时抛错（React 把那块 Suspense 标成 `<!--$!-->`、留给浏览器）对爬虫改成 500（爬虫的请求 TanStack 本来就等整页渲染完才回，读正文不影响普通用户的流式输出）。所有 5xx 页面加 `X-Robots-Tag: noindex` 和 `Cache-Control: no-store`               | `src/server.ts`、`src/server/render-failure.ts`                                                |
 
-- 404 不变：未知页面、`/learn/<不是棋种>` 仍是 404 + noindex。
+- 404 不变：未知页面、`/learn/<不是棋种>` 仍是 404 + noindex（noindex 来自路由自己的 `head`：`$.tsx`、`404.tsx`、`$variant.tsx`、隐藏的 `/prices`，不是错误页）。
+- **2026-11-13（#29）：客户端出错不能让页面 noindex。** 11-12 Google 渲染 `/games/chess/immortal-game` 时判成 noindex，而服务器给的 HTML 没问题：当时错误页在浏览器里也会插 `<meta name="robots" content="noindex">`，渲染时任何一个客户端错误都会把一个正常页面变成 noindex。现在：
+  - 错误页不输出 robots meta。服务端出错仍是 5xx + `X-Robots-Tag: noindex`（够了）；客户端出错只换掉页面内容，不改收录状态。
+  - `(app)` 布局的 `beforeLoad` 读登录状态（`getUser()`，走 `/_serverFn`）在浏览器里出任何错（网络、被 robots.txt 挡、5xx、8 秒没回）都按未登录处理，不抛出（`lib/session-load.ts`）；离线时沿用这个标签页上次的账号。服务端照旧抛出（真出错就是 5xx）。Google 渲染器遵守 robots.txt，`/_serverFn`、`/api` 都被挡，所以渲染时这两类请求一定失败，页面必须照样显示。
+  - 检查：`lib/__tests__/session-load.test.ts`；无头 Chrome 模拟（Googlebot UA；禁 WebGL、localStorage / sessionStorage 抛错、去掉 IntersectionObserver / ResizeObserver / requestIdleCallback / AudioContext / Service Worker / Worker；`/api/*`、`/_serverFn/*` 返回 500、被挡或一直不回）看渲染后的 DOM：没有 noindex、没有错误页、H1 和正文在、首页有棋盘。脚本思路见 threads/29。
 - 浏览器 API 缺失要能降级（爬虫渲染器、隐私模式、内嵌浏览器）：没有 Service Worker（或 `register()` 返回空）、localStorage / sessionStorage 抛错、没有 IndexedDB、没有 `requestIdleCallback`、没有 WebGL、超高视口（1024×9000），首页都要正常显示、棋盘在。用过的检查脚本思路：Playwright + Googlebot UA，`addInitScript` 去掉对应 API，看 `document.body.innerText` 里没有错误页、有棋盘。
 - 本地验证：构建 → `vite preview` → `curl -sI` 看状态码；旧 HTML + 新构建：先存一份首页 HTML，改代码重新构建并预览，用 Playwright 把首页换成旧 HTML，旧分包应当从 R2 返回（响应头 `x-pg-archived`）。
 
@@ -239,9 +245,9 @@ Lighthouse SEO：本机没装 Lighthouse 时可以 `npx lighthouse <url> --only-
 - 语言：按地址，不按浏览器语言和 cookie 跳转，也不写语言 cookie（`locale-routing.ts`）；旧的 `/en/embed/…` 照样 301，但不写 cookie。
 - 安全头（`server/security-headers.ts`）：只有 `/embed/puzzle` 和 `/zh/embed/puzzle`（`EMBED_PATH`，整条路径匹配；`/embed/` 下别的地址如 404 不算）的 HTML 页面去掉 `X-Frame-Options`、`frame-ancestors *`，加 `X-Robots-Tag: noindex`。其他页面照旧 `DENY` + `frame-ancestors 'none'`。
 - 搜索：`<meta name="robots" content="noindex, follow">`、`X-Robots-Tag: noindex`；`NOINDEX_PREFIXES` 有 `/embed/`；**robots.txt 不挡它**（Google 要求 noindex 页面不能被 robots 屏蔽，否则读不到 noindex，地址被大量 iframe 引用时可能只按网址收录），seo-check 会查 robots 放行；不在 sitemap、llms.txt。Service Worker 不缓存（`sw/routes.ts` NETWORK_ONLY）。
-- 推荐尺寸（`lib/embed.ts` `EMBED_SIZE`）：国际象棋 400×640，象棋 400×700（400 宽时英文实测要 626 / 688，留了余量）；`max-width:100%`，手机上窄一点也放得下。复制用的代码由 `embedCode()` 生成，`/puzzles` 最后一节「把每日一题放到你的网站」和 `/press` 都用它（`EmbedCode` 组件，带「复制代码」按钮）。
+- 推荐尺寸（`lib/embed.ts` `EMBED_SIZE`）：国际象棋 400×640，象棋 400×700（400 宽时英文实测要 626 / 688，留了余量）；`max-width:100%`，手机上窄一点也放得下。复制用的代码由 `embedCode()` 生成：iframe 下面一行纯文字署名 `<p>Daily puzzle by <a href="https://papergenerals.com/puzzles">Paper Generals</a></p>`（中文「每日一题来自<a>纸上谈兵</a>」，链到 `/zh/puzzles`）。**锚文字只用品牌名**，不用关键词（Google 把 widget 里的关键词锚文字当作链接作弊）；前面的字在字典 `puzzles-page` 的 `embed.credit`。`/puzzles` 最后一节「把每日一题放到你的网站」和 `/press` 都用它（`EmbedCode` 组件，带「复制代码」按钮）。
 - 体积：打开小窗口下载的东西和 `/puzzles` 的 2D 棋盘一样（React、主包、2D 棋盘和规则代码，不含 three.js），数字见 threads/22.md。
-- 检查：`content/__tests__/puzzle-embed.test.ts`（选题、跨日换题、代码）、`security-headers.test.ts`（只有 embed 能被 iframe）、`locale-routing.test.ts`（不跳转、不写 cookie）、`seo-check.mjs`（线上 / 预览：头、noindex、没有 cookie、链接、其他页面仍禁止 iframe）。
+- 检查：`content/__tests__/puzzle-embed.test.ts`（选题、跨日换题、代码）、`security-headers.test.ts`（只有 embed 能被 iframe）、`locale-routing.test.ts`（不跳转、不写 cookie）、`seo-check.mjs`（线上 / 预览：头、noindex、没有 cookie、链接、其他页面仍禁止 iframe；`/puzzles`、`/press` 两种语言的嵌入代码都带署名行）。
 
 ## 15. 媒体素材页（`/press`）
 
