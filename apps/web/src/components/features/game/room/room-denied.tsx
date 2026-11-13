@@ -12,7 +12,7 @@ import {
   DoodleButton,
   DoodleCard,
   DoodleFace,
-  Mushroom,
+  Acorn,
   RoughBox,
 } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
@@ -55,7 +55,7 @@ export function RoomDenied({
     >
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <Cloud className="absolute top-10 left-[12%] hidden w-24 sm:block" />
-        <Mushroom className="absolute bottom-10 left-[18%] hidden w-10 sm:block" />
+        <Acorn className="absolute bottom-10 left-[18%] hidden w-10 sm:block" />
       </div>
       <DoodleCard
         className="relative w-[min(30rem,100%)] px-6 pt-6 pb-6 text-center"

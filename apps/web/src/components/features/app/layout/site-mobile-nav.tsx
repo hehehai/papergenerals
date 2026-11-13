@@ -4,7 +4,7 @@ import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
   Grass,
-  Mushroom,
+  Acorn,
   PaperPage,
   Underline,
   Whale,
@@ -109,7 +109,7 @@ export function SiteMobileNav({ user }: { user: boolean }) {
             className="relative h-24 shrink-0 pb-[env(safe-area-inset-bottom)]"
           >
             <Grass className="absolute bottom-4 left-12 w-10" />
-            <Mushroom className="absolute bottom-4 left-22 w-9" />
+            <Acorn className="absolute bottom-4 left-22 w-9" />
             <Whale animate="bob" className="absolute right-4 bottom-2 w-28" />
           </div>
         </PaperPage>

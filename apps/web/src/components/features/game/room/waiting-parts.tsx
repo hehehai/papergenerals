@@ -8,7 +8,7 @@ import {
   Flower,
   Grass,
   Heart,
-  Mushroom,
+  Acorn,
   PaperPlane,
   PgAvatar,
   RoughBox,
@@ -285,7 +285,7 @@ export function Decorations() {
       <Heart className="absolute top-[620px] left-[47%] hidden w-6 lg:block" />
       <Flower className="absolute bottom-6 left-[46%] hidden w-8 lg:block" />
       <Grass className="absolute bottom-4 left-10 hidden w-10 lg:block" />
-      <Mushroom className="absolute bottom-6 left-24 hidden w-9 lg:block" />
+      <Acorn className="absolute bottom-6 left-24 hidden w-9 lg:block" />
       <Whale
         animate="bob"
         className="absolute right-8 bottom-4 hidden w-36 lg:block"

@@ -449,30 +449,44 @@ export function PaperPlane(props: DecorationProps) {
   );
 }
 
-export function Mushroom(props: DecorationProps) {
+/** A fallen acorn: brown nut, criss-crossed cup, a curly stalk. */
+export function Acorn(props: DecorationProps) {
   return (
     <Doodle
       {...props}
       draw={(p) => [
-        p.blob("M-8,4 C-10,-8 -8,-16 0,-16 C8,-16 10,-8 8,4 Z", {
-          fill: CREAM.fill,
-          light: CREAM.light,
-          stroke: "#8f3a20",
+        p.blob("M-11,-14 C-12.5,-4 -6,2.5 0,4.5 C6,2.5 12.5,-4 11,-14 Z", {
+          fill: "#b9652c",
+          light: "#f2c79a",
+          stroke: "#6e3a17",
           sw: 1.2,
+          gap: 2.6,
+        }),
+        p.ellipse({
+          cx: -5.5,
+          cy: -7,
+          rx: 1.6,
+          ry: 3.2,
+          fill: "#fff",
+          opacity: 0.7,
+        }),
+        p.blob("M0,-27 C-0.5,-31 1,-34 4.5,-35.5", {
+          stroke: "#6a4525",
+          sw: 2.2,
         }),
         p.blob(
-          "M-20,-12 C-20,-30 -8,-36 0,-36 C8,-36 20,-30 20,-12 Q0,-6 -20,-12 Z",
-          { fill: "#e8584a", light: "#fbc0b8", stroke: "#8f3a20", sw: 1.3 }
+          "M-14,-13 C-15,-22 -8,-28 0,-28 C8,-28 15,-22 14,-13 Q10.5,-9.5 7,-13 Q3.5,-9.5 0,-13 Q-3.5,-9.5 -7,-13 Q-10.5,-9.5 -14,-13 Z",
+          {
+            fill: "#8a5f33",
+            light: "#ecd2a6",
+            stroke: "#6a4525",
+            sw: 1.3,
+            gap: 3,
+            fs: "cross-hatch",
+          }
         ),
-        ...(
-          [
-            [-8, -24],
-            [6, -28],
-            [12, -18],
-          ] as Point[]
-        ).map(([x, y]) => p.circle({ cx: x, cy: y, r: 3, fill: "#fff" })),
       ]}
-      name="mushroom"
+      name="acorn"
       viewBox="-24 -40 48 48"
     />
   );

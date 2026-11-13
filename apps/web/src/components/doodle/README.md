@@ -107,7 +107,7 @@ await askConfirm({ title: "添加到主屏幕", description: <Steps />, onlyConf
 
 // Decorations (size with a width class; aria-hidden unless `title` is given; animate="bob|sway|spin")
 <Sun /> <Rainbow /> <Cloud /> <StarGarland /> <Whale animate="bob" /> <Grass /> <Flower color="blue" />
-<PaperPlane /> <Heart /> <Star color="green" /> <Mushroom /> <Pencil color="purple" /> <DoodleFace mood="open" />
+<PaperPlane /> <Heart /> <Star color="green" /> <Acorn /> <Pencil color="purple" /> <DoodleFace mood="open" />
 ```
 
 ### Building something new

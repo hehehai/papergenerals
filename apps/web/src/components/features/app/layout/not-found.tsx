@@ -3,7 +3,7 @@ import {
   Cloud,
   DoodleButton,
   Grass,
-  Mushroom,
+  Acorn,
   StickyNote,
 } from "@/components/doodle";
 import { PieceCharacter } from "@/components/features/game/common/piece-character";
@@ -56,7 +56,7 @@ export function NotFoundPage() {
         </div>
         <div aria-hidden="true" className="-mt-3 flex justify-center gap-1">
           <Grass className="w-10" />
-          <Mushroom className="w-8" />
+          <Acorn className="w-8" />
           <Grass className="w-8" />
         </div>
       </div>

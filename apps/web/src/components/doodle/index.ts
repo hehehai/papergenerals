@@ -30,7 +30,7 @@ export {
   Flower,
   Grass,
   Heart,
-  Mushroom,
+  Acorn,
   PaperPlane,
   Pencil,
   Rainbow,

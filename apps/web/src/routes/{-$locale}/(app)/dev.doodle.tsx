@@ -24,7 +24,7 @@ import {
   Grass,
   Heart,
   Highlight,
-  Mushroom,
+  Acorn,
   PageLoader,
   PaperPage,
   PaperPlane,
@@ -401,7 +401,7 @@ function StyleGuide() {
           <DoodleAvatar name="墨小白" size={50} tone="blue" />
           <DoodleAvatar name="" size={50} />
           <DoodleAvatar
-            fallback={<Mushroom className="w-4/5" />}
+            fallback={<Acorn className="w-4/5" />}
             size={50}
             tone="red"
           />
@@ -454,7 +454,7 @@ function StyleGuide() {
       </Section>
 
       <Section
-        code={`<Sun /> <Rainbow /> <Cloud /> <StarGarland /> <Whale animate="bob" /> <Grass /> <Flower color="blue" /> <PaperPlane /> <Heart /> <Star color="green" /> <Mushroom /> <Pencil color="purple" /> <DoodleFace mood="open" />   — size with a width class`}
+        code={`<Sun /> <Rainbow /> <Cloud /> <StarGarland /> <Whale animate="bob" /> <Grass /> <Flower color="blue" /> <PaperPlane /> <Heart /> <Star color="green" /> <Acorn /> <Pencil color="purple" /> <DoodleFace mood="open" />   — size with a width class`}
         title="装饰"
       >
         <PaperPage
@@ -476,7 +476,7 @@ function StyleGuide() {
           <Star className="w-8" color="red" />
           <Star className="w-8" color="blue" />
           <Star className="w-8" color="green" />
-          <Mushroom className="w-12" />
+          <Acorn className="w-12" />
           <Pencil className="w-32" color="purple" />
           <DoodleFace className="w-10" />
           <DoodleFace className="w-10" mood="worried" />

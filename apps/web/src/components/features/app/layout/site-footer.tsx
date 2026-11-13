@@ -5,7 +5,7 @@ import {
   Flower,
   Grass,
   Heart,
-  Mushroom,
+  Acorn,
   PaperPlane,
   Whale,
 } from "@/components/doodle";
@@ -139,7 +139,7 @@ export function SiteFooter() {
           <PaperPlane className="absolute top-8 right-[8%] hidden w-24 -rotate-6 md:block" />
           <Grass className="absolute right-[13.5rem] bottom-3 hidden w-9 md:block" />
           <Flower className="absolute right-[12rem] bottom-3 hidden w-6 md:block" />
-          <Mushroom className="absolute right-[9.5rem] bottom-2.5 hidden w-8 md:block" />
+          <Acorn className="absolute right-[9.5rem] bottom-2.5 hidden w-8 md:block" />
           <Whale
             animate="bob"
             className="absolute right-3 bottom-2 w-28 sm:w-36"
