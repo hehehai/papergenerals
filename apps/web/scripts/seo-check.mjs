@@ -114,6 +114,9 @@ const NOINDEX_PAGES = [
   "/games/go/opera-game",
   "/no-such-page",
   "/zh/no-such-page",
+  // hidden for now (site.billingEnabled): the site 404
+  "/prices",
+  "/zh/prices",
   // the iframe widgets (lib/embed.ts)
   "/embed/puzzle?variant=chess",
   "/zh/embed/puzzle?variant=xiangqi",
@@ -852,6 +855,28 @@ for (const [url, locale, variant] of [
   // the site header / footer are not in the widget
   if (/<footer[^>]*>[\s\S]*?\/privacy/.test(body))
     fail(url, "site footer in the widget");
+}
+// The code to copy (/puzzles, /press): the iframe, then a plain-text credit
+// line whose link says only the brand (lib/embed.ts embedCode).
+for (const [url, locale] of [
+  ["/puzzles", "en"],
+  ["/zh/puzzles", "zh"],
+  ["/press", "en"],
+  ["/zh/press", "zh"],
+]) {
+  const { body } = await get(BASE + url, {
+    headers: { "accept-language": ACCEPT[locale] },
+  });
+  const text = body
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"');
+  const want =
+    locale === "zh"
+      ? '</iframe>\n<p>每日一题来自<a href="https://papergenerals.com/zh/puzzles">纸上谈兵</a></p>'
+      : '</iframe>\n<p>Daily puzzle by <a href="https://papergenerals.com/puzzles">Paper Generals</a></p>';
+  const n = text.split(want).length - 1;
+  if (n !== 2) fail(url, `embed code with the credit line: ${n} of 2`);
 }
 // the press kit's zip (made by the build from public/press/: plugins/press-zip.ts)
 {

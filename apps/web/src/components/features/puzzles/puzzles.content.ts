@@ -155,6 +155,9 @@ const puzzlesPage = {
           en: "Daily xiangqi puzzle · Paper Generals",
         }),
       },
+      // The credit line under the iframe: these words, then the brand as
+      // the link (lib/embed.ts).
+      credit: t({ zh: "每日一题来自", en: "Daily puzzle by" }),
       copy: t({ zh: "复制代码", en: "Copy code" }),
       copyText: t({ zh: "复制", en: "Copy" }),
       copied: t({ zh: "已复制", en: "Copied" }),

@@ -68,12 +68,22 @@ describe("embed widget", () => {
   });
 
   it("the iframe code people copy", () => {
-    const code = embedCode("xiangqi", "zh", "Daily xiangqi puzzle");
+    const code = embedCode("xiangqi", "zh", "每日象棋题", "每日一题来自"); // i18n-keep: same
     expect(code).toBe(
-      '<iframe src="https://papergenerals.com/zh/embed/puzzle?variant=xiangqi" width="400" height="700" title="Daily xiangqi puzzle" loading="lazy" style="border:0;max-width:100%"></iframe>'
+      '<iframe src="https://papergenerals.com/zh/embed/puzzle?variant=xiangqi" width="400" height="700" title="每日象棋题" loading="lazy" style="border:0;max-width:100%"></iframe>\n<p>每日一题来自<a href="https://papergenerals.com/zh/puzzles">纸上谈兵</a></p>' // i18n-keep: same
     );
-    expect(
-      embedCode("chess", "en", "Daily chess puzzle · Paper Generals")
-    ).toContain('src="https://papergenerals.com/embed/puzzle?variant=chess"');
+    const en = embedCode(
+      "chess",
+      "en",
+      "Daily chess puzzle · Paper Generals",
+      "Daily puzzle by"
+    );
+    expect(en).toContain(
+      'src="https://papergenerals.com/embed/puzzle?variant=chess"'
+    );
+    // The credit link says only the brand (no keyword anchor).
+    expect(en).toContain(
+      '<p>Daily puzzle by <a href="https://papergenerals.com/puzzles">Paper Generals</a></p>'
+    );
   });
 });

@@ -83,7 +83,7 @@ export function EmbedCode({
           key={v}
           label={c.code[v].value}
           testId={`embed-code-${v}`}
-          text={embedCode(v, locale, c.iframeTitle[v].value)}
+          text={embedCode(v, locale, c.iframeTitle[v].value, c.credit.value)}
         />
       ))}
     </>

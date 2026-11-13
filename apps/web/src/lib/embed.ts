@@ -32,14 +32,25 @@ export const EMBED_SIZE: Record<
   xiangqi: { width: 400, height: 700 },
 };
 
-/** The iframe code people copy (from /puzzles and /press). */
+/** The brand, the only words of the credit link (never keywords). */
+const BRAND = { en: "Paper Generals", zh: "纸上谈兵" } as const; // i18n-keep: the brand
+
+/**
+ * The iframe code people copy (from /puzzles and /press): the iframe, then a
+ * plain-text credit line whose link says only the brand («Daily puzzle by
+ * Paper Generals»), to /puzzles. `credit` is the words before the link.
+ */
 export function embedCode(
   variant: EmbedVariant,
   locale: "en" | "zh",
   title: string,
+  credit: string,
   origin = "https://papergenerals.com"
 ): string {
   const { width, height } = EMBED_SIZE[variant];
-  const path = `${locale === "zh" ? "/zh" : ""}/embed/puzzle?variant=${variant}`;
-  return `<iframe src="${origin}${path}" width="${width}" height="${height}" title="${title}" loading="lazy" style="border:0;max-width:100%"></iframe>`;
+  const prefix = locale === "zh" ? "/zh" : "";
+  const path = `${prefix}/embed/puzzle?variant=${variant}`;
+  const gap = locale === "zh" ? "" : " ";
+  return `<iframe src="${origin}${path}" width="${width}" height="${height}" title="${title}" loading="lazy" style="border:0;max-width:100%"></iframe>
+<p>${credit}${gap}<a href="${origin}${prefix}/puzzles">${BRAND[locale]}</a></p>`;
 }
