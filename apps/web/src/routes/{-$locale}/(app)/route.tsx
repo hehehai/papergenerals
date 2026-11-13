@@ -13,7 +13,7 @@ import {
 } from "@/components/shared/lazy-dialogs";
 import { getUser } from "@/functions/get-user";
 import { useAfterLoad } from "@/hooks/use-after-load";
-import { isNetworkError } from "@/pwa/online";
+import { loadSession } from "@/lib/session-load";
 
 type Session = Awaited<ReturnType<typeof getUser>>;
 /** The last session seen in this tab: offline navigation keeps using it. */
@@ -24,17 +24,13 @@ export const Route = createFileRoute("/{-$locale}/(app)")({
   params: localeParams,
   component: RouteComponent,
   beforeLoad: async () => {
-    try {
-      const session = await getUser();
-      lastSession = session;
-      return { session };
-    } catch (error) {
-      // Offline (installed app, no network): pages still open, with the
-      // account they had (人机, lessons and the workshop work locally).
-      if (typeof window !== "undefined" && isNetworkError(error))
-        return { session: lastSession ?? null };
-      throw error;
-    }
+    // In the browser a failed read never fails the page: offline (the
+    // installed app) it keeps the account the tab had (人机, lessons and the
+    // workshop work locally); anything else is «signed out»
+    // (lib/session-load.ts). On the server it still throws (5xx).
+    const session = await loadSession(() => getUser(), lastSession);
+    lastSession = session ?? undefined;
+    return { session };
   },
 });
 

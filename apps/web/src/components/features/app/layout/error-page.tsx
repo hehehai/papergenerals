@@ -39,10 +39,12 @@ const zhPath = (p: string) =>
 /**
  * The router's error page (`defaultErrorComponent`, src/router.tsx): instead
  * of TanStack's English «Something went wrong!», which Google once indexed
- * as the home page's text. Never indexed (robots noindex; a server-side
- * failure also answers 500 + X-Robots-Tag, src/server.ts). A page from an
- * earlier build whose chunks are gone reloads once instead
- * (src/lib/stale-build.ts). See docs/SEO.md「错误页和状态码」.
+ * as the home page's text. No robots meta here: when it showed in the
+ * browser (an error while Google rendered a good page) it made that page
+ * noindex. A server-side failure answers 500 + X-Robots-Tag: noindex
+ * (src/server.ts), which is enough. A page from an earlier build whose
+ * chunks are gone reloads once instead (src/lib/stale-build.ts). See
+ * docs/SEO.md「错误页和状态码」.
  */
 export function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
@@ -76,7 +78,6 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
       className="relative flex min-h-[70svh] w-full flex-col items-center justify-center overflow-hidden px-4 py-16 text-center"
       role="alert"
     >
-      <meta content="noindex" name="robots" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Cloud className="absolute top-10 left-[8%] w-24 sm:w-32" />
         <Cloud className="absolute top-24 right-[10%] hidden w-20 sm:block" />
