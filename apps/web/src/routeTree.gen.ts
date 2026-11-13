@@ -32,6 +32,7 @@ import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125appFaqRouteImport } from './routes/{-$locale}/(app)/faq'
 import { Route as Char123LocaleChar125appForParentsRouteImport } from './routes/{-$locale}/(app)/for-parents'
 import { Route as Char123LocaleChar125appLunarNewYearRouteImport } from './routes/{-$locale}/(app)/lunar-new-year'
+import { Route as Char123LocaleChar125appPiecesRouteImport } from './routes/{-$locale}/(app)/pieces'
 import { Route as Char123LocaleChar125appPressRouteImport } from './routes/{-$locale}/(app)/press'
 import { Route as Char123LocaleChar125appPricesRouteImport } from './routes/{-$locale}/(app)/prices'
 import { Route as Char123LocaleChar125appPrintablesRouteImport } from './routes/{-$locale}/(app)/printables'
@@ -199,6 +200,12 @@ const Char123LocaleChar125appLunarNewYearRoute =
   Char123LocaleChar125appLunarNewYearRouteImport.update({
     id: '/lunar-new-year',
     path: '/lunar-new-year',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appPiecesRoute =
+  Char123LocaleChar125appPiecesRouteImport.update({
+    id: '/pieces',
+    path: '/pieces',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appPressRoute =
@@ -492,6 +499,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
   '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
+  '/{-$locale}/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/press': typeof Char123LocaleChar125appPressRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
@@ -559,6 +567,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
   '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
+  '/{-$locale}/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/press': typeof Char123LocaleChar125appPressRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
@@ -628,6 +637,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/(app)/for-parents': typeof Char123LocaleChar125appForParentsRoute
   '/{-$locale}/(app)/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
+  '/{-$locale}/(app)/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/(app)/press': typeof Char123LocaleChar125appPressRoute
   '/{-$locale}/(app)/prices': typeof Char123LocaleChar125appPricesRoute
   '/{-$locale}/(app)/printables': typeof Char123LocaleChar125appPrintablesRoute
@@ -698,6 +708,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
     | '/{-$locale}/lunar-new-year'
+    | '/{-$locale}/pieces'
     | '/{-$locale}/press'
     | '/{-$locale}/prices'
     | '/{-$locale}/printables'
@@ -765,6 +776,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
     | '/{-$locale}/lunar-new-year'
+    | '/{-$locale}/pieces'
     | '/{-$locale}/press'
     | '/{-$locale}/prices'
     | '/{-$locale}/printables'
@@ -833,6 +845,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/faq'
     | '/{-$locale}/(app)/for-parents'
     | '/{-$locale}/(app)/lunar-new-year'
+    | '/{-$locale}/(app)/pieces'
     | '/{-$locale}/(app)/press'
     | '/{-$locale}/(app)/prices'
     | '/{-$locale}/(app)/printables'
@@ -1053,6 +1066,13 @@ declare module '@tanstack/react-router' {
       path: '/lunar-new-year'
       fullPath: '/{-$locale}/lunar-new-year'
       preLoaderRoute: typeof Char123LocaleChar125appLunarNewYearRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/pieces': {
+      id: '/{-$locale}/(app)/pieces'
+      path: '/pieces'
+      fullPath: '/{-$locale}/pieces'
+      preLoaderRoute: typeof Char123LocaleChar125appPiecesRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/press': {
@@ -1407,6 +1427,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appFaqRoute: typeof Char123LocaleChar125appFaqRoute
   Char123LocaleChar125appForParentsRoute: typeof Char123LocaleChar125appForParentsRoute
   Char123LocaleChar125appLunarNewYearRoute: typeof Char123LocaleChar125appLunarNewYearRoute
+  Char123LocaleChar125appPiecesRoute: typeof Char123LocaleChar125appPiecesRoute
   Char123LocaleChar125appPressRoute: typeof Char123LocaleChar125appPressRoute
   Char123LocaleChar125appPricesRoute: typeof Char123LocaleChar125appPricesRoute
   Char123LocaleChar125appPrintablesRoute: typeof Char123LocaleChar125appPrintablesRoute
@@ -1451,6 +1472,7 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appForParentsRoute,
     Char123LocaleChar125appLunarNewYearRoute:
       Char123LocaleChar125appLunarNewYearRoute,
+    Char123LocaleChar125appPiecesRoute: Char123LocaleChar125appPiecesRoute,
     Char123LocaleChar125appPressRoute: Char123LocaleChar125appPressRoute,
     Char123LocaleChar125appPricesRoute: Char123LocaleChar125appPricesRoute,
     Char123LocaleChar125appPrintablesRoute:

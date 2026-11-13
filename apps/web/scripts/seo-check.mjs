@@ -863,6 +863,41 @@ for (const [url, locale, variant] of [
       `${size} bytes, press-kit.json says ${kit.zip} (run scripts/press-kit.mjs --only zip)`
     );
 }
+// the open Forest piece set (/pieces): the zip (made by the build from
+// public/pieces/: plugins/press-zip.ts) and a few of the SVG files (CORS)
+{
+  const pack = JSON.parse(
+    fs.readFileSync(
+      path.join(webDir, "src/components/features/pieces/pieces.json"),
+      "utf8"
+    )
+  );
+  const res = await fetch(`${BASE}/pieces/paper-generals-forest-pieces.zip`, {
+    redirect: "manual",
+  });
+  const size = (await res.arrayBuffer()).byteLength;
+  if (res.status !== 200) fail("/pieces zip", `status ${res.status}`);
+  else if (size !== pack.zip)
+    fail(
+      "/pieces zip",
+      `${size} bytes, pieces.json says ${pack.zip} (run tools/piece-export/forest-pack.mjs)`
+    );
+  for (const f of [
+    "chess/forest/wK.svg",
+    "chess/forest-bw/bP.svg",
+    "xiangqi/forest/red_king.svg",
+    "xiangqi/forest-hanzi/black_pawn.svg",
+    "LICENSE.txt",
+  ]) {
+    const r = await fetch(`${BASE}/pieces/${f}`, { redirect: "manual" });
+    const n = (await r.arrayBuffer()).byteLength;
+    if (r.status !== 200) fail(`/pieces/${f}`, `status ${r.status}`);
+    else if (n !== pack.files[f])
+      fail(`/pieces/${f}`, `${n} bytes, pieces.json says ${pack.files[f]}`);
+    if (f.endsWith(".svg") && !/svg/.test(r.headers.get("content-type") ?? ""))
+      fail(`/pieces/${f}`, `content-type ${r.headers.get("content-type")}`);
+  }
+}
 // every other page stays unframeable
 for (const url of [
   "/",

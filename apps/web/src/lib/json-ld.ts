@@ -329,6 +329,34 @@ export function collectionPageSchema(
   ];
 }
 
+/**
+ * /pieces: the open Forest piece set's preview pictures, with their
+ * license (Google Images "licensable" details: license, acquireLicensePage,
+ * creditText, creator, copyrightNotice).
+ */
+export function licensedImagesSchema(
+  locale: AppLocale,
+  path: string,
+  t: {
+    license: string;
+    credit: string;
+    images: { file: string; caption: string }[];
+  }
+): Schema[] {
+  return t.images.map((img) => ({
+    "@context": CONTEXT,
+    "@type": "ImageObject",
+    contentUrl: absoluteUrl(img.file, "en"),
+    caption: img.caption,
+    license: t.license,
+    acquireLicensePage: absoluteUrl(path, locale),
+    creditText: t.credit,
+    creator: { "@id": ORG_ID },
+    copyrightNotice: `© 2026 ${site.name}`,
+    isAccessibleForFree: true,
+  }));
+}
+
 export interface ArticleListTexts {
   name: string;
   description: string;

@@ -76,6 +76,13 @@ export const SEO_PAGES: SeoPage[] = [
     changefreq: "monthly",
     priority: 0.4,
   },
+  // 开放的森林套装 (CC BY 4.0; docs/套装与贴纸开发.md): free SVG pieces.
+  {
+    path: "/pieces",
+    lastmod: "2026-11-13",
+    changefreq: "monthly",
+    priority: 0.5,
+  },
   // Content pages (docs/内容页开发.md).
   {
     path: "/rules/xiangqi",
