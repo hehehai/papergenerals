@@ -17,7 +17,7 @@ const gameJuzhongmiHorseSacrificePage = {
     meta: {
       title: t({
         zh: "《橘中秘》弃马十三招：古谱里的当头炮速胜",
-        en: "The Horse Sacrifice: a 13-move win from 1632",
+        en: "The Horse Sacrifice: 13-move win (1632)",
       }),
       description: t({
         zh: "明代古谱《橘中秘》的第一局：红方当头炮开局，故意送一匹马，13 个回合用「重炮」将死黑方。一步步回放，看清陷阱在哪里、黑方真正错在哪一步。",

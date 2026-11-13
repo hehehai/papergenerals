@@ -17,7 +17,7 @@ const gameImmortalGamePage = {
     meta: {
       title: t({
         zh: "不朽之局：安德森送掉双车和后（1851）",
-        en: "The Immortal Game: Anderssen's sacrifices (1851)",
+        en: "The Immortal Game: Anderssen's sacrifices",
       }),
       description: t({
         zh: "1851 年在伦敦，安德森送掉一个象、两个车和后，只用三个小子将死对方。回放这盘「不朽之局」，也看看电脑和史料怎么说：它并不完美，结尾也可能是后来补上的。",

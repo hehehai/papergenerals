@@ -12,7 +12,7 @@ const gamesPage = {
     meta: {
       title: t({
         zh: "国际象棋和中国象棋名局：一步一步看懂",
-        en: "Famous chess & xiangqi games, explained for beginners",
+        en: "Famous chess & xiangqi games for beginners",
       }),
       description: t({
         zh: "给孩子和新手的名局：歌剧院对局、世纪之局、不朽之局，还有许银川、吕钦的象棋对局和古谱《橘中秘》。每局都能一步一步回放、自己试一试，还能从任何一步接着和电脑下。",

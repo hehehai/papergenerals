@@ -12,7 +12,7 @@ const xiangqiVsChessPage = {
     meta: {
       title: t({
         zh: "中国象棋和国际象棋有什么区别？一张表看懂",
-        en: "Xiangqi vs chess: the differences, explained simply",
+        en: "Xiangqi vs chess: the differences",
       }),
       description: t({
         zh: "中国象棋和国际象棋哪里不一样？棋盘、棋子、走法、困毙和逼和、和棋规则一张表对比，再讲讲先学哪个、会了一种怎么学另一种。适合孩子、家长和新手。",

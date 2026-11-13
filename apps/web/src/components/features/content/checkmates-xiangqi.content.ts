@@ -13,7 +13,7 @@ const checkmatesXiangqiPage = {
   content: {
     meta: {
       title: t({
-        zh: "象棋基本杀法 10 招：马后炮、重炮、闷宫、铁门闩……",
+        zh: "象棋基本杀法 10 招：马后炮、重炮、闷宫",
         en: "10 basic xiangqi checkmates, with puzzles",
       }),
       description: t({

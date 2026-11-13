@@ -12,7 +12,7 @@ const rulesXiangqiPage = {
     meta: {
       title: t({
         zh: "中国象棋规则：棋盘、七种棋子怎么走、怎么算赢",
-        en: "Xiangqi rules: the board, the 7 pieces and how to win",
+        en: "Xiangqi rules: board, pieces and how to win",
       }),
       description: t({
         zh: "给孩子和新手的中国象棋规则：棋盘和九宫、帅仕相马车炮兵怎么走、蹩马腿和塞象眼、将帅不照面、将死和困毙，以及长将、60 回合不吃子怎么判。配图，一页看懂。",

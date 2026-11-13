@@ -14,10 +14,10 @@ const gameOperaGamePage = {
     meta: {
       title: t({
         zh: "歌剧院对局：莫菲 17 步将死对手（1858）",
-        en: "The Opera Game: Morphy's 17-move masterpiece (1858)",
+        en: "The Opera Game: Morphy's masterpiece (1858)",
       }),
       description: t({
-        zh: "1858 年，21 岁的莫菲在巴黎一家歌剧院的包厢里，17 步将死了一位公爵和一位伯爵。一步一步回放这盘最有名的国际象棋对局之一，看他怎样快速出子、弃后，最后用车和象将死对方。",
+        zh: "1858 年，21 岁的莫菲在巴黎一家歌剧院的包厢里，17 步将死了一位公爵和一位伯爵。一步一步回放这盘最有名的国际象棋对局之一，看他怎样快速出子、弃后。",
         en: "In 1858, in an opera box in Paris, 21-year-old Paul Morphy beat a duke and a count in 17 moves. Replay one of the most famous chess games move by move.",
       }),
       ogAlt: t({

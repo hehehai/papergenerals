@@ -16,8 +16,8 @@ const gameDongXubinVsXuYinchuanPage = {
   content: {
     meta: {
       title: t({
-        zh: "许银川双车马绝杀：董旭彬 先负 许银川（2000）",
-        en: "Dong Xubin vs Xu Yinchuan (2000): a two-chariot mate",
+        zh: "董旭彬先负许银川（2000）：双车马绝杀",
+        en: "Dong Xubin vs Xu Yinchuan: two-chariot mate",
       }),
       description: t({
         zh: "2000 年全国象棋个人赛，许银川执黑对董旭彬。红马吃了一个卒，打开了一条路；许银川两个车加一匹马，三步就把红帅将死。一步步回放，看懂最后的杀法。",

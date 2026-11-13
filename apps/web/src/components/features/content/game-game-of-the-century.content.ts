@@ -14,7 +14,7 @@ const gameGameOfTheCenturyPage = {
     meta: {
       title: t({
         zh: "世纪之局：13 岁的费舍尔弃后取胜（1956）",
-        en: "The Game of the Century: Bobby Fischer at 13 (1956)",
+        en: "The Game of the Century: Fischer at 13",
       }),
       description: t({
         zh: "1956 年，13 岁的鲍比·费舍尔在纽约执黑战胜美国大师伯恩，这盘棋被称为「世纪之局」。回放全局，看他怎样把马跳到边上、不救自己的后，最后一路将军把白王将死。",

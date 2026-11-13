@@ -11,8 +11,8 @@ const piecesPage = {
   content: {
     meta: {
       title: t({
-        zh: "免费棋子素材：森林套装 SVG（CC BY 4.0）",
-        en: "Free chess and xiangqi pieces: SVG set (CC BY 4.0)",
+        zh: "免费棋子：森林套装（SVG，CC BY）",
+        en: "Free chess & xiangqi pieces (SVG, CC BY)",
       }),
       description: t({
         zh: "纸上谈兵的彩铅风森林套装，国际象棋和中国象棋棋子都有，免费下载 SVG，按 CC BY 4.0 署名就能用，商用也可以。",

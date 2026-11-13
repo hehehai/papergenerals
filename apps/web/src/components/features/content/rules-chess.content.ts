@@ -12,8 +12,8 @@ const rulesChessPage = {
   content: {
     meta: {
       title: t({
-        zh: "国际象棋规则：棋子怎么走、王车易位、吃过路兵、升变",
-        en: "Chess rules: moves, castling, en passant, checkmate",
+        zh: "国际象棋规则：走法、王车易位、吃过路兵",
+        en: "Chess rules: moves, castling, en passant",
       }),
       description: t({
         zh: "给孩子和新手的国际象棋规则：怎么摆棋、六种棋子怎么走、王车易位的五个条件、吃过路兵、兵的升变、将死和逼和，以及三次重复、五十步规则。配图讲清楚。",

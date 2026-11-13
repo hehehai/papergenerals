@@ -14,8 +14,8 @@ const gameLaskerThomasPage = {
   content: {
     meta: {
       title: t({
-        zh: "爱德华·拉斯克对汤姆斯：弃后追王，从 g8 赶到 g1（1912）",
-        en: "Ed. Lasker vs Thomas (1912): the great king hunt",
+        zh: "爱德华·拉斯克弃后追王（1912）",
+        en: "Ed. Lasker vs Thomas: the great king hunt",
       }),
       description: t({
         zh: "1912 年伦敦，爱德华·拉斯克弃后，把黑王从 g8 一路赶到白方底线的 g1 将死。一步步回放这盘有名的「追王」名局。",

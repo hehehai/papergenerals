@@ -15,7 +15,7 @@ const gameLegalTrapPage = {
     meta: {
       title: t({
         zh: "勒加尔陷阱：传说中送后 7 步杀的对局",
-        en: "Légal's Trap: the legendary 7-move queen sacrifice",
+        en: "Légal's Trap: the 7-move queen sacrifice",
       }),
       description: t({
         zh: "传说 18 世纪巴黎的咖啡馆里，勒加尔让对手一个车，故意送后，只用三个小子 7 步将死。一步步回放这盘传说中的对局，看贪吃的代价。",

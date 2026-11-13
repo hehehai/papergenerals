@@ -14,7 +14,7 @@ const xiangqiForKidsPage = {
     meta: {
       title: t({
         zh: "少儿象棋入门：孩子怎么学中国象棋",
-        en: "Xiangqi for kids: how to teach children Chinese chess",
+        en: "Xiangqi for kids: teaching Chinese chess",
       }),
       description: t({
         zh: "孩子几岁可以学象棋？先学什么、家长怎么陪练、和电脑和家人怎么下、常见的卡壳怎么办。附免费的配音课程、一步杀小题和打印棋盘。",

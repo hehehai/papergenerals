@@ -13,7 +13,7 @@ const printablesPage = {
     meta: {
       title: t({
         zh: "免费打印：象棋纸棋盘、棋子、涂色页和证书",
-        en: "Free printables: xiangqi & chess boards, pieces",
+        en: "Free printable xiangqi & chess boards",
       }),
       description: t({
         zh: "免费下载打印：中国象棋和国际象棋的纸棋盘和棋子（Print & Play）、春节版纸象棋、涂色页、空白棋子模板和可以写名字的证书，A4 和 Letter 都有。",

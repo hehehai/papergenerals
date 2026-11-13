@@ -14,8 +14,8 @@ const gameRetiTartakowerPage = {
   content: {
     meta: {
       title: t({
-        zh: "雷蒂对塔塔科维：弃后、双将，11 步杀（1910）",
-        en: "Réti vs Tartakower (1910): queen sac, double check",
+        zh: "雷蒂对塔塔科维（1910）：弃后双将杀",
+        en: "Réti vs Tartakower (1910): queen sac mate",
       }),
       description: t({
         zh: "1910 年维也纳，20 岁的雷蒂只用 11 步就赢了塔塔科维：先弃后，再用一个象走出「双将」，最后将死。一步步回放这盘有名的短局。",
