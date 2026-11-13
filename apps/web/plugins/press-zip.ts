@@ -5,6 +5,10 @@
  * scripts/press-kit.mjs (Node runs this file with its types stripped: keep
  * it to plain TypeScript, Node built-ins only) to know the zip's size.
  *
+ * Also the open Forest piece set's zip (/pieces/paper-generals-forest-pieces.zip,
+ * docs/套装与贴纸开发.md §开放的森林套装), from public/pieces/ (made by
+ * tools/piece-export/forest-pack.mjs).
+ *
  * The zip is deterministic: same files, same bytes (fixed dates, sorted).
  */
 import fs from "node:fs";
@@ -42,7 +46,31 @@ export function pressKitZip(pressDir: string): Uint8Array {
   );
 }
 
-/** Vite (production build, client environment): emit the zip. */
+export const PIECES_ZIP = "pieces/paper-generals-forest-pieces.zip";
+const PIECES_ROOT = "paper-generals-forest-pieces";
+
+/** Everything in public/pieces/ but the zip itself. */
+export function piecesFiles(piecesDir: string): string[] {
+  if (!fs.existsSync(piecesDir)) return [];
+  return (fs.readdirSync(piecesDir, { recursive: true }) as string[])
+    .map((f) => f.split(path.sep).join("/"))
+    .filter(
+      (f) =>
+        !f.endsWith(".zip") && fs.statSync(path.join(piecesDir, f)).isFile()
+    )
+    .sort();
+}
+
+export function piecesZip(piecesDir: string): Uint8Array {
+  return makeZip(
+    piecesFiles(piecesDir).map((f) => ({
+      name: `${PIECES_ROOT}/${f}`,
+      data: fs.readFileSync(path.join(piecesDir, f)),
+    }))
+  );
+}
+
+/** Vite (production build, client environment): emit the zips. */
 export function pressZip(): Plugin {
   return {
     name: "pg-press-zip",
@@ -51,13 +79,21 @@ export function pressZip(): Plugin {
       order: "post",
       handler() {
         if (this.environment?.name !== "client") return;
-        const dir = path.join(this.environment.config.publicDir, "press");
-        if (!pressKitFiles(dir).length) return;
-        this.emitFile({
-          type: "asset",
-          fileName: PRESS_ZIP,
-          source: pressKitZip(dir),
-        });
+        const pub = this.environment.config.publicDir;
+        const dir = path.join(pub, "press");
+        if (pressKitFiles(dir).length)
+          this.emitFile({
+            type: "asset",
+            fileName: PRESS_ZIP,
+            source: pressKitZip(dir),
+          });
+        const pieces = path.join(pub, "pieces");
+        if (piecesFiles(pieces).length)
+          this.emitFile({
+            type: "asset",
+            fileName: PIECES_ZIP,
+            source: piecesZip(pieces),
+          });
       },
     },
   };
@@ -72,7 +108,7 @@ function makeZip(entries: { name: string; data: Buffer }[]): Uint8Array {
   const time = 0;
   const date = ((2026 - 1980) << 9) | (1 << 5) | 1;
   for (const { name, data } of entries) {
-    const deflate = /\.(txt|svg)$/.test(name);
+    const deflate = /\.(txt|svg|md)$/.test(name);
     const body = deflate ? zlib.deflateRawSync(data, { level: 9 }) : data;
     const crc = zlib.crc32(data);
     const nameBuf = Buffer.from(name, "utf8");

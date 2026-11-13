@@ -1,7 +1,8 @@
 # 棋子导出（独立 SVG）
 
 把站里的套装导出成一个个独立的 SVG 文件，命名按 lichess（国际象棋）和 pychess-variants（象棋）的习惯，
-给「开放一套棋子」做准备用。**只是导出工具：仓库里不放导出的文件，也不放许可证。**
+给「开放一套棋子」做准备用。一般导出放在仓库外；**开放的森林套装（CC BY 4.0）**由 `forest-pack.mjs`
+导出到 `apps/web/public/pieces/`（进 git，带 LICENSE.txt 和 README.md），见 docs/套装与贴纸开发.md §7。
 
 ## 怎么跑
 

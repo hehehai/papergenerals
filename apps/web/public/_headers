@@ -22,6 +22,11 @@
 # The press kit (/press): fixed names, remade by scripts/press-kit.mjs.
 /press/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# The open Forest piece set (/pieces, CC BY 4.0): fixed names, remade by
+# tools/piece-export/forest-pack.mjs; anyone may load them (CORS).
+/pieces/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Access-Control-Allow-Origin: *
 /cursors/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon.svg

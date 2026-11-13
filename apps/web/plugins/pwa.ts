@@ -55,6 +55,8 @@ const SKIP_STATIC = [
   /^\/images\/email\//,
   // the press kit (/press): screenshots and a zip, only for who asks
   /^\/press\//,
+  // the open Forest piece set (/pieces): SVG files, previews and a zip
+  /^\/pieces\//,
 ];
 
 /** Route chunks user pages never load. */
