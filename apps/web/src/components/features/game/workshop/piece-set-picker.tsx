@@ -22,6 +22,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { askConfirm, RoughBox } from "@/components/doodle";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import {
   Popover,
   PopoverContent,
@@ -330,6 +331,17 @@ export function SetGallery({
           );
         })}
       </div>
+      {shown.some((s) => s.id === "forest") && (
+        <p className="mt-2 text-[15px] text-faint" data-testid="open-set">
+          {c.openSet}{" "}
+          <LocalizedLink
+            className="dd-focus text-crayon-blue underline decoration-dashed underline-offset-4"
+            to="/pieces"
+          >
+            {c.openSetLink}
+          </LocalizedLink>
+        </p>
+      )}
     </div>
   );
 }

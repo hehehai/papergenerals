@@ -245,6 +245,10 @@ const pressPage = {
         en: "You may use these descriptions, the logo, the share images and the screenshots to write about, review, list or recommend Paper Generals, without asking first. Please don't change the logo's shape or colors, or use it in a way that suggests we endorse or sponsor you or your product. This isn't an open license: our name, logo and artwork may not be used on products or in other ways without asking.",
       }),
       t({
+        zh: "唯一的例外是森林套装的棋子：那些 SVG 文件采用 CC BY 4.0，署名就能用，商用和用在商品上都可以（见[免费棋子素材](/pieces)）。名字和 logo 仍然不在许可里。",
+        en: "The one exception is the Forest Friends piece set: its SVG files are free under CC BY 4.0, including for commercial use and on products, as long as you give credit (see the [free piece set](/pieces)). Our name and logo are still not included.",
+      }),
+      t({
         zh: "截图可以裁剪和缩放。数字（课程步数、题目数量、打印资料份数）以网站上的为准，素材包会跟着网站更新。",
         en: "Feel free to crop and resize the screenshots. Numbers (lesson steps, puzzles, printables) follow the live site, and this kit is updated with it.",
       }),

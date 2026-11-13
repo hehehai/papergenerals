@@ -465,6 +465,12 @@ const workshopContent = {
       linesHint: t({ zh: "会转的 3D 线条", en: "Spinning 3D lines" }),
       classic: t({ zh: "经典棋子", en: "Classic Pieces" }),
       classicHint: t({ zh: "朴素的木头棋子", en: "Plain wooden discs" }),
+      /** Under the gallery: the Forest set is open (CC BY 4.0, /pieces). */
+      openSet: t({
+        zh: "森林套装的棋子可以免费下载：",
+        en: "The Forest Friends pieces are free to download:",
+      }),
+      openSetLink: t({ zh: "CC BY 4.0 · 下载", en: "CC BY 4.0 · Download" }),
       confirm: {
         title: insert(
           t({ zh: "换成「{{set}}」？", en: "Switch to “{{set}}”?" })

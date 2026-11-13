@@ -36,6 +36,7 @@ HTML: <a href="https://papergenerals.com">Paper Generals</a>
 
 Using these files
 - You may use these descriptions, the logo, the share images and the screenshots to write about, review, list or recommend Paper Generals, without asking first. Please don't change the logo's shape or colors, or use it in a way that suggests we endorse or sponsor you or your product. This isn't an open license: our name, logo and artwork may not be used on products or in other ways without asking.
+- The one exception is the Forest Friends piece set: its SVG files are free under CC BY 4.0, including for commercial use and on products, as long as you give credit (see the free piece set: https://papergenerals.com/pieces). Our name and logo are still not included.
 - Feel free to crop and resize the screenshots. Numbers (lesson steps, puzzles, printables) follow the live site, and this kit is updated with it.
 - The printables have their own terms: free to print, copy and hand out at home, at school or in a club, but please don't sell them (see printables: https://papergenerals.com/printables). For any other use, or larger images, email york@papergenerals.com.
 https://papergenerals.com/press#use

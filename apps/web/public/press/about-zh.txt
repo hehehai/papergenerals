@@ -29,6 +29,7 @@ HTML：<a href="https://papergenerals.com/zh">纸上谈兵</a>
 
 使用说明
 - 这些简介、logo、分享图和截图，可以用在介绍、报道、评测、网站目录、学校和棋社的推荐页里，不用先问我们。请不要改 logo 的样子和颜色，也不要用它暗示我们推荐或赞助了你或你的产品。这不是开放许可：名字、logo 和画作不能用在商品上，其他用途请先问我们。
+- 唯一的例外是森林套装的棋子：那些 SVG 文件采用 CC BY 4.0，署名就能用，商用和用在商品上都可以（见免费棋子素材: https://papergenerals.com/zh/pieces）。名字和 logo 仍然不在许可里。
 - 截图可以裁剪和缩放。数字（课程步数、题目数量、打印资料份数）以网站上的为准，素材包会跟着网站更新。
 - 打印资料另有规则：在家里、学校、中文学校和棋社都可以免费打印、复印和分发，但请不要拿去出售（见打印资料: https://papergenerals.com/zh/printables）。有别的用途，或者需要更大的图，请写信到 york@papergenerals.com。
 https://papergenerals.com/zh/press#use
