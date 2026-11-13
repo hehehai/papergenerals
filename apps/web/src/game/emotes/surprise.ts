@@ -1,6 +1,6 @@
 /** 惊讶 — wow · jump · sweat · no-way · huh. */
 import { PAL } from "../sets/kit";
-import { bee, horse, mushroom, owl } from "./cast";
+import { bee, horse, acorn, owl } from "./cast";
 import { defineEmotes, swing } from "./kit";
 import { bang, burst, CRAYONS, drop, place, question } from "./props";
 
@@ -26,10 +26,10 @@ export default defineEmotes({
     bang(pen, 34, -34 + up * 0.5, f === 1 ? 30 : 26, CRAYONS.red, 0.18);
   },
 
-  /** 啊这 — the mushroom scratches its head, a big drop of sweat runs down. */
+  /** 啊这 — the acorn soldier scratches its cup, a big drop of sweat runs down. */
   sweat(pen, f) {
     place(pen, -6, 46, 0.92, 0, () =>
-      mushroom(pen, PAL.r, { mood: "worry", arm: "scratch", wave: f })
+      acorn(pen, PAL.r, { mood: "worry", arm: "scratch", wave: f })
     );
     drop(pen, -36, -4 + f * 4, 6.5, -0.3);
   },

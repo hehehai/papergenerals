@@ -1,6 +1,6 @@
 /** 夸奖 — nice · clap · genius · crown · 666 · solid · cheer. */
 import { blob, E, PAL, plain, STEEL, YEL } from "../sets/kit";
-import { elephant, mushroom, owl } from "./cast";
+import { elephant, acorn, owl } from "./cast";
 import { defineEmotes, swing } from "./kit";
 import {
   arcPath,
@@ -201,10 +201,10 @@ export default defineEmotes({
     if (f === 1) sparkle(pen, 34, -26, 4.5);
   },
 
-  /** 加油 — the mushroom soldier waves a little flag. */
+  /** 加油 — the acorn soldier waves a little flag. */
   cheer(pen, f) {
     place(pen, -10, 46, 0.9, swing(f) * -0.03, () =>
-      mushroom(pen, PAL.r, { mood: "joy", arm: "flag", wave: f })
+      acorn(pen, PAL.r, { mood: "joy", arm: "flag", wave: f })
     );
     dashes(
       pen,

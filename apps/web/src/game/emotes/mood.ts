@@ -5,7 +5,7 @@ import {
   elephantAsleep,
   featherEye,
   mug,
-  mushroom,
+  acorn,
   peacockBody,
 } from "./cast";
 import { defineEmotes, swing } from "./kit";
@@ -107,7 +107,7 @@ export default defineEmotes({
     drop(pen, 30, -24 + f * 3, 5, 0.35);
   },
 
-  /** 哭哭 — the mushroom soldier cries two little waterfalls. */
+  /** 哭哭 — the acorn soldier cries two little waterfalls. */
   cry(pen, f) {
     blob(pen, E(0, 44, [36, 39, 42][f]!, 5.5), {
       fill: "#7fc0ec",
@@ -117,14 +117,15 @@ export default defineEmotes({
       gap: 3,
     });
     place(pen, 0, 42, 0.9, 0, () => {
-      mushroom(pen, PAL.b, { mood: "cry", arm: "down" });
+      acorn(pen, PAL.b, { mood: "cry", arm: "down" });
       for (const s of [-1, 1])
         blob(
           pen,
           taper(
             [
-              [s * 7, -18],
-              [s * (15 + f), -17 - f * 0.6],
+              [s * 7, -25],
+              [s * (16 + f), -23 - f * 0.6],
+              [s * (21 + f), -17],
               [s * (22 + swing(f)), -11],
               [s * (25 - swing(f)), -2],
               [s * 26, 2],

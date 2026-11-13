@@ -11,7 +11,7 @@ import {
   WOOD,
   YEL,
 } from "../sets/kit";
-import { cannon, cart, horse, mug, mushroom, owl } from "./cast";
+import { cannon, cart, horse, mug, acorn, owl } from "./cast";
 import { defineEmotes, swing } from "./kit";
 import {
   arrowHead,
@@ -238,13 +238,13 @@ export default defineEmotes({
     curvedArrow(pen, quad([28, 40], [0, 56 - lift], [-24, 41]), CRAYONS.blue);
   },
 
-  /** 升变 — a little crown drops onto the mushroom soldier, sparkling. */
+  /** 升变 — a little crown drops onto the acorn soldier, sparkling. */
   promote(pen, f) {
     place(pen, 0, 47, 0.84, 0, () =>
-      mushroom(pen, PAL.r, { mood: "joy", arm: "up" })
+      acorn(pen, PAL.r, { mood: "joy", arm: "up" })
     );
     // the crown comes down, frame by frame
-    place(pen, 2, [-38, -30, -24][f]!, 1, [0.32, 0.18, 0.06][f]!, () => {
+    place(pen, 2, [-31, -23, -17][f]!, 1, [0.32, 0.18, 0.06][f]!, () => {
       blob(
         pen,
         "M-13,6 L-15,-9 L-7,-2 L0,-14 L7,-2 L15,-9 L13,6 Q0,9 -13,6 Z",

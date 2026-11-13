@@ -10,7 +10,7 @@ import {
   taper,
   WHITE,
 } from "../sets/kit";
-import { bee, mushroom, ROBOT_METAL, robot } from "./cast";
+import { bee, acorn, ROBOT_METAL, robot } from "./cast";
 import { defineEmotes, swing } from "./kit";
 import {
   bingMark,
@@ -246,16 +246,16 @@ export default defineEmotes({
     sparkle(pen, -34, -34, f === 2 ? 5 : 3.5);
   },
 
-  /** 哈哈哈 — the mushroom soldier laughs so hard it rolls over, tears flying. */
+  /** 哈哈哈 — the acorn soldier laughs so hard it rolls over, tears flying. */
   lol(pen, f) {
     place(pen, 0, 2, 0.88, -0.55 + swing(f) * 0.18, () =>
       group(pen, 0, 38, 0, () => {
-        mushroom(pen, PAL.b, { mood: "lol", arm: "up" });
+        acorn(pen, PAL.b, { mood: "lol", arm: "up" });
         const o = f * 3;
-        drop(pen, -21 - o, -28 + o * 0.4, 4.2, -1.1);
-        drop(pen, 21 + o, -28 + o * 0.4, 4.2, 1.1);
-        drop(pen, -29 - o, -21 + o, 2.8, -1.4);
-        drop(pen, 28 + o, -20 + o, 2.8, 1.4);
+        drop(pen, -21 - o, -35 + o * 0.4, 4.2, -1.1);
+        drop(pen, 21 + o, -35 + o * 0.4, 4.2, 1.1);
+        drop(pen, -29 - o, -28 + o, 2.8, -1.4);
+        drop(pen, 28 + o, -27 + o, 2.8, 1.4);
       })
     );
   },

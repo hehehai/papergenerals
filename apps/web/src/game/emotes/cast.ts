@@ -1,7 +1,7 @@
 /**
  * The emotes' cast: the forest set's characters (sets/forest.ts) redrawn
  * with poses and moods — the crowned owl, the little horse, the elephant,
- * the bee, the mushroom soldier, the cart, the cannon, the peacock queen —
+ * the bee, the acorn soldier, the cart, the cannon, the peacock queen —
  * plus the avatars' little robot. Same shapes and pencils as the pieces;
  * each stands on y = 0 and grows upward (negative y), centred on x = 0.
  */
@@ -27,6 +27,7 @@ import {
   WOOD,
   YEL,
 } from "../sets/kit";
+import { acornCup, acornNut } from "../sets/forest";
 import type { P2 } from "./props";
 
 const MOUTH_RED = "#c2414b";
@@ -716,9 +717,9 @@ export function bee(pen: Pen, p: Pal, o: BeeOpts = {}) {
   }
 }
 
-// ---------------------------------------------------------------- mushroom
+// ---------------------------------------------------------------- acorn
 
-export interface MushroomOpts {
+export interface AcornOpts {
   mood?: Mood;
   /** What the right arm does. */
   arm?: "spear" | "flag" | "scratch" | "down" | "up";
@@ -729,24 +730,24 @@ export interface MushroomOpts {
 }
 
 const FLAGS = [
-  "M33,-76 Q40,-80 47,-75 Q53,-71 59,-74 L56,-60 Q50,-57 44,-61 Q38,-64 31,-61 Z",
-  "M33,-76 Q40,-72 47,-76 Q53,-80 59,-76 L57,-62 Q51,-66 45,-62 Q38,-58 31,-61 Z",
-  "M33,-76 Q41,-79 48,-77 Q54,-74 58,-78 L56,-63 Q50,-60 44,-62 Q38,-63 31,-61 Z",
+  "M37,-76 Q44,-80 51,-75 Q57,-71 63,-74 L60,-60 Q54,-57 48,-61 Q42,-64 35,-61 Z",
+  "M37,-76 Q44,-72 51,-76 Q57,-80 63,-76 L61,-62 Q55,-66 49,-62 Q42,-58 35,-61 Z",
+  "M37,-76 Q45,-79 52,-77 Q58,-74 62,-78 L60,-63 Q54,-60 48,-62 Q42,-63 35,-61 Z",
 ];
 
-/** 兵 / 卒 — the mushroom soldier. */
-export function mushroom(pen: Pen, p: Pal, o: MushroomOpts = {}) {
+/** 兵 / 卒 — the acorn soldier (same nut and cup as the forest set's). */
+export function acorn(pen: Pen, p: Pal, o: AcornOpts = {}) {
   const arm = o.arm ?? "spear";
   if (arm === "spear") {
     line(
       pen,
       [
-        [23, 1],
-        [26, -60],
+        [27, 1],
+        [29, -60],
       ],
       { stroke: WOOD.fill, sw: 2.6 }
     );
-    blob(pen, "M26,-58 L21.5,-65 L26.5,-76 L31,-64 Z", {
+    blob(pen, "M29,-58 L24.5,-65 L29.5,-76 L34,-64 Z", {
       fill: STEEL.fill,
       light: STEEL.light,
       stroke: STEEL.line,
@@ -758,8 +759,8 @@ export function mushroom(pen: Pen, p: Pal, o: MushroomOpts = {}) {
     line(
       pen,
       [
-        [25, -12],
-        [33, -76],
+        [29, -12],
+        [37, -76],
       ],
       { stroke: WOOD.fill, sw: 2.6 }
     );
@@ -770,61 +771,44 @@ export function mushroom(pen: Pen, p: Pal, o: MushroomOpts = {}) {
       sw: 1.5,
       gap: 2.2,
     });
-    dot(pen, 33, -77.5, 2.2, 2.2, YEL.fill, 1, true);
+    dot(pen, 37, -77.5, 2.2, 2.2, YEL.fill, 1, true);
   }
-  blob(pen, "M-15,0 C-19,-20 -15,-38 0,-40 C15,-38 19,-20 15,0 Q0,4 -15,0 Z", {
-    fill: CREAM.fill,
-    light: CREAM.light,
-    stroke: p.line,
-    sw: 1.9,
-  });
+  acornNut(pen, p);
   const hand = (x: number, y: number) =>
     dot(pen, x, y, 2.8, 2.8, CREAM.fill, 1, true);
   if (arm === "spear") {
-    blob(pen, "M13,-19 Q19,-21 23.5,-25", { stroke: p.line, sw: 1.8 });
-    hand(23.5, -24);
+    blob(pen, "M19,-22 Q23,-23 27,-26", { stroke: p.line, sw: 1.8 });
+    hand(27.5, -25.5);
   } else if (arm === "flag") {
-    blob(pen, "M13,-19 Q20,-17 25.5,-20", { stroke: p.line, sw: 1.8 });
-    hand(26, -20);
+    blob(pen, "M19,-20 Q24,-19 29.5,-21", { stroke: p.line, sw: 1.8 });
+    hand(30, -21);
   } else if (arm === "down") {
-    blob(pen, "M13,-19 Q19,-14 18,-7", { stroke: p.line, sw: 1.8 });
-    blob(pen, "M-13,-19 Q-19,-14 -18,-7", { stroke: p.line, sw: 1.8 });
+    blob(pen, "M18.5,-20 Q24,-15 23,-8", { stroke: p.line, sw: 1.8 });
+    blob(pen, "M-18.5,-20 Q-24,-15 -23,-8", { stroke: p.line, sw: 1.8 });
   } else if (arm === "up") {
-    blob(pen, "M13,-21 Q22,-26 24,-36", { stroke: p.line, sw: 1.8 });
-    blob(pen, "M-13,-21 Q-22,-26 -24,-36", { stroke: p.line, sw: 1.8 });
-    hand(24, -37);
-    hand(-24, -37);
+    blob(pen, "M19,-24 Q27,-28 29,-37", { stroke: p.line, sw: 1.8 });
+    blob(pen, "M-19,-24 Q-27,-28 -29,-37", { stroke: p.line, sw: 1.8 });
+    hand(29, -38);
+    hand(-29, -38);
   }
-  blob(
-    pen,
-    "M-30,-34 C-31,-61 -14,-73 0,-73 C14,-73 31,-61 30,-34 Q0,-25 -30,-34 Z",
-    { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 }
-  );
-  for (const [x, y, r] of [
-    [-14, -55, 5.2],
-    [5, -64, 4.4],
-    [17, -48, 4.2],
-    [-1, -46, 3.2],
-    [-22, -41, 2.8],
-  ] as const)
-    dot(pen, x, y, r, r * 0.85, "#fffaf0", 0.95);
+  acornCup(pen);
   if (arm === "scratch") {
-    // arm up to the side of the cap, scratching
-    blob(pen, "M13,-21 Q27,-24 31,-36", { stroke: p.line, sw: 1.8 });
-    hand(31, -37);
+    // arm up to the side of the cup, scratching
+    blob(pen, "M19,-24 Q29,-28 31,-41", { stroke: p.line, sw: 1.8 });
+    hand(31, -42);
     for (const [a, b] of [
       [
-        [35, -43],
-        [38, -46],
+        [35.5, -48],
+        [38.5, -51],
       ],
       [
-        [36.5, -38],
-        [40.5, -39],
+        [37, -43],
+        [41, -44],
       ],
     ] as [P2, P2][])
       blob(pen, `M${a[0]},${a[1]} L${b[0]},${b[1]}`, { stroke: INK, sw: 1.3 });
   }
-  mug(pen, 0, -20 + (o.faceDy ?? 0), 0.98, o.mood ?? "happy");
+  mug(pen, 0, -27 + (o.faceDy ?? 0), 0.95, o.mood ?? "happy");
 }
 
 // ---------------------------------------------------------------- cart
