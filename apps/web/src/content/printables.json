@@ -57,8 +57,8 @@
   "chess-print-and-play": {
     "pages": 3,
     "bytes": {
-      "a4": 570619,
-      "letter": 571337
+      "a4": 570316,
+      "letter": 571034
     },
     "preview": {
       "width": 640,
@@ -101,8 +101,8 @@
   "xiangqi-print-and-play": {
     "pages": 3,
     "bytes": {
-      "a4": 678044,
-      "letter": 699821
+      "a4": 677741,
+      "letter": 699518
     },
     "preview": {
       "width": 640,

@@ -9,7 +9,7 @@ import {
 import { PieceCharacter } from "@/components/features/game/common/piece-character";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 
-/** 404: a lost mushroom soldier on notebook paper. */
+/** 404: a lost acorn soldier on notebook paper. */
 export function NotFoundPage() {
   const c = useIntlayer("not-found-page");
   return (
