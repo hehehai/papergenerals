@@ -18,6 +18,7 @@ import {
   pieceDesignSchema,
   pieceLookOf,
   pieceSetDesignsSchema,
+  LEGACY_SAMPLE_P,
   SAMPLE_SET,
   SIDE_INK,
   SOUND_PRESETS,
@@ -704,6 +705,13 @@ describe("the queen slot (后, phase ⑥)", () => {
     // not when a doodle was changed
     const changed = { ...pieces, N: { ...pieces.N!, strokes: [stroke] } };
     expect(normalizePieceSet({ pieces: changed })?.pieces.Q).toBeUndefined();
+  });
+
+  it("an old 线条套装 saved with the mushroom soldier still gets the sample queen", () => {
+    const { Q, ...pieces } = SAMPLE_SET.pieces;
+    const old = { ...pieces, P: LEGACY_SAMPLE_P };
+    expect(normalizePieceSet({ pieces: old })?.pieces.Q).toEqual(Q);
+    expect(normalizePieceSet({ pieces: old })?.pieces.P).toEqual(LEGACY_SAMPLE_P);
   });
 
   it("a queen picked classic on purpose stays classic", () => {

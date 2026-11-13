@@ -12,7 +12,7 @@ import {
   type SoundPresetId,
   setPieceTypeOf,
 } from "./constants";
-import { builtinDesign, SAMPLE_PIECES } from "./samples";
+import { builtinDesign, LEGACY_SAMPLE_P, SAMPLE_PIECES } from "./samples";
 import type {
   AiPieceArt,
   BuiltinPieceArt,
@@ -91,7 +91,8 @@ function isSampleSet(pieces: PieceSetDesigns["pieces"]) {
     entries.every(
       ([t, d]) =>
         !!SAMPLE_PIECES[t as SetPieceType] &&
-        key(d) === key(SAMPLE_PIECES[t as SetPieceType])
+        (key(d) === key(SAMPLE_PIECES[t as SetPieceType]) ||
+          (t === "P" && key(d) === key(LEGACY_SAMPLE_P)))
     )
   );
 }
