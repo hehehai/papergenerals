@@ -12,6 +12,7 @@ import type { Move, Side, Variant } from "@papergenerals/game";
 import { lazy, type ReactNode, Suspense, useRef } from "react";
 import { useIntlayer } from "react-intlayer";
 import { LocalizedLink } from "@/components/i18n/localized-link";
+import { WidgetBoundary } from "@/components/shared/widget-boundary";
 import { useAfterLoad } from "@/hooks/use-after-load";
 import { useInView } from "@/hooks/use-in-view";
 import { cn } from "@/lib/utils";
@@ -310,9 +311,12 @@ export function BoardIsland(props: IslandProps) {
   return (
     <div className={cn("content-island")} ref={ref}>
       {loaded && near.seen ? (
-        <Suspense fallback={standIn}>
-          <LiveBoard {...props} active={near.now} />
-        </Suspense>
+        // (a board that fails keeps the diagram, not the page's error page)
+        <WidgetBoundary fallback={standIn} name="board island">
+          <Suspense fallback={standIn}>
+            <LiveBoard {...props} active={near.now} />
+          </Suspense>
+        </WidgetBoundary>
       ) : (
         standIn
       )}

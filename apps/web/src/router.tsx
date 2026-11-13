@@ -8,12 +8,16 @@ import "./index.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { cspNonce } from "./lib/csp-nonce";
 import { createQueryClient, orpc } from "./lib/orpc";
+import { installBrowserFallbacks } from "./lib/browser-fallbacks";
 import { listenForStaleBuild } from "./lib/stale-build";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
   // A page from an earlier build: reload once when its chunks are gone.
   listenForStaleBuild();
+  // No IntersectionObserver / ResizeObserver (old browsers, some crawlers):
+  // stand-ins, so a board can't take the page down (lib/browser-fallbacks.ts).
+  if (typeof window !== "undefined") installBrowserFallbacks();
   const queryClient = createQueryClient();
   const router = createRouter({
     routeTree,

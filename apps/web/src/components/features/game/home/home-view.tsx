@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleButton, PaperPage, Pencil } from "@/components/doodle";
 import { LocalizedLink } from "@/components/i18n/localized-link";
+import { WidgetBoundary } from "@/components/shared/widget-boundary";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { PieceCharacter } from "../common/piece-character";
@@ -279,9 +280,11 @@ export function HomeView({
         </section>
 
         {/* middle: the demo board */}
-        <Suspense fallback={null}>
-          <DemoBoard />
-        </Suspense>
+        <WidgetBoundary fallback={null} name="home demo board">
+          <Suspense fallback={null}>
+            <DemoBoard />
+          </Suspense>
+        </WidgetBoundary>
 
         {/* right: login card for guests */}
         {!signedIn && (
