@@ -176,8 +176,7 @@ export default defineEmotes({
           sw: 1,
           gap: 1.6,
         });
-    if (f === 1)
-      burst(pen, -8, 22, 26, 33, [2.2, 2.75, 3.3], "#2b2430", 2.2);
+    if (f === 1) burst(pen, -8, 22, 26, 33, [2.2, 2.75, 3.3], "#2b2430", 2.2);
   },
 
   /** 炮来了 — the little cannon fires: a hand-drawn bang cloud. */

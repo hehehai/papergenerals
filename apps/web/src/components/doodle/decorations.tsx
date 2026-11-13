@@ -61,8 +61,6 @@ function Doodle({
   );
 }
 
-const CREAM = { fill: "#e3b98a", light: "#fdf0da" };
-
 // ---------- drawings ----------
 
 function drawStar(
