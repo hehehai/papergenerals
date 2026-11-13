@@ -29,7 +29,7 @@ const pieceSetsContent = {
           N: t({ zh: "小马", en: "Pony" }),
           R: t({ zh: "小木车", en: "Wooden Cart" }),
           C: t({ zh: "小火炮", en: "Little Cannon" }),
-          P: t({ zh: "蘑菇兵", en: "Mushroom Soldier" }),
+          P: t({ zh: "橡果兵", en: "Acorn Soldier" }),
           Q: t({ zh: "孔雀女王", en: "Peacock Queen" }),
         },
       },

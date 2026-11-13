@@ -255,7 +255,7 @@ export const builtinSet = (id: BuiltinArtId): PieceSetDesigns => ({
 
 /**
  * 森林套装: the colored-pencil cartoon characters (owl general, bee guards,
- * elephants, horses, carts, cannons, mushroom soldiers) — the default set.
+ * elephants, horses, carts, cannons, acorn soldiers) — the default set.
  */
 export const FOREST_SET: PieceSetDesigns = builtinSet("forest");
 

@@ -2,12 +2,14 @@
  * 森林套装 — the colored-pencil cartoon characters from the design mockups
  * (docs/design/mockups/doodles.js): 帅/将 crowned owl · 仕/士 bee guard ·
  * 相/象 little elephant · 马 little horse · 车 little cart · 炮 little
- * cannon · 兵/卒 mushroom soldier · 后 (chess queen) peacock queen. The
+ * cannon · 兵/卒 acorn soldier · 后 (chess queen) peacock queen. The
  * default set (loaded eagerly).
  */
 import {
   type Body,
   blob,
+  type Pal,
+  type Pen,
   CREAM,
   clipped,
   dot,
@@ -27,48 +29,91 @@ import {
   YEL,
 } from "./kit";
 
-/** 兵 / 卒 — mushroom soldier with a spear. */
-const mushroom: Body = (pen, p) => {
+/** The acorn soldier's cup (壳斗): warm tan, the same on both sides. */
+export const ACORN_CUP = { fill: "#a8743f", light: "#ecd2a6", line: "#5e3d1f" };
+
+/** Acorn nut (the body, side colour): an egg, round on top, a soft point below. */
+export const ACORN_NUT =
+  "M0,-3 C-6,-3 -11,-7 -15,-12 C-20,-19 -22,-30 -20.5,-39 C-19,-46 -11,-49 0,-49 C11,-49 19,-46 20.5,-39 C22,-30 20,-19 15,-12 C11,-7 6,-3 0,-3 Z";
+
+/** The cup: a wide, low bowl with a scalloped rim, 48 units across. */
+export const ACORN_CAP = (() => {
+  let d = "M-24.5,-44 C-26.5,-55 -15,-63.5 0,-63.5 C15,-63.5 26.5,-55 24.5,-44";
+  for (let i = 0; i < 6; i++) {
+    const x0 = 24.5 - i * (49 / 6);
+    const x1 = x0 - 49 / 6;
+    d += ` Q${(x0 + x1) / 2},${-37.5} ${x1},-44`;
+  }
+  return `${d} Z`;
+})();
+
+/**
+ * The acorn's cup with its criss-cross scales and a little curly stalk on
+ * top (shared with the emotes' acorn soldier).
+ */
+export function acornCup(pen: Pen) {
+  blob(pen, "M-1,-62 C-1.5,-67 0.5,-71 5,-73.5", {
+    stroke: ACORN_CUP.line,
+    sw: 3.4,
+  });
+  blob(pen, ACORN_CAP, {
+    fill: ACORN_CUP.fill,
+    light: ACORN_CUP.light,
+    stroke: ACORN_CUP.line,
+    sw: 2,
+    gap: 2.6,
+  });
+  // criss-cross scales (the cup's texture, the acorn's mark)
+  clipped(pen, ACORN_CAP, () => {
+    for (let k = -40; k <= 40; k += 7.5) {
+      plain(pen, `M${k - 14},-38 L${k + 14},-66`, ACORN_CUP.line, 1.15);
+      plain(pen, `M${k + 14},-38 L${k - 14},-66`, ACORN_CUP.line, 1.15);
+    }
+  });
+}
+
+/** The acorn nut (side colour), its shine and two little brown boots. */
+export function acornNut(pen: Pen, p: Pal) {
+  for (const s of [-1, 1])
+    blob(pen, E(s * 8, -2.6, 5.6, 3.2), {
+      fill: WOOD.fill,
+      light: WOOD.light,
+      stroke: WOOD.line,
+      sw: 1.4,
+      gap: 2,
+    });
+  blob(pen, ACORN_NUT, {
+    fill: p.main,
+    light: p.light,
+    stroke: p.line,
+    sw: 1.9,
+  });
+  dot(pen, -12.5, -33, 2.2, 4.6, WHITE, 0.75);
+}
+
+/** 兵 / 卒 — acorn soldier with a spear (round nut, scaly cup, curly stalk). */
+const acorn: Body = (pen, p) => {
   line(
     pen,
     [
-      [23, 1],
-      [26, -60],
+      [27, 1],
+      [29, -60],
     ],
     { stroke: WOOD.fill, sw: 2.6 }
   );
-  blob(pen, "M26,-58 L21.5,-65 L26.5,-76 L31,-64 Z", {
+  blob(pen, "M29,-58 L24.5,-65 L29.5,-76 L34,-64 Z", {
     fill: STEEL.fill,
     light: STEEL.light,
     stroke: STEEL.line,
     sw: 1.4,
     gap: 2.2,
   });
-  // stem / body
-  blob(pen, "M-15,0 C-19,-20 -15,-38 0,-40 C15,-38 19,-20 15,0 Q0,4 -15,0 Z", {
-    fill: CREAM.fill,
-    light: CREAM.light,
-    stroke: p.line,
-    sw: 1.9,
-  });
+  acornNut(pen, p);
   // little arm holding the spear
-  blob(pen, "M13,-19 Q19,-21 23.5,-25", { stroke: p.line, sw: 1.8 });
-  dot(pen, 23.5, -24, 2.6, 2.6, CREAM.fill);
-  // cap
-  blob(
-    pen,
-    "M-30,-34 C-31,-61 -14,-73 0,-73 C14,-73 31,-61 30,-34 Q0,-25 -30,-34 Z",
-    { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 }
-  );
-  for (const [x, y, r] of [
-    [-14, -55, 5.2],
-    [5, -64, 4.4],
-    [17, -48, 4.2],
-    [-1, -46, 3.2],
-    [-22, -41, 2.8],
-  ] as const)
-    dot(pen, x, y, r, r * 0.85, "#fffaf0", 0.95);
-  face(pen, 0, -20, 0.98);
+  blob(pen, "M19,-22 Q23,-23 27,-26", { stroke: p.line, sw: 1.8 });
+  dot(pen, 27.5, -25.5, 2.7, 2.7, CREAM.fill, 1, true);
+  acornCup(pen);
+  face(pen, 0, -27, 0.95);
 };
 
 /** 马 — little horse facing right. */
@@ -558,7 +603,7 @@ export default defineSet({
     N: horse,
     R: cart,
     C: cannon,
-    P: mushroom,
+    P: acorn,
     Q: peacock,
   },
   anchors: {
@@ -605,11 +650,11 @@ export default defineSet({
       head: 34,
     },
     P: {
-      top: [0, -72],
-      eyes: [0, -20],
-      mouth: [0, -15],
-      neck: [0, -9],
-      head: 46,
+      top: [0, -62],
+      eyes: [0, -27],
+      mouth: [0, -22],
+      neck: [0, -13],
+      head: 44,
     },
     Q: {
       top: [0, -67],
