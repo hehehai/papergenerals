@@ -1,5 +1,5 @@
 {
-  "zip": 5909455,
+  "zip": 5886879,
   "files": {
     "about-en.txt": 4960,
     "about-zh.txt": 3355,
@@ -10,18 +10,18 @@
     "logo/paper-generals-wordmark-en.png": 57683,
     "logo/paper-generals-wordmark-zh-light.png": 52619,
     "logo/paper-generals-wordmark-zh.png": 53799,
-    "og-en.jpg": 136809,
-    "og-zh.jpg": 137495,
-    "screenshots/home-en.jpg": 567202,
-    "screenshots/home-zh.jpg": 591961,
-    "screenshots/learn.jpg": 551285,
-    "screenshots/m-home.jpg": 478214,
-    "screenshots/m-play.jpg": 356472,
-    "screenshots/m-puzzles.jpg": 395768,
-    "screenshots/play-2d.jpg": 468606,
-    "screenshots/play-3d.jpg": 489019,
-    "screenshots/printables.jpg": 480293,
-    "screenshots/puzzles.jpg": 480643,
-    "screenshots/workshop.jpg": 430672
+    "og-en.jpg": 135184,
+    "og-zh.jpg": 135663,
+    "screenshots/home-en.jpg": 572631,
+    "screenshots/home-zh.jpg": 591736,
+    "screenshots/learn.jpg": 550324,
+    "screenshots/m-home.jpg": 471173,
+    "screenshots/m-play.jpg": 356271,
+    "screenshots/m-puzzles.jpg": 393210,
+    "screenshots/play-2d.jpg": 468627,
+    "screenshots/play-3d.jpg": 489069,
+    "screenshots/printables.jpg": 480171,
+    "screenshots/puzzles.jpg": 469992,
+    "screenshots/workshop.jpg": 427812
   }
 }
