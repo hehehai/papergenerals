@@ -268,8 +268,8 @@ const checkmatesChessPage = {
             en: "**The king is on the edge of the board next to one of its own pawns; a knight a little way off covers the two squares it could flee to; a rook gives check down the edge file.**",
           }),
           t({
-            zh: "这个名字来自一本 1803 年的德国小说《阿纳斯塔西娅与国际象棋》，书里的一盘棋就是这样结束的。实战里，常常先送掉一个后或车，把边线打开，再用车将死。",
-            en: "The name comes from a German novel of 1803, *Anastasia und das Schachspiel*, in which a game ends this way. In real games the edge file is often opened first by sacrificing a queen or rook there.",
+            zh: "这个名字来自一本 1803 年的德国小说《阿纳斯塔西娅与国际象棋》。实战里，常常先送掉一个后或车，把边线打开，再用车将死。",
+            en: "The name comes from a German novel of 1803, *Anastasia und das Schachspiel*. In real games the edge file is often opened first by sacrificing a queen or rook there.",
           }),
         ],
         mistake: t({
@@ -298,7 +298,7 @@ const checkmatesChessPage = {
         }),
         paragraphs: [
           t({
-            zh: "**车冲到底线、贴着王将军；远处的象斜着保护这个车，同时看住王斜前方的格子。**王的另一边被自己的子挡住。",
+            zh: "**车冲到底线、贴着王将军；远处的象斜着保护这个车，同时看住王正前方的格子。**王的另一边被自己的子挡住。",
             en: "**A rook lands on the back row right next to the king with check, and a bishop far away protects it along a diagonal while covering the square in front of the king.** The king's other side is blocked by its own pieces.",
           }),
           t({
@@ -387,8 +387,8 @@ const checkmatesChessPage = {
           en: "Puzzle: Black has just taken White's queen, and the black king has stepped out of a bishop's check",
         }),
         tryHint: t({
-          zh: "还没动过的那个马，跳到中间去将军。",
-          en: "The knight that hasn't moved jumps to the centre with check.",
+          zh: "c3 的马跳到中间去将军。",
+          en: "The knight on c3 jumps to the centre with check.",
         }),
       },
     ],
@@ -425,7 +425,7 @@ const checkmatesChessPage = {
         en: "Stalemate: Black to move, the king isn't in check, but the queen covers all three squares. A draw!",
       }),
       stalemateAlt: t({
-        zh: "逼和：黑王在角上，白后离它一格斜着站，没有将军，黑王身边的格子都被看住",
+        zh: "逼和：黑王在角上，白后在离它一个马步的地方，没有将军，黑王身边的格子都被看住",
         en: "Stalemate: the black king in the corner, the white queen a knight's jump away, not giving check but covering every square around the king",
       }),
       tryHeading: t({
@@ -433,8 +433,8 @@ const checkmatesChessPage = {
         en: "Try it: checkmate, don't stalemate",
       }),
       tryIntro: t({
-        zh: "黑王已经一步都走不了。白方这一步要是不将军，就是逼和。找出唯一一步将死的棋。",
-        en: "The black king already has no move. If White's next move isn't check, it's stalemate. Find the one move that checkmates.",
+        zh: "黑王已经一步都走不了。白方有 7 步棋会逼和，只有 1 步能将死。找出这一步。",
+        en: "The black king already has no move. Seven of White's moves stalemate and only one checkmates — find it.",
       }),
       tryAlt: t({
         zh: "试一试：黑王在角上，白后和白王就在旁边",

@@ -141,7 +141,7 @@ export const STALEMATE_FIGURES: Figure[] = [
   },
 ];
 
-/** White to move: one move mates; every quiet move stalemates. */
+/** White to move: one move mates; seven stalemate (tests: at least five). */
 export const STALEMATE_PUZZLE: Puzzle & { san: string } = {
   id: "checkmate-not-stalemate",
   variant: "chess",

@@ -169,7 +169,8 @@ export const DEFEND_PUZZLES: DefendPuzzle[] = [
       { key: "nf6", good: true, moves: ["g8f6"] },
       { key: "queenGuards", good: true, moves: ["d8f6", "d8e7"] },
       { key: "f5", good: true, moves: ["f7f5"] },
-      { key: "nh6", good: true, moves: ["g8h6"] },
+      // Nh6 here: −0.56 (run 1) / −0.76 (#38): it holds, Black a bit worse.
+      { key: "nh6Worse", good: true, moves: ["g8h6"] },
       { key: "f6", good: false, moves: ["f7f6"] },
       { key: "d5", good: false, moves: ["d7d5"], reply: "c4d5" },
       {

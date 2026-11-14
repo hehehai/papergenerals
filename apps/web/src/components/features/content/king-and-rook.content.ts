@@ -95,8 +95,8 @@ const kingAndRookPage = {
         }),
         paragraphs: [
           t({
-            zh: "车有了王保护，就可以往前挪一格，把盒子变小。图里白车从 d4 走到 e4：盒子从 16 个格子变成了 12 个。e4 的车挨着黑王也不怕，因为 e3 的王保护着它。",
-            en: "Once the king protects the rook, the rook can step one line closer and shrink the box. In the diagram the rook moves from d4 to e4: the box goes from 16 squares to 12. The rook on e4 doesn't mind being next to the black king — the king on e3 protects it.",
+            zh: "车有了王保护，就可以往前挪一格，把盒子变小。图里白车从 d4 走到 e4：盒子从 16 个格子变成了 12 个。黑王走到 f5 挨着车也不怕，因为 e3 的王保护着它。",
+            en: "Once the king protects the rook, the rook can step one line closer and shrink the box. In the diagram the rook moves from d4 to e4: the box goes from 16 squares to 12. If the black king steps to f5, next to the rook, it still can't take it — the king on e3 protects it.",
           }),
           t({
             zh: "电脑查了残局库：在这个局面，Re4 正是最快将死的走法之一。以后就这样重复：**王跟上、保护车，车再往前挪一格**，盒子一次比一次小，黑王被一点点挤到边上。",

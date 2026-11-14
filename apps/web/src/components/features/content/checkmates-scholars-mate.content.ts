@@ -31,8 +31,8 @@ const scholarsMatePage = {
       en: "Scholar's Mate: Win in 4 Moves, and How to Stop It",
     }),
     lead: t({
-      zh: "刚学国际象棋（台湾叫西洋棋）的小朋友，常常第一次输棋就输给它：白方只走四步，后和象一起攻 f7，黑王就被将死了。这就是**学者杀法**，也叫「**四步杀**」。还有更快的**愚人杀法**，只要两步。这一页讲它们怎么走、为什么能成，最重要的是——**怎么防**。防住以后，想快杀的一方反而会吃亏。",
-      en: "Many children lose their very first chess game to it: White makes just four moves, the queen and bishop team up on f7, and Black is checkmated. This is **Scholar's Mate**, also called the **four-move checkmate**. **Fool's Mate** is even faster — two moves. This page shows how both work, why they work, and most importantly **how to stop them**. Once stopped, the quick attack leaves the attacker worse off.",
+      zh: "刚学国际象棋（台湾叫西洋棋）的小朋友，常常第一次输棋就输给它：白方只走四步，后和象一起攻 f7，黑王就被将死了。这就是**学者杀法**，也叫「**四步杀**」。还有更快的**愚人杀法**，只要两步。这一页讲它们怎么走、为什么能成，最重要的是——**怎么防**。防住以后，想快杀的一方什么也得不到。",
+      en: "Many children lose their very first chess game to it: White makes just four moves, the queen and bishop team up on f7, and Black is checkmated. This is **Scholar's Mate**, also called the **four-move checkmate**. **Fool's Mate** is even faster — two moves. This page shows how both work, why they work, and most importantly **how to stop them**. Once stopped, the quick attack gains the attacker nothing — the early queen just gets chased around.",
     }),
     facts: {
       title: t({ zh: "一眼看懂", en: "At a glance" }),
@@ -170,16 +170,16 @@ const scholarsMatePage = {
         }),
         paragraphs: [
           t({
-            zh: "学者杀法是不是一个好开局？电脑的回答是：**不是**。在 1.e4 e5 2.Bc4 Nc6 这个局面，电脑最喜欢 3.Nf3、3.d3 这样把子走出来的着法；换成 3.Qh5，只要黑方走 3...g6，白方原来那一点点先手就没有了，电脑认为反而是黑方稍好一点。",
-            en: "Is Scholar's Mate a good opening? The computer's answer is **no**. In the position after 1.e4 e5 2.Bc4 Nc6, it prefers quiet developing moves like 3.Nf3 or 3.d3. After 3.Qh5, if Black simply plays 3...g6, White's small opening edge is gone — the computer even rates Black slightly better.",
+            zh: "学者杀法是不是一个好开局？电脑的回答是：**不是**。在 1.e4 e5 2.Bc4 Nc6 这个局面，电脑最喜欢 3.Nf3、3.d3 这样把子走出来的着法；换成 3.Qh5，只要黑方走 3...g6，白方原来那一点点先手就没有了，电脑认为局面差不多，黑方还更舒服一点。",
+            en: "Is Scholar's Mate a good opening? The computer's answer is **no**. In the position after 1.e4 e5 2.Bc4 Nc6, it prefers quiet developing moves like 3.Nf3 or 3.d3. After 3.Qh5, if Black simply plays 3...g6, White's small opening edge is gone — the computer rates the game about level, if anything easier for Black.",
           }),
           t({
             zh: "原因很简单：后太早出来，会被对方的小子一次次赶来赶去。黑方每赶一次后，都顺便出了一个子（g6 以后走 Nf6、Bg7），白方却在忙着挪后。几步以后，黑方的子都出来了，白方的还在家里。",
             en: "The reason is simple: a queen that comes out too early gets chased by smaller pieces. Every time Black chases her, Black also develops a piece (...g6, ...Nf6, ...Bg7), while White spends moves shuffling the queen. A few moves later, Black's pieces are out and White's are still at home.",
           }),
           t({
-            zh: "所以，对付学者杀法不用害怕：看住 f7，把子正常走出来，往往还能占到便宜。",
-            en: "So there's nothing to fear: guard f7, develop your pieces normally, and you'll often come out ahead.",
+            zh: "所以，对付学者杀法不用害怕：看住 f7，把子正常走出来，后来出子会更顺。",
+            en: "So there's nothing to fear: guard f7, develop your pieces normally, and your development will go more smoothly than White's.",
           }),
         ],
       },
@@ -334,8 +334,12 @@ const scholarsMatePage = {
         en: "The f-pawn steps between the queen and f7 and pushes back at White's e4 pawn. The computer says it holds and the game is about level.",
       }),
       f6: t({
-        zh: "f6 也挡住了后，可是王前面的兵走乱了，象再从 f7 将军就很难受。电脑认为黑方吃亏不少，不算好办法。",
-        en: "...f6 blocks the queen too, but it loosens the pawns around the king; a later bishop check on f7 hurts. The computer rates Black clearly worse — not a good fix.",
+        zh: "f6 也挡住了后，可是 g8 的马再也去不了 f6，王前的斜线也空了（c4 的象一直瞄着 g8），黑方很难安全地易位。电脑认为黑方吃亏不少，不算好办法。",
+        en: "...f6 blocks the queen too, but now the g8 knight can't go to f6 and the king's diagonal is weak (the c4 bishop eyes g8), so Black struggles to castle safely. The computer rates Black clearly worse — not a good fix.",
+      }),
+      nh6Worse: t({
+        zh: "h6 的马看住 f7，白后吃 f7 就会被马吃掉，能防住。不过马在边上不太灵活，电脑认为黑方稍差一点。",
+        en: "The knight on h6 guards f7, so Qxf7 loses the queen — it holds. But a knight on the edge isn't very active, and the computer rates Black a little worse.",
       }),
       bishopMates: t({
         zh: "马退到 e7，把王的退路堵死了：白象吃 f7，有后保护，将死！",
