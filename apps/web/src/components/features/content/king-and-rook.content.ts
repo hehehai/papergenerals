@@ -19,7 +19,7 @@ const kingAndRookPage = {
       }),
       description: t({
         zh: "国际象棋（西洋棋）只剩车和王，怎么将死对方的王？用「盒子法」四步学会，小心别逼和；附王后杀王，还能从练习局面直接和电脑下。",
-        en: "Learn the king and rook checkmate with the box method, step by step — plus the king and queen checkmate, stalemate traps, and positions to practise against the computer.",
+        en: "Learn the king and rook checkmate step by step with the box method, plus king and queen, stalemate traps and positions to practise against the computer.",
       }),
       ogAlt: t({
         zh: "车王杀单王：车把黑王关在盒子里",

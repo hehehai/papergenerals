@@ -106,7 +106,8 @@ const NOINDEX_PAGES = [
   // content pages that don't exist (yet): the site 404
   "/rules/go",
   "/zh/rules/go",
-  "/checkmates/chess",
+  "/checkmates/go",
+  "/checkmates/chess/nope",
   "/games/chess/nope",
   "/zh/games/chess/nope",
   "/games/xiangqi/nope",

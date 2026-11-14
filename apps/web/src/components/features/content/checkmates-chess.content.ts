@@ -18,7 +18,7 @@ const checkmatesChessPage = {
       }),
       description: t({
         zh: "国际象棋（西洋棋）新手必会的 10 种杀法：底线杀、梯子杀、闷杀、阿拉伯杀、勒加尔杀等，每招一张图、一道「试一试」，还讲清将死和逼和的区别。",
-        en: "Ten checkmate patterns for beginners: back rank, ladder, smothered, Arabian, Anastasia's, Légal's mate and more, each with a puzzle — plus checkmate vs stalemate.",
+        en: "Ten checkmate patterns for beginners: back rank, ladder, smothered, Arabian, Anastasia's and Légal's mate, each with a puzzle, plus checkmate vs stalemate.",
       }),
       ogAlt: t({
         zh: "国际象棋基本杀法：手绘棋盘上的闷杀",
