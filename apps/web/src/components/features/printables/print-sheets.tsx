@@ -31,16 +31,17 @@ import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
 import { loadExtFonts } from "@/lib/ext-fonts";
 import { type Paper, PAPER_MM } from "@/content/printables";
 import { CERT_H, CERT_W, drawCertificate } from "../learn/certificate-art";
+import { CheatSheet, isCheatSheet } from "./cheat-sheets";
 
 /** SVG units per millimetre (rough.js wobbles a couple of units). */
-const U = 10;
-const SITE = "papergenerals.com";
-const gen = rough.generator();
+export const U = 10;
+export const SITE = "papergenerals.com";
+export const gen = rough.generator();
 
-const INK = { r: "#b02a10", b: "#24308a" } as const;
-const PENCIL = "#3a3530";
-const FAINT = "#b9b2bd";
-const GREY_FILL = "#bdb5a8";
+export const INK = { r: "#b02a10", b: "#24308a" } as const;
+export const PENCIL = "#3a3530";
+export const FAINT = "#b9b2bd";
+export const GREY_FILL = "#bdb5a8";
 
 /**
  * Faces: English handwriting first, then the Chinese face (the site's
@@ -54,13 +55,13 @@ const GREY_FILL = "#bdb5a8";
  * split subsets. Without them (opening /dev/print by hand) the site's faces.
  * None of the three faces has 漢: the river says 楚河 汉界.
  */
-const EN = {
+export const EN = {
   brush:
     '"Caveat Brush", "PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
   // 中文 in 站酷快乐体: 龙藏体 writes 时 装 黑 in traditional / Japanese forms
   hand: '"Caveat", "PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
 };
-const ZH = {
+export const ZH = {
   brush:
     '"PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
   hand: '"PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
@@ -70,7 +71,7 @@ const ZH = {
  * The face of a piece's 汉字: the brush, except Black's 士 — in 马善政 its
  * upright is so short that children read 土 or 上.
  */
-const pieceFont = (type: SetPieceType, side: Side) =>
+export const pieceFont = (type: SetPieceType, side: Side) =>
   type === "A" && side === "b" ? ZH.hand : ZH.brush;
 
 declare global {
@@ -93,7 +94,7 @@ async function loadPrintFonts() {
 
 // ---------------------------------------------------------------- drawing kit
 
-function Rough({ d }: { d: Drawable[] }) {
+export function Rough({ d }: { d: Drawable[] }) {
   return (
     <>
       {d.flatMap((drawable, i) =>
@@ -117,10 +118,10 @@ function Rough({ d }: { d: Drawable[] }) {
 
 /** rough.js seeds: each sheet starts its own run, so pages come out the same every time. */
 const pencil = { seed: 1 };
-const reseed = (n: number) => {
+export const reseed = (n: number) => {
   pencil.seed = n;
 };
-const o = (opts: Options = {}): Options => ({
+export const o = (opts: Options = {}): Options => ({
   roughness: 0.9,
   bowing: 0.6,
   stroke: PENCIL,
@@ -129,7 +130,7 @@ const o = (opts: Options = {}): Options => ({
   ...opts,
 });
 
-function Text({
+export function Text({
   x,
   y,
   size,
@@ -165,7 +166,7 @@ function Text({
 }
 
 /** One printed page: an SVG the size of the paper (units: 0.1 mm). */
-function Page({
+export function Page({
   paper,
   landscape = false,
   children,
@@ -192,13 +193,13 @@ function Page({
   );
 }
 
-const pageMm = (paper: Paper, landscape = false) => {
+export const pageMm = (paper: Paper, landscape = false) => {
   const { w, h } = PAPER_MM[paper];
   return landscape ? { w: h, h: w } : { w, h };
 };
 
 /** Margin (units) around everything printed. */
-const M = 110;
+export const M = 110;
 
 /** Title row: a big bilingual title, the site at the right. */
 function Header({ W, title, sub }: { W: number; title: string; sub?: string }) {
@@ -284,7 +285,7 @@ const XQ_START: [SetPieceType, Side, number, number][] = (() => {
   return out;
 })();
 
-const xqChar = (t: SetPieceType, side: Side) =>
+export const xqChar = (t: SetPieceType, side: Side) =>
   t === "Q" ? "后" : PIECE_NAMES[side][t as Exclude<SetPieceType, "Q">];
 
 function XiangqiBoard({
@@ -458,7 +459,7 @@ function XiangqiBoard({
 
 const CHESS_BACK: ChessPieceType[] = ["R", "N", "B", "Q", "K", "B", "N", "R"];
 
-function ChessGlyph({
+export function ChessGlyph({
   type,
   side,
   x,
@@ -1561,7 +1562,8 @@ function Sheet({
     case "certificate-chess":
       return <CertificateSheet paper={paper} picture={pictures.cert} />;
     default:
-      return null;
+      // the one-page cheat sheets (cheat-sheets.tsx)
+      return isCheatSheet(sheet) ? <CheatSheet paper={paper} sheet={sheet} /> : null;
   }
 }
 

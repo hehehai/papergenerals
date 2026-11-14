@@ -36,7 +36,12 @@ const printablesPage = {
       coloring: t({ zh: "涂色页", en: "Coloring pages" }),
       template: t({ zh: "空白模板", en: "Templates" }),
       certificate: t({ zh: "证书", en: "Certificates" }),
+      reference: t({ zh: "一页纸速查表", en: "Cheat sheets" }),
     },
+    moreAbout: t({
+      zh: "怎么用、印了什么：看[速查表介绍页](/printables/chess-cheat-sheet)。",
+      en: "What's on them and how to use them: see the [cheat sheet page](/printables/chess-cheat-sheet).",
+    }),
     download: t({ zh: "下载 PDF", en: "Download PDF" }),
     a4: t({ zh: "A4", en: "A4" }),
     letter: t({ zh: "Letter（美国信纸）", en: "US Letter" }),
@@ -104,6 +109,26 @@ const printablesPage = {
         text: t({
           zh: "3 页：中国象棋和国际象棋的空白棋子（和打印的棋盘一样大，每个圆圈下面写着该画哪个子），再加一页大圆圈，画大一点，方便拍照放进棋子工坊。",
           en: "Three pages: blank xiangqi and chess pieces (the same size as the printed boards, each labelled with the piece to draw), plus a page of big circles for drawings you want to photograph for the Piece Workshop.",
+        }),
+      },
+      "chess-cheat-sheet": {
+        name: t({
+          zh: "国际象棋一页纸速查表",
+          en: "Chess cheat sheet",
+        }),
+        text: t({
+          zh: "1 页：六种棋子怎么走（每个配一张小棋盘图）、各值几分，还有王车易位、吃过路兵、升变、和棋这些要记住的规则。中英文各一份。",
+          en: "One page: how the six pieces move (each with a little board), what they're worth, and the rules to remember — castling, en passant, promotion, draws. In English and Chinese.",
+        }),
+      },
+      "xiangqi-cheat-sheet": {
+        name: t({
+          zh: "中国象棋一页纸速查表",
+          en: "Xiangqi cheat sheet",
+        }),
+        text: t({
+          zh: "1 页：七种棋子怎么走（蹩马腿、塞象眼、炮架都画出来了）、各值几分，还有将帅不能见面、困毙算输这些要记住的规则。中英文各一份。",
+          en: "One page: how the seven xiangqi pieces move (blocked horses and elephants and the cannon's screen are drawn in), what they're worth, and the rules to remember. In English and Chinese.",
         }),
       },
       "certificate-xiangqi": {

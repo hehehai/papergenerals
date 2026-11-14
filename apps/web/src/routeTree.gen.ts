@@ -29,13 +29,15 @@ import { Route as Char123LocaleChar125appIndexRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125appSplatRouteImport } from './routes/{-$locale}/(app)/$'
 import { Route as Char123LocaleChar125app404RouteImport } from './routes/{-$locale}/(app)/404'
 import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$locale}/(app)/about'
+import { Route as Char123LocaleChar125appChessForKidsRouteImport } from './routes/{-$locale}/(app)/chess-for-kids'
+import { Route as Char123LocaleChar125appChessPieceValuesRouteImport } from './routes/{-$locale}/(app)/chess-piece-values'
+import { Route as Char123LocaleChar125appChessTermsRouteImport } from './routes/{-$locale}/(app)/chess-terms'
 import { Route as Char123LocaleChar125appFaqRouteImport } from './routes/{-$locale}/(app)/faq'
 import { Route as Char123LocaleChar125appForParentsRouteImport } from './routes/{-$locale}/(app)/for-parents'
 import { Route as Char123LocaleChar125appLunarNewYearRouteImport } from './routes/{-$locale}/(app)/lunar-new-year'
 import { Route as Char123LocaleChar125appPiecesRouteImport } from './routes/{-$locale}/(app)/pieces'
 import { Route as Char123LocaleChar125appPressRouteImport } from './routes/{-$locale}/(app)/press'
 import { Route as Char123LocaleChar125appPricesRouteImport } from './routes/{-$locale}/(app)/prices'
-import { Route as Char123LocaleChar125appPrintablesRouteImport } from './routes/{-$locale}/(app)/printables'
 import { Route as Char123LocaleChar125appPrivacyRouteImport } from './routes/{-$locale}/(app)/privacy'
 import { Route as Char123LocaleChar125appPuzzlesRouteImport } from './routes/{-$locale}/(app)/puzzles'
 import { Route as Char123LocaleChar125appTermsRouteImport } from './routes/{-$locale}/(app)/terms'
@@ -62,6 +64,8 @@ import { Route as Char123LocaleChar125appDevStickersRouteImport } from './routes
 import { Route as Char123LocaleChar125appGamesIndexRouteImport } from './routes/{-$locale}/(app)/games/index'
 import { Route as Char123LocaleChar125appLearnIndexRouteImport } from './routes/{-$locale}/(app)/learn/index'
 import { Route as Char123LocaleChar125appLearnVariantRouteImport } from './routes/{-$locale}/(app)/learn/$variant'
+import { Route as Char123LocaleChar125appPrintablesIndexRouteImport } from './routes/{-$locale}/(app)/printables/index'
+import { Route as Char123LocaleChar125appPrintablesChessCheatSheetRouteImport } from './routes/{-$locale}/(app)/printables/chess-cheat-sheet'
 import { Route as Char123LocaleChar125appRulesChessRouteImport } from './routes/{-$locale}/(app)/rules/chess'
 import { Route as Char123LocaleChar125appRulesXiangqiRouteImport } from './routes/{-$locale}/(app)/rules/xiangqi'
 import { Route as Char123LocaleChar125appuserAccountIndexRouteImport } from './routes/{-$locale}/(app)/(user)/account/index'
@@ -184,6 +188,24 @@ const Char123LocaleChar125appAboutRoute =
     path: '/about',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appChessForKidsRoute =
+  Char123LocaleChar125appChessForKidsRouteImport.update({
+    id: '/chess-for-kids',
+    path: '/chess-for-kids',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appChessPieceValuesRoute =
+  Char123LocaleChar125appChessPieceValuesRouteImport.update({
+    id: '/chess-piece-values',
+    path: '/chess-piece-values',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appChessTermsRoute =
+  Char123LocaleChar125appChessTermsRouteImport.update({
+    id: '/chess-terms',
+    path: '/chess-terms',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appFaqRoute =
   Char123LocaleChar125appFaqRouteImport.update({
     id: '/faq',
@@ -218,12 +240,6 @@ const Char123LocaleChar125appPricesRoute =
   Char123LocaleChar125appPricesRouteImport.update({
     id: '/prices',
     path: '/prices',
-    getParentRoute: () => Char123LocaleChar125appRouteRoute,
-  } as any)
-const Char123LocaleChar125appPrintablesRoute =
-  Char123LocaleChar125appPrintablesRouteImport.update({
-    id: '/printables',
-    path: '/printables',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appPrivacyRoute =
@@ -382,6 +398,18 @@ const Char123LocaleChar125appLearnVariantRoute =
     path: '/learn/$variant',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appPrintablesIndexRoute =
+  Char123LocaleChar125appPrintablesIndexRouteImport.update({
+    id: '/printables/',
+    path: '/printables/',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appPrintablesChessCheatSheetRoute =
+  Char123LocaleChar125appPrintablesChessCheatSheetRouteImport.update({
+    id: '/printables/chess-cheat-sheet',
+    path: '/printables/chess-cheat-sheet',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appRulesChessRoute =
   Char123LocaleChar125appRulesChessRouteImport.update({
     id: '/rules/chess',
@@ -496,13 +524,15 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
+  '/{-$locale}/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
+  '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
   '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/press': typeof Char123LocaleChar125appPressRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
-  '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
   '/{-$locale}/puzzles': typeof Char123LocaleChar125appPuzzlesRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
@@ -529,10 +559,12 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
   '/{-$locale}/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
   '/{-$locale}/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn/': typeof Char123LocaleChar125appLearnIndexRoute
+  '/{-$locale}/printables/': typeof Char123LocaleChar125appPrintablesIndexRoute
   '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
@@ -564,13 +596,15 @@ export interface FileRoutesByTo {
   '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
+  '/{-$locale}/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
+  '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
   '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/press': typeof Char123LocaleChar125appPressRoute
   '/{-$locale}/prices': typeof Char123LocaleChar125appPricesRoute
-  '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125appPrivacyRoute
   '/{-$locale}/puzzles': typeof Char123LocaleChar125appPuzzlesRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125appTermsRoute
@@ -595,10 +629,12 @@ export interface FileRoutesByTo {
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
   '/{-$locale}/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
   '/{-$locale}/games': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn': typeof Char123LocaleChar125appLearnIndexRoute
+  '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesIndexRoute
   '/{-$locale}/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
@@ -634,13 +670,15 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/(app)/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/(app)/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/(app)/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
+  '/{-$locale}/(app)/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
+  '/{-$locale}/(app)/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/(app)/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/(app)/for-parents': typeof Char123LocaleChar125appForParentsRoute
   '/{-$locale}/(app)/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/(app)/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/(app)/press': typeof Char123LocaleChar125appPressRoute
   '/{-$locale}/(app)/prices': typeof Char123LocaleChar125appPricesRoute
-  '/{-$locale}/(app)/printables': typeof Char123LocaleChar125appPrintablesRoute
   '/{-$locale}/(app)/privacy': typeof Char123LocaleChar125appPrivacyRoute
   '/{-$locale}/(app)/puzzles': typeof Char123LocaleChar125appPuzzlesRoute
   '/{-$locale}/(app)/terms': typeof Char123LocaleChar125appTermsRoute
@@ -667,10 +705,12 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/(app)/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
   '/{-$locale}/(app)/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/(app)/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/(app)/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
   '/{-$locale}/(app)/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
   '/{-$locale}/(app)/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/(app)/learn/': typeof Char123LocaleChar125appLearnIndexRoute
+  '/{-$locale}/(app)/printables/': typeof Char123LocaleChar125appPrintablesIndexRoute
   '/{-$locale}/(app)/(user)/account/avatar': typeof Char123LocaleChar125appuserAccountAvatarRoute
   '/{-$locale}/(app)/(user)/account/profile': typeof Char123LocaleChar125appuserAccountProfileRoute
   '/{-$locale}/(app)/(user)/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
@@ -705,13 +745,15 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/404'
     | '/{-$locale}/about'
+    | '/{-$locale}/chess-for-kids'
+    | '/{-$locale}/chess-piece-values'
+    | '/{-$locale}/chess-terms'
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
     | '/{-$locale}/lunar-new-year'
     | '/{-$locale}/pieces'
     | '/{-$locale}/press'
     | '/{-$locale}/prices'
-    | '/{-$locale}/printables'
     | '/{-$locale}/privacy'
     | '/{-$locale}/puzzles'
     | '/{-$locale}/terms'
@@ -738,10 +780,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/dev/sets'
     | '/{-$locale}/dev/stickers'
     | '/{-$locale}/learn/$variant'
+    | '/{-$locale}/printables/chess-cheat-sheet'
     | '/{-$locale}/rules/chess'
     | '/{-$locale}/rules/xiangqi'
     | '/{-$locale}/games/'
     | '/{-$locale}/learn/'
+    | '/{-$locale}/printables/'
     | '/{-$locale}/account/avatar'
     | '/{-$locale}/account/profile'
     | '/{-$locale}/account/settings'
@@ -773,13 +817,15 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/404'
     | '/{-$locale}/about'
+    | '/{-$locale}/chess-for-kids'
+    | '/{-$locale}/chess-piece-values'
+    | '/{-$locale}/chess-terms'
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
     | '/{-$locale}/lunar-new-year'
     | '/{-$locale}/pieces'
     | '/{-$locale}/press'
     | '/{-$locale}/prices'
-    | '/{-$locale}/printables'
     | '/{-$locale}/privacy'
     | '/{-$locale}/puzzles'
     | '/{-$locale}/terms'
@@ -804,10 +850,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/dev/sets'
     | '/{-$locale}/dev/stickers'
     | '/{-$locale}/learn/$variant'
+    | '/{-$locale}/printables/chess-cheat-sheet'
     | '/{-$locale}/rules/chess'
     | '/{-$locale}/rules/xiangqi'
     | '/{-$locale}/games'
     | '/{-$locale}/learn'
+    | '/{-$locale}/printables'
     | '/{-$locale}/account/avatar'
     | '/{-$locale}/account/profile'
     | '/{-$locale}/account/settings'
@@ -842,13 +890,15 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/$'
     | '/{-$locale}/(app)/404'
     | '/{-$locale}/(app)/about'
+    | '/{-$locale}/(app)/chess-for-kids'
+    | '/{-$locale}/(app)/chess-piece-values'
+    | '/{-$locale}/(app)/chess-terms'
     | '/{-$locale}/(app)/faq'
     | '/{-$locale}/(app)/for-parents'
     | '/{-$locale}/(app)/lunar-new-year'
     | '/{-$locale}/(app)/pieces'
     | '/{-$locale}/(app)/press'
     | '/{-$locale}/(app)/prices'
-    | '/{-$locale}/(app)/printables'
     | '/{-$locale}/(app)/privacy'
     | '/{-$locale}/(app)/puzzles'
     | '/{-$locale}/(app)/terms'
@@ -875,10 +925,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/dev/sets'
     | '/{-$locale}/(app)/dev/stickers'
     | '/{-$locale}/(app)/learn/$variant'
+    | '/{-$locale}/(app)/printables/chess-cheat-sheet'
     | '/{-$locale}/(app)/rules/chess'
     | '/{-$locale}/(app)/rules/xiangqi'
     | '/{-$locale}/(app)/games/'
     | '/{-$locale}/(app)/learn/'
+    | '/{-$locale}/(app)/printables/'
     | '/{-$locale}/(app)/(user)/account/avatar'
     | '/{-$locale}/(app)/(user)/account/profile'
     | '/{-$locale}/(app)/(user)/account/settings'
@@ -1047,6 +1099,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appAboutRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/chess-for-kids': {
+      id: '/{-$locale}/(app)/chess-for-kids'
+      path: '/chess-for-kids'
+      fullPath: '/{-$locale}/chess-for-kids'
+      preLoaderRoute: typeof Char123LocaleChar125appChessForKidsRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/chess-piece-values': {
+      id: '/{-$locale}/(app)/chess-piece-values'
+      path: '/chess-piece-values'
+      fullPath: '/{-$locale}/chess-piece-values'
+      preLoaderRoute: typeof Char123LocaleChar125appChessPieceValuesRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/chess-terms': {
+      id: '/{-$locale}/(app)/chess-terms'
+      path: '/chess-terms'
+      fullPath: '/{-$locale}/chess-terms'
+      preLoaderRoute: typeof Char123LocaleChar125appChessTermsRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/faq': {
       id: '/{-$locale}/(app)/faq'
       path: '/faq'
@@ -1087,13 +1160,6 @@ declare module '@tanstack/react-router' {
       path: '/prices'
       fullPath: '/{-$locale}/prices'
       preLoaderRoute: typeof Char123LocaleChar125appPricesRouteImport
-      parentRoute: typeof Char123LocaleChar125appRouteRoute
-    }
-    '/{-$locale}/(app)/printables': {
-      id: '/{-$locale}/(app)/printables'
-      path: '/printables'
-      fullPath: '/{-$locale}/printables'
-      preLoaderRoute: typeof Char123LocaleChar125appPrintablesRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/privacy': {
@@ -1278,6 +1344,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appLearnVariantRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/printables/': {
+      id: '/{-$locale}/(app)/printables/'
+      path: '/printables'
+      fullPath: '/{-$locale}/printables/'
+      preLoaderRoute: typeof Char123LocaleChar125appPrintablesIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/printables/chess-cheat-sheet': {
+      id: '/{-$locale}/(app)/printables/chess-cheat-sheet'
+      path: '/printables/chess-cheat-sheet'
+      fullPath: '/{-$locale}/printables/chess-cheat-sheet'
+      preLoaderRoute: typeof Char123LocaleChar125appPrintablesChessCheatSheetRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/rules/chess': {
       id: '/{-$locale}/(app)/rules/chess'
       path: '/rules/chess'
@@ -1424,13 +1504,15 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appSplatRoute: typeof Char123LocaleChar125appSplatRoute
   Char123LocaleChar125app404Route: typeof Char123LocaleChar125app404Route
   Char123LocaleChar125appAboutRoute: typeof Char123LocaleChar125appAboutRoute
+  Char123LocaleChar125appChessForKidsRoute: typeof Char123LocaleChar125appChessForKidsRoute
+  Char123LocaleChar125appChessPieceValuesRoute: typeof Char123LocaleChar125appChessPieceValuesRoute
+  Char123LocaleChar125appChessTermsRoute: typeof Char123LocaleChar125appChessTermsRoute
   Char123LocaleChar125appFaqRoute: typeof Char123LocaleChar125appFaqRoute
   Char123LocaleChar125appForParentsRoute: typeof Char123LocaleChar125appForParentsRoute
   Char123LocaleChar125appLunarNewYearRoute: typeof Char123LocaleChar125appLunarNewYearRoute
   Char123LocaleChar125appPiecesRoute: typeof Char123LocaleChar125appPiecesRoute
   Char123LocaleChar125appPressRoute: typeof Char123LocaleChar125appPressRoute
   Char123LocaleChar125appPricesRoute: typeof Char123LocaleChar125appPricesRoute
-  Char123LocaleChar125appPrintablesRoute: typeof Char123LocaleChar125appPrintablesRoute
   Char123LocaleChar125appPrivacyRoute: typeof Char123LocaleChar125appPrivacyRoute
   Char123LocaleChar125appPuzzlesRoute: typeof Char123LocaleChar125appPuzzlesRoute
   Char123LocaleChar125appTermsRoute: typeof Char123LocaleChar125appTermsRoute
@@ -1447,10 +1529,12 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appDevSetsRoute: typeof Char123LocaleChar125appDevSetsRoute
   Char123LocaleChar125appDevStickersRoute: typeof Char123LocaleChar125appDevStickersRoute
   Char123LocaleChar125appLearnVariantRoute: typeof Char123LocaleChar125appLearnVariantRoute
+  Char123LocaleChar125appPrintablesChessCheatSheetRoute: typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   Char123LocaleChar125appRulesChessRoute: typeof Char123LocaleChar125appRulesChessRoute
   Char123LocaleChar125appRulesXiangqiRoute: typeof Char123LocaleChar125appRulesXiangqiRoute
   Char123LocaleChar125appGamesIndexRoute: typeof Char123LocaleChar125appGamesIndexRoute
   Char123LocaleChar125appLearnIndexRoute: typeof Char123LocaleChar125appLearnIndexRoute
+  Char123LocaleChar125appPrintablesIndexRoute: typeof Char123LocaleChar125appPrintablesIndexRoute
   Char123LocaleChar125appGamesChessGameOfTheCenturyRoute: typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
   Char123LocaleChar125appGamesChessImmortalGameRoute: typeof Char123LocaleChar125appGamesChessImmortalGameRoute
   Char123LocaleChar125appGamesChessLaskerThomasRoute: typeof Char123LocaleChar125appGamesChessLaskerThomasRoute
@@ -1467,6 +1551,12 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appSplatRoute: Char123LocaleChar125appSplatRoute,
     Char123LocaleChar125app404Route: Char123LocaleChar125app404Route,
     Char123LocaleChar125appAboutRoute: Char123LocaleChar125appAboutRoute,
+    Char123LocaleChar125appChessForKidsRoute:
+      Char123LocaleChar125appChessForKidsRoute,
+    Char123LocaleChar125appChessPieceValuesRoute:
+      Char123LocaleChar125appChessPieceValuesRoute,
+    Char123LocaleChar125appChessTermsRoute:
+      Char123LocaleChar125appChessTermsRoute,
     Char123LocaleChar125appFaqRoute: Char123LocaleChar125appFaqRoute,
     Char123LocaleChar125appForParentsRoute:
       Char123LocaleChar125appForParentsRoute,
@@ -1475,8 +1565,6 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appPiecesRoute: Char123LocaleChar125appPiecesRoute,
     Char123LocaleChar125appPressRoute: Char123LocaleChar125appPressRoute,
     Char123LocaleChar125appPricesRoute: Char123LocaleChar125appPricesRoute,
-    Char123LocaleChar125appPrintablesRoute:
-      Char123LocaleChar125appPrintablesRoute,
     Char123LocaleChar125appPrivacyRoute: Char123LocaleChar125appPrivacyRoute,
     Char123LocaleChar125appPuzzlesRoute: Char123LocaleChar125appPuzzlesRoute,
     Char123LocaleChar125appTermsRoute: Char123LocaleChar125appTermsRoute,
@@ -1503,6 +1591,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appDevStickersRoute,
     Char123LocaleChar125appLearnVariantRoute:
       Char123LocaleChar125appLearnVariantRoute,
+    Char123LocaleChar125appPrintablesChessCheatSheetRoute:
+      Char123LocaleChar125appPrintablesChessCheatSheetRoute,
     Char123LocaleChar125appRulesChessRoute:
       Char123LocaleChar125appRulesChessRoute,
     Char123LocaleChar125appRulesXiangqiRoute:
@@ -1511,6 +1601,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appGamesIndexRoute,
     Char123LocaleChar125appLearnIndexRoute:
       Char123LocaleChar125appLearnIndexRoute,
+    Char123LocaleChar125appPrintablesIndexRoute:
+      Char123LocaleChar125appPrintablesIndexRoute,
     Char123LocaleChar125appGamesChessGameOfTheCenturyRoute:
       Char123LocaleChar125appGamesChessGameOfTheCenturyRoute,
     Char123LocaleChar125appGamesChessImmortalGameRoute:

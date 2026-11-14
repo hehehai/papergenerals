@@ -22,7 +22,7 @@ import { ArticleLayout, ArticleSection } from "../content/article-layout";
 import { Paragraphs, Rich } from "../content/rich-text";
 import { H3, META, PROSE } from "../content/typography";
 
-/** The printables shown in a language: certificates in that language only. */
+/** The printables shown in a language: certificates and cheat sheets in that language only. */
 export function printablesFor(locale: "zh" | "en") {
   return PRINTABLES.filter((p) => !p.lang || p.lang === locale);
 }
@@ -36,7 +36,13 @@ export const wordsKey = (p: Printable) => (p.lang ? p.id.slice(0, -3) : p.id);
  */
 export const PREVIEW_ZOOM = 1.15;
 
-const KIND_ORDER = ["play", "coloring", "template", "certificate"] as const;
+const KIND_ORDER = [
+  "play",
+  "reference",
+  "coloring",
+  "template",
+  "certificate",
+] as const;
 
 /** A4 / Letter links of one printable (also used by other pages). */
 export function PrintableDownloads({ id }: { id: string }) {
@@ -110,6 +116,11 @@ export function PrintablesPage() {
       />
       {groups.map((g) => (
         <ArticleSection heading={c.kinds[g.kind]} id={g.kind} key={g.kind}>
+          {g.kind === "reference" && (
+            <p className={`mt-4 ${PROSE}`}>
+              <Rich text={c.moreAbout.value} />
+            </p>
+          )}
           {g.items.map((p) => (
             <PrintableCard item={p} key={p.id} />
           ))}

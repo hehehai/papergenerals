@@ -21,7 +21,12 @@ export const PAPER_MM: Record<Paper, { w: number; h: number }> = {
   letter: { w: 215.9, h: 279.4 },
 };
 
-export type PrintableKind = "play" | "coloring" | "template" | "certificate";
+export type PrintableKind =
+  | "play"
+  | "coloring"
+  | "template"
+  | "certificate"
+  | "reference";
 
 export interface Printable {
   /** File name stem and anchor (`xiangqi-print-and-play`). */
@@ -31,7 +36,7 @@ export interface Printable {
   sheets: readonly string[];
   /** Pages shown side by side in the preview picture (0-based). */
   preview: readonly number[];
-  /** Printed in one language (certificates); others are bilingual. */
+  /** Printed in one language (certificates, cheat sheets); others are bilingual. */
   lang?: "zh" | "en";
   landscape?: boolean;
 }
@@ -77,6 +82,37 @@ export const PRINTABLES: readonly Printable[] = [
     kind: "template",
     sheets: ["blank-xiangqi", "blank-chess", "blank-big"],
     preview: [0, 2],
+  },
+  // One-page cheat sheets (cheat-sheets.tsx; landing page
+  // /printables/chess-cheat-sheet). One file per game and language; the ids
+  // are written out because scripts/printables.mjs reads them from here.
+  {
+    id: "chess-cheat-sheet-zh",
+    kind: "reference",
+    sheets: ["cheat-chess-zh"],
+    preview: [0],
+    lang: "zh",
+  },
+  {
+    id: "chess-cheat-sheet-en",
+    kind: "reference",
+    sheets: ["cheat-chess-en"],
+    preview: [0],
+    lang: "en",
+  },
+  {
+    id: "xiangqi-cheat-sheet-zh",
+    kind: "reference",
+    sheets: ["cheat-xiangqi-zh"],
+    preview: [0],
+    lang: "zh",
+  },
+  {
+    id: "xiangqi-cheat-sheet-en",
+    kind: "reference",
+    sheets: ["cheat-xiangqi-en"],
+    preview: [0],
+    lang: "en",
   },
   ...(["xiangqi", "chess"] as const).flatMap((game) =>
     (["zh", "en"] as const).map((lang): Printable => ({

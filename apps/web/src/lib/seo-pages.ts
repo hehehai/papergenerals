@@ -212,6 +212,36 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.6,
     article: { published: "2026-11-06" },
   },
+  // Third batch C (threads/35.md): piece values, glossary, chess for kids, cheat sheets.
+  {
+    path: "/chess-piece-values",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/chess-terms",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/chess-for-kids",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.8,
+    article: { published: "2026-11-14" },
+  },
+  {
+    // Landing page of the one-page cheat sheets (PDFs of /printables).
+    path: "/printables/chess-cheat-sheet",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-14" },
+  },
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
   {
     path: "/puzzles",
