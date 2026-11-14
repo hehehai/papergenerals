@@ -235,7 +235,7 @@ const gameLegalTrapPage = {
             en: "Want another famous queen sacrifice? In [the Opera Game](/games/chess/opera-game), Morphy also gives up his queen and mates with a rook and a bishop.",
           }),
           t({
-            zh: "怎么在开局里不中这种圈套？看[国际象棋开局入门](/openings/chess)：三条开局原则、新手常犯的错，还有另一个有名的陷阱「炸肝攻击」。",
+            zh: "怎么在开局里不中这种圈套？看[国际象棋开局入门](/openings/chess)：三条开局原则、新手常犯的错，还有另一个有名的陷阱「煎肝攻击」（Fried Liver Attack）。",
             en: "How do you avoid traps like this in the opening? See [chess openings for beginners](/openings/chess): three principles, common mistakes, and another famous trap, the Fried Liver Attack.",
           }),
         ],

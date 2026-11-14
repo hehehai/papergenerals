@@ -45,7 +45,7 @@ const tacticsForkPage = {
           en: "The two targets must be **unguarded**, or **worth more than the attacker**. A knight (3 points) hitting a rook (5) wins even if the rook is guarded, because knight-for-rook is a good trade. The usual count: pawn 1, knight and bishop 3, rook 5, queen 9.",
         }),
         t({
-          zh: "如果被攻击的两个子里有一个是**王**（也就是双攻带将军），对方必须先应将，根本没时间救另一个子。这种双攻最可靠。英文里，攻击到王的叫 absolute fork，没攻击到王的叫 relative fork。",
+          zh: "如果被攻击的两个子里有一个是**王**（也就是双攻带将军），对方必须先应将，根本没时间救另一个子。这种双攻最可靠。英文里，攻击到王的有时叫 absolute fork，没攻击到王的叫 relative fork。",
           en: "If one of the two targets is the **king** — the fork comes with check — your opponent must answer the check first and has no time to save the other piece. These are the surest forks. A fork that includes the king is sometimes called an **absolute fork**; one that doesn't, a **relative fork**.",
         }),
       ],
@@ -155,8 +155,8 @@ const tacticsForkPage = {
           en: "**Count the enemy knight's jumps.** When an enemy knight is one jump away from your king, queen or rooks, check whether a single square would hit two of them.",
         }),
         t({
-          zh: "**别让王和后（或两个车）站在同一条斜线、同一条横线上**，对方的后和象最爱这样的局面。",
-          en: "**Don't line up your king and queen** (or two rooks) on one diagonal or row where an enemy queen or bishop could hit both.",
+          zh: "**小心对方的后和马能将军的格子。**对方一将军，常常能顺手打到你一个没人保护的子；王和后之间正好隔一个马步时，尤其危险。",
+          en: "**Watch the squares where an enemy queen or knight could give check.** A check that also hits an unguarded piece is the most common fork — and a king and queen a knight's jump apart are asking for trouble.",
         }),
         t({
           zh: "已经被双攻了？先看看能不能**一步同时救两个**：比如把一个子挪到能保护另一个子的地方，或者用将军来争取时间。",
@@ -198,8 +198,8 @@ const tacticsForkPage = {
         id: "fork-try-pawn",
         title: t({ zh: "兵双攻", en: "Pawn fork" }),
         alt: t({
-          zh: "试一试：白兵在 f4，黑王和黑车在它前面的一横排上",
-          en: "Puzzle: a white pawn on f4 with the black king and rook on the same row ahead of it",
+          zh: "试一试：白兵在 f4、白车在 c5，黑王和黑车在兵前面的同一横排上",
+          en: "Puzzle: a white pawn on f4 and a white rook on c5, with the black king and rook side by side ahead of the pawn",
         }),
         hint: t({
           zh: "兵往前走一步，斜着能打到哪两个格子？",
@@ -242,7 +242,7 @@ const tacticsForkPage = {
       heading: t({ zh: "接下来", en: "What next" }),
       paragraphs: [
         t({
-          zh: "双攻只是开始。牵制、串击、闪击、双将这些战术，都在[国际象棋战术入门](/tactics/chess)里，每种一道题。马走得还不熟？回到课程的[马这一步](/learn/chess?step=knight)，或者看[规则页的马](/rules/chess#knight)。",
+          zh: "双攻只是开始。牵制（也叫钉住）、串击、闪击、双将这些战术，都在[国际象棋战术入门](/tactics/chess)里，每种一道题。马走得还不熟？回到课程的[马这一步](/learn/chess?step=knight)，或者看[规则页的马](/rules/chess#knight)。",
           en: "Forks are just the start. Pins, skewers, discovered attacks and double checks are on [chess tactics for beginners](/tactics/chess), each with a puzzle. Still unsure how the knight jumps? Go back to [the knight lesson](/learn/chess?step=knight) or [the knight in the rules](/rules/chess#knight).",
         }),
         t({

@@ -93,7 +93,7 @@ const tacticsChessPage = {
       {
         id: "pin",
         name: t({ zh: "牵制", en: "Pin" }),
-        other: t({ zh: "pin", en: "a piece that can't move" }),
+        other: t({ zh: "也叫钉住 · pin", en: "a piece that can't move" }),
         paragraphs: [
           t({
             zh: "**一个子不能动，或者不敢动，因为它身后站着更值钱的子。**象、车、后都是沿着长线走的，所以都能牵制。",
@@ -109,7 +109,7 @@ const tacticsChessPage = {
           }),
         ],
         spot: t({
-          zh: "对方的王、后、车和别的子排在**同一条线**（横线、竖线、斜线）上时，想想能不能用象、车、后把这条线「串」起来。",
+          zh: "对方的王、后、车和别的子排在**同一条线**（横线、竖线、斜线）上时，想想能不能用象、车、后占住这条线。",
           en: "When the enemy king, queen or rook lines up with another piece on **one line** — a row, a column or a diagonal — see if a bishop, rook or queen of yours can get onto that line.",
         }),
         figureAlt: t({
@@ -302,6 +302,11 @@ const tacticsChessPage = {
       zh: "白方先走，两步将死",
       en: "White to move, checkmate in two",
     }),
+    /** After the double check puzzle's answer: the board takes the other mate too. */
+    alsoMate: t({
+      zh: "（第二步走 2.Rh5# 也是将死）",
+      en: " (2.Rh5# is checkmate too)",
+    }),
     spotLabel: t({ zh: "怎么发现它", en: "How to spot it" }),
     hintLabel: t({ zh: "提示", en: "Hint" }),
     answerLabel: t({ zh: "答案", en: "Answer" }),
@@ -321,7 +326,7 @@ const tacticsChessPage = {
           en: "Then **look again from your opponent's side**: could they check you, take something, or fork you next move? Plenty of games are lost not to a brilliant trick but to one piece left unguarded.",
         }),
         t({
-          zh: "别忘了战术也会用来将死对方。想看将死的固定招式，可以先看[歌剧院对局](/games/chess/opera-game)：莫菲用了牵制和弃子，17 步就将死了对手。",
+          zh: "别忘了战术也会一路打到将死。想看一个有名的例子，可以看[歌剧院对局](/games/chess/opera-game)：莫菲用了钉住（也就是牵制）和弃子，17 步就将死了对手。",
           en: "Tactics also lead to checkmate. For a famous example, replay [the Opera Game](/games/chess/opera-game): Morphy uses pins and sacrifices to checkmate in 17 moves.",
         }),
       ],

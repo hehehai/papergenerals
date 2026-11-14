@@ -126,7 +126,7 @@ const openingsChessPage = {
       {
         id: "trap",
         heading: t({
-          zh: "一个开局陷阱：炸肝攻击",
+          zh: "一个开局陷阱：煎肝攻击",
           en: "A trap to know: the Fried Liver Attack",
         }),
         paragraphs: [
@@ -135,7 +135,7 @@ const openingsChessPage = {
             en: "On move three Black can also play 3…Nf6, the Two Knights Defence — a good move. But after 4.Ng5 the knight and the bishop both hit f7, and Black has to be careful. The right reply is 4…d5! 5.exd5, and then **5…Na5**, chasing the white bishop.",
           }),
           t({
-            zh: "很多人顺手走 **5…Nxd5?**，把兵吃回来。这就中了圈套：**6.Nxf7!** 马吃掉 f7 兵，同时攻击黑后和 h8 的车。6…Kxf7 7.Qf3+ Ke6 8.Nc3，黑王被拖到棋盘中间，白方的子一个个冲过来。这就是有名的**炸肝攻击**（英文 Fried Liver Attack）。",
+            zh: "很多人顺手走 **5…Nxd5?**，把兵吃回来。这就中了圈套：**6.Nxf7!** 马吃掉 f7 兵，同时攻击黑后和 h8 的车。6…Kxf7 7.Qf3+ Ke6 8.Nc3，黑王被拖到棋盘中间，白方的子一个个冲过来。这就是有名的**煎肝攻击**（英文 Fried Liver Attack）。",
             en: "Many players recapture automatically with **5…Nxd5?** — and walk into it: **6.Nxf7!** The knight takes the f7 pawn and attacks the queen and the rook on h8. After 6…Kxf7 7.Qf3+ Ke6 8.Nc3, Black's king has been dragged into the middle of the board and White's pieces pour in. This is the famous **Fried Liver Attack**.",
           }),
           t({
@@ -143,8 +143,8 @@ const openingsChessPage = {
             en: "The computer says White is better after 5…Nxd5, while after 5…Na5 the game is about level. With the king stuck in the middle, Black's position is very hard to defend over the board, which is why the usual advice is simply: don't play 5…Nxd5. For a quieter life, play 3…Bc5 on move three and the trap never comes up.",
           }),
           t({
-            zh: "这个陷阱也说明了一个道理：开局原则说「别太早出后、别让王留在中间」，谁先违反，谁就容易吃亏。",
-            en: "The trap also shows why the principles matter: whoever leaves the king in the middle is the one who gets hurt.",
+            zh: "这个陷阱也说明：开局里**王的安全最要紧**。黑王一被拖到中间，白方哪怕弃掉一个马、让后早早出来，也很划算。",
+            en: "The trap also shows what matters most in the opening: king safety. Once Black's king is dragged into the middle, giving up a knight and bringing the queen out early is worth it for White.",
           }),
         ],
       },
@@ -157,8 +157,8 @@ const openingsChessPage = {
             en: "A good opening leads to chances in the middlegame: learn forks, pins and the rest on [chess tactics for beginners](/tactics/chess). Want to see fast development punish slow play? Replay [the Opera Game](/games/chess/opera-game), where Morphy wins in 17 moves.",
           }),
           t({
-            zh: "刚学会走棋？先把[国际象棋新手教程](/learn/chess)走一遍。想马上试试意大利开局？去[和电脑下一盘](/ai)，或者在上面主线的棋盘下点「从这个局面和电脑接着下」，从第 10 步开始下。",
-            en: "Just learned the moves? Take the [chess lessons](/learn/chess) first. Ready to try the Italian Game? [Play the computer](/ai), or tap “Play on from here” under the main-line board above to continue after move 10.",
+            zh: "刚学会走棋？先把[国际象棋新手教程](/learn/chess)走一遍。想马上试试意大利开局？去[和电脑下一盘](/ai)，执白照着主线走；或者把上面的主线放到最后一步，再点「从这个局面和电脑接着下」，从第 10 步以后接着下（这时轮到黑方，你执黑）。",
+            en: "Just learned the moves? Take the [chess lessons](/learn/chess) first. Ready to try the Italian Game? [Play the computer](/ai) as White and follow the main line, or step the main-line board above to the end and tap “Play on from here” to continue after move 10 (it's Black's move, so you'll play Black).",
           }),
         ],
       },
@@ -203,7 +203,7 @@ const openingsChessPage = {
           en: "**8.Bb3 Ba7** Both bishops step back to safe squares in advance, so the other side's pawns (…b5 or …d5 for Black, b4 or d4 for White) can't gain time by chasing them later.",
         }),
         t({
-          zh: "**9.h3 h6** 白方的 h3 不让黑象走到 g4 去牵制 f3 的马（马身后是白后）；黑方的 h6 也一样，不让白象到 g5。顺便还给王留了一个透气的格子。",
+          zh: "**9.h3 h6** 白方的 h3 不让黑象走到 g4 去牵制（也叫钉住）f3 的马（马身后是白后）；黑方的 h6 也一样，不让白象到 g5。顺便还给王留了一个透气的格子。",
           en: "**9.h3 h6** White's h3 stops Black's bishop from going to g4 to pin the f3 knight against the queen; Black's h6 does the same against a white bishop on g5. Both moves also give the king a little breathing room.",
         }),
         t({
@@ -213,7 +213,7 @@ const openingsChessPage = {
       ],
     },
     trapReplayAlt: t({
-      zh: "炸肝攻击的回放棋盘：两马防御里黑方走 5…Nxd5，白方 6.Nxf7 弃马",
+      zh: "煎肝攻击的回放棋盘：两马防御里黑方走 5…Nxd5，白方 6.Nxf7 弃马",
       en: "Replay board of the Fried Liver Attack: Black plays 5…Nxd5 in the Two Knights and White sacrifices with 6.Nxf7",
     }),
     figures: {

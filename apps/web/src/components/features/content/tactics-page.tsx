@@ -29,8 +29,11 @@ function PuzzleBoard({
   alt,
   hint,
   labels,
+  answerNote,
 }: {
   puzzle: TacticPuzzle;
+  /** After the answer (another last move that also wins). */
+  answerNote?: ReactNode;
   title: ReactNode;
   alt: string;
   hint: ReactNode;
@@ -61,6 +64,7 @@ function PuzzleBoard({
                 {labels.answer}
                 {labels.colon}
                 <strong>{puzzle.answer}</strong>
+                {answerNote}
               </p>
             </details>
             <p className={`mt-1 ${META}`}>
@@ -153,6 +157,7 @@ export function TacticsChessPage() {
             </NoteBox>
             <PuzzleBoard
               alt={text.tryAlt.value}
+              answerNote={id === "double-check" ? c.alsoMate : undefined}
               hint={text.tryHint}
               labels={labels}
               puzzle={puzzle}
