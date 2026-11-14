@@ -9,6 +9,7 @@ const contentUi = {
       learn: t({ zh: "学下棋", en: "Learn" }),
       games: t({ zh: "名局", en: "Famous games" }),
       printables: t({ zh: "打印资料", en: "Printables" }),
+      tactics: t({ zh: "国际象棋战术", en: "Chess tactics" }),
     },
     byline: insert(
       t({

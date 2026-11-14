@@ -59,7 +59,10 @@ const boards = new Map<string, FlatBoard>();
 
 function DiagramPage() {
   const { id } = Route.useSearch();
-  const figures = id ? ALL_FIGURES.filter((f) => f.id === id) : ALL_FIGURES;
+  const only = id?.split(",");
+  const figures = only
+    ? ALL_FIGURES.filter((f) => only.includes(f.id))
+    : ALL_FIGURES;
   useEffect(() => {
     hook.ids = figures.map((f) => f.id);
     hook.image = (fid, type, quality) =>

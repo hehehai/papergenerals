@@ -93,7 +93,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/rules/chess",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -121,7 +121,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games/chess/opera-game",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "yearly",
     priority: 0.6,
     // The move list on the page has this many plies.
@@ -143,7 +143,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games/chess/legal-trap",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "yearly",
     priority: 0.6,
     article: { published: "2026-11-06", plies: 13 },
@@ -229,6 +229,28 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/endgames/chess/king-and-rook",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  // Third batch (2026-11, threads/34): chess tactics and openings.
+  {
+    path: "/tactics/chess",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/tactics/chess/fork",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/openings/chess",
     lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.7,

@@ -17,6 +17,12 @@ import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
 import { FAMOUS_GAMES, gamePath } from "@/content/games";
 import { gameLabels } from "@/content/games/labels";
 import { PAPERS, PRINTABLES, pdfPath } from "@/content/printables";
+import { ITALIAN_LINE } from "@/content/openings/chess";
+import {
+  FORK_PUZZLES,
+  TACTIC_IDS,
+  TACTIC_PUZZLES,
+} from "@/content/tactics/chess";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { SEO_PAGES } from "@/lib/seo-pages";
 
@@ -107,6 +113,9 @@ function texts(locale: AppLocale) {
     chessMates: getIntlayer("checkmates-chess-page", locale),
     scholars: getIntlayer("checkmates-scholars-mate-page", locale),
     krk: getIntlayer("king-and-rook-page", locale),
+    tactics: getIntlayer("tactics-chess-page", locale),
+    fork: getIntlayer("tactics-fork-page", locale),
+    openings: getIntlayer("openings-chess-page", locale),
   };
 }
 
@@ -158,6 +167,9 @@ function pageLinks(locale: AppLocale): string[] {
     ),
     line(t.krk.title, "/endgames/chess/king-and-rook", t.krk.meta.description),
     line(t.vs.title, "/xiangqi-vs-chess", t.vs.meta.description),
+    line(t.tactics.title, "/tactics/chess", t.tactics.meta.description),
+    line(t.fork.title, "/tactics/chess/fork", t.fork.meta.description),
+    line(t.openings.title, "/openings/chess", t.openings.meta.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
     "",
     `## ${h.famous}`,
@@ -425,6 +437,7 @@ function articles(locale: AppLocale): string[] {
       "",
       ...paras(sec.paragraphs),
     ]),
+    ...chessGuides(locale),
     ...page(t.games.title, "/games", t.games.lead, t.games.sections),
     ...games,
     ...families(locale),
@@ -477,6 +490,81 @@ function chessArticles(locale: AppLocale): string[] {
     ...sc.sections.flatMap((sec) => section(sec.heading, sec.paragraphs)),
     ...head(k.title, "/endgames/chess/king-and-rook", k.lead),
     ...k.sections.flatMap((sec) => section(sec.heading, sec.paragraphs)),
+  ];
+}
+
+/** Chess tactics, forks and openings in full (puzzles with their answers). */
+function chessGuides(locale: AppLocale): string[] {
+  const t = texts(locale);
+  const h = HEAD[locale];
+  const colon = h.colon;
+  const head = (title: unknown, path: string, lead: unknown) => [
+    `### ${s(title)}`,
+    "",
+    url(path, locale),
+    "",
+    plainText(s(lead)),
+    "",
+  ];
+  const section = (heading: unknown, paragraphs: readonly unknown[]) => [
+    `#### ${s(heading)}`,
+    "",
+    ...paras(paragraphs),
+  ];
+  const puzzle = (fen: string, answer: string, prompt: unknown) =>
+    `${s(h.puzzle)}${colon}${s(prompt)} FEN: ${fen} · ${s(h.answer)}${colon}${answer}`;
+  const c = t.tactics;
+  const f = t.fork;
+  const o = t.openings;
+  return [
+    ...head(c.title, "/tactics/chess", c.lead),
+    ...section(c.intro.heading, c.intro.paragraphs),
+    ...TACTIC_IDS.flatMap((id, i) => {
+      const w = c.tactics[i]!;
+      const p = TACTIC_PUZZLES[id];
+      return [
+        ...section(`${i + 1}. ${s(w.name)} (${s(w.other)})`, w.paragraphs),
+        `${s(c.spotLabel)}${colon}${plainText(s(w.spot))}`,
+        "",
+        puzzle(
+          p.fen,
+          p.answer,
+          p.goal === "mate" ? c.promptMate : c.promptPiece
+        ),
+        "",
+      ];
+    }),
+    ...section(c.find.heading, c.find.paragraphs),
+    ...section(c.practice.heading, c.practice.paragraphs),
+    ...head(f.title, "/tactics/chess/fork", f.lead),
+    ...section(f.what.heading, f.what.paragraphs),
+    ...f.kinds.flatMap((k) => section(k.heading, k.paragraphs)),
+    ...section(f.others.heading, f.others.paragraphs),
+    ...section(f.defend.heading, f.defend.paragraphs),
+    `#### ${s(f.puzzlesHeading)}`,
+    "",
+    ...FORK_PUZZLES.flatMap((p, i) => [
+      `${i + 1}. ${s(f.puzzles[i]!.title)} — ${puzzle(p.fen, p.answer, f.prompt)}`,
+      "",
+    ]),
+    ...head(o.title, "/openings/chess", o.lead),
+    ...o.sections
+      .filter((sec) => sec.id !== "next")
+      .flatMap((sec) => [
+        ...section(sec.heading, sec.paragraphs),
+        ...(sec.id === "white"
+          ? [
+              ITALIAN_LINE.san
+                .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m}` : m))
+                .join(" "),
+              "",
+              `#### ${s(o.italian.movesTitle)}`,
+              "",
+              ...o.italian.moves.map((m) => `- ${plainText(s(m))}`),
+              "",
+            ]
+          : []),
+      ]),
   ];
 }
 

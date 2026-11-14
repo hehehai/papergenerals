@@ -234,6 +234,10 @@ const gameLegalTrapPage = {
             zh: "还想看一盘「送后」的名局？[歌剧院对局](/games/chess/opera-game)里，莫菲也把后送了出去，最后用车和象将死对方。这盘棋最后的样子叫「勒加尔杀」，[国际象棋基本杀法](/checkmates/chess#legals-mate)里有一道专门的题；同样是开局陷阱，只要四步的[学者杀法](/checkmates/chess/scholars-mate)也值得认识。",
             en: "Want another famous queen sacrifice? In [the Opera Game](/games/chess/opera-game), Morphy also gives up his queen and mates with a rook and a bishop. The final shape of this game, Légal's mate, has its own puzzle in [how to checkmate](/checkmates/chess#legals-mate), and the four-move [Scholar's Mate](/checkmates/chess/scholars-mate) is another opening trap worth knowing.",
           }),
+          t({
+            zh: "怎么在开局里不中这种圈套？看[国际象棋开局入门](/openings/chess)：三条开局原则、新手常犯的错，还有另一个有名的陷阱「煎肝攻击」（Fried Liver Attack）。",
+            en: "How do you avoid traps like this in the opening? See [chess openings for beginners](/openings/chess): three principles, common mistakes, and another famous trap, the Fried Liver Attack.",
+          }),
         ],
       },
     ],

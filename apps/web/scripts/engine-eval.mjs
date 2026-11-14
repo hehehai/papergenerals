@@ -13,7 +13,9 @@
  * Options: --game <slug> (reads src/content/games/<variant>/<slug>.ts),
  * --plies a-b (1-based; default all), --time <seconds per position>
  * (default 10), --multipv <n> (default 1), --threads <n> (default 4),
- * --fen / --moves "<uci…>" / --variant for a single position.
+ * --fen / --moves "<uci…>" / --variant for a single position (the start
+ * position when --fen is left out), --line to check every move of
+ * --moves like a game's (an opening's main line on a content page).
  * Pikafish needs pikafish.nnue next to its binary (or PIKAFISH_NNUE).
  *
  * For each ply: the evaluation before it (side to move: + good for the
@@ -152,9 +154,13 @@ const game = slug
   ? loadGame(slug)
   : {
       variant: arg("--variant", "chess"),
-      fen: arg("--fen"),
+      fen:
+        arg("--fen") ??
+        (arg("--variant", "chess") === "xiangqi" ? XIANGQI_START : CHESS_START),
       moves: (arg("--moves", "") || "").split(/\s+/).filter(Boolean),
     };
+const line = !slug && args.includes("--line");
+if (line) game.labels = game.moves;
 const xiangqi = game.variant === "xiangqi";
 const bin = xiangqi ? process.env.PIKAFISH : process.env.STOCKFISH;
 if (!bin) {
@@ -175,7 +181,7 @@ const engine = new Engine(bin, options);
 await engine.init();
 const seconds = Number(arg("--time", "10"));
 
-if (!slug) {
+if (!slug && !line) {
   const lines = await engine.analyse(game.fen, game.moves, seconds);
   lines.forEach((l, i) =>
     console.log(`${i + 1}. ${show(l.score)}  ${l.pv.slice(0, 12).join(" ")}`)
@@ -185,7 +191,7 @@ if (!slug) {
     .split("-")
     .map(Number);
   console.log(
-    `${slug} (${game.variant}), ${seconds}s per position, scores for the side to move`
+    `${slug ?? "line"} (${game.variant}), ${seconds}s per position, scores for the side to move`
   );
   for (let ply = a; ply <= Math.min(b, game.moves.length); ply++) {
     const before = game.moves.slice(0, ply - 1);

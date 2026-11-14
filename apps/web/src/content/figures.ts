@@ -13,7 +13,9 @@ import { SCHOLARS_FIGURES } from "./checkmates/scholars-mate";
 import { KRK_ALL_FIGURES } from "./endgames/king-and-rook";
 import { FAMOUS_GAMES } from "./games";
 import type { FamousGame } from "./games/types";
+import { OPENING_FIGURES } from "./openings/chess";
 import { CHESS_RULE_FIGURES, XIANGQI_RULE_FIGURES } from "./rules/figures";
+import { TACTICS_FIGURES } from "./tactics/chess";
 import type { Figure } from "./types";
 
 export { FAMOUS_GAMES };
@@ -43,6 +45,8 @@ export const ALL_FIGURES: Figure[] = [
   ...CHESS_MATE_FIGURES,
   ...SCHOLARS_FIGURES,
   ...KRK_ALL_FIGURES,
+  ...TACTICS_FIGURES,
+  ...OPENING_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

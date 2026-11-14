@@ -205,6 +205,10 @@ const gameOperaGamePage = {
             zh: "这盘棋最后的样子叫「歌剧院杀」，[国际象棋基本杀法](/checkmates/chess)里还有 9 种常见的杀法，每种一道题。也下中国象棋？看看[象棋基本杀法](/checkmates/xiangqi)，里面也有用两三个子把将困死的招式。",
             en: "This final shape is called the Opera mate; [how to checkmate](/checkmates/chess) has nine more common patterns, each with a puzzle. Play Chinese chess too? The [basic xiangqi checkmates](/checkmates/xiangqi) show the same idea: trap the General with two or three pieces.",
           }),
+          t({
+            zh: "莫菲赢得这么快，一是开局出子快，二是用了**钉住**（也叫牵制）。这两件事分别在[国际象棋开局入门](/openings/chess)和[国际象棋战术入门](/tactics/chess)里有讲。",
+            en: "Morphy won so fast because he developed quickly and used pins. Both are explained for beginners in [chess openings](/openings/chess) and [chess tactics](/tactics/chess).",
+          }),
         ],
       },
     ],

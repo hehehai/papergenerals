@@ -246,6 +246,10 @@ const rulesChessPage = {
             zh: "想离开屏幕下一盘？打印一套[国际象棋纸棋盘和棋子](/printables)；给家长的建议在[家长指南](/for-parents)。",
             en: "Want a game away from the screen? Print a [paper chess board and pieces](/printables); tips for parents are in our [parents' guide](/for-parents).",
           }),
+          t({
+            zh: "会走棋了，下一步学什么？[国际象棋开局入门](/openings/chess)讲开头十步怎么下，[国际象棋战术入门](/tactics/chess)讲双攻、牵制这些赢子的小招数。",
+            en: "Know the moves? Next, learn how to start a game in [chess openings for beginners](/openings/chess), and how to win pieces with forks and pins in [chess tactics for beginners](/tactics/chess).",
+          }),
         ],
       },
     ],
