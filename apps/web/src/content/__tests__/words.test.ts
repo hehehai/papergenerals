@@ -225,29 +225,11 @@ ANCHORS["/printables/chess-cheat-sheet"] = new Set([
   "xiangqi",
   ...cheatSheet.content.sections.map((s) => s.id),
 ]);
-/**
- * Pages of the same batch written in parallel threads (#33, #34): linked
- * by path only. Drop this once they are merged (they are in SEO_PAGES).
- */
-const SIBLING_PAGES = new Set([
-  "/checkmates/chess",
-  "/checkmates/chess/scholars-mate",
-  "/endgames/chess/king-and-rook",
-  "/tactics/chess",
-  "/tactics/chess/fork",
-  "/openings/chess",
-]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
 };
-/**
- * Pages of the same batch written in parallel on other branches (third
- * batch: /openings/chess is thread #34's). Linked already; remove each one
- * here once its branch is merged.
- */
-const SAME_BATCH = ["/openings/chess"];
-const PAGES = new Set([...SEO_PAGES.map((p) => p.path), ...SAME_BATCH]);
+const PAGES = new Set(SEO_PAGES.map((p) => p.path));
 
 describe.each(Object.entries(DICTS))("%s", (_, dict) => {
   const pairs = texts(dict.content);
@@ -258,7 +240,7 @@ describe.each(Object.entries(DICTS))("%s", (_, dict) => {
         if (href.startsWith("https://") || href.startsWith("mailto:")) continue;
         const [rest = "", hash] = href.split("#");
         const [path = "", query] = rest.split("?");
-        expect(PAGES.has(path) || SIBLING_PAGES.has(path), href).toBe(true);
+        expect(PAGES.has(path), href).toBe(true);
         if (hash) expect(ANCHORS[path]?.has(hash), href).toBe(true);
         const step = new URLSearchParams(query).get("step");
         if (step) expect(STEPS[path]?.has(step), href).toBe(true);
