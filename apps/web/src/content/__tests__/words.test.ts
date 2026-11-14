@@ -5,6 +5,9 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import checkmates from "@/components/features/content/checkmates-xiangqi.content";
+import checkmatesChess from "@/components/features/content/checkmates-chess.content";
+import scholarsMate from "@/components/features/content/checkmates-scholars-mate.content";
+import kingAndRook from "@/components/features/content/king-and-rook.content";
 import opera from "@/components/features/content/game-opera-game.content";
 import gameGameOfTheCentury from "@/components/features/content/game-game-of-the-century.content";
 import gameImmortalGame from "@/components/features/content/game-immortal-game.content";
@@ -26,6 +29,8 @@ import puzzles from "@/components/features/puzzles/puzzles.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
+import { CHESS_MATES } from "../checkmates/chess";
+import { DEFEND_PUZZLES } from "../checkmates/scholars-mate";
 import { XIANGQI_MATES } from "../checkmates/xiangqi";
 import { FAMOUS_GAMES, gamePath } from "../games";
 import { gamePlies } from "../games/labels";
@@ -73,6 +78,9 @@ const DICTS = {
   lunar,
   printables,
   puzzles,
+  checkmatesChess,
+  scholarsMate,
+  kingAndRook,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -137,6 +145,19 @@ const ANCHORS: Record<string, Set<string>> = {
     ...printables.content.sections.map((s) => s.id),
   ]),
 };
+ANCHORS["/checkmates/chess"] = new Set([
+  "basics",
+  "stalemate",
+  "spot",
+  "next",
+  ...CHESS_MATES.map((m) => m.id),
+]);
+ANCHORS["/checkmates/chess/scholars-mate"] = new Set(
+  scholarsMate.content.sections.map((s) => s.id)
+);
+ANCHORS["/endgames/chess/king-and-rook"] = new Set(
+  kingAndRook.content.sections.map((s) => s.id)
+);
 ANCHORS["/puzzles"] = new Set([
   "xiangqi",
   "chess",
@@ -146,7 +167,13 @@ const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
 };
-const PAGES = new Set(SEO_PAGES.map((p) => p.path));
+/**
+ * Pages of the same batch written in parallel on other branches (third
+ * batch: /openings/chess is thread #34's). Linked already; remove each one
+ * here once its branch is merged.
+ */
+const SAME_BATCH = ["/openings/chess"];
+const PAGES = new Set([...SEO_PAGES.map((p) => p.path), ...SAME_BATCH]);
 
 describe.each(Object.entries(DICTS))("%s", (_, dict) => {
   const pairs = texts(dict.content);
@@ -182,6 +209,20 @@ describe("dictionaries match the data", () => {
     expect(checkmates.content.patterns.map((p) => p.id)).toEqual(
       XIANGQI_MATES.map((m) => m.id)
     );
+  });
+
+  it("chess checkmate patterns are in the order of the puzzles", () => {
+    expect(checkmatesChess.content.patterns.map((p) => p.id)).toEqual(
+      CHESS_MATES.map((m) => m.id)
+    );
+  });
+
+  it("every defence group of Scholar's Mate has its words", () => {
+    const keys = Object.keys(scholarsMate.content.groups).sort();
+    const used = [
+      ...new Set(DEFEND_PUZZLES.flatMap((p) => p.groups.map((g) => g.key))),
+    ].sort();
+    expect(used).toEqual(keys);
   });
 
   it("says 17 moves for the Opera Game, as many as the game has", () => {

@@ -1,4 +1,28 @@
 {
+  "anastasias-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "516a4ab6d93167a2"
+  },
+  "anastasias-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "f554592bdbcb6dac"
+  },
+  "arabian-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "58b8a543e71eded6"
+  },
+  "arabian-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "a1833d9de1707a70"
+  },
   "ba-jiao-ma": {
     "variant": "xiangqi",
     "width": 550,
@@ -11,6 +35,18 @@
     "height": 640,
     "hash": "bff47c198706ea68"
   },
+  "back-rank-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "cf2217adf5d764fe"
+  },
+  "back-rank-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "bf88cad6994594bd"
+  },
   "bai-lian-jiang": {
     "variant": "xiangqi",
     "width": 550,
@@ -22,6 +58,36 @@
     "width": 550,
     "height": 640,
     "hash": "8c7f750ddd90474a"
+  },
+  "bodens-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4f3a0442d390c346"
+  },
+  "bodens-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c7fc5e0406fc1740"
+  },
+  "checkmate-not-stalemate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "32bc1a47137ca008"
+  },
+  "checkmate-vs-stalemate-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "6ddbed51cd157968"
+  },
+  "checkmate-vs-stalemate-stalemate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "54e39e98fb3ba762"
   },
   "chess-bishop": {
     "variant": "chess",
@@ -131,6 +197,12 @@
     "height": 640,
     "hash": "16d60e07b0fc53bd"
   },
+  "fools-mate-final": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fbed82e4032ea261"
+  },
   "game-of-the-century-be6": {
     "variant": "chess",
     "width": 600,
@@ -215,6 +287,114 @@
     "height": 640,
     "hash": "6598ac3b65667718"
   },
+  "king-and-rook-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e2e3c7181920cc87"
+  },
+  "king-and-rook-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d63a2c28417e4aed"
+  },
+  "kq-box": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d6e202f8f6c0b06b"
+  },
+  "kq-not-stalemate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7e62ce66761a3c7c"
+  },
+  "kq-stalemate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "771b74c49549f5ba"
+  },
+  "kq-start": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "5dc5e8ec4b11e32c"
+  },
+  "krk-box": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "744dd64c48a6b31c"
+  },
+  "krk-king": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c245a056904fef27"
+  },
+  "krk-mate-corner": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "9915fe7745ab5c95"
+  },
+  "krk-mate-edge": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "5103ba795ce8837f"
+  },
+  "krk-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "26ce9eefef5421a8"
+  },
+  "krk-not-stalemate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "9ecc05de6b1d819a"
+  },
+  "krk-shrink": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "db6478f4b529547f"
+  },
+  "krk-stalemate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "b04c3e638e9e6d01"
+  },
+  "krk-start": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "98d0b2974bbc09d4"
+  },
+  "krk-wait": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "cd9732566f1242da"
+  },
+  "ladder-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7efdf78b17932e9e"
+  },
+  "ladder-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "972d3a30374471ae"
+  },
   "lasker-thomas-final": {
     "variant": "chess",
     "width": 600,
@@ -268,6 +448,18 @@
     "width": 600,
     "height": 600,
     "hash": "09546a305f8728ae"
+  },
+  "legals-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "49294b0701712154"
+  },
+  "legals-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e17b6d0d4c2fc1a2"
   },
   "li-zhiping-vs-lu-qin-bait": {
     "variant": "xiangqi",
@@ -347,6 +539,30 @@
     "height": 600,
     "hash": "4fd68145ce53e2dc"
   },
+  "opera-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "033c820c8b6606cc"
+  },
+  "opera-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "177049553a2ee852"
+  },
+  "queen-kiss-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7095d503ff2bf261"
+  },
+  "queen-kiss-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d527f14fa1bcf565"
+  },
   "reti-tartakower-castled": {
     "variant": "chess",
     "width": 600,
@@ -377,6 +593,24 @@
     "height": 600,
     "hash": "8c7524da786683d9"
   },
+  "scholars-defend-qf3": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "517ef2c4f0bbbfd8"
+  },
+  "scholars-defend-qh5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "06ea9e8abfe29ba7"
+  },
+  "scholars-mate-final": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "6880c16be73b0fa4"
+  },
   "shuang-che-cuo": {
     "variant": "xiangqi",
     "width": 550,
@@ -388,6 +622,24 @@
     "width": 550,
     "height": 640,
     "hash": "838248e9efb9a88d"
+  },
+  "smothered-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "a52b0637a050046b"
+  },
+  "smothered-mate-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3351086fd0f7d085"
+  },
+  "three-move-mate-final": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "9ca86e484842de10"
   },
   "tian-di-pao": {
     "variant": "xiangqi",

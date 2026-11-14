@@ -212,6 +212,28 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.6,
     article: { published: "2026-11-06" },
   },
+  // Third batch (2026-11, threads/33): chess checkmates and endgames.
+  {
+    path: "/checkmates/chess",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/checkmates/chess/scholars-mate",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/endgames/chess/king-and-rook",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
   {
     path: "/puzzles",

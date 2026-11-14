@@ -8,6 +8,9 @@ import {
   patternFigure,
   puzzleFigure,
 } from "./checkmates/xiangqi";
+import { CHESS_MATE_FIGURES } from "./checkmates/chess";
+import { SCHOLARS_FIGURES } from "./checkmates/scholars-mate";
+import { KRK_ALL_FIGURES } from "./endgames/king-and-rook";
 import { FAMOUS_GAMES } from "./games";
 import type { FamousGame } from "./games/types";
 import { CHESS_RULE_FIGURES, XIANGQI_RULE_FIGURES } from "./rules/figures";
@@ -36,6 +39,10 @@ export const ALL_FIGURES: Figure[] = [
   ...CHESS_RULE_FIGURES,
   ...XIANGQI_MATES.flatMap((m) => [patternFigure(m), puzzleFigure(m)]),
   ...FAMOUS_GAMES.flatMap(gameFigures),
+  // Third batch (2026-11, threads/33): chess checkmates, Scholar's Mate, king and rook.
+  ...CHESS_MATE_FIGURES,
+  ...SCHOLARS_FIGURES,
+  ...KRK_ALL_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

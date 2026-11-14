@@ -12,6 +12,7 @@ import { site } from "@papergenerals/common";
 import { boardFromFen, notation, wxfNotation } from "@papergenerals/game";
 import { getIntlayer } from "intlayer";
 import { plainText } from "@/content/markup";
+import { CHESS_MATES, STALEMATE_PUZZLE } from "@/content/checkmates/chess";
 import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
 import { FAMOUS_GAMES, gamePath } from "@/content/games";
 import { gameLabels } from "@/content/games/labels";
@@ -103,6 +104,9 @@ function texts(locale: AppLocale) {
     puzzles: getIntlayer("puzzles-page", locale),
     press: getIntlayer("press-page", locale),
     pieces: getIntlayer("pieces-page", locale),
+    chessMates: getIntlayer("checkmates-chess-page", locale),
+    scholars: getIntlayer("checkmates-scholars-mate-page", locale),
+    krk: getIntlayer("king-and-rook-page", locale),
   };
 }
 
@@ -142,6 +146,17 @@ function pageLinks(locale: AppLocale): string[] {
       "/checkmates/xiangqi",
       t.checkmates.meta.description
     ),
+    line(
+      t.chessMates.title,
+      "/checkmates/chess",
+      t.chessMates.meta.description
+    ),
+    line(
+      t.scholars.title,
+      "/checkmates/chess/scholars-mate",
+      t.scholars.meta.description
+    ),
+    line(t.krk.title, "/endgames/chess/king-and-rook", t.krk.meta.description),
     line(t.vs.title, "/xiangqi-vs-chess", t.vs.meta.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
     "",
@@ -398,6 +413,7 @@ function articles(locale: AppLocale): string[] {
     `#### ${s(c.spot.heading)}`,
     "",
     ...paras(c.spot.paragraphs),
+    ...chessArticles(locale),
     ...page(t.vs.title, "/xiangqi-vs-chess", t.vs.lead, []),
     ...t.vs.rows.map(
       (r) =>
@@ -412,6 +428,55 @@ function articles(locale: AppLocale): string[] {
     ...page(t.games.title, "/games", t.games.lead, t.games.sections),
     ...games,
     ...families(locale),
+  ];
+}
+
+/** The chess checkmate and endgame pages in full (third batch, threads/33). */
+function chessArticles(locale: AppLocale): string[] {
+  const t = texts(locale);
+  const h = HEAD[locale];
+  const colon = h.colon;
+  const head = (title: unknown, path: string, lead: unknown) => [
+    `### ${s(title)}`,
+    "",
+    url(path, locale),
+    "",
+    plainText(s(lead)),
+    "",
+  ];
+  const section = (heading: unknown, paragraphs: readonly unknown[]) => [
+    `#### ${s(heading)}`,
+    "",
+    ...paras(paragraphs),
+  ];
+  const m = t.chessMates;
+  const sc = t.scholars;
+  const k = t.krk;
+  return [
+    ...head(m.title, "/checkmates/chess", m.lead),
+    ...section(m.intro.heading, m.intro.paragraphs),
+    ...CHESS_MATES.flatMap((mate, i) => {
+      const p = m.patterns[i]!;
+      return [
+        `#### ${i + 1}. ${s(p.name)} (${s(p.other)})`,
+        "",
+        ...paras(p.paragraphs),
+        `${s(m.mistakeLabel)}${colon}${plainText(s(p.mistake))}`,
+        "",
+        `${s(h.puzzle)}${colon}${s(m.prompt)} FEN: ${mate.fen} · ${s(h.answer)}${colon}${mate.san}`,
+        "",
+      ];
+    }),
+    ...section(m.stalemate.heading, m.stalemate.paragraphs),
+    `${s(h.puzzle)}${colon}${s(m.stalemate.tryIntro)} FEN: ${STALEMATE_PUZZLE.fen} · ${s(h.answer)}${colon}${STALEMATE_PUZZLE.san}`,
+    "",
+    ...section(m.spot.heading, m.spot.paragraphs),
+    ...head(sc.title, "/checkmates/chess/scholars-mate", sc.lead),
+    ...sc.facts.rows.map((r) => `- ${s(r.label)}${colon}${s(r.value)}`),
+    "",
+    ...sc.sections.flatMap((sec) => section(sec.heading, sec.paragraphs)),
+    ...head(k.title, "/endgames/chess/king-and-rook", k.lead),
+    ...k.sections.flatMap((sec) => section(sec.heading, sec.paragraphs)),
   ];
 }
 
