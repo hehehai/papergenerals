@@ -30,8 +30,8 @@ const tacticsForkPage = {
       en: "The Fork in Chess: Attack Two Pieces at Once",
     }),
     lead: t({
-      zh: "**双攻**（也叫捉双，英文 fork）就是**你的一个子同时攻击对方两个子**。对方一步棋只能救一个，另一个就被你吃掉。它是国际象棋（台湾叫西洋棋）里最常见、也最好学的战术。下面先看马、后、兵怎么双攻，再看最厉害的「同时攻击王和后」，最后做 5 道真实对局里的题。",
-      en: "A **fork** is a move where **one of your pieces attacks two enemy pieces at the same time**. Your opponent can save only one, and you capture the other. It's the most common tactic in chess and one of the easiest to learn. Below: how knights, queens and pawns fork, the famous royal fork of king and queen, and five puzzles from real games.",
+      zh: "**双攻**（也叫捉双，英文 fork）就是**你的一个子同时攻击对方两个子**。对方一步棋只能救一个，另一个就被你吃掉。它是国际象棋（台湾叫西洋棋）里最常见、也最好学的战术之一。下面先看马、后、兵怎么双攻，再看最厉害的「同时攻击王和后」，最后做 5 道真实对局里的题。",
+      en: "A **fork** is a move where **one of your pieces attacks two enemy pieces at the same time**. Your opponent can save only one, and you capture the other. It's one of the most common tactics in chess, and one of the easiest to learn. Below: how knights, queens and pawns fork, the famous royal fork of king and queen, and five puzzles from real games.",
     }),
     what: {
       heading: t({ zh: "双攻为什么灵", en: "Why forks work" }),
@@ -56,7 +56,7 @@ const tacticsForkPage = {
         heading: t({ zh: "马双攻", en: "The knight fork" }),
         paragraphs: [
           t({
-            zh: "马是双攻的冠军。它跳「日」字，一次能攻击 8 个方向的格子，而且**被它攻击的车、象、后、兵都没法反过来吃它**（只有对方的马能）。",
+            zh: "马是双攻的冠军。它跳「日」字，最多能同时攻击 8 个格子，而且**被它攻击的车、象、后、兵都没法反过来吃它**（只有对方的马能）。",
             en: "The knight is the fork champion. Its L-shaped jump reaches up to eight squares, and **a rook, bishop, queen or pawn attacked by a knight can't capture it back** — only an enemy knight can.",
           }),
           t({

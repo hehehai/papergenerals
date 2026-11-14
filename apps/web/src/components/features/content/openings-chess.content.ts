@@ -191,8 +191,8 @@ const openingsChessPage = {
           en: "**5.d3 d6** Each side calmly guards its centre pawn and opens the way for the bishop on c1 or c8.",
         }),
         t({
-          zh: "**6.O-O O-O** 双方都易位：王躲到安全的角上，车也离开了角落。三条原则到这里都做到了。",
-          en: "**6.O-O O-O** Both sides castle: the king hides in the corner and the rook leaves it. All three principles done.",
+          zh: "**6.O-O O-O** 双方都易位：王躲到安全的角上，车也离开了角落。接下来把还没出来的子也请出来。",
+          en: "**6.O-O O-O** Both sides castle: the king hides in the corner and the rook leaves it. Next, the pieces still at home come out.",
         }),
         t({
           zh: "**7.Re1 a6** 白车来到 e 线，帮忙保护 e4。黑方走 a6，给象留一个退路（a7），免得以后被白方的兵（b4、d4）追着跑。",
@@ -207,8 +207,8 @@ const openingsChessPage = {
           en: "**9.h3 h6** White's h3 stops Black's bishop from going to g4 to pin the f3 knight against the queen; Black's h6 does the same against a white bishop on g5. Both moves also give the king a little breathing room.",
         }),
         t({
-          zh: "**10.Nbd2** 最后一个小子也出来了。这个马接下来常常走到 f1、再到 g3，以后白方还可以找机会走 d4。到这里，开局就结束了，中局开始。",
-          en: "**10.Nbd2** The last minor piece comes out. This knight often travels on to f1 and g3, and later White may look for the right moment to push d4. The opening is over; the middlegame begins.",
+          zh: "**10.Nbd2** 第二个马也出来了（c1 的象等一等再出）。这个马接下来常常走到 f1、再到 g3，以后白方还可以找机会走 d4。双方的王都安全了，大部分子也出来了，开局差不多结束，中局就要开始。",
+          en: "**10.Nbd2** The second knight comes out (the c1 bishop will follow later). This knight often travels on to f1 and g3, and later White may look for the right moment to push d4. Both kings are safe and most pieces are out: the opening is nearly over and the middlegame is about to begin.",
         }),
       ],
     },
@@ -249,18 +249,18 @@ const openingsChessPage = {
       },
       "opening-castled": {
         alt: t({
-          zh: "主线第 6 步以后：双方都已经王车易位，马和象都出来了",
-          en: "The main line after move 6: both kings have castled and the knights and bishops are out",
+          zh: "主线第 6 步以后：双方都已经王车易位，王都躲到了 g 线的角上",
+          en: "The main line after move 6: both kings have castled and sit safely on the g-file",
         }),
         caption: t({
-          zh: "第 6 步：出子、易位都完成了",
-          en: "Move 6: developed and castled",
+          zh: "第 6 步：双方都王车易位",
+          en: "Move 6: both sides have castled",
         }),
       },
       "opening-early-queen": {
         alt: t({
-          zh: "1.e4 e5 2.Qh5 Nc6 3.Bc4 g6 以后：黑兵攻击 h5 的白后，f7 也有保护",
-          en: "After 1.e4 e5 2.Qh5 Nc6 3.Bc4 g6: a black pawn attacks the white queen on h5 and f7 is safe",
+          zh: "1.e4 e5 2.Qh5 Nc6 3.Bc4 g6 以后：黑兵攻击 h5 的白后，也挡住了白后打 f7 的路",
+          en: "After 1.e4 e5 2.Qh5 Nc6 3.Bc4 g6: a black pawn attacks the white queen on h5 and blocks her path to f7",
         }),
         caption: t({
           zh: "3…g6：赶走白后，f7 也安全了",
