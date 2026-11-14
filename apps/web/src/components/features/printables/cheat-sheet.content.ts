@@ -89,6 +89,10 @@ const cheatSheetPage = {
             en: "**As a quiz:** cover the words with a sheet of paper so only the little boards show, and ask: which piece is this, where can it go, how much is it worth? Then uncover the answer.",
           }),
           t({
+            zh: "**第一节课的小流程（约 30 分钟）：**先花 5 分钟一起认棋盘、摆棋；再用 15 分钟一个一个看速查表上的棋子，每看一个就在棋盘上摆出来走几步；最后 10 分钟只用兵玩「兵的大战」，谁先走到底谁赢。下一节课再讲特殊规则。",
+            en: "**A first lesson in about 30 minutes:** spend five minutes setting up the board together; then fifteen going through the pieces on the sheet one at a time, putting each on the board and moving it around; finish with ten minutes of pawn wars — pawns only, first to the far side wins. Save the special rules for the next session, when the moves are already familiar and there's room for castling, en passant and promotion.",
+          }),
+          t({
             zh: "**中文学校和双语家庭：**中英文两个版本内容一样，可以一张中文、一张英文对着看，顺便学棋子的中英文叫法；更多术语见[国际象棋术语中英对照](/chess-terms)。",
             en: "**Chinese school and bilingual families:** the English and Chinese versions say the same thing, so you can put them side by side and pick up the pieces' names in both languages; more words are in our [chess terms glossary](/chess-terms).",
           }),
