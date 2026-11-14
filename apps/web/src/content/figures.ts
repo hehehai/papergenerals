@@ -10,7 +10,9 @@ import {
 } from "./checkmates/xiangqi";
 import { FAMOUS_GAMES } from "./games";
 import type { FamousGame } from "./games/types";
+import { OPENING_FIGURES } from "./openings/chess";
 import { CHESS_RULE_FIGURES, XIANGQI_RULE_FIGURES } from "./rules/figures";
+import { TACTICS_FIGURES } from "./tactics/chess";
 import type { Figure } from "./types";
 
 export { FAMOUS_GAMES };
@@ -36,6 +38,8 @@ export const ALL_FIGURES: Figure[] = [
   ...CHESS_RULE_FIGURES,
   ...XIANGQI_MATES.flatMap((m) => [patternFigure(m), puzzleFigure(m)]),
   ...FAMOUS_GAMES.flatMap(gameFigures),
+  ...TACTICS_FIGURES,
+  ...OPENING_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

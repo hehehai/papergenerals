@@ -78,6 +78,9 @@ import { Route as Char123LocaleChar125appGamesChessRetiTartakowerRouteImport } f
 import { Route as Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRouteImport } from './routes/{-$locale}/(app)/games/xiangqi/dong-xubin-vs-xu-yinchuan'
 import { Route as Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRouteImport } from './routes/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice'
 import { Route as Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRouteImport } from './routes/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin'
+import { Route as Char123LocaleChar125appOpeningsChessIndexRouteImport } from './routes/{-$locale}/(app)/openings/chess/index'
+import { Route as Char123LocaleChar125appTacticsChessIndexRouteImport } from './routes/{-$locale}/(app)/tactics/chess/index'
+import { Route as Char123LocaleChar125appTacticsChessForkRouteImport } from './routes/{-$locale}/(app)/tactics/chess/fork'
 
 const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
   id: '/llms-full.txt',
@@ -478,6 +481,24 @@ const Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute =
     path: '/games/xiangqi/li-zhiping-vs-lu-qin',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appOpeningsChessIndexRoute =
+  Char123LocaleChar125appOpeningsChessIndexRouteImport.update({
+    id: '/openings/chess/',
+    path: '/openings/chess/',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appTacticsChessIndexRoute =
+  Char123LocaleChar125appTacticsChessIndexRouteImport.update({
+    id: '/tactics/chess/',
+    path: '/tactics/chess/',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appTacticsChessForkRoute =
+  Char123LocaleChar125appTacticsChessForkRouteImport.update({
+    id: '/tactics/chess/fork',
+    path: '/tactics/chess/fork',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125authRouteRouteWithChildren
@@ -546,7 +567,10 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
   '/{-$locale}/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
+  '/{-$locale}/openings/chess/': typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  '/{-$locale}/tactics/chess/': typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 export interface FileRoutesByTo {
   '/{-$locale}': typeof Char123LocaleChar125appIndexRoute
@@ -612,7 +636,10 @@ export interface FileRoutesByTo {
   '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
   '/{-$locale}/account': typeof Char123LocaleChar125appuserAccountIndexRoute
+  '/{-$locale}/openings/chess': typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  '/{-$locale}/tactics/chess': typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -684,7 +711,10 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/(app)/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
   '/{-$locale}/(app)/(user)/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
+  '/{-$locale}/(app)/openings/chess/': typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  '/{-$locale}/(app)/tactics/chess/': typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -755,7 +785,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/tactics/chess/fork'
     | '/{-$locale}/account/'
+    | '/{-$locale}/openings/chess/'
+    | '/{-$locale}/tactics/chess/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/{-$locale}'
@@ -821,7 +854,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/tactics/chess/fork'
     | '/{-$locale}/account'
+    | '/{-$locale}/openings/chess'
+    | '/{-$locale}/tactics/chess'
   id:
     | '__root__'
     | '/{-$locale}'
@@ -892,7 +928,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/(app)/tactics/chess/fork'
     | '/{-$locale}/(app)/(user)/account/'
+    | '/{-$locale}/(app)/openings/chess/'
+    | '/{-$locale}/(app)/tactics/chess/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1390,6 +1429,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/openings/chess/': {
+      id: '/{-$locale}/(app)/openings/chess/'
+      path: '/openings/chess'
+      fullPath: '/{-$locale}/openings/chess/'
+      preLoaderRoute: typeof Char123LocaleChar125appOpeningsChessIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/tactics/chess/': {
+      id: '/{-$locale}/(app)/tactics/chess/'
+      path: '/tactics/chess'
+      fullPath: '/{-$locale}/tactics/chess/'
+      preLoaderRoute: typeof Char123LocaleChar125appTacticsChessIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/tactics/chess/fork': {
+      id: '/{-$locale}/(app)/tactics/chess/fork'
+      path: '/tactics/chess/fork'
+      fullPath: '/{-$locale}/tactics/chess/fork'
+      preLoaderRoute: typeof Char123LocaleChar125appTacticsChessForkRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
   }
 }
 
@@ -1460,6 +1520,9 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute: typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute: typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute: typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  Char123LocaleChar125appTacticsChessForkRoute: typeof Char123LocaleChar125appTacticsChessForkRoute
+  Char123LocaleChar125appOpeningsChessIndexRoute: typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  Char123LocaleChar125appTacticsChessIndexRoute: typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 
 const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRouteChildren =
@@ -1529,6 +1592,12 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute,
     Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute:
       Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute,
+    Char123LocaleChar125appTacticsChessForkRoute:
+      Char123LocaleChar125appTacticsChessForkRoute,
+    Char123LocaleChar125appOpeningsChessIndexRoute:
+      Char123LocaleChar125appOpeningsChessIndexRoute,
+    Char123LocaleChar125appTacticsChessIndexRoute:
+      Char123LocaleChar125appTacticsChessIndexRoute,
   }
 
 const Char123LocaleChar125appRouteRouteWithChildren =

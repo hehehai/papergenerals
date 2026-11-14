@@ -23,6 +23,9 @@ import kids from "@/components/features/content/xiangqi-for-kids.content";
 import lunar from "@/components/features/content/lunar-new-year.content";
 import printables from "@/components/features/printables/printables.content";
 import puzzles from "@/components/features/puzzles/puzzles.content";
+import tacticsChess from "@/components/features/content/tactics-chess.content";
+import tacticsFork from "@/components/features/content/tactics-fork.content";
+import openingsChess from "@/components/features/content/openings-chess.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -73,6 +76,9 @@ const DICTS = {
   lunar,
   printables,
   puzzles,
+  tacticsChess,
+  tacticsFork,
+  openingsChess,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -137,6 +143,25 @@ const ANCHORS: Record<string, Set<string>> = {
     ...printables.content.sections.map((s) => s.id),
   ]),
 };
+ANCHORS["/tactics/chess"] = new Set([
+  "basics",
+  "find",
+  "practice",
+  "next",
+  ...tacticsChess.content.tactics.map((t) => t.id),
+]);
+ANCHORS["/tactics/chess/fork"] = new Set([
+  "what",
+  "others",
+  "defend",
+  "puzzles",
+  "next",
+  ...tacticsFork.content.kinds.map((k) => k.id),
+  ...tacticsFork.content.puzzles.map((p) => p.id),
+]);
+ANCHORS["/openings/chess"] = new Set(
+  openingsChess.content.sections.map((s) => s.id)
+);
 ANCHORS["/puzzles"] = new Set([
   "xiangqi",
   "chess",

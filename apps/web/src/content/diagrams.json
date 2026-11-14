@@ -131,6 +131,54 @@
     "height": 640,
     "hash": "16d60e07b0fc53bd"
   },
+  "fork-pawn": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "b26100b8cacbb770"
+  },
+  "fork-queen": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "68f99d4d92b73a47"
+  },
+  "fork-royal": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7cb1d851bb509d8a"
+  },
+  "fork-try-bishop": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "037306171284db0e"
+  },
+  "fork-try-knight": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "a13420de83ee4f33"
+  },
+  "fork-try-pawn": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "dd6838fe2117d725"
+  },
+  "fork-try-queen": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ccf7a3a1ba468b9f"
+  },
+  "fork-try-royal": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "be4786bfbbba17e3"
+  },
   "game-of-the-century-be6": {
     "variant": "chess",
     "width": 600,
@@ -317,6 +365,48 @@
     "height": 640,
     "hash": "4c6cffe4e282af7f"
   },
+  "opening-black-e5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "47c9c79b9f8a7922"
+  },
+  "opening-castled": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e5567cc1a51c830a"
+  },
+  "opening-center": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "aaad8bcc960755dd"
+  },
+  "opening-early-queen": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "0d661d1c8272629f"
+  },
+  "opening-fried-liver": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c2065bbcf83c0698"
+  },
+  "opening-italian": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "828564184bf83e4b"
+  },
+  "opening-two-knights": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "a079d38eed20ebe3"
+  },
   "opera-game-castled": {
     "variant": "chess",
     "width": 600,
@@ -388,6 +478,90 @@
     "width": 550,
     "height": 640,
     "hash": "838248e9efb9a88d"
+  },
+  "tactic-discovered-attack": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "6a7bafea306abcfd"
+  },
+  "tactic-discovered-attack-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d8798bf7650c8949"
+  },
+  "tactic-double-check": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e3bac32a604a8ff8"
+  },
+  "tactic-double-check-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c6b8ad33c9df44f6"
+  },
+  "tactic-fork": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "212a304b903c9c8c"
+  },
+  "tactic-fork-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "b9bcd58ea24bde32"
+  },
+  "tactic-pin": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2024dd302244535e"
+  },
+  "tactic-pin-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ed1616927c8f404c"
+  },
+  "tactic-removing-the-defender": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2a067d7bc92dfa6d"
+  },
+  "tactic-removing-the-defender-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e1cd5805f6e22a44"
+  },
+  "tactic-skewer": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3cb2fd14e630c7f3"
+  },
+  "tactic-skewer-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fa05dab27f11152b"
+  },
+  "tactic-trapped-piece": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "14a83dd045ab4659"
+  },
+  "tactic-trapped-piece-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "8e34f48751a32e77"
   },
   "tian-di-pao": {
     "variant": "xiangqi",
