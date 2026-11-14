@@ -4,7 +4,12 @@
  * rules', the 「试一试」 boards have one answer, the glossary is A–Z with
  * unique anchors and its diagrams exist.
  */
-import { createGame, gameFromMoves, sameSquare, winningMoves } from "@papergenerals/game";
+import {
+  createGame,
+  gameFromMoves,
+  sameSquare,
+  winningMoves,
+} from "@papergenerals/game";
 import { describe, expect, it } from "vite-plus/test";
 import terms from "@/components/features/content/chess-terms.content";
 import { CHESS_KIDS_PUZZLE } from "../chess-kids";
@@ -37,9 +42,9 @@ describe("piece values", () => {
         })
       ).toEqual([]);
       if (p.san)
-        expect(gameFromMoves(p.variant, p.solution, p.fen).moves[0]!.notation).toBe(
-          p.san
-        );
+        expect(
+          gameFromMoves(p.variant, p.solution, p.fen).moves[0]!.notation
+        ).toBe(p.san);
     }
   );
 });
@@ -78,7 +83,10 @@ describe("chess terms", () => {
     const ids = new Set(items.map((i) => i.id));
     for (const [term, figure] of Object.entries(TERM_FIGURES)) {
       expect(ids.has(term), term).toBe(true);
-      expect(ALL_FIGURES.some((f) => f.id === figure), figure).toBe(true);
+      expect(
+        ALL_FIGURES.some((f) => f.id === figure),
+        figure
+      ).toBe(true);
     }
   });
 });

@@ -240,8 +240,8 @@ const xiangqiForKidsPage = {
       heading: t({ zh: "学会以后", en: "After the basics" }),
       paragraphs: [
         t({
-          zh: "学会了象棋，再学国际象棋会快很多：很多棋子是「亲戚」。[中国象棋和国际象棋有什么区别](/xiangqi-vs-chess)用一张表讲清楚了，国际象棋的规则在[这里](/rules/chess)。",
-          en: "Once xiangqi clicks, chess comes quickly — many of the pieces are relatives. [Xiangqi vs chess](/xiangqi-vs-chess) sets out the differences in one table, and the [chess rules](/rules/chess) are here.",
+          zh: "学会了象棋，再学国际象棋会快很多：很多棋子是「亲戚」。[中国象棋和国际象棋有什么区别](/xiangqi-vs-chess)用一张表讲清楚了，国际象棋的规则在[这里](/rules/chess)，带孩子学国际象棋看[少儿国际象棋入门](/chess-for-kids)。",
+          en: "Once xiangqi clicks, chess comes quickly — many of the pieces are relatives. [Xiangqi vs chess](/xiangqi-vs-chess) sets out the differences in one table, the [chess rules](/rules/chess) are here, and [chess for kids](/chess-for-kids) is the twin of this guide.",
         }),
         t({
           zh: "春节快到了？[春节和孩子下象棋](/lunar-new-year)里有家庭活动和中文学校的课堂流程。",

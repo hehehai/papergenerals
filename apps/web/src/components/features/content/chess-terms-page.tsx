@@ -63,7 +63,9 @@ export function ChessTermsPage() {
                 ? `${i.cn.replace(/（.*）$/, "")}（${i.word}）`
                 : i.word,
             alternateName:
-              locale === "zh" || noName(i.cn) ? undefined : i.cn.replace(/（.*）$/, ""),
+              locale === "zh" || noName(i.cn)
+                ? undefined
+                : i.cn.replace(/（.*）$/, ""),
             description: plainText(i.text),
           })),
         })}
@@ -134,7 +136,10 @@ export function ChessTermsPage() {
                   {figure && (
                     <figure className="mx-auto mt-4 w-full max-w-[18rem] shrink-0 sm:mt-1 sm:w-[16rem]">
                       <div className="overflow-hidden rounded-sm shadow-[0_2px_6px_rgb(80_60_30/0.18)]">
-                        <FigureImage alt={alts[i.id]?.value ?? i.word} id={figure} />
+                        <FigureImage
+                          alt={alts[i.id]?.value ?? i.word}
+                          id={figure}
+                        />
                       </div>
                     </figure>
                   )}

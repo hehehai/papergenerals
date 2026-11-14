@@ -284,7 +284,10 @@ const chessForKidsPage = {
       ],
     },
     next: {
-      heading: t({ zh: "也想学中国象棋？", en: "Curious about Chinese chess?" }),
+      heading: t({
+        zh: "也想学中国象棋？",
+        en: "Curious about Chinese chess?",
+      }),
       paragraphs: [
         t({
           zh: "会了国际象棋，再学中国象棋会快很多：很多棋子是「亲戚」。给孩子的象棋入门在[少儿象棋入门](/xiangqi-for-kids)，两种棋的区别在[这一页](/xiangqi-vs-chess)。",

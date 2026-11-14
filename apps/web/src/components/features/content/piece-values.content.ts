@@ -397,16 +397,16 @@ const pieceValuesPage = {
             en: "Red to move. The chariot can take a cannon or a horse. Take the right one.",
           }),
           alt: t({
-            zh: "红车在中间，上面是有马保护的黑炮，右边是没人保护的黑马",
-            en: "Red's chariot in the middle: above it a black cannon guarded by a horse, to its right a black horse with no guard",
+            zh: "红车在左边，上面是有马保护的黑炮，紧挨着右边是没人保护的黑马",
+            en: "Red's chariot on the left: above it a black cannon guarded by a horse, right beside it a black horse with no guard",
           }),
           hint: t({
-            zh: "看看黑炮旁边那个马：它能跳到炮的位置吗？",
-            en: "Look at the black horse next to the cannon: can it jump to the cannon's point?",
+            zh: "看看另一个黑马：它能跳到炮的位置吗？",
+            en: "Look at the other black horse: can it jump to the cannon's point?",
           }),
           explain: t({
-            zh: "右边的黑马没人保护，吃掉白赚 4 分。黑炮有马保护：车吃炮，马吃车，你用 9 分换了 4 分，亏 5 分。电脑也认为吃马最好。",
-            en: "The horse on the right is unprotected: taking it wins 4 points for free. The cannon is guarded by the other horse: chariot takes cannon, horse takes chariot — 9 for 4, a loss of 5. The computer agrees that taking the horse is best.",
+            zh: "车旁边的黑马没人保护，吃掉白赚 4 分。黑炮有马保护：车吃炮，马吃车，你用 9 分换了 4 分，亏 5 分。电脑也认为吃马最好。",
+            en: "The horse beside the chariot is unprotected: taking it wins 4 points for free. The cannon is guarded by the other horse: chariot takes cannon, horse takes chariot — 9 for 4, a loss of 5. The computer agrees that taking the horse is best.",
           }),
         },
       },
@@ -491,7 +491,10 @@ const pieceValuesPage = {
       },
       {
         id: "print",
-        heading: t({ zh: "打印一张放在棋盘旁边", en: "Print it for the table" }),
+        heading: t({
+          zh: "打印一张放在棋盘旁边",
+          en: "Print it for the table",
+        }),
         paragraphs: [
           t({
             zh: "两种棋的分值都印在我们的[一页纸速查表](/printables/chess-cheat-sheet)上，还有每种棋子怎么走、特殊规则，A4 和 Letter 都有，中英文各一份，免费打印。",

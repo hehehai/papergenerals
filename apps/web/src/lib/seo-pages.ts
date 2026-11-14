@@ -35,7 +35,7 @@ export const SEO_PAGES: SeoPage[] = [
   { path: "/ai", lastmod: "2026-11-13", changefreq: "monthly", priority: 0.9 },
   {
     path: "/learn",
-    lastmod: "2026-11-06",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.9,
   },
@@ -86,14 +86,14 @@ export const SEO_PAGES: SeoPage[] = [
   // Content pages (docs/内容页开发.md).
   {
     path: "/rules/xiangqi",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
   },
   {
     path: "/rules/chess",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -186,21 +186,21 @@ export const SEO_PAGES: SeoPage[] = [
   // Second batch (2026-11): children, parents, printables, Lunar New Year.
   {
     path: "/xiangqi-for-kids",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-06" },
   },
   {
     path: "/for-parents",
-    lastmod: "2026-11-06",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-06" },
   },
   {
     path: "/printables",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.7,
     collection: { published: "2026-11-06", of: "files" },

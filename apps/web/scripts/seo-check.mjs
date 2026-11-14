@@ -89,6 +89,8 @@ const EXPECTED_LD = {
   "/puzzles": ["LearningResource", "BreadcrumbList"],
   // the open piece set's previews, with their license (Google Images)
   "/pieces": ["ImageObject", "BreadcrumbList"],
+  // the A–Z glossary: every term a DefinedTerm with its own anchor
+  "/chess-terms": ["Article", "DefinedTermSet", "BreadcrumbList"],
 };
 /** Pages that must answer noindex (examples of each kind). */
 const NOINDEX_PAGES = [
@@ -344,6 +346,7 @@ const REQUIRED = {
     "creditText",
     "creator",
   ],
+  DefinedTermSet: ["name", "url", "inLanguage", "hasDefinedTerm"],
   Article: [
     "headline",
     "description",

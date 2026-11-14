@@ -54,6 +54,28 @@
       "height": 343
     }
   },
+  "chess-cheat-sheet-en": {
+    "pages": 1,
+    "bytes": {
+      "a4": 88024,
+      "letter": 88257
+    },
+    "preview": {
+      "width": 560,
+      "height": 784
+    }
+  },
+  "chess-cheat-sheet-zh": {
+    "pages": 1,
+    "bytes": {
+      "a4": 91149,
+      "letter": 90300
+    },
+    "preview": {
+      "width": 560,
+      "height": 784
+    }
+  },
   "chess-print-and-play": {
     "pages": 3,
     "bytes": {
@@ -85,6 +107,28 @@
     "preview": {
       "width": 300,
       "height": 420
+    }
+  },
+  "xiangqi-cheat-sheet-en": {
+    "pages": 1,
+    "bytes": {
+      "a4": 106667,
+      "letter": 103776
+    },
+    "preview": {
+      "width": 560,
+      "height": 784
+    }
+  },
+  "xiangqi-cheat-sheet-zh": {
+    "pages": 1,
+    "bytes": {
+      "a4": 107347,
+      "letter": 104245
+    },
+    "preview": {
+      "width": 560,
+      "height": 784
     }
   },
   "xiangqi-lunar-new-year": {

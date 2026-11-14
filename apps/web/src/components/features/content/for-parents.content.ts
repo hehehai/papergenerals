@@ -47,8 +47,8 @@ const forParentsPage = {
             en: "**There's no right age.** What matters more is whether your child can sit with a game for ten or fifteen minutes, tell straight from diagonal, and want another go after losing. Our rule of thumb (experience, not research): four- and five-year-olds can start with naming pieces and setting up the board, and move on to whole games once they can sit still.",
           }),
           t({
-            zh: "**先学哪一种**，看家里谁会下、身边谁在下：家里老人会下象棋、孩子在学中文，先学[中国象棋](/xiangqi-for-kids)很自然；学校有国际象棋社，就先学[国际象棋](/rules/chess)。两种棋的目标一样（将死对方的将或王），很多棋子是「亲戚」，学会一种，另一种会快很多。区别在[这一页](/xiangqi-vs-chess)。",
-            en: "**Which game first** depends on who your child can play with. If a grandparent plays xiangqi or your child is learning Chinese, [xiangqi](/xiangqi-for-kids) is a natural start; if school has a chess club, start with [chess](/rules/chess). Both games share the same goal (checkmate the other side's General or king), many pieces are relatives, and learning one makes the other much quicker. The differences are explained [here](/xiangqi-vs-chess).",
+            zh: "**先学哪一种**，看家里谁会下、身边谁在下：家里老人会下象棋、孩子在学中文，先学[中国象棋](/xiangqi-for-kids)很自然；学校有国际象棋社，就先学[国际象棋](/chess-for-kids)。两种棋的目标一样（将死对方的将或王），很多棋子是「亲戚」，学会一种，另一种会快很多。区别在[这一页](/xiangqi-vs-chess)。",
+            en: "**Which game first** depends on who your child can play with. If a grandparent plays xiangqi or your child is learning Chinese, [xiangqi](/xiangqi-for-kids) is a natural start; if school has a chess club, start with [chess](/chess-for-kids). Both games share the same goal (checkmate the other side's General or king), many pieces are relatives, and learning one makes the other much quicker. The differences are explained [here](/xiangqi-vs-chess).",
           }),
           t({
             zh: "两门课程都在[学下棋](/learn)里：[中国象棋](/learn/xiangqi) 19 步、[国际象棋](/learn/chess) 20 步，每一步都有配音，最后和教学电脑下一盘拿证书。",

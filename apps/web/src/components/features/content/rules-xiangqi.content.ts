@@ -272,8 +272,8 @@ const rulesXiangqiPage = {
             en: "When you feel ready, [play the computer](/ai) (four levels, undo allowed) or open a room on the [home page](/) and send the link to a friend. Already know chess? Read [how xiangqi and chess differ](/xiangqi-vs-chess).",
           }),
           t({
-            zh: "带孩子学？看看[少儿象棋入门](/xiangqi-for-kids)，还可以打印一套[纸棋盘和棋子](/printables)在桌上下。",
-            en: "Teaching a child? Read [xiangqi for kids](/xiangqi-for-kids), or print a [paper board and pieces](/printables) to play on the table.",
+            zh: "带孩子学？看看[少儿象棋入门](/xiangqi-for-kids)，还可以打印一套[纸棋盘和棋子](/printables)在桌上下，或者打印一张[一页纸速查表](/printables/chess-cheat-sheet)放在棋盘旁边；每个子值几分，看[棋子价值](/chess-piece-values)。",
+            en: "Teaching a child? Read [xiangqi for kids](/xiangqi-for-kids), or print a [paper board and pieces](/printables) to play on the table and a [one-page cheat sheet](/printables/chess-cheat-sheet) to keep beside it; what each piece is worth is on [piece values](/chess-piece-values).",
           }),
         ],
       },

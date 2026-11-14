@@ -95,13 +95,21 @@ export function ChessForKidsPage() {
         <Paragraphs items={[c.puzzle.more]} />
       </ArticleSection>
       {c.sections.map((s) => (
-        <ArticleSection heading={s.heading} id={String(s.id)} key={String(s.id)}>
+        <ArticleSection
+          heading={s.heading}
+          id={String(s.id)}
+          key={String(s.id)}
+        >
           <Paragraphs items={s.paragraphs} />
         </ArticleSection>
       ))}
       <ArticleSection heading={c.trouble.heading} id="trouble">
         {c.trouble.items.map((item, i) => (
-          <NoteBox key={i} title={item.problem} tone={i % 2 ? "yellow" : "blue"}>
+          <NoteBox
+            key={i}
+            title={item.problem}
+            tone={i % 2 ? "yellow" : "blue"}
+          >
             <p className="mt-1">
               <Rich text={item.fix.value} />
             </p>

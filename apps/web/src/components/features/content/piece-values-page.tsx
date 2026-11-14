@@ -79,7 +79,13 @@ function ValueTable({
   columns,
 }: {
   caption: string;
-  rows: { key: string; icon: React.ReactNode; name: string; points: string; why: string }[];
+  rows: {
+    key: string;
+    icon: React.ReactNode;
+    name: string;
+    points: string;
+    why: string;
+  }[];
   columns: { piece: string; points: string; why: string };
 }) {
   return (
@@ -137,13 +143,21 @@ export function PieceValuesPage() {
   const c = useIntlayer("piece-values-page");
   const ui = useIntlayer("content-ui");
   const locale = toLocale(useLocale().locale);
-  const xqAnswer = (fen: string, move: (typeof TRADE_PUZZLES)[number]["solution"][number]) => {
+  const xqAnswer = (
+    fen: string,
+    move: (typeof TRADE_PUZZLES)[number]["solution"][number]
+  ) => {
     const { board } = boardFromFen(fen);
     return locale === "en" ? wxfNotation(board, move) : notation(board, move);
   };
   const questions = c.trades.questions as unknown as Record<
     string,
-    { title: { value: string }; prompt: { value: string }; alt: { value: string }; answer: { value: string } }
+    {
+      title: { value: string };
+      prompt: { value: string };
+      alt: { value: string };
+      answer: { value: string };
+    }
   >;
   const puzzles = c.trades.puzzles as unknown as Record<
     string,
@@ -235,17 +249,19 @@ export function PieceValuesPage() {
           <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
             <thead className="max-sm:sr-only">
               <tr className={H4}>
-                {[c.compare.columns.topic, c.compare.columns.chess, c.compare.columns.xiangqi].map(
-                  (h, i) => (
-                    <th
-                      className={`border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left ${i === 0 ? "w-[26%]" : ""}`}
-                      key={i}
-                      scope="col"
-                    >
-                      {h}
-                    </th>
-                  )
-                )}
+                {[
+                  c.compare.columns.topic,
+                  c.compare.columns.chess,
+                  c.compare.columns.xiangqi,
+                ].map((h, i) => (
+                  <th
+                    className={`border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left ${i === 0 ? "w-[26%]" : ""}`}
+                    key={i}
+                    scope="col"
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="max-sm:block">
@@ -260,10 +276,16 @@ export function PieceValuesPage() {
                   >
                     {row.topic}
                   </th>
-                  <td className={CELL} data-label={c.compare.columns.chess.value}>
+                  <td
+                    className={CELL}
+                    data-label={c.compare.columns.chess.value}
+                  >
                     {row.chess}
                   </td>
-                  <td className={CELL} data-label={c.compare.columns.xiangqi.value}>
+                  <td
+                    className={CELL}
+                    data-label={c.compare.columns.xiangqi.value}
+                  >
                     {row.xiangqi}
                   </td>
                 </tr>
@@ -324,7 +346,12 @@ export function PieceValuesPage() {
                 }
                 fen={p.fen}
                 figure={p.id}
-                mode={{ kind: "puzzle", solution: p.solution, answer, goal: "material" }}
+                mode={{
+                  kind: "puzzle",
+                  solution: p.solution,
+                  answer,
+                  goal: "material",
+                }}
                 variant={p.variant}
               />
             </div>
@@ -347,7 +374,11 @@ export function PieceValuesPage() {
         </NoteBox>
       </ArticleSection>
       {c.sections.map((s) => (
-        <ArticleSection heading={s.heading} id={String(s.id)} key={String(s.id)}>
+        <ArticleSection
+          heading={s.heading}
+          id={String(s.id)}
+          key={String(s.id)}
+        >
           <Paragraphs items={s.paragraphs} />
         </ArticleSection>
       ))}

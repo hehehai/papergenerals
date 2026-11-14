@@ -31,7 +31,7 @@ import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
 import { loadExtFonts } from "@/lib/ext-fonts";
 import { type Paper, PAPER_MM } from "@/content/printables";
 import { CERT_H, CERT_W, drawCertificate } from "../learn/certificate-art";
-import { CheatSheet, isCheatSheet } from "./cheat-sheets";
+import { CheatSheet, isCheatSheet, loadCheatFonts } from "./cheat-sheets";
 
 /** SVG units per millimetre (rough.js wobbles a couple of units). */
 export const U = 10;
@@ -1425,6 +1425,8 @@ async function picturesFor(
         ),
       };
     default:
+      // the cheat sheets measure their text: their faces first
+      if (isCheatSheet(sheet)) await loadCheatFonts();
       return {};
   }
 }
@@ -1563,7 +1565,9 @@ function Sheet({
       return <CertificateSheet paper={paper} picture={pictures.cert} />;
     default:
       // the one-page cheat sheets (cheat-sheets.tsx)
-      return isCheatSheet(sheet) ? <CheatSheet paper={paper} sheet={sheet} /> : null;
+      return isCheatSheet(sheet) ? (
+        <CheatSheet paper={paper} sheet={sheet} />
+      ) : null;
   }
 }
 

@@ -57,7 +57,9 @@ export function CheatSheetPage() {
                 height={made.preview.height}
                 loading={g === "chess" ? "eager" : "lazy"}
                 src={previewPath(id)}
-                style={{ maxWidth: Math.round(made.preview.width * PREVIEW_ZOOM) }}
+                style={{
+                  maxWidth: Math.round(made.preview.width * PREVIEW_ZOOM),
+                }}
                 width={made.preview.width}
               />
             )}
@@ -87,7 +89,11 @@ export function CheatSheetPage() {
         );
       })}
       {c.sections.map((s) => (
-        <ArticleSection heading={s.heading} id={String(s.id)} key={String(s.id)}>
+        <ArticleSection
+          heading={s.heading}
+          id={String(s.id)}
+          key={String(s.id)}
+        >
           <Paragraphs items={s.paragraphs} />
         </ArticleSection>
       ))}

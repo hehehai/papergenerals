@@ -58,6 +58,8 @@ export function LearnRules() {
             ["/xiangqi-vs-chess", c.more.vs],
             ["/games", c.more.games],
             ["/xiangqi-for-kids", c.more.kids],
+            ["/chess-for-kids", c.more.chessKids],
+            ["/chess-terms", c.more.chessTerms],
             ["/for-parents", c.more.parents],
             ["/printables", c.more.printables],
           ] as const

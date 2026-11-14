@@ -458,7 +458,12 @@ export interface DefinedTermTexts {
   name: string;
   description: string;
   /** Each term: its anchor on the page, its name, other name, explanation (plain text). */
-  terms: { id: string; name: string; alternateName?: string; description: string }[];
+  terms: {
+    id: string;
+    name: string;
+    alternateName?: string;
+    description: string;
+  }[];
 }
 
 /**

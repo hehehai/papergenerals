@@ -60,7 +60,11 @@ export const TRADE_QUESTIONS: TradeQuestion[] = [
     // before (c2–c4 best), about −3.6 after Rxd5 exd5.
     id: "values-rook-for-knight",
     variant: "chess",
-    fen: cpos("w", "Kg1 Rd1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2", "kg8 nd5 pe6 pa7 pb7 pc7 pf7 pg7 ph7"),
+    fen: cpos(
+      "w",
+      "Kg1 Rd1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2",
+      "kg8 nd5 pe6 pa7 pb7 pc7 pf7 pg7 ph7"
+    ),
     move: cmv("d1d5"),
     san: "Rxd5",
     verdict: "bad",
@@ -112,28 +116,40 @@ export const TRADE_PUZZLES: (Puzzle & { san?: string })[] = [
     // Bxa6 (free knight) — not Bxf7+? Kxf7 (a bishop for a pawn).
     id: "values-free-knight",
     variant: "chess",
-    fen: cpos("w", "Kg1 Bc4 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2", "ke8 na6 pa7 pc7 pd6 pf7 pg7 ph7"),
+    // (the d7 pawn keeps Bb5 from being check: no other move wins anything)
+    fen: cpos(
+      "w",
+      "Kg1 Bc4 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2",
+      "ke8 na6 pa7 pc7 pd7 pf7 pg7 ph7"
+    ),
     solution: [cmv("c4a6")],
     san: "Bxa6",
   },
   {
-    // 车吃没人保护的马 h4 — not 车吃 d7 的炮 (the horse on b8 guards it).
+    // 车吃旁边没人保护的马 c4 — not 车吃 b7 的炮 (the horse on d8 guards
+    // it). The soldier on a4 and the horse itself box the chariot in on its
+    // row, so no other move wins anything.
     id: "values-free-horse",
     variant: "xiangqi",
     fen: xpos(
       "w",
-      "Ke0 Ad0 Af0 Bc0 Bg0 Rd4 Pa3 Pe3 Pi3",
-      "ke9 ad9 af9 bc9 bg9 nb8 cd7 nh4 pa6 pe6 pi6"
+      "Ke0 Ad0 Af0 Bc0 Bg0 Rb4 Pa4 Pe3 Pi3",
+      "ke9 ad9 af9 bc9 bg9 nd8 cb7 nc4 pa6 pg6 pi6"
     ),
-    solution: [xmv("d4h4")],
+    solution: [xmv("b4c4")],
   },
 ];
 
 export const PIECE_VALUE_FIGURES: Figure[] = [
-  ...TRADE_QUESTIONS.map(
-    (q): Figure => ({ id: q.id, variant: q.variant, fen: q.fen, marks: q.marks })
-  ),
-  ...TRADE_PUZZLES.map(
-    (p): Figure => ({ id: p.id, variant: p.variant, fen: p.fen })
-  ),
+  ...TRADE_QUESTIONS.map((q): Figure => ({
+    id: q.id,
+    variant: q.variant,
+    fen: q.fen,
+    marks: q.marks,
+  })),
+  ...TRADE_PUZZLES.map((p): Figure => ({
+    id: p.id,
+    variant: p.variant,
+    fen: p.fen,
+  })),
 ];

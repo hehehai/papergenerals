@@ -173,6 +173,14 @@ const learnRulesContent = {
         zh: "带孩子学象棋：几岁开始、先学什么、怎么陪练",
         en: "Teaching kids xiangqi: when to start, what first, how to help",
       }),
+      chessKids: t({
+        zh: "带孩子学国际象棋：几岁开始、先学什么、孩子常卡在哪",
+        en: "Teaching kids chess: when to start, what first, where they get stuck",
+      }),
+      chessTerms: t({
+        zh: "国际象棋术语中英对照：A–Z 75 个词",
+        en: "Chess terms from A to Z: a glossary of 75 words",
+      }),
       parents: t({
         zh: "家长指南：屏幕时间和网站的安全情况",
         en: "Parents' guide: screen time and staying safe on the site",
