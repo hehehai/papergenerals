@@ -30,7 +30,7 @@ describe("piece values", () => {
   );
 
   it.each(TRADE_PUZZLES.map((p) => [p.id, p] as const))(
-    "%s: wins a piece like a 每日一题 ★★ puzzle (only answer)",
+    "%s: wins a piece like a daily ★★ puzzle (only answer)",
     (_, p) => {
       expect(
         puzzleProblems({

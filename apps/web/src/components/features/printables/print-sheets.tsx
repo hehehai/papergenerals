@@ -31,7 +31,6 @@ import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
 import { loadExtFonts } from "@/lib/ext-fonts";
 import { type Paper, PAPER_MM } from "@/content/printables";
 import { CERT_H, CERT_W, drawCertificate } from "../learn/certificate-art";
-import { CheatSheet, isCheatSheet, loadCheatFonts } from "./cheat-sheets";
 
 /** SVG units per millimetre (rough.js wobbles a couple of units). */
 export const U = 10;
@@ -1425,20 +1424,32 @@ async function picturesFor(
         ),
       };
     default:
-      // the cheat sheets measure their text: their faces first
-      if (isCheatSheet(sheet)) await loadCheatFonts();
       return {};
   }
+}
+
+/**
+ * Sheets drawn elsewhere (the cheat sheets, cheat-sheets.tsx: they use
+ * this file's drawing kit, so this file can't import them): the dev page
+ * passes them in.
+ */
+export interface ExtraSheets {
+  /** The sheet, or null when it isn't one of these. */
+  render: (sheet: string, paper: Paper) => ReactNode | null;
+  /** Wait for what the sheet needs before it is drawn (fonts). */
+  prepare: (sheet: string) => Promise<void>;
 }
 
 function Sheet({
   sheet,
   paper,
   pictures,
+  extra,
 }: {
   sheet: string;
   paper: Paper;
   pictures: Pictures;
+  extra?: ExtraSheets;
 }) {
   switch (sheet) {
     case "xiangqi-board":
@@ -1564,10 +1575,7 @@ function Sheet({
     case "certificate-chess":
       return <CertificateSheet paper={paper} picture={pictures.cert} />;
     default:
-      // the one-page cheat sheets (cheat-sheets.tsx)
-      return isCheatSheet(sheet) ? (
-        <CheatSheet paper={paper} sheet={sheet} />
-      ) : null;
+      return extra?.render(sheet, paper) ?? null;
   }
 }
 
@@ -1584,10 +1592,13 @@ export function PrintSheets({
   paper,
   lang,
   preview = false,
+  extra,
 }: {
   sheets: readonly string[];
   paper: Paper;
   lang: "zh" | "en";
+  /** Sheets drawn by other files (the cheat sheets). */
+  extra?: ExtraSheets;
   /** Pages side by side (the preview picture). */
   preview?: boolean;
 }) {
@@ -1598,8 +1609,10 @@ export function PrintSheets({
     void (async () => {
       await Promise.all([loadExtFonts(), loadPrintFonts()]);
       const all: Pictures = {};
-      for (const sheet of sheets)
+      for (const sheet of sheets) {
         Object.assign(all, await picturesFor(sheet, lang));
+        await extra?.prepare(sheet);
+      }
       if (live) setPictures(all);
     })();
     return () => {
@@ -1647,7 +1660,13 @@ export function PrintSheets({
     <div className={preview ? "pg-print-preview" : undefined} id="pg-print">
       {pictures &&
         sheets.map((sheet) => (
-          <Sheet key={sheet} paper={paper} pictures={pictures} sheet={sheet} />
+          <Sheet
+            extra={extra}
+            key={sheet}
+            paper={paper}
+            pictures={pictures}
+            sheet={sheet}
+          />
         ))}
     </div>
   );

@@ -17,6 +17,10 @@ import { Paragraphs, Rich } from "./rich-text";
 import { H3, META, PROSE } from "./typography";
 
 const PATH = "/chess-terms";
+/** Full-width brackets around a note after a Chinese name. */
+const OPEN = "\uff08";
+const CLOSE = "\uff09";
+const NOTE = /\uff08.*\uff09$/;
 
 export function ChessTermsPage() {
   const c = useIntlayer("chess-terms-page");
@@ -28,8 +32,8 @@ export function ChessTermsPage() {
     cn: String(i.cn),
     text: i.text.value,
   }));
-  /** No fixed Chinese name (「（没有固定的中文译名）」): the English word leads. */
-  const noName = (cn: string) => cn.startsWith("（");
+  /** No fixed Chinese name (the entry starts with a full-width bracket): the English word leads. */
+  const noName = (cn: string) => cn.startsWith(OPEN);
   const letters = [...new Set(items.map((i) => i.word[0]!.toUpperCase()))];
   const [howTo, next] = c.sections;
   const toc = [
@@ -60,12 +64,12 @@ export function ChessTermsPage() {
             id: i.id,
             name:
               locale === "zh" && !noName(i.cn)
-                ? `${i.cn.replace(/（.*）$/, "")}（${i.word}）`
+                ? `${i.cn.replace(NOTE, "")}${OPEN}${i.word}${CLOSE}`
                 : i.word,
             alternateName:
               locale === "zh" || noName(i.cn)
                 ? undefined
-                : i.cn.replace(/（.*）$/, ""),
+                : i.cn.replace(NOTE, ""),
             description: plainText(i.text),
           })),
         })}

@@ -43,6 +43,15 @@ const SHEETS = ["chess", "xiangqi"].flatMap((g) =>
 
 export const isCheatSheet = (sheet: string) => SHEETS.includes(sheet);
 
+/** For PrintSheets (`extra`): the dev page /dev/print passes this in. */
+export const CHEAT_SHEETS = {
+  render: (sheet: string, paper: Paper) =>
+    isCheatSheet(sheet) ? <CheatSheet paper={paper} sheet={sheet} /> : null,
+  prepare: async (sheet: string) => {
+    if (isCheatSheet(sheet)) await loadCheatFonts();
+  },
+};
+
 /**
  * Lines are wrapped by measuring with the print faces, so they must be
  * loaded before the sheet is drawn (print-sheets.tsx waits for this like
@@ -59,7 +68,9 @@ export async function loadCheatFonts() {
     '"ZCOOL KuaiLe"',
   ];
   await Promise.all(
-    families.map((f) => document.fonts.load(`44px ${f}`, sample).catch(() => []))
+    families.map((f) =>
+      document.fonts.load(`44px ${f}`, sample).catch(() => [])
+    )
   );
   await document.fonts.ready;
 }
@@ -376,9 +387,9 @@ function measure(text: string, family: string, size: number) {
 }
 
 /** Characters that never start a line (Chinese punctuation). */
-const NO_START = /^[，。、；：！？）」』”’]/;
+const NO_START = /^[，。、；：！？）」”’]/;
 /** …and these never end one (opening brackets go down with their word). */
-const NO_END = /[（「『“‘]$/;
+const NO_END = /[（「“‘]$/;
 
 /** Lines of `text` no wider than `width` (words for English, characters for Chinese). */
 function wrap(
