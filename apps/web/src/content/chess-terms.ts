@@ -108,3 +108,87 @@ export const TERM_FIGURES: Record<string, string> = {
   stalemate: "chess-stalemate",
   zugzwang: "term-zugzwang",
 };
+
+/**
+ * Each glossary entry's usual Chinese name (term id → name). Kept out of the
+ * dictionary on purpose: the English page doesn't show them, and characters
+ * in a dictionary would go into the glyph fonts every English page loads
+ * (scripts/fonts.mjs). Used by the Chinese page and llms-full.txt.
+ */
+export const TERM_CN: Record<string, string> = {
+  "algebraic-notation": "代数记谱法", // i18n-keep: Chinese name, shown on the Chinese page only
+  "annotation-symbols": "注释符号", // i18n-keep: Chinese name, shown on the Chinese page only
+  "back-rank-mate": "底线杀", // i18n-keep: Chinese name, shown on the Chinese page only
+  bishop: "象", // i18n-keep: Chinese name, shown on the Chinese page only
+  "bishop-pair": "双象", // i18n-keep: Chinese name, shown on the Chinese page only
+  blitz: "超快棋", // i18n-keep: Chinese name, shown on the Chinese page only
+  blunder: "大漏着", // i18n-keep: Chinese name, shown on the Chinese page only
+  castling: "王车易位", // i18n-keep: Chinese name, shown on the Chinese page only
+  center: "中心", // i18n-keep: Chinese name, shown on the Chinese page only
+  check: "将军", // i18n-keep: Chinese name, shown on the Chinese page only
+  checkmate: "将死", // i18n-keep: Chinese name, shown on the Chinese page only
+  "chess-clock": "棋钟", // i18n-keep: Chinese name, shown on the Chinese page only
+  decoy: "引入", // i18n-keep: Chinese name, shown on the Chinese page only
+  deflection: "引离", // i18n-keep: Chinese name, shown on the Chinese page only
+  desperado: "（没有固定的中文译名）", // i18n-keep: Chinese name, shown on the Chinese page only
+  development: "出子", // i18n-keep: Chinese name, shown on the Chinese page only
+  "discovered-attack": "闪击", // i18n-keep: Chinese name, shown on the Chinese page only
+  "double-check": "双将", // i18n-keep: Chinese name, shown on the Chinese page only
+  "doubled-pawns": "叠兵", // i18n-keep: Chinese name, shown on the Chinese page only
+  draw: "和棋", // i18n-keep: Chinese name, shown on the Chinese page only
+  "elo-rating": "等级分", // i18n-keep: Chinese name, shown on the Chinese page only
+  "en-passant": "吃过路兵", // i18n-keep: Chinese name, shown on the Chinese page only
+  endgame: "残局", // i18n-keep: Chinese name, shown on the Chinese page only
+  exchange: "兑子（交换）", // i18n-keep: Chinese name, shown on the Chinese page only
+  fianchetto: "堡垒象", // i18n-keep: Chinese name, shown on the Chinese page only
+  fide: "国际棋联（国际象棋联合会）", // i18n-keep: Chinese name, shown on the Chinese page only
+  "fifty-move-rule": "50 步规则", // i18n-keep: Chinese name, shown on the Chinese page only
+  file: "直线（列）", // i18n-keep: Chinese name, shown on the Chinese page only
+  "fools-mate": "愚者自将（两步杀）", // i18n-keep: Chinese name, shown on the Chinese page only
+  fork: "双攻（也叫捉双、双重攻击）", // i18n-keep: Chinese name, shown on the Chinese page only
+  gambit: "弃兵开局", // i18n-keep: Chinese name, shown on the Chinese page only
+  grandmaster: "国际特级大师", // i18n-keep: Chinese name, shown on the Chinese page only
+  "hanging-piece": "没有保护的子", // i18n-keep: Chinese name, shown on the Chinese page only
+  "illegal-move": "违例着法", // i18n-keep: Chinese name, shown on the Chinese page only
+  initiative: "主动权", // i18n-keep: Chinese name, shown on the Chinese page only
+  "isolated-pawn": "孤兵", // i18n-keep: Chinese name, shown on the Chinese page only
+  jadoube: "我摆正一下", // i18n-keep: Chinese name, shown on the Chinese page only
+  king: "王", // i18n-keep: Chinese name, shown on the Chinese page only
+  kingside: "王翼", // i18n-keep: Chinese name, shown on the Chinese page only
+  knight: "马", // i18n-keep: Chinese name, shown on the Chinese page only
+  luft: "透气格", // i18n-keep: Chinese name, shown on the Chinese page only
+  "major-piece": "重子", // i18n-keep: Chinese name, shown on the Chinese page only
+  material: "子力", // i18n-keep: Chinese name, shown on the Chinese page only
+  middlegame: "中局", // i18n-keep: Chinese name, shown on the Chinese page only
+  "minor-piece": "轻子", // i18n-keep: Chinese name, shown on the Chinese page only
+  "open-file": "开放线", // i18n-keep: Chinese name, shown on the Chinese page only
+  opening: "开局", // i18n-keep: Chinese name, shown on the Chinese page only
+  opposition: "对王", // i18n-keep: Chinese name, shown on the Chinese page only
+  outpost: "前哨（据点）", // i18n-keep: Chinese name, shown on the Chinese page only
+  overloading: "超负荷", // i18n-keep: Chinese name, shown on the Chinese page only
+  "passed-pawn": "通路兵", // i18n-keep: Chinese name, shown on the Chinese page only
+  pawn: "兵", // i18n-keep: Chinese name, shown on the Chinese page only
+  "perpetual-check": "长将", // i18n-keep: Chinese name, shown on the Chinese page only
+  piece: "棋子", // i18n-keep: Chinese name, shown on the Chinese page only
+  pin: "牵制（也叫钉住）", // i18n-keep: Chinese name, shown on the Chinese page only
+  promotion: "升变", // i18n-keep: Chinese name, shown on the Chinese page only
+  queen: "后", // i18n-keep: Chinese name, shown on the Chinese page only
+  queenside: "后翼", // i18n-keep: Chinese name, shown on the Chinese page only
+  rank: "横线（行）", // i18n-keep: Chinese name, shown on the Chinese page only
+  rapid: "快棋", // i18n-keep: Chinese name, shown on the Chinese page only
+  resign: "认输", // i18n-keep: Chinese name, shown on the Chinese page only
+  rook: "车", // i18n-keep: Chinese name, shown on the Chinese page only
+  sacrifice: "弃子", // i18n-keep: Chinese name, shown on the Chinese page only
+  "scholars-mate": "学者杀（四步杀）", // i18n-keep: Chinese name, shown on the Chinese page only
+  simul: "车轮战", // i18n-keep: Chinese name, shown on the Chinese page only
+  skewer: "串击", // i18n-keep: Chinese name, shown on the Chinese page only
+  "smothered-mate": "闷杀", // i18n-keep: Chinese name, shown on the Chinese page only
+  stalemate: "逼和", // i18n-keep: Chinese name, shown on the Chinese page only
+  tempo: "先手（一步棋的时间）", // i18n-keep: Chinese name, shown on the Chinese page only
+  "threefold-repetition": "三次重复", // i18n-keep: Chinese name, shown on the Chinese page only
+  "touch-move": "摸子走子", // i18n-keep: Chinese name, shown on the Chinese page only
+  trap: "陷阱", // i18n-keep: Chinese name, shown on the Chinese page only
+  underpromotion: "低升变", // i18n-keep: Chinese name, shown on the Chinese page only
+  zugzwang: "迫移（也译楚茨文格）", // i18n-keep: Chinese name, shown on the Chinese page only
+  zwischenzug: "中间着", // i18n-keep: Chinese name, shown on the Chinese page only
+};

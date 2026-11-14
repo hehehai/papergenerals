@@ -87,8 +87,8 @@ const pieceValuesPage = {
           en: "**How to use them:** add up what you capture and subtract what you lose. Take a rook (5) with a knight (3) and you are 2 points up; give a rook for a knight and you are 2 down. “Never give pieces away, and count before you trade” already saves beginners a lot of games.",
         }),
         t({
-          zh: "**这套分数从哪来：**1、3、3、5、9 是最常见的说法，卡帕布兰卡、塞拉万、苏尔蒂斯、波尔加等人的入门书都这样写（英文维基百科「棋子相对价值」条列了出处）。据该条目，最早系统地给棋子定分值的是 18 世纪意大利摩德纳的几位棋手。棋史作家爱德华·温特（Edward Winter）还整理过 19 世纪以来各种不同的算法：有人把后算 10 分，有人把象算得比马高一点。",
-          en: "**Where the numbers come from:** 1-3-3-5-9 is the most common scale; it appears in beginner books by Capablanca, Seirawan, Soltis and Polgar, among others (the Wikipedia article on chess piece relative value lists them). According to that article, the oldest derivation of these values goes back to the Modenese school of 18th-century Italy. The chess historian Edward Winter has collected many other scales from the 1800s on: some give the queen 10, some rate the bishop slightly above the knight.",
+          zh: "**这套分数从哪来：**1、3、3、5、9 是最常见的说法，卡帕布兰卡、塞拉万、苏尔蒂斯、波尔加等人的棋书都这样写（英文维基百科「棋子相对价值」条列了出处）。据该条目，最早系统地给棋子定分值的是 18 世纪意大利摩德纳的几位棋手。棋史作家爱德华·温特（Edward Winter）还整理过 19 世纪以来各种不同的算法：有人把后算 10 分，有人把象算得比马高一点。",
+          en: "**Where the numbers come from:** 1-3-3-5-9 is the most common scale; it appears in books by Capablanca, Seirawan, Soltis and Polgar, among others (the Wikipedia article on chess piece relative value lists them). According to that article, the oldest derivation of these values goes back to the Modenese school of 18th-century Italy. The chess historian Edward Winter has collected many other scales from the 1800s on: some give the queen 10, some rate the bishop slightly above the knight.",
         }),
         t({
           zh: "**王为什么没有分数：**王被将死就输了，所以它不能拿来换任何东西，算多少分都没意义（电脑程序里常给王一个极大的数）。不过到了残局，危险少了，王会冲出来帮忙，这时它是一员猛将。",
@@ -323,8 +323,8 @@ const pieceValuesPage = {
             en: "White rook on d1 with an arrow to the black knight on d5; the black pawn on e6, which guards the knight, is circled",
           }),
           answer: t({
-            zh: "**不划算。**马有 e6 的兵保护：车吃马，兵再吃车。你拿到 3 分，丢掉 5 分，亏 2 分。本来白方多一个车对马、占着便宜，这一换反而落后了——电脑也认为这步棋让白方从明显占优变成了劣势。电脑最喜欢的走法是先把 c 兵推到 c4 去赶马。",
-            en: "**No.** The pawn on e6 guards the knight: rook takes knight, pawn takes rook. You win 3 and lose 5 — 2 points down. White was better before (a rook against a knight); after this trade White is worse, and the computer agrees it turns a clear advantage into a disadvantage. Its favourite move instead is c2–c4, chasing the knight away.",
+            zh: "**不划算。**马有 e6 的兵保护：车吃马，兵再吃车。你拿到 3 分，丢掉 5 分，亏 2 分。本来白方是车对马（只少一个兵），占着便宜，这一换反而落后了——电脑也认为这步棋让白方从明显占优变成了劣势。电脑最喜欢的走法是先把 c 兵推到 c4 去赶马。",
+            en: "**No.** The pawn on e6 guards the knight: rook takes knight, pawn takes rook. You win 3 and lose 5 — 2 points down. White was better before (a rook against a knight, for one pawn); after this trade White is worse, and the computer agrees it turns a clear advantage into a disadvantage. Its favourite move instead is c2–c4, chasing the knight away.",
           }),
         },
         "values-bishop-for-knight": {
@@ -525,7 +525,7 @@ const pieceValuesPage = {
         heading: t({ zh: "接下来", en: "What next" }),
         paragraphs: [
           t({
-            zh: "想多练「吃子不吃亏」？[每日一题](/puzzles)的 ★★ 题全是赢子题；[捉双](/tactics/chess/fork)讲一个子同时攻击两个子的赢子办法。还不熟悉走法，先上[国际象棋入门课](/learn/chess)或[中国象棋入门课](/learn/xiangqi)。准备好了就[和电脑下一盘](/ai)，边下边算账。",
+            zh: "想多练「吃子不吃亏」？[每日一题](/puzzles)的 ★★ 题全是赢子题；[双攻](/tactics/chess/fork)（也叫捉双）讲一个子同时攻击两个子的赢子办法。还不熟悉走法，先上[国际象棋入门课](/learn/chess)或[中国象棋入门课](/learn/xiangqi)。准备好了就[和电脑下一盘](/ai)，边下边算账。",
             en: "Want more practice winning material? The ★★ [daily puzzles](/puzzles) are all about winning a piece, and [the fork](/tactics/chess/fork) shows how one piece can attack two. Still learning the moves? Start with our [chess lesson](/learn/chess) or [xiangqi lesson](/learn/xiangqi). Then [play the computer](/ai) and keep count as you go.",
           }),
           t({

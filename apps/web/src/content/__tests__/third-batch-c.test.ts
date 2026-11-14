@@ -13,7 +13,7 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 import terms from "@/components/features/content/chess-terms.content";
 import { CHESS_KIDS_PUZZLE } from "../chess-kids";
-import { TERM_FIGURES } from "../chess-terms";
+import { TERM_CN, TERM_FIGURES } from "../chess-terms";
 import { ALL_FIGURES } from "../figures";
 import { TRADE_PUZZLES, TRADE_QUESTIONS } from "../piece-values";
 import { puzzleProblems } from "../puzzles/check";
@@ -72,6 +72,10 @@ describe("chess terms", () => {
     const ids = items.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it("has a Chinese name for every term (and only for those)", () => {
+    expect(Object.keys(TERM_CN).sort()).toEqual(items.map((i) => i.id).sort());
   });
 
   it("has 60–80 terms", () => {

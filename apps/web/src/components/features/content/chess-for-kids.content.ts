@@ -55,7 +55,7 @@ const chessForKidsPage = {
           en: "**There is no magic age.** These signs matter more than a birthday: your child can tell straight from diagonal, can sit with a game for ten or fifteen minutes, and is sad after losing but still wants another go.",
         }),
         t({
-          zh: "我们的经验是：四五岁的孩子可以先玩「认棋子、摆棋盘」和下面说的小游戏；能坐得住、能接受输赢以后，再下完整的一盘。这只是经验，不是研究结论：有的孩子早一点，有的晚一点，都很正常。很小的孩子也确实能下比赛——美国棋联每年的[全国分年级锦标赛](https://new.uschess.org/k12-2026-championships)就从幼儿园年级开始分组——但那是少数，不用和别人比。",
+          zh: "我们的经验是：四五岁的孩子可以先玩「认棋子、摆棋盘」和下面说的小游戏；能坐得住、能接受输赢以后，再下完整的一盘。这只是经验，不是研究结论：有的孩子早一点，有的晚一点，都很正常。很小的孩子也确实能下比赛——美国棋联每年的[全国分年级锦标赛](https://new.uschess.org/k12-2026-championships)就从 K（幼儿园）年级开始分组——但那是少数，不用和别人比。",
           en: "Our rule of thumb (experience, not a research finding): four- and five-year-olds can enjoy naming the pieces, setting up the board and the mini-games below; whole games come once they can sit still and cope with losing. Some children get there earlier, some later, and both are fine. Very young children do play real tournaments — US Chess runs its [national grade championships](https://new.uschess.org/k12-2026-championships) from kindergarten up — but that's a small group, and nobody needs to keep pace with it.",
         }),
         t({
@@ -266,7 +266,7 @@ const chessForKidsPage = {
           en: "**Learn to checkmate**: the [basic checkmates](/checkmates/chess) each come with a puzzle; then learn how to stop [Scholar's mate](/checkmates/chess/scholars-mate) and how to mate with [king and rook](/endgames/chess/king-and-rook).",
         }),
         t({
-          zh: "**学赢子**：看[战术](/tactics/chess)和[捉双](/tactics/chess/fork)，按[棋子价值](/chess-piece-values)算算换子划不划算。",
+          zh: "**学赢子**：看[战术](/tactics/chess)和[双攻](/tactics/chess/fork)（也叫捉双），按[棋子价值](/chess-piece-values)算算换子划不划算。",
           en: "**Learn to win pieces**: read about [tactics](/tactics/chess) and [the fork](/tactics/chess/fork), and use the [piece values](/chess-piece-values) to judge trades.",
         }),
         t({

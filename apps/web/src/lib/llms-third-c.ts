@@ -7,6 +7,7 @@
 import { site } from "@papergenerals/common";
 import { getIntlayer } from "intlayer";
 import { plainText } from "@/content/markup";
+import { TERM_CN } from "@/content/chess-terms";
 import { CHESS_VALUES, XIANGQI_VALUES } from "@/content/piece-values";
 import { PAPERS, pdfPath } from "@/content/printables";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
@@ -120,7 +121,7 @@ export function thirdBatchCFull(locale: AppLocale, colon: string): string[] {
     ...heading(t.terms.title, "/chess-terms", t.terms.lead),
     ...t.terms.items.map(
       (i) =>
-        `- **${s(i.word)}** (${s(i.cn)})${colon}${plainText(s(i.text))} ${url("/chess-terms", locale)}#${s(i.id)}`
+        `- **${s(i.word)}**${locale === "zh" ? ` (${TERM_CN[s(i.id)]})` : ""}${colon}${plainText(s(i.text))} ${url("/chess-terms", locale)}#${s(i.id)}`
     ),
     "",
     ...t.terms.sections.flatMap((sec) =>

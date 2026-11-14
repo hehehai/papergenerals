@@ -56,8 +56,8 @@ export interface TradeQuestion {
 
 export const TRADE_QUESTIONS: TradeQuestion[] = [
   {
-    // Rxd5? exd5: a rook (5) for a knight (3). Stockfish: White +6.4
-    // before (c2–c4 best), about −3.6 after Rxd5 exd5.
+    // Rxd5? exd5: a rook (5) for a knight (3). Engine verdicts:
+    // threads/35-files/engine.md.
     id: "values-rook-for-knight",
     variant: "chess",
     fen: cpos(
@@ -75,7 +75,7 @@ export const TRADE_QUESTIONS: TradeQuestion[] = [
   },
   {
     // The Exchange Ruy Lopez: 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Bxc6 — a
-    // bishop for a knight. Stockfish: Ba4 +0.25, Bxc6 +0.16 (both level).
+    // bishop for a knight; both Ba4 and Bxc6 keep it level (engine.md).
     id: "values-bishop-for-knight",
     variant: "chess",
     fen: "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
@@ -89,7 +89,7 @@ export const TRADE_QUESTIONS: TradeQuestion[] = [
   },
   {
     // 车吃马？ The horse on a7 is guarded by the chariot on a9: a chariot
-    // (9) for a horse (4). Pikafish: see threads/35-files/engine.md.
+    // (9) for a horse (4). Engine verdicts: threads/35-files/engine.md.
     id: "values-chariot-for-horse",
     variant: "xiangqi",
     fen: xpos(

@@ -850,10 +850,19 @@ function XiangqiMini({
 // ---------------------------------------------------------------- the page
 
 /** Sizes (units) of a sheet drawn at scale `k`. */
+/**
+ * Smallest body text (units; 10 = 1 mm): the English handwriting face is
+ * small for its size, so it never goes below about 13.5 pt (children read
+ * it); the rest of the sheet shrinks instead.
+ */
+const MIN_BODY: Record<Lang, number> = { zh: 38, en: 47.5 };
+
 function sizes(game: Game, lang: Lang, k: number) {
+  const body = Math.max((lang === "zh" ? 38 : 48) * k, MIN_BODY[lang]);
   return {
-    body: (lang === "zh" ? 38 : 44) * k,
-    lineH: (lang === "zh" ? 54 : 50) * k,
+    k,
+    body,
+    lineH: body * (lang === "zh" ? 54 / 38 : 1.13),
     name: (lang === "zh" ? 54 : 58) * k,
     value: (lang === "zh" ? 40 : 44) * k,
     ruleTitle: 46 * k,
@@ -912,8 +921,8 @@ export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
     return { z, cells, rowHs, piecesTop, rulesTop, cols, end };
   };
   // the largest scale that fits the paper
-  let L = layout(1);
-  for (let k = 1.5; k >= 1; k -= 0.05) {
+  let L = layout(0.7);
+  for (let k = 1.5; k >= 0.7; k -= 0.05) {
     const t = layout(k);
     if (t.end <= bottom) {
       L = t;
@@ -921,7 +930,7 @@ export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
     }
   }
   const { z } = L;
-  const k = z.body / (lang === "zh" ? 38 : 44);
+  const { k } = z;
   reseed(sheet.length * 97 + (paper === "a4" ? 1 : 2));
 
   const out: ReactNode[] = [

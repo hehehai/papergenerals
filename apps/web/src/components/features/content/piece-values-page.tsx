@@ -91,7 +91,7 @@ function ValueTable({
   return (
     <div className="content-wide mt-6">
       <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
-        <caption className="pb-2 text-left font-read text-pencil text-[0.95rem] md:text-base">
+        <caption className="pb-2 text-left max-sm:block font-read text-pencil text-[0.95rem] md:text-base">
           {caption}
         </caption>
         <thead className="max-sm:sr-only">
