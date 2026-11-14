@@ -85,9 +85,14 @@ export default function BoardIslandLive({
     | "notMate"
     | "notCheck"
     | "notPiece"
+    | "notStalemate"
     | "answer"
     | "illegal"
+    | "defended"
+    | "failed"
   >("turn");
+  /** 「试一试」防守: why the reader's move holds or fails. */
+  const [why, setWhy] = useState("");
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [drawn, setDrawn] = useState(false);
@@ -97,7 +102,11 @@ export default function BoardIslandLive({
   drawnRef.current = drawn;
   const start = cache.get([], variant, fen).game;
   const solver: Side = start.turn;
-  const solved = mode.kind === "puzzle" && note === "right";
+  const tries = mode.kind === "puzzle" || mode.kind === "defend";
+  const solved =
+    (mode.kind === "puzzle" && note === "right") ||
+    (mode.kind === "defend" &&
+      (note === "defended" || note === "failed" || note === "answer"));
 
   const voiceOf = useVoicePreset(DESIGNS, solver);
   const playRef = useRef<(move: Move) => void>(() => {});
@@ -108,7 +117,7 @@ export default function BoardIslandLive({
     designs: DESIGNS,
     position: () => ({ moves: movesRef.current, variant, fen }),
     player: () => {
-      if (mode.kind !== "puzzle" || busy || solved) return null;
+      if (!tries || busy || solved) return null;
       const m = movesRef.current;
       const g = cache.get(m, variant, fen).game;
       if (g.over || g.turn !== solver) return null;
@@ -145,6 +154,30 @@ export default function BoardIslandLive({
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   playRef.current = (move: Move) => {
+    if (mode.kind === "defend") {
+      const played = movesRef.current;
+      const next = [...played, move];
+      goTo(next);
+      const group = mode.groups.find((g) =>
+        g.moves.some((m) => sameFromTo(m, move))
+      );
+      setWhy(group?.why ?? "");
+      if (!group || group.good) {
+        setNote(group ? "defended" : "failed");
+        if (group) props.onSolved?.();
+        return;
+      }
+      setNote("failed");
+      const reply = group.reply;
+      if (reply) {
+        setBusy(true);
+        later(() => {
+          goTo([...next, reply]);
+          setBusy(false);
+        }, 700);
+      }
+      return;
+    }
     if (mode.kind !== "puzzle") return;
     const played = movesRef.current;
     const expected = mode.solution[played.length];
@@ -178,9 +211,11 @@ export default function BoardIslandLive({
     setNote(
       mode.goal === "material"
         ? "notPiece"
-        : after.inCheck
-          ? "notMate"
-          : "notCheck"
+        : after.over && after.reason === "stalemate"
+          ? "notStalemate"
+          : after.inCheck
+            ? "notMate"
+            : "notCheck"
     );
     setBusy(true);
     later(() => {
@@ -190,13 +225,25 @@ export default function BoardIslandLive({
   };
 
   refusedRef.current = (from, to) => {
-    if (mode.kind !== "puzzle") return;
+    if (!tries) return;
     const game = cache.get(movesRef.current, variant, fen).game;
     setIllegal(whyIllegal(variant, game, { from, to }));
     setNote("illegal");
   };
 
   const showAnswer = () => {
+    if (mode.kind === "defend") {
+      timers.current.forEach(clearTimeout);
+      setNote("answer");
+      setWhy(
+        mode.groups.find((g) => g.moves.some((m) => sameFromTo(m, mode.best)))
+          ?.why ?? ""
+      );
+      props.onAnswer?.();
+      goTo([]);
+      later(() => goTo([mode.best]), 600);
+      return;
+    }
     if (mode.kind !== "puzzle") return;
     timers.current.forEach(clearTimeout);
     setBusy(true);
@@ -218,6 +265,7 @@ export default function BoardIslandLive({
     timers.current.forEach(clearTimeout);
     setBusy(false);
     setNote("turn");
+    setWhy("");
     goTo([]);
   };
 
@@ -281,34 +329,44 @@ export default function BoardIslandLive({
   const illegalText = useIllegalText();
 
   const message =
-    mode.kind === "puzzle"
-      ? {
-          turn: props.tapOnly
-            ? c.hintTap.value
-            : `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
-          right:
-            mode.goal === "material"
-              ? c.rightPiece.value
-              : current.reason === "stalemate"
-                ? c.rightStuck.value
-                : c.right.value,
-          step: c.rightStep.value,
-          notMate: c.notMate.value,
-          notCheck: c.notCheck.value,
-          notPiece: c.notPiece.value,
-          answer: `${c.answer.value}${colon}${mode.answer}`,
+    mode.kind === "defend"
+      ? ({
+          turn: `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
+          // (「防住了！」 runs on in Chinese; English needs a space)
+          defended: `${c.defended.value}${/[!.]$/.test(c.defended.value) ? " " : ""}${why}`,
+          failed: why,
+          answer: `${c.answer.value}${colon}${mode.answer}${why ? ` · ${why}` : ""}`,
           illegal: illegalText(variant, illegal) ?? c.illegal.value,
-        }[note]
-      : ply === 0
-        ? c.atStart.value
-        : (() => {
-            // Move numbers count both sides' turns (17. Rd8# is move 17),
-            // from whoever moved first in the starting position.
-            const k = ply - 1 + (solver === "b" ? 1 : 0);
-            const mover: Side = k % 2 === 0 ? "r" : "b";
-            const move = Math.floor(k / 2) + 1;
-            return `${c.moveOf({ move, side: sideName(mover) }).value} · ${mode.labels[ply - 1]}`;
-          })();
+        }[note as "turn" | "defended" | "failed" | "answer" | "illegal"] ?? "")
+      : mode.kind === "puzzle"
+        ? {
+            turn: props.tapOnly
+              ? c.hintTap.value
+              : `${c.yourMove({ side: sideName(solver) }).value} ${c.hintTap.value}`,
+            right:
+              mode.goal === "material"
+                ? c.rightPiece.value
+                : current.reason === "stalemate"
+                  ? c.rightStuck.value
+                  : c.right.value,
+            step: c.rightStep.value,
+            notMate: c.notMate.value,
+            notCheck: c.notCheck.value,
+            notPiece: c.notPiece.value,
+            notStalemate: c.notStalemate.value,
+            answer: `${c.answer.value}${colon}${mode.answer}`,
+            illegal: illegalText(variant, illegal) ?? c.illegal.value,
+          }[note as Exclude<typeof note, "defended" | "failed">]
+        : ply === 0
+          ? c.atStart.value
+          : (() => {
+              // Move numbers count both sides' turns (17. Rd8# is move 17),
+              // from whoever moved first in the starting position.
+              const k = ply - 1 + (solver === "b" ? 1 : 0);
+              const mover: Side = k % 2 === 0 ? "r" : "b";
+              const move = Math.floor(k / 2) + 1;
+              return `${c.moveOf({ move, side: sideName(mover) }).value} · ${mode.labels[ply - 1]}`;
+            })();
 
   return (
     <IslandFrame
@@ -338,9 +396,7 @@ export default function BoardIslandLive({
                 note={false}
                 onReady={onReady}
                 onSquareClick={board.onSquareClick}
-                orientation={
-                  solver === "b" && mode.kind === "puzzle" ? "b" : "r"
-                }
+                orientation={solver === "b" && tries ? "b" : "r"}
                 variant={variant}
               />
             </div>
@@ -381,7 +437,8 @@ export default function BoardIslandLive({
           newTab={props.newTab}
           puzzle={{
             canReset: moves.length > 0 || note !== "turn",
-            canAnswer: !busy && !solved,
+            canAnswer:
+              mode.kind === "defend" ? note !== "answer" : !busy && !solved,
             reset,
             answer: showAnswer,
           }}
@@ -395,7 +452,7 @@ export default function BoardIslandLive({
             },
             toggle: () => setPlaying((p) => !p),
           }}
-          success={note === "right"}
+          success={note === "right" || note === "defended"}
         />
       }
       figure={props.figure}

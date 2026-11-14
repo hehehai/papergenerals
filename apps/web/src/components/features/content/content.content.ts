@@ -60,6 +60,13 @@ const contentUi = {
         zh: "这步没有将军，对方还能慢慢想办法。",
         en: "That move isn't even check, so the other side has time.",
       }),
+      /** Chess: the wrong move left the other side without a move, not in check (a draw). */
+      notStalemate: t({
+        zh: "哎呀，逼和了！对方没被将军，却一步棋也走不了，这是和棋。再找一步将军的棋！",
+        en: "Oops, that's stalemate! The other side isn't in check but has no move — a draw. Find a move that gives check!",
+      }),
+      /** 「试一试」防守 (/checkmates/chess/scholars-mate): the reader's move holds. */
+      defended: t({ zh: "防住了！", en: "Well defended!" }),
       rightPiece: t({
         zh: "对啦！吃到子了！",
         en: "Yes! You won a piece!",

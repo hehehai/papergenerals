@@ -42,7 +42,31 @@ export type IslandMode =
       answer: string;
       /** What the last move does: checkmate (default) or win a piece (每日一题 ★★). */
       goal?: "mate" | "material";
+    }
+  | {
+      /**
+       * 「试一试」防守: the reader plays one move for the side to move. Every
+       * legal move is in one of the groups (tests): a good one is praised
+       * with its reason; a bad one is shown with the other side's answer
+       * (`reply`) and its reason, and stays until 「再来一次」.
+       */
+      kind: "defend";
+      groups: DefendGroup[];
+      /** 「看答案」 plays this move (the strong engine's choice)… */
+      best: Move;
+      /** …written like this (`3...g6`). */
+      answer: string;
     };
+
+/** A group of a defence puzzle's moves that hold (or fail) for one reason. */
+export interface DefendGroup {
+  moves: Move[];
+  good: boolean;
+  /** Why (shown after the move, in the page's language). */
+  why: string;
+  /** Bad moves: the other side's answer that shows why. */
+  reply?: Move;
+}
 
 export interface IslandProps {
   /** The diagram shown until the board is up (its position = `fen`). */
