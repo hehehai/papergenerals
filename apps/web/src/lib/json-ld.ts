@@ -454,6 +454,50 @@ export function learningResourceSchema(
   };
 }
 
+export interface DefinedTermTexts {
+  name: string;
+  description: string;
+  /** Each term: its anchor on the page, its name, other name, explanation (plain text). */
+  terms: {
+    id: string;
+    name: string;
+    alternateName?: string;
+    description: string;
+  }[];
+}
+
+/**
+ * /chess-terms: the glossary as a DefinedTermSet, each entry a DefinedTerm
+ * with its own anchor (`…/chess-terms#zugzwang`). Same words as the page.
+ */
+export function definedTermSetSchema(
+  locale: AppLocale,
+  path: string,
+  t: DefinedTermTexts
+): Schema {
+  const url = absoluteUrl(path, locale);
+  const setId = `${url}#terms`;
+  return {
+    "@context": CONTEXT,
+    "@type": "DefinedTermSet",
+    "@id": setId,
+    name: t.name,
+    description: t.description,
+    url,
+    inLanguage: IN_LANGUAGE[locale],
+    publisher: { "@id": ORG_ID },
+    hasDefinedTerm: t.terms.map((term) => ({
+      "@type": "DefinedTerm",
+      "@id": `${url}#${term.id}`,
+      name: term.name,
+      ...(term.alternateName && { alternateName: term.alternateName }),
+      description: term.description,
+      url: `${url}#${term.id}`,
+      inDefinedTermSet: { "@id": setId },
+    })),
+  };
+}
+
 /** A game (Chess, Xiangqi) as the `about` of an article. */
 export const gameThing = (variant: "chess" | "xiangqi"): Schema => ({
   "@type": "Thing",

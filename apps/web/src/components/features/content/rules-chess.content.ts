@@ -243,8 +243,8 @@ const rulesChessPage = {
             en: "Then watch a famous game: [the Opera Game](/games/chess/opera-game) is only 17 moves long and shows development, pins, **castling long**, a queen sacrifice and checkmate. There are more on the [famous games](/games) page: the 7-move [Légal trap](/games/chess/legal-trap), [Réti vs Tartakower](/games/chess/reti-tartakower) with its double check, and 13-year-old Fischer's [Game of the Century](/games/chess/game-of-the-century). When you're ready, [play the computer](/ai) or open a room on the [home page](/) for a friend. Curious about Chinese chess? See [how xiangqi differs](/xiangqi-vs-chess).",
           }),
           t({
-            zh: "想离开屏幕下一盘？打印一套[国际象棋纸棋盘和棋子](/printables)；给家长的建议在[家长指南](/for-parents)。",
-            en: "Want a game away from the screen? Print a [paper chess board and pieces](/printables); tips for parents are in our [parents' guide](/for-parents).",
+            zh: "想离开屏幕下一盘？打印一套[国际象棋纸棋盘和棋子](/printables)，再打印一张[一页纸速查表](/printables/chess-cheat-sheet)放在旁边；碰到不懂的词查[国际象棋术语](/chess-terms)，想知道每个子值几分看[棋子价值](/chess-piece-values)；给家长的建议在[家长指南](/for-parents)。",
+            en: "Want a game away from the screen? Print a [paper chess board and pieces](/printables) and a [one-page cheat sheet](/printables/chess-cheat-sheet) to keep beside it; look up unfamiliar words in our [chess terms glossary](/chess-terms) and see what each piece is worth on [chess piece values](/chess-piece-values); tips for parents are in our [parents' guide](/for-parents).",
           }),
           t({
             zh: "会走棋了，下一步学什么？[国际象棋开局入门](/openings/chess)讲开头十步怎么下，[国际象棋战术入门](/tactics/chess)讲双攻、牵制这些赢子的小招数。",

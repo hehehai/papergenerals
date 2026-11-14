@@ -40,6 +40,8 @@ const EXCLUDED = {
   // the printed sheets of /printables: 中文 and English on one page on
   // purpose (dev page /dev/print → PDFs, docs/内容页开发.md §9)
   "components/features/printables/print-sheets.tsx": "bilingual printed sheets",
+  // the one-page cheat sheets: their printed words in both languages
+  "components/features/printables/cheat-sheets.tsx": "printed cheat sheets",
   // paid plans are hidden (site.billingEnabled = false): /prices and
   // /account/subscription are 404; translate them when billing comes back
   "routes/{-$locale}/(app)/prices.tsx": "hidden billing",

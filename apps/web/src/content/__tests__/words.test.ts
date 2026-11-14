@@ -29,6 +29,10 @@ import puzzles from "@/components/features/puzzles/puzzles.content";
 import tacticsChess from "@/components/features/content/tactics-chess.content";
 import tacticsFork from "@/components/features/content/tactics-fork.content";
 import openingsChess from "@/components/features/content/openings-chess.content";
+import chessTerms from "@/components/features/content/chess-terms.content";
+import chessForKids from "@/components/features/content/chess-for-kids.content";
+import pieceValues from "@/components/features/content/piece-values.content";
+import cheatSheet from "@/components/features/printables/cheat-sheet.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -87,6 +91,10 @@ const DICTS = {
   tacticsChess,
   tacticsFork,
   openingsChess,
+  chessTerms,
+  chessForKids,
+  pieceValues,
+  cheatSheet,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -147,6 +155,7 @@ const ANCHORS: Record<string, Set<string>> = {
     "coloring",
     "template",
     "certificate",
+    "reference",
     ...Object.keys(printables.content.items),
     ...printables.content.sections.map((s) => s.id),
   ]),
@@ -188,6 +197,46 @@ ANCHORS["/puzzles"] = new Set([
   "chess",
   ...Object.keys(puzzles.content.toc),
 ]);
+// 第三批 C (threads/35.md)
+ANCHORS["/chess-terms"] = new Set([
+  "a-z",
+  ...chessTerms.content.items.map((i) => i.id),
+  ...chessTerms.content.sections.map((s) => s.id),
+]);
+ANCHORS["/chess-for-kids"] = new Set([
+  "age",
+  "order",
+  "try",
+  "trouble",
+  "path",
+  "next",
+  ...chessForKids.content.sections.map((s) => s.id),
+]);
+ANCHORS["/chess-piece-values"] = new Set([
+  "chess",
+  "queen",
+  "xiangqi",
+  "compare",
+  "trades",
+  ...pieceValues.content.sections.map((s) => s.id),
+]);
+ANCHORS["/printables/chess-cheat-sheet"] = new Set([
+  "chess",
+  "xiangqi",
+  ...cheatSheet.content.sections.map((s) => s.id),
+]);
+/**
+ * Pages of the same batch written in parallel threads (#33, #34): linked
+ * by path only. Drop this once they are merged (they are in SEO_PAGES).
+ */
+const SIBLING_PAGES = new Set([
+  "/checkmates/chess",
+  "/checkmates/chess/scholars-mate",
+  "/endgames/chess/king-and-rook",
+  "/tactics/chess",
+  "/tactics/chess/fork",
+  "/openings/chess",
+]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
@@ -209,7 +258,7 @@ describe.each(Object.entries(DICTS))("%s", (_, dict) => {
         if (href.startsWith("https://") || href.startsWith("mailto:")) continue;
         const [rest = "", hash] = href.split("#");
         const [path = "", query] = rest.split("?");
-        expect(PAGES.has(path), href).toBe(true);
+        expect(PAGES.has(path) || SIBLING_PAGES.has(path), href).toBe(true);
         if (hash) expect(ANCHORS[path]?.has(hash), href).toBe(true);
         const step = new URLSearchParams(query).get("step");
         if (step) expect(STEPS[path]?.has(step), href).toBe(true);

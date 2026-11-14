@@ -113,6 +113,12 @@
     "height": 600,
     "hash": "f68aec4a928cebd6"
   },
+  "chess-kids-back-rank-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2c26eaadd799ec9e"
+  },
   "chess-king": {
     "variant": "chess",
     "width": 600,
@@ -821,6 +827,48 @@
     "height": 600,
     "hash": "8e34f48751a32e77"
   },
+  "term-discovered-attack": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "43be4a5de77066f3"
+  },
+  "term-fianchetto": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "124f0e7f3bc14d14"
+  },
+  "term-fork": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "209b4f6c46852195"
+  },
+  "term-pin": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3ba5493ff5927602"
+  },
+  "term-skewer": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "cde7d591e4e80df5"
+  },
+  "term-smothered-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "52c8c62c1989300e"
+  },
+  "term-zugzwang": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1883bda8ddb6a131"
+  },
   "three-move-mate-final": {
     "variant": "chess",
     "width": 600,
@@ -850,6 +898,36 @@
     "width": 550,
     "height": 640,
     "hash": "6e7e886006b5bc84"
+  },
+  "values-bishop-for-knight": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "49171612ecf58344"
+  },
+  "values-chariot-for-horse": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "fb95b6c19c07dcea"
+  },
+  "values-free-horse": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "431f349b4ed1f848"
+  },
+  "values-free-knight": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "5e54ea0076d36c44"
+  },
+  "values-rook-for-knight": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "662eed94b4f54eea"
   },
   "wo-cao-ma": {
     "variant": "xiangqi",

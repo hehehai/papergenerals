@@ -5,7 +5,7 @@ import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
 
 /** 打印资料 (docs/内容页开发.md §9). */
-export const Route = createFileRoute("/{-$locale}/(app)/printables")({
+export const Route = createFileRoute("/{-$locale}/(app)/printables/")({
   component: PrintablesPage,
   loader: async ({ params }) =>
     metaOf(await getIntlayerAsync("printables-page", toLocale(params.locale))),

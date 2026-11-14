@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { CHEAT_SHEETS } from "@/components/features/printables/cheat-sheets";
 import { PrintSheets } from "@/components/features/printables/print-sheets";
 import { type Paper, PAPERS, printableById } from "@/content/printables";
 
@@ -41,6 +42,7 @@ function PrintPage() {
     <div>
       <style>{PRINT_CSS}</style>
       <PrintSheets
+        extra={CHEAT_SHEETS}
         lang={item.lang ?? "zh"}
         paper={paper}
         preview={preview}

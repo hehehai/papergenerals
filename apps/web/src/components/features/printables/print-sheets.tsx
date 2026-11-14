@@ -33,14 +33,14 @@ import { type Paper, PAPER_MM } from "@/content/printables";
 import { CERT_H, CERT_W, drawCertificate } from "../learn/certificate-art";
 
 /** SVG units per millimetre (rough.js wobbles a couple of units). */
-const U = 10;
-const SITE = "papergenerals.com";
-const gen = rough.generator();
+export const U = 10;
+export const SITE = "papergenerals.com";
+export const gen = rough.generator();
 
-const INK = { r: "#b02a10", b: "#24308a" } as const;
-const PENCIL = "#3a3530";
-const FAINT = "#b9b2bd";
-const GREY_FILL = "#bdb5a8";
+export const INK = { r: "#b02a10", b: "#24308a" } as const;
+export const PENCIL = "#3a3530";
+export const FAINT = "#b9b2bd";
+export const GREY_FILL = "#bdb5a8";
 
 /**
  * Faces: English handwriting first, then the Chinese face (the site's
@@ -54,13 +54,13 @@ const GREY_FILL = "#bdb5a8";
  * split subsets. Without them (opening /dev/print by hand) the site's faces.
  * None of the three faces has 漢: the river says 楚河 汉界.
  */
-const EN = {
+export const EN = {
   brush:
     '"Caveat Brush", "PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
   // 中文 in 站酷快乐体: 龙藏体 writes 时 装 黑 in traditional / Japanese forms
   hand: '"Caveat", "PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
 };
-const ZH = {
+export const ZH = {
   brush:
     '"PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
   hand: '"PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
@@ -70,7 +70,7 @@ const ZH = {
  * The face of a piece's 汉字: the brush, except Black's 士 — in 马善政 its
  * upright is so short that children read 土 or 上.
  */
-const pieceFont = (type: SetPieceType, side: Side) =>
+export const pieceFont = (type: SetPieceType, side: Side) =>
   type === "A" && side === "b" ? ZH.hand : ZH.brush;
 
 declare global {
@@ -93,7 +93,7 @@ async function loadPrintFonts() {
 
 // ---------------------------------------------------------------- drawing kit
 
-function Rough({ d }: { d: Drawable[] }) {
+export function Rough({ d }: { d: Drawable[] }) {
   return (
     <>
       {d.flatMap((drawable, i) =>
@@ -117,10 +117,10 @@ function Rough({ d }: { d: Drawable[] }) {
 
 /** rough.js seeds: each sheet starts its own run, so pages come out the same every time. */
 const pencil = { seed: 1 };
-const reseed = (n: number) => {
+export const reseed = (n: number) => {
   pencil.seed = n;
 };
-const o = (opts: Options = {}): Options => ({
+export const o = (opts: Options = {}): Options => ({
   roughness: 0.9,
   bowing: 0.6,
   stroke: PENCIL,
@@ -129,7 +129,7 @@ const o = (opts: Options = {}): Options => ({
   ...opts,
 });
 
-function Text({
+export function Text({
   x,
   y,
   size,
@@ -165,7 +165,7 @@ function Text({
 }
 
 /** One printed page: an SVG the size of the paper (units: 0.1 mm). */
-function Page({
+export function Page({
   paper,
   landscape = false,
   children,
@@ -192,13 +192,13 @@ function Page({
   );
 }
 
-const pageMm = (paper: Paper, landscape = false) => {
+export const pageMm = (paper: Paper, landscape = false) => {
   const { w, h } = PAPER_MM[paper];
   return landscape ? { w: h, h: w } : { w, h };
 };
 
 /** Margin (units) around everything printed. */
-const M = 110;
+export const M = 110;
 
 /** Title row: a big bilingual title, the site at the right. */
 function Header({ W, title, sub }: { W: number; title: string; sub?: string }) {
@@ -284,7 +284,7 @@ const XQ_START: [SetPieceType, Side, number, number][] = (() => {
   return out;
 })();
 
-const xqChar = (t: SetPieceType, side: Side) =>
+export const xqChar = (t: SetPieceType, side: Side) =>
   t === "Q" ? "后" : PIECE_NAMES[side][t as Exclude<SetPieceType, "Q">];
 
 function XiangqiBoard({
@@ -458,7 +458,7 @@ function XiangqiBoard({
 
 const CHESS_BACK: ChessPieceType[] = ["R", "N", "B", "Q", "K", "B", "N", "R"];
 
-function ChessGlyph({
+export function ChessGlyph({
   type,
   side,
   x,
@@ -1428,14 +1428,28 @@ async function picturesFor(
   }
 }
 
+/**
+ * Sheets drawn elsewhere (the cheat sheets, cheat-sheets.tsx: they use
+ * this file's drawing kit, so this file can't import them): the dev page
+ * passes them in.
+ */
+export interface ExtraSheets {
+  /** The sheet, or null when it isn't one of these. */
+  render: (sheet: string, paper: Paper) => ReactNode | null;
+  /** Wait for what the sheet needs before it is drawn (fonts). */
+  prepare: (sheet: string) => Promise<void>;
+}
+
 function Sheet({
   sheet,
   paper,
   pictures,
+  extra,
 }: {
   sheet: string;
   paper: Paper;
   pictures: Pictures;
+  extra?: ExtraSheets;
 }) {
   switch (sheet) {
     case "xiangqi-board":
@@ -1561,7 +1575,7 @@ function Sheet({
     case "certificate-chess":
       return <CertificateSheet paper={paper} picture={pictures.cert} />;
     default:
-      return null;
+      return extra?.render(sheet, paper) ?? null;
   }
 }
 
@@ -1578,10 +1592,13 @@ export function PrintSheets({
   paper,
   lang,
   preview = false,
+  extra,
 }: {
   sheets: readonly string[];
   paper: Paper;
   lang: "zh" | "en";
+  /** Sheets drawn by other files (the cheat sheets). */
+  extra?: ExtraSheets;
   /** Pages side by side (the preview picture). */
   preview?: boolean;
 }) {
@@ -1592,8 +1609,10 @@ export function PrintSheets({
     void (async () => {
       await Promise.all([loadExtFonts(), loadPrintFonts()]);
       const all: Pictures = {};
-      for (const sheet of sheets)
+      for (const sheet of sheets) {
         Object.assign(all, await picturesFor(sheet, lang));
+        await extra?.prepare(sheet);
+      }
       if (live) setPictures(all);
     })();
     return () => {
@@ -1641,7 +1660,13 @@ export function PrintSheets({
     <div className={preview ? "pg-print-preview" : undefined} id="pg-print">
       {pictures &&
         sheets.map((sheet) => (
-          <Sheet key={sheet} paper={paper} pictures={pictures} sheet={sheet} />
+          <Sheet
+            extra={extra}
+            key={sheet}
+            paper={paper}
+            pictures={pictures}
+            sheet={sheet}
+          />
         ))}
     </div>
   );

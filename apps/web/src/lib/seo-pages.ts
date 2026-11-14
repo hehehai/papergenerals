@@ -35,7 +35,7 @@ export const SEO_PAGES: SeoPage[] = [
   { path: "/ai", lastmod: "2026-11-13", changefreq: "monthly", priority: 0.9 },
   {
     path: "/learn",
-    lastmod: "2026-11-06",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.9,
   },
@@ -86,7 +86,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Content pages (docs/内容页开发.md).
   {
     path: "/rules/xiangqi",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -186,21 +186,21 @@ export const SEO_PAGES: SeoPage[] = [
   // Second batch (2026-11): children, parents, printables, Lunar New Year.
   {
     path: "/xiangqi-for-kids",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-06" },
   },
   {
     path: "/for-parents",
-    lastmod: "2026-11-06",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-06" },
   },
   {
     path: "/printables",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.7,
     collection: { published: "2026-11-06", of: "files" },
@@ -254,6 +254,36 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-14",
     changefreq: "monthly",
     priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  // Third batch C (threads/35.md): piece values, glossary, chess for kids, cheat sheets.
+  {
+    path: "/chess-piece-values",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/chess-terms",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-14" },
+  },
+  {
+    path: "/chess-for-kids",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.8,
+    article: { published: "2026-11-14" },
+  },
+  {
+    // Landing page of the one-page cheat sheets (PDFs of /printables).
+    path: "/printables/chess-cheat-sheet",
+    lastmod: "2026-11-14",
+    changefreq: "monthly",
+    priority: 0.6,
     article: { published: "2026-11-14" },
   },
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.

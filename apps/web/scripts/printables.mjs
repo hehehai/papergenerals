@@ -187,7 +187,15 @@ for (const id of todo) {
   // narrower for one or two pages.
   const shown = await open(id, "a4", true);
   const target =
-    shown === 1 ? (landscape ? 480 : 300) : shown === 2 ? 500 : PREVIEW_W;
+    shown === 1
+      ? id.includes("cheat-sheet")
+        ? 560 // the cheat sheets' landing page shows a big preview
+        : landscape
+          ? 480
+          : 300
+      : shown === 2
+        ? 500
+        : PREVIEW_W;
   const size = await page.evaluate((target) => {
     const root = document.getElementById("pg-print");
     const natural = root.getBoundingClientRect();

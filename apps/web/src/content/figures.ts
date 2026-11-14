@@ -17,6 +17,9 @@ import { OPENING_FIGURES } from "./openings/chess";
 import { CHESS_RULE_FIGURES, XIANGQI_RULE_FIGURES } from "./rules/figures";
 import { TACTICS_FIGURES } from "./tactics/chess";
 import type { Figure } from "./types";
+import { CHESS_KIDS_FIGURES } from "./chess-kids";
+import { CHESS_TERM_FIGURES } from "./chess-terms";
+import { PIECE_VALUE_FIGURES } from "./piece-values";
 
 export { FAMOUS_GAMES };
 
@@ -47,6 +50,10 @@ export const ALL_FIGURES: Figure[] = [
   ...KRK_ALL_FIGURES,
   ...TACTICS_FIGURES,
   ...OPENING_FIGURES,
+  // 第三批 C (threads/35.md): piece values, chess terms, chess for kids
+  ...PIECE_VALUE_FIGURES,
+  ...CHESS_TERM_FIGURES,
+  ...CHESS_KIDS_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>
