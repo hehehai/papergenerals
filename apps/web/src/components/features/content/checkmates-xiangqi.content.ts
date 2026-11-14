@@ -417,8 +417,8 @@ const checkmatesXiangqiPage = {
           en: "Want to see these patterns in real games? The [Juzhongmi horse sacrifice](/games/xiangqi/juzhongmi-horse-sacrifice), from a 1632 book, ends with a double-cannon mate; in [Li Zhiping vs Lü Qin](/games/xiangqi/li-zhiping-vs-lu-qin) a Cannon checks using its own Horse as the screen; and [Dong Xubin vs Xu Yinchuan](/games/xiangqi/dong-xubin-vs-xu-yinchuan) ends with two Chariots and a Horse. More on the [famous games](/games) page.",
         }),
         t({
-          zh: "想每天都练一练？[每日一题](/puzzles)每天有一道象棋题、一道国际象棋题，一步杀、两步杀都有，做完还能接着做。",
-          en: "Want a little practice every day? [Daily puzzles](/puzzles) has a new xiangqi and chess puzzle each day — mates in one and two — and more whenever you want them.",
+          zh: "想每天都练一练？[每日一题](/puzzles)每天有一道象棋题、一道国际象棋题，一步杀、两步杀都有，做完还能接着做。也下国际象棋？[国际象棋基本杀法](/checkmates/chess)里有闷杀、底线杀等 10 招。",
+          en: "Want a little practice every day? [Daily puzzles](/puzzles) has a new xiangqi and chess puzzle each day — mates in one and two — and more whenever you want them. Play chess too? [How to checkmate](/checkmates/chess) has ten chess patterns, from the back-rank mate to the smothered mate.",
         }),
       ],
     },

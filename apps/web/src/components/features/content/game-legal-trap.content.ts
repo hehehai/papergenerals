@@ -231,8 +231,8 @@ const gameLegalTrapPage = {
             en: "This trap is all about knights and a bishop working together. If you're not sure how the knight jumps, practise in the [chess lesson](/learn/chess?step=knight), then read about check and checkmate in [the chess rules](/rules/chess#check). After that, [play the computer](/ai) and see whether you can set the trap — or avoid it.",
           }),
           t({
-            zh: "还想看一盘「送后」的名局？[歌剧院对局](/games/chess/opera-game)里，莫菲也把后送了出去，最后用车和象将死对方。",
-            en: "Want another famous queen sacrifice? In [the Opera Game](/games/chess/opera-game), Morphy also gives up his queen and mates with a rook and a bishop.",
+            zh: "还想看一盘「送后」的名局？[歌剧院对局](/games/chess/opera-game)里，莫菲也把后送了出去，最后用车和象将死对方。这盘棋最后的样子叫「勒加尔杀」，[国际象棋基本杀法](/checkmates/chess#legals-mate)里有一道专门的题；同样是开局陷阱，只要四步的[学者杀法](/checkmates/chess/scholars-mate)也值得认识。",
+            en: "Want another famous queen sacrifice? In [the Opera Game](/games/chess/opera-game), Morphy also gives up his queen and mates with a rook and a bishop. The final shape of this game, Légal's mate, has its own puzzle in [how to checkmate](/checkmates/chess#legals-mate), and the four-move [Scholar's Mate](/checkmates/chess/scholars-mate) is another opening trap worth knowing.",
           }),
         ],
       },

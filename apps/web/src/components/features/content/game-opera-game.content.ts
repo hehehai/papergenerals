@@ -202,8 +202,8 @@ const gameOperaGamePage = {
             en: "Want to use this mate yourself? The [chess lesson](/learn/chess?step=checkmate) has checkmate practice, and [the chess rules](/rules/chess#castling) explain the castling Morphy used. Then [play the computer](/ai), or open a room on the [home page](/) and replay this game with a friend.",
           }),
           t({
-            zh: "也下中国象棋？看看[象棋基本杀法](/checkmates/xiangqi)，里面也有用两三个子把将困死的招式。",
-            en: "Play Chinese chess too? The [basic xiangqi checkmates](/checkmates/xiangqi) show the same idea: trap the General with two or three pieces.",
+            zh: "这盘棋最后的样子叫「歌剧院杀」，[国际象棋基本杀法](/checkmates/chess)里还有 9 种常见的杀法，每种一道题。也下中国象棋？看看[象棋基本杀法](/checkmates/xiangqi)，里面也有用两三个子把将困死的招式。",
+            en: "This final shape is called the Opera mate; [how to checkmate](/checkmates/chess) has nine more common patterns, each with a puzzle. Play Chinese chess too? The [basic xiangqi checkmates](/checkmates/xiangqi) show the same idea: trap the General with two or three pieces.",
           }),
         ],
       },

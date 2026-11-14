@@ -10,6 +10,7 @@ export interface StepMore {
     | "/rules/xiangqi"
     | "/rules/chess"
     | "/checkmates/xiangqi"
+    | "/checkmates/chess"
     | "/games/chess/opera-game"
     | "/games/xiangqi/juzhongmi-horse-sacrifice";
   hash?: string;
@@ -27,6 +28,7 @@ const CH = (hash: string): StepMore => ({
   kind: "rules",
 });
 const MATES: StepMore = { to: "/checkmates/xiangqi", kind: "mates" };
+const CHESS_MATES: StepMore = { to: "/checkmates/chess", kind: "mates" };
 const OPERA: StepMore = { to: "/games/chess/opera-game", kind: "game" };
 const JUZHONGMI: StepMore = {
   to: "/games/xiangqi/juzhongmi-horse-sacrifice",
@@ -70,10 +72,10 @@ const MORE: Record<Variant, Record<string, StepMore>> = {
     promotion: CH("promotion"),
     check: CH("check"),
     escape: CH("check"),
-    checkmate: OPERA,
-    stalemate: CH("check"),
-    "drill-1": OPERA,
-    "drill-2": OPERA,
+    checkmate: CHESS_MATES,
+    stalemate: { ...CHESS_MATES, hash: "stalemate" },
+    "drill-1": CHESS_MATES,
+    "drill-2": CHESS_MATES,
     "drill-3": OPERA,
     graduation: OPERA,
   },

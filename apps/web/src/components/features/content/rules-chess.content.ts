@@ -207,12 +207,12 @@ const rulesChessPage = {
             en: "When a king is attacked, it is in **check**. The side in check must get out of it at once: **move the king, block the attack, or capture the attacker**. You may never make a move that leaves your own king attacked.",
           }),
           t({
-            zh: "**将死**：被将军，而且怎么走都解不了。图里白车在底线将军，黑王被自己的三个兵挡住，走不了——这叫「底线杀」。[歌剧院对局](/games/chess/opera-game)最后也是用车在底线将死对方，只是靠一个象在远处帮忙。",
-            en: "**Checkmate**: in check with no way out. In the diagram the white rook checks along the back row and the black king is hemmed in by its own pawns — a back-rank mate. [The Opera Game](/games/chess/opera-game) also ends with a rook mate on the back row, helped by a bishop from afar.",
+            zh: "**将死**：被将军，而且怎么走都解不了。图里白车在底线将军，黑王被自己的三个兵挡住，走不了——这叫「底线杀」。[歌剧院对局](/games/chess/opera-game)最后也是用车在底线将死对方，只是靠一个象在远处帮忙。更多将死的样子，见[国际象棋基本杀法](/checkmates/chess)。",
+            en: "**Checkmate**: in check with no way out. In the diagram the white rook checks along the back row and the black king is hemmed in by its own pawns — a back-rank mate. [The Opera Game](/games/chess/opera-game) also ends with a rook mate on the back row, helped by a bishop from afar. More mating shapes: [how to checkmate](/checkmates/chess).",
           }),
           t({
-            zh: "**逼和**：轮到一方走，他**没有被将军，但是一步合法的棋都没有**。这时是**和棋**！所以快赢的时候要小心，别把对方逼得动不了。这一点和中国象棋相反（中国象棋这样算输，叫「困毙」）。",
-            en: "**Stalemate**: the side to move is **not in check but has no legal move**. The game is a **draw**! So when you are winning, be careful not to leave the other king with nowhere to go. Xiangqi is the opposite: there, having no move loses.",
+            zh: "**逼和**：轮到一方走，他**没有被将军，但是一步合法的棋都没有**。这时是**和棋**！所以快赢的时候要小心，别把对方逼得动不了（[车王杀单王](/endgames/chess/king-and-rook)里专门讲了怎么避免）。这一点和中国象棋相反（中国象棋这样算输，叫「困毙」）。",
+            en: "**Stalemate**: the side to move is **not in check but has no legal move**. The game is a **draw**! So when you are winning, be careful not to leave the other king with nowhere to go (our [king and rook checkmate](/endgames/chess/king-and-rook) guide shows how). Xiangqi is the opposite: there, having no move loses.",
           }),
         ],
       },
