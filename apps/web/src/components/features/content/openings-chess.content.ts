@@ -64,16 +64,16 @@ const openingsChessPage = {
         }),
         paragraphs: [
           t({
-            zh: "**后出来太早。**很多人第二步就把后跳出去，想几步杀王（比如 1.e4 e5 2.Qh5）。对方只要正常防守，就能一边出子一边赶你的后：2…Nc6 3.Bc4 g6 4.Qf3 Nf6，黑方出了两个子，白后却已经走了两步。电脑认为 2.Qh5 比 2.Nf3 差，走完以后白方先走的那点优势就没了，黑方反而稍好。",
-            en: "**Bringing the queen out too early.** Plenty of players jump out with the queen on move two, hoping for a quick checkmate (1.e4 e5 2.Qh5). If the other side simply defends, it develops while chasing your queen: 2…Nc6 3.Bc4 g6 4.Qf3 Nf6 — Black has two pieces out, and White's queen has already moved twice. The computer rates 2.Qh5 worse than 2.Nf3: White's small first-move edge is gone and Black is a little better.",
+            zh: "**后出来太早。**很多人第二步就把后跳出去，想几步杀王（比如 1.e4 e5 2.Qh5）。对方只要正常防守，就能一边出子一边赶你的后：2…Nc6 3.Bc4 g6 4.Qf3 Nf6，黑方出了两个子，白后却已经走了两步。电脑认为 2.Qh5 比 2.Nf3 差，走完以后白方先走的那点优势就没了，黑方反而稍好。这种快杀最常见的是[学者杀法](/checkmates/chess/scholars-mate)，学会怎么防，就不怕了。",
+            en: "**Bringing the queen out too early.** Plenty of players jump out with the queen on move two, hoping for a quick checkmate (1.e4 e5 2.Qh5). If the other side simply defends, it develops while chasing your queen: 2…Nc6 3.Bc4 g6 4.Qf3 Nf6 — Black has two pieces out, and White's queen has already moved twice. The computer rates 2.Qh5 worse than 2.Nf3: White's small first-move edge is gone and Black is a little better. The best-known quick mate of this kind is [Scholar's Mate](/checkmates/chess/scholars-mate) — easy to stop once you know how.",
           }),
           t({
             zh: "**同一个子走好几次。**比如 1.e4 e5 2.Nf3 Nc6 3.Ng1?，马又跳回了老家：白方白白花了两步，黑方却已经出了一个马，还轮到它走。电脑认为这样一来黑方反而占优。开局时每一步都很宝贵，先把别的子叫出来。",
             en: "**Moving the same piece again and again.** After 1.e4 e5 2.Nf3 Nc6, the silly-looking 3.Ng1? sends the knight back home: White has spent two moves for nothing, while Black has a knight out and is to move. The computer now prefers Black. Every opening move counts — bring out a new piece instead.",
           }),
           t({
-            zh: "**只走边上的兵。**1.a4、1.h4 这样的第一步不占中心，也不帮马和象出来。电脑认为它们比 1.e4 差；1.f3 更糟，它还把王旁边的斜线打开了：最快的将死「愚者杀」（比如 1.f3 e5 2.g4 Qh4#）就是这样来的。",
-            en: "**Pushing the edge pawns.** First moves like 1.a4 or 1.h4 don't fight for the centre and don't help any piece come out; the computer rates them worse than 1.e4. 1.f3 is worse still: it opens a diagonal next to your own king — that's how the fastest checkmate in chess, Fool's Mate (for example 1.f3 e5 2.g4 Qh4#), happens.",
+            zh: "**只走边上的兵。**1.a4、1.h4 这样的第一步不占中心，也不帮马和象出来。电脑认为它们比 1.e4 差；1.f3 更糟，它还把王旁边的斜线打开了：最快的将死「[愚人杀法](/checkmates/chess/scholars-mate#fools-mate)」（比如 1.f3 e5 2.g4 Qh4#）就是这样来的。",
+            en: "**Pushing the edge pawns.** First moves like 1.a4 or 1.h4 don't fight for the centre and don't help any piece come out; the computer rates them worse than 1.e4. 1.f3 is worse still: it opens a diagonal next to your own king — that's how the fastest checkmate in chess, [Fool's Mate](/checkmates/chess/scholars-mate#fools-mate) (for example 1.f3 e5 2.g4 Qh4#), happens.",
           }),
           t({
             zh: "**贪吃，不看对方想干什么。**看到能吃的子先别急，问一句：对方为什么让我吃？著名的[勒加尔陷阱](/games/chess/legal-trap)就是黑方贪吃白后，结果几步之内被将死。",

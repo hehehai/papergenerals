@@ -465,8 +465,8 @@ const checkmatesChessPage = {
       heading: t({ zh: "接着练", en: "Keep practising" }),
       paragraphs: [
         t({
-          zh: "[国际象棋入门课](/learn/chess?step=drill-1)的最后有三道「一步杀」，接着做做看；然后[和电脑下一盘](/ai)，试着用上今天学的杀法。规则还有不清楚的地方，回到[国际象棋规则](/rules/chess)查一查。",
-          en: "The [chess lesson](/learn/chess?step=drill-1) ends with three mate-in-one drills — try them next. Then [play the computer](/ai) and use today's patterns for real. Unsure about a rule? Look it up in [how to play chess](/rules/chess).",
+          zh: "[国际象棋入门课](/learn/chess?step=drill-1)的最后有三道「一步杀」，接着做做看；然后[和电脑下一盘](/ai)，试着用上今天学的杀法。想先赢子再将死？看[国际象棋战术入门](/tactics/chess)。规则还有不清楚的地方，回到[国际象棋规则](/rules/chess)查一查。",
+          en: "The [chess lesson](/learn/chess?step=drill-1) ends with three mate-in-one drills — try them next. Then [play the computer](/ai) and use today's patterns for real. Want to win material first? See [chess tactics for beginners](/tactics/chess). Unsure about a rule? Look it up in [how to play chess](/rules/chess).",
         }),
         t({
           zh: "想每天练一练？[每日一题](/puzzles)每天有一道国际象棋题、一道中国象棋题，一步杀、两步杀都有。也下中国象棋？[象棋基本杀法](/checkmates/xiangqi)里有马后炮、重炮、闷宫等 10 招，「闷宫」和这里的「闷杀」是同一个道理。",

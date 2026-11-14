@@ -326,8 +326,8 @@ const tacticsChessPage = {
           en: "Then **look again from your opponent's side**: could they check you, take something, or fork you next move? Plenty of games are lost not to a brilliant trick but to one piece left unguarded.",
         }),
         t({
-          zh: "别忘了战术也会一路打到将死。想看一个有名的例子，可以看[歌剧院对局](/games/chess/opera-game)：莫菲用了钉住（也就是牵制）和弃子，17 步就将死了对手。",
-          en: "Tactics also lead to checkmate. For a famous example, replay [the Opera Game](/games/chess/opera-game): Morphy uses pins and sacrifices to checkmate in 17 moves.",
+          zh: "别忘了战术也会一路打到将死。想看一个有名的例子，可以看[歌剧院对局](/games/chess/opera-game)：莫菲用了钉住（也就是牵制）和弃子，17 步就将死了对手。常见的将死图形，见[国际象棋基本杀法](/checkmates/chess)。",
+          en: "Tactics also lead to checkmate. For a famous example, replay [the Opera Game](/games/chess/opera-game): Morphy uses pins and sacrifices to checkmate in 17 moves. For the common checkmate shapes, see [how to checkmate](/checkmates/chess).",
         }),
       ],
     },

@@ -58,8 +58,8 @@ const chessTermsPage = {
         id: "back-rank-mate",
         word: "Back-rank mate",
         text: t({
-          zh: "车或后在对方最后一行将军，王被自己的兵挡住出不来，就被将死了。新手最常见的输法之一。防法是早点给王留一个「透气格」（见 Luft）。更多杀法见[国际象棋基本杀法](/checkmates/chess)。",
-          en: "A rook or queen gives check along the last row, and the king is boxed in by its own pawns — checkmate. One of the most common ways beginners lose. The cure is a little escape square for the king (see Luft). More patterns: [basic chess checkmates](/checkmates/chess).",
+          zh: "车或后在对方最后一行将军，王被自己的兵挡住出不来，就被将死了。新手最常见的输法之一。防法是早点给王留一个「透气格」（见 Luft）。更多杀法见[国际象棋基本杀法](/checkmates/chess#back-rank-mate)。",
+          en: "A rook or queen gives check along the last row, and the king is boxed in by its own pawns — checkmate. One of the most common ways beginners lose. The cure is a little escape square for the king (see Luft). More patterns: [basic chess checkmates](/checkmates/chess#back-rank-mate).",
         }),
       },
       {
@@ -170,8 +170,8 @@ const chessTermsPage = {
         id: "discovered-attack",
         word: "Discovered attack",
         text: t({
-          zh: "前面的子一走开，后面的车、象或后的攻击线就「露」出来了。如果露出来的是将军，叫闪将（discovered check）。前面那个子同时还能去吃别的东西，对方往往两头顾不过来。",
-          en: "One piece moves out of the way and uncovers an attack by the rook, bishop or queen behind it. If the uncovered attack is a check, it's a discovered check. The piece that moved can attack something too, so the opponent can rarely deal with both.",
+          zh: "前面的子一走开，后面的车、象或后的攻击线就「露」出来了。如果露出来的是将军，叫闪将（discovered check）。前面那个子同时还能去吃别的东西，对方往往两头顾不过来。见[战术](/tactics/chess#discovered-attack)。",
+          en: "One piece moves out of the way and uncovers an attack by the rook, bishop or queen behind it. If the uncovered attack is a check, it's a discovered check. The piece that moved can attack something too, so the opponent can rarely deal with both. See [chess tactics](/tactics/chess#discovered-attack).",
         }),
       },
       {
@@ -266,8 +266,8 @@ const chessTermsPage = {
         id: "fools-mate",
         word: "Fool's mate",
         text: t({
-          zh: "最快的将死：1.f3 e5 2.g4 Qh4#，白方只走了两步就被将死。只有白方连走两步坏棋才会出现，所以叫「愚者」。",
-          en: "The fastest checkmate: 1.f3 e5 2.g4 Qh4# — White is mated after two moves. It only happens after two bad moves by White, hence the name.",
+          zh: "最快的将死：1.f3 e5 2.g4 Qh4#，白方只走了两步就被将死。只有白方连走两步坏棋才会出现，所以叫「愚者」，也叫愚人杀法。见[学者杀法和愚人杀法](/checkmates/chess/scholars-mate#fools-mate)。",
+          en: "The fastest checkmate: 1.f3 e5 2.g4 Qh4# — White is mated after two moves. It only happens after two bad moves by White, hence the name. See [Scholar's mate and Fool's mate](/checkmates/chess/scholars-mate#fools-mate).",
         }),
       },
       {
@@ -410,8 +410,8 @@ const chessTermsPage = {
         id: "opening",
         word: "Opening",
         text: t({
-          zh: "一盘棋的头十几步。原则是：抢中心、出马象、早易位、别老动同一个子。见[开局入门](/openings/chess)。",
-          en: "The first ten moves or so. The principles: fight for the center, develop knights and bishops, castle early, don't move the same piece twice without a reason. See [chess openings](/openings/chess).",
+          zh: "一盘棋的头十几步。原则是：抢中心、出马象、早易位、别老动同一个子。见[开局入门](/openings/chess#principles)。",
+          en: "The first ten moves or so. The principles: fight for the center, develop knights and bishops, castle early, don't move the same piece twice without a reason. See [chess openings](/openings/chess#principles).",
         }),
       },
       {
@@ -474,8 +474,8 @@ const chessTermsPage = {
         id: "pin",
         word: "Pin",
         text: t({
-          zh: "车、象或后攻击一个子，它后面站着更值钱的子。如果后面是王，前面的子根本不能动（绝对牵制）。见[战术](/tactics/chess)。",
-          en: "A rook, bishop or queen attacks a piece that has something more valuable behind it. If the king is behind, the pinned piece may not move at all (an absolute pin). See [chess tactics](/tactics/chess).",
+          zh: "车、象或后攻击一个子，它后面站着更值钱的子。如果后面是王，前面的子根本不能动（绝对牵制）。见[战术](/tactics/chess#pin)。",
+          en: "A rook, bishop or queen attacks a piece that has something more valuable behind it. If the king is behind, the pinned piece may not move at all (an absolute pin). See [chess tactics](/tactics/chess#pin).",
         }),
       },
       {
@@ -562,24 +562,24 @@ const chessTermsPage = {
         id: "skewer",
         word: "Skewer",
         text: t({
-          zh: "和牵制反过来：前面是更值钱的子（常常是王），它躲开以后，后面的子就被吃掉。",
-          en: "A pin in reverse: the more valuable piece (often the king) is in front; when it steps aside, the piece behind it is taken.",
+          zh: "和牵制反过来：前面是更值钱的子（常常是王），它躲开以后，后面的子就被吃掉。见[战术](/tactics/chess#skewer)。",
+          en: "A pin in reverse: the more valuable piece (often the king) is in front; when it steps aside, the piece behind it is taken. See [chess tactics](/tactics/chess#skewer).",
         }),
       },
       {
         id: "smothered-mate",
         word: "Smothered mate",
         text: t({
-          zh: "王被自己的子团团围住，马一将军就死了。马能跳，别的子挡不住它。",
-          en: "A king surrounded by its own pieces is mated by a knight — the one piece that can't be blocked.",
+          zh: "王被自己的子团团围住，马一将军就死了。马能跳，别的子挡不住它。见[国际象棋基本杀法](/checkmates/chess#smothered-mate)。",
+          en: "A king surrounded by its own pieces is mated by a knight — the one piece that can't be blocked. See [basic chess checkmates](/checkmates/chess#smothered-mate).",
         }),
       },
       {
         id: "stalemate",
         word: "Stalemate",
         text: t({
-          zh: "轮到一方走，他没被将军，却一步合法的棋都没有：和棋！快赢的时候千万别把对方逼得动不了。中国象棋相反，没棋走算输（困毙）。",
-          en: "The side to move is not in check but has no legal move: a draw! When you're winning, don't leave the other king without a move. (In xiangqi it's the opposite: no move means you lose.)",
+          zh: "轮到一方走，他没被将军，却一步合法的棋都没有：和棋！快赢的时候千万别把对方逼得动不了。中国象棋相反，没棋走算输（困毙）。见[将死还是逼和](/checkmates/chess#stalemate)。",
+          en: "The side to move is not in check but has no legal move: a draw! When you're winning, don't leave the other king without a move. (In xiangqi it's the opposite: no move means you lose.) See [checkmate vs stalemate](/checkmates/chess#stalemate).",
         }),
       },
       {
