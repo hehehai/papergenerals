@@ -88,6 +88,9 @@ export const KRK_FIGURES = {
     "b1b7"
   ),
   start: fig("krk-start", "8/8/8/4k3/8/8/8/3K3R w - - 0 1"),
+  // The practice positions without the lesson's marks (no arrow, no box: no hints).
+  practiceEasy: fig("krk-practice-easy", "5k2/R7/4K3/8/8/8/8/8 w - - 0 1"),
+  practiceMiddle: fig("krk-practice-middle", "8/8/5k2/8/3R4/4K3/8/8 w - - 0 1"),
   queenBox: fig("kq-box", "8/8/4k3/8/3Q4/8/8/3K4 b - - 0 1", [
     ring("d4"),
     cross("d5 d6 d7 e5 f6"),
@@ -134,8 +137,8 @@ export const KRK_PUZZLES = {
  * check the positions are legal and not over.
  */
 export const KRK_PRACTICE = [
-  { id: "easy", figure: KRK_FIGURES.wait, mateIn: 4 },
-  { id: "middle", figure: KRK_FIGURES.king, mateIn: 10 },
+  { id: "easy", figure: KRK_FIGURES.practiceEasy, mateIn: 4 },
+  { id: "middle", figure: KRK_FIGURES.practiceMiddle, mateIn: 10 },
   { id: "full", figure: KRK_FIGURES.start, mateIn: 14 },
 ] as const;
 export const KQK_PRACTICE = { figure: KRK_FIGURES.queenStart, mateIn: 8 };

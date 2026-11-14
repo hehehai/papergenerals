@@ -205,6 +205,8 @@ describe("/endgames/chess/king-and-rook", () => {
       const g = createGame("chess", figure.fen);
       expect(g.turn, figure.id).toBe("r");
       expect(g.over, figure.id).toBe(false);
+      // (a practice picture gives no hint: no arrow, no box)
+      expect(figure.marks, figure.id).toBeUndefined();
     }
   });
 

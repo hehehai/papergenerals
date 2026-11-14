@@ -359,6 +359,18 @@
     "height": 600,
     "hash": "9ecc05de6b1d819a"
   },
+  "krk-practice-easy": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "6a65ff74fa24b2c0"
+  },
+  "krk-practice-middle": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fb69eaa84740dc15"
+  },
   "krk-shrink": {
     "variant": "chess",
     "width": 600,
