@@ -205,6 +205,10 @@ const gameOperaGamePage = {
             zh: "也下中国象棋？看看[象棋基本杀法](/checkmates/xiangqi)，里面也有用两三个子把将困死的招式。",
             en: "Play Chinese chess too? The [basic xiangqi checkmates](/checkmates/xiangqi) show the same idea: trap the General with two or three pieces.",
           }),
+          t({
+            zh: "莫菲赢得这么快，一是开局出子快，二是用了牵制。这两件事分别在[国际象棋开局入门](/openings/chess)和[国际象棋战术入门](/tactics/chess)里有讲。",
+            en: "Morphy won so fast because he developed quickly and used pins. Both are explained for beginners in [chess openings](/openings/chess) and [chess tactics](/tactics/chess).",
+          }),
         ],
       },
     ],

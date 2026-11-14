@@ -58,7 +58,10 @@ const openingsChessPage = {
       },
       {
         id: "mistakes",
-        heading: t({ zh: "新手最常犯的开局错误", en: "Common beginner mistakes" }),
+        heading: t({
+          zh: "新手最常犯的开局错误",
+          en: "Common beginner mistakes",
+        }),
         paragraphs: [
           t({
             zh: "**后出来太早。**很多人第二步就把后跳出去，想几步杀王（比如 1.e4 e5 2.Qh5）。对方只要正常防守，就能一边出子一边赶你的后：2…Nc6 3.Bc4 g6 4.Qf3 Nf6，黑方出了两个子，白后却已经走了两步。电脑认为 2.Qh5 比 2.Nf3 差，走完以后白方先走的那点优势就没了，黑方反而稍好。",
@@ -80,7 +83,10 @@ const openingsChessPage = {
       },
       {
         id: "white",
-        heading: t({ zh: "白方怎么开局：意大利开局", en: "Playing White: the Italian Game" }),
+        heading: t({
+          zh: "白方怎么开局：意大利开局",
+          en: "Playing White: the Italian Game",
+        }),
         paragraphs: [
           t({
             zh: "「白方最好的开局是哪个？」没有唯一的答案。电脑给 1.e4、1.d4、1.Nf3、1.c4 的评价几乎一样，都只让白方稍稍好一点。新手我们推荐 **1.e4 开头的意大利开局**：子出得快，每一步的道理都简单，正好练前面三条原则。",
@@ -98,7 +104,10 @@ const openingsChessPage = {
       },
       {
         id: "black",
-        heading: t({ zh: "黑方怎么应对 1.e4", en: "Playing Black against 1.e4" }),
+        heading: t({
+          zh: "黑方怎么应对 1.e4",
+          en: "Playing Black against 1.e4",
+        }),
         paragraphs: [
           t({
             zh: "最简单的办法：**照着白方的样子走**。1.e4 e5，黑方也用一个兵占住中心。白方 2.Nf3 攻击 e5 兵，黑方 2…Nc6 一边出马，一边保护它。",
@@ -116,7 +125,10 @@ const openingsChessPage = {
       },
       {
         id: "trap",
-        heading: t({ zh: "一个开局陷阱：炸肝攻击", en: "A trap to know: the Fried Liver Attack" }),
+        heading: t({
+          zh: "一个开局陷阱：炸肝攻击",
+          en: "A trap to know: the Fried Liver Attack",
+        }),
         paragraphs: [
           t({
             zh: "黑方第三步也可以走 3…Nf6（两马防御），这是好棋。可白方接着 4.Ng5，马和象一起打 f7，这时黑方要小心了。正确的应法是 4…d5！5.exd5，然后 **5…Na5**，用马去赶白象。",
@@ -210,49 +222,70 @@ const openingsChessPage = {
           zh: "开始局面，中间 d4、e4、d5、e5 四个格子涂成绿色，e 兵和 d 兵各有一个往前两格的箭头",
           en: "The starting position with the four centre squares d4, e4, d5 and e5 shaded green and arrows for the e-pawn and d-pawn moving two squares",
         }),
-        caption: t({ zh: "中心：d4、e4、d5、e5", en: "The centre: d4, e4, d5, e5" }),
+        caption: t({
+          zh: "中心：d4、e4、d5、e5",
+          en: "The centre: d4, e4, d5, e5",
+        }),
       },
       "opening-black-e5": {
         alt: t({
           zh: "1.e4 e5 2.Nf3 Nc6 以后：白马攻击 e5 兵，黑马保护它",
           en: "After 1.e4 e5 2.Nf3 Nc6: the white knight attacks the e5 pawn and the black knight guards it",
         }),
-        caption: t({ zh: "2.Nf3 攻击，2…Nc6 保护", en: "2.Nf3 attacks, 2…Nc6 defends" }),
+        caption: t({
+          zh: "2.Nf3 攻击，2…Nc6 保护",
+          en: "2.Nf3 attacks, 2…Nc6 defends",
+        }),
       },
       "opening-italian": {
         alt: t({
           zh: "意大利开局 3.Bc4 Bc5 以后：白象对准 f7，黑象对准 f2",
           en: "The Italian Game after 3.Bc4 Bc5: White's bishop aims at f7, Black's at f2",
         }),
-        caption: t({ zh: "意大利开局：两个象都瞄着对方的 f 兵", en: "The Italian Game: both bishops eye the f-pawn" }),
+        caption: t({
+          zh: "意大利开局：两个象都瞄着对方的 f 兵",
+          en: "The Italian Game: both bishops eye the f-pawn",
+        }),
       },
       "opening-castled": {
         alt: t({
           zh: "主线第 6 步以后：双方都已经王车易位，马和象都出来了",
           en: "The main line after move 6: both kings have castled and the knights and bishops are out",
         }),
-        caption: t({ zh: "第 6 步：出子、易位都完成了", en: "Move 6: developed and castled" }),
+        caption: t({
+          zh: "第 6 步：出子、易位都完成了",
+          en: "Move 6: developed and castled",
+        }),
       },
       "opening-early-queen": {
         alt: t({
           zh: "1.e4 e5 2.Qh5 Nc6 3.Bc4 g6 以后：黑兵攻击 h5 的白后，f7 也有保护",
           en: "After 1.e4 e5 2.Qh5 Nc6 3.Bc4 g6: a black pawn attacks the white queen on h5 and f7 is safe",
         }),
-        caption: t({ zh: "3…g6：赶走白后，f7 也安全了", en: "3…g6 chases the queen and keeps f7 safe" }),
+        caption: t({
+          zh: "3…g6：赶走白后，f7 也安全了",
+          en: "3…g6 chases the queen and keeps f7 safe",
+        }),
       },
       "opening-two-knights": {
         alt: t({
           zh: "两马防御 4.Ng5 以后：白马和白象都在攻击 f7",
           en: "The Two Knights after 4.Ng5: the white knight and bishop both attack f7",
         }),
-        caption: t({ zh: "4.Ng5：马和象一起打 f7", en: "4.Ng5: knight and bishop gang up on f7" }),
+        caption: t({
+          zh: "4.Ng5：马和象一起打 f7",
+          en: "4.Ng5: knight and bishop gang up on f7",
+        }),
       },
       "opening-fried-liver": {
         alt: t({
           zh: "6.Nxf7 以后：白马在 f7，同时攻击 d8 的黑后和 h8 的黑车",
           en: "After 6.Nxf7: the white knight on f7 attacks the black queen on d8 and the rook on h8",
         }),
-        caption: t({ zh: "6.Nxf7！马同时打后和车", en: "6.Nxf7! The knight hits the queen and the rook" }),
+        caption: t({
+          zh: "6.Nxf7！马同时打后和车",
+          en: "6.Nxf7! The knight hits the queen and the rook",
+        }),
       },
     },
   },

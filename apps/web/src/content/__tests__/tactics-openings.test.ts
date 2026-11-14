@@ -9,11 +9,7 @@ import { gameFromMoves, parsePgn } from "@papergenerals/game";
 import { describe, expect, it } from "vite-plus/test";
 import forkWords from "@/components/features/content/tactics-fork.content";
 import tacticsWords from "@/components/features/content/tactics-chess.content";
-import {
-  lineMoves,
-  OPENING_FIGURES,
-  OPENING_LINES,
-} from "../openings/chess";
+import { lineMoves, OPENING_FIGURES, OPENING_LINES } from "../openings/chess";
 import { answerText } from "../puzzles/answer";
 import { puzzleProblems } from "../puzzles/check";
 import {
@@ -39,7 +35,7 @@ describe.each(ALL.map((p) => [p.id, p] as const))("puzzle %s", (_, p) => {
     solution: p.solution,
   };
 
-  it("passes the 每日一题 checks", () => {
+  it("passes the daily-puzzle checks", () => {
     expect(puzzleProblems(daily)).toEqual([]);
   });
 

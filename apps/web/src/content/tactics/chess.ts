@@ -40,7 +40,10 @@ const arrow = (
   to: string,
   color: "orange" | "blue" | "red" | "green" = "orange"
 ): BoardMark => ({ kind: "arrow", from: sq(from), to: sq(to), color });
-const ring = (at: string, color: "orange" | "blue" | "red" = "red"): BoardMark => ({
+const ring = (
+  at: string,
+  color: "orange" | "blue" | "red" = "red"
+): BoardMark => ({
   kind: "ring",
   at: sqs(at),
   color,
@@ -263,7 +266,9 @@ export const FORK_PUZZLES: TacticPuzzle[] = [
 export const TACTICS_FIGURES: Figure[] = [
   ...Object.values(TACTIC_FIGURES),
   ...FORK_KINDS.filter((k) => k !== "knight").map((k) => FORK_FIGURES[k]),
-  ...[...Object.values(TACTIC_PUZZLES), ...FORK_PUZZLES].map(
-    (p): Figure => ({ id: p.id, variant: "chess", fen: p.fen })
-  ),
+  ...[...Object.values(TACTIC_PUZZLES), ...FORK_PUZZLES].map((p): Figure => ({
+    id: p.id,
+    variant: "chess",
+    fen: p.fen,
+  })),
 ];

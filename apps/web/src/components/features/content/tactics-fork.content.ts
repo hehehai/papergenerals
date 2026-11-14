@@ -111,7 +111,10 @@ const tacticsForkPage = {
       },
       {
         id: "royal",
-        heading: t({ zh: "同时攻击王和后（royal fork）", en: "The royal fork" }),
+        heading: t({
+          zh: "同时攻击王和后（royal fork）",
+          en: "The royal fork",
+        }),
         paragraphs: [
           t({
             zh: "同时攻击对方的**王和后**，英文叫 **royal fork**（「王室双攻」）。这是赚得最多的双攻：王必须先躲开将军，后就没了。",
@@ -129,7 +132,10 @@ const tacticsForkPage = {
       },
     ],
     others: {
-      heading: t({ zh: "象、车、王也能双攻", en: "Bishops, rooks and kings fork too" }),
+      heading: t({
+        zh: "象、车、王也能双攻",
+        en: "Bishops, rooks and kings fork too",
+      }),
       paragraphs: [
         t({
           zh: "象沿两条斜线、车沿一横一竖都能同时打到两个子；王也能双攻，残局里王走到两个没人保护的子中间，就能吃掉一个。下面最后一道题就是象双攻。",
@@ -225,7 +231,10 @@ const tacticsForkPage = {
         }),
       },
     ],
-    prompt: t({ zh: "白方先走，赢一个子", en: "White to move and win material" }),
+    prompt: t({
+      zh: "白方先走，赢一个子",
+      en: "White to move and win material",
+    }),
     hintLabel: t({ zh: "提示", en: "Hint" }),
     answerLabel: t({ zh: "答案", en: "Answer" }),
     sourceLabel: t({ zh: "题目来自 lichess 谜题", en: "Puzzle from lichess" }),

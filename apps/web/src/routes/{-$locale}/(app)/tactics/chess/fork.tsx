@@ -8,7 +8,9 @@ import { createPageMeta, metaOf } from "@/lib/seo";
 export const Route = createFileRoute("/{-$locale}/(app)/tactics/chess/fork")({
   component: TacticsForkPage,
   loader: async ({ params }) =>
-    metaOf(await getIntlayerAsync("tactics-fork-page", toLocale(params.locale))),
+    metaOf(
+      await getIntlayerAsync("tactics-fork-page", toLocale(params.locale))
+    ),
   staleTime: Number.POSITIVE_INFINITY,
   head: ({ params, loaderData }) =>
     createPageMeta({

@@ -57,7 +57,7 @@ const tacticsChessPage = {
         name: t({ zh: "双攻", en: "Fork" }),
         other: t({
           zh: "也叫捉双、双重攻击 · fork",
-          en: "a double attack · 双攻",
+          en: "a double attack",
         }),
         paragraphs: [
           t({
@@ -93,7 +93,7 @@ const tacticsChessPage = {
       {
         id: "pin",
         name: t({ zh: "牵制", en: "Pin" }),
-        other: t({ zh: "pin", en: "牵制" }),
+        other: t({ zh: "pin", en: "a piece that can't move" }),
         paragraphs: [
           t({
             zh: "**一个子不能动，或者不敢动，因为它身后站着更值钱的子。**象、车、后都是沿着长线走的，所以都能牵制。",
@@ -128,7 +128,7 @@ const tacticsChessPage = {
       {
         id: "skewer",
         name: t({ zh: "串击", en: "Skewer" }),
-        other: t({ zh: "也叫穿刺 · skewer", en: "串击" }),
+        other: t({ zh: "也叫穿刺 · skewer", en: "a pin turned around" }),
         paragraphs: [
           t({
             zh: "**像倒过来的牵制：值钱的子在前面，便宜的子在后面。**你攻击前面的大子，它只好让开，后面的子就被吃掉了。英文 skewer 是「烤串的签子」，一根签子穿过两块肉，很形象。",
@@ -159,7 +159,10 @@ const tacticsChessPage = {
       {
         id: "discovered-attack",
         name: t({ zh: "闪击", en: "Discovered attack" }),
-        other: t({ zh: "让开一条线 · discovered attack", en: "闪击" }),
+        other: t({
+          zh: "让开一条线 · discovered attack",
+          en: "one piece unmasks another",
+        }),
         paragraphs: [
           t({
             zh: "**前面的子一闪开，后面的子突然打出去。**这一步其实有两个威胁：让开路的子自己也能去攻击别的子（最好是将军），后面那个子沿着让开的线攻击另一个子。",
@@ -190,7 +193,10 @@ const tacticsChessPage = {
       {
         id: "double-check",
         name: t({ zh: "双将", en: "Double check" }),
-        other: t({ zh: "两个子同时将军 · double check", en: "双将" }),
+        other: t({
+          zh: "两个子同时将军 · double check",
+          en: "two checks at once",
+        }),
         paragraphs: [
           t({
             zh: "**两个子同时将军。**这是最凶的闪击：让开路的子自己将军，后面的子也将军。",
@@ -223,7 +229,7 @@ const tacticsChessPage = {
         name: t({ zh: "消除保护", en: "Removing the defender" }),
         other: t({
           zh: "也叫消除防御 · removing the defender",
-          en: "also called undermining · 消除保护",
+          en: "also called undermining",
         }),
         paragraphs: [
           t({
@@ -255,7 +261,10 @@ const tacticsChessPage = {
       {
         id: "trapped-piece",
         name: t({ zh: "困子", en: "Trapped piece" }),
-        other: t({ zh: "让对方的子无路可逃 · trapped piece", en: "困子" }),
+        other: t({
+          zh: "让对方的子无路可逃 · trapped piece",
+          en: "no way out",
+        }),
         paragraphs: [
           t({
             zh: "**一个子被攻击，却没有一个安全的格子可以逃。**它只能被吃掉，或者换掉一个便宜的子。",
@@ -298,7 +307,10 @@ const tacticsChessPage = {
     answerLabel: t({ zh: "答案", en: "Answer" }),
     sourceLabel: t({ zh: "题目来自 lichess 谜题", en: "Puzzle from lichess" }),
     find: {
-      heading: t({ zh: "下棋时怎么找战术", en: "How to find tactics in your games" }),
+      heading: t({
+        zh: "下棋时怎么找战术",
+        en: "How to find tactics in your games",
+      }),
       paragraphs: [
         t({
           zh: "每走一步之前，花几秒钟按这个顺序看一遍：**将军**、**吃子**、**威胁**。先看自己有哪些将军的走法，再看能吃什么，最后看哪一步能同时攻击两样东西。很多棋手都用这个检查顺序，因为最强的招数往往就藏在这三类里。",
