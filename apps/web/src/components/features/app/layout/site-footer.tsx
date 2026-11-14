@@ -65,6 +65,12 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/checkmates/xiangqi">
                 {c.footer.checkmates}
               </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/checkmates/chess">
+                {c.footer.chessCheckmates}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/tactics/chess">
+                {c.footer.chessTactics}
+              </LocalizedLink>
               <LocalizedLink className={linkClassName} to="/puzzles">
                 {c.footer.puzzles}
               </LocalizedLink>
@@ -78,6 +84,9 @@ export function SiteFooter() {
             <FooterColumn title={c.footer.families.value}>
               <LocalizedLink className={linkClassName} to="/xiangqi-for-kids">
                 {c.footer.kids}
+              </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/chess-for-kids">
+                {c.footer.chessKids}
               </LocalizedLink>
               <LocalizedLink className={linkClassName} to="/for-parents">
                 {c.footer.parents}
