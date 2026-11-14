@@ -266,7 +266,7 @@ const chessTermsPage = {
         id: "fools-mate",
         word: "Fool's mate",
         text: t({
-          zh: "最快的将死：1.f3 e5 2.g4 Qh4#，白方只走了两步就被将死。只有白方连走两步坏棋才会出现，所以叫「愚者」，也叫愚人杀法。见[学者杀法和愚人杀法](/checkmates/chess/scholars-mate#fools-mate)。",
+          zh: "最快的将死：1.f3 e5 2.g4 Qh4#，白方只走了两步就被将死。只有白方连走两步坏棋才会出现，所以叫「愚人杀法」，也叫愚者自将。见[学者杀法和愚人杀法](/checkmates/chess/scholars-mate#fools-mate)。",
           en: "The fastest checkmate: 1.f3 e5 2.g4 Qh4# — White is mated after two moves. It only happens after two bad moves by White, hence the name. See [Scholar's mate and Fool's mate](/checkmates/chess/scholars-mate#fools-mate).",
         }),
       },

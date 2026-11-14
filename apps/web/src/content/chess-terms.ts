@@ -144,7 +144,7 @@ export const TERM_CN: Record<string, string> = {
   fide: "国际棋联（国际象棋联合会）", // i18n-keep: Chinese name, shown on the Chinese page only
   "fifty-move-rule": "50 步规则", // i18n-keep: Chinese name, shown on the Chinese page only
   file: "直线（列）", // i18n-keep: Chinese name, shown on the Chinese page only
-  "fools-mate": "愚者自将（两步杀）", // i18n-keep: Chinese name, shown on the Chinese page only
+  "fools-mate": "愚人杀法（愚者自将、两步杀）", // i18n-keep: Chinese name, shown on the Chinese page only
   fork: "双攻（也叫捉双、双重攻击）", // i18n-keep: Chinese name, shown on the Chinese page only
   gambit: "弃兵开局", // i18n-keep: Chinese name, shown on the Chinese page only
   grandmaster: "国际特级大师", // i18n-keep: Chinese name, shown on the Chinese page only
