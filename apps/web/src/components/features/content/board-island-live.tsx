@@ -430,7 +430,12 @@ export default function BoardIslandLive({
               ? false
               : current.over
                 ? null
-                : { variant, fen: positionFen(current), side: current.turn }
+                : {
+                    variant,
+                    fen: positionFen(current),
+                    // A defence: the reader plays on with the side they defended.
+                    side: mode.kind === "defend" ? solver : current.turn,
+                  }
           }
           kind={mode.kind}
           message={message}
