@@ -94,7 +94,7 @@ export const TACTIC_FIGURES: Record<TacticId, Figure> = {
     variant: "chess",
     fen: "4k3/7q/3N4/8/8/3B4/5PPP/6K1 b - - 0 1",
     lastMove: { from: sq("e4"), to: sq("d6") },
-    marks: [arrow("d6", "e8", "blue"), arrow("d3", "h7"), ring("h7")],
+    marks: [arrow("d6", "e8"), arrow("d3", "h7"), ring("h7")],
   },
   // Knight and rook both give check: only the king can move.
   "double-check": {

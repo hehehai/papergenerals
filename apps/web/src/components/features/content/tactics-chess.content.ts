@@ -46,8 +46,8 @@ const tacticsChessPage = {
           en: "“Winning a piece” means coming out ahead in the trade. Most people count like this: pawn 1, knight and bishop 3 each, rook 5, queen 9; the king can't be traded at all — lose it and you lose the game. Not sure yet how the pieces move? Read [the rules of chess](/rules/chess) first.",
         }),
         t({
-          zh: "图里的**橙色箭头**是进攻的路线，**红色圈**是要被吃掉（或被将军）的子，**蓝色**是帮对方挡住或看住某个子的那一方。每道题都是**白方先走**，题下面有提示和答案（先别偷看！），还能从题目局面接着和电脑下。",
-          en: "In the diagrams, **orange arrows** are the attacking lines, **red rings** the pieces about to be captured (or the king in check), and **blue** marks show what is stuck or guarding. In every puzzle **White moves first**; a hint and the answer are folded under the board (no peeking!), and you can play on from the puzzle against the computer.",
+          zh: "图里的**橙色箭头**是进攻的路线，**红色圈**是要被吃掉（或被将军）的子，**蓝色**是被困住不能动的子，或者正在保护别的子的路线。每道题都是**白方先走**，题下面有提示和答案（先别偷看！），还能从题目局面接着和电脑下。",
+          en: "In the diagrams, **orange arrows** are the attacking lines, **red rings** the pieces about to be captured (or the king in check), and **blue** marks a piece that is stuck, or a line that guards another piece. In every puzzle **White moves first**; a hint and the answer are folded under the board (no peeking!), and you can play on from the puzzle against the computer.",
         }),
       ],
     },
