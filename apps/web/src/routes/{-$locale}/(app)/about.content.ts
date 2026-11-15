@@ -143,8 +143,8 @@ const aboutPageContent = {
         en: "How it’s made: the piece characters, stickers and doodles are drawn in code, stroke by stroke, in colored pencil style, with no stock pictures; their designs and drawing code were written by AI and reviewed by the maker. The computer opponents for both games are engines written for the site, the teachers’ voices are made with text-to-speech, the sound effects are free CC0 recordings, and the site runs on Cloudflare. Most of the site's code was written by AI; the maker designs, reviews and runs it.",
       }),
       checks: t({
-        zh: "棋理怎么核对：合不合规则，以网站下棋用的走法生成器为准，规则页、杀法、名局和每道题的每一步都用它检查过。页面上说一步棋「好」或「不好」的地方，国际象棋用 Stockfish 核对，中国象棋用 Pikafish 和象棋云库（chessdb.cn）核对，不用我们给人机对战写的引擎；历史事实至少对照两个来源。发现错误，请写信到 york@papergenerals.com。",
-        en: "How the chess is checked: what is legal comes from the move generator our games run on, and every move on the rules, checkmate and famous-game pages and in every puzzle is checked with it. Wherever a page calls a move good or bad, chess is checked with Stockfish and xiangqi with Pikafish and the chessdb.cn cloud library — not with the engine we wrote for our computer opponent. Historical facts are checked against at least two sources. Spotted a mistake? Write to york@papergenerals.com.",
+        zh: "棋理怎么核对：合不合规则，以网站下棋用的走法生成器为准，规则页、杀法、名局和每道题的每一步都用它检查过。页面上说一步棋「好」或「不好」的地方，国际象棋用 Stockfish 核对，中国象棋用 Pikafish 和象棋云库（chessdb.cn）核对，不用本站人机对战用的引擎；历史事实至少对照两个来源。发现错误，请写信到 york@papergenerals.com。",
+        en: "How the chess is checked: what is legal comes from the move generator our games run on, and every move on the rules, checkmate and famous-game pages and in every puzzle is checked with it. Wherever a page calls a move good or bad, chess is checked with Stockfish and xiangqi with Pikafish and the chessdb.cn cloud library, not with the engine behind the site's computer opponent. Historical facts are checked against at least two sources. Spotted a mistake? Write to york@papergenerals.com.",
       }),
       links: t({ zh: "作者的主页：", en: "The maker’s pages:" }),
       legal: t({
