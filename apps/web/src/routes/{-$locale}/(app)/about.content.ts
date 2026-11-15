@@ -139,8 +139,8 @@ const aboutPageContent = {
         en: "Why: the idea is simple — chess and xiangqi drawn on a page of a notebook, so that learning and playing feel as easy as doodling with a friend. It is made for kids and parents first, and for any grown-up who wants a relaxed game — so it is free, nothing to download, and no account needed. A room link is all a friend needs to join, so a grandparent and a grandchild can play from different cities.",
       }),
       how: t({
-        zh: "怎么做的：棋子角色、贴纸和涂鸦都是用代码一笔一笔「画」出来的彩铅风格，没有用现成的图片；两种棋的电脑对手是自己写的引擎；小老师的配音用语音合成生成，音效来自免费的 CC0 素材。网站运行在 Cloudflare 上。",
-        en: "How it’s made: the piece characters, stickers and doodles are drawn in code, stroke by stroke, in colored pencil style — no stock pictures. The computer opponents for both games are engines written for the site, the teachers’ voices are made with text-to-speech, and the sound effects are free CC0 recordings. The site runs on Cloudflare.",
+        zh: "怎么做的：棋子角色、贴纸和涂鸦都是用代码一笔一笔「画」出来的彩铅风格，没有用现成的图片；棋子的造型和绘制代码由 AI 编写，作者审定。两种棋的电脑对手是自己写的引擎；小老师的配音用语音合成生成，音效来自免费的 CC0 素材。网站运行在 Cloudflare 上。",
+        en: "How it’s made: the piece characters, stickers and doodles are drawn in code, stroke by stroke, in colored pencil style — no stock pictures; the piece designs and the drawing code were written by AI and reviewed by the maker. The computer opponents for both games are engines written for the site, the teachers’ voices are made with text-to-speech, and the sound effects are free CC0 recordings. The site runs on Cloudflare.",
       }),
       checks: t({
         zh: "棋理怎么核对：合不合规则，以网站下棋用的走法生成器为准，规则页、杀法、名局和每道题的每一步都用它检查过。页面上说一步棋「好」或「不好」的地方，国际象棋用 Stockfish 核对，中国象棋用 Pikafish 和象棋云库（chessdb.cn）核对，不用我们给人机对战写的引擎；历史事实至少找两个来源。发现错误，请写信到 york@papergenerals.com。",
