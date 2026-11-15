@@ -66,6 +66,7 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
 
   return (
     <ArticleLayout
+      byline="puzzles"
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },
         { name: ui.crumbs.learn.value, path: "/learn" },

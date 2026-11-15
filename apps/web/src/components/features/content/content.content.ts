@@ -11,12 +11,55 @@ const contentUi = {
       printables: t({ zh: "打印资料", en: "Printables" }),
       tactics: t({ zh: "国际象棋战术", en: "Chess tactics" }),
     },
-    byline: insert(
-      t({
-        zh: "作者 {{name}} · 着法和局面都用我们自己的规则引擎检查过",
-        en: "By {{name}} · every move and position checked by our own rules engine",
-      })
-    ),
+    /**
+     * The byline: who wrote it, and how the chess on the page was checked
+     * — only what was really done for that page (threads/45; the engine
+     * records are in the threads named in docs/内容页开发.md §3).
+     */
+    bylines: {
+      // legality only (rules pages, checkmate patterns, kids' guides, glossary)
+      rules: insert(
+        t({
+          zh: "作者 {{name}} · 着法和局面都用网站下棋用的走法生成器检查过",
+          en: "By {{name}} · every move and position checked with the move generator our games run on",
+        })
+      ),
+      // chess pages that say a move is good or bad (Stockfish)
+      stockfish: insert(
+        t({
+          zh: "作者 {{name}} · 着法用走法生成器检查过，好坏用 Stockfish 核对过",
+          en: "By {{name}} · moves checked with our move generator, good and bad moves with Stockfish",
+        })
+      ),
+      // xiangqi famous games (Pikafish and chessdb.cn)
+      pikafish: insert(
+        t({
+          zh: "作者 {{name}} · 着法用走法生成器检查过，好坏用 Pikafish 和象棋云库核对过",
+          en: "By {{name}} · moves checked with our move generator, good and bad moves with Pikafish and the chessdb.cn cloud library",
+        })
+      ),
+      // both games (piece values)
+      engines: insert(
+        t({
+          zh: "作者 {{name}} · 着法用走法生成器检查过，好坏用 Stockfish（国际象棋）和 Pikafish（中国象棋）核对过",
+          en: "By {{name}} · moves checked with our move generator, good and bad moves with Stockfish (chess) and Pikafish (xiangqi)",
+        })
+      ),
+      // king and rook (the Lichess tablebase)
+      tablebase: insert(
+        t({
+          zh: "作者 {{name}} · 着法用走法生成器检查过，步数用 Lichess 残局库核对过",
+          en: "By {{name}} · moves checked with our move generator, move counts with the Lichess endgame tablebase",
+        })
+      ),
+      // daily puzzles
+      puzzles: insert(
+        t({
+          zh: "作者 {{name}} · 每道题都用走法生成器逐步检查过",
+          en: "By {{name}} · every puzzle checked move by move with our move generator",
+        })
+      ),
+    },
     bylinePlain: insert(t({ zh: "作者 {{name}}", en: "By {{name}}" })),
     toc: t({ zh: "这一页讲什么", en: "On this page" }),
     colon: t({ zh: "：", en: ": " }),

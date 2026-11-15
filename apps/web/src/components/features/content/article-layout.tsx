@@ -23,6 +23,15 @@ import { figureVariant } from "./content-figure";
 import { LINK_CLASS } from "./rich-text";
 import { H3, LEAD, META, PROSE_SM } from "./typography";
 
+export type Byline =
+  | "rules"
+  | "stockfish"
+  | "pikafish"
+  | "engines"
+  | "tablebase"
+  | "puzzles"
+  | "plain";
+
 export interface Crumb {
   name: string;
   path: LocalizedTo;
@@ -39,7 +48,7 @@ export function ArticleLayout({
   about,
   toc,
   kind = "article",
-  byline = "engine",
+  byline = "rules",
   titleClassName = "",
   children,
 }: {
@@ -64,8 +73,13 @@ export function ArticleLayout({
    * its CollectionPage / LearningResource.
    */
   kind?: "article" | "collection" | "page";
-  /** "engine": 「着法和局面都用规则引擎检查过」 (pages with positions); "plain": the author only. */
-  byline?: "engine" | "plain";
+  /**
+   * How the chess on the page was checked (content-ui `bylines`): "rules"
+   * legality only; "stockfish" / "pikafish" / "engines" good and bad moves
+   * too; "tablebase" move counts; "puzzles" every puzzle; "plain" the
+   * author only (pages without positions). Only what was really done.
+   */
+  byline?: Byline;
   /** Extra classes of the H1 (line breaking of a long title). */
   titleClassName?: string;
   children: ReactNode;
@@ -131,7 +145,7 @@ export function ArticleLayout({
           className={`mt-4 flex flex-col gap-y-1 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 ${META}`}
         >
           <span>
-            {(byline === "engine" ? c.byline : c.bylinePlain)({
+            {(byline === "plain" ? c.bylinePlain : c.bylines[byline])({
               name: (
                 <LocalizedLink
                   className={LINK_CLASS}

@@ -112,6 +112,7 @@ export function TacticsChessPage() {
   };
   return (
     <ArticleLayout
+      byline="stockfish"
       about={[gameThing("chess")]}
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },
@@ -204,6 +205,7 @@ export function TacticsForkPage() {
   };
   return (
     <ArticleLayout
+      byline="stockfish"
       about={[gameThing("chess")]}
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },

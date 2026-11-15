@@ -184,6 +184,7 @@ export function PieceValuesPage() {
   };
   return (
     <ArticleLayout
+      byline="engines"
       about={[gameThing("chess"), gameThing("xiangqi")]}
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },

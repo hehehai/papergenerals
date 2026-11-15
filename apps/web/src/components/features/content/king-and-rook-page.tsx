@@ -148,6 +148,7 @@ export function KingAndRookPage() {
 
   return (
     <ArticleLayout
+      byline="tablebase"
       about={[gameThing("chess")]}
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },

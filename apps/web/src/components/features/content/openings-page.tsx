@@ -109,6 +109,7 @@ export function OpeningsChessPage() {
   };
   return (
     <ArticleLayout
+      byline="stockfish"
       about={[gameThing("chess")]}
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },

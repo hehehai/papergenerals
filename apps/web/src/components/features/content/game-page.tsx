@@ -166,6 +166,7 @@ export function FamousGamePage({
   ];
   return (
     <ArticleLayout
+      byline={game.variant === "chess" ? "stockfish" : "pikafish"}
       about={[
         gameThing(game.variant === "chess" ? "chess" : "xiangqi"),
         ...game.people.map((p) => ({
