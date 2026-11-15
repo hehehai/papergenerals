@@ -36,7 +36,11 @@ export function ChessIcon({ type }: { type: ChessPieceType }) {
 }
 
 /** A red xiangqi disc with its character (the classic pieces). */
-export function XiangqiIcon({ type }: { type: keyof (typeof PIECE_NAMES)["r"] }) {
+export function XiangqiIcon({
+  type,
+}: {
+  type: keyof (typeof PIECE_NAMES)["r"];
+}) {
   return (
     <span
       aria-hidden="true"

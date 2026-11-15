@@ -117,14 +117,15 @@ function PieceTable({
   variant: Extract<Variant, "xiangqi" | "chess">;
   text: PieceTableText;
 }) {
-  const cols: { key: keyof Omit<PieceRow, "type" | "name">; label: string }[] = [
-    { key: "count", label: text.columns.count },
-    { key: "move", label: text.columns.move },
-    { key: "capture", label: text.columns.capture },
-    ...(text.columns.points
-      ? [{ key: "points" as const, label: text.columns.points }]
-      : []),
-  ];
+  const cols: { key: keyof Omit<PieceRow, "type" | "name">; label: string }[] =
+    [
+      { key: "count", label: text.columns.count },
+      { key: "move", label: text.columns.move },
+      { key: "capture", label: text.columns.capture },
+      ...(text.columns.points
+        ? [{ key: "points" as const, label: text.columns.points }]
+        : []),
+    ];
   return (
     <ArticleSection heading={text.heading} id={TABLE_ID}>
       <p className={`mt-4 ${PROSE}`}>

@@ -6,11 +6,7 @@
  * and quick sums. Server-rendered (docs/内容页开发.md); Article +
  * BreadcrumbList from ArticleLayout.
  */
-import {
-  boardFromFen,
-  notation,
-  wxfNotation,
-} from "@papergenerals/game";
+import { boardFromFen, notation, wxfNotation } from "@papergenerals/game";
 import { useIntlayer, useLocale } from "react-intlayer";
 import {
   CHESS_VALUES,
