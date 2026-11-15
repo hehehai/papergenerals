@@ -7,6 +7,32 @@ export const site = {
     "Chess and xiangqi (Chinese chess) on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
   descriptionZh:
     "画在笔记本上的中国象棋和国际象棋，免费、打开浏览器就能玩：和电脑练、发个链接约朋友对弈、跟小老师一步一步学规则、亲手画棋子。",
+  /**
+   * One sentence: what the site is (Organization / WebSite `description` in
+   * the structured data). Brand name + "chess and xiangqi" together, so
+   * search engines and AI assistants don't mix us up with other things
+   * called Paper Generals.
+   */
+  summary:
+    "Paper Generals is a free website for playing and learning chess and xiangqi (Chinese chess), made for kids and families.",
+  summaryZh:
+    "纸上谈兵（Paper Generals）是一个免费的下棋、学棋网站，可以下国际象棋和中国象棋，做给小朋友和家人。",
+  /**
+   * `disambiguatingDescription` (structured data): a mobile game with the
+   * same English name came out in November 2026. Neutral: we only say we are
+   * not related (same words as the FAQ answer).
+   */
+  disambiguation:
+    "A free website for playing and learning chess and xiangqi (Chinese chess). Not related to the mobile game Paper Generals: Drawn to War.",
+  disambiguationZh:
+    "免费的国际象棋和中国象棋网站，可以在网页上下棋、学棋。和手机游戏 Paper Generals: Drawn to War 没有关系。",
+  /**
+   * The site's own accounts elsewhere (Organization `sameAs`). The maker's
+   * personal pages are `authorLinks` (they belong to the Person).
+   */
+  officialLinks: [
+    { name: "itch.io", url: "https://papergenerals.itch.io/" },
+  ],
   tagline: [
     "Chess and Chinese chess, doodled on notebook paper",
     "纸上谈兵，落子无悔",

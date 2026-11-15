@@ -44,7 +44,8 @@ function image(name: OgImage, locale: AppLocale, caption?: string) {
 
 /**
  * The person who makes the site (site.maker): the Organization's founder.
- * `sameAs`: their own pages (GitHub, X); `email`: the site's contact address.
+ * `url`: the about page's 「作者」 section (/about#maker); `sameAs`: their
+ * own pages (GitHub, X); `email`: the site's contact address.
  */
 export function personSchema(): Schema {
   return {
@@ -58,9 +59,11 @@ export function personSchema(): Schema {
 }
 
 /**
- * The site (every page, from the root head). No `sameAs` while the site has
- * no official accounts of its own: the maker's personal pages belong to the
- * founder (Person), not to the site.
+ * The site (every page, from the root head; one Organization for both
+ * languages, so its words are English). `sameAs`: the site's own accounts
+ * (site.officialLinks); the maker's personal pages belong to the founder
+ * (Person), not to the site. `disambiguatingDescription`: not the mobile
+ * game with the same English name (docs/SEO.md §3).
  */
 export function organizationSchema(): Schema {
   return {
@@ -70,6 +73,8 @@ export function organizationSchema(): Schema {
     name: site.siteName,
     alternateName: site.nameZh,
     url: site.url,
+    description: site.summary,
+    disambiguatingDescription: site.disambiguation,
     logo: {
       "@type": "ImageObject",
       url: `${site.url}/icons/icon-512.png`,
@@ -84,6 +89,7 @@ export function organizationSchema(): Schema {
       availableLanguage: ["English", "Chinese"],
     },
     founder: personSchema(),
+    sameAs: site.officialLinks.map((link) => link.url),
   };
 }
 
@@ -96,7 +102,9 @@ export function websiteSchema(locale: AppLocale): Schema {
     name: locale === "en" ? site.name : site.nameZh,
     alternateName: locale === "en" ? site.nameZh : site.name,
     url: absoluteUrl("/", locale),
-    description: locale === "en" ? site.description : site.descriptionZh,
+    description: locale === "en" ? site.summary : site.summaryZh,
+    disambiguatingDescription:
+      locale === "en" ? site.disambiguation : site.disambiguationZh,
     inLanguage: IN_LANGUAGE[locale],
     publisher: { "@id": ORG_ID },
   };

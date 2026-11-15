@@ -20,8 +20,8 @@ const aboutPageContent = {
       en: "纸上谈兵 · Chinese chess and chess drawn on notebook paper",
     }),
     intro: t({
-      zh: "纸上谈兵是一款画在笔记本纸上的棋：中国象棋和国际象棋都能下。棋盘是铅笔描的格子，棋子是彩色铅笔涂出来的小人——你也可以亲手画一套自己的棋子，然后发一个链接，约朋友来下一盘。",
-      en: "Paper Generals is chess and xiangqi (Chinese chess) drawn on a page of a notebook. The board is a grid traced in pencil and the pieces are little colored-pencil characters — you can even draw a whole set yourself, then send a friend a link and play a game.",
+      zh: "纸上谈兵（英文名 Paper Generals）是一个免费的国际象棋和中国象棋网站，打开网页就能下棋、学棋，首先是做给小朋友和家人的。整个画面画在笔记本纸上：棋盘是铅笔描的格子，棋子是彩色铅笔涂出来的小人——你也可以亲手画一套自己的棋子，然后发一个链接，约朋友来下一盘。",
+      en: "Paper Generals (纸上谈兵 in Chinese) is a free website for playing and learning chess and xiangqi (Chinese chess), made for kids and families first. Everything is drawn on a page of a notebook: the board is a grid traced in pencil and the pieces are little colored-pencil characters — you can even draw a whole set yourself, then send a friend a link and play a game.",
     }),
     howTitle: t({ zh: "怎么玩", en: "How to play" }),
     how: {

@@ -44,6 +44,16 @@ const faqPageContent = {
             more: "/about",
           },
           {
+            question: t({
+              zh: "纸上谈兵和手游 Paper Generals: Drawn to War 是一回事吗？",
+              en: "Is Paper Generals the same as the mobile game Paper Generals: Drawn to War?",
+            }),
+            answer: t({
+              zh: "不是。我们是在网页上下国际象棋和中国象棋的网站 papergenerals.com，和那款同样叫 Paper Generals 的手机游戏没有任何关系，只是英文名字相同。我们的中文名是「纸上谈兵」。",
+              en: "No. We are papergenerals.com, a website for playing and learning chess and xiangqi (Chinese chess) in the browser. We have no connection with that mobile game; the two only share an English name.",
+            }),
+          },
+          {
             question: t({ zh: "要花钱吗？", en: "Is it free?" }),
             answer: t({
               zh: "不用花钱。和朋友下棋、人机对战、新手教程、棋子工坊都是免费的。只有「AI 润色」（让 AI 照着你画的线稿重新画一张彩铅插画）需要登录，并且每天有次数限制。",
