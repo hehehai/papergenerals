@@ -263,12 +263,12 @@ const xiangqiForKidsPage = {
       },
       {
         q: t({
-          zh: "象棋谁先走？要让孩子执红吗？",
-          en: "Who moves first in xiangqi?",
+          zh: "孩子执红还是执黑？",
+          en: "Should my child play Red or Black?",
         }),
         a: t({
-          zh: "红方先走。刚开始让孩子执红，先走的一方会觉得自己是主角。",
-          en: "Red moves first, so let your child play Red at the start — moving first feels good.",
+          zh: "刚开始让孩子执红。象棋红方先走，孩子会觉得自己是主角。",
+          en: "Let your child play Red at the start. Red moves first in xiangqi, which feels good.",
         }),
       },
       {

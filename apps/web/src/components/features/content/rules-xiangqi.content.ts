@@ -547,8 +547,8 @@ const rulesXiangqiPage = {
           en: "What is the strongest piece in xiangqi?",
         }),
         a: t({
-          zh: "车。它横竖直走、想走多远走多远，俗话说「一车十子寒」。按常用的[分值](/chess-piece-values)，车值 9 分，比一马一炮加起来还多。",
-          en: "The Chariot (车). It moves any distance along a line, like a rook in chess. On the usual [point scale](/chess-piece-values) it is worth 9 — more than a Horse and a Cannon together.",
+          zh: "车。它横竖直走、想走多远走多远，俗话说「一车十子寒」。按常用的[分值](/chess-piece-values#xiangqi)，车值 9 分，比一马一炮加起来还多。",
+          en: "The Chariot (车). It moves any distance along a line, like a rook in chess. On the usual [point scale](/chess-piece-values#xiangqi) it is worth 9 — more than a Horse and a Cannon together.",
         }),
       },
       {
@@ -607,7 +607,7 @@ const rulesXiangqiPage = {
           en: "Is xiangqi harder than chess?",
         }),
         a: t({
-          zh: "两种棋不一样，很难简单排高低。象棋的棋盘更大（90 个点，国际象棋 64 格），有蹩马腿，炮要隔一个子才能吃；国际象棋有后，还有王车易位、吃过路兵、升变三条特别规则。觉得哪个难，因人而异；两种棋的区别逐条见[这一页](/xiangqi-vs-chess)。",
+          zh: "两种棋不一样，很难简单排高低。象棋的棋盘更大（90 个点，国际象棋 64 格），有蹩马腿，炮要隔一个子才能吃；国际象棋有后，还有王车易位、吃过路兵、升变三条特别规则。觉得哪个难，因人而异；两种棋的区别逐条见[象棋和国际象棋有什么不同](/xiangqi-vs-chess)。",
           en: "They are different rather than easy to rank. Xiangqi has a bigger board (90 points against chess's 64 squares), a Horse that can be blocked and a Cannon that captures by jumping; chess has the queen and three special rules — castling, en passant and promotion. Which feels harder depends on the player; [xiangqi vs chess](/xiangqi-vs-chess) goes through the differences one by one.",
         }),
       },

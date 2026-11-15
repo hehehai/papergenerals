@@ -408,7 +408,7 @@ const rulesChessPage = {
         }),
         points: t({
           zh: "大约值几分",
-          en: "Points (about)",
+          en: "Points (roughly)",
         }),
       },
       kingPoints: t({ zh: "无价", en: "Priceless" }),

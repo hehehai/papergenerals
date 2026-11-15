@@ -317,7 +317,7 @@ const chessForKidsPage = {
           en: "Does my child need to read to learn chess?",
         }),
         a: t({
-          zh: "不用。课程的每一步都有小老师配音，走错了网站会说出原因。",
+          zh: "能。课程的每一步都有小老师配音，走错了网站会说出原因。",
           en: "No. Every step of our lesson is read aloud by the little teachers, and a wrong move is explained on screen.",
         }),
       },

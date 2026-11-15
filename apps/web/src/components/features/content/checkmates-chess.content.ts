@@ -503,8 +503,8 @@ const checkmatesChessPage = {
           en: "Can a lone king checkmate?",
         }),
         a: t({
-          zh: "不能。王不能走到对方王旁边，所以王自己永远将不了军；双方都只剩王就是和棋。至少还要一个车或后，配合自己的王。",
-          en: "No. A king can never step next to the other king, so it can never give check on its own, and two bare kings are a draw. You need at least a rook or a queen working with your king.",
+          zh: "不能。王不能走到对方王旁边，所以王自己永远将不了军；双方都只剩王就是和棋。想逼着将死只剩一个王的对方，最少要一个后或一个车，或者两个象、一象一马，再配合自己的王；只有一个象或一个马是将不死的。",
+          en: "No. A king can never step next to the other king, so it can never give check on its own, and two bare kings are a draw. To force mate against a lone king you need at least a queen or a rook — or two bishops, or a bishop and a knight — working with your king; a single bishop or knight can't do it.",
         }),
       },
       {
@@ -513,8 +513,8 @@ const checkmatesChessPage = {
           en: "Can king and rook always checkmate a lone king?",
         }),
         a: t({
-          zh: "能，只要车不被吃掉。双方都走最好的着法时最多 16 步；办法见[王车杀单王](/endgames/chess/king-and-rook)。",
-          en: "Yes, as long as the rook can't be captured. With best play it takes at most 16 moves; [king and rook checkmate](/endgames/chess/king-and-rook) shows how.",
+          zh: "能，只要车不被白白吃掉、也别走成逼和。双方都走最好的着法时最多 16 步；办法见[王车杀单王](/endgames/chess/king-and-rook)。",
+          en: "Yes, as long as the rook isn't lost and you don't stalemate. With best play it takes at most 16 moves; [king and rook checkmate](/endgames/chess/king-and-rook) shows how.",
         }),
       },
       {
@@ -543,8 +543,8 @@ const checkmatesChessPage = {
           en: "Can you checkmate a king in the middle of the board?",
         }),
         a: t({
-          zh: "能，只要有足够的子把王身边的八个格子都封住。只有一个车或一个后加自己的王时，必须先把王赶到边上。",
-          en: "Yes, if enough pieces cover all eight squares around it. With only a rook or a queen and your king, you have to drive the enemy king to the edge first.",
+          zh: "能，只要王正被将军，身边的八个格子又都被看住或者被它自己的子占着。只有一个车或一个后加自己的王时，必须先把王赶到边上。",
+          en: "Yes, if the king is in check and all eight squares around it are covered or blocked by its own pieces. With only a rook or a queen and your king, you have to drive the enemy king to the edge first.",
         }),
       },
     ],

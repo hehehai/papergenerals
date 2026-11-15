@@ -19,7 +19,8 @@ export const site = {
     "纸上谈兵（Paper Generals）是一个免费的下棋、学棋网站，可以下国际象棋和中国象棋，做给小朋友和家人。",
   /**
    * `disambiguatingDescription` (structured data): a mobile game with the
-   * same English name came out in November 2026. Neutral: we only say we are
+   * same English name (Paper Generals: Drawn to War, Google Play and the App
+   * Store, from October 2026). Neutral: we only say we are
    * not related (same words as the FAQ answer).
    */
   disambiguation:

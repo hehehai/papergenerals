@@ -31,8 +31,8 @@ const kingAndRookPage = {
       en: "How to Checkmate with King and Rook",
     }),
     lead: t({
-      zh: "王车杀单王的办法：用车把对方的王圈在一个「盒子」里，一步步把盒子缩小，再把自己的王走过来和它面对面，在棋盘边上用车将死。王车对单王**一定能赢**，双方都走最好的着法时最多 16 步。国际象棋（台湾叫西洋棋）常常下到只剩这几个子，可是很多小朋友赶来赶去，走了几十步也没将死，最后还逼和了。这一页把这个好记的**盒子法**分成四步讲，学会以后，还可以直接从下面的局面和电脑下，练到熟。最后一节讲**王后杀王**，更快，但更容易逼和。",
-      en: "To checkmate with king and rook, use the rook to fence the enemy king into a box, make the box smaller step by step, bring your own king up to face it, and mate with the rook on the edge of the board. King and rook **always beat a lone king**: with best play on both sides it takes at most 16 moves. Games often come down to exactly this, yet many players chase the king around for dozens of moves without mating it, and some end up in stalemate. This page teaches that easy-to-remember **box method** in four steps; then practise against the computer straight from the positions below. The last section covers **king and queen**, which is faster but even easier to stalemate.",
+      zh: "王车杀单王的办法：用车把对方的王圈在一个「盒子」里，一步步把盒子缩小，再把自己的王走过来顶住它（多半是两个王面对面、中间隔一格），在棋盘边上用车将死。王车对单王**一定能赢**，双方都走最好的着法时最多 16 步。国际象棋（台湾叫西洋棋）常常下到只剩这几个子，可是很多小朋友赶来赶去，走了几十步也没将死，最后还逼和了。这一页把这个好记的**盒子法**分成四步讲，学会以后，还可以直接从下面的局面和电脑下，练到熟。最后一节讲**王后杀王**，更快，但更容易逼和。",
+      en: "To checkmate with king and rook, use the rook to fence the enemy king into a box, make the box smaller step by step, bring your own king up against it (usually face to face, one square apart), and mate with the rook on the edge of the board. King and rook **always beat a lone king**: with best play on both sides it takes at most 16 moves. Games often come down to exactly this, yet many players chase the king around for dozens of moves without mating it, and some end up in stalemate. This page teaches that easy-to-remember **box method** in four steps; then practise against the computer straight from the positions below. The last section covers **king and queen**, which is faster but even easier to stalemate.",
     }),
     sections: [
       {
