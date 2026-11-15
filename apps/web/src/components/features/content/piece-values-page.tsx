@@ -8,9 +8,7 @@
  */
 import {
   boardFromFen,
-  type ChessPieceType,
   notation,
-  PIECE_NAMES,
   wxfNotation,
 } from "@papergenerals/game";
 import { useIntlayer, useLocale } from "react-intlayer";
@@ -20,58 +18,18 @@ import {
   TRADE_QUESTIONS,
   XIANGQI_VALUES,
 } from "@/content/piece-values";
-import { chessGlyphSvgPaths, glyphHollow } from "@/game/chess-glyphs";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
+import { ChessIcon, XiangqiIcon } from "./piece-icons";
 import { Paragraphs, Rich } from "./rich-text";
 import { H3, H4, PROSE, PROSE_SM, SUMMARY } from "./typography";
 
 const PATH = "/chess-piece-values";
-const INK = "#b02a10";
 const CELL =
   "px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1 max-sm:before:mr-2 max-sm:before:font-cute max-sm:before:text-crayon-red max-sm:before:content-[attr(data-label)]";
-
-/** A white chess piece as on our boards (the classic silhouette). */
-function ChessIcon({ type }: { type: ChessPieceType }) {
-  const { fill, lines, dots } = chessGlyphSvgPaths(type);
-  const hollow = glyphHollow("r");
-  return (
-    <svg aria-hidden="true" className="size-10 shrink-0" viewBox="0 0 100 100">
-      <path
-        d={fill}
-        fill={hollow ? "#ffffff" : INK}
-        stroke={INK}
-        strokeLinejoin="round"
-        strokeWidth={4.5}
-      />
-      {lines && (
-        <path
-          d={lines}
-          fill="none"
-          stroke={INK}
-          strokeLinecap="round"
-          strokeWidth={3.5}
-        />
-      )}
-      {dots && <path d={dots} fill={INK} />}
-    </svg>
-  );
-}
-
-/** A red xiangqi disc with its character (the classic pieces). */
-function XiangqiIcon({ type }: { type: keyof (typeof PIECE_NAMES)["r"] }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[#b02a10] bg-white font-brush text-[1.45rem] text-[#b02a10] leading-none shadow-[inset_0_0_0_3px_#fff,inset_0_0_0_4px_rgb(176_42_16/0.55)]"
-    >
-      {PIECE_NAMES.r[type]}
-    </span>
-  );
-}
 
 function ValueTable({
   caption,

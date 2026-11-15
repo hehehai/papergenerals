@@ -382,6 +382,153 @@ const rulesXiangqiPage = {
         }),
       },
     },
+    /** 棋子一览 (rules-page.tsx PieceTable), before the first piece's section. */
+    pieces: {
+      heading: t({
+        zh: "棋子一览",
+        en: "The pieces at a glance",
+      }),
+      intro: t({
+        zh: "七种棋子先看一张表，下面每节再一个一个配图讲。",
+        en: "All seven pieces in one table first; the sections below take them one at a time, with a diagram each.",
+      }),
+      caption: t({
+        zh: "中国象棋的七种棋子（每方 16 个）",
+        en: "The seven xiangqi pieces (16 per side)",
+      }),
+      columns: {
+        piece: t({
+          zh: "棋子",
+          en: "Piece",
+        }),
+        count: t({
+          zh: "每方几个",
+          en: "Per side",
+        }),
+        move: t({
+          zh: "怎么走",
+          en: "How it moves",
+        }),
+        capture: t({
+          zh: "限制",
+          en: "Limits",
+        }),
+      },
+      rows: [
+        {
+          type: "K",
+          count: "1",
+          name: t({
+            zh: "帅 / 将",
+            en: "General (帅 / 将)",
+          }),
+          move: t({
+            zh: "沿着线走一格（上下左右）",
+            en: "One point along a line",
+          }),
+          capture: t({
+            zh: "不能出九宫；两个将帅不能照面",
+            en: "Never leaves the palace; must not face the other General",
+          }),
+        },
+        {
+          type: "A",
+          count: "2",
+          name: t({
+            zh: "仕 / 士",
+            en: "Advisor (仕 / 士)",
+          }),
+          move: t({
+            zh: "沿着九宫的斜线走一格",
+            en: "One point along the palace diagonals",
+          }),
+          capture: t({
+            zh: "不能出九宫",
+            en: "Never leaves the palace",
+          }),
+        },
+        {
+          type: "B",
+          count: "2",
+          name: t({
+            zh: "相 / 象",
+            en: "Elephant (相 / 象)",
+          }),
+          move: t({
+            zh: "斜着走两格（相走田）",
+            en: "Two points diagonally",
+          }),
+          capture: t({
+            zh: "不能过河；「田」字中间有子就过不去（塞象眼）",
+            en: "Can't cross the river; blocked if the point in between is taken",
+          }),
+        },
+        {
+          type: "N",
+          count: "2",
+          name: t({
+            zh: "马",
+            en: "Horse (马)",
+          }),
+          move: t({
+            zh: "先直走一格，再斜走一格（马走日）",
+            en: "One point straight, then one diagonally outward",
+          }),
+          capture: t({
+            zh: "第一步的点上有子就过不去（蹩马腿）",
+            en: "Blocked if the first point is taken (a hobbled leg)",
+          }),
+        },
+        {
+          type: "R",
+          count: "2",
+          name: t({
+            zh: "车",
+            en: "Chariot (车)",
+          }),
+          move: t({
+            zh: "横竖直走，几格都行",
+            en: "Any distance along a line",
+          }),
+          capture: t({
+            zh: "吃法和走法一样；不能跳过棋子",
+            en: "Captures the way it moves; can't jump",
+          }),
+        },
+        {
+          type: "C",
+          count: "2",
+          name: t({
+            zh: "炮",
+            en: "Cannon (炮)",
+          }),
+          move: t({
+            zh: "不吃子时和车一样走",
+            en: "Like a Chariot when not capturing",
+          }),
+          capture: t({
+            zh: "吃子时必须正好隔一个子（炮架）",
+            en: "Captures only by jumping exactly one piece (the screen)",
+          }),
+        },
+        {
+          type: "P",
+          count: "5",
+          name: t({
+            zh: "兵 / 卒",
+            en: "Soldier (兵 / 卒)",
+          }),
+          move: t({
+            zh: "往前走一格",
+            en: "One point forward",
+          }),
+          capture: t({
+            zh: "过河以后也能横走一格；不能后退；走到底也不升变",
+            en: "Sideways too after the river; never backward; never promotes",
+          }),
+        },
+      ],
+    },
     /** 快问快答 (quick-answers.tsx): only facts this page already states. */
     quick: [
       {

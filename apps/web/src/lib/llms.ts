@@ -379,6 +379,25 @@ function articles(locale: AppLocale): string[] {
       ...paras(sec.paragraphs),
     ]),
   ];
+  // 棋子一览 (rules pages): one line per piece
+  const pieceTable = (p: {
+    heading: unknown;
+    columns: { count: unknown; move: unknown; capture: unknown };
+    rows: readonly {
+      count: string;
+      name: unknown;
+      move: unknown;
+      capture: unknown;
+    }[];
+  }) => [
+    `#### ${s(p.heading)}`,
+    "",
+    ...p.rows.map(
+      (r) =>
+        `- ${s(r.name)}${colon}${s(p.columns.count)} ${r.count}; ${s(p.columns.move)}${colon}${s(r.move)}; ${s(p.columns.capture)}${colon}${s(r.capture)}`
+    ),
+    "",
+  ];
   const verdict = (v: { title: unknown; items: readonly unknown[] }) => [
     `#### ${s(v.title)}`,
     "",
@@ -427,6 +446,7 @@ function articles(locale: AppLocale): string[] {
       t.rulesXiangqi.lead,
       t.rulesXiangqi.sections
     ),
+    ...pieceTable(t.rulesXiangqi.pieces),
     ...verdict(t.rulesXiangqi.verdict),
     ...quickText(h.quick, t.rulesXiangqi.quick),
     ...page(
@@ -435,6 +455,7 @@ function articles(locale: AppLocale): string[] {
       t.rulesChess.lead,
       t.rulesChess.sections
     ),
+    ...pieceTable(t.rulesChess.pieces),
     ...verdict(t.rulesChess.verdict),
     ...quickText(h.quick, t.rulesChess.quick),
     ...page(c.title, "/checkmates/xiangqi", c.lead, [c.intro]),

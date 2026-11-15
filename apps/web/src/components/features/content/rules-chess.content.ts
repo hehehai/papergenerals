@@ -375,6 +375,142 @@ const rulesChessPage = {
         }),
       },
     },
+    /** 棋子一览 (rules-page.tsx PieceTable), before the first piece's section. */
+    pieces: {
+      heading: t({
+        zh: "棋子一览",
+        en: "The pieces at a glance",
+      }),
+      intro: t({
+        zh: "六种棋子先看一张表，下面每节再一个一个配图讲。「大约值几分」是棋手常用的经验分，不是规则，详见[棋子价值](/chess-piece-values)。",
+        en: "All six pieces in one table first; the sections below take them one at a time, with a diagram each. The points are the usual rule of thumb, not a rule of the game — see [chess piece values](/chess-piece-values).",
+      }),
+      caption: t({
+        zh: "国际象棋的六种棋子（每方 16 个）",
+        en: "The six chess pieces (16 per side)",
+      }),
+      columns: {
+        piece: t({
+          zh: "棋子",
+          en: "Piece",
+        }),
+        count: t({
+          zh: "每方几个",
+          en: "Per side",
+        }),
+        move: t({
+          zh: "怎么走",
+          en: "How it moves",
+        }),
+        capture: t({
+          zh: "怎么吃、有什么限制",
+          en: "Captures and limits",
+        }),
+        points: t({
+          zh: "大约值几分",
+          en: "Points (about)",
+        }),
+      },
+      kingPoints: t({ zh: "无价", en: "Priceless" }),
+      rows: [
+        {
+          type: "K",
+          count: "1",
+          name: t({
+            zh: "王",
+            en: "King",
+          }),
+          move: t({
+            zh: "往任何方向走一格",
+            en: "One square in any direction",
+          }),
+          capture: t({
+            zh: "不能走到被对方攻击的格子上；可以和车一起王车易位",
+            en: "Never onto a square the other side attacks; can castle with a rook",
+          }),
+        },
+        {
+          type: "Q",
+          count: "1",
+          name: t({
+            zh: "后",
+            en: "Queen",
+          }),
+          move: t({
+            zh: "横、竖、斜走，几格都行",
+            en: "Any distance along a row, column or diagonal",
+          }),
+          capture: t({
+            zh: "吃法和走法一样；不能跳过棋子",
+            en: "Captures the way it moves; can't jump",
+          }),
+        },
+        {
+          type: "R",
+          count: "2",
+          name: t({
+            zh: "车",
+            en: "Rook",
+          }),
+          move: t({
+            zh: "横竖直走，几格都行",
+            en: "Any distance along a row or column",
+          }),
+          capture: t({
+            zh: "吃法和走法一样；不能跳过棋子",
+            en: "Captures the way it moves; can't jump",
+          }),
+        },
+        {
+          type: "B",
+          count: "2",
+          name: t({
+            zh: "象",
+            en: "Bishop",
+          }),
+          move: t({
+            zh: "斜着走，几格都行",
+            en: "Any distance diagonally",
+          }),
+          capture: t({
+            zh: "吃法和走法一样；一直在同一种颜色的格子上",
+            en: "Captures the way it moves; stays on one colour all game",
+          }),
+        },
+        {
+          type: "N",
+          count: "2",
+          name: t({
+            zh: "马",
+            en: "Knight",
+          }),
+          move: t({
+            zh: "走 L 形：直走两格，再拐一格",
+            en: "An L: two squares straight, then one to the side",
+          }),
+          capture: t({
+            zh: "吃法和走法一样；唯一能跳过棋子的子",
+            en: "Captures the way it moves; the only piece that jumps over others",
+          }),
+        },
+        {
+          type: "P",
+          count: "8",
+          name: t({
+            zh: "兵",
+            en: "Pawn",
+          }),
+          move: t({
+            zh: "往前走一格，第一次可以走两格",
+            en: "One square forward, two on its first move",
+          }),
+          capture: t({
+            zh: "斜着往前一格吃子，还有吃过路兵；走到最后一行升变；不能后退",
+            en: "Captures one square diagonally forward, plus en passant; promotes on the last row; never moves backward",
+          }),
+        },
+      ],
+    },
     /** 快问快答 (quick-answers.tsx): only facts this page already states. */
     quick: [
       {
