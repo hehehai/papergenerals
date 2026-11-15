@@ -30,9 +30,7 @@ export const site = {
    * The site's own accounts elsewhere (Organization `sameAs`). The maker's
    * personal pages are `authorLinks` (they belong to the Person).
    */
-  officialLinks: [
-    { name: "itch.io", url: "https://papergenerals.itch.io/" },
-  ],
+  officialLinks: [{ name: "itch.io", url: "https://papergenerals.itch.io/" }],
   tagline: [
     "Chess and Chinese chess, doodled on notebook paper",
     "纸上谈兵，落子无悔",

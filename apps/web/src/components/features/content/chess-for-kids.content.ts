@@ -299,6 +299,69 @@ const chessForKidsPage = {
         }),
       ],
     },
+    /** 快问快答 (quick-answers.tsx): only facts this page already states. */
+    quick: [
+      {
+        q: t({
+          zh: "四岁的孩子能学国际象棋吗？",
+          en: "Can a 4-year-old learn chess?",
+        }),
+        a: t({
+          zh: "可以先玩起来：认棋子、摆棋盘、玩「兵的大战」这样的小游戏。能坐得住、能接受输赢以后，再下完整的一盘。这是我们的经验，不是研究结论。",
+          en: "They can start playing: naming the pieces, setting up the board and mini-games like pawn wars. Whole games come once they can sit still and cope with losing. That's our experience, not a research finding.",
+        }),
+      },
+      {
+        q: t({
+          zh: "孩子不认字能学吗？",
+          en: "Does my child need to read to learn chess?",
+        }),
+        a: t({
+          zh: "不用。课程的每一步都有小老师配音，走错了网站会说出原因。",
+          en: "No. Every step of our lesson is read aloud by the little teachers, and a wrong move is explained on screen.",
+        }),
+      },
+      {
+        q: t({
+          zh: "家长自己不会下，能教孩子吗？",
+          en: "Can I teach chess if I don't play myself?",
+        }),
+        a: t({
+          zh: "能。大人先看一遍[国际象棋规则](/rules/chess)，再陪孩子一起上[入门课](/learn/chess)，边走边学就够了。",
+          en: "Yes. Read our [chess rules](/rules/chess) first, then take the [lesson](/learn/chess) together with your child and learn as you go.",
+        }),
+      },
+      {
+        q: t({
+          zh: "每次练多久合适？",
+          en: "How long should a kids' chess session be?",
+        }),
+        a: t({
+          zh: "十几二十分钟就够，一周几次，比周末一口气下两个小时更容易坚持。在孩子还想玩的时候停下。",
+          en: "Ten or twenty minutes a few times a week is plenty, and easier to keep up than a two-hour session. Stop while your child still wants more.",
+        }),
+      },
+      {
+        q: t({
+          zh: "要不要故意输给孩子？",
+          en: "Should I let my child win?",
+        }),
+        a: t({
+          zh: "不要每次都故意输，孩子很快会发现。可以让子：比如大人不摆后，孩子赢得多了再把子加回来。",
+          en: "Not every time — kids spot it quickly. Give a handicap instead: play without your queen, say, and put pieces back as your child starts winning.",
+        }),
+      },
+      {
+        q: t({
+          zh: "孩子执白还是执黑？",
+          en: "Should my child play White or Black?",
+        }),
+        a: t({
+          zh: "刚开始让孩子执白。白方先走，孩子会觉得自己是主角。",
+          en: "Let your child play White at the start. White moves first, which feels good.",
+        }),
+      },
+    ],
   },
 } satisfies Dictionary;
 

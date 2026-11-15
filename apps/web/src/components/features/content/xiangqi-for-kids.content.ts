@@ -249,6 +249,59 @@ const xiangqiForKidsPage = {
         }),
       ],
     },
+    /** 快问快答 (quick-answers.tsx): only facts this page already states. */
+    quick: [
+      {
+        q: t({
+          zh: "不认识汉字能学象棋吗？",
+          en: "Can a child learn xiangqi without reading Chinese?",
+        }),
+        a: t({
+          zh: "能。课程每一步都有配音，棋子上的字一开始当成图案记就行。英文版网站的棋子也保留汉字，和实物棋子一样。",
+          en: "Yes. Every step of our lessons is read aloud, and the characters on the pieces work fine as pictures at first. The English site keeps the characters on the pieces, as on a physical set.",
+        }),
+      },
+      {
+        q: t({
+          zh: "象棋谁先走？要让孩子执红吗？",
+          en: "Who moves first in xiangqi?",
+        }),
+        a: t({
+          zh: "红方先走。刚开始让孩子执红，先走的一方会觉得自己是主角。",
+          en: "Red moves first, so let your child play Red at the start — moving first feels good.",
+        }),
+      },
+      {
+        q: t({
+          zh: "孩子最容易在哪个子上卡住？",
+          en: "Which xiangqi pieces do kids find hardest?",
+        }),
+        a: t({
+          zh: "多半是马和炮。马先直走一格、再斜走一格，第一步的点上有子就过不去（蹩马腿）；炮平时像车，吃子却必须正好隔一个子。",
+          en: "Usually the Horse and the Cannon. The Horse goes one point straight, then one diagonally, and is blocked if that first point is taken; the Cannon moves like a Chariot but captures only by jumping exactly one piece.",
+        }),
+      },
+      {
+        q: t({
+          zh: "爷爷奶奶在国内，孩子在国外，能一起下吗？",
+          en: "Can grandparents in China play with a child abroad?",
+        }),
+        a: t({
+          zh: "能。在首页创建房间，选象棋，把链接或房间号发过去，对方打开就能坐下，不用注册。浏览器是中文的长辈看到中文界面，快捷语也按各自的语言显示。",
+          en: "Yes. Open a room on the home page, pick xiangqi and send the link or room code; whoever opens it sits down opposite you, no account needed. Grandparents whose browser is in Chinese see the site in Chinese, and quick phrases show up in each player's own language.",
+        }),
+      },
+      {
+        q: t({
+          zh: "先学象棋还是先学国际象棋？",
+          en: "Should kids learn xiangqi or chess first?",
+        }),
+        a: t({
+          zh: "哪个先都行：很多棋子是「亲戚」，学会一种，另一种会快很多。两种棋的区别见[象棋和国际象棋](/xiangqi-vs-chess)。",
+          en: "Either works: many of the pieces are relatives, so the second game comes quickly once the first clicks. [Xiangqi vs chess](/xiangqi-vs-chess) sets out the differences.",
+        }),
+      },
+    ],
   },
 } satisfies Dictionary;
 

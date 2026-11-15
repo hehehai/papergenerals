@@ -17,6 +17,7 @@ import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
+import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { Paragraphs, Rich } from "./rich-text";
 import { H3, PROSE, PROSE_SM, SUMMARY } from "./typography";
 
@@ -60,6 +61,7 @@ export function CheckmatesChessPage() {
     })),
     { id: "stalemate", label: s.heading.value },
     { id: "spot", label: c.spot.heading.value },
+    { id: QUICK_ANSWERS_ID, label: ui.quickAnswers.value },
     { id: "next", label: c.next.heading.value },
   ];
   return (
@@ -159,6 +161,7 @@ export function CheckmatesChessPage() {
       <ArticleSection heading={c.spot.heading} id="spot">
         <Paragraphs items={c.spot.paragraphs} />
       </ArticleSection>
+      <QuickAnswers items={c.quick} />
       <ArticleSection heading={c.next.heading} id="next">
         <Paragraphs items={c.next.paragraphs} />
       </ArticleSection>

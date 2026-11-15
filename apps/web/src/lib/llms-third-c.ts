@@ -11,6 +11,7 @@ import { TERM_CN } from "@/content/chess-terms";
 import { CHESS_VALUES, XIANGQI_VALUES } from "@/content/piece-values";
 import { PAPERS, pdfPath } from "@/content/printables";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
+import { quickText } from "./llms-quick";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -149,6 +150,7 @@ export function thirdBatchCFull(locale: AppLocale, colon: string): string[] {
       ...k.path.steps.map((x, i) => `${i + 1}. ${plainText(s(x))}`),
       "",
     ]),
+    ...quickText(getIntlayer("llms", locale).quick, k.quick),
     ...section(k.next.heading, paras(k.next.paragraphs)),
 
     ...heading(c.title, "/printables/chess-cheat-sheet", c.lead),

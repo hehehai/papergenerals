@@ -485,6 +485,69 @@ const checkmatesChessPage = {
       zh: "白方先走，一步将死黑方。",
       en: "White to move and checkmate in one.",
     }),
+    /** 快问快答 (quick-answers.tsx): only facts this page already states. */
+    quick: [
+      {
+        q: t({
+          zh: "最快几步能将死？",
+          en: "What is the fastest checkmate?",
+        }),
+        a: t({
+          zh: "两步：**愚人杀法** 1.f3 e5 2.g4?? Qh4#，黑方第二步就将死白方。白方最快要三步。详见[学者杀法和愚人杀法](/checkmates/chess/scholars-mate)。",
+          en: "Two moves: **Fool's Mate**, 1.f3 e5 2.g4?? Qh4#, where Black mates on the second move. White needs at least three. See [Scholar's Mate and Fool's Mate](/checkmates/chess/scholars-mate).",
+        }),
+      },
+      {
+        q: t({
+          zh: "只剩一个王能将死对方吗？",
+          en: "Can a lone king checkmate?",
+        }),
+        a: t({
+          zh: "不能。王不能走到对方王旁边，所以王自己永远将不了军；双方都只剩王就是和棋。至少还要一个车或后，配合自己的王。",
+          en: "No. A king can never step next to the other king, so it can never give check on its own, and two bare kings are a draw. You need at least a rook or a queen working with your king.",
+        }),
+      },
+      {
+        q: t({
+          zh: "王加一个车一定能将死单王吗？",
+          en: "Can king and rook always checkmate a lone king?",
+        }),
+        a: t({
+          zh: "能，只要车不被吃掉。双方都走最好的着法时最多 16 步；办法见[王车杀单王](/endgames/chess/king-and-rook)。",
+          en: "Yes, as long as the rook can't be captured. With best play it takes at most 16 moves; [king and rook checkmate](/endgames/chess/king-and-rook) shows how.",
+        }),
+      },
+      {
+        q: t({
+          zh: "新手最常遇到哪种将死？",
+          en: "Which checkmate do beginners run into most?",
+        }),
+        a: t({
+          zh: "[底线杀](/checkmates/chess#back-rank-mate)：车或后冲到最后一排将军，王被自己的兵挡住出不来。没事的时候把王前面的一个兵推一格，给王留个「透气孔」，就能防住。",
+          en: "The [back-rank mate](/checkmates/chess#back-rank-mate): a rook or queen checks on the last row while the king is shut in by its own pawns. Pushing one pawn in front of your king when you have a quiet moment gives it an escape square.",
+        }),
+      },
+      {
+        q: t({
+          zh: "什么是闷杀？",
+          en: "What is a smothered mate?",
+        }),
+        a: t({
+          zh: "王在角上，身边的格子全被自己的子占满，对方的马跳过来将军。马的将军挡不住，王又动不了，只要没人能吃掉马，就是将死。",
+          en: "The king sits in a corner with every square around it filled by its own pieces, and a knight jumps in with check. A knight's check can't be blocked, so if nobody can take the knight, it's mate.",
+        }),
+      },
+      {
+        q: t({
+          zh: "在棋盘中间能将死王吗？",
+          en: "Can you checkmate a king in the middle of the board?",
+        }),
+        a: t({
+          zh: "能，只要有足够的子把王身边的八个格子都封住。只有一个车或一个后加自己的王时，必须先把王赶到边上。",
+          en: "Yes, if enough pieces cover all eight squares around it. With only a rook or a queen and your king, you have to drive the enemy king to the edge first.",
+        }),
+      },
+    ],
   },
 } satisfies Dictionary;
 

@@ -174,14 +174,16 @@ function AboutComponent() {
             seed="about-maker"
             tone="paper"
           >
-            {[c.maker.who, c.maker.why, c.maker.how, c.maker.checks].map((text, i) => (
-              <p
-                className="mt-3 font-read text-[1rem] text-ink-soft leading-loose first:mt-0"
-                key={i}
-              >
-                <EmailText text={text} />
-              </p>
-            ))}
+            {[c.maker.who, c.maker.why, c.maker.how, c.maker.checks].map(
+              (text, i) => (
+                <p
+                  className="mt-3 font-read text-[1rem] text-ink-soft leading-loose first:mt-0"
+                  key={i}
+                >
+                  <EmailText text={text} />
+                </p>
+              )
+            )}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="font-hand text-2xl text-ink-soft">
                 {c.maker.links}

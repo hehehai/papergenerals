@@ -25,6 +25,7 @@ import {
 } from "@/content/tactics/chess";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { SEO_PAGES } from "@/lib/seo-pages";
+import { quickText } from "./llms-quick";
 import { thirdBatchCFull, thirdBatchCLinks } from "./llms-third-c";
 
 const s = (v: unknown) => String(v);
@@ -303,7 +304,12 @@ function fullText(locale: AppLocale): string[] {
     "",
     `${url("/about", locale)}#maker`,
     "",
-    ...[t.about.maker.who, t.about.maker.why, t.about.maker.how, t.about.maker.checks].flatMap((p) => [s(p), ""]),
+    ...[
+      t.about.maker.who,
+      t.about.maker.why,
+      t.about.maker.how,
+      t.about.maker.checks,
+    ].flatMap((p) => [s(p), ""]),
     `## ${h.howTo}`,
     "",
     ...t.home.facts.items.map((i) => `- ${s(i.title)}${colon}${s(i.text)}`),
@@ -422,6 +428,7 @@ function articles(locale: AppLocale): string[] {
       t.rulesXiangqi.sections
     ),
     ...verdict(t.rulesXiangqi.verdict),
+    ...quickText(h.quick, t.rulesXiangqi.quick),
     ...page(
       t.rulesChess.title,
       "/rules/chess",
@@ -429,6 +436,7 @@ function articles(locale: AppLocale): string[] {
       t.rulesChess.sections
     ),
     ...verdict(t.rulesChess.verdict),
+    ...quickText(h.quick, t.rulesChess.quick),
     ...page(c.title, "/checkmates/xiangqi", c.lead, [c.intro]),
     ...mates,
     `#### ${s(c.spot.heading)}`,
@@ -493,6 +501,7 @@ function chessArticles(locale: AppLocale): string[] {
     `${s(h.puzzle)}${colon}${s(m.stalemate.tryIntro)} FEN: ${STALEMATE_PUZZLE.fen} · ${s(h.answer)}${colon}${STALEMATE_PUZZLE.san}`,
     "",
     ...section(m.spot.heading, m.spot.paragraphs),
+    ...quickText(h.quick, m.quick),
     ...head(sc.title, "/checkmates/chess/scholars-mate", sc.lead),
     ...sc.facts.rows.map((r) => `- ${s(r.label)}${colon}${s(r.value)}`),
     "",
@@ -618,6 +627,7 @@ function families(locale: AppLocale): string[] {
       ])
     ),
     "",
+    ...quickText(h.quick, k.quick),
     ...section(k.next.heading, paras(k.next.paragraphs)),
     ...heading(p.title, "/for-parents", p.lead),
     ...p.sections.flatMap((sec) => section(sec.heading, paras(sec.paragraphs))),

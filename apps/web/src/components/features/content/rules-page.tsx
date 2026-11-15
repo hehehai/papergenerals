@@ -5,10 +5,16 @@
  * server-rendered (docs/内容页开发.md).
  */
 import type { Variant } from "@papergenerals/game";
+import { Fragment } from "react";
 import { useIntlayer } from "react-intlayer";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { ContentFigure } from "./content-figure";
+import {
+  QUICK_ANSWERS_ID,
+  type QuickAnswer,
+  QuickAnswers,
+} from "./quick-answers";
 import { Paragraphs, Rich } from "./rich-text";
 
 /** Which diagrams each section shows (ids of src/content/rules/figures.ts). */
@@ -49,7 +55,12 @@ export interface RulesText {
   sections: { id: string; heading: string; paragraphs: string[] }[];
   verdict: { title: string; items: string[] };
   figures: Record<string, { alt: string; caption: string }>;
+  /** 快问快答, shown before 「接下来」 (`next`). */
+  quick: QuickAnswer[];
 }
+
+/** The section the quick answers go before. */
+const QUICK_BEFORE = "next";
 
 export function RulesView({
   variant,
@@ -60,6 +71,12 @@ export function RulesView({
 }) {
   const ui = useIntlayer("content-ui");
   const path = `/rules/${variant}`;
+  const toc = text.sections.flatMap((s) => [
+    ...(s.id === QUICK_BEFORE
+      ? [{ id: QUICK_ANSWERS_ID, label: ui.quickAnswers.value }]
+      : []),
+    { id: s.id, label: s.heading },
+  ]);
   const figures = Object.values(SECTION_FIGURES[variant]).flat();
   return (
     <ArticleLayout
@@ -73,31 +90,34 @@ export function RulesView({
       lead={<Rich text={text.lead} />}
       path={path}
       title={text.title}
-      toc={text.sections.map((s) => ({ id: s.id, label: s.heading }))}
+      toc={toc}
     >
       {text.sections.map((s) => (
-        <ArticleSection heading={s.heading} id={s.id} key={s.id}>
-          <Paragraphs items={s.paragraphs} />
-          {(SECTION_FIGURES[variant][s.id] ?? []).map((id) => (
-            <ContentFigure
-              alt={text.figures[id]?.alt ?? ""}
-              caption={text.figures[id]?.caption}
-              id={id}
-              key={id}
-            />
-          ))}
-          {s.id === VERDICT_AFTER && (
-            <NoteBox title={text.verdict.title}>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5">
-                {text.verdict.items.map((item, i) => (
-                  <li key={i}>
-                    <Rich text={item} />
-                  </li>
-                ))}
-              </ul>
-            </NoteBox>
-          )}
-        </ArticleSection>
+        <Fragment key={s.id}>
+          {s.id === QUICK_BEFORE && <QuickAnswers items={text.quick} />}
+          <ArticleSection heading={s.heading} id={s.id}>
+            <Paragraphs items={s.paragraphs} />
+            {(SECTION_FIGURES[variant][s.id] ?? []).map((id) => (
+              <ContentFigure
+                alt={text.figures[id]?.alt ?? ""}
+                caption={text.figures[id]?.caption}
+                id={id}
+                key={id}
+              />
+            ))}
+            {s.id === VERDICT_AFTER && (
+              <NoteBox title={text.verdict.title}>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                  {text.verdict.items.map((item, i) => (
+                    <li key={i}>
+                      <Rich text={item} />
+                    </li>
+                  ))}
+                </ul>
+              </NoteBox>
+            )}
+          </ArticleSection>
+        </Fragment>
       ))}
     </ArticleLayout>
   );
@@ -115,6 +135,7 @@ type RulesDict = {
   }[];
   verdict: { title: Node; items: readonly Node[] };
   figures: Record<string, { alt: Node; caption: Node }>;
+  quick: readonly { q: Node; a: Node }[];
 };
 
 /** A rules dictionary as plain strings. */
@@ -138,6 +159,7 @@ function rulesText(c: RulesDict): RulesText {
         { alt: f.alt.value, caption: f.caption.value },
       ])
     ),
+    quick: c.quick.map((i) => ({ q: i.q.value, a: i.a.value })),
   };
 }
 

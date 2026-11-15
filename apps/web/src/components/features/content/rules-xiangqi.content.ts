@@ -382,6 +382,89 @@ const rulesXiangqiPage = {
         }),
       },
     },
+    /** 快问快答 (quick-answers.tsx): only facts this page already states. */
+    quick: [
+      {
+        q: t({
+          zh: "象棋谁先走？",
+          en: "Who moves first in xiangqi?",
+        }),
+        a: t({
+          zh: "红方先走，然后两人轮流，每次走一步。",
+          en: "Red moves first; then the players take turns, one move each.",
+        }),
+      },
+      {
+        q: t({
+          zh: "象棋里哪个子最厉害？",
+          en: "What is the strongest piece in xiangqi?",
+        }),
+        a: t({
+          zh: "车。它横竖直走、想走多远走多远，俗话说「一车十子寒」。按常用的[分值](/chess-piece-values)，车值 9 分，比一马一炮加起来还多。",
+          en: "The Chariot (车). It moves any distance along a line, like a rook in chess. On the usual [point scale](/chess-piece-values) it is worth 9 — more than a Horse and a Cannon together.",
+        }),
+      },
+      {
+        q: t({
+          zh: "相能过河吗？",
+          en: "Can the Elephant cross the river?",
+        }),
+        a: t({
+          zh: "不能。相（象）只在自己这一边，每次斜着走两格；「田」字中间有子就过不去。",
+          en: "No. The Elephant (相 / 象) always stays on its own side, moving exactly two points diagonally — and not at all if the point in between is taken.",
+        }),
+      },
+      {
+        q: t({
+          zh: "帅能走出九宫吗？",
+          en: "Can the General leave the palace?",
+        }),
+        a: t({
+          zh: "不能。帅（将）每次沿着线走一格，始终在九宫里；两个仕（士）也出不了九宫。",
+          en: "No. The General moves one point at a time along a line and never leaves the palace; its two Advisors can't leave it either.",
+        }),
+      },
+      {
+        q: t({
+          zh: "兵走到底线会变成别的子吗？",
+          en: "Do Soldiers promote in xiangqi?",
+        }),
+        a: t({
+          zh: "不会，兵走到底还是兵。过河以后可以横着走一格，但永远不能后退。",
+          en: "No. A Soldier that reaches the far edge stays a Soldier. Once across the river it may also step sideways, but it never moves backward.",
+        }),
+      },
+      {
+        q: t({
+          zh: "一步棋都走不了算什么？",
+          en: "What if you have no legal move?",
+        }),
+        a: t({
+          zh: "算输，哪怕没有被将军，这叫「困毙」。国际象棋相反，这种情况叫逼和，是和棋。",
+          en: "You lose, even when you are not in check. Chess is the opposite: there the same thing, stalemate, is a draw.",
+        }),
+      },
+      {
+        q: t({
+          zh: "能一直将军逼成和棋吗？",
+          en: "Can you keep checking to force a draw?",
+        }),
+        a: t({
+          zh: "不能。一直将军（长将）的一方判负。在纸上谈兵上，同一局面出现第三次时，如果这一轮只有一方每步都将军，这一方输，否则和棋。",
+          en: "No — a player who keeps checking (perpetual check) loses. On Paper Generals, when a position comes up for the third time and only one side gave check with every move in that cycle, that side loses; otherwise it is a draw.",
+        }),
+      },
+      {
+        q: t({
+          zh: "象棋比国际象棋难吗？",
+          en: "Is xiangqi harder than chess?",
+        }),
+        a: t({
+          zh: "两种棋不一样，很难简单排高低。象棋的棋盘更大（90 个点，国际象棋 64 格），有蹩马腿，炮要隔一个子才能吃；国际象棋有后，还有王车易位、吃过路兵、升变三条特别规则。觉得哪个难，因人而异；两种棋的区别逐条见[这一页](/xiangqi-vs-chess)。",
+          en: "They are different rather than easy to rank. Xiangqi has a bigger board (90 points against chess's 64 squares), a Horse that can be blocked and a Cannon that captures by jumping; chess has the queen and three special rules — castling, en passant and promotion. Which feels harder depends on the player; [xiangqi vs chess](/xiangqi-vs-chess) goes through the differences one by one.",
+        }),
+      },
+    ],
   },
 } satisfies Dictionary;
 

@@ -11,6 +11,7 @@ import { KIDS_PUZZLE } from "@/content/kids";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
@@ -32,6 +33,7 @@ export function XiangqiForKidsPage() {
     { id: "try", label: c.puzzle.heading.value },
     ...c.sections.map((s) => ({ id: String(s.id), label: s.heading.value })),
     { id: "trouble", label: c.trouble.heading.value },
+    { id: QUICK_ANSWERS_ID, label: ui.quickAnswers.value },
     { id: "next", label: c.next.heading.value },
   ];
   return (
@@ -122,6 +124,7 @@ export function XiangqiForKidsPage() {
           </NoteBox>
         ))}
       </ArticleSection>
+      <QuickAnswers items={c.quick} />
       <ArticleSection heading={c.next.heading} id="next">
         <Paragraphs items={c.next.paragraphs} />
       </ArticleSection>

@@ -38,6 +38,7 @@ const llmsContent = {
     moves: t({ zh: "完整棋谱", en: "All the moves" }),
     puzzle: t({ zh: "试一试", en: "Try it" }),
     answer: t({ zh: "答案", en: "Answer" }),
+    quick: t({ zh: "快问快答", en: "Quick answers" }),
   },
 } satisfies Dictionary;
 

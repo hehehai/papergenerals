@@ -62,6 +62,8 @@ const contentUi = {
     },
     bylinePlain: insert(t({ zh: "作者 {{name}}", en: "By {{name}}" })),
     toc: t({ zh: "这一页讲什么", en: "On this page" }),
+    /** 「快问快答」 (quick-answers.tsx), before a page's 「接下来」. */
+    quickAnswers: t({ zh: "快问快答", en: "Quick answers" }),
     colon: t({ zh: "：", en: ": " }),
     figure: t({ zh: "图", en: "Diagram" }),
     island: {

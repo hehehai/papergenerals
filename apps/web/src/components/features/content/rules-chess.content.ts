@@ -375,6 +375,89 @@ const rulesChessPage = {
         }),
       },
     },
+    /** 快问快答 (quick-answers.tsx): only facts this page already states. */
+    quick: [
+      {
+        q: t({
+          zh: "国际象棋谁先走？",
+          en: "Who moves first in chess?",
+        }),
+        a: t({
+          zh: "白方先走，然后两人轮流，每次走一步。",
+          en: "White always moves first; then the players take turns, one move each.",
+        }),
+      },
+      {
+        q: t({
+          zh: "兵能后退吗？",
+          en: "Can a pawn move backward?",
+        }),
+        a: t({
+          zh: "不能。兵只能往前走，一次一格，第一次走可以走两格；吃子时斜着往前一格。",
+          en: "No. A pawn only moves forward: one square, or two on its first move, and it captures one square diagonally forward.",
+        }),
+      },
+      {
+        q: t({
+          zh: "被将军的时候能王车易位吗？",
+          en: "Can you castle out of check?",
+        }),
+        a: t({
+          zh: "不能。王正在被将军时不能易位；王经过和落脚的格子也不能被对方攻击。五个条件见[王车易位](/rules/chess#castling)。",
+          en: "No. You can't castle while your king is in check, and the king can't pass through or land on an attacked square either. All five conditions are under [castling](/rules/chess#castling).",
+        }),
+      },
+      {
+        q: t({
+          zh: "王能吃掉对方的王吗？",
+          en: "Can a king capture a king?",
+        }),
+        a: t({
+          zh: "不会走到那一步。王不能走到被对方攻击的格子上，所以两个王永远不能挨在一起。",
+          en: "It never comes to that. A king may never step onto a square the other side attacks, so the two kings can never stand next to each other.",
+        }),
+      },
+      {
+        q: t({
+          zh: "兵走到最后一行会怎样？",
+          en: "What happens when a pawn reaches the last row?",
+        }),
+        a: t({
+          zh: "马上升变：变成后、车、象或马，自己选，大多数人选后。所以一方可以同时有两个后。",
+          en: "It must promote at once to a queen, rook, bishop or knight of your choice — usually a queen. That's how a side can have two queens.",
+        }),
+      },
+      {
+        q: t({
+          zh: "什么时候可以吃过路兵？",
+          en: "When can you capture en passant?",
+        }),
+        a: t({
+          zh: "只有一种时候：对方的兵第一次走两格，正好停在你的兵旁边，而且你必须紧接着的那一步就吃，过了这一步就不行了。",
+          en: "Only when an enemy pawn has just moved two squares on its first move and landed right beside your pawn — and only on your very next move. After that the chance is gone.",
+        }),
+      },
+      {
+        q: t({
+          zh: "逼和算赢吗？",
+          en: "Is stalemate a win?",
+        }),
+        a: t({
+          zh: "不算，是和棋：轮到走的一方没有被将军，却一步合法的棋都没有。中国象棋正好相反，这样算输。",
+          en: "No, it's a draw: the side to move is not in check but has no legal move. In xiangqi it's the opposite — having no move loses.",
+        }),
+      },
+      {
+        q: t({
+          zh: "多少步不吃子算和棋？",
+          en: "How many moves without a capture is a draw?",
+        }),
+        a: t({
+          zh: "双方各走 50 步都没有吃子、也没有走兵，就是和棋。在纸上谈兵上自动判和；正式比赛里要由棋手提出，到 75 步才自动判和。",
+          en: "Fifty moves by each side with no capture and no pawn move. On Paper Generals the draw is automatic; in tournaments a player has to claim it, and it only becomes automatic after 75 moves.",
+        }),
+      },
+    ],
   },
 } satisfies Dictionary;
 

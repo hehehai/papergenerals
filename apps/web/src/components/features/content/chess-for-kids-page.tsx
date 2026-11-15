@@ -8,6 +8,7 @@ import { useIntlayer } from "react-intlayer";
 import { CHESS_KIDS_PUZZLE } from "@/content/chess-kids";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
@@ -26,6 +27,7 @@ export function ChessForKidsPage() {
     ...c.sections.map((s) => ({ id: String(s.id), label: s.heading.value })),
     { id: "trouble", label: c.trouble.heading.value },
     { id: "path", label: c.path.heading.value },
+    { id: QUICK_ANSWERS_ID, label: ui.quickAnswers.value },
     { id: "next", label: c.next.heading.value },
   ];
   return (
@@ -128,6 +130,7 @@ export function ChessForKidsPage() {
           ))}
         </ol>
       </ArticleSection>
+      <QuickAnswers items={c.quick} />
       <ArticleSection heading={c.next.heading} id="next">
         <Paragraphs items={c.next.paragraphs} />
       </ArticleSection>
