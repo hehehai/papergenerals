@@ -286,9 +286,11 @@ export function HomeView({
           </Suspense>
         </WidgetBoundary>
 
-        {/* right: login card for guests */}
+        {/* right: login card for guests. Its top lines up with the demo
+            board's paper (the same top padding as the board's section,
+            lg:pt-36), so the two read as one row next to the menu. */}
         {!signedIn && (
-          <aside className="min-w-0 max-lg:order-last lg:col-start-2 xl:col-start-3 xl:pt-16">
+          <aside className="min-w-0 max-lg:order-last lg:col-start-2 xl:col-start-3 xl:pt-36">
             <Suspense fallback={null}>
               <LoginCard
                 className="mx-auto max-w-[24rem]"
