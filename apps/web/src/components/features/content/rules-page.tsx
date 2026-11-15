@@ -313,9 +313,10 @@ function rulesText(c: RulesDict): RulesText {
       },
       rows: c.pieces.rows.map((r) => {
         // chess: the usual points, from the same table as /chess-piece-values
-        const value = CHESS_VALUES.find((v) => v.type === r.type);
+        const type = String(r.type);
+        const value = CHESS_VALUES.find((v) => v.type === type);
         return {
-          type: String(r.type),
+          type,
           count: String(r.count),
           name: r.name.value,
           move: r.move.value,
