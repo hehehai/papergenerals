@@ -31,7 +31,10 @@ const checkmatesXiangqiPage = {
       en: "In xiangqi you win by **checkmate**: the enemy General is in check and no move gets it out. A **checkmate pattern** is a shape of pieces that traps the General like this. Strong players carry dozens of these pictures in their heads and spot them in a flash. Here are the 10 most common ones, each with a diagram, a few sentences and a **Try it** puzzle: Red to move and checkmate in one.",
     }),
     intro: {
-      heading: t({ zh: "先记住三件事", en: "Three things first" }),
+      heading: t({
+        zh: "象棋里什么叫将死？",
+        en: "What is checkmate in xiangqi?",
+      }),
       paragraphs: [
         t({
           zh: "**将死**：对方的将被将军，而且怎么走都解不了围（把将走开、挡住、吃掉将军的子，都不行）。在象棋里，对方一步棋都走不了也算输。还不熟悉规则？先看[中国象棋规则](/rules/xiangqi)。",
@@ -391,8 +394,8 @@ const checkmatesXiangqiPage = {
     ],
     spot: {
       heading: t({
-        zh: "在真实对局里认出它们",
-        en: "Spotting them in real games",
+        zh: "真实对局里怎么认出它们？",
+        en: "How do you spot them in a real game?",
       }),
       paragraphs: [
         t({

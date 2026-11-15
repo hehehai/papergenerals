@@ -34,7 +34,7 @@ const checkmatesChessPage = {
       en: "**Checkmate** means the king is attacked and has no legal way out, and it wins the game. It isn't luck: when a few pieces stand in the right shape, the king has nowhere to go. These shapes are called **checkmate patterns**. Here are ten, from the easiest up, each with a diagram, a few sentences and a **Try it** puzzle: White to move and checkmate in one. At the end, a section on **checkmate vs stalemate** — the place where beginners most often throw a win away.",
     }),
     intro: {
-      heading: t({ zh: "先记住三件事", en: "Three things first" }),
+      heading: t({ zh: "什么是将死？", en: "What is checkmate?" }),
       paragraphs: [
         t({
           zh: "**将死**：对方的王被将军，而且怎么走都解不了围——王走不开，中间挡不住，将军的子也吃不掉。将死了，这盘棋就赢了。还不熟悉规则？先看[国际象棋规则](/rules/chess#check)。",
@@ -393,7 +393,10 @@ const checkmatesChessPage = {
       },
     ],
     stalemate: {
-      heading: t({ zh: "将死还是逼和？", en: "Checkmate vs stalemate" }),
+      heading: t({
+        zh: "将死和逼和有什么区别？",
+        en: "What's the difference between checkmate and stalemate?",
+      }),
       paragraphs: [
         t({
           zh: "两张图里，黑王都一步也走不了。区别只有一个：**有没有被将军**。",
