@@ -31,8 +31,8 @@ const scholarsMatePage = {
       en: "Scholar's Mate: Win in 4 Moves, and How to Stop It",
     }),
     lead: t({
-      zh: "刚学国际象棋（台湾叫西洋棋）的小朋友，常常第一次输棋就输给它：白方只走四步，后和象一起攻 f7，黑王就被将死了。这就是**学者杀法**，也叫「**四步杀**」。还有更快的**愚人杀法**，只要两步。这一页讲它们怎么走、为什么能成，最重要的是——**怎么防**。防住以后，想快杀的一方什么也得不到。",
-      en: "Many children lose their very first chess game to it: White makes just four moves, the queen and bishop team up on f7, and Black is checkmated. This is **Scholar's Mate**, also called the **four-move checkmate**. **Fool's Mate** is even faster — two moves. This page shows how both work, why they work, and most importantly **how to stop them**. Once stopped, the quick attack gains the attacker nothing — the early queen just gets chased around.",
+      zh: "**学者杀法**（也叫「**四步杀**」）是白方只走四步就将死黑方的杀法：1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#。白后和白象一起攻 f7，而开局时 f7 只有黑王一个子保护。防它的办法是看住 f7：走 g6 赶后，或者用后、马保护 f7。刚学国际象棋（台湾叫西洋棋）的小朋友，常常第一次输棋就输给它；还有更快的**愚人杀法**，只要两步。这一页讲它们怎么走、为什么能成，最重要的是——**怎么防**。防住以后，想快杀的一方什么也得不到。",
+      en: "**Scholar's Mate**, also called the **four-move checkmate**, is White mating in four moves: 1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#. White's queen and bishop both aim at f7, a square only Black's king defends at the start. To stop it, guard f7: chase the queen with ...g6, or protect f7 with the queen or a knight. Many children lose their very first game to it, and **Fool's Mate** is even faster — two moves. This page shows how both work, why they work, and most importantly **how to stop them**. Once stopped, the quick attack gains the attacker nothing — the early queen just gets chased around.",
     }),
     facts: {
       title: t({ zh: "一眼看懂", en: "At a glance" }),

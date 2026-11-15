@@ -30,8 +30,8 @@ const checkmatesChessPage = {
       en: "How to Checkmate: 10 Patterns",
     }),
     lead: t({
-      zh: "国际象棋（台湾叫西洋棋）怎么赢？把对方的王**将死**。将死不是碰运气：几个子摆成固定的样子，王就逃不掉了。这些样子叫**杀法**。下面 10 招从最简单的讲起，每招一张图、几句话和一道「**试一试**」：白方走一步，就能将死黑方。最后还有一节讲**将死和逼和**的区别，那是新手最容易丢掉胜利的地方。",
-      en: "How do you win a game of chess? You **checkmate** the enemy king. Checkmate isn't luck: when a few pieces stand in the right shape, the king has nowhere to go. These shapes are called **checkmate patterns**. Here are ten, from the easiest up, each with a diagram, a few sentences and a **Try it** puzzle: White to move and checkmate in one. At the end, a section on **checkmate vs stalemate** — the place where beginners most often throw a win away.",
+      zh: "国际象棋（台湾叫西洋棋）里，**将死**就是王被将军、而且怎么走都解不了围；将死对方的王，这盘棋就赢了。将死不是碰运气：几个子摆成固定的样子，王就逃不掉了。这些样子叫**杀法**。下面 10 招从最简单的讲起，每招一张图、几句话和一道「**试一试**」：白方走一步，就能将死黑方。最后还有一节讲**将死和逼和**的区别，那是新手最容易丢掉胜利的地方。",
+      en: "**Checkmate** means the king is attacked and has no legal way out, and it wins the game. It isn't luck: when a few pieces stand in the right shape, the king has nowhere to go. These shapes are called **checkmate patterns**. Here are ten, from the easiest up, each with a diagram, a few sentences and a **Try it** puzzle: White to move and checkmate in one. At the end, a section on **checkmate vs stalemate** — the place where beginners most often throw a win away.",
     }),
     intro: {
       heading: t({ zh: "先记住三件事", en: "Three things first" }),

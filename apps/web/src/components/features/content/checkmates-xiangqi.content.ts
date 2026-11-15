@@ -27,8 +27,8 @@ const checkmatesXiangqiPage = {
     },
     title: t({ zh: "象棋基本杀法 10 招", en: "10 Basic Xiangqi Checkmates" }),
     lead: t({
-      zh: "**杀法**就是把对方的将「抓住」的固定招式。高手下棋时，脑子里装着几十种杀法的样子，一看就认得出。下面这 10 招最常见，每招有一张图、几句话和一道「**试一试**」：红方走一步，就能将死黑方。",
-      en: "A **checkmate pattern** is a shape of pieces that traps the enemy General. Strong players carry dozens of these pictures in their heads and spot them in a flash. Here are the 10 most common ones, each with a diagram, a few sentences and a **Try it** puzzle: Red to move and checkmate in one.",
+      zh: "象棋里，把对方的将**将死**就赢了：将被将军，怎么走都解不了围。**杀法**就是这样把将「抓住」的固定招式。高手下棋时，脑子里装着几十种杀法的样子，一看就认得出。下面这 10 招最常见，每招有一张图、几句话和一道「**试一试**」：红方走一步，就能将死黑方。",
+      en: "In xiangqi you win by **checkmate**: the enemy General is in check and no move gets it out. A **checkmate pattern** is a shape of pieces that traps the General like this. Strong players carry dozens of these pictures in their heads and spot them in a flash. Here are the 10 most common ones, each with a diagram, a few sentences and a **Try it** puzzle: Red to move and checkmate in one.",
     }),
     intro: {
       heading: t({ zh: "先记住三件事", en: "Three things first" }),
