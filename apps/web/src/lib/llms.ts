@@ -298,6 +298,12 @@ function fullText(locale: AppLocale): string[] {
     "",
     ...keyFacts(locale),
     "",
+    // 作者 (/about#maker): who, why, how it's made, how the chess is checked
+    `## ${s(t.about.maker.title)}`,
+    "",
+    `${url("/about", locale)}#maker`,
+    "",
+    ...[t.about.maker.who, t.about.maker.why, t.about.maker.how, t.about.maker.checks].flatMap((p) => [s(p), ""]),
     `## ${h.howTo}`,
     "",
     ...t.home.facts.items.map((i) => `- ${s(i.title)}${colon}${s(i.text)}`),

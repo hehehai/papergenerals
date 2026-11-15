@@ -72,10 +72,10 @@ export const site = {
   ],
   /**
    * The person who makes the site (the `Person` of the structured data,
-   * the Organization's founder; the about page's 「谁做的」). Their pages
-   * are `authorLinks`.
+   * the Organization's founder). `url`: the about page's 「作者」 section,
+   * where the content pages' byline links. Their pages are `authorLinks`.
    */
-  maker: { name: "hehehai", url: "https://github.com/hehehai" },
+  maker: { name: "hehehai", url: "https://papergenerals.com/about#maker" },
   /**
    * The public contact address (privacy, terms, FAQ, parents' guide,
    * printables, about, footer, structured data, /llms.txt). Written out in

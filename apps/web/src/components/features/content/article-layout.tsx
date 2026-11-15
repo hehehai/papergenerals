@@ -133,14 +133,14 @@ export function ArticleLayout({
           <span>
             {(byline === "engine" ? c.byline : c.bylinePlain)({
               name: (
-                <a
+                <LocalizedLink
                   className={LINK_CLASS}
-                  href={site.maker.url}
-                  rel="author noopener noreferrer"
-                  target="_blank"
+                  hash="maker"
+                  rel="author"
+                  to="/about"
                 >
                   {site.maker.name}
-                </a>
+                </LocalizedLink>
               ),
             })}
           </span>

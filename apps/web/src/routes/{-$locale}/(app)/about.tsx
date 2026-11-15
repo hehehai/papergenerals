@@ -157,8 +157,14 @@ function AboutComponent() {
           </div>
         </div>
 
-        {/* 谁做的 / Who makes it: the maker, their X and GitHub, the date */}
-        <section aria-labelledby="about-maker" className="mt-12">
+        {/* 作者 / The maker (#maker: the Person's url and the content pages'
+            byline link here): who, why, how it's made, how the chess is
+            checked, their email, X and GitHub, the date */}
+        <section
+          aria-labelledby="about-maker"
+          className="mt-12 scroll-mt-20"
+          id="maker"
+        >
           <h2 className="font-hand text-4xl" id="about-maker">
             {c.maker.title}
           </h2>
@@ -168,7 +174,7 @@ function AboutComponent() {
             seed="about-maker"
             tone="paper"
           >
-            {[c.maker.who, c.maker.why, c.maker.how].map((text, i) => (
+            {[c.maker.who, c.maker.why, c.maker.how, c.maker.checks].map((text, i) => (
               <p
                 className="mt-3 font-read text-[1rem] text-ink-soft leading-loose first:mt-0"
                 key={i}
