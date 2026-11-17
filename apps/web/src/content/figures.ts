@@ -21,6 +21,8 @@ import { CHESS_KIDS_FIGURES } from "./chess-kids";
 import { CHESS_TERM_FIGURES } from "./chess-terms";
 import { PIECE_VALUE_FIGURES } from "./piece-values";
 import { RULE_TOPIC_FIGURES } from "./rules/topic-pages";
+import { LINE_FIGURES } from "./tactics/lines";
+import { KQK_ALL_FIGURES } from "./endgames/king-and-queen";
 
 export { FAMOUS_GAMES };
 
@@ -57,6 +59,9 @@ export const ALL_FIGURES: Figure[] = [
   ...CHESS_KIDS_FIGURES,
   // 第四批 A (threads/49.md): castling, en passant, promotion, stalemate
   ...RULE_TOPIC_FIGURES,
+  // 第四批 B (threads/50.md): pin, skewer, discovered attack, king and queen
+  ...LINE_FIGURES,
+  ...KQK_ALL_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

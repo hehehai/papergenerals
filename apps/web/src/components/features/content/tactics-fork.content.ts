@@ -242,8 +242,8 @@ const tacticsForkPage = {
       heading: t({ zh: "接下来", en: "What next" }),
       paragraphs: [
         t({
-          zh: "双攻只是开始。牵制（也叫钉住）、串击、闪击、双将这些战术，都在[国际象棋战术入门](/tactics/chess)里，每种一道题。马走得还不熟？回到课程的[马这一步](/learn/chess?step=knight)，或者看[规则页的马](/rules/chess#knight)。",
-          en: "Forks are just the start. Pins, skewers, discovered attacks and double checks are on [chess tactics for beginners](/tactics/chess), each with a puzzle. Still unsure how the knight jumps? Go back to [the knight lesson](/learn/chess?step=knight) or [the knight in the rules](/rules/chess#knight).",
+          zh: "双攻只是开始。[牵制](/tactics/chess/pin)（也叫钉住）、[串击](/tactics/chess/skewer)、[闪击和双将](/tactics/chess/discovered-attack)各有一页详细讲，七种常见战术的总览在[国际象棋战术入门](/tactics/chess)里。马走得还不熟？回到课程的[马这一步](/learn/chess?step=knight)，或者看[规则页的马](/rules/chess#knight)。",
+          en: "Forks are just the start. [Pins](/tactics/chess/pin), [skewers](/tactics/chess/skewer) and [discovered attacks and double checks](/tactics/chess/discovered-attack) each have their own page, and all seven common tactics are on [chess tactics for beginners](/tactics/chess). Still unsure how the knight jumps? Go back to [the knight lesson](/learn/chess?step=knight) or [the knight in the rules](/rules/chess#knight).",
         }),
         t({
           zh: "每天练一点最有效：[每日一题](/puzzles#chess)每周二、周四是吃子题，其中大多数是双攻。学会了就去[和电脑下一盘](/ai)，试着在真的对局里用出一次双攻。",

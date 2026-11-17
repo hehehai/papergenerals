@@ -37,6 +37,7 @@ import { BoardView } from "../game/board/board-view";
 import { PromotionPicker } from "../game/board/promotion-picker";
 import { useGameBoard } from "../game/board/use-game-board";
 import { FigureImage } from "./content-figure";
+import { aiSideAfter } from "./ai-link";
 import { IslandControls, type IslandProps, IslandFrame } from "./board-island";
 import { useIllegalText } from "./illegal-text";
 
@@ -458,8 +459,8 @@ export default function BoardIslandLive({
                 : {
                     variant,
                     fen: positionFen(current),
-                    // A defence: the reader plays on with the side they defended.
-                    side: mode.kind === "defend" ? solver : current.turn,
+                    // Puzzles and defences: the reader plays on with their own side.
+                    side: aiSideAfter(mode.kind, solver, current.turn),
                   }
           }
           kind={mode.kind}

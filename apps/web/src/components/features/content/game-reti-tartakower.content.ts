@@ -210,8 +210,8 @@ const gameRetiTartakowerPage = {
         heading: t({ zh: "接着玩", en: "Play on" }),
         paragraphs: [
           t({
-            zh: "这盘棋里，长易位帮白车一步就到了 d 线。不记得易位的规矩？看看[国际象棋规则](/rules/chess#castling)。想练习将军和将死，可以去[国际象棋入门课](/learn/chess?step=checkmate)。准备好了，就[和电脑下一盘](/ai)，找机会试试双将。",
-            en: "In this game, castling long brought the rook to the d-file in a single move. Can't remember the castling rules? See [the chess rules](/rules/chess#castling). To practise check and checkmate, try the [chess lesson](/learn/chess?step=checkmate). Then [play the computer](/ai) and look for your own double check.",
+            zh: "这盘棋里，长易位帮白车一步就到了 d 线。不记得易位的规矩？看看[国际象棋规则](/rules/chess#castling)。想练习将军和将死，可以去[国际象棋入门课](/learn/chess?step=checkmate)。闪击和双将还有[专门的一页](/tactics/chess/discovered-attack)，附 5 道题。准备好了，就[和电脑下一盘](/ai)，找机会试试双将。",
+            en: "In this game, castling long brought the rook to the d-file in a single move. Can't remember the castling rules? See [the chess rules](/rules/chess#castling). To practise check and checkmate, try the [chess lesson](/learn/chess?step=checkmate). Discovered attacks and double checks have [a page of their own](/tactics/chess/discovered-attack), with five puzzles. Then [play the computer](/ai) and look for your own double check.",
           }),
           t({
             zh: "还想看一盘送后的名局？[歌剧院对局](/games/chess/opera-game)里，莫菲也是长易位、把车放到 d 线，最后弃后将死。",
