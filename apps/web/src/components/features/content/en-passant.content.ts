@@ -250,8 +250,8 @@ const enPassantPage = {
           en: "Tap the pawn on e5, then d6.",
         }),
         praise: t({
-          zh: "白兵走到 d6，d5 的黑兵被拿掉了。这在真实比赛里也出现过。吃不吃由你决定，这里不吃、继续出子也可以。",
-          en: "The white pawn lands on d6 and the pawn on d5 is gone. This has happened in real tournament games — though capturing is your choice, and developing a piece instead is fine too.",
+          zh: "白兵走到 d6，d5 的黑兵被拿掉了。吃不吃由你决定：电脑认为这里吃，或者不吃、走 d4 继续出兵，局面都差不多。",
+          en: "The white pawn lands on d6 and the pawn on d5 is gone. Capturing is your choice: the computer rates taking here, or playing d4 instead, as about equal.",
         }),
       },
       "en-passant-try-black": {

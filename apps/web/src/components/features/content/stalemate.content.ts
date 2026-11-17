@@ -149,8 +149,8 @@ const stalematePage = {
         ],
         after: [
           t({
-            zh: "电脑也确认：这里黑方要是不将军，白方下一步就能将死；黑后不停将军也能求和，但 Qg5+ 是一步就逼和的办法。",
-            en: "The computer confirms it: if Black doesn't give check here, White mates next move. Checking again and again with the queen would also draw, but Qg5+ forces stalemate at once.",
+            zh: "电脑也确认：这里黑方要是不将军，白方下一步就能将死；有几步将军（比如 Qb6+，接着不停将军）也能求和，但 Qg5+ 是一步就逼和的办法。",
+            en: "The computer confirms it: if Black doesn't give check here, White mates next move. Some other checks (such as Qb6+, then checking again and again) also draw, but Qg5+ forces stalemate at once.",
           }),
         ],
       },

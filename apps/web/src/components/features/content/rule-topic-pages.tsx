@@ -281,7 +281,7 @@ export function CastlingPage() {
 
 export function EnPassantPage() {
   const c = useIntlayer("en-passant-page");
-  return <TopicArticle byline="rules" data={EN_PASSANT} words={asWords(c)} />;
+  return <TopicArticle byline="stockfish" data={EN_PASSANT} words={asWords(c)} />;
 }
 
 export function PromotionPage() {

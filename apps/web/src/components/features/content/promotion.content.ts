@@ -136,8 +136,8 @@ const promotionPage = {
         ],
         after: [
           t({
-            zh: "Stockfish 也确认了：第 6 步变成后只能和棋，变成车才能赢。",
-            en: "Stockfish agrees: promoting to a queen on move 6 only draws; the rook wins.",
+            zh: "Stockfish 也确认了：第 6 步变成后只能和棋，变成车就能赢，几步之内将死。",
+            en: "Stockfish agrees: promoting to a queen on move 6 only draws, while the rook wins, with mate a few moves later.",
           }),
         ],
       },
@@ -244,8 +244,8 @@ const promotionPage = {
           en: "The Saavedra position: white king b6, pawn c6; black rook d5, king a1",
         }),
         caption: t({
-          zh: "萨维德拉局面（1895）：白先，第 6 步升变成车才能赢",
-          en: "The Saavedra position (1895): White to play; only promoting to a rook on move 6 wins",
+          zh: "萨维德拉局面（1895）：白先胜。关键在第 6 步：变后只能和，变车就赢",
+          en: "The Saavedra position (1895): White to play and win. The key is move 6: a queen only draws, a rook wins",
         }),
       },
     },
