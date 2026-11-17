@@ -18,7 +18,7 @@ const kingAndQueenPage = {
       }),
       description: t({
         zh: "国际象棋（西洋棋）只剩王和后，怎么将死对方的单王？后走马步跟着王把它赶到边上，再让王过来将死。四步学会，小心逼和，还能从练习局面直接和电脑下。",
-        en: "Learn the king and queen checkmate in four steps: herd the king with the queen a knight's jump away, bring your king, mate — and don't stalemate. With practice positions.",
+        en: "Learn the king and queen checkmate in four steps: herd the king with the queen a knight's jump away, bring your king, mate — and don't stalemate.",
       }),
       ogAlt: t({
         zh: "王后杀王：白后和白王把黑王逼在棋盘边上",
@@ -437,8 +437,8 @@ const kingAndQueenPage = {
           en: "Next, learn the [king and rook checkmate](/endgames/chess/king-and-rook): slower, but the same idea. Ten common mating pictures are on [how to checkmate](/checkmates/chess), and the stalemate rule is in [how to play chess](/rules/chess#check).",
         }),
         t({
-          zh: "残局里吃子常靠[串击](/tactics/chess/skewer)，先把对方的后吃掉，就能进入王后杀王。想下一整盘？去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",
-          en: "In endgames, a [skewer](/tactics/chess/skewer) often wins the enemy queen — and leaves you exactly here. Ready for a whole game? [Play the computer](/ai) or try the [daily puzzle](/puzzles#chess).",
+          zh: "残局里吃子常靠[串击](/tactics/chess/skewer)，先把对方的后吃掉，就能进入王后杀王。想下一整盘？去[和电脑下一盘](/ai)，或者先上[国际象棋入门课](/learn/chess)。每天还有一道[每日一题](/puzzles#chess)。",
+          en: "In endgames, a [skewer](/tactics/chess/skewer) often wins the enemy queen — and leaves you exactly here. Ready for a whole game? [Play the computer](/ai), or start with the [chess lesson](/learn/chess). There's a [daily puzzle](/puzzles#chess) every day, too.",
         }),
       ],
     },

@@ -20,7 +20,7 @@ const tacticsPinPage = {
       }),
       description: t({
         zh: "国际象棋（西洋棋）的牵制是什么意思？象、车、后隔着一个子对准后面更值钱的子，前面的子就不能走。讲绝对牵制和相对牵制、怎么利用、怎么解除，附 5 道练习。",
-        en: "What is a pin in chess? A piece can't move because a more valuable one stands behind it. Learn absolute and relative pins, how to use and break them, and solve 5 puzzles.",
+        en: "What is a pin in chess? A piece can't move because a bigger one stands behind it. Learn absolute and relative pins, how to use and break them, plus 5 puzzles.",
       }),
       ogAlt: t({
         zh: "牵制：手绘棋盘上的白象隔着黑马对准黑王",
@@ -337,8 +337,8 @@ const tacticsPinPage = {
           en: "Turn a pin around and you get a [skewer](/tactics/chess/skewer); move the front piece out of the way on purpose and it's a [discovered attack](/tactics/chess/discovered-attack). Pins often team up with the [fork](/tactics/chess/fork), too. All seven common tactics are on [chess tactics for beginners](/tactics/chess).",
         }),
         t({
-          zh: "想看高手怎么用牵制？回放[歌剧院对局](/games/chess/opera-game)：莫菲用钉住和弃子 17 步就将死了对方。象、车、后怎么走还不熟，就看[规则页的象](/rules/chess#bishop)。练够了，去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",
-          en: "Want to see a master use pins? Replay [the Opera Game](/games/chess/opera-game), where Morphy pins and sacrifices his way to mate in 17 moves. Not sure yet how the long-range pieces move? See [the bishop in the rules](/rules/chess#bishop). Then [play the computer](/ai) or try the [daily puzzle](/puzzles#chess).",
+          zh: "想看高手怎么用牵制？回放[歌剧院对局](/games/chess/opera-game)：莫菲用钉住和弃子 17 步就将死了对方。象、车、后怎么走还不熟，就回到课程的[象这一步](/learn/chess?step=bishop)，或者看[规则页的象](/rules/chess#bishop)。练够了，去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",
+          en: "Want to see a master use pins? Replay [the Opera Game](/games/chess/opera-game), where Morphy pins and sacrifices his way to mate in 17 moves. Not sure yet how the long-range pieces move? Go back to [the bishop lesson](/learn/chess?step=bishop) or see [the bishop in the rules](/rules/chess#bishop). Then [play the computer](/ai) or try the [daily puzzle](/puzzles#chess).",
         }),
       ],
     },

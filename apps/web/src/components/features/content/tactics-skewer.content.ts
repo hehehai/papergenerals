@@ -19,7 +19,7 @@ const tacticsSkewerPage = {
       }),
       description: t({
         zh: "国际象棋（西洋棋）的串击是什么意思？攻击前面更值钱的子，它躲开后吃掉后面的子。讲串击和牵制的区别、王和后被串击的样子、怎么避免，附 5 道练习。",
-        en: "What is a skewer in chess? Attack a valuable piece, and when it moves you take the one behind it. Learn how a skewer differs from a pin, then solve 5 skewer puzzles.",
+        en: "What is a skewer in chess? Attack a valuable piece; when it moves, take the one behind it. See how a skewer differs from a pin, then solve 5 skewer puzzles.",
       }),
       ogAlt: t({
         zh: "串击：手绘棋盘上的白车将军黑王，王身后是黑车",
@@ -305,8 +305,8 @@ const tacticsSkewerPage = {
           en: "A skewer is a [pin](/tactics/chess/pin) in reverse — read the two pages together and they stick. Other ways to make two threats at once are the [fork](/tactics/chess/fork) and the [discovered attack](/tactics/chess/discovered-attack); all seven common tactics are on [chess tactics for beginners](/tactics/chess).",
         }),
         t({
-          zh: "串击常常出现在只剩几个子的残局里。想把残局下好，先学[车王杀单王](/endgames/chess/king-and-rook)和[王后杀单王](/endgames/chess/king-and-queen)。练够了，去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",
-          en: "Skewers turn up most in endgames with few pieces left. To play those well, learn the [king and rook checkmate](/endgames/chess/king-and-rook) and the [king and queen checkmate](/endgames/chess/king-and-queen). Then [play the computer](/ai) or try the [daily puzzle](/puzzles#chess).",
+          zh: "串击常常出现在只剩几个子的残局里。想把残局下好，先学[车王杀单王](/endgames/chess/king-and-rook)和[王后杀单王](/endgames/chess/king-and-queen)；车怎么走还不熟，就回到课程的[车这一步](/learn/chess?step=rook)。练够了，去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",
+          en: "Skewers turn up most in endgames with few pieces left. To play those well, learn the [king and rook checkmate](/endgames/chess/king-and-rook) and the [king and queen checkmate](/endgames/chess/king-and-queen); still unsure how the rook moves? Revisit [the rook lesson](/learn/chess?step=rook). Then [play the computer](/ai) or try the [daily puzzle](/puzzles#chess).",
         }),
       ],
     },

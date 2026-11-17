@@ -20,7 +20,7 @@ const tacticsDiscoveredPage = {
       }),
       description: t({
         zh: "国际象棋（西洋棋）的闪击是什么意思？前面的子一走开，后面的象、车、后就打出去。讲闪击、闪将和双将，为什么双将只能走王，附 5 道练习。",
-        en: "What is a discovered attack in chess? Move one piece and uncover an attack by the piece behind it. Learn discovered check and double check, then solve 5 puzzles.",
+        en: "What is a discovered attack in chess? Move one piece to uncover an attack by the piece behind it. Learn discovered and double check, then solve 5 puzzles.",
       }),
       ogAlt: t({
         zh: "闪击：手绘棋盘上的白马跳开将军，后面的白象对准黑后",
@@ -320,8 +320,8 @@ const tacticsDiscoveredPage = {
           en: "Replay [Réti vs Tartakower](/games/chess/reti-tartakower) to see a double check finish a game in 11 moves. Other ways to make two threats: the [fork](/tactics/chess/fork), the [pin](/tactics/chess/pin) and the [skewer](/tactics/chess/skewer); all seven common tactics are on [chess tactics for beginners](/tactics/chess).",
         }),
         t({
-          zh: "将军和应将的规则在[国际象棋规则](/rules/chess#check)里。练够了，去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",
-          en: "The rules of check are in [how to play chess](/rules/chess#check). Then [play the computer](/ai) or try the [daily puzzle](/puzzles#chess).",
+          zh: "将军和应将的规则在[国际象棋规则](/rules/chess#check)里，课程里也有[将军这一步](/learn/chess?step=check)。练够了，去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",
+          en: "The rules of check are in [how to play chess](/rules/chess#check), and the lesson has [a step on check](/learn/chess?step=check). Then [play the computer](/ai) or try the [daily puzzle](/puzzles#chess).",
         }),
       ],
     },
