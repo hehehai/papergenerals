@@ -39,6 +39,15 @@
 | `/press`                       | 媒体素材：简介、logo 和截图                           | Press kit: logo, screenshots, descriptions                   | `home`     | + BreadcrumbList（首页 › 关于 › 媒体素材）                                                                                     | 整页：事实、5 段可复制简介、logo、分享图、11 张截图、zip、作者、怎么链接、嵌入代码             |
 | `/pieces`                      | 免费棋子：森林套装（SVG，CC BY）                      | Free chess & xiangqi pieces (SVG, CC BY)                     | `workshop` | + **ImageObject**（页面上显示的总览图；license、acquireLicensePage、creditText）、BreadcrumbList（首页 › 关于 › 免费棋子素材） | 整页：56 个 SVG（四组，含揭棋暗子）、总览图、zip、文件说明、许可和署名（可复制）、不在许可里的 |
 
+第四批 B（2026-11-17，项目 threads/50.md；单独一张表，免得和同批的表格对齐冲突）：
+
+| 页面                               | 标题（中）                           | 标题（英）                                 | 分享图  | 结构化数据                                                           | 正文                                                           |
+| ---------------------------------- | ------------------------------------ | ------------------------------------------ | ------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `/tactics/chess/pin`               | 国际象棋牵制（钉住）是什么？5 道练习 | Pin in Chess: Absolute & Relative Pins     | `learn` | + **Article**、BreadcrumbList（首页 › 学下棋 › 国际象棋战术 › 牵制） | 整页 + 4 张图 + 5 道「试一试」+ 快问快答                       |
+| `/tactics/chess/skewer`            | 国际象棋串击是什么？和牵制的区别     | Skewer in Chess: How It Differs from a Pin | `learn` | + **Article**、BreadcrumbList（… › 国际象棋战术 › 串击）             | 整页 + 3 张图 + 5 道「试一试」+ 快问快答                       |
+| `/tactics/chess/discovered-attack` | 国际象棋闪击和双将：一步出两个威胁   | Discovered Attack, Check & Double Check    | `learn` | + **Article**、BreadcrumbList（… › 国际象棋战术 › 闪击）             | 整页 + 3 张图 + 5 道「试一试」+ 快问快答                       |
+| `/endgames/chess/king-and-queen`   | 国际象棋王后杀单王：四步将死，别逼和 | How to Checkmate with King and Queen       | `learn` | + **Article**、BreadcrumbList                                        | 整页 + 7 张图 + 回放 + 3 道「试一试」+ 3 个练习局面 + 快问快答 |
+
 每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3），以及两个图标：`/favicon.svg` 和 `/favicon.ico`（16 / 32 / 48 px，给必应、RSS 阅读器和老浏览器；由 `favicon.svg` 生成：`node scripts/pwa-icons.mjs --favicon`）。
 
 **不进搜索的页面**（`noindex, nofollow`，没有 canonical / hreflang；同时在 `robots.txt` 里 `Disallow`）：房间 `/r/CODE`（分享图 `room`，标题带房间号）、登录注册和账号（`/signin` `/signup` `/forget-password` `/reset-password` `/verify-email` `/account/*` `/feedback`）、`/prices`（隐藏）、404、`/offline`、`/dev/*`、`/panel`。登记在 `NOINDEX_PREFIXES`。
