@@ -157,8 +157,8 @@ const kingAndQueenPage = {
             en: "**Stalemate**: your opponent isn't in check but has no legal move. In chess that's a **draw**. (In xiangqi it's the other way round: having no move loses.) It happens a lot with king and queen because the queen covers so many squares.",
           }),
           t({
-            zh: "第一张图就是第三步说的陷阱：黑王在 h8，后走到 f7。第二张图是另一种：两个王已经面对面，后走到 c6 想帮忙，结果黑王身边五个格子全被看住，却没被将军。",
-            en: "The first picture is the trap from step 3: king on h8, queen to f7. The second is another one: the kings are already face to face, and the queen comes to c6 to help — and covers all five squares around the black king without giving check.",
+            zh: "第一张图就是第三步说的陷阱：黑王在 h8，后走到 f7。第二张图是另一种：两个王已经面对面，后走到 c6 想帮忙，结果黑王身边五个格子全被看住，却没被将军。别的逼和陷阱（比如王兵残局里的），见[逼和](/rules/chess/stalemate)一页。",
+            en: "The first picture is the trap from step 3: king on h8, queen to f7. The second is another one: the kings are already face to face, and the queen comes to c6 to help — and covers all five squares around the black king without giving check. For other stalemate traps — in king and pawn endings, for example — see our [stalemate](/rules/chess/stalemate) page.",
           }),
           t({
             zh: "对方的王只剩一两个格子的时候，每一步都先问自己：**我走完以后，它还能走吗？**不能走，就必须是将死。下面两道题，还有上面「王后贴脸杀」那道，都有好几步看起来不错，其实是逼和。",

@@ -93,7 +93,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/rules/chess",
-    lastmod: "2026-11-15",
+    lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -107,7 +107,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/xiangqi-vs-chess",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-04" },
