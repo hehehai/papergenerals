@@ -18,7 +18,7 @@ const castlingPage = {
       }),
       description: t({
         zh: "王车易位怎么走？王朝车走两格，车跳到王的另一边。讲清长易位和短易位、5 个条件、车被攻击能不能易位等误区，配图和练习。",
-        en: "How to castle in chess: the king moves two squares toward a rook and the rook jumps over. Short and long castling, the 5 conditions and common myths, with puzzles.",
+        en: "How to castle: the king moves two squares toward a rook and the rook jumps over it. Short and long castling, the 5 conditions, common myths and puzzles.",
       }),
       ogAlt: t({
         zh: "王车易位：手绘棋盘上王走两格、车跳到王旁边",

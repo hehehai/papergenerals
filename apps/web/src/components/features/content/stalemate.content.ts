@@ -19,7 +19,7 @@ const stalematePage = {
       }),
       description: t({
         zh: "国际象棋逼和：轮到一方走，他没被将军却一步棋也走不了，就是和棋。图解逼和和将死的区别、快赢时的逼和陷阱、输棋时用逼和救命，还有练习。",
-        en: "Stalemate in chess: the player to move is not in check but has no legal move, and the game is a draw. Stalemate vs checkmate, the traps, and how losing players use it.",
+        en: "Stalemate: the player to move isn't in check but has no legal move, so the game is a draw. Stalemate vs checkmate, common traps, and how it can save a lost game.",
       }),
       ogAlt: t({
         zh: "逼和：黑王在角上没被将军，可一步也走不了",
