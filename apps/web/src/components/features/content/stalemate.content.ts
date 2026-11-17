@@ -143,8 +143,8 @@ const stalematePage = {
             en: "Now turn it around: if you are losing, **stalemate is your lifeline**. The usual trick is to give away your last piece that can move — **with check**, so your opponent has to take it — and once it's gone you have no move left.",
           }),
           t({
-            zh: "高手对局里也出现过这样的事。维基百科的「逼和」条目讲到美国棋手埃文斯对列舍夫斯基的一盘：快输的埃文斯先送后、再送车，对方不管吃不吃都赢不了，被人叫做「世纪骗局」。",
-            en: "It happens in master games too. Wikipedia's “Stalemate” article describes a game between the American players Larry Evans and Samuel Reshevsky: Evans, losing, offered his queen and then his rook, and his opponent could no longer win — the game was nicknamed “the Swindle of the Century”.",
+            zh: "高手对局里也出现过这样的事。1963–64 年的美国冠军赛上，执白的埃文斯快输给列舍夫斯基了，他先送后、再送车：黑方吃车就是逼和；不吃，白车就在第 7 行一直将军。这盘棋最后是和棋，后来被叫做「世纪骗局」。（出处：维基百科「逼和」条目；美国杂志《国际象棋评论》（Chess Review）1964 年 3 月号上克莫赫的评注，他管这个结尾叫「滑稽的结尾」。）",
+            en: "It happens in master games too. In the 1963–64 US Championship, Larry Evans (White) was losing to Samuel Reshevsky, so he gave away his queen and then offered his rook: taking the rook would be stalemate, and if Black left it alone, the rook would keep giving check along the seventh row. The game was drawn, and it later became known as “the Swindle of the Century”. (Sources: Wikipedia's “Stalemate” article, and Hans Kmoch's notes in the American magazine Chess Review, March 1964, where he called it “A Hilarious Finish”.)",
           }),
         ],
         after: [
