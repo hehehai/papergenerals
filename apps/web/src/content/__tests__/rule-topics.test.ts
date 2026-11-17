@@ -170,13 +170,16 @@ describe.each(RULE_TOPICS.map((p) => [p.path, p] as const))("%s", (_, page) => {
 describe("/rules/chess/castling", () => {
   const fig = (id: string) => CASTLING.figures.find((f) => f.id === id)!.fen;
 
-  it("the two pictures show legal castlings", () => {
+  it("the two pictures are the positions after O-O and O-O-O", () => {
+    const home = "r3k2r/pp3ppp/8/8/8/8/PPP2PPP/R3K2R w KQ - 0 1";
+    const empty = (fen: string) => fen.replace(/r3k2r/, "4k3");
     for (const [id, uci, san] of [
       ["castling-kingside", "e1g1", "O-O"],
       ["castling-queenside", "e1c1", "O-O-O"],
     ] as const) {
-      const g = gameFromMoves("chess", [cmv(uci)], fig(id));
+      const g = play([cmv(uci)], empty(home));
       expect(g.moves[0]!.notation).toBe(san);
+      expect(g.fen.split(" ")[0]).toBe(fig(id).split(" ")[0]);
     }
   });
 

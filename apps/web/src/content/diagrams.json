@@ -71,6 +71,54 @@
     "height": 600,
     "hash": "c7fc5e0406fc1740"
   },
+  "castling-blocked": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "f8744f5373865450"
+  },
+  "castling-in-check": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2e096991eb1d0464"
+  },
+  "castling-into-check": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3c98769eba6c7f73"
+  },
+  "castling-kingside": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d5650a630c6ec63f"
+  },
+  "castling-queenside": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3790594f6e8c4bdd"
+  },
+  "castling-through-check": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "feb1e3b26b9e7758"
+  },
+  "castling-try-black": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "81c4f5d829fc78cf"
+  },
+  "castling-try-long": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "914bff4c146393a8"
+  },
   "checkmate-not-stalemate": {
     "variant": "chess",
     "width": 600,
@@ -202,6 +250,60 @@
     "width": 550,
     "height": 640,
     "hash": "16d60e07b0fc53bd"
+  },
+  "en-passant-before": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fa691708569da764"
+  },
+  "en-passant-black": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "99adba53e2391861"
+  },
+  "en-passant-capture": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "585ab9335e474e5e"
+  },
+  "en-passant-quiz-late": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "afb088ded9940c6b"
+  },
+  "en-passant-quiz-one-step": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4f928954bc0bfb31"
+  },
+  "en-passant-quiz-two-step": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c954628400156119"
+  },
+  "en-passant-try-black": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7b273f3e33733ebe"
+  },
+  "en-passant-try-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "26e54da23262bba4"
+  },
+  "en-passant-try-white": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "30bd408ea6d9d92c"
   },
   "fools-mate-final": {
     "variant": "chess",
@@ -659,6 +761,36 @@
     "height": 600,
     "hash": "177049553a2ee852"
   },
+  "promotion-capture": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4b3e788f0e4f295b"
+  },
+  "promotion-saavedra": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2f666ad0d0a89376"
+  },
+  "promotion-step": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "9280947323d1c0d1"
+  },
+  "promotion-try-knight": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "5dc6cd41e4dc49c0"
+  },
+  "promotion-try-rook": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c71ea78014d038bd"
+  },
   "queen-kiss-mate": {
     "variant": "chess",
     "width": 600,
@@ -742,6 +874,72 @@
     "width": 600,
     "height": 600,
     "hash": "3351086fd0f7d085"
+  },
+  "stalemate-blocked-pawns": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "56c183888761d278"
+  },
+  "stalemate-pair-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "cf3dca9e7aa4cfd4"
+  },
+  "stalemate-pair-stalemate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "695be921f1d106fb"
+  },
+  "stalemate-pawn-trap": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c48f04ecec0cc2ba"
+  },
+  "stalemate-quiz-a": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2b6e1eac16c236ff"
+  },
+  "stalemate-quiz-b": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4bfc4af035a16720"
+  },
+  "stalemate-quiz-c": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4e93c18b7378d96f"
+  },
+  "stalemate-rescue-after": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e2c5fc0a67756a9c"
+  },
+  "stalemate-try-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "b926f83db75913fb"
+  },
+  "stalemate-try-rescue": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e85e86eca02e71a9"
+  },
+  "stalemate-which-move": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "48f111b8f1c67c13"
   },
   "tactic-discovered-attack": {
     "variant": "chess",

@@ -21,23 +21,24 @@ const ring = (at: string, color: "orange" | "blue" = "orange"): BoardMark => ({
 });
 const cross = (at: string): BoardMark => ({ kind: "cross", at: sqs(at) });
 
-/** White's home row and pawns, before castling. */
-const HOME = "Ke1 Ra1 Rh1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2";
-
 export const CASTLING: TopicPage = {
   path: "/rules/chess/castling",
   figures: [
+    // After castling: the king's two steps as the pencil trail, the rook's
+    // jump as an arrow (before castling the two would lie on one line).
     {
       id: "castling-kingside",
       variant: "chess",
-      fen: cpos("w", HOME, "ke8 pa7 pb7 pf7 pg7 ph7", "KQ"),
-      marks: [arrow("e1", "g1"), arrow("h1", "f1", "blue")],
+      fen: cpos("b", "Kg1 Ra1 Rf1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2", "ke8 pa7 pb7 pf7 pg7 ph7", "-"),
+      lastMove: cmv("e1g1"),
+      marks: [ring("g1"), arrow("h1", "f1", "blue")],
     },
     {
       id: "castling-queenside",
       variant: "chess",
-      fen: cpos("w", HOME, "ke8 pa7 pb7 pf7 pg7 ph7", "KQ"),
-      marks: [arrow("e1", "c1"), arrow("a1", "d1", "blue")],
+      fen: cpos("b", "Kc1 Rd1 Rh1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2", "ke8 pa7 pb7 pf7 pg7 ph7", "-"),
+      lastMove: cmv("e1c1"),
+      marks: [ring("c1"), arrow("a1", "d1", "blue")],
     },
     // 不能易位: one picture per reason (tests: whyIllegalChess says it).
     {
