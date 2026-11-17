@@ -46,7 +46,7 @@ describe("xiangqi pieces", () => {
     }
   });
 
-  it("「试一试」 wins the chariot like a daily ★★ puzzle (only answer)", () => {
+  it("the try-it board wins the chariot like a daily ★★ puzzle (only answer)", () => {
     expect(
       puzzleProblems({
         id: PIECES_PUZZLE.id,

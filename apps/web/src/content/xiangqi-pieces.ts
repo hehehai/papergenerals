@@ -143,7 +143,6 @@ export const BOARD_FIGURE: Figure = {
   ],
 };
 
-
 export const XIANGQI_PIECES_FIGURES: Figure[] = [
   BOARD_FIGURE,
   { id: PIECES_PUZZLE.id, variant: "xiangqi", fen: PIECES_PUZZLE.fen },

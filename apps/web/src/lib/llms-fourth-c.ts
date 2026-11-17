@@ -35,11 +35,7 @@ export function fourthBatchCLinks(locale: AppLocale) {
       line(t.pieces.title, "/rules/xiangqi/pieces", t.pieces.meta.description),
     ],
     families: [
-      line(
-        t.benefits.title,
-        "/benefits-of-chess",
-        t.benefits.meta.description
-      ),
+      line(t.benefits.title, "/benefits-of-chess", t.benefits.meta.description),
     ],
   };
 }

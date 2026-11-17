@@ -52,7 +52,13 @@ const byType = (rec: unknown, type: XiangqiPieceType) =>
   (rec as Record<XiangqiPieceType, Node>)[type].value;
 
 /** Red / Black characters of a piece with their pinyin (one when the same). */
-function Characters({ type, pinyin }: { type: XiangqiPieceType; pinyin: { r: string; b: string } }) {
+function Characters({
+  type,
+  pinyin,
+}: {
+  type: XiangqiPieceType;
+  pinyin: { r: string; b: string };
+}) {
   const r = PIECE_NAMES.r[type];
   const b = PIECE_NAMES.b[type];
   return (

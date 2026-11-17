@@ -153,7 +153,11 @@ export function BenefitsOfChessPage() {
               }
               fen={x.fen}
               figure={x.figure}
-              mode={{ kind: "puzzle", solution: [x.solution], answer: x.answer }}
+              mode={{
+                kind: "puzzle",
+                solution: [x.solution],
+                answer: x.answer,
+              }}
               variant={x.variant}
             />
             <Paragraphs items={[x.words.more]} />

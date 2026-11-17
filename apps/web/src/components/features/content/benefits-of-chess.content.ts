@@ -96,7 +96,10 @@ const benefitsOfChessPage = {
       groups: [
         {
           id: "supported",
-          title: t({ zh: "研究支持的（但效果有限）", en: "Supported by research (with limits)" }),
+          title: t({
+            zh: "研究支持的（但效果有限）",
+            en: "Supported by research (with limits)",
+          }),
           items: [
             t({
               zh: "**练得越多，棋下得越好**，在和下棋很像的任务上也会进步——这是「近迁移」，各种训练研究都一致（[Sala 等，2019](https://doi.org/10.1525/collabra.203)）。",
@@ -114,7 +117,10 @@ const benefitsOfChessPage = {
         },
         {
           id: "experience",
-          title: t({ zh: "家长和老师的经验（没有经过严格研究）", en: "What parents and teachers notice (not rigorously tested)" }),
+          title: t({
+            zh: "家长和老师的经验（没有经过严格研究）",
+            en: "What parents and teachers notice (not rigorously tested)",
+          }),
           items: [
             t({
               zh: "一盘棋要等对方走、要坐得住，很多孩子慢慢能坐得更久一点。",
@@ -244,7 +250,10 @@ const benefitsOfChessPage = {
         en: "The best way to find out what chess is like is to try it together. Both puzzles below are checkmate in one move — one chess, one xiangqi. Let your child look first; peek at the answer afterwards.",
       }),
       chess: {
-        prompt: t({ zh: "白先，一步将死", en: "White to move: checkmate in one" }),
+        prompt: t({
+          zh: "白先，一步将死",
+          en: "White to move: checkmate in one",
+        }),
         alt: t({
           zh: "国际象棋一步杀：白后和白王对黑王，白先",
           en: "Chess mate in one: a white queen and king against the black king, White to move",
@@ -259,7 +268,10 @@ const benefitsOfChessPage = {
         }),
       },
       xiangqi: {
-        prompt: t({ zh: "红先，一步将死", en: "Red to move: checkmate in one" }),
+        prompt: t({
+          zh: "红先，一步将死",
+          en: "Red to move: checkmate in one",
+        }),
         alt: t({
           zh: "中国象棋一步杀：红马和红炮对黑将，红先",
           en: "Xiangqi mate in one: a red Horse and Cannon against the black General, Red to move",
