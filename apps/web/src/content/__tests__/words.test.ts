@@ -42,6 +42,8 @@ import tacticsPin from "@/components/features/content/tactics-pin.content";
 import tacticsSkewer from "@/components/features/content/tactics-skewer.content";
 import tacticsDiscovered from "@/components/features/content/tactics-discovered.content";
 import kingAndQueen from "@/components/features/content/king-and-queen.content";
+import xiangqiPieces from "@/components/features/content/xiangqi-pieces.content";
+import benefitsOfChess from "@/components/features/content/benefits-of-chess.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -115,6 +117,8 @@ const DICTS = {
   tacticsSkewer,
   tacticsDiscovered,
   kingAndQueen,
+  xiangqiPieces,
+  benefitsOfChess,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -274,6 +278,29 @@ ANCHORS["/endgames/chess/king-and-queen"] = new Set([
   "quick-answers",
   "next",
   ...kingAndQueen.content.sections.map((s) => s.id),
+]);
+// 第四批 C (threads/51.md)
+ANCHORS["/rules/xiangqi/pieces"] = new Set([
+  "names",
+  "red-black",
+  "moves",
+  "values",
+  "board",
+  "sets",
+  "try",
+  "sources",
+  "next",
+]);
+ANCHORS["/benefits-of-chess"] = new Set([
+  "smarter",
+  "math",
+  "evidence",
+  "xiangqi",
+  "downsides",
+  "tips",
+  "try",
+  "sources",
+  "next",
 ]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),

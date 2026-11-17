@@ -294,8 +294,8 @@ const chessForKidsPage = {
           en: "Once chess clicks, xiangqi comes quickly — many pieces are relatives. Our [xiangqi for kids](/xiangqi-for-kids) guide is the twin of this page, and [xiangqi vs chess](/xiangqi-vs-chess) sets out the differences.",
         }),
         t({
-          zh: "给家长的更多建议（屏幕时间、网站的安全设置）在[家长指南](/for-parents)。",
-          en: "More for parents — screen time and the site's safety settings — is in our [parents' guide](/for-parents).",
+          zh: "给家长的更多建议（屏幕时间、网站的安全设置）在[家长指南](/for-parents)；下棋对孩子有什么好处、研究怎么说，见[下棋对孩子的好处](/benefits-of-chess)。",
+          en: "More for parents — screen time and the site's safety settings — is in our [parents' guide](/for-parents); what the research says chess does for children is on [benefits of chess for kids](/benefits-of-chess).",
         }),
       ],
     },

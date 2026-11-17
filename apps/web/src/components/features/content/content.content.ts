@@ -38,6 +38,13 @@ const contentUi = {
           en: "By {{name}} · moves checked with our move generator, good and bad moves with Pikafish and the chessdb.cn cloud library",
         })
       ),
+      // xiangqi pages checked with Pikafish only (xiangqi pieces: the 「试一试」)
+      pikafishOnly: insert(
+        t({
+          zh: "作者 {{name}} · 着法用走法生成器检查过，好坏用 Pikafish 核对过",
+          en: "By {{name}} · moves checked with our move generator, good and bad moves with Pikafish",
+        })
+      ),
       // both games (piece values)
       engines: insert(
         t({
@@ -57,6 +64,13 @@ const contentUi = {
         t({
           zh: "作者 {{name}} · 每道题都用走法生成器逐步检查过",
           en: "By {{name}} · every puzzle checked move by move with our move generator",
+        })
+      ),
+      // research pages (benefits of chess): studies checked against their abstracts
+      research: insert(
+        t({
+          zh: "作者 {{name}} · 引用的研究都核对过论文摘要或全文，题目用走法生成器检查过",
+          en: "By {{name}} · every study checked against its published abstract or full text, puzzles with our move generator",
         })
       ),
     },

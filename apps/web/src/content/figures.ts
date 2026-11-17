@@ -23,6 +23,7 @@ import { PIECE_VALUE_FIGURES } from "./piece-values";
 import { RULE_TOPIC_FIGURES } from "./rules/topic-pages";
 import { LINE_FIGURES } from "./tactics/lines";
 import { KQK_ALL_FIGURES } from "./endgames/king-and-queen";
+import { XIANGQI_PIECES_FIGURES } from "./xiangqi-pieces";
 
 export { FAMOUS_GAMES };
 
@@ -62,6 +63,8 @@ export const ALL_FIGURES: Figure[] = [
   // 第四批 B (threads/50.md): pin, skewer, discovered attack, king and queen
   ...LINE_FIGURES,
   ...KQK_ALL_FIGURES,
+  // 第四批 C (threads/51.md): xiangqi pieces (benefits-of-chess reuses checkmate puzzles)
+  ...XIANGQI_PIECES_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

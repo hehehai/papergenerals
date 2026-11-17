@@ -91,6 +91,9 @@ export function SiteFooter() {
               <LocalizedLink className={linkClassName} to="/for-parents">
                 {c.footer.parents}
               </LocalizedLink>
+              <LocalizedLink className={linkClassName} to="/benefits-of-chess">
+                {c.footer.benefits}
+              </LocalizedLink>
               <LocalizedLink className={linkClassName} to="/printables">
                 {c.footer.printables}
               </LocalizedLink>

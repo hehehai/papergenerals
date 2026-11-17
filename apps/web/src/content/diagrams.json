@@ -1343,6 +1343,12 @@
     "height": 640,
     "hash": "6ab97afb213d847f"
   },
+  "xiangqi-board-parts": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "0f122e46503f6091"
+  },
   "xiangqi-cannon": {
     "variant": "xiangqi",
     "width": 550,
@@ -1372,6 +1378,12 @@
     "width": 550,
     "height": 640,
     "hash": "682994e817edb71d"
+  },
+  "xiangqi-pieces-try": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "9c8eb3a3cb0387ce"
   },
   "xiangqi-rook": {
     "variant": "xiangqi",

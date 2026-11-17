@@ -63,6 +63,7 @@ const siteLayoutContent = {
       kids: t({ zh: "少儿象棋入门", en: "Xiangqi for kids" }),
       chessKids: t({ zh: "少儿国际象棋入门", en: "Chess for kids" }),
       parents: t({ zh: "家长指南与安全", en: "Parents' guide & safety" }),
+      benefits: t({ zh: "下棋对孩子的好处", en: "Benefits of chess" }),
       printables: t({ zh: "免费打印资料", en: "Free printables" }),
       lunarNewYear: t({
         zh: "春节和孩子下象棋",

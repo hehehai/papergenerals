@@ -27,9 +27,11 @@ export type Byline =
   | "rules"
   | "stockfish"
   | "pikafish"
+  | "pikafishOnly"
   | "engines"
   | "tablebase"
   | "puzzles"
+  | "research"
   | "plain";
 
 export interface Crumb {
@@ -76,7 +78,8 @@ export function ArticleLayout({
   /**
    * How the chess on the page was checked (content-ui `bylines`): "rules"
    * legality only; "stockfish" / "pikafish" / "engines" good and bad moves
-   * too; "tablebase" move counts; "puzzles" every puzzle; "plain" the
+   * too; "tablebase" move counts; "puzzles" every puzzle; "research" the
+   * studies cited (against their abstracts) and the puzzles; "plain" the
    * author only (pages without positions). Only what was really done.
    */
   byline?: Byline;
