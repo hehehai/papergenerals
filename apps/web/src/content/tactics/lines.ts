@@ -165,7 +165,7 @@ const SKEWER_FIGURES: LineFigure[] = [
   {
     figure: fig(
       "skewer-relative",
-      "1kr4r/ppp2p1p/6p1/4q3/8/2BQ4/PP3PPP/R5K1 b - - 0 1",
+      "1kn4r/ppp2p1p/6p1/4q3/8/2BQ4/PP3PPP/R5K1 b - - 0 1",
       [arrow("c3", "e5"), arrow("e5", "h8", "red"), ring("h8")],
       "d2c3"
     ),

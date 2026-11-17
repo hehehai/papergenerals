@@ -102,8 +102,8 @@ const tacticsDiscoveredPage = {
       {
         id: "spot",
         heading: t({
-          zh: "怎么找到闪击的机会",
-          en: "How to find a discovered attack",
+          zh: "怎么找到闪击的机会？",
+          en: "How do you find a discovered attack?",
         }),
         paragraphs: [
           t({
@@ -119,8 +119,8 @@ const tacticsDiscoveredPage = {
       {
         id: "defend",
         heading: t({
-          zh: "怎么防闪击",
-          en: "How to defend against it",
+          zh: "怎么防闪击？",
+          en: "How do you defend against a discovered attack?",
         }),
         paragraphs: [
           t({
@@ -316,8 +316,8 @@ const tacticsDiscoveredPage = {
       heading: t({ zh: "接下来", en: "What next" }),
       paragraphs: [
         t({
-          zh: "回放[雷蒂对塔塔科维尔](/games/chess/reti-tartakower)，看双将怎么在 11 步里结束一盘棋。别的一步出两个威胁的战术：[双攻](/tactics/chess/fork)、[牵制](/tactics/chess/pin)、[串击](/tactics/chess/skewer)，七种常见战术的总览在[国际象棋战术入门](/tactics/chess)。",
-          en: "Replay [Réti vs Tartakower](/games/chess/reti-tartakower) to see a double check finish a game in 11 moves. Other ways to make two threats: the [fork](/tactics/chess/fork), the [pin](/tactics/chess/pin) and the [skewer](/tactics/chess/skewer); all seven common tactics are on [chess tactics for beginners](/tactics/chess).",
+          zh: "回放[雷蒂对塔塔科维尔](/games/chess/reti-tartakower)，看双将怎么在 11 步里结束一盘棋。别的常见战术：[双攻](/tactics/chess/fork)、[牵制](/tactics/chess/pin)、[串击](/tactics/chess/skewer)，七种常见战术的总览在[国际象棋战术入门](/tactics/chess)。",
+          en: "Replay [Réti vs Tartakower](/games/chess/reti-tartakower) to see a double check finish a game in 11 moves. Other tactics to learn: the [fork](/tactics/chess/fork), the [pin](/tactics/chess/pin) and the [skewer](/tactics/chess/skewer); all seven common tactics are on [chess tactics for beginners](/tactics/chess).",
         }),
         t({
           zh: "将军和应将的规则在[国际象棋规则](/rules/chess#check)里，课程里也有[将军这一步](/learn/chess?step=check)。练够了，去[和电脑下一盘](/ai)，或者做一道[每日一题](/puzzles#chess)。",

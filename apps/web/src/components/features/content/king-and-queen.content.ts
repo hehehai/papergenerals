@@ -13,11 +13,11 @@ const kingAndQueenPage = {
   content: {
     meta: {
       title: t({
-        zh: "国际象棋王后杀单王：四步将死，别逼和",
+        zh: "国际象棋王后杀单王：分四步学会，别逼和",
         en: "How to Checkmate with King and Queen",
       }),
       description: t({
-        zh: "国际象棋（西洋棋）只剩王和后，怎么将死对方的单王？后走马步跟着王把它赶到边上，再让王过来将死。四步学会，小心逼和，还能从练习局面直接和电脑下。",
+        zh: "国际象棋（西洋棋）只剩王和后，怎么将死对方的单王？后走马步跟着王把它赶到边上，再让王过来将死。分四步学会，小心逼和，还能从练习局面直接和电脑下。",
         en: "Learn the king and queen checkmate in four steps: herd the king with the queen a knight's jump away, bring your king, mate — and don't stalemate.",
       }),
       ogAlt: t({
@@ -26,12 +26,12 @@ const kingAndQueenPage = {
       }),
     },
     title: t({
-      zh: "王后杀单王：四步将死，千万别逼和",
+      zh: "王后杀单王：分四步学会，千万别逼和",
       en: "How to Checkmate with King and Queen",
     }),
     lead: t({
-      zh: "王后杀单王的办法：先用后把对方的王赶到**棋盘边上**——后总是站在离它**一个马步**远的地方，王走一步、后跟一步；王到了边上，后就**停下来**看住它，再把自己的王走过来，最后用后将死。王加后对单王**一定能赢**，双方都走最好的棋，最多 **10 步**。这是国际象棋（台湾叫西洋棋）里最常用的残局，可是很多小朋友下到这里，一不小心就**逼和**了。这一页分四步讲，每步一张图，还能看一遍完整的演示，做题，再从练习局面和电脑下。",
-      en: "To checkmate with king and queen, drive the enemy king to the **edge of the board** with your queen — keep her **a knight's jump away** from the king and follow it move by move — then **stop the queen** once the king is on the edge, walk your own king over, and mate with the queen. King and queen **always beat a lone king**, in at most **10 moves** with best play. It's the endgame you'll reach most often, and also the one where most beginners accidentally **stalemate**. This page breaks it into four steps with a picture each, a full replay, puzzles, and positions to play out against the computer.",
+      zh: "王后杀单王的办法：先用后把对方的王赶到**棋盘边上**——后总是站在离它**一个马步**远的地方，王走一步、后跟一步；王到了边上，后就**停下来**看住它，再把自己的王走过来，最后用后将死。王加后对单王**一定能赢**，双方都走最好的棋，最多 **10 步**。这是国际象棋（台湾叫西洋棋）里孩子们最常下到的残局之一（兵升变成后，就到了这里），可是很多小朋友下到这里，一不小心就**逼和**了。这一页分四步讲，每步一张图，还能看一遍完整的演示，做题，再从练习局面和电脑下。",
+      en: "To checkmate with king and queen, drive the enemy king to the **edge of the board** with your queen — keep her **a knight's jump away** from the king and follow it move by move — then **stop the queen** once the king is on the edge, walk your own king over, and mate with the queen. King and queen **always beat a lone king**, in at most **10 moves** with best play. It's one of the endgames beginners reach most often (promote a pawn and you're there), and also the one where most beginners accidentally **stalemate**. This page breaks it into four steps with a picture each, a full replay, puzzles, and positions to play out against the computer.",
     }),
     sections: [
       {
@@ -88,8 +88,8 @@ const kingAndQueenPage = {
             en: "Each time the king moves, the queen follows to a square **a knight's jump away** again, like a shadow. The king can only retreat towards the edge and the corner, and its room keeps shrinking.",
           }),
           t({
-            zh: "图里黑王已经退到 g7，白后跟到 e6：f7、g6、f6、h6、g8 都被看住了，黑王只能去 f8、h8、h7，全在边上。这一步**不用将军**，将军只会让王有机会往回跑。",
-            en: "In the diagram the king has backed off to g7 and the queen has followed to e6. She covers f7, g6, f6, h6 and g8, so the king can only go to f8, h8 or h7 — all on the edge. Notice there's **no check**: checking would only give the king a chance to run back.",
+            zh: "图里黑王已经退到 g7，白后跟到 e6：f7、g6、f6、h6、g8 都被看住了，黑王只能去 f8、h8、h7，全在边上。这一步**没有将军**也不要紧：只要后跟住，王就只能往边上退；乱将军反而常常给王让出往回跑的路。",
+            en: "In the diagram the king has backed off to g7 and the queen has followed to e6. She covers f7, g6, f6, h6 and g8, so the king can only go to f8, h8 or h7 — all on the edge. There's **no check**, and that's fine: as long as the queen keeps following, the king can only retreat — random checks often just let it run back.",
           }),
         ],
       },
@@ -122,8 +122,8 @@ const kingAndQueenPage = {
         }),
         paragraphs: [
           t({
-            zh: "白王走到离黑王很近的地方（比如黑王在 h8，白王到 f6 或 g6），就可以将死了。常见的将死有两种样子：",
-            en: "When your king gets close (with the black king on h8, your king on f6 or g6), it's time to mate. There are two common mating pictures:",
+            zh: "白王走到离黑王很近的地方（比如黑王在 h8，白王到 f6 或 g6），就可以将死了。白王走到 f6 或 g6 就够了，别走到 f7：黑王在 h8 时，那是逼和。常见的将死有两种样子：",
+            en: "When your king gets close (with the black king on h8, your king on f6 or g6), it's time to mate. f6 or g6 is close enough — don't go to f7: with the black king on h8, that's stalemate. There are two common mating pictures:",
           }),
           t({
             zh: "**王后贴脸杀**：后走到对方王旁边将军，自己的王保护着后，对方的王吃不了它（[基本杀法](/checkmates/chess#queen-kiss-mate)里的第一招）。**沿边线将军**：两个王正对着、中间隔一格，后从远处沿着边线将军，像车王杀王那样。",
@@ -139,11 +139,11 @@ const kingAndQueenPage = {
         }),
         paragraphs: [
           t({
-            zh: "下面这盘从后和王都在底线开始，黑方每一步都按残局库走最顽强的应法。白方照着四步走：1–3 步后走马步把王赶到角上，第 4 步后停在第 7 横排，第 5–9 步白王走过来，第 10 步将死。用 ▶ 一步步看，留心每一步黑王还剩几个格子。",
+            zh: "下面这盘从后和王都在底线开始，黑方每一步都按残局库走最顽强的应法。白方照着四个步骤走：第 1–3 回合，后走马步把王赶到角上；第 4 回合，后停在第 7 横排；第 5–9 回合，白王走过来；第 10 回合将死。用 ▶ 一步步看，留心每一步黑王还剩几个格子。",
             en: "This game starts with the queen and king on the back rank, and Black defends as stubbornly as the tablebase allows. White follows the four steps: moves 1–3 the queen herds the king into the corner a knight's jump away, move 4 she stops on the 7th rank, moves 5–9 the white king walks over, and move 10 is mate. Step through with ▶ and count the king's squares each time.",
           }),
           t({
-            zh: "这样走一共 10 步。残局库说从这个局面最快 8 步就能将死，四步法慢一点，但好记、不容易出错。熟练以后，第 4 步可以早一点让王动身。",
+            zh: "这样走一共 10 个回合。残局库说从这个局面最快 8 个回合就能将死；四步法慢一点，但好记、不容易出错。熟练以后，不用等后停好，白王可以早一点出发。",
             en: "That's 10 moves in all. The tablebase says the fastest mate from here is 8; the four-step method is a little slower, but easy to remember and hard to get wrong. Once you're comfortable, you can start walking your king earlier.",
           }),
         ],
@@ -157,12 +157,12 @@ const kingAndQueenPage = {
             en: "**Stalemate**: your opponent isn't in check but has no legal move. In chess that's a **draw**. (In xiangqi it's the other way round: having no move loses.) It happens a lot with king and queen because the queen covers so many squares.",
           }),
           t({
-            zh: "左图就是第三步说的陷阱：黑王在 h8，后走到 f7。右图是另一种：两个王已经面对面，后走到 c6 想帮忙，结果黑王身边五个格子全被看住，却没被将军。",
-            en: "On the left is the trap from step 3: king on h8, queen to f7. On the right is another one: the kings are already face to face, and the queen comes to c6 to help — and covers all five squares around the black king without giving check.",
+            zh: "第一张图就是第三步说的陷阱：黑王在 h8，后走到 f7。第二张图是另一种：两个王已经面对面，后走到 c6 想帮忙，结果黑王身边五个格子全被看住，却没被将军。",
+            en: "The first picture is the trap from step 3: king on h8, queen to f7. The second is another one: the kings are already face to face, and the queen comes to c6 to help — and covers all five squares around the black king without giving check.",
           }),
           t({
-            zh: "对方的王只剩一两个格子的时候，每一步都先问自己：**我走完以后，它还能走吗？**不能走，就必须是将死。下面三道题，都有好几步看起来很好，其实是逼和。",
-            en: "When the enemy king has only one or two squares left, ask before every move: **After my move, can it still move?** If not, your move must be checkmate. In each of the three puzzles below, several tempting moves are actually stalemate.",
+            zh: "对方的王只剩一两个格子的时候，每一步都先问自己：**我走完以后，它还能走吗？**不能走，就必须是将死。下面两道题，还有上面「王后贴脸杀」那道，都有好几步看起来不错，其实是逼和。",
+            en: "When the enemy king has only one or two squares left, ask before every move: **After my move, can it still move?** If not, your move must be checkmate. In the two puzzles below — and the Queen Kiss puzzle above — several tempting moves are actually stalemate.",
           }),
         ],
       },
@@ -271,7 +271,7 @@ const kingAndQueenPage = {
     },
     replay: {
       title: t({
-        zh: "演示：四步法将死（10 步）",
+        zh: "演示：四步法将死（10 个回合）",
         en: "Replay: the four steps in action (10 moves)",
       }),
       alt: t({
@@ -424,8 +424,8 @@ const kingAndQueenPage = {
           en: "What if I can't mate within 50 moves?",
         }),
         a: t({
-          zh: "双方各走 50 步没有吃子、没有走兵，就是和棋，纸上谈兵会自动判和。按四步法走，10 步左右就够了。",
-          en: "After 50 moves by each side without a capture or a pawn move, the game is a draw, and Paper Generals declares it automatically. The four-step method needs only about 10.",
+          zh: "双方各走 50 步没有吃子、没有走兵，就是和棋，纸上谈兵会自动判和。按四步法走，一般十几步就够了，离 50 步还远。",
+          en: "After 50 moves by each side without a capture or a pawn move, the game is a draw, and Paper Generals declares it automatically. The four-step method usually needs a dozen moves or so — nowhere near fifty.",
         }),
       },
     ],

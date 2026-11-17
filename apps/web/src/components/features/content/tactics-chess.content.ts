@@ -128,7 +128,7 @@ const tacticsChessPage = {
       {
         id: "skewer",
         name: t({ zh: "串击", en: "Skewer" }),
-        other: t({ zh: "也叫穿刺 · skewer", en: "a pin turned around" }),
+        other: t({ zh: "牵制倒过来 · skewer", en: "a pin turned around" }),
         paragraphs: [
           t({
             zh: "**像倒过来的牵制：值钱的子在前面，便宜的子在后面。**你攻击前面的大子，它只好让开，后面的子就被吃掉了。英文 skewer 是「烤串的签子」，一根签子穿过两块肉，很形象。",

@@ -81,8 +81,8 @@ const tacticsSkewerPage = {
       {
         id: "kinds",
         heading: t({
-          zh: "王被串击和后被串击",
-          en: "Skewering the king, skewering the queen",
+          zh: "王被串击和后被串击是什么样子？",
+          en: "What do king and queen skewers look like?",
         }),
         paragraphs: [
           t({
@@ -105,7 +105,7 @@ const tacticsSkewerPage = {
       },
       {
         id: "avoid",
-        heading: t({ zh: "怎么不被串击", en: "How to avoid a skewer" }),
+        heading: t({ zh: "怎么不被串击？", en: "How do you avoid a skewer?" }),
         paragraphs: [
           t({
             zh: "**别让王和后、车排在一条线上**，特别是残局里王走到棋盘中间的时候。下面的题大多是残局，王一走到对方车或后能将军的线上，身后的子就丢了。",
@@ -272,8 +272,8 @@ const tacticsSkewerPage = {
           en: "Why are skewers with check the strongest?",
         }),
         a: t({
-          zh: "因为对方必须应将，没有时间去保护后面的子，也不能用反击来回应。",
-          en: "Because your opponent must answer the check, so there's no time to protect the piece behind or to counter-attack.",
+          zh: "因为对方必须先应将，不能先反击，也来不及走别的子去保护后面的子；除非王躲开时正好能挨着它。",
+          en: "Because your opponent must answer the check first: no counter-attack, and no time to bring another piece over to protect the one behind — unless the king itself can step next to it.",
         }),
       },
       {

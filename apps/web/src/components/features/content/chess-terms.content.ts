@@ -475,7 +475,7 @@ const chessTermsPage = {
         word: "Pin",
         text: t({
           zh: "车、象或后攻击一个子，它后面站着更值钱的子。如果后面是王，前面的子不能离开这条线（绝对牵制）。见[牵制](/tactics/chess/pin)。",
-          en: "A rook, bishop or queen attacks a piece that has something more valuable behind it. If the king is behind, the pinned piece may not move off the line at all (an absolute pin). See [the pin](/tactics/chess/pin).",
+          en: "A rook, bishop or queen attacks a piece that has something more valuable behind it. If the king is behind, the pinned piece may not leave the line (an absolute pin). See [the pin](/tactics/chess/pin).",
         }),
       },
       {

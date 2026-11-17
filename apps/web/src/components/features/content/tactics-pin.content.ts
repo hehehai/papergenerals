@@ -57,8 +57,8 @@ const tacticsPinPage = {
       {
         id: "kinds",
         heading: t({
-          zh: "绝对牵制和相对牵制",
-          en: "Absolute and relative pins",
+          zh: "绝对牵制和相对牵制有什么区别？",
+          en: "What's the difference between absolute and relative pins?",
         }),
         paragraphs: [
           t({
@@ -113,8 +113,8 @@ const tacticsPinPage = {
             en: "There are four ways out: **move the piece behind** (the queen or rook in a relative pin, the king in an absolute one); **put another piece in between** to block the line; **chase the pinning piece away**, for example by attacking the bishop with a pawn; or simply **capture the pinning piece**.",
           }),
           t({
-            zh: "这是西班牙开局里的一种走法：1.e4 e5 2.Nf3 Nc6 3.Bb5 d6 4.d4。c6 的黑马被 b5 的白象钉在王前面，白方又用 d4 兵攻击 e5。黑方可以走 **4…Bd7**，把象放在马和王中间，马又能走了。这条变化属于很常见的斯坦尼茨防御（3…d6）。",
-            en: "Here is a line of the Ruy Lopez (Spanish Opening): 1.e4 e5 2.Nf3 Nc6 3.Bb5 d6 4.d4. The black knight on c6 is pinned to the king by the bishop on b5, and White's d4 pawn hits e5. Black can play **4…Bd7**, putting the bishop between the knight and the king, and the knight is free again. This is a common line of the Steinitz Defence (3…d6).",
+            zh: "这是西班牙开局里的一种走法：1.e4 e5 2.Nf3 Nc6 3.Bb5 d6 4.d4。c6 的黑马被 b5 的白象钉在王前面，白方又用 d4 兵攻击 e5。黑方可以走 **4…Bd7**，把象放在马和王中间，马又能走了。这是斯坦尼茨防御（3…d6）的主要走法。这种开局现在高手很少下，但拿来看怎么解开牵制正合适。",
+            en: "Here is a line of the Ruy Lopez (Spanish Opening): 1.e4 e5 2.Nf3 Nc6 3.Bb5 d6 4.d4. The black knight on c6 is pinned to the king by the bishop on b5, and White's d4 pawn hits e5. Black can play **4…Bd7**, putting the bishop between the knight and the king, and the knight is free again. This is the main line of the Steinitz Defence (3…d6) — an old opening that strong players rarely choose today, but a perfect example of breaking a pin.",
           }),
           t({
             zh: "最好的办法是**早点防**：别让王、后和别的子随便排在一条线上，特别是对方的象、车、后能走到这条线另一头的时候。",
@@ -125,8 +125,8 @@ const tacticsPinPage = {
       {
         id: "spot",
         heading: t({
-          zh: "怎么发现牵制的机会",
-          en: "How to spot a pin",
+          zh: "怎么发现牵制的机会？",
+          en: "How do you spot a pin?",
         }),
         paragraphs: [
           t({
@@ -271,11 +271,11 @@ const tacticsPinPage = {
       {
         q: t({
           zh: "牵制和钉住是一回事吗？",
-          en: "Is a pin the same as pinning a piece?",
+          en: "What does it mean when a piece is pinned?",
         }),
         a: t({
           zh: "是。牵制和钉住是同一种战术的两个叫法，英文都叫 pin。",
-          en: "Yes. To pin a piece is to create a pin: one of your long-range pieces holds an enemy piece in front of something more valuable.",
+          en: "It's stuck in front of a more valuable piece on the same line. With the king behind, moving off the line is against the rules; with anything else behind, moving loses that piece.",
         }),
       },
       {
@@ -320,12 +320,12 @@ const tacticsPinPage = {
       },
       {
         q: t({
-          zh: "牵制和串击有什么区别？",
-          en: "What's the difference between a pin and a skewer?",
+          zh: "被钉住的子还能保护别的子吗？",
+          en: "Can a pinned piece still defend?",
         }),
         a: t({
-          zh: "牵制是前面的子便宜、后面的值钱，前面的子不敢走；[串击](/tactics/chess/skewer)正好反过来，前面的子更值钱，它走开以后后面的子被吃掉。",
-          en: "In a pin the cheaper piece is in front and can't move; in a [skewer](/tactics/chess/skewer) the more valuable piece is in front, and when it moves away the piece behind is taken.",
+          zh: "绝对牵制时不能：它不能离开那条线，它看着的格子其实没人保护（第 5 道题）。相对牵制时能吃回来，只是后面的大子会丢。",
+          en: "Not in an absolute pin: it may not leave its line, so the squares it seems to guard aren't really guarded (puzzle 5). In a relative pin it can take back, but the piece behind it is then lost.",
         }),
       },
     ],
