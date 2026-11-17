@@ -99,8 +99,8 @@ const stalematePage = {
         }),
         paragraphs: [
           t({
-            zh: "**陷阱一：后贴得太近。**对方只剩一个王，你有后，王被赶到了角上。这时候一心想「再围紧一点」，走一步不将军的后，就像上面的 Qc7，把王身边最后几格全封住了——逼和。只剩王和后时，**后离对方的王最好隔一个马步那么远**，先用自己的王走过来帮忙，再将死。",
-            en: "**Trap 1: the queen gets too close.** The enemy has only a king, you have a queen, and the king is in a corner. Wanting to “tighten the net”, you play a quiet queen move like Qc7 above and seal the last squares around the king: stalemate. With king and queen against king, **keep the queen about a knight's jump away from the enemy king**, bring your own king over to help, and only then checkmate.",
+            zh: "**陷阱一：后贴得太近。**对方只剩一个王，你有后，王被赶到了角上。这时候一心想「再围紧一点」，走一步不将军的后，就像上面的 Qc7，把王身边最后几格全封住了——逼和。只剩王和后时，**对方的王一被赶到边上，后就别再追了**：让它留在原来那条线上看住王，给王留一两个格子来回走，先把自己的王走过来帮忙，再将死。用后「隔一个马步」赶王的办法，只适合把王从中间赶到边上；王到了角上还这样走，正好就是逼和（Qc7 离 a8 就是一个马步）。",
+            en: "**Trap 1: the queen gets too close.** The enemy has only a king, you have a queen, and the king is in a corner. Wanting to “tighten the net”, you play a quiet queen move like Qc7 above and seal the last squares around the king: stalemate. With king and queen against king, **stop chasing with the queen once the enemy king reaches the edge**: leave her on the line that holds the king in, leave the king a square or two to shuffle between, bring your own king over to help, and only then checkmate. The “knight's jump away” trick is for herding the king from the middle to the edge; play it in the corner and you get exactly this stalemate (Qc7 is a knight's jump from a8).",
           }),
           t({
             zh: "**陷阱二：王兵残局。**只剩王和一个兵的时候，兵走到第 7 行、你的王站在兵后面，对方的王堵在兵前面——如果这时轮到对方走，他一步也走不了，又是逼和（左下图）。王兵残局里，王站在哪、轮到谁走，决定是赢还是和。",
@@ -280,8 +280,8 @@ const stalematePage = {
           en: "Black king h8, two black pawns blocked by white pawns, white king f7; Black to move",
         }),
         caption: t({
-          zh: "陷阱三：黑兵都被挡住了，逼和",
-          en: "Trap 3: Black's pawns are blocked — stalemate",
+          zh: "陷阱三：黑兵都被挡住，黑王的 g8、g7 又被白王看住，逼和",
+          en: "Trap 3: Black's pawns are blocked and the white king covers g8 and g7 — stalemate",
         }),
       },
       "stalemate-rescue-after": {
@@ -370,12 +370,12 @@ const stalematePage = {
     quick: [
       {
         q: t({
-          zh: "逼和以后还能接着下吗？",
-          en: "Does the game go on after a stalemate?",
+          zh: "什么时候最容易逼和？",
+          en: "When does stalemate happen most?",
         }),
         a: t({
-          zh: "不能。逼和一出现，这盘棋马上结束，算和棋，谁也不赢。",
-          en: "No. The game ends at once as a draw, and nobody wins.",
+          zh: "对方只剩一个王（或者只剩被挡住的兵），被赶到角上或边上，你又有后的时候。这时候每一步都要问一句：对方还有棋可走吗？",
+          en: "When the other side has only a king (or only blocked pawns), it has been driven to a corner or an edge, and you have a queen. That's when to ask before every move: will they still have a move?",
         }),
       },
       {
@@ -404,8 +404,8 @@ const stalematePage = {
           en: "How do you avoid stalemate with a queen?",
         }),
         a: t({
-          zh: "别让后贴得太近，大约隔一个马步那么远；先把自己的王走过来，再用后将死。每走一步前问：对方还有棋可走吗？",
-          en: "Don't bring the queen too close — keep it about a knight's jump away, bring your king over, then mate. Before each move, ask whether the opponent will still have a move.",
+          zh: "对方的王一被赶到边上，后就别再追了，给王留一两个格子；先把自己的王走过来，再用后将死。每走一步前问：对方还有棋可走吗？",
+          en: "Once the enemy king is on the edge, stop chasing it with the queen and leave it a square or two; bring your own king over, then mate. Before each move, ask whether the opponent will still have a move.",
         }),
       },
       {

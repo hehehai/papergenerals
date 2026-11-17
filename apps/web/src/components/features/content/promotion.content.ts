@@ -4,8 +4,9 @@ import { type Dictionary, t } from "intlayer";
  * /rules/chess/promotion 兵的升变 (规则小题, threads/49.md). Positions:
  * src/content/rules/promotion.ts. Rule: FIDE Laws of Chess 3.7.3.3–3.7.3.5
  * and 4.6; history: en.wikipedia 「Promotion (chess)」 and 「Rules of
- * chess」; the Saavedra position: en.wikipedia 「Saavedra position」 and
- * de.wikipedia 「Saavedra-Studie」. Which promotion wins was checked with
+ * chess」; the Saavedra position: Edward Winter, Chess Notes 5796 and the
+ * feature article 「Underpromotion in Chess」 (chesshistory.com), plus
+ * en.wikipedia 「Saavedra position」. Which promotion wins was checked with
  * Stockfish (threads/49-files/engine-checks.md). Draft, to be reviewed.
  */
 const promotionPage = {
@@ -27,7 +28,7 @@ const promotionPage = {
     },
     title: t({ zh: "兵的升变", en: "Pawn Promotion" }),
     lead: t({
-      zh: "**兵的升变**：兵一路走到对方的最后一行（白兵到第 8 行，黑兵到第 1 行），**在同一步里马上变成后、车、象或马中的一个，由你来选；不能变成王，也不能继续当兵。**大多数时候大家选最强的后，所以也叫「兵升后」。可有时候选马或车反而更好——这叫**低升变**。下面讲清规则，再做两道「低升变」的「试一试」，最后看一局一百多年前的名题。",
+      zh: "**兵的升变**：国际象棋（台湾叫西洋棋）里，兵一路走到对方的最后一行（白兵到第 8 行，黑兵到第 1 行），**在同一步里马上变成后、车、象或马中的一个，由你来选；不能变成王，也不能继续当兵。**大多数时候大家选最强的后，所以也叫「兵升后」。可有时候选马或车反而更好——这叫**低升变**。下面讲清规则，再做两道「低升变」的「试一试」，最后看一局一百多年前的名题。",
       en: "**Pawn promotion**: when a pawn reaches the far row (the 8th rank for White, the 1st for Black), **in the same move it must become a queen, rook, bishop or knight of your choice — never a king, and it can't stay a pawn.** Most of the time players pick the queen (“queening”), but now and then a knight or rook is better — that's called **underpromotion**. Below: the rules, two underpromotion **Try it** boards, and a famous puzzle more than a hundred years old.",
     }),
     sections: [
@@ -87,8 +88,8 @@ const promotionPage = {
             en: "The queen moves like a rook and a bishop together and is the strongest piece (worth about nine pawns — see [chess piece values](/chess-piece-values)). That's why a pawn close to the end becomes the centre of the fight: one side escorts it, the other tries to stop it. In many endgames, whoever gets a pawn through to a new queen wins.",
           }),
           t({
-            zh: "车、象、马能做的事后都能做，**只有两个例外**：马会跳，后走不出马的步子；后太厉害，有时会把对方一下子闷得一步也走不了，成了[逼和](/rules/chess/stalemate)。下面两道题，一题是马，一题是车。",
-            en: "Anything a rook or bishop can do, a queen can do too — with **two exceptions**: a knight jumps in a way no queen can, and sometimes a queen is so strong that it leaves the opponent with no move at all: [stalemate](/rules/chess/stalemate). The two puzzles below show one of each.",
+            zh: "车和象能走的路，后都能走；只有马的跳法后走不出来。另外，后有时候**太**厉害，一下子把对方闷得一步也走不了，成了[逼和](/rules/chess/stalemate)。下面两道题，一题要马，一题要车。",
+            en: "A queen can go wherever a rook or bishop can — but not where a knight jumps. And sometimes a queen is *too* strong: she leaves the opponent with no move at all — [stalemate](/rules/chess/stalemate). The two puzzles below need a knight and a rook.",
           }),
         ],
       },
@@ -126,8 +127,8 @@ const promotionPage = {
         }),
         paragraphs: [
           t({
-            zh: "这是最有名的低升变。1895 年，英国格拉斯哥一家报纸的棋栏登出一道题，说黑方能和棋。住在格拉斯哥的西班牙神父**萨维德拉**发现白方其实能赢——秘诀就是升变成车。今天大家看到的是后来稍微改过的样子：白方先走，要赢。（据英文和德文维基百科的「萨维德拉局面」条目。）",
-            en: "This is the most famous underpromotion of all. In 1895 a chess column in a Glasgow newspaper printed a puzzle claiming Black could draw. **Fernando Saavedra**, a Spanish priest living in Glasgow, found that White actually wins — by promoting to a rook. The version everyone knows today was adjusted slightly later: White to play and win. (Source: the English and German Wikipedia articles on the Saavedra position.)",
+            zh: "这是最有名的低升变。1895 年，英国格拉斯哥一家报纸的棋栏登出一道题，说黑方能和棋。西班牙神父**萨维德拉**发现白方其实能赢——秘诀就是升变成车。今天大家看到的是后来稍微改过的样子：白方先走，要赢。（据爱德华·温特的《Chess Notes》和维基百科的「萨维德拉局面」条目。）",
+            en: "This is the most famous underpromotion of all. In 1895 a chess column in a Glasgow newspaper printed a puzzle claiming Black could draw. **Fernando Saavedra**, a Spanish priest, found that White actually wins — by promoting to a rook. The version everyone knows today was adjusted slightly later: White to play and win. (Sources: Edward Winter's *Chess Notes* and Wikipedia's article on the Saavedra position.)",
           }),
           t({
             zh: "按「下一步」看一遍：黑车不停将军，白王一步步往上躲，最后躲到 c2。黑车走 Rd4，等着白方升变成后：那样黑车就去 c4 将军送给后吃，**白后吃车以后黑方一步也走不了，逼和**。白方偏偏变成车（c8=R），威胁 Ra8+ 将死；黑车只好挡在 a4，白王再走到 b3，同时威胁吃车和 Rc1 将死，黑方顾不过来。",
@@ -198,8 +199,8 @@ const promotionPage = {
           en: "Try it: make a knight!",
         }),
         intro: t({
-          zh: "白方的 e 兵马上要升变。变成后的话，黑后会马上将军，把白方的兵吃回去，电脑认为最后是和棋；白王几乎没有保护，别的走法都会输。这一步就升变：**选对子，赢掉黑后。**第二步你还要自己吃后。",
-          en: "White's e-pawn is about to promote. Make a queen and the black queen starts checking at once and wins back White's pawns — the computer calls it a draw; with the white king this exposed, everything else loses. Promote now and **pick the piece that wins the black queen.** You'll take the queen yourself on your next move.",
+          zh: "白方的 e 兵马上要升变。变成后的话，黑后会马上将军，再吃掉白方的兵，电脑认为最后是和棋；白王几乎没有保护，别的走法都会输。这一步就升变：**选对子，赢掉黑后。**第二步你还要自己吃后。",
+          en: "White's e-pawn is about to promote. Make a queen and the black queen starts checking at once and starts picking off White's pawns — the computer calls it a draw; with the white king this exposed, everything else loses. Promote now and **pick the piece that wins the black queen.** You'll take the queen yourself on your next move.",
         }),
         alt: t({
           zh: "试一试：白兵在 e7，黑王在 g7，黑后在 c7，白王在 h1，白方还有 a2、b2 两个兵",
@@ -210,8 +211,8 @@ const promotionPage = {
           en: "Which squares can a knight on e8 jump to? Both g7 and c7.",
         }),
         praise: t({
-          zh: "e8 的马同时将军、攻击黑后，这是一个双攻。黑王躲开以后，马吃掉黑后，白方多两个兵，电脑认为白方必胜。",
-          en: "The knight on e8 checks the king and attacks the queen at once — a fork. After the king steps away, the knight takes the queen, and with two extra pawns White is winning, says the computer.",
+          zh: "e8 的马同时将军、攻击黑后，这是一个双攻。黑王躲开以后，马吃掉黑后：黑方只剩一个王，白方还有马和两个兵，电脑认为白方必胜。",
+          en: "The knight on e8 checks the king and attacks the queen at once — a fork. After the king steps away, the knight takes the queen: Black has a bare king against White's knight and two pawns, and the computer says White is winning.",
         }),
       },
       "promotion-try-rook": {
@@ -220,8 +221,8 @@ const promotionPage = {
           en: "Try it: a queen would stalemate",
         }),
         intro: t({
-          zh: "这一步就让 c 兵升变。变成后？黑方会一步也走不了——逼和！变成马或象？只剩一个马或象将不死对方。那就只剩一个选择了……升变以后，再两步将死黑王。",
-          en: "Promote the c-pawn now. A queen? Black would have no move at all — stalemate! A knight or bishop? One minor piece can't checkmate. That leaves one choice… then checkmate in two.",
+          zh: "这一步就让 c 兵升变。变成后？黑方会一步也走不了——逼和！变成马或象？只剩一个马或象将不死对方。那就只剩一个选择了。升变算第一步，下一步就能将死黑王。",
+          en: "Promote the c-pawn now. A queen? Black would have no move at all — stalemate! A knight or bishop? One minor piece can't checkmate. That leaves one choice — and after promoting, you mate on your very next move.",
         }),
         alt: t({
           zh: "试一试：白兵在 c7，白王在 c6，黑王在 a7",

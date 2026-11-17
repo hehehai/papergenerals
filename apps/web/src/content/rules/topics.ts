@@ -90,6 +90,8 @@ export const topicFigures = (page: TopicPage): Figure[] => [
     variant: "chess" as const,
     fen: t.fen,
     ...(t.lastMove && { lastMove: t.lastMove }),
+    // Black to move: the picture from Black's side, like the live board.
+    ...(t.fen.split(" ")[1] === "b" && { orientation: "b" as const }),
   })),
   ...page.replays.map((r) => ({
     id: r.id,

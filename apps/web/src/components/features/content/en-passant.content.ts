@@ -78,8 +78,8 @@ const enPassantPage = {
             en: "Under the FIDE Laws (Articles 3.7.3.1 and 3.7.3.2) all three must be true:",
           }),
           t({
-            zh: "① **你的兵已经走到对方半边的那一行**：白兵在第 5 行，黑兵在第 4 行。② **对方的兵刚刚从起点一步走了两格，停在你的兵正旁边**（左边或右边，同一行）。走了两次、每次一格的不算；停的地方不挨着你的兵也不算。③ **你必须紧接着就吃。**对方走完这步，你这一步不吃，换了别的棋，以后就再也不能吃这个兵了。",
-            en: "(1) **Your pawn has reached the row in the other half of the board**: the 5th rank for a white pawn, the 4th rank for a black pawn. (2) **The enemy pawn has just moved two squares from its starting square in one move and landed right beside yours** (left or right, on the same row). Two one-square moves don't count, and neither does a pawn that lands anywhere else. (3) **You must capture right away.** If you play something else on your very next move, that pawn can never be taken en passant again.",
+            zh: "① **你的兵站在第 5 行**（黑兵是第 4 行），也就是它已经从起点往前走了三格。② **对方的兵刚刚从起点一步走了两格，停在你的兵正旁边**（左边或右边，同一行）。走了两次、每次一格的不算；停的地方不挨着你的兵也不算。③ **你必须紧接着就吃。**对方走完这步，你这一步不吃，换了别的棋，以后就再也不能吃这个兵了。",
+            en: "(1) **Your pawn stands on its fifth rank** — the 5th rank for White, the 4th for Black — three steps up from where it started. (2) **The enemy pawn has just moved two squares from its starting square in one move and landed right beside yours** (left or right, on the same row). Two one-square moves don't count, and neither does a pawn that lands anywhere else. (3) **You must capture right away.** If you play something else on your very next move, that pawn can never be taken en passant again.",
           }),
           t({
             zh: "吃不吃由你决定，不是必须吃——除非它是你这一步**唯一**合法的棋。考考你：下面三张图都轮到白方走，铅笔线是黑方上一步。白方能吃过路兵吗？",
@@ -125,8 +125,8 @@ const enPassantPage = {
             en: "In early chess a pawn could only ever move one square. Somewhere between the 13th and 16th centuries, to speed games up, European players let a pawn move two squares on its first move. But then a pawn could skip past the square an enemy pawn guards and slip by unchallenged. En passant closes that loophole: **the extra step can't be used to dodge a capture.**",
           }),
           t({
-            zh: "不过各地接受得有早有晚。16 世纪西班牙棋手鲁伊·洛佩斯的书里已经写到它；意大利很多地方长期没有这条规则，直到 1880 年，为了准备第二年的米兰比赛，才改用和别处一样的规则。（这段历史综合了维基百科「吃过路兵」条目和 Chess.com 的「En Passant」词条。）",
-            en: "It wasn't accepted everywhere at once. The 16th-century Spanish master Ruy López already writes about it, while in Italy many players went without it for centuries — until 1880, when Italy adopted the rules used elsewhere ahead of the 1881 Milan tournament. (This history combines Wikipedia's “En passant” article and Chess.com's “En Passant” page.)",
+            zh: "不过各地接受得有早有晚。16 世纪西班牙棋手鲁伊·洛佩斯的书里已经写到它；意大利很多地方长期没有这条规则，直到 19 世纪后期才改用和别处一样的规则。（这段历史综合了维基百科「吃过路兵」条目和 Chess.com 的「En Passant」词条。）",
+            en: "It wasn't accepted everywhere at once. The 16th-century Spanish master Ruy López already writes about it, while in Italy many players went without it for centuries, until Italy adopted the rules used elsewhere in the late 1800s. (This history combines Wikipedia's “En passant” article and Chess.com's “En Passant” page.)",
           }),
           t({
             zh: "因为很多人不知道这条规则，网上下棋的网站常常收到「对方的兵怎么吃掉了旁边的兵，是不是出 bug 了」的投诉。现在你知道了，下次就不会被吓一跳。",

@@ -70,8 +70,8 @@ const castlingPage = {
             en: "The FIDE Laws (Article 3.8.2) split the conditions into two kinds. Two things take the right away **for good**:",
           }),
           t({
-            zh: "① **王已经走过**（哪怕后来又走回原位）——两边都不能再易位了；② **这个车已经走过**——就不能和这个车易位，另一个没动过的车还可以。",
-            en: "(1) **The king has already moved** — even if it later went back to its square — and then neither side's castling is allowed any more; (2) **that rook has already moved** — then you can't castle with that rook, though you still can with the other one if it hasn't moved.",
+            zh: "① **王已经走过**（哪怕后来又走回原位）——长易位、短易位就都不能再走了；② **这个车已经走过**——就不能和这个车易位，另一个没动过的车还可以。",
+            en: "(1) **The king has already moved** — even if it later went back to its square — and then you can never castle on either wing; (2) **that rook has already moved** — then you can't castle with that rook, though you still can with the other one if it hasn't moved.",
           }),
           t({
             zh: "另外三种只是**这一步暂时不行**，情况变了就又可以：③ 王和车**中间有棋子**（不管是自己的还是对方的）；④ 王**正在被将军**；⑤ 王**要经过的格子**或**要落脚的格子**被对方攻击着（落到被攻击的格子上，等于自己走进将军）。",

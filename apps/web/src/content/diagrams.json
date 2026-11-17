@@ -111,7 +111,7 @@
     "variant": "chess",
     "width": 600,
     "height": 600,
-    "hash": "81c4f5d829fc78cf"
+    "hash": "7b07c9781068deca"
   },
   "castling-try-long": {
     "variant": "chess",
@@ -291,7 +291,7 @@
     "variant": "chess",
     "width": 600,
     "height": 600,
-    "hash": "7b273f3e33733ebe"
+    "hash": "781e419e7c653271"
   },
   "en-passant-try-mate": {
     "variant": "chess",
@@ -933,7 +933,7 @@
     "variant": "chess",
     "width": 600,
     "height": 600,
-    "hash": "e85e86eca02e71a9"
+    "hash": "19deb5eeb27aae3f"
   },
   "stalemate-which-move": {
     "variant": "chess",
