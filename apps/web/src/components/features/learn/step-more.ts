@@ -9,6 +9,10 @@ export interface StepMore {
   to:
     | "/rules/xiangqi"
     | "/rules/chess"
+    | "/rules/chess/castling"
+    | "/rules/chess/en-passant"
+    | "/rules/chess/promotion"
+    | "/rules/chess/stalemate"
     | "/checkmates/xiangqi"
     | "/checkmates/chess"
     | "/games/chess/opera-game"
@@ -27,6 +31,14 @@ const CH = (hash: string): StepMore => ({
   hash,
   kind: "rules",
 });
+/** A one-rule page (规则小题, threads/49.md): castling, en passant… */
+const TOPIC = (
+  to:
+    | "/rules/chess/castling"
+    | "/rules/chess/en-passant"
+    | "/rules/chess/promotion"
+    | "/rules/chess/stalemate"
+): StepMore => ({ to, kind: "rules" });
 const MATES: StepMore = { to: "/checkmates/xiangqi", kind: "mates" };
 const CHESS_MATES: StepMore = { to: "/checkmates/chess", kind: "mates" };
 const OPERA: StepMore = { to: "/games/chess/opera-game", kind: "game" };
@@ -66,14 +78,14 @@ const MORE: Record<Variant, Record<string, StepMore>> = {
     queen: CH("queen"),
     knight: CH("knight"),
     pawn: CH("pawn"),
-    castling: CH("castling"),
-    "castle-rules": CH("castling"),
-    "en-passant": CH("en-passant"),
-    promotion: CH("promotion"),
+    castling: TOPIC("/rules/chess/castling"),
+    "castle-rules": TOPIC("/rules/chess/castling"),
+    "en-passant": TOPIC("/rules/chess/en-passant"),
+    promotion: TOPIC("/rules/chess/promotion"),
     check: CH("check"),
     escape: CH("check"),
     checkmate: CHESS_MATES,
-    stalemate: { ...CHESS_MATES, hash: "stalemate" },
+    stalemate: TOPIC("/rules/chess/stalemate"),
     "drill-1": CHESS_MATES,
     "drill-2": CHESS_MATES,
     "drill-3": OPERA,

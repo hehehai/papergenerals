@@ -214,8 +214,8 @@ const chessForKidsPage = {
             en: "“Why can't I castle?”",
           }),
           fix: t({
-            zh: "通常是五个条件里少了一个：王或车已经动过、中间有子、正在被将军、王要经过或落脚的格子被攻击。规则页把[五个条件](/rules/chess#castling)列得很清楚；在课程和「试一试」里走错了，网站也会说出原因。",
-            en: "Usually one of the five conditions is missing: the king or rook has moved, something is in between, the king is in check, or it would pass through or land on an attacked square. The rules page lists [all five](/rules/chess#castling), and in our lessons and puzzles the site tells you the reason for an illegal move.",
+            zh: "通常是五个条件里少了一个：王或车已经动过、中间有子、正在被将军、王要经过或落脚的格子被攻击。[王车易位](/rules/chess/castling)一页把五个条件列得很清楚，还配了图；在课程和「试一试」里走错了，网站也会说出原因。",
+            en: "Usually one of the five conditions is missing: the king or rook has moved, something is in between, the king is in check, or it would pass through or land on an attacked square. Our [castling](/rules/chess/castling) page lists all five with diagrams, and in our lessons and puzzles the site tells you the reason for an illegal move.",
           }),
         },
         {
@@ -224,8 +224,8 @@ const chessForKidsPage = {
             en: "Winning, then suddenly a draw",
           }),
           fix: t({
-            zh: "多半是逼和：对方的王没被将军，却一步都走不了。多子的时候，每一步先看看对方还有没有棋可走。看[将军、将死和逼和](/rules/chess#check)。",
-            en: "Almost always stalemate: the other king isn't in check but has no move. When you're way ahead, check each time that your opponent still has a move. See [check, checkmate and stalemate](/rules/chess#check).",
+            zh: "多半是逼和：对方的王没被将军，却一步都走不了。多子的时候，每一步先看看对方还有没有棋可走。看[逼和](/rules/chess/stalemate)一页的三个常见陷阱。",
+            en: "Almost always stalemate: the other king isn't in check but has no move. When you're way ahead, check each time that your opponent still has a move. See the three common traps on our [stalemate](/rules/chess/stalemate) page.",
           }),
         },
         {

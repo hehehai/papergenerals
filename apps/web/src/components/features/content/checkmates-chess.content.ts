@@ -411,8 +411,8 @@ const checkmatesChessPage = {
           en: "When does stalemate happen? **When you are far ahead.** The enemy has only a king left, you have a queen, the king is in the corner — and you play one more quiet move to “tighten the net”. Now the king can't move, but it isn't in check.",
         }),
         t({
-          zh: "防逼和的办法：每走一步以前问一句——**「我走完以后，对方还有棋可走吗？」**如果没有，就一定要走一步将军的棋，而且是将死。",
-          en: "The habit that prevents it: before every move, ask **“After my move, will my opponent have any move at all?”** If not, your move had better be a check — and a checkmate.",
+          zh: "防逼和的办法：每走一步以前问一句——**「我走完以后，对方还有棋可走吗？」**如果没有，就一定要走一步将军的棋，而且是将死。更多陷阱和练习见[逼和](/rules/chess/stalemate)。",
+          en: "The habit that prevents it: before every move, ask **“After my move, will my opponent have any move at all?”** If not, your move had better be a check — and a checkmate. More traps and puzzles: [stalemate in chess](/rules/chess/stalemate).",
         }),
       ],
       mateCaption: t({

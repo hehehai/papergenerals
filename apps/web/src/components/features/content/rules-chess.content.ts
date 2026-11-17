@@ -159,8 +159,8 @@ const rulesChessPage = {
             en: "All five conditions must hold: (1) the king and that rook **have not moved yet**; (2) **no pieces stand between** them; (3) the king is **not in check**; (4) the king **does not pass through** an attacked square; (5) the king **does not land** on an attacked square.",
           }),
           t({
-            zh: "往短的一边（王翼）易位记作 O-O，往长的一边（后翼）记作 O-O-O。在[课程的这一步](/learn/chess?step=castling)可以亲手试。",
-            en: "Castling on the short side is written O-O, on the long side O-O-O. Try it yourself in [this step of the lesson](/learn/chess?step=castling).",
+            zh: "往短的一边（王翼）易位记作 O-O，往长的一边（后翼）记作 O-O-O。在[课程的这一步](/learn/chess?step=castling)可以亲手试；常见误会和练习见[王车易位](/rules/chess/castling)。",
+            en: "Castling on the short side is written O-O, on the long side O-O-O. Try it yourself in [this step of the lesson](/learn/chess?step=castling); common myths and puzzles are on our [castling](/rules/chess/castling) page.",
           }),
         ],
       },
@@ -173,8 +173,8 @@ const rulesChessPage = {
             en: "If an enemy pawn **moves two squares on its first move** and lands **right beside** your pawn, you may capture it **as if it had moved only one square**, moving diagonally behind it.",
           }),
           t({
-            zh: "这个机会**只有紧接着的那一步**有，下一步再吃就不行了。图里黑兵刚从 d7 走到 d5，白兵 e5 可以吃到 d6，把 d5 的兵拿掉。",
-            en: "You must do it **straight away**, on your very next move, or the chance is gone. In the diagram Black has just played d7–d5, so the pawn on e5 can capture onto d6 and remove the pawn on d5.",
+            zh: "这个机会**只有紧接着的那一步**有，下一步再吃就不行了。图里黑兵刚从 d7 走到 d5，白兵 e5 可以吃到 d6，把 d5 的兵拿掉。更多图解和三道练习见[吃过路兵](/rules/chess/en-passant)。",
+            en: "You must do it **straight away**, on your very next move, or the chance is gone. In the diagram Black has just played d7–d5, so the pawn on e5 can capture onto d6 and remove the pawn on d5. More diagrams and three puzzles: [en passant](/rules/chess/en-passant).",
           }),
         ],
       },
@@ -190,8 +190,8 @@ const rulesChessPage = {
             en: "A pawn that reaches the far row **must become a queen, rook, bishop or knight** — your choice, never a king or another pawn. Most of the time players choose a queen.",
           }),
           t({
-            zh: "升变出来的子不一定是你被吃掉的那个，所以一方可以同时有两个后。",
-            en: "The new piece doesn't have to be one you lost, so you can have two queens.",
+            zh: "升变出来的子不一定是你被吃掉的那个，所以一方可以同时有两个后。什么时候该选马或车，见[兵的升变](/rules/chess/promotion)。",
+            en: "The new piece doesn't have to be one you lost, so you can have two queens. When a knight or rook is the better choice: [pawn promotion](/rules/chess/promotion).",
           }),
         ],
       },
@@ -211,8 +211,8 @@ const rulesChessPage = {
             en: "**Checkmate**: in check with no way out. In the diagram the white rook checks along the back row and the black king is hemmed in by its own pawns — a back-rank mate. [The Opera Game](/games/chess/opera-game) also ends with a rook mate on the back row, helped by a bishop from afar. More mating shapes: [how to checkmate](/checkmates/chess).",
           }),
           t({
-            zh: "**逼和**：轮到一方走，他**没有被将军，但是一步合法的棋都没有**。这时是**和棋**！所以快赢的时候要小心，别把对方逼得动不了（[车王杀单王](/endgames/chess/king-and-rook)里专门讲了怎么避免）。这一点和中国象棋相反（中国象棋这样算输，叫「困毙」）。",
-            en: "**Stalemate**: the side to move is **not in check but has no legal move**. The game is a **draw**! So when you are winning, be careful not to leave the other king with nowhere to go (our [king and rook checkmate](/endgames/chess/king-and-rook) guide shows how). Xiangqi is the opposite: there, having no move loses.",
+            zh: "**逼和**：轮到一方走，他**没有被将军，但是一步合法的棋都没有**。这时是**和棋**！所以快赢的时候要小心，别把对方逼得动不了（[车王杀单王](/endgames/chess/king-and-rook)里专门讲了怎么避免，常见的陷阱见[逼和](/rules/chess/stalemate)）。这一点和中国象棋相反（中国象棋这样算输，叫「困毙」）。",
+            en: "**Stalemate**: the side to move is **not in check but has no legal move**. The game is a **draw**! So when you are winning, be careful not to leave the other king with nowhere to go (our [king and rook checkmate](/endgames/chess/king-and-rook) guide shows how, and [stalemate](/rules/chess/stalemate) lists the common traps). Xiangqi is the opposite: there, having no move loses.",
           }),
         ],
       },

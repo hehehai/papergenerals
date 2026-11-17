@@ -219,8 +219,8 @@ const xiangqiVsChessPage = {
         }),
         paragraphs: [
           t({
-            zh: "两种棋都是**将死**对方就赢。最容易弄错的是「**一步也走不了**」：象棋里这叫困毙，**算输**；国际象棋里这叫逼和，**算和**。所以会下象棋的人学国际象棋，很容易在快赢的时候把对方「逼和」了。",
-            en: "In both games **checkmate** wins. The classic mix-up is **having no legal move**: in xiangqi that **loses**, in chess it is stalemate, **a draw**. Xiangqi players learning chess can easily throw away a won game by stalemating the opponent!",
+            zh: "两种棋都是**将死**对方就赢。最容易弄错的是「**一步也走不了**」：象棋里这叫困毙，**算输**；国际象棋里这叫逼和，**算和**。所以会下象棋的人学国际象棋，很容易在快赢的时候把对方「逼和」了（怎么避免见[逼和](/rules/chess/stalemate)）。",
+            en: "In both games **checkmate** wins. The classic mix-up is **having no legal move**: in xiangqi that **loses**, in chess it is stalemate, **a draw**. Xiangqi players learning chess can easily throw away a won game by stalemating the opponent! (Here is [how to avoid stalemate](/rules/chess/stalemate).)",
           }),
           t({
             zh: "和棋的规矩也不同：象棋**不许一直将军逼和**（单方长将判负）；国际象棋里同一局面反复出现就是和棋，一直将军（长将）是很常见的保和办法。我们网站的具体判法，见[中国象棋规则](/rules/xiangqi#draw)和[国际象棋规则](/rules/chess#draw)。",

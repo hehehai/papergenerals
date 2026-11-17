@@ -98,8 +98,8 @@ const chessTermsPage = {
         id: "castling",
         word: "Castling",
         text: t({
-          zh: "唯一一次同时走两个子：王朝车的方向走两格，车跳到王的另一边。王翼易位记 O-O，后翼易位记 O-O-O。要满足五个条件，见[王车易位](/rules/chess#castling)。",
-          en: "The one move that moves two pieces: the king steps two squares towards a rook, and the rook hops to the king's other side. Kingside is written O-O, queenside O-O-O. Five conditions apply — see [castling](/rules/chess#castling).",
+          zh: "唯一一次同时走两个子：王朝车的方向走两格，车跳到王的另一边。王翼易位记 O-O，后翼易位记 O-O-O。要满足五个条件，见[王车易位](/rules/chess/castling)。",
+          en: "The one move that moves two pieces: the king steps two squares towards a rook, and the rook hops to the king's other side. Kingside is written O-O, queenside O-O-O. Five conditions apply — see [castling](/rules/chess/castling).",
         }),
       },
       {
@@ -210,8 +210,8 @@ const chessTermsPage = {
         id: "en-passant",
         word: "En passant",
         text: t({
-          zh: "法语「路过时」的意思。对方的兵第一次走两格，停在你的兵旁边，你可以马上斜着吃掉它，就像它只走了一格。只有紧接着的那一步可以吃。见[吃过路兵](/rules/chess#en-passant)。",
-          en: "French for “in passing”. When an enemy pawn moves two squares and lands beside your pawn, you may capture it diagonally as if it had moved one — but only on your very next move. See [en passant](/rules/chess#en-passant).",
+          zh: "法语「路过时」的意思。对方的兵第一次走两格，停在你的兵旁边，你可以马上斜着吃掉它，就像它只走了一格。只有紧接着的那一步可以吃。见[吃过路兵](/rules/chess/en-passant)。",
+          en: "French for “in passing”. When an enemy pawn moves two squares and lands beside your pawn, you may capture it diagonally as if it had moved one — but only on your very next move. See [en passant](/rules/chess/en-passant).",
         }),
       },
       {
@@ -482,8 +482,8 @@ const chessTermsPage = {
         id: "promotion",
         word: "Promotion",
         text: t({
-          zh: "兵走到对方最后一行，必须变成后、车、象或马。大多数时候选后。见[升变](/rules/chess#promotion)。",
-          en: "A pawn reaching the far row must become a queen, rook, bishop or knight — usually a queen. See [promotion](/rules/chess#promotion).",
+          zh: "兵走到对方最后一行，必须变成后、车、象或马。大多数时候选后。见[兵的升变](/rules/chess/promotion)。",
+          en: "A pawn reaching the far row must become a queen, rook, bishop or knight — usually a queen. See [pawn promotion](/rules/chess/promotion).",
         }),
       },
       {
@@ -578,8 +578,8 @@ const chessTermsPage = {
         id: "stalemate",
         word: "Stalemate",
         text: t({
-          zh: "轮到一方走，他没被将军，却一步合法的棋都没有：和棋！快赢的时候千万别把对方逼得动不了。中国象棋相反，没棋走算输（困毙）。见[将死还是逼和](/checkmates/chess#stalemate)。",
-          en: "The side to move is not in check but has no legal move: a draw! When you're winning, don't leave the other king without a move. (In xiangqi it's the opposite: no move means you lose.) See [checkmate vs stalemate](/checkmates/chess#stalemate).",
+          zh: "轮到一方走，他没被将军，却一步合法的棋都没有：和棋！快赢的时候千万别把对方逼得动不了。中国象棋相反，没棋走算输（困毙）。见[逼和](/rules/chess/stalemate)。",
+          en: "The side to move is not in check but has no legal move: a draw! When you're winning, don't leave the other king without a move. (In xiangqi it's the opposite: no move means you lose.) See [stalemate](/rules/chess/stalemate).",
         }),
       },
       {
@@ -618,8 +618,8 @@ const chessTermsPage = {
         id: "underpromotion",
         word: "Underpromotion",
         text: t({
-          zh: "兵升变时不选后，选车、象或马。很少见，但有时变后会逼和对方，或者只有变马才能将军。",
-          en: "Promoting to a rook, bishop or knight instead of a queen. Rare, but sometimes a queen would give stalemate, or only a knight gives check.",
+          zh: "兵升变时不选后，选车、象或马。很少见，但有时变后会逼和对方，或者只有变马才能将军。例子见[兵的升变](/rules/chess/promotion#knight)。",
+          en: "Promoting to a rook, bishop or knight instead of a queen. Rare, but sometimes a queen would give stalemate, or only a knight gives check. Examples: [pawn promotion](/rules/chess/promotion#knight).",
         }),
       },
       {
