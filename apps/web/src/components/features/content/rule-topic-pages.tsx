@@ -284,7 +284,6 @@ function TopicArticle({
 
 const asWords = (c: unknown) => c as TopicWords;
 
-
 export function CastlingPage() {
   const c = useIntlayer("castling-page");
   return <TopicArticle byline="rules" data={CASTLING} words={asWords(c)} />;

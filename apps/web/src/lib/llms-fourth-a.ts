@@ -76,7 +76,9 @@ export function fourthBatchAFull(locale: AppLocale, colon: string): string[] {
         return [];
       });
     const idOf = (id: unknown) =>
-      typeof id === "string" ? id : String((id as { value?: string })?.value ?? id);
+      typeof id === "string"
+        ? id
+        : String((id as { value?: string })?.value ?? id);
     const next = w.sections.find((x) => idOf(x.id) === "next");
     return [
       `### ${s(w.title)}`,
