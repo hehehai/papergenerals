@@ -27,6 +27,7 @@ import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { quickText } from "./llms-quick";
 import { thirdBatchCFull, thirdBatchCLinks } from "./llms-third-c";
+import { fourthBatchAFull, fourthBatchALinks } from "./llms-fourth-a";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -174,6 +175,7 @@ function pageLinks(locale: AppLocale): string[] {
     line(t.openings.title, "/openings/chess", t.openings.meta.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
     ...thirdBatchCLinks(locale).guides,
+    ...fourthBatchALinks(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -704,6 +706,7 @@ function families(locale: AppLocale): string[] {
     ...section(t.puzzles.toc.parents, paras(t.puzzles.sections.parents)),
     ...section(t.puzzles.toc.embed, paras(t.puzzles.sections.embed)),
     ...thirdBatchCFull(locale, colon),
+    ...fourthBatchAFull(locale, colon),
   ];
 }
 

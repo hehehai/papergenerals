@@ -5,7 +5,7 @@ import { toLocale } from "@/lib/i18n";
 import { createPageMeta, metaOf } from "@/lib/seo";
 
 /** 国际象棋规则 (content page, docs/内容页开发.md). */
-export const Route = createFileRoute("/{-$locale}/(app)/rules/chess")({
+export const Route = createFileRoute("/{-$locale}/(app)/rules/chess/")({
   component: RulesChessPage,
   loader: async ({ params }) =>
     metaOf(await getIntlayerAsync("rules-chess-page", toLocale(params.locale))),

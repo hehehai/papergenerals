@@ -286,6 +286,35 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.6,
     article: { published: "2026-11-14" },
   },
+  // 第四批 A (threads/49.md): one chess rule per page.
+  {
+    path: "/rules/chess/castling",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-17" },
+  },
+  {
+    path: "/rules/chess/en-passant",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-17" },
+  },
+  {
+    path: "/rules/chess/promotion",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-17" },
+  },
+  {
+    path: "/rules/chess/stalemate",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-17" },
+  },
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
   {
     path: "/puzzles",

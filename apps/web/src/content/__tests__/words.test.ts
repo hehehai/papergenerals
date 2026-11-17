@@ -33,6 +33,11 @@ import chessTerms from "@/components/features/content/chess-terms.content";
 import chessForKids from "@/components/features/content/chess-for-kids.content";
 import pieceValues from "@/components/features/content/piece-values.content";
 import cheatSheet from "@/components/features/printables/cheat-sheet.content";
+import castling from "@/components/features/content/castling.content";
+import enPassant from "@/components/features/content/en-passant.content";
+import promotion from "@/components/features/content/promotion.content";
+import stalemate from "@/components/features/content/stalemate.content";
+import ruleTopicUi from "@/components/features/content/rule-topics.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -95,6 +100,12 @@ const DICTS = {
   chessForKids,
   pieceValues,
   cheatSheet,
+  // 第四批 A (threads/49.md)
+  castling,
+  enPassant,
+  promotion,
+  stalemate,
+  ruleTopicUi,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -225,6 +236,18 @@ ANCHORS["/printables/chess-cheat-sheet"] = new Set([
   "xiangqi",
   ...cheatSheet.content.sections.map((s) => s.id),
 ]);
+// 第四批 A (threads/49.md): sections, 「试一试」 boards (their ids are anchors).
+for (const [path, dict] of [
+  ["/rules/chess/castling", castling],
+  ["/rules/chess/en-passant", enPassant],
+  ["/rules/chess/promotion", promotion],
+  ["/rules/chess/stalemate", stalemate],
+] as const)
+  ANCHORS[path] = new Set([
+    "quick-answers",
+    ...dict.content.sections.map((s) => s.id),
+    ...Object.keys(dict.content.tries),
+  ]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
