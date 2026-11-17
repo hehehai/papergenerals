@@ -34,6 +34,7 @@ import { whyIllegal } from "@/game/why-illegal";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
 import { BoardView } from "../game/board/board-view";
+import { PromotionPicker } from "../game/board/promotion-picker";
 import { useGameBoard } from "../game/board/use-game-board";
 import { FigureImage } from "./content-figure";
 import { IslandControls, type IslandProps, IslandFrame } from "./board-island";
@@ -46,6 +47,10 @@ import { useIllegalText } from "./illegal-text";
 const DESIGNS: Designs = { r: null, b: null };
 const sameFromTo = (a: Move, b: Move) =>
   sameSquare(a.from, b.from) && sameSquare(a.to, b.to);
+/** The move a puzzle expects: a promotion only to the piece it names. */
+const isExpected = (expected: Move, move: Move) =>
+  sameFromTo(expected, move) &&
+  (!expected.promotion || expected.promotion === move.promotion);
 /** Autoplay: one move this often (ms). */
 const AUTOPLAY_MS = 1300;
 /** A wrong puzzle move stays on the board this long before going back. */
@@ -86,6 +91,8 @@ export default function BoardIslandLive({
     | "notCheck"
     | "notPiece"
     | "notStalemate"
+    | "notMove"
+    | "notMoveDraw"
     | "answer"
     | "illegal"
     | "defended"
@@ -187,11 +194,11 @@ export default function BoardIslandLive({
     // A mate puzzle's last move: any mate will do (tests prove the earlier
     // moves are the only ones that win in time).
     const anyMate =
-      mode.goal !== "material" &&
+      (mode.goal ?? "mate") === "mate" &&
       played.length === mode.solution.length - 1 &&
       after.over &&
       after.result === solver;
-    if ((expected && sameFromTo(expected, move)) || anyMate) {
+    if ((expected && isExpected(expected, move)) || anyMate) {
       const reply = mode.solution[next.length];
       if (!reply || anyMate) {
         setNote("right");
@@ -211,7 +218,11 @@ export default function BoardIslandLive({
     setNote(
       mode.goal === "material"
         ? "notPiece"
-        : after.over && after.reason === "stalemate"
+        : mode.goal === "move"
+          ? after.over && after.reason === "stalemate"
+            ? "notMoveDraw"
+            : "notMove"
+          : after.over && after.reason === "stalemate"
           ? "notStalemate"
           : after.inCheck
             ? "notMate"
@@ -346,7 +357,9 @@ export default function BoardIslandLive({
             right:
               mode.goal === "material"
                 ? c.rightPiece.value
-                : current.reason === "stalemate"
+                : mode.goal === "move"
+                  ? `${c.rightMove.value}${mode.praise ? ` ${mode.praise}` : ""}`
+                  : current.reason === "stalemate"
                   ? c.rightStuck.value
                   : c.right.value,
             step: c.rightStep.value,
@@ -354,6 +367,8 @@ export default function BoardIslandLive({
             notCheck: c.notCheck.value,
             notPiece: c.notPiece.value,
             notStalemate: c.notStalemate.value,
+            notMove: c.notMove.value,
+            notMoveDraw: c.notMoveDraw.value,
             answer: `${c.answer.value}${colon}${mode.answer}`,
             illegal: illegalText(variant, illegal) ?? c.illegal.value,
           }[note as Exclude<typeof note, "defended" | "failed">]
@@ -400,6 +415,15 @@ export default function BoardIslandLive({
                 variant={variant}
               />
             </div>
+          )}
+          {active && board.promo && (
+            // A pawn reached the last row (规则小题: 升变): which piece?
+            <PromotionPicker
+              compact
+              onCancel={board.cancelPromotion}
+              onPick={board.pickPromotion}
+              side={solver}
+            />
           )}
           {!props.board && (
             <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border-[1.5px] border-[rgb(47_43_58/0.45)] bg-white/85 font-cute text-[0.95rem]">

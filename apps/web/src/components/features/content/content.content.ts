@@ -121,6 +121,16 @@ const contentUi = {
         zh: "这步不是答案，还有一步能赢得更多。再找找！",
         en: "Not this one — another move wins more. Look again!",
       }),
+      /** 规则小题 (goal "move"): the move asked for; the page's reason follows. */
+      rightMove: t({ zh: "对啦！", en: "Yes!" }),
+      notMove: t({
+        zh: "这步可以走，但不是这道题要找的那一步。再看看题目！",
+        en: "That move is allowed, but it isn't the one this puzzle asks for. Read the question again!",
+      }),
+      notMoveDraw: t({
+        zh: "哎呀，逼和了！对方没被将军，却一步棋也走不了，这盘棋就和了。再想想！",
+        en: "Oops, that's stalemate! The other side isn't in check but has no move, so the game is a draw. Think again!",
+      }),
       illegal: t({
         zh: "这步不合规则，换一步试试。",
         en: "That move isn't allowed. Try another one.",

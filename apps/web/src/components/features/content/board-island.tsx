@@ -40,8 +40,14 @@ export type IslandMode =
       solution: Move[];
       /** The answer as written (`Rd8#`, `马七进六`). */
       answer: string;
-      /** What the last move does: checkmate (default) or win a piece (每日一题 ★★). */
-      goal?: "mate" | "material";
+      /**
+       * What the last move does: checkmate (default), win a piece (每日一题
+       * ★★) or just be the move asked for (规则小题: 「现在就易位」「吃过路兵」
+       * 「升变成马」 — a promotion must be to the piece in `solution`).
+       */
+      goal?: "mate" | "material" | "move";
+      /** `goal: "move"`: said after 「对啦！」 (why the move is right). */
+      praise?: string;
     }
   | {
       /**
