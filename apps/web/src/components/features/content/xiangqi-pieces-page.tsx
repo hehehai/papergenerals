@@ -109,6 +109,7 @@ export function XiangqiPiecesPage() {
   return (
     <ArticleLayout
       about={[gameThing("xiangqi")]}
+      byline="pikafishOnly"
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },
         { name: ui.crumbs.learn.value, path: "/learn" },

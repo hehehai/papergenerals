@@ -27,6 +27,7 @@ export type Byline =
   | "rules"
   | "stockfish"
   | "pikafish"
+  | "pikafishOnly"
   | "engines"
   | "tablebase"
   | "puzzles"
