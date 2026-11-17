@@ -179,6 +179,42 @@
     "height": 640,
     "hash": "ddb3dc95e4b35324"
   },
+  "discovered-check": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "8303c59cccacd872"
+  },
+  "discovered-try-double": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "88a64cf6e67c65cd"
+  },
+  "discovered-try-king": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c49646b89f1fef5d"
+  },
+  "discovered-try-knight": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "8d09e59402de5398"
+  },
+  "discovered-try-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ecc463e0b34fb8d3"
+  },
+  "discovered-try-pawn": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d99af535511d7071"
+  },
   "dong-xubin-vs-xu-yinchuan-final": {
     "variant": "xiangqi",
     "width": 550,
@@ -359,11 +395,59 @@
     "height": 600,
     "hash": "d6e202f8f6c0b06b"
   },
+  "kq-hold": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "13e6389225c5ec9a"
+  },
+  "kq-knight": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fccf6aff04ca6e25"
+  },
+  "kq-mate-edge": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "151a59d800bab940"
+  },
+  "kq-mate-next": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "f2a99d0bc19e4ff7"
+  },
   "kq-not-stalemate": {
     "variant": "chess",
     "width": 600,
     "height": 600,
     "hash": "7e62ce66761a3c7c"
+  },
+  "kq-practice-easy": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e6cc7831398dcb89"
+  },
+  "kq-practice-longest": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7cc215f55dde249d"
+  },
+  "kq-practice-middle": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ae0e4c7b8ec945ac"
+  },
+  "kq-push": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "db59f71aa061c453"
   },
   "kq-stalemate": {
     "variant": "chess",
@@ -371,11 +455,41 @@
     "height": 600,
     "hash": "771b74c49549f5ba"
   },
+  "kq-stalemate-edge": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7f5109c79180832a"
+  },
+  "kq-stalemate-f7": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2b06947c1aed35d7"
+  },
   "kq-start": {
     "variant": "chess",
     "width": 600,
     "height": 600,
     "hash": "5dc5e8ec4b11e32c"
+  },
+  "kq-try-corner": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3ff93c059faaa309"
+  },
+  "kq-try-edge": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "48f111b8f1c67c13"
+  },
+  "kq-try-next": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "cbc5b49758e8926e"
   },
   "krk-box": {
     "variant": "chess",
@@ -659,6 +773,54 @@
     "height": 600,
     "hash": "177049553a2ee852"
   },
+  "pin-attack": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ecaca9220673ac37"
+  },
+  "pin-relative": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "6e2800c71c3a59a2"
+  },
+  "pin-try-bishop": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "76f630b18dc11fbf"
+  },
+  "pin-try-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3bd8dd9ce3887d4a"
+  },
+  "pin-try-queen": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c4e5f253c32c9ae6"
+  },
+  "pin-try-rook": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e505413b8abb6ed0"
+  },
+  "pin-try-rook-pinned": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "0030dfce4707ca33"
+  },
+  "pin-unpin": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "79f354996d2b2ae0"
+  },
   "queen-kiss-mate": {
     "variant": "chess",
     "width": 600,
@@ -730,6 +892,48 @@
     "width": 550,
     "height": 640,
     "hash": "838248e9efb9a88d"
+  },
+  "skewer-bishop": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "c4b065aca08bd2a7"
+  },
+  "skewer-relative": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "19707f765da940b9"
+  },
+  "skewer-try-bishop": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "190675dd526c6424"
+  },
+  "skewer-try-capture": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fb6fe6e9e2b5416c"
+  },
+  "skewer-try-queen": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ebcc3f244537005c"
+  },
+  "skewer-try-relative": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4eea72a517cde107"
+  },
+  "skewer-try-rook": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "42f80c9ee182a751"
   },
   "smothered-mate": {
     "variant": "chess",
