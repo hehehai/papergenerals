@@ -172,7 +172,7 @@ export function BenefitsOfChessPage() {
             <li id={s.id} key={s.id} lang="en">
               {s.reference}{" "}
               <a
-                className={`${LINK_CLASS} break-all`}
+                className={`${LINK_CLASS} [overflow-wrap:anywhere]`}
                 href={doiUrl(s.doi)}
                 rel="noopener"
                 target="_blank"

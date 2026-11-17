@@ -30,7 +30,7 @@ const benefitsOfChessPage = {
     }),
     lead: t({
       zh: "**先说结论：**孩子练得越多，棋下得越好，很多家庭也觉得下棋是陪孩子的好办法——这些都没问题。但目前最可靠的研究**没有证明**下棋能让孩子变聪明、提高智商，或者普遍提高学习成绩：早年一些小规模研究结果不错，后来设计更严谨、规模更大的研究发现效果很小，甚至没有。下面把说法分成三类——**研究支持的、家长的经验、没有证据的**——每条研究都附了出处。国际象棋（台湾叫西洋棋）和中国象棋都讲。",
-      en: "**The short answer:** children who practise chess get better at chess, and many families find it a cheap, friendly way to spend time together — no study needed for that. But the best research does **not** show that chess makes children smarter, raises their IQ or lifts their school grades in general. Early, small studies looked promising; larger and better-designed ones found small effects or none. Below we sort the claims into three groups — **what research supports, what parents notice, and what has no evidence** — with a source for every study. It covers both chess and xiangqi (Chinese chess).",
+      en: "**The short answer:** children who practice chess get better at chess, and many families find it a cheap, friendly way to spend time together — no study needed for that. But the best research does **not** show that chess makes children smarter, raises their IQ or lifts their school grades in general. Early, small studies looked promising; larger and better-designed ones found small effects or none. Below we sort the claims into three groups — **what research supports, what parents notice, and what has no evidence** — with a source for every study. It covers both chess and xiangqi (Chinese chess).",
     }),
     smarter: {
       heading: t({
@@ -48,11 +48,11 @@ const benefitsOfChessPage = {
         }),
         t({
           zh: "这样的实验，心理学家 Sala 和 Gobet 在 2016 年做过一次汇总（[元分析](https://doi.org/10.1016/j.edurev.2016.02.002)）：24 项研究、约 5200 名孩子。平均来看，上棋课的孩子数学和阅读成绩高一点（总体效应量 g≈0.34，算中等偏小），但**没有一项研究的设计是理想的**——理想的设计要随机分组，还要同时有一个「什么都不做」的对照组和一个「做别的新活动」的对照组，才能排除「新鲜感」「老师更上心」这类原因。",
-          en: "Psychologists Giovanni Sala and Fernand Gobet pooled those experiments in 2016 ([a meta-analysis](https://doi.org/10.1016/j.edurev.2016.02.002) of 24 studies with about 5,200 young people). On average the chess groups did a little better in maths and reading (an overall effect of g ≈ 0.34, small to moderate) — but **not one of the studies had the ideal design**: random allocation, plus both a do-nothing control group and an “active” control group doing some other new activity. Without that, you can't rule out simpler reasons, such as the excitement of something new or extra attention from teachers.",
+          en: "Psychologists Giovanni Sala and Fernand Gobet pooled those experiments in 2016 ([a meta-analysis](https://doi.org/10.1016/j.edurev.2016.02.002) of 24 studies with about 5,200 young people). On average the chess groups did a little better in math and reading (an overall effect of g ≈ 0.34, small to moderate) — but **not one of the studies had the ideal design**: random allocation, plus both a do-nothing control group and an “active” control group doing some other new activity. Without that, you can't rule out simpler reasons, such as the excitement of something new or extra attention from teachers.",
         }),
         t({
-          zh: "后来的研究把这一点说得更清楚了。2017 年 Sala 和 Gobet 把国际象棋、音乐和记忆训练放在一起比（[论文](https://doi.org/10.1177/0963721417712760)），发现**研究设计越好，效果越小**。2019 年一项「元分析的元分析」（[Sala 等](https://doi.org/10.1525/collabra.203)）汇总了包括国际象棋在内的各种「练脑」训练：控制了安慰剂效应和发表偏倚（不显著的结果更少被发表）以后，对其他能力的总体效果是**零**；练习的好处基本只留在练的那件事和很相近的事上。",
-          en: "Later work made the point sharper. In 2017 Sala and Gobet compared chess, music and memory training side by side ([paper](https://doi.org/10.1177/0963721417712760)) and found that **the better the study design, the smaller the effect**. A 2019 “meta-analysis of meta-analyses” of brain-training programmes, chess included ([Sala and colleagues](https://doi.org/10.1525/collabra.203)), found that once placebo effects and publication bias (studies with dull results are less often published) were accounted for, the overall effect on other abilities was **zero**: what children practise gets better, along with very similar tasks, and not much else.",
+          zh: "后来的研究把这一点说得更清楚了。2017 年 Sala 和 Gobet 把国际象棋、音乐和记忆训练放在一起比（[论文](https://doi.org/10.1177/0963721417712760)），发现**研究设计越好，效果越小**。2019 年一项「元分析的元分析」（[Sala 等](https://doi.org/10.1525/collabra.203)）汇总了包括国际象棋在内的各种「练脑」训练：控制了安慰剂效应和发表偏倚（不显著的结果更少被发表）以后，对其他能力的总体效果是**零**；练习的好处基本只留在练的那件事和很相近的事上。同一批研究者的另两篇综述也这么看：「下棋效应」还没有被令人信服地证明（[2017](https://doi.org/10.3389/fpsyg.2017.00238)）；整个「练脑」研究领域，对其他能力的总体效果是零（[2023](https://doi.org/10.1177/17456916221091830)）。",
+          en: "Later work made the point sharper. In 2017 Sala and Gobet compared chess, music and memory training side by side ([paper](https://doi.org/10.1177/0963721417712760)) and found that **the better the study design, the smaller the effect**. A 2019 “meta-analysis of meta-analyses” of brain-training programs, chess included ([Sala and colleagues](https://doi.org/10.1525/collabra.203)), found that once placebo effects and publication bias (studies with dull results are less often published) were accounted for, the overall effect on other abilities was **zero**: what children practice gets better, along with very similar tasks, and not much else. Two more reviews by the same researchers agree: the “chess effect” had not been convincingly shown ([2017](https://doi.org/10.3389/fpsyg.2017.00238)), and across brain-training research the overall far-reaching effect is null ([2023](https://doi.org/10.1177/17456916221091830)).",
         }),
         t({
           zh: "所以「下棋提高智商」这句话，没有可靠的研究支持。",
@@ -72,15 +72,15 @@ const benefitsOfChessPage = {
         }),
         t({
           zh: "**规模最大的随机试验：没效果。**研究者在英格兰做了一项随机对照试验（[Jerrim 等，2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)），4000 多名小学生随机分成上棋课和不上棋课两组。结果**没有发现棋课对数学、阅读和科学考试成绩有影响**。",
-          en: "**The largest randomised trial: no effect.** Researchers in England ran a randomised controlled trial with more than 4,000 primary-school children, who were assigned to chess lessons or not at random ([Jerrim and colleagues, 2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)). They found **no evidence of an effect on maths, reading or science test scores**.",
+          en: "**The largest randomized trial: no effect.** Researchers in England ran a randomized controlled trial with more than 4,000 primary-school children, who were assigned to chess lessons or not at random ([Jerrim and colleagues, 2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)). They found **no evidence of an effect on math, reading or science test scores**.",
         }),
         t({
           zh: "**几项小研究：有一点正面结果，但各有限制。**丹麦奥胡斯把一到三年级每周四节数学课中的一节，换成用国际象棋做材料的数学课，大约持续了四分之三个学年；482 名学生，数学成绩高了 0.10 到 0.18 个标准差（[Rosholm 等，2017](https://doi.org/10.1371/journal.pone.0177257)）。但这不是随机分组，作者自己也把它看成试点研究。意大利一项 931 名小学生的研究（[Trinchero 和 Sala，2016](https://doi.org/10.12973/eurasia.2016.1255a)）发现，只有**由棋类教练专门教「解题思路」**的那一组数学解题能力提高了；由学校老师教、不讲解题思路的那一组，和不上棋课的孩子没有差别。",
-          en: "**A few smaller studies: some positive results, each with limits.** In Aarhus, Denmark, one of four weekly maths lessons in grades 1–3 was replaced by a maths lesson built on chess for about three-quarters of a school year; maths scores of the 482 pupils rose by 0.10 to 0.18 standard deviations ([Rosholm and colleagues, 2017](https://doi.org/10.1371/journal.pone.0177257)) — but the classes were not randomly assigned, and the authors themselves treat it as a pilot. An Italian study of 931 primary pupils ([Trinchero & Sala, 2016](https://doi.org/10.12973/eurasia.2016.1255a)) found that only the group whose chess instructors **explicitly taught problem-solving strategies** improved in maths problem-solving; the group taught chess by school teachers without those strategies did no better than children with no chess at all.",
+          en: "**A few smaller studies: some positive results, each with limits.** In Aarhus, Denmark, one of four weekly math lessons in grades 1–3 was replaced by a math lesson built on chess for about three-quarters of a school year; math scores of the 482 pupils rose by 0.10 to 0.18 standard deviations ([Rosholm and colleagues, 2017](https://doi.org/10.1371/journal.pone.0177257)) — but the classes were not randomly assigned, and the authors themselves treat it as a pilot. An Italian study of 931 primary pupils ([Trinchero & Sala, 2016](https://doi.org/10.12973/eurasia.2016.1255a)) found that only the group whose chess instructors **explicitly taught problem-solving strategies** improved in math problem-solving; the group taught chess by school teachers without those strategies did no better than children with no chess at all.",
         }),
         t({
           zh: "我们的理解是：围绕数学专门设计的棋课，可能是孩子接触数学思维的一个有趣入口；但「报个象棋班，成绩就会好」是靠不住的。如果哪个课程承诺提高成绩或智商，可以问问它有什么证据。",
-          en: "Our reading: chess lessons designed around maths may be a fun way into some mathematical thinking, but “join the chess club and grades will rise” is not something to count on. If a programme promises better grades or a higher IQ, it's fair to ask what evidence it has.",
+          en: "Our reading: chess lessons designed around math may be a fun way into some mathematical thinking, but “join the chess club and grades will rise” is not something to count on. If a program promises better grades or a higher IQ, it's fair to ask what evidence it has.",
         }),
       ],
     },
@@ -111,7 +111,7 @@ const benefitsOfChessPage = {
             }),
             t({
               zh: "**对学习成绩：最多是小效果，研究越严谨越小**；最大的随机试验没有发现效果（[Sala 和 Gobet，2016](https://doi.org/10.1016/j.edurev.2016.02.002)；[Jerrim 等，2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)）。",
-              en: "**School grades: small effects at most, and smaller the more careful the study**; the biggest randomised trial found none ([Sala & Gobet, 2016](https://doi.org/10.1016/j.edurev.2016.02.002); [Jerrim and colleagues, 2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)).",
+              en: "**School grades: small effects at most, and smaller the more careful the study**; the biggest randomized trial found none ([Sala & Gobet, 2016](https://doi.org/10.1016/j.edurev.2016.02.002); [Jerrim and colleagues, 2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)).",
             }),
           ],
         },
@@ -128,7 +128,7 @@ const benefitsOfChessPage = {
             }),
             t({
               zh: "输了会难过，但下一盘又是新的开始；学会体面地输、赢了不得意。",
-              en: "Losing hurts, but the next game is a fresh start — a gentle way to practise losing gracefully and winning kindly.",
+              en: "Losing hurts, but the next game is a fresh start — a gentle way to practice losing gracefully and winning kindly.",
             }),
             t({
               zh: "下完一起复盘，「你刚才是怎么想的？」让孩子把想法说出来。",
@@ -140,7 +140,7 @@ const benefitsOfChessPage = {
             }),
             t({
               zh: "这些都是很多家庭的真实感受，但严格的研究很少。西班牙一项研究（[Aciego 等，2012](https://doi.org/10.5209/rev_SJOP.2012.v15.n2.38866)）比较了 170 个下棋的孩子和 60 个踢球、打篮球的孩子，报告下棋组在应对问题、解决问题上更好；可孩子是自己选的活动，作者也说结果受到「选择下棋的孩子本身的特点」影响。",
-              en: "Many families see these things, but careful studies are scarce. A Spanish study ([Aciego and colleagues, 2012](https://doi.org/10.5209/rev_SJOP.2012.v15.n2.38866)) compared 170 children in a chess club with 60 who played football or basketball and reported better coping and problem-solving in the chess group — but the children chose their own activity, and the authors note the results were shaped by the kind of children who choose chess.",
+              en: "Many families see these things, but careful studies are scarce. A Spanish study ([Aciego and colleagues, 2012](https://doi.org/10.5209/rev_SJOP.2012.v15.n2.38866)) compared 170 children in a chess club with 60 who played soccer or basketball and reported better coping and problem-solving in the chess group — but the children chose their own activity, and the authors note the results were shaped by the kind of children who choose chess.",
             }),
           ],
         },
@@ -154,7 +154,7 @@ const benefitsOfChessPage = {
             }),
             t({
               zh: "**「下棋能让各科成绩都变好」**：最大的随机试验连数学、阅读、科学都没有发现效果。",
-              en: "**“Chess improves all school subjects”**: the biggest randomised trial found no effect even on maths, reading or science.",
+              en: "**“Chess improves all school subjects”**: the biggest randomized trial found no effect even on math, reading or science.",
             }),
             t({
               zh: "**「下棋能预防老年痴呆」**：对老人的观察研究发现，常玩棋盘游戏的人后来得痴呆的风险低一些（[Verghese 等，2003](https://doi.org/10.1056/NEJMoa022252)），但这是相关，作者也说需要对照试验；2019 年一项综述（[Lillo-Crespo 等](https://doi.org/10.3390/ijerph16122116)）看到了一些迹象，但认为还需要更有力的研究才能下结论。",
@@ -304,7 +304,7 @@ const benefitsOfChessPage = {
         }),
         a: t({
           zh: "证据不一致。几项小研究有一点正面结果，但规模最大的随机试验（英格兰 4000 多名小学生）没有发现对数学成绩的影响。",
-          en: "The evidence is mixed. A few small studies found modest gains, but the largest randomised trial — more than 4,000 primary pupils in England — found no effect on maths scores.",
+          en: "The evidence is mixed. A few small studies found modest gains, but the largest randomized trial — more than 4,000 primary pupils in England — found no effect on math scores.",
         }),
       },
       {
