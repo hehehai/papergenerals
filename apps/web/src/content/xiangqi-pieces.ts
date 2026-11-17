@@ -139,7 +139,9 @@ export const BOARD_FIGURE: Figure = {
   marks: [
     { kind: "zone", from: pt("d0"), to: pt("f2"), color: "green" },
     { kind: "zone", from: pt("d7"), to: pt("f9"), color: "green" },
-    { kind: "zone", from: pt("a4"), to: pt("i5"), color: "blue" },
+    // the river is the strip between lines 4 and 5 (half a point each way: the
+    // banks themselves are not in the river)
+    { kind: "zone", from: [0, 4.5], to: [8, 4.5], color: "blue" },
   ],
 };
 

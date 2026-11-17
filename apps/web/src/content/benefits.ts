@@ -18,7 +18,50 @@ export interface Study {
   doi: string;
 }
 
+/** In alphabetical order of the first author (the page's sources list). */
 export const STUDIES: Study[] = [
+  {
+    id: "aciego-2012",
+    cite: "Aciego et al. (2012)",
+    reference:
+      "Aciego, R., García, L. & Betancort, M. (2012). The benefits of chess for the intellectual and social-emotional enrichment in schoolchildren. The Spanish Journal of Psychology, 15(2), 551–559.",
+    doi: "10.5209/rev_SJOP.2012.v15.n2.38866",
+  },
+  {
+    id: "burgoyne-2016",
+    cite: "Burgoyne et al. (2016)",
+    reference:
+      "Burgoyne, A. P., Sala, G., Gobet, F., Macnamara, B. N., Campitelli, G. & Hambrick, D. Z. (2016). The relationship between cognitive ability and chess skill: A comprehensive meta-analysis. Intelligence, 59, 72–83.",
+    doi: "10.1016/j.intell.2016.08.002",
+  },
+  {
+    id: "gobet-sala-2023",
+    cite: "Gobet & Sala (2023)",
+    reference:
+      "Gobet, F. & Sala, G. (2023). Cognitive training: A field in search of a phenomenon. Perspectives on Psychological Science, 18(1), 125–141.",
+    doi: "10.1177/17456916221091830",
+  },
+  {
+    id: "jerrim-2018",
+    cite: "Jerrim et al. (2018)",
+    reference:
+      "Jerrim, J., Macmillan, L., Micklewright, J., Sawtell, M. & Wiggins, M. (2018). Does teaching children how to play cognitively demanding games improve their educational attainment? Evidence from a randomized controlled trial of chess instruction in England. Journal of Human Resources, 53(4), 993–1021.",
+    doi: "10.3368/jhr.53.4.0516-7952r",
+  },
+  {
+    id: "lillo-crespo-2019",
+    cite: "Lillo-Crespo et al. (2019)",
+    reference:
+      "Lillo-Crespo, M., Forner-Ruiz, M., Riquelme-Galindo, J., Ruiz-Fernández, D. & García-Sanjuan, S. (2019). Chess practice as a protective factor in dementia. International Journal of Environmental Research and Public Health, 16(12), 2116.",
+    doi: "10.3390/ijerph16122116",
+  },
+  {
+    id: "rosholm-2017",
+    cite: "Rosholm et al. (2017)",
+    reference:
+      "Rosholm, M., Mikkelsen, M. B. & Gumede, K. (2017). Your move: The effect of chess on mathematics test scores. PLoS ONE, 12(5), e0177257.",
+    doi: "10.1371/journal.pone.0177257",
+  },
   {
     id: "sala-gobet-2016",
     cite: "Sala & Gobet (2016)",
@@ -41,25 +84,11 @@ export const STUDIES: Study[] = [
     doi: "10.1525/collabra.203",
   },
   {
-    id: "jerrim-2018",
-    cite: "Jerrim et al. (2018)",
+    id: "sala-foley-gobet-2017",
+    cite: "Sala, Foley & Gobet (2017)",
     reference:
-      "Jerrim, J., Macmillan, L., Micklewright, J., Sawtell, M. & Wiggins, M. (2018). Does teaching children how to play cognitively demanding games improve their educational attainment? Evidence from a randomized controlled trial of chess instruction in England. Journal of Human Resources, 53(4), 993–1021.",
-    doi: "10.3368/jhr.53.4.0516-7952r",
-  },
-  {
-    id: "burgoyne-2016",
-    cite: "Burgoyne et al. (2016)",
-    reference:
-      "Burgoyne, A. P., Sala, G., Gobet, F., Macnamara, B. N., Campitelli, G. & Hambrick, D. Z. (2016). The relationship between cognitive ability and chess skill: A comprehensive meta-analysis. Intelligence, 59, 72–83.",
-    doi: "10.1016/j.intell.2016.08.002",
-  },
-  {
-    id: "rosholm-2017",
-    cite: "Rosholm et al. (2017)",
-    reference:
-      "Rosholm, M., Mikkelsen, M. B. & Gumede, K. (2017). Your move: The effect of chess on mathematics test scores. PLoS ONE, 12(5), e0177257.",
-    doi: "10.1371/journal.pone.0177257",
+      "Sala, G., Foley, J. P. & Gobet, F. (2017). The effects of chess instruction on pupils' cognitive and academic skills: State of the art and theoretical challenges. Frontiers in Psychology, 8, 238.",
+    doi: "10.3389/fpsyg.2017.00238",
   },
   {
     id: "trinchero-sala-2016",
@@ -69,39 +98,11 @@ export const STUDIES: Study[] = [
     doi: "10.12973/eurasia.2016.1255a",
   },
   {
-    id: "aciego-2012",
-    cite: "Aciego et al. (2012)",
-    reference:
-      "Aciego, R., García, L. & Betancort, M. (2012). The benefits of chess for the intellectual and social-emotional enrichment in schoolchildren. The Spanish Journal of Psychology, 15(2), 551–559.",
-    doi: "10.5209/rev_SJOP.2012.v15.n2.38866",
-  },
-  {
     id: "verghese-2003",
     cite: "Verghese et al. (2003)",
     reference:
       "Verghese, J., Lipton, R. B., Katz, M. J., Hall, C. B., Derby, C. A., Kuslansky, G., Ambrose, A. F., Sliwinski, M. & Buschke, H. (2003). Leisure activities and the risk of dementia in the elderly. New England Journal of Medicine, 348(25), 2508–2516.",
     doi: "10.1056/NEJMoa022252",
-  },
-  {
-    id: "lillo-crespo-2019",
-    cite: "Lillo-Crespo et al. (2019)",
-    reference:
-      "Lillo-Crespo, M., Forner-Ruiz, M., Riquelme-Galindo, J., Ruiz-Fernández, D. & García-Sanjuan, S. (2019). Chess practice as a protective factor in dementia. International Journal of Environmental Research and Public Health, 16(12), 2116.",
-    doi: "10.3390/ijerph16122116",
-  },
-  {
-    id: "sala-foley-gobet-2017",
-    cite: "Sala, Foley & Gobet (2017)",
-    reference:
-      "Sala, G., Foley, J. P. & Gobet, F. (2017). The effects of chess instruction on pupils' cognitive and academic skills: State of the art and theoretical challenges. Frontiers in Psychology, 8, 238.",
-    doi: "10.3389/fpsyg.2017.00238",
-  },
-  {
-    id: "gobet-sala-2023",
-    cite: "Gobet & Sala (2023)",
-    reference:
-      "Gobet, F. & Sala, G. (2023). Cognitive training: A field in search of a phenomenon. Perspectives on Psychological Science, 18(1), 125–141.",
-    doi: "10.1177/17456916221091830",
   },
 ];
 

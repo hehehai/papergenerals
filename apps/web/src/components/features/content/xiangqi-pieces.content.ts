@@ -58,7 +58,7 @@ const xiangqiPiecesPage = {
         english: t({ zh: "英文叫法", en: "English names" }),
         count: t({ zh: "每方", en: "Per side" }),
         traditional: t({ zh: "繁体棋子上", en: "On traditional sets" }),
-        letter: t({ zh: "英文记谱", en: "Letter" }),
+        letter: t({ zh: "英文记谱", en: "WXF letter" }),
       },
       english: {
         K: t({
@@ -111,7 +111,7 @@ const xiangqiPiecesPage = {
         }),
         t({
           zh: "很多棋子（包括大陆卖的）还刻着繁体字：帥/將、傌/馬、俥/車、炮/砲。红方的「傌」「俥」多了单人旁，红炮是「火」字旁、黑砲是「石」字旁，读音都一样。表格「繁体棋子上」一列就是这些字。",
-          en: "Many real sets — even in mainland China — are carved with traditional characters, and they add a few more red/black pairs: Red's Horse and Chariot get an extra “person” stroke on the left, and Red's Cannon is written with the “fire” radical while Black's has “stone”. The two characters of a pair are said the same way. The “On traditional sets” column shows them, so you can match a real set to the names.",
+          en: "Many real sets — even in mainland China — are carved with traditional characters, and they add a few more red/black pairs: Red's Horse and Chariot get an extra “person” radical on the left, and Red's Cannon is written with the “fire” radical while Black's has “stone”. The two characters of a pair are said the same way. The “On traditional sets” column shows them, so you can match a real set to the names.",
         }),
       ],
     },
@@ -219,8 +219,8 @@ const xiangqiPiecesPage = {
           en: "A xiangqi board is made of **9 lines going up and 10 going across**, which cross at **90 points**. The pieces stand on the points, not in the squares — a chess board, by contrast, has 64 squares.",
         }),
         t({
-          zh: "**河界**：中间那一行没有竖线，叫「河」，常写着「楚河　汉界」，说的是秦朝之后楚、汉两家争天下（楚汉相争）时的分界。河只管两种子：相不能过河，兵过了河才能横走。",
-          en: "**The river** runs across the middle, where the up-and-down lines stop. It often says 楚河 漢界 — “River of Chu, Border of Han”, after the war between the states of Chu and Han that followed the fall of the Qin dynasty. The river only matters to two pieces: the Elephant can't cross it, and the Soldier may step sideways only once it has crossed.",
+          zh: "**河界**：中间那一行（除了两边的边线）没有竖线，叫「河」，常写着「楚河　汉界」（图上写的是繁体「漢界」），说的是秦朝之后楚、汉两家争天下（楚汉相争）时的分界。河只管两种子：相不能过河，兵过了河才能横走。",
+          en: "**The river** runs across the middle, where the up-and-down lines stop (all but the two edge lines). It often says 楚河 漢界 — “River of Chu, Border of Han”, after the war between the states of Chu and Han that followed the fall of the Qin dynasty. The river only matters to two pieces: the Elephant can't cross it, and the Soldier may step sideways only once it has crossed.",
         }),
         t({
           zh: "**九宫**：两边各有一个画着斜线的 3×3 小方框，是帅（将）和仕（士）的家，他们一步也不能出去。",

@@ -638,7 +638,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/ma-shan-zheng/files/ma-shan-zheng-110-400-normal.woff2) format("woff2");
-  unicode-range: U+4e58,U+4e95,U+4ec1,U+4f38,U+4fa3,U+4fca,U+503e,U+5144,U+51cc,U+52b2,U+52e4,U+540a,U+5439,U+5448,U+5565,U+5761,U+58ee,U+593a,U+594b,U+594f,U+5954,U+5996,U+59ff,U+5bff,U+5c18,U+5ca9,U+5cb8,U+5f7b,U+5fcd,U+6012,U+60a6,U+60b2,U+6270,U+6276,U+62dc,U+6316,U+632f,U+6355,U+654c,U+65e6,U+6606,U+675c,U+67cf,U+67dc,U+6beb,U+6c61,U+6c88,U+6cdb,U+6cea,U+6d53,U+6d74,U+6db5,U+6deb,U+6ee8,U+706d,U+708e,U+70bc,U+70c2,U+72fc,U+730e,U+73bb,U+7483,U+7586,U+7626,U+77ff,U+788e,U+7956,U+7965,U+7af9,U+7eb1,U+7eb7,U+7f6a,U+808c,U+80a9,U+80ce,U+8150,U+819c,U+8230,U+827e,U+8389,U+83b2,U+867e,U+88c2,U+88d9,U+8bca,U+8c13,U+8c8c,U+8d21,U+8d24,U+8d60,U+8d8b,U+8db4,U+8e2a,U+8f68,U+8f89,U+8fbd,U+90ce,U+90ed,U+9189,U+9505,U+963b,U+9655,U+96fe,U+9896,U+99a8,U+9a71,U+9b45,U+9f20;
+  unicode-range: U+4e58,U+4e95,U+4ec1,U+4f38,U+4fa3,U+4fca,U+503e,U+5144,U+51cc,U+52b2,U+52e4,U+540a,U+5439,U+5448,U+5565,U+5761,U+58ee,U+593a,U+594b,U+594f,U+5954,U+5996,U+59ff,U+5bff,U+5c18,U+5ca9,U+5cb8,U+5f7b,U+5fcd,U+6012,U+60a6,U+60b2,U+6270,U+6276,U+62dc,U+6316,U+632f,U+6355,U+654c,U+65e6,U+6606,U+675c,U+67cf,U+67dc,U+6beb,U+6c61,U+6c88,U+6cdb,U+6cea,U+6d53,U+6d74,U+6db5,U+6deb,U+6ee8,U+706d,U+708e,U+70bc,U+70c2,U+72fc,U+730e,U+73bb,U+7483,U+7586,U+7626,U+77ff,U+788e,U+7956,U+7965,U+7af9,U+7eb1,U+7eb7,U+7f6a,U+808c,U+80a9,U+80ce,U+8150,U+819c,U+8230,U+827e,U+8389,U+83b2,U+867e,U+88c2,U+88d9,U+8c13,U+8c8c,U+8d21,U+8d24,U+8d60,U+8d8b,U+8db4,U+8e2a,U+8f68,U+8f89,U+8fbd,U+90ce,U+90ed,U+9189,U+9505,U+963b,U+9655,U+96fe,U+9896,U+99a8,U+9a71,U+9b45,U+9f20;
 }
 @font-face {
   font-family: "Ma Shan Zheng Ext";
@@ -686,7 +686,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/ma-shan-zheng/files/ma-shan-zheng-116-400-normal.woff2) format("woff2");
-  unicode-range: U+4e70,U+4f01,U+5065,U+5a31,U+5dde,U+6784,U+6c11,U+8be2,U+8d2d;
+  unicode-range: U+4e70,U+4f01,U+5a31,U+5dde,U+6784,U+6c11,U+8be2,U+8d2d;
 }
 @font-face {
   font-family: "Ma Shan Zheng Ext";
@@ -1358,7 +1358,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/long-cang/files/long-cang-110-400-normal.woff2) format("woff2");
-  unicode-range: U+4e58,U+4e95,U+4ec1,U+4f38,U+4fa3,U+4fca,U+503e,U+5144,U+51cc,U+52b2,U+52e4,U+540a,U+5439,U+5448,U+5565,U+5761,U+58ee,U+593a,U+594b,U+594f,U+5954,U+5996,U+59ff,U+5bff,U+5c18,U+5ca9,U+5cb8,U+5f7b,U+5fcd,U+6012,U+60a6,U+60b2,U+6270,U+6276,U+62dc,U+6316,U+632f,U+6355,U+654c,U+65e6,U+6606,U+675c,U+67cf,U+67dc,U+6beb,U+6c61,U+6c88,U+6cdb,U+6cea,U+6d53,U+6d74,U+6db5,U+6deb,U+6ee8,U+706d,U+708e,U+70bc,U+70c2,U+72fc,U+730e,U+73bb,U+7483,U+7586,U+7626,U+77ff,U+788e,U+7956,U+7965,U+7af9,U+7eb1,U+7eb7,U+7f6a,U+808c,U+80a9,U+80ce,U+8150,U+819c,U+8230,U+827e,U+8389,U+83b2,U+867e,U+88c2,U+88d9,U+8bca,U+8c13,U+8c8c,U+8d21,U+8d24,U+8d60,U+8d8b,U+8db4,U+8e2a,U+8f68,U+8f89,U+8fbd,U+90ce,U+90ed,U+9189,U+9505,U+963b,U+9655,U+96fe,U+9896,U+99a8,U+9a71,U+9b45,U+9f20;
+  unicode-range: U+4e58,U+4e95,U+4ec1,U+4f38,U+4fa3,U+4fca,U+503e,U+5144,U+51cc,U+52b2,U+52e4,U+540a,U+5439,U+5448,U+5565,U+5761,U+58ee,U+593a,U+594b,U+594f,U+5954,U+5996,U+59ff,U+5bff,U+5c18,U+5ca9,U+5cb8,U+5f7b,U+5fcd,U+6012,U+60a6,U+60b2,U+6270,U+6276,U+62dc,U+6316,U+632f,U+6355,U+654c,U+65e6,U+6606,U+675c,U+67cf,U+67dc,U+6beb,U+6c61,U+6c88,U+6cdb,U+6cea,U+6d53,U+6d74,U+6db5,U+6deb,U+6ee8,U+706d,U+708e,U+70bc,U+70c2,U+72fc,U+730e,U+73bb,U+7483,U+7586,U+7626,U+77ff,U+788e,U+7956,U+7965,U+7af9,U+7eb1,U+7eb7,U+7f6a,U+808c,U+80a9,U+80ce,U+8150,U+819c,U+8230,U+827e,U+8389,U+83b2,U+867e,U+88c2,U+88d9,U+8c13,U+8c8c,U+8d21,U+8d24,U+8d60,U+8d8b,U+8db4,U+8e2a,U+8f68,U+8f89,U+8fbd,U+90ce,U+90ed,U+9189,U+9505,U+963b,U+9655,U+96fe,U+9896,U+99a8,U+9a71,U+9b45,U+9f20;
 }
 @font-face {
   font-family: "Long Cang Ext";
@@ -1406,7 +1406,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/long-cang/files/long-cang-116-400-normal.woff2) format("woff2");
-  unicode-range: U+4e70,U+4f01,U+5065,U+5a31,U+5dde,U+6784,U+6c11,U+8be2,U+8d2d;
+  unicode-range: U+4e70,U+4f01,U+5a31,U+5dde,U+6784,U+6c11,U+8be2,U+8d2d;
 }
 @font-face {
   font-family: "Long Cang Ext";
@@ -2086,7 +2086,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zcool-kuaile/files/zcool-kuaile-110-400-normal.woff2) format("woff2");
-  unicode-range: U+4e58,U+4e95,U+4ec1,U+4f38,U+4fa3,U+4fca,U+503e,U+5144,U+51cc,U+52b2,U+52e4,U+540a,U+5439,U+5448,U+5565,U+5761,U+58ee,U+593a,U+594b,U+594f,U+5954,U+5996,U+59ff,U+5bff,U+5c18,U+5ca9,U+5cb8,U+5f7b,U+5fcd,U+6012,U+60a6,U+60b2,U+6270,U+6276,U+62dc,U+6316,U+632f,U+6355,U+654c,U+65e6,U+6606,U+675c,U+67cf,U+67dc,U+6beb,U+6c61,U+6c88,U+6cdb,U+6cea,U+6d53,U+6d74,U+6db5,U+6deb,U+6ee8,U+706d,U+708e,U+70bc,U+70c2,U+72fc,U+730e,U+73bb,U+7483,U+7586,U+7626,U+77ff,U+788e,U+7956,U+7965,U+7af9,U+7eb1,U+7eb7,U+7f6a,U+808c,U+80a9,U+80ce,U+8150,U+819c,U+8230,U+827e,U+8389,U+83b2,U+867e,U+88c2,U+88d9,U+8bca,U+8c13,U+8c8c,U+8d21,U+8d24,U+8d60,U+8d8b,U+8db4,U+8e2a,U+8f68,U+8f89,U+8fbd,U+90ce,U+90ed,U+9189,U+9505,U+963b,U+9655,U+96fe,U+9896,U+99a8,U+9a71,U+9b45,U+9f20;
+  unicode-range: U+4e58,U+4e95,U+4ec1,U+4f38,U+4fa3,U+4fca,U+503e,U+5144,U+51cc,U+52b2,U+52e4,U+540a,U+5439,U+5448,U+5565,U+5761,U+58ee,U+593a,U+594b,U+594f,U+5954,U+5996,U+59ff,U+5bff,U+5c18,U+5ca9,U+5cb8,U+5f7b,U+5fcd,U+6012,U+60a6,U+60b2,U+6270,U+6276,U+62dc,U+6316,U+632f,U+6355,U+654c,U+65e6,U+6606,U+675c,U+67cf,U+67dc,U+6beb,U+6c61,U+6c88,U+6cdb,U+6cea,U+6d53,U+6d74,U+6db5,U+6deb,U+6ee8,U+706d,U+708e,U+70bc,U+70c2,U+72fc,U+730e,U+73bb,U+7483,U+7586,U+7626,U+77ff,U+788e,U+7956,U+7965,U+7af9,U+7eb1,U+7eb7,U+7f6a,U+808c,U+80a9,U+80ce,U+8150,U+819c,U+8230,U+827e,U+8389,U+83b2,U+867e,U+88c2,U+88d9,U+8c13,U+8c8c,U+8d21,U+8d24,U+8d60,U+8d8b,U+8db4,U+8e2a,U+8f68,U+8f89,U+8fbd,U+90ce,U+90ed,U+9189,U+9505,U+963b,U+9655,U+96fe,U+9896,U+99a8,U+9a71,U+9b45,U+9f20;
 }
 @font-face {
   font-family: "ZCOOL KuaiLe Ext";
@@ -2134,7 +2134,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zcool-kuaile/files/zcool-kuaile-116-400-normal.woff2) format("woff2");
-  unicode-range: U+4e70,U+4f01,U+5065,U+5a31,U+5dde,U+6784,U+6c11,U+8be2,U+8d2d;
+  unicode-range: U+4e70,U+4f01,U+5a31,U+5dde,U+6784,U+6c11,U+8be2,U+8d2d;
 }
 @font-face {
   font-family: "ZCOOL KuaiLe Ext";

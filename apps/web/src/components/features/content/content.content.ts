@@ -69,8 +69,8 @@ const contentUi = {
       // research pages (benefits of chess): studies checked against their abstracts
       research: insert(
         t({
-          zh: "作者 {{name}} · 引用的研究都核对过论文原文摘要，题目用走法生成器检查过",
-          en: "By {{name}} · every study checked against its published abstract, puzzles with our move generator",
+          zh: "作者 {{name}} · 引用的研究都核对过论文摘要或全文，题目用走法生成器检查过",
+          en: "By {{name}} · every study checked against its published abstract or full text, puzzles with our move generator",
         })
       ),
     },

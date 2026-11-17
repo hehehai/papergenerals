@@ -45,7 +45,7 @@ const HEAD =
 const ROW =
   "border-[rgb(47_43_58/0.2)] border-b border-dashed max-sm:block max-sm:py-3";
 /** Chinese characters in tables: the reading font (system CJK), a bit larger. */
-const HANZI = "font-read text-[1.2rem] text-ink";
+const HANZI = "font-read text-[1.2rem]";
 
 type Node = { value: string };
 const byType = (rec: unknown, type: XiangqiPieceType) =>
