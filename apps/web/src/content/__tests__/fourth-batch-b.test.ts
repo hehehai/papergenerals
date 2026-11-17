@@ -26,6 +26,7 @@ import pinWords from "@/components/features/content/tactics-pin.content";
 import skewerWords from "@/components/features/content/tactics-skewer.content";
 import discoveredWords from "@/components/features/content/tactics-discovered.content";
 import kqWords from "@/components/features/content/king-and-queen.content";
+import { aiSideAfter } from "@/components/features/content/ai-link";
 import { cmv } from "../coords";
 import {
   KQK_FIGURES,
@@ -216,5 +217,24 @@ describe("/endgames/chess/king-and-queen", () => {
     for (const p of KQK_PRACTICE) expect(c.practice[p.id]).toBeDefined();
     expect(c.quick.length).toBeGreaterThanOrEqual(5);
     expect(c.quick.length).toBeLessThanOrEqual(8);
+  });
+});
+
+describe("the play-on-against-the-computer link after a board (aiSideAfter)", () => {
+  it("a solved win-a-piece puzzle goes on with the solver, not the side to move", () => {
+    // White solved it; Black is to move in the final position.
+    expect(aiSideAfter("puzzle", "r", "b")).toBe("r");
+    // A Black-to-move puzzle stays with Black.
+    expect(aiSideAfter("puzzle", "b", "r")).toBe("b");
+  });
+
+  it("a defence goes on with the defender (/checkmates/chess/scholars-mate)", () => {
+    expect(aiSideAfter("defend", "b", "r")).toBe("b");
+    expect(aiSideAfter("defend", "b", "b")).toBe("b");
+  });
+
+  it("a replay goes on with the side to move", () => {
+    expect(aiSideAfter("replay", "r", "b")).toBe("b");
+    expect(aiSideAfter("replay", "r", "r")).toBe("r");
   });
 });
