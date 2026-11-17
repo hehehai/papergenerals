@@ -29,14 +29,24 @@ export const CASTLING: TopicPage = {
     {
       id: "castling-kingside",
       variant: "chess",
-      fen: cpos("b", "Kg1 Ra1 Rf1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2", "ke8 pa7 pb7 pf7 pg7 ph7", "-"),
+      fen: cpos(
+        "b",
+        "Kg1 Ra1 Rf1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2",
+        "ke8 pa7 pb7 pf7 pg7 ph7",
+        "-"
+      ),
       lastMove: cmv("e1g1"),
       marks: [ring("g1"), arrow("h1", "f1", "blue")],
     },
     {
       id: "castling-queenside",
       variant: "chess",
-      fen: cpos("b", "Kc1 Rd1 Rh1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2", "ke8 pa7 pb7 pf7 pg7 ph7", "-"),
+      fen: cpos(
+        "b",
+        "Kc1 Rd1 Rh1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2",
+        "ke8 pa7 pb7 pf7 pg7 ph7",
+        "-"
+      ),
       lastMove: cmv("e1c1"),
       marks: [ring("c1"), arrow("a1", "d1", "blue")],
     },
@@ -87,7 +97,9 @@ export const CASTLING: TopicPage = {
   replays: [],
   quiz: [],
   blocks: {
-    how: [{ kind: "figures", ids: ["castling-kingside", "castling-queenside"] }],
+    how: [
+      { kind: "figures", ids: ["castling-kingside", "castling-queenside"] },
+    ],
     conditions: [
       {
         kind: "figures",

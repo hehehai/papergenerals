@@ -103,7 +103,8 @@ describe.each(RULE_TOPICS.map((p) => [p.path, p] as const))("%s", (_, page) => {
       ).toBe(false);
       expect(g).toBeTruthy();
     }
-    for (const f of page.figures) expect(words.figures[f.id], f.id).toBeTruthy();
+    for (const f of page.figures)
+      expect(words.figures[f.id], f.id).toBeTruthy();
     for (const t of page.tries) expect(words.tries[t.id], t.id).toBeTruthy();
     for (const q of page.quiz) expect(words.quiz?.[q.id], q.id).toBeTruthy();
     for (const r of page.replays)
@@ -121,7 +122,7 @@ describe.each(RULE_TOPICS.map((p) => [p.path, p] as const))("%s", (_, page) => {
   });
 
   it.each(page.tries.map((t) => [t.id, t] as const))(
-    "「试一试」 %s: legal, written as the rules write it, the only answer",
+    "try %s: legal, written as the rules write it, the only answer",
     (_id, t) => {
       const start = createGame("chess", t.fen);
       expect(start.over).toBe(false);
@@ -183,7 +184,7 @@ describe("/rules/chess/castling", () => {
     }
   });
 
-  it("each 「不能易位」 picture fails for the reason its caption gives", () => {
+  it("each can't-castle picture fails for the reason its caption gives", () => {
     const reasons: Record<string, string> = {
       "castling-blocked": "castle_blocked",
       "castling-in-check": "castle_in_check",

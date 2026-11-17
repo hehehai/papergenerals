@@ -68,12 +68,16 @@ export function fourthBatchAFull(locale: AppLocale, colon: string): string[] {
           ];
         }
         if (b.kind === "quiz")
-          return b.ids.flatMap((q) => [
-            `- ${plainText(s(w.figures[q]!.caption))} ${plainText(s(w.quiz![q]!.answer))}`,
-          ]).concat([""]);
+          return b.ids
+            .flatMap((q) => [
+              `- ${plainText(s(w.figures[q]!.caption))} ${plainText(s(w.quiz![q]!.answer))}`,
+            ])
+            .concat([""]);
         return [];
       });
-    const next = w.sections.find((x) => x.id === "next");
+    const idOf = (id: unknown) =>
+      typeof id === "string" ? id : String((id as { value?: string })?.value ?? id);
+    const next = w.sections.find((x) => idOf(x.id) === "next");
     return [
       `### ${s(w.title)}`,
       "",
@@ -82,12 +86,12 @@ export function fourthBatchAFull(locale: AppLocale, colon: string): string[] {
       plainText(s(w.lead)),
       "",
       ...w.sections
-        .filter((x) => x !== next)
+        .filter((x) => idOf(x.id) !== "next")
         .flatMap((x) => [
           `#### ${s(x.heading)}`,
           "",
           ...paras(x.paragraphs),
-          ...blockText(x.id),
+          ...blockText(idOf(x.id)),
           ...paras(x.after ?? []),
         ]),
       ...quickText(quick, w.quick),

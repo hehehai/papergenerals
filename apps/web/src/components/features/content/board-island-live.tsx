@@ -223,10 +223,10 @@ export default function BoardIslandLive({
             ? "notMoveDraw"
             : "notMove"
           : after.over && after.reason === "stalemate"
-          ? "notStalemate"
-          : after.inCheck
-            ? "notMate"
-            : "notCheck"
+            ? "notStalemate"
+            : after.inCheck
+              ? "notMate"
+              : "notCheck"
     );
     setBusy(true);
     later(() => {
@@ -358,10 +358,11 @@ export default function BoardIslandLive({
               mode.goal === "material"
                 ? c.rightPiece.value
                 : mode.goal === "move"
-                  ? `${c.rightMove.value}${mode.praise ? ` ${mode.praise}` : ""}`
+                  ? // (「对啦！」 runs on in Chinese; English needs a space)
+                    `${c.rightMove.value}${mode.praise ? `${/[!.]$/.test(c.rightMove.value) ? " " : ""}${mode.praise}` : ""}`
                   : current.reason === "stalemate"
-                  ? c.rightStuck.value
-                  : c.right.value,
+                    ? c.rightStuck.value
+                    : c.right.value,
             step: c.rightStep.value,
             notMate: c.notMate.value,
             notCheck: c.notCheck.value,

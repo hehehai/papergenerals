@@ -55,6 +55,15 @@ export interface TopicWords {
   quick: readonly { q: T; a: T }[];
 }
 
+/**
+ * A section's id as a plain string (the dictionary may hand strings out as
+ * text nodes with a `value`).
+ */
+const idOf = (id: unknown): string =>
+  typeof id === "string"
+    ? id
+    : String((id as { value?: string } | null)?.value ?? id);
+
 function Figures({ ids, words }: { ids: string[]; words: TopicWords }) {
   const one = ids.length === 1;
   return (
@@ -230,17 +239,18 @@ function TopicArticle({
   const ui = useIntlayer("content-ui");
   const topic = useIntlayer("rule-topic-ui");
   const sections = words.sections;
-  const next = sections.find((s) => s.id === "next");
-  const body = sections.filter((s) => s !== next);
+  const next = sections.find((s) => idOf(s.id) === "next");
+  // (compare ids: the dictionary hands out new objects on each access)
+  const body = sections.filter((s) => idOf(s.id) !== "next");
   const toc = [
-    ...body.map((s) => ({ id: s.id, label: s.heading.value })),
+    ...body.map((s) => ({ id: idOf(s.id), label: s.heading.value })),
     { id: QUICK_ANSWERS_ID, label: ui.quickAnswers.value },
-    ...(next ? [{ id: next.id, label: next.heading.value }] : []),
+    ...(next ? [{ id: idOf(next.id), label: next.heading.value }] : []),
   ];
   const section = (s: (typeof sections)[number]) => (
-    <ArticleSection heading={s.heading.value} id={s.id} key={s.id}>
+    <ArticleSection heading={s.heading.value} id={idOf(s.id)} key={idOf(s.id)}>
       <Paragraphs items={s.paragraphs} />
-      {(data.blocks[s.id] ?? []).map((block, i) => (
+      {(data.blocks[idOf(s.id)] ?? []).map((block, i) => (
         <Block block={block} data={data} key={i} words={words} />
       ))}
       {s.after && <Paragraphs items={s.after} />}
@@ -274,6 +284,7 @@ function TopicArticle({
 
 const asWords = (c: unknown) => c as TopicWords;
 
+
 export function CastlingPage() {
   const c = useIntlayer("castling-page");
   return <TopicArticle byline="rules" data={CASTLING} words={asWords(c)} />;
@@ -281,7 +292,9 @@ export function CastlingPage() {
 
 export function EnPassantPage() {
   const c = useIntlayer("en-passant-page");
-  return <TopicArticle byline="stockfish" data={EN_PASSANT} words={asWords(c)} />;
+  return (
+    <TopicArticle byline="stockfish" data={EN_PASSANT} words={asWords(c)} />
+  );
 }
 
 export function PromotionPage() {

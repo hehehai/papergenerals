@@ -93,13 +93,13 @@
     "variant": "chess",
     "width": 600,
     "height": 600,
-    "hash": "d5650a630c6ec63f"
+    "hash": "82cb980b241eec37"
   },
   "castling-queenside": {
     "variant": "chess",
     "width": 600,
     "height": 600,
-    "hash": "3790594f6e8c4bdd"
+    "hash": "8ddaa383716627e7"
   },
   "castling-through-check": {
     "variant": "chess",
