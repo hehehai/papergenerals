@@ -64,8 +64,8 @@ const checkmatesChessPage = {
             en: "**The queen moves right up against the enemy king, and your own king stands behind the queen to protect it.** The queen covers every square around the king, and the king can't take her because she is protected.",
           }),
           t({
-            zh: "这是孩子们最先学会的杀法：只要对方的王被赶到边上，你的王又走得过来，后贴上去就赢了。[王车杀王](/endgames/chess/king-and-rook)那一页的最后一节，讲的就是怎么把王一步步赶到边上。",
-            en: "This is usually the first mate children learn: once the enemy king is pushed to the edge and your king can come close, the queen steps in and it's over. The last part of our [king and rook checkmate](/endgames/chess/king-and-rook) guide shows how to drive the king to the edge with a queen.",
+            zh: "这是孩子们最先学会的杀法：只要对方的王被赶到边上，你的王又走得过来，后贴上去就赢了。[王后杀单王](/endgames/chess/king-and-queen)讲的就是怎么用后把王一步步赶到边上。",
+            en: "This is usually the first mate children learn: once the enemy king is pushed to the edge and your king can come close, the queen steps in and it's over. Our [king and queen checkmate](/endgames/chess/king-and-queen) guide shows how to drive the king to the edge with a queen, step by step.",
           }),
         ],
         mistake: t({

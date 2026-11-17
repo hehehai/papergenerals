@@ -104,8 +104,8 @@ const tacticsChessPage = {
             en: "In the diagram the white bishop on b5 attacks the black knight on c6, and the king stands behind it on e8. If the knight moved, its own king would be in check — that's against the rules, so the knight can't move at all. When the king is behind, it's an **absolute pin**. When a queen or rook is behind, it's a **relative pin**: the front piece may move, but then the bigger piece behind it is lost.",
           }),
           t({
-            zh: "被牵制的子是个好靶子：再用一个子（比如一个兵）去攻击它，它跑不掉，只能被吃。",
-            en: "A pinned piece makes a great target: attack it again — with a pawn, say — and it can't run away.",
+            zh: "被牵制的子是个好靶子：再用一个子（比如一个兵）去攻击它，它跑不掉，只能被吃。绝对牵制和相对牵制、怎么解开牵制，详细见[牵制（钉住）](/tactics/chess/pin)，那里还有 5 道题。",
+            en: "A pinned piece makes a great target: attack it again — with a pawn, say — and it can't run away. For absolute and relative pins, how to break a pin and five more puzzles, see [the pin](/tactics/chess/pin).",
           }),
         ],
         spot: t({
@@ -135,8 +135,8 @@ const tacticsChessPage = {
             en: "**It's a pin turned around: the valuable piece is in front, the cheaper one behind.** You attack the front piece, it has to step aside, and you capture the one behind. A skewer is the stick of a kebab — one stick through two pieces.",
           }),
           t({
-            zh: "图里白车从 h6 沿着横排将军 e6 的王，王的身后是 a6 的黑车。王必须躲开将军（这时黑车也没法过来挡），接下来白车一路吃到 a6。",
-            en: "In the diagram the white rook on h6 checks the king on e6 along the row, and the black rook waits behind the king on a6. The king must step out of check (the black rook can't block in time), and then the white rook slides all the way to a6 and takes it.",
+            zh: "图里白车从 h6 沿着横排将军 e6 的王，王的身后是 a6 的黑车。王必须躲开将军（这时黑车也没法过来挡），接下来白车一路吃到 a6。串击和牵制怎么分、后被串击是什么样子，详细见[串击](/tactics/chess/skewer)。",
+            en: "In the diagram the white rook on h6 checks the king on e6 along the row, and the black rook waits behind the king on a6. The king must step out of check (the black rook can't block in time), and then the white rook slides all the way to a6 and takes it. How a skewer differs from a pin, and skewers of the queen, are on [the skewer](/tactics/chess/skewer).",
           }),
         ],
         spot: t({
@@ -169,8 +169,8 @@ const tacticsChessPage = {
             en: "**One piece steps out of the way, and the piece behind it suddenly attacks.** That one move makes two threats: the piece that moved can attack something itself (a check is best), while the piece behind attacks along the line it just opened.",
           }),
           t({
-            zh: "图里白马本来挡在 e4。它跳到 d6 将军，同时让开了白象的斜线，白象一下子对准了 h7 的黑后。黑方先得应将，接着白象吃后。如果是后面那个子将军，就叫「**闪将**」。",
-            en: "In the diagram the white knight used to stand on e4, blocking its own bishop. It jumps to d6 with check — and the bishop's diagonal opens up all the way to the black queen on h7. Black has to answer the check, and then the bishop takes the queen. When it's the piece behind that gives check, it's called a **discovered check**.",
+            zh: "图里白马本来挡在 e4。它跳到 d6 将军，同时让开了白象的斜线，白象一下子对准了 h7 的黑后。黑方先得应将，接着白象吃后。如果是后面那个子将军，就叫「**闪将**」。闪将和兵、王走出的闪击，详细见[闪击](/tactics/chess/discovered-attack)。",
+            en: "In the diagram the white knight used to stand on e4, blocking its own bishop. It jumps to d6 with check — and the bishop's diagonal opens up all the way to the black queen on h7. Black has to answer the check, and then the bishop takes the queen. When it's the piece behind that gives check, it's called a **discovered check**. More on discovered checks — even by a pawn or the king — on [the discovered attack](/tactics/chess/discovered-attack).",
           }),
         ],
         spot: t({
@@ -203,8 +203,8 @@ const tacticsChessPage = {
             en: "**Two pieces give check at the same time.** It's the fiercest kind of discovered attack: the piece that moves gives check, and so does the piece behind it.",
           }),
           t({
-            zh: "平常被将军有三种解法：王走开、挡住、吃掉将军的子。双将时，一个子挡不住两条线，一步也吃不掉两个子，所以**只剩王走开这一条路**。图里黑方很想用 g7 的兵吃掉 f6 的马，可 e1 的白车还在将军，这步不合规则。",
-            en: "Normally there are three ways out of check: move the king, block, or capture the checking piece. Against a double check one piece can't block two lines, and one move can't capture two pieces — so **the king must move**. In the diagram Black would love to take the knight on f6 with the g7 pawn, but the rook on e1 would still be giving check, so that move isn't allowed.",
+            zh: "平常被将军有三种解法：王走开、挡住、吃掉将军的子。双将时，一个子挡不住两条线，一步也吃不掉两个子，所以**只剩王走开这一条路**。图里黑方很想用 g7 的兵吃掉 f6 的马，可 e1 的白车还在将军，这步不合规则。更多双将的例子见[闪击和双将](/tactics/chess/discovered-attack#double)。",
+            en: "Normally there are three ways out of check: move the king, block, or capture the checking piece. Against a double check one piece can't block two lines, and one move can't capture two pieces — so **the king must move**. In the diagram Black would love to take the knight on f6 with the g7 pawn, but the rook on e1 would still be giving check, so that move isn't allowed. More double checks on [discovered attack and double check](/tactics/chess/discovered-attack#double).",
           }),
         ],
         spot: t({

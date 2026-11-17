@@ -170,16 +170,16 @@ const chessTermsPage = {
         id: "discovered-attack",
         word: "Discovered attack",
         text: t({
-          zh: "前面的子一走开，后面的车、象或后的攻击线就「露」出来了。如果露出来的是将军，叫闪将（discovered check）。前面那个子同时还能去吃别的东西，对方往往两头顾不过来。见[战术](/tactics/chess#discovered-attack)。",
-          en: "One piece moves out of the way and uncovers an attack by the rook, bishop or queen behind it. If the uncovered attack is a check, it's a discovered check. The piece that moved can attack something too, so the opponent can rarely deal with both. See [chess tactics](/tactics/chess#discovered-attack).",
+          zh: "前面的子一走开，后面的车、象或后的攻击线就「露」出来了。如果露出来的是将军，叫闪将（discovered check）。前面那个子同时还能去吃别的东西，对方往往两头顾不过来。见[闪击](/tactics/chess/discovered-attack)。",
+          en: "One piece moves out of the way and uncovers an attack by the rook, bishop or queen behind it. If the uncovered attack is a check, it's a discovered check. The piece that moved can attack something too, so the opponent can rarely deal with both. See [the discovered attack](/tactics/chess/discovered-attack).",
         }),
       },
       {
         id: "double-check",
         word: "Double check",
         text: t({
-          zh: "一步棋让两个子同时将军。挡不住、也吃不完，王只能自己走开，所以双将特别凶。[雷蒂对塔塔科维](/games/chess/reti-tartakower)就是靠一步双将赢下来的。",
-          en: "One move gives check with two pieces at once. You can't block both or capture both, so the king must move — which makes double check deadly. [Réti vs Tartakower](/games/chess/reti-tartakower) is won with one.",
+          zh: "一步棋让两个子同时将军。挡不住、也吃不完，王只能自己走开，所以双将特别凶。[雷蒂对塔塔科维](/games/chess/reti-tartakower)就是靠一步双将赢下来的。更多见[闪击和双将](/tactics/chess/discovered-attack#double)。",
+          en: "One move gives check with two pieces at once. You can't block both or capture both, so the king must move — which makes double check deadly. [Réti vs Tartakower](/games/chess/reti-tartakower) is won with one. More on [discovered attack and double check](/tactics/chess/discovered-attack#double).",
         }),
       },
       {
@@ -474,8 +474,8 @@ const chessTermsPage = {
         id: "pin",
         word: "Pin",
         text: t({
-          zh: "车、象或后攻击一个子，它后面站着更值钱的子。如果后面是王，前面的子根本不能动（绝对牵制）。见[战术](/tactics/chess#pin)。",
-          en: "A rook, bishop or queen attacks a piece that has something more valuable behind it. If the king is behind, the pinned piece may not move at all (an absolute pin). See [chess tactics](/tactics/chess#pin).",
+          zh: "车、象或后攻击一个子，它后面站着更值钱的子。如果后面是王，前面的子不能离开这条线（绝对牵制）。见[牵制](/tactics/chess/pin)。",
+          en: "A rook, bishop or queen attacks a piece that has something more valuable behind it. If the king is behind, the pinned piece may not move off the line at all (an absolute pin). See [the pin](/tactics/chess/pin).",
         }),
       },
       {
@@ -562,8 +562,8 @@ const chessTermsPage = {
         id: "skewer",
         word: "Skewer",
         text: t({
-          zh: "和牵制反过来：前面是更值钱的子（常常是王），它躲开以后，后面的子就被吃掉。见[战术](/tactics/chess#skewer)。",
-          en: "A pin in reverse: the more valuable piece (often the king) is in front; when it steps aside, the piece behind it is taken. See [chess tactics](/tactics/chess#skewer).",
+          zh: "和牵制反过来：前面是更值钱的子（常常是王），它躲开以后，后面的子就被吃掉。见[串击](/tactics/chess/skewer)。",
+          en: "A pin in reverse: the more valuable piece (often the king) is in front; when it steps aside, the piece behind it is taken. See [the skewer](/tactics/chess/skewer).",
         }),
       },
       {

@@ -182,8 +182,8 @@ const kingAndRookPage = {
             en: "A handy trick: put the queen **a knight's jump away** from the enemy king (a square a knight could reach from the king). In the diagram the queen on d4 leaves the king on e6 only the three green-dotted squares. Wherever the king goes, move the queen to a knight's jump away again, and herd it to the edge.",
           }),
           t({
-            zh: "王到了边上，**后就别再追了**，先把自己的王走过来，最后用「王后贴脸」或者在边线上将军将死。因为后看得太多，这时候最容易逼和：图里白后在 b6，黑王在角上，没被将军，却一格也走不了。",
-            en: "Once the king is on the edge, **stop chasing with the queen** and bring your own king, then mate with the queen right next to the king (protected by your king) or with a check along the edge. Because the queen covers so much, this is exactly when stalemate happens: in the diagram the queen on b6 leaves the cornered king not in check — and without a single square.",
+            zh: "王到了边上，**后就别再追了**，先把自己的王走过来，最后用「王后贴脸」或者在边线上将军将死。因为后看得太多，这时候最容易逼和：图里白后在 b6，黑王在角上，没被将军，却一格也走不了。分四步讲的王后杀王、完整演示和更多练习，见[王后杀单王](/endgames/chess/king-and-queen)。",
+            en: "Once the king is on the edge, **stop chasing with the queen** and bring your own king, then mate with the queen right next to the king (protected by your king) or with a check along the edge. Because the queen covers so much, this is exactly when stalemate happens: in the diagram the queen on b6 leaves the cornered king not in check — and without a single square. The full king and queen method in four steps, with a replay and more practice, is on [king and queen checkmate](/endgames/chess/king-and-queen).",
           }),
         ],
       },
