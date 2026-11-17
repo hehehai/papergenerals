@@ -207,8 +207,8 @@ const pieceValuesPage = {
           en: "**The chariot is the big one.** One chariot (9) is worth more than a horse plus a cannon (8), and getting your chariots into play early is a classic opening goal.",
         }),
         t({
-          zh: "**马和炮会「变价」。**开局子多，炮不愁找不到炮架，常比马好用；到了残局子少了，马不怕没人挡路，进攻时往往比炮强，炮则更擅长防守（维基百科同一条目）。",
-          en: "**Horse and cannon swap places.** Early on, with lots of pieces around, the cannon always finds a screen and is often the better piece; in the endgame, with the board emptier, the horse usually attacks better while the cannon is the better defender (same Wikipedia article).",
+          zh: "**马和炮会「变价」。**开局子多，炮不愁找不到炮架，常比马好用；到了残局子少了，马不怕没人挡路，进攻时往往比炮强，炮则更擅长防守（维基百科同一条目）。棋子的名字和走法见[象棋棋子一览](/rules/xiangqi/pieces)。",
+          en: "**Horse and cannon swap places.** Early on, with lots of pieces around, the cannon always finds a screen and is often the better piece; in the endgame, with the board emptier, the horse usually attacks better while the cannon is the better defender (same Wikipedia article). The pieces' names and moves are on [xiangqi pieces](/rules/xiangqi/pieces).",
         }),
         t({
           zh: "**兵过河会变贵。**没过河的兵只能往前拱，过了河能横走，所以算 2 分。但兵不能后退，冲到对方底线反而没用了。",

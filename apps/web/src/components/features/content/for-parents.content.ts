@@ -80,8 +80,8 @@ const forParentsPage = {
             en: "**Praise specific moves.** “Great Horse jump!” helps more than “you're so smart”. After a loss, look back together for one move that could have gone differently.",
           }),
           t({
-            zh: "更多陪练的办法，见[少儿象棋入门](/xiangqi-for-kids)。",
-            en: "More practice ideas are on our [xiangqi for kids](/xiangqi-for-kids) page.",
+            zh: "更多陪练的办法，见[少儿象棋入门](/xiangqi-for-kids)。下棋对孩子到底有什么好处、研究怎么说，见[下棋对孩子的好处](/benefits-of-chess)。",
+            en: "More practice ideas are on our [xiangqi for kids](/xiangqi-for-kids) page. What chess does — and doesn't — do for children, according to the research, is on [benefits of chess for kids](/benefits-of-chess).",
           }),
         ],
       },

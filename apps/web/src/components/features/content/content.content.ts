@@ -59,6 +59,13 @@ const contentUi = {
           en: "By {{name}} · every puzzle checked move by move with our move generator",
         })
       ),
+      // research pages (benefits of chess): studies checked against their abstracts
+      research: insert(
+        t({
+          zh: "作者 {{name}} · 引用的研究都核对过论文原文摘要，题目用走法生成器检查过",
+          en: "By {{name}} · every study checked against its published abstract, puzzles with our move generator",
+        })
+      ),
     },
     bylinePlain: insert(t({ zh: "作者 {{name}}", en: "By {{name}}" })),
     toc: t({ zh: "这一页讲什么", en: "On this page" }),

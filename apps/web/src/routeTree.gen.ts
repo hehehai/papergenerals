@@ -29,6 +29,7 @@ import { Route as Char123LocaleChar125appIndexRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125appSplatRouteImport } from './routes/{-$locale}/(app)/$'
 import { Route as Char123LocaleChar125app404RouteImport } from './routes/{-$locale}/(app)/404'
 import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$locale}/(app)/about'
+import { Route as Char123LocaleChar125appBenefitsOfChessRouteImport } from './routes/{-$locale}/(app)/benefits-of-chess'
 import { Route as Char123LocaleChar125appChessForKidsRouteImport } from './routes/{-$locale}/(app)/chess-for-kids'
 import { Route as Char123LocaleChar125appChessPieceValuesRouteImport } from './routes/{-$locale}/(app)/chess-piece-values'
 import { Route as Char123LocaleChar125appChessTermsRouteImport } from './routes/{-$locale}/(app)/chess-terms'
@@ -67,7 +68,6 @@ import { Route as Char123LocaleChar125appLearnVariantRouteImport } from './route
 import { Route as Char123LocaleChar125appPrintablesIndexRouteImport } from './routes/{-$locale}/(app)/printables/index'
 import { Route as Char123LocaleChar125appPrintablesChessCheatSheetRouteImport } from './routes/{-$locale}/(app)/printables/chess-cheat-sheet'
 import { Route as Char123LocaleChar125appRulesChessRouteImport } from './routes/{-$locale}/(app)/rules/chess'
-import { Route as Char123LocaleChar125appRulesXiangqiRouteImport } from './routes/{-$locale}/(app)/rules/xiangqi'
 import { Route as Char123LocaleChar125appuserAccountIndexRouteImport } from './routes/{-$locale}/(app)/(user)/account/index'
 import { Route as Char123LocaleChar125appuserAccountAvatarRouteImport } from './routes/{-$locale}/(app)/(user)/account/avatar'
 import { Route as Char123LocaleChar125appuserAccountProfileRouteImport } from './routes/{-$locale}/(app)/(user)/account/profile'
@@ -86,6 +86,8 @@ import { Route as Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRouteI
 import { Route as Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRouteImport } from './routes/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice'
 import { Route as Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRouteImport } from './routes/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin'
 import { Route as Char123LocaleChar125appOpeningsChessIndexRouteImport } from './routes/{-$locale}/(app)/openings/chess/index'
+import { Route as Char123LocaleChar125appRulesXiangqiIndexRouteImport } from './routes/{-$locale}/(app)/rules/xiangqi/index'
+import { Route as Char123LocaleChar125appRulesXiangqiPiecesRouteImport } from './routes/{-$locale}/(app)/rules/xiangqi/pieces'
 import { Route as Char123LocaleChar125appTacticsChessIndexRouteImport } from './routes/{-$locale}/(app)/tactics/chess/index'
 import { Route as Char123LocaleChar125appTacticsChessForkRouteImport } from './routes/{-$locale}/(app)/tactics/chess/fork'
 
@@ -192,6 +194,12 @@ const Char123LocaleChar125appAboutRoute =
   Char123LocaleChar125appAboutRouteImport.update({
     id: '/about',
     path: '/about',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appBenefitsOfChessRoute =
+  Char123LocaleChar125appBenefitsOfChessRouteImport.update({
+    id: '/benefits-of-chess',
+    path: '/benefits-of-chess',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appChessForKidsRoute =
@@ -422,12 +430,6 @@ const Char123LocaleChar125appRulesChessRoute =
     path: '/rules/chess',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
-const Char123LocaleChar125appRulesXiangqiRoute =
-  Char123LocaleChar125appRulesXiangqiRouteImport.update({
-    id: '/rules/xiangqi',
-    path: '/rules/xiangqi',
-    getParentRoute: () => Char123LocaleChar125appRouteRoute,
-  } as any)
 const Char123LocaleChar125appuserAccountIndexRoute =
   Char123LocaleChar125appuserAccountIndexRouteImport.update({
     id: '/',
@@ -536,6 +538,18 @@ const Char123LocaleChar125appOpeningsChessIndexRoute =
     path: '/openings/chess/',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appRulesXiangqiIndexRoute =
+  Char123LocaleChar125appRulesXiangqiIndexRouteImport.update({
+    id: '/rules/xiangqi/',
+    path: '/rules/xiangqi/',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appRulesXiangqiPiecesRoute =
+  Char123LocaleChar125appRulesXiangqiPiecesRouteImport.update({
+    id: '/rules/xiangqi/pieces',
+    path: '/rules/xiangqi/pieces',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appTacticsChessIndexRoute =
   Char123LocaleChar125appTacticsChessIndexRouteImport.update({
     id: '/tactics/chess/',
@@ -566,6 +580,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/benefits-of-chess': typeof Char123LocaleChar125appBenefitsOfChessRoute
   '/{-$locale}/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
   '/{-$locale}/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
   '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
@@ -603,7 +618,6 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
-  '/{-$locale}/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
   '/{-$locale}/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn/': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/printables/': typeof Char123LocaleChar125appPrintablesIndexRoute
@@ -622,10 +636,12 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/rules/xiangqi/pieces': typeof Char123LocaleChar125appRulesXiangqiPiecesRoute
   '/{-$locale}/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
   '/{-$locale}/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
   '/{-$locale}/checkmates/chess/': typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   '/{-$locale}/openings/chess/': typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  '/{-$locale}/rules/xiangqi/': typeof Char123LocaleChar125appRulesXiangqiIndexRoute
   '/{-$locale}/tactics/chess/': typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 export interface FileRoutesByTo {
@@ -644,6 +660,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/benefits-of-chess': typeof Char123LocaleChar125appBenefitsOfChessRoute
   '/{-$locale}/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
   '/{-$locale}/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
   '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
@@ -679,7 +696,6 @@ export interface FileRoutesByTo {
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
-  '/{-$locale}/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
   '/{-$locale}/games': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/printables': typeof Char123LocaleChar125appPrintablesIndexRoute
@@ -698,10 +714,12 @@ export interface FileRoutesByTo {
   '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/rules/xiangqi/pieces': typeof Char123LocaleChar125appRulesXiangqiPiecesRoute
   '/{-$locale}/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
   '/{-$locale}/account': typeof Char123LocaleChar125appuserAccountIndexRoute
   '/{-$locale}/checkmates/chess': typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   '/{-$locale}/openings/chess': typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  '/{-$locale}/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiIndexRoute
   '/{-$locale}/tactics/chess': typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 export interface FileRoutesById {
@@ -724,6 +742,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/$': typeof Char123LocaleChar125appSplatRoute
   '/{-$locale}/(app)/404': typeof Char123LocaleChar125app404Route
   '/{-$locale}/(app)/about': typeof Char123LocaleChar125appAboutRoute
+  '/{-$locale}/(app)/benefits-of-chess': typeof Char123LocaleChar125appBenefitsOfChessRoute
   '/{-$locale}/(app)/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
   '/{-$locale}/(app)/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
   '/{-$locale}/(app)/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
@@ -761,7 +780,6 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/(app)/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/(app)/rules/chess': typeof Char123LocaleChar125appRulesChessRoute
-  '/{-$locale}/(app)/rules/xiangqi': typeof Char123LocaleChar125appRulesXiangqiRoute
   '/{-$locale}/(app)/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/(app)/learn/': typeof Char123LocaleChar125appLearnIndexRoute
   '/{-$locale}/(app)/printables/': typeof Char123LocaleChar125appPrintablesIndexRoute
@@ -780,10 +798,12 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/(app)/rules/xiangqi/pieces': typeof Char123LocaleChar125appRulesXiangqiPiecesRoute
   '/{-$locale}/(app)/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
   '/{-$locale}/(app)/(user)/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
   '/{-$locale}/(app)/checkmates/chess/': typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   '/{-$locale}/(app)/openings/chess/': typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  '/{-$locale}/(app)/rules/xiangqi/': typeof Char123LocaleChar125appRulesXiangqiIndexRoute
   '/{-$locale}/(app)/tactics/chess/': typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 export interface FileRouteTypes {
@@ -805,6 +825,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/404'
     | '/{-$locale}/about'
+    | '/{-$locale}/benefits-of-chess'
     | '/{-$locale}/chess-for-kids'
     | '/{-$locale}/chess-piece-values'
     | '/{-$locale}/chess-terms'
@@ -842,7 +863,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/learn/$variant'
     | '/{-$locale}/printables/chess-cheat-sheet'
     | '/{-$locale}/rules/chess'
-    | '/{-$locale}/rules/xiangqi'
     | '/{-$locale}/games/'
     | '/{-$locale}/learn/'
     | '/{-$locale}/printables/'
@@ -861,10 +881,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/rules/xiangqi/pieces'
     | '/{-$locale}/tactics/chess/fork'
     | '/{-$locale}/account/'
     | '/{-$locale}/checkmates/chess/'
     | '/{-$locale}/openings/chess/'
+    | '/{-$locale}/rules/xiangqi/'
     | '/{-$locale}/tactics/chess/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -883,6 +905,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/404'
     | '/{-$locale}/about'
+    | '/{-$locale}/benefits-of-chess'
     | '/{-$locale}/chess-for-kids'
     | '/{-$locale}/chess-piece-values'
     | '/{-$locale}/chess-terms'
@@ -918,7 +941,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/learn/$variant'
     | '/{-$locale}/printables/chess-cheat-sheet'
     | '/{-$locale}/rules/chess'
-    | '/{-$locale}/rules/xiangqi'
     | '/{-$locale}/games'
     | '/{-$locale}/learn'
     | '/{-$locale}/printables'
@@ -937,10 +959,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/rules/xiangqi/pieces'
     | '/{-$locale}/tactics/chess/fork'
     | '/{-$locale}/account'
     | '/{-$locale}/checkmates/chess'
     | '/{-$locale}/openings/chess'
+    | '/{-$locale}/rules/xiangqi'
     | '/{-$locale}/tactics/chess'
   id:
     | '__root__'
@@ -962,6 +986,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/$'
     | '/{-$locale}/(app)/404'
     | '/{-$locale}/(app)/about'
+    | '/{-$locale}/(app)/benefits-of-chess'
     | '/{-$locale}/(app)/chess-for-kids'
     | '/{-$locale}/(app)/chess-piece-values'
     | '/{-$locale}/(app)/chess-terms'
@@ -999,7 +1024,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/learn/$variant'
     | '/{-$locale}/(app)/printables/chess-cheat-sheet'
     | '/{-$locale}/(app)/rules/chess'
-    | '/{-$locale}/(app)/rules/xiangqi'
     | '/{-$locale}/(app)/games/'
     | '/{-$locale}/(app)/learn/'
     | '/{-$locale}/(app)/printables/'
@@ -1018,10 +1042,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/(app)/rules/xiangqi/pieces'
     | '/{-$locale}/(app)/tactics/chess/fork'
     | '/{-$locale}/(app)/(user)/account/'
     | '/{-$locale}/(app)/checkmates/chess/'
     | '/{-$locale}/(app)/openings/chess/'
+    | '/{-$locale}/(app)/rules/xiangqi/'
     | '/{-$locale}/(app)/tactics/chess/'
   fileRoutesById: FileRoutesById
 }
@@ -1175,6 +1201,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/{-$locale}/about'
       preLoaderRoute: typeof Char123LocaleChar125appAboutRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/benefits-of-chess': {
+      id: '/{-$locale}/(app)/benefits-of-chess'
+      path: '/benefits-of-chess'
+      fullPath: '/{-$locale}/benefits-of-chess'
+      preLoaderRoute: typeof Char123LocaleChar125appBenefitsOfChessRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/chess-for-kids': {
@@ -1443,13 +1476,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appRulesChessRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
-    '/{-$locale}/(app)/rules/xiangqi': {
-      id: '/{-$locale}/(app)/rules/xiangqi'
-      path: '/rules/xiangqi'
-      fullPath: '/{-$locale}/rules/xiangqi'
-      preLoaderRoute: typeof Char123LocaleChar125appRulesXiangqiRouteImport
-      parentRoute: typeof Char123LocaleChar125appRouteRoute
-    }
     '/{-$locale}/(app)/(user)/account/': {
       id: '/{-$locale}/(app)/(user)/account/'
       path: '/'
@@ -1576,6 +1602,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appOpeningsChessIndexRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/rules/xiangqi/': {
+      id: '/{-$locale}/(app)/rules/xiangqi/'
+      path: '/rules/xiangqi'
+      fullPath: '/{-$locale}/rules/xiangqi/'
+      preLoaderRoute: typeof Char123LocaleChar125appRulesXiangqiIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/rules/xiangqi/pieces': {
+      id: '/{-$locale}/(app)/rules/xiangqi/pieces'
+      path: '/rules/xiangqi/pieces'
+      fullPath: '/{-$locale}/rules/xiangqi/pieces'
+      preLoaderRoute: typeof Char123LocaleChar125appRulesXiangqiPiecesRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/tactics/chess/': {
       id: '/{-$locale}/(app)/tactics/chess/'
       path: '/tactics/chess'
@@ -1624,6 +1664,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appSplatRoute: typeof Char123LocaleChar125appSplatRoute
   Char123LocaleChar125app404Route: typeof Char123LocaleChar125app404Route
   Char123LocaleChar125appAboutRoute: typeof Char123LocaleChar125appAboutRoute
+  Char123LocaleChar125appBenefitsOfChessRoute: typeof Char123LocaleChar125appBenefitsOfChessRoute
   Char123LocaleChar125appChessForKidsRoute: typeof Char123LocaleChar125appChessForKidsRoute
   Char123LocaleChar125appChessPieceValuesRoute: typeof Char123LocaleChar125appChessPieceValuesRoute
   Char123LocaleChar125appChessTermsRoute: typeof Char123LocaleChar125appChessTermsRoute
@@ -1651,7 +1692,6 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appLearnVariantRoute: typeof Char123LocaleChar125appLearnVariantRoute
   Char123LocaleChar125appPrintablesChessCheatSheetRoute: typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   Char123LocaleChar125appRulesChessRoute: typeof Char123LocaleChar125appRulesChessRoute
-  Char123LocaleChar125appRulesXiangqiRoute: typeof Char123LocaleChar125appRulesXiangqiRoute
   Char123LocaleChar125appGamesIndexRoute: typeof Char123LocaleChar125appGamesIndexRoute
   Char123LocaleChar125appLearnIndexRoute: typeof Char123LocaleChar125appLearnIndexRoute
   Char123LocaleChar125appPrintablesIndexRoute: typeof Char123LocaleChar125appPrintablesIndexRoute
@@ -1666,9 +1706,11 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute: typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute: typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute: typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  Char123LocaleChar125appRulesXiangqiPiecesRoute: typeof Char123LocaleChar125appRulesXiangqiPiecesRoute
   Char123LocaleChar125appTacticsChessForkRoute: typeof Char123LocaleChar125appTacticsChessForkRoute
   Char123LocaleChar125appCheckmatesChessIndexRoute: typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   Char123LocaleChar125appOpeningsChessIndexRoute: typeof Char123LocaleChar125appOpeningsChessIndexRoute
+  Char123LocaleChar125appRulesXiangqiIndexRoute: typeof Char123LocaleChar125appRulesXiangqiIndexRoute
   Char123LocaleChar125appTacticsChessIndexRoute: typeof Char123LocaleChar125appTacticsChessIndexRoute
 }
 
@@ -1677,6 +1719,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appSplatRoute: Char123LocaleChar125appSplatRoute,
     Char123LocaleChar125app404Route: Char123LocaleChar125app404Route,
     Char123LocaleChar125appAboutRoute: Char123LocaleChar125appAboutRoute,
+    Char123LocaleChar125appBenefitsOfChessRoute:
+      Char123LocaleChar125appBenefitsOfChessRoute,
     Char123LocaleChar125appChessForKidsRoute:
       Char123LocaleChar125appChessForKidsRoute,
     Char123LocaleChar125appChessPieceValuesRoute:
@@ -1721,8 +1765,6 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appPrintablesChessCheatSheetRoute,
     Char123LocaleChar125appRulesChessRoute:
       Char123LocaleChar125appRulesChessRoute,
-    Char123LocaleChar125appRulesXiangqiRoute:
-      Char123LocaleChar125appRulesXiangqiRoute,
     Char123LocaleChar125appGamesIndexRoute:
       Char123LocaleChar125appGamesIndexRoute,
     Char123LocaleChar125appLearnIndexRoute:
@@ -1751,12 +1793,16 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute,
     Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute:
       Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute,
+    Char123LocaleChar125appRulesXiangqiPiecesRoute:
+      Char123LocaleChar125appRulesXiangqiPiecesRoute,
     Char123LocaleChar125appTacticsChessForkRoute:
       Char123LocaleChar125appTacticsChessForkRoute,
     Char123LocaleChar125appCheckmatesChessIndexRoute:
       Char123LocaleChar125appCheckmatesChessIndexRoute,
     Char123LocaleChar125appOpeningsChessIndexRoute:
       Char123LocaleChar125appOpeningsChessIndexRoute,
+    Char123LocaleChar125appRulesXiangqiIndexRoute:
+      Char123LocaleChar125appRulesXiangqiIndexRoute,
     Char123LocaleChar125appTacticsChessIndexRoute:
       Char123LocaleChar125appTacticsChessIndexRoute,
   }

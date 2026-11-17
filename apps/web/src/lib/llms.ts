@@ -27,6 +27,7 @@ import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { quickText } from "./llms-quick";
 import { thirdBatchCFull, thirdBatchCLinks } from "./llms-third-c";
+import { fourthBatchCFull, fourthBatchCLinks } from "./llms-fourth-c";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -174,6 +175,7 @@ function pageLinks(locale: AppLocale): string[] {
     line(t.openings.title, "/openings/chess", t.openings.meta.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
     ...thirdBatchCLinks(locale).guides,
+    ...fourthBatchCLinks(locale).guides,
     "",
     `## ${h.famous}`,
     "",
@@ -190,6 +192,7 @@ function pageLinks(locale: AppLocale): string[] {
     line(t.printables.title, "/printables", t.printables.meta.description),
     line(t.lunar.title, "/lunar-new-year", t.lunar.meta.description),
     ...thirdBatchCLinks(locale).families,
+    ...fourthBatchCLinks(locale).families,
     "",
     `## ${h.about}`,
     "",
@@ -704,6 +707,7 @@ function families(locale: AppLocale): string[] {
     ...section(t.puzzles.toc.parents, paras(t.puzzles.sections.parents)),
     ...section(t.puzzles.toc.embed, paras(t.puzzles.sections.embed)),
     ...thirdBatchCFull(locale, colon),
+    ...fourthBatchCFull(locale, colon),
   ];
 }
 

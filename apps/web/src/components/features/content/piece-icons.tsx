@@ -35,18 +35,27 @@ export function ChessIcon({ type }: { type: ChessPieceType }) {
   );
 }
 
-/** A red xiangqi disc with its character (the classic pieces). */
+/**
+ * A xiangqi disc with its character (the classic pieces): red by default,
+ * `side="b"` for Black's character in blue ink, as on our boards.
+ */
 export function XiangqiIcon({
   type,
+  side = "r",
 }: {
   type: keyof (typeof PIECE_NAMES)["r"];
+  side?: "r" | "b";
 }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[#b02a10] bg-white font-brush text-[1.45rem] text-[#b02a10] leading-none shadow-[inset_0_0_0_3px_#fff,inset_0_0_0_4px_rgb(176_42_16/0.55)]"
+      className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 bg-white font-brush text-[1.45rem] leading-none ${
+        side === "r"
+          ? "border-[#b02a10] text-[#b02a10] shadow-[inset_0_0_0_3px_#fff,inset_0_0_0_4px_rgb(176_42_16/0.55)]"
+          : "border-[#24308a] text-[#24308a] shadow-[inset_0_0_0_3px_#fff,inset_0_0_0_4px_rgb(36_48_138/0.55)]"
+      }`}
     >
-      {PIECE_NAMES.r[type]}
+      {PIECE_NAMES[side][type]}
     </span>
   );
 }

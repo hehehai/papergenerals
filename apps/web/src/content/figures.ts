@@ -20,6 +20,7 @@ import type { Figure } from "./types";
 import { CHESS_KIDS_FIGURES } from "./chess-kids";
 import { CHESS_TERM_FIGURES } from "./chess-terms";
 import { PIECE_VALUE_FIGURES } from "./piece-values";
+import { XIANGQI_PIECES_FIGURES } from "./xiangqi-pieces";
 
 export { FAMOUS_GAMES };
 
@@ -54,6 +55,8 @@ export const ALL_FIGURES: Figure[] = [
   ...PIECE_VALUE_FIGURES,
   ...CHESS_TERM_FIGURES,
   ...CHESS_KIDS_FIGURES,
+  // 第四批 C (threads/51.md): xiangqi pieces (benefits-of-chess reuses checkmate puzzles)
+  ...XIANGQI_PIECES_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

@@ -264,8 +264,8 @@ const rulesXiangqiPage = {
         heading: t({ zh: "接下来做什么", en: "What to do next" }),
         paragraphs: [
           t({
-            zh: "规则看完了，最快的学法是**动手走**：跟着小老师上一遍 19 步的[象棋入门课](/learn/xiangqi)，每个棋子都会让你亲手走一走；再去试试[10 种基本杀法](/checkmates/xiangqi)。想看高手怎么下，[名局](/games)里有古谱《橘中秘》的[弃马局](/games/xiangqi/juzhongmi-horse-sacrifice)，13 个回合就分出胜负。",
-            en: "The fastest way to learn the rules is to **move the pieces yourself**: our 19-step [xiangqi lesson](/learn/xiangqi) lets you try every piece with two little teachers. Then have a go at the [10 basic checkmates](/checkmates/xiangqi). To watch strong players, the [famous games](/games) page starts with [a 13-move win from a 1632 book](/games/xiangqi/juzhongmi-horse-sacrifice).",
+            zh: "想把棋子的名字和棋盘再看一遍，有一页[象棋棋子一览](/rules/xiangqi/pieces)。规则看完了，最快的学法是**动手走**：跟着小老师上一遍 19 步的[象棋入门课](/learn/xiangqi)，每个棋子都会让你亲手走一走；再去试试[10 种基本杀法](/checkmates/xiangqi)。想看高手怎么下，[名局](/games)里有古谱《橘中秘》的[弃马局](/games/xiangqi/juzhongmi-horse-sacrifice)，13 个回合就分出胜负。",
+            en: "For all the pieces' names and the board on one page, see [xiangqi pieces](/rules/xiangqi/pieces). The fastest way to learn the rules is to **move the pieces yourself**: our 19-step [xiangqi lesson](/learn/xiangqi) lets you try every piece with two little teachers. Then have a go at the [10 basic checkmates](/checkmates/xiangqi). To watch strong players, the [famous games](/games) page starts with [a 13-move win from a 1632 book](/games/xiangqi/juzhongmi-horse-sacrifice).",
           }),
           t({
             zh: "准备好了，就[和电脑下一盘](/ai)（有四档难度，可以悔棋），或者回[首页](/)开个房间，把链接发给朋友。会下国际象棋？看看[象棋和国际象棋有什么不一样](/xiangqi-vs-chess)。",
@@ -389,8 +389,8 @@ const rulesXiangqiPage = {
         en: "The pieces at a glance",
       }),
       intro: t({
-        zh: "七种棋子先看一张表，下面每节再一个一个配图讲。",
-        en: "All seven pieces in one table first; the sections below take them one at a time, with a diagram each.",
+        zh: "七种棋子先看一张表，下面每节再一个一个配图讲。棋子的读音、英文叫法、红黑两方的字和繁体写法，见[象棋棋子名称和走法](/rules/xiangqi/pieces)。",
+        en: "All seven pieces in one table first; the sections below take them one at a time, with a diagram each. For the pieces' Chinese names, pinyin, other English names and traditional characters, see [xiangqi pieces](/rules/xiangqi/pieces).",
       }),
       caption: t({
         zh: "中国象棋的七种棋子（每方 16 个）",
