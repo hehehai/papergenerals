@@ -106,7 +106,7 @@ const xiangqiPiecesPage = {
           en: "**车 is said “jū” in xiangqi, not “chē”** as in everyday Chinese, where the same character means car. Modern Chinese dictionaries give the jū reading for the chess piece. (Because the character also means car, some players call the Chariot a “car” in English.)",
         }),
         t({
-          zh: "英文里常有两个名字：一个是直译（General、Elephant、Horse、Chariot、Soldier），一个是借国际象棋的叫法（King、Bishop、Knight、Rook、Pawn）。借来的名字好记，但要小心：**相不是象（Bishop）**——它只走两格、不能过河；**马也不是国际象棋的马**——它会被蹩腿。英文记谱用 K、A、E、H、R、C、P 七个字母，比如 C2.5 就是「炮二平五」。",
+          zh: "英文里常有两个名字：一个是直译（General、Elephant、Horse、Chariot、Soldier），一个是借国际象棋的叫法（King、Bishop、Knight、Rook、Pawn）。借来的名字好记，但要小心：**相（象）不是国际象棋里的象（Bishop）**——它只走两格、不能过河；**马也不是国际象棋的马**——它会被蹩腿。英文记谱用 K、A、E、H、R、C、P 七个字母，比如 C2.5 就是「炮二平五」。",
           en: "In English most pieces have two names: a translation (General, Elephant, Horse, Chariot, Soldier) and a borrowed chess name (King, Bishop, Knight, Rook, Pawn). The chess names are easy to remember but can mislead: **the Elephant is not a bishop** — it moves exactly two points and never crosses the river — and **the Horse is not a knight**: it can be blocked. English move notation uses the letters K, A, E, H, R, C and P, so C2.5 means “the Cannon on line 2 moves across to line 5”.",
         }),
         t({
@@ -122,8 +122,8 @@ const xiangqiPiecesPage = {
       }),
       paragraphs: [
         t({
-          zh: "**为了一眼分清是谁的子。**以前很多棋子是不上色的木头，只靠字来分；现在棋子一般是红字和黑字（也有蓝、绿），两套字照样保留下来。",
-          en: "**So you can tell whose piece it is.** Many old sets were plain carved wood, and the different characters were the only way to tell the armies apart. Today the two sides are usually written in red and black ink (some sets use blue or green), and the two sets of characters have stayed.",
+          zh: "**为了一眼分清是谁的子。**有一种说法是：古时候很多棋子是不上色的木头，只能靠字来分。现在棋子一般是红字和黑字（也有蓝、绿），两套字照样保留下来。",
+          en: "**So you can tell whose piece it is.** One explanation is that many old sets were plain carved wood, so the different characters were the only way to tell the armies apart. Today the two sides are usually written in red and black ink (some sets use blue or green), and the two sets of characters have stayed.",
         }),
         t({
           zh: "这四对字意思接近：帅是统帅，将是将军；仕是做官的读书人，士是读书人或卫士；相是宰相，象是大象（两个字普通话都读 xiàng）；兵和卒都是士兵。所以英文不管红黑，统一叫 General、Advisor、Elephant、Soldier。",

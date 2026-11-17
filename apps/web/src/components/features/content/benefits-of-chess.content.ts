@@ -47,8 +47,8 @@ const benefitsOfChessPage = {
           en: "But a link is not a cause. Children who are already good at reasoning may enjoy chess more and stick with it longer. To know whether chess *causes* a change, you need an experiment: children who get chess lessons compared with similar children who don't.",
         }),
         t({
-          zh: "这样的实验，心理学家 Sala 和 Gobet 在 2016 年做过一次汇总（[元分析](https://doi.org/10.1016/j.edurev.2016.02.002)）：24 项研究、约 5200 名孩子。平均来看，上棋课的孩子数学和阅读成绩高一点（总体效应量 g≈0.34，算中等偏小），但**没有一项研究的设计是理想的**——理想的设计要随机分组，还要同时有一个「什么都不做」的对照组和一个「做别的新活动」的对照组，才能排除「新鲜感」「老师更上心」这类原因。",
-          en: "Psychologists Giovanni Sala and Fernand Gobet pooled those experiments in 2016 ([a meta-analysis](https://doi.org/10.1016/j.edurev.2016.02.002) of 24 studies with about 5,200 young people). On average the chess groups did a little better in math and reading (an overall effect of g ≈ 0.34, small to moderate) — but **not one of the studies had the ideal design**: random allocation, plus both a do-nothing control group and an “active” control group doing some other new activity. Without that, you can't rule out simpler reasons, such as the excitement of something new or extra attention from teachers.",
+          zh: "这样的实验，心理学家 Sala 和 Gobet 在 2016 年做过一次汇总（[元分析](https://doi.org/10.1016/j.edurev.2016.02.002)）：24 项研究、约 5200 名孩子。平均来看，上棋课的孩子数学和阅读成绩高一点（总体效应量 g≈0.34，作者称为中等），但**没有一项研究的设计是理想的**——理想的设计要随机分组，还要同时有一个「什么都不做」的对照组和一个「做别的新活动」的对照组，才能排除「新鲜感」「老师更上心」这类原因。",
+          en: "Psychologists Giovanni Sala and Fernand Gobet pooled those experiments in 2016 ([a meta-analysis](https://doi.org/10.1016/j.edurev.2016.02.002) of 24 studies with about 5,200 young people). On average the chess groups did a little better in math and reading (an overall effect of g ≈ 0.34, which the authors call moderate) — but **not one of the studies had the ideal design**: random allocation, plus both a do-nothing control group and an “active” control group doing some other new activity. Without that, you can't rule out simpler reasons, such as the excitement of something new or extra attention from teachers.",
         }),
         t({
           zh: "后来的研究把这一点说得更清楚了。2017 年 Sala 和 Gobet 把国际象棋、音乐和记忆训练放在一起比（[论文](https://doi.org/10.1177/0963721417712760)），发现**研究设计越好，效果越小**。2019 年一项「元分析的元分析」（[Sala 等](https://doi.org/10.1525/collabra.203)）汇总了包括国际象棋在内的各种「练脑」训练：控制了安慰剂效应和发表偏倚（不显著的结果更少被发表）以后，对其他能力的总体效果是**零**；练习的好处基本只留在练的那件事和很相近的事上。同一批研究者的另两篇综述也这么看：「下棋效应」还没有被令人信服地证明（[2017](https://doi.org/10.3389/fpsyg.2017.00238)）；整个「练脑」研究领域，对其他能力的总体效果是零（[2023](https://doi.org/10.1177/17456916221091830)）。",
@@ -71,8 +71,8 @@ const benefitsOfChessPage = {
           en: "**The evidence is mixed, and the largest, best-designed trial found no effect.**",
         }),
         t({
-          zh: "**规模最大的随机试验：没效果。**研究者在英格兰做了一项随机对照试验（[Jerrim 等，2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)），4000 多名小学生随机分成上棋课和不上棋课两组。结果**没有发现棋课对数学、阅读和科学考试成绩有影响**。",
-          en: "**The largest randomized trial: no effect.** Researchers in England ran a randomized controlled trial with more than 4,000 primary-school children, who were assigned to chess lessons or not at random ([Jerrim and colleagues, 2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)). They found **no evidence of an effect on math, reading or science test scores**.",
+          zh: "**规模最大的随机试验：没效果。**研究者在英格兰做了一项随机对照试验（[Jerrim 等，2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)）：上不上棋课由抽签决定，参加的小学生有 4000 多名。结果**没有发现棋课对数学、阅读和科学考试成绩有影响**。",
+          en: "**The largest randomized trial: no effect.** Researchers in England ran a randomized controlled trial — chess lessons or not, decided by lot — with more than 4,000 primary-school children ([Jerrim and colleagues, 2018](https://doi.org/10.3368/jhr.53.4.0516-7952r)). They found **no evidence of an effect on math, reading or science test scores**.",
         }),
         t({
           zh: "**几项小研究：有一点正面结果，但各有限制。**丹麦奥胡斯把一到三年级每周四节数学课中的一节，换成用国际象棋做材料的数学课，大约持续了四分之三个学年；482 名学生，数学成绩高了 0.10 到 0.18 个标准差（[Rosholm 等，2017](https://doi.org/10.1371/journal.pone.0177257)）。但这不是随机分组，作者自己也把它看成试点研究。意大利一项 931 名小学生的研究（[Trinchero 和 Sala，2016](https://doi.org/10.12973/eurasia.2016.1255a)）发现，只有**由棋类教练专门教「解题思路」**的那一组数学解题能力提高了；由学校老师教、不讲解题思路的那一组，和不上棋课的孩子没有差别。",
@@ -236,7 +236,7 @@ const benefitsOfChessPage = {
         }),
         t({
           zh: "**选课看孩子的兴趣**，不看「提高智商」的广告。",
-          en: "**Choose a club because your child likes it**, not because an advert promises a higher IQ.",
+          en: "**Choose a club because your child likes it**, not because an ad promises a higher IQ.",
         }),
       ],
     },
