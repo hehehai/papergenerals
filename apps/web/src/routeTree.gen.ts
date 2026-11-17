@@ -75,6 +75,7 @@ import { Route as Char123LocaleChar125appuserAccountSettingsRouteImport } from '
 import { Route as Char123LocaleChar125appuserAccountSubscriptionRouteImport } from './routes/{-$locale}/(app)/(user)/account/subscription'
 import { Route as Char123LocaleChar125appCheckmatesChessIndexRouteImport } from './routes/{-$locale}/(app)/checkmates/chess/index'
 import { Route as Char123LocaleChar125appCheckmatesChessScholarsMateRouteImport } from './routes/{-$locale}/(app)/checkmates/chess/scholars-mate'
+import { Route as Char123LocaleChar125appEndgamesChessKingAndQueenRouteImport } from './routes/{-$locale}/(app)/endgames/chess/king-and-queen'
 import { Route as Char123LocaleChar125appEndgamesChessKingAndRookRouteImport } from './routes/{-$locale}/(app)/endgames/chess/king-and-rook'
 import { Route as Char123LocaleChar125appGamesChessGameOfTheCenturyRouteImport } from './routes/{-$locale}/(app)/games/chess/game-of-the-century'
 import { Route as Char123LocaleChar125appGamesChessImmortalGameRouteImport } from './routes/{-$locale}/(app)/games/chess/immortal-game'
@@ -87,7 +88,10 @@ import { Route as Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRout
 import { Route as Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRouteImport } from './routes/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin'
 import { Route as Char123LocaleChar125appOpeningsChessIndexRouteImport } from './routes/{-$locale}/(app)/openings/chess/index'
 import { Route as Char123LocaleChar125appTacticsChessIndexRouteImport } from './routes/{-$locale}/(app)/tactics/chess/index'
+import { Route as Char123LocaleChar125appTacticsChessDiscoveredAttackRouteImport } from './routes/{-$locale}/(app)/tactics/chess/discovered-attack'
 import { Route as Char123LocaleChar125appTacticsChessForkRouteImport } from './routes/{-$locale}/(app)/tactics/chess/fork'
+import { Route as Char123LocaleChar125appTacticsChessPinRouteImport } from './routes/{-$locale}/(app)/tactics/chess/pin'
+import { Route as Char123LocaleChar125appTacticsChessSkewerRouteImport } from './routes/{-$locale}/(app)/tactics/chess/skewer'
 
 const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
   id: '/llms-full.txt',
@@ -470,6 +474,12 @@ const Char123LocaleChar125appCheckmatesChessScholarsMateRoute =
     path: '/checkmates/chess/scholars-mate',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appEndgamesChessKingAndQueenRoute =
+  Char123LocaleChar125appEndgamesChessKingAndQueenRouteImport.update({
+    id: '/endgames/chess/king-and-queen',
+    path: '/endgames/chess/king-and-queen',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appEndgamesChessKingAndRookRoute =
   Char123LocaleChar125appEndgamesChessKingAndRookRouteImport.update({
     id: '/endgames/chess/king-and-rook',
@@ -542,10 +552,28 @@ const Char123LocaleChar125appTacticsChessIndexRoute =
     path: '/tactics/chess/',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appTacticsChessDiscoveredAttackRoute =
+  Char123LocaleChar125appTacticsChessDiscoveredAttackRouteImport.update({
+    id: '/tactics/chess/discovered-attack',
+    path: '/tactics/chess/discovered-attack',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appTacticsChessForkRoute =
   Char123LocaleChar125appTacticsChessForkRouteImport.update({
     id: '/tactics/chess/fork',
     path: '/tactics/chess/fork',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appTacticsChessPinRoute =
+  Char123LocaleChar125appTacticsChessPinRouteImport.update({
+    id: '/tactics/chess/pin',
+    path: '/tactics/chess/pin',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appTacticsChessSkewerRoute =
+  Char123LocaleChar125appTacticsChessSkewerRouteImport.update({
+    id: '/tactics/chess/skewer',
+    path: '/tactics/chess/skewer',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 
@@ -612,6 +640,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
   '/{-$locale}/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
   '/{-$locale}/checkmates/chess/scholars-mate': typeof Char123LocaleChar125appCheckmatesChessScholarsMateRoute
+  '/{-$locale}/endgames/chess/king-and-queen': typeof Char123LocaleChar125appEndgamesChessKingAndQueenRoute
   '/{-$locale}/endgames/chess/king-and-rook': typeof Char123LocaleChar125appEndgamesChessKingAndRookRoute
   '/{-$locale}/games/chess/game-of-the-century': typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
   '/{-$locale}/games/chess/immortal-game': typeof Char123LocaleChar125appGamesChessImmortalGameRoute
@@ -622,7 +651,10 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/tactics/chess/discovered-attack': typeof Char123LocaleChar125appTacticsChessDiscoveredAttackRoute
   '/{-$locale}/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
+  '/{-$locale}/tactics/chess/pin': typeof Char123LocaleChar125appTacticsChessPinRoute
+  '/{-$locale}/tactics/chess/skewer': typeof Char123LocaleChar125appTacticsChessSkewerRoute
   '/{-$locale}/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
   '/{-$locale}/checkmates/chess/': typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   '/{-$locale}/openings/chess/': typeof Char123LocaleChar125appOpeningsChessIndexRoute
@@ -688,6 +720,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
   '/{-$locale}/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
   '/{-$locale}/checkmates/chess/scholars-mate': typeof Char123LocaleChar125appCheckmatesChessScholarsMateRoute
+  '/{-$locale}/endgames/chess/king-and-queen': typeof Char123LocaleChar125appEndgamesChessKingAndQueenRoute
   '/{-$locale}/endgames/chess/king-and-rook': typeof Char123LocaleChar125appEndgamesChessKingAndRookRoute
   '/{-$locale}/games/chess/game-of-the-century': typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
   '/{-$locale}/games/chess/immortal-game': typeof Char123LocaleChar125appGamesChessImmortalGameRoute
@@ -698,7 +731,10 @@ export interface FileRoutesByTo {
   '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/tactics/chess/discovered-attack': typeof Char123LocaleChar125appTacticsChessDiscoveredAttackRoute
   '/{-$locale}/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
+  '/{-$locale}/tactics/chess/pin': typeof Char123LocaleChar125appTacticsChessPinRoute
+  '/{-$locale}/tactics/chess/skewer': typeof Char123LocaleChar125appTacticsChessSkewerRoute
   '/{-$locale}/account': typeof Char123LocaleChar125appuserAccountIndexRoute
   '/{-$locale}/checkmates/chess': typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   '/{-$locale}/openings/chess': typeof Char123LocaleChar125appOpeningsChessIndexRoute
@@ -770,6 +806,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/(user)/account/settings': typeof Char123LocaleChar125appuserAccountSettingsRoute
   '/{-$locale}/(app)/(user)/account/subscription': typeof Char123LocaleChar125appuserAccountSubscriptionRoute
   '/{-$locale}/(app)/checkmates/chess/scholars-mate': typeof Char123LocaleChar125appCheckmatesChessScholarsMateRoute
+  '/{-$locale}/(app)/endgames/chess/king-and-queen': typeof Char123LocaleChar125appEndgamesChessKingAndQueenRoute
   '/{-$locale}/(app)/endgames/chess/king-and-rook': typeof Char123LocaleChar125appEndgamesChessKingAndRookRoute
   '/{-$locale}/(app)/games/chess/game-of-the-century': typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
   '/{-$locale}/(app)/games/chess/immortal-game': typeof Char123LocaleChar125appGamesChessImmortalGameRoute
@@ -780,7 +817,10 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/games/xiangqi/dong-xubin-vs-xu-yinchuan': typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   '/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice': typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   '/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin': typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  '/{-$locale}/(app)/tactics/chess/discovered-attack': typeof Char123LocaleChar125appTacticsChessDiscoveredAttackRoute
   '/{-$locale}/(app)/tactics/chess/fork': typeof Char123LocaleChar125appTacticsChessForkRoute
+  '/{-$locale}/(app)/tactics/chess/pin': typeof Char123LocaleChar125appTacticsChessPinRoute
+  '/{-$locale}/(app)/tactics/chess/skewer': typeof Char123LocaleChar125appTacticsChessSkewerRoute
   '/{-$locale}/(app)/(user)/account/': typeof Char123LocaleChar125appuserAccountIndexRoute
   '/{-$locale}/(app)/checkmates/chess/': typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   '/{-$locale}/(app)/openings/chess/': typeof Char123LocaleChar125appOpeningsChessIndexRoute
@@ -851,6 +891,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/account/settings'
     | '/{-$locale}/account/subscription'
     | '/{-$locale}/checkmates/chess/scholars-mate'
+    | '/{-$locale}/endgames/chess/king-and-queen'
     | '/{-$locale}/endgames/chess/king-and-rook'
     | '/{-$locale}/games/chess/game-of-the-century'
     | '/{-$locale}/games/chess/immortal-game'
@@ -861,7 +902,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/tactics/chess/discovered-attack'
     | '/{-$locale}/tactics/chess/fork'
+    | '/{-$locale}/tactics/chess/pin'
+    | '/{-$locale}/tactics/chess/skewer'
     | '/{-$locale}/account/'
     | '/{-$locale}/checkmates/chess/'
     | '/{-$locale}/openings/chess/'
@@ -927,6 +971,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/account/settings'
     | '/{-$locale}/account/subscription'
     | '/{-$locale}/checkmates/chess/scholars-mate'
+    | '/{-$locale}/endgames/chess/king-and-queen'
     | '/{-$locale}/endgames/chess/king-and-rook'
     | '/{-$locale}/games/chess/game-of-the-century'
     | '/{-$locale}/games/chess/immortal-game'
@@ -937,7 +982,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/tactics/chess/discovered-attack'
     | '/{-$locale}/tactics/chess/fork'
+    | '/{-$locale}/tactics/chess/pin'
+    | '/{-$locale}/tactics/chess/skewer'
     | '/{-$locale}/account'
     | '/{-$locale}/checkmates/chess'
     | '/{-$locale}/openings/chess'
@@ -1008,6 +1056,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/(user)/account/settings'
     | '/{-$locale}/(app)/(user)/account/subscription'
     | '/{-$locale}/(app)/checkmates/chess/scholars-mate'
+    | '/{-$locale}/(app)/endgames/chess/king-and-queen'
     | '/{-$locale}/(app)/endgames/chess/king-and-rook'
     | '/{-$locale}/(app)/games/chess/game-of-the-century'
     | '/{-$locale}/(app)/games/chess/immortal-game'
@@ -1018,7 +1067,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/games/xiangqi/dong-xubin-vs-xu-yinchuan'
     | '/{-$locale}/(app)/games/xiangqi/juzhongmi-horse-sacrifice'
     | '/{-$locale}/(app)/games/xiangqi/li-zhiping-vs-lu-qin'
+    | '/{-$locale}/(app)/tactics/chess/discovered-attack'
     | '/{-$locale}/(app)/tactics/chess/fork'
+    | '/{-$locale}/(app)/tactics/chess/pin'
+    | '/{-$locale}/(app)/tactics/chess/skewer'
     | '/{-$locale}/(app)/(user)/account/'
     | '/{-$locale}/(app)/checkmates/chess/'
     | '/{-$locale}/(app)/openings/chess/'
@@ -1499,6 +1551,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appCheckmatesChessScholarsMateRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/endgames/chess/king-and-queen': {
+      id: '/{-$locale}/(app)/endgames/chess/king-and-queen'
+      path: '/endgames/chess/king-and-queen'
+      fullPath: '/{-$locale}/endgames/chess/king-and-queen'
+      preLoaderRoute: typeof Char123LocaleChar125appEndgamesChessKingAndQueenRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/endgames/chess/king-and-rook': {
       id: '/{-$locale}/(app)/endgames/chess/king-and-rook'
       path: '/endgames/chess/king-and-rook'
@@ -1583,11 +1642,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appTacticsChessIndexRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/tactics/chess/discovered-attack': {
+      id: '/{-$locale}/(app)/tactics/chess/discovered-attack'
+      path: '/tactics/chess/discovered-attack'
+      fullPath: '/{-$locale}/tactics/chess/discovered-attack'
+      preLoaderRoute: typeof Char123LocaleChar125appTacticsChessDiscoveredAttackRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/tactics/chess/fork': {
       id: '/{-$locale}/(app)/tactics/chess/fork'
       path: '/tactics/chess/fork'
       fullPath: '/{-$locale}/tactics/chess/fork'
       preLoaderRoute: typeof Char123LocaleChar125appTacticsChessForkRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/tactics/chess/pin': {
+      id: '/{-$locale}/(app)/tactics/chess/pin'
+      path: '/tactics/chess/pin'
+      fullPath: '/{-$locale}/tactics/chess/pin'
+      preLoaderRoute: typeof Char123LocaleChar125appTacticsChessPinRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/tactics/chess/skewer': {
+      id: '/{-$locale}/(app)/tactics/chess/skewer'
+      path: '/tactics/chess/skewer'
+      fullPath: '/{-$locale}/tactics/chess/skewer'
+      preLoaderRoute: typeof Char123LocaleChar125appTacticsChessSkewerRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
   }
@@ -1656,6 +1736,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appLearnIndexRoute: typeof Char123LocaleChar125appLearnIndexRoute
   Char123LocaleChar125appPrintablesIndexRoute: typeof Char123LocaleChar125appPrintablesIndexRoute
   Char123LocaleChar125appCheckmatesChessScholarsMateRoute: typeof Char123LocaleChar125appCheckmatesChessScholarsMateRoute
+  Char123LocaleChar125appEndgamesChessKingAndQueenRoute: typeof Char123LocaleChar125appEndgamesChessKingAndQueenRoute
   Char123LocaleChar125appEndgamesChessKingAndRookRoute: typeof Char123LocaleChar125appEndgamesChessKingAndRookRoute
   Char123LocaleChar125appGamesChessGameOfTheCenturyRoute: typeof Char123LocaleChar125appGamesChessGameOfTheCenturyRoute
   Char123LocaleChar125appGamesChessImmortalGameRoute: typeof Char123LocaleChar125appGamesChessImmortalGameRoute
@@ -1666,7 +1747,10 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute: typeof Char123LocaleChar125appGamesXiangqiDongXubinVsXuYinchuanRoute
   Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute: typeof Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute
   Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute: typeof Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute
+  Char123LocaleChar125appTacticsChessDiscoveredAttackRoute: typeof Char123LocaleChar125appTacticsChessDiscoveredAttackRoute
   Char123LocaleChar125appTacticsChessForkRoute: typeof Char123LocaleChar125appTacticsChessForkRoute
+  Char123LocaleChar125appTacticsChessPinRoute: typeof Char123LocaleChar125appTacticsChessPinRoute
+  Char123LocaleChar125appTacticsChessSkewerRoute: typeof Char123LocaleChar125appTacticsChessSkewerRoute
   Char123LocaleChar125appCheckmatesChessIndexRoute: typeof Char123LocaleChar125appCheckmatesChessIndexRoute
   Char123LocaleChar125appOpeningsChessIndexRoute: typeof Char123LocaleChar125appOpeningsChessIndexRoute
   Char123LocaleChar125appTacticsChessIndexRoute: typeof Char123LocaleChar125appTacticsChessIndexRoute
@@ -1731,6 +1815,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appPrintablesIndexRoute,
     Char123LocaleChar125appCheckmatesChessScholarsMateRoute:
       Char123LocaleChar125appCheckmatesChessScholarsMateRoute,
+    Char123LocaleChar125appEndgamesChessKingAndQueenRoute:
+      Char123LocaleChar125appEndgamesChessKingAndQueenRoute,
     Char123LocaleChar125appEndgamesChessKingAndRookRoute:
       Char123LocaleChar125appEndgamesChessKingAndRookRoute,
     Char123LocaleChar125appGamesChessGameOfTheCenturyRoute:
@@ -1751,8 +1837,14 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appGamesXiangqiJuzhongmiHorseSacrificeRoute,
     Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute:
       Char123LocaleChar125appGamesXiangqiLiZhipingVsLuQinRoute,
+    Char123LocaleChar125appTacticsChessDiscoveredAttackRoute:
+      Char123LocaleChar125appTacticsChessDiscoveredAttackRoute,
     Char123LocaleChar125appTacticsChessForkRoute:
       Char123LocaleChar125appTacticsChessForkRoute,
+    Char123LocaleChar125appTacticsChessPinRoute:
+      Char123LocaleChar125appTacticsChessPinRoute,
+    Char123LocaleChar125appTacticsChessSkewerRoute:
+      Char123LocaleChar125appTacticsChessSkewerRoute,
     Char123LocaleChar125appCheckmatesChessIndexRoute:
       Char123LocaleChar125appCheckmatesChessIndexRoute,
     Char123LocaleChar125appOpeningsChessIndexRoute:

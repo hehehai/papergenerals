@@ -23,7 +23,7 @@ import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
 import { H3, META, PROSE_SM, SUMMARY } from "./typography";
 
 /** A puzzle's board: hint and answer folded under it, and where it comes from. */
-function PuzzleBoard({
+export function PuzzleBoard({
   puzzle,
   title,
   alt,

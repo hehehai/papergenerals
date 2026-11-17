@@ -121,7 +121,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games/chess/opera-game",
-    lastmod: "2026-11-14",
+    lastmod: "2026-11-17",
     changefreq: "yearly",
     priority: 0.6,
     // The move list on the page has this many plies.
@@ -150,7 +150,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games/chess/reti-tartakower",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-17",
     changefreq: "yearly",
     priority: 0.6,
     article: { published: "2026-11-06", plies: 21 },
@@ -215,7 +215,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Third batch (2026-11, threads/33): chess checkmates and endgames.
   {
     path: "/checkmates/chess",
-    lastmod: "2026-11-15",
+    lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -229,7 +229,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/endgames/chess/king-and-rook",
-    lastmod: "2026-11-15",
+    lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -237,14 +237,14 @@ export const SEO_PAGES: SeoPage[] = [
   // Third batch (2026-11, threads/34): chess tactics and openings.
   {
     path: "/tactics/chess",
-    lastmod: "2026-11-14",
+    lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
   },
   {
     path: "/tactics/chess/fork",
-    lastmod: "2026-11-14",
+    lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-14" },
@@ -266,7 +266,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/chess-terms",
-    lastmod: "2026-11-14",
+    lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -304,6 +304,35 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-06",
     changefreq: "yearly",
     priority: 0.3,
+  },
+  // Fourth batch B (threads/50.md): pin, skewer, discovered attack, king and queen.
+  {
+    path: "/tactics/chess/pin",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-17" },
+  },
+  {
+    path: "/tactics/chess/skewer",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-17" },
+  },
+  {
+    path: "/tactics/chess/discovered-attack",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.6,
+    article: { published: "2026-11-17" },
+  },
+  {
+    path: "/endgames/chess/king-and-queen",
+    lastmod: "2026-11-17",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-17" },
   },
 ];
 

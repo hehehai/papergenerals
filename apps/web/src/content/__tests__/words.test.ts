@@ -33,6 +33,10 @@ import chessTerms from "@/components/features/content/chess-terms.content";
 import chessForKids from "@/components/features/content/chess-for-kids.content";
 import pieceValues from "@/components/features/content/piece-values.content";
 import cheatSheet from "@/components/features/printables/cheat-sheet.content";
+import tacticsPin from "@/components/features/content/tactics-pin.content";
+import tacticsSkewer from "@/components/features/content/tactics-skewer.content";
+import tacticsDiscovered from "@/components/features/content/tactics-discovered.content";
+import kingAndQueen from "@/components/features/content/king-and-queen.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -95,6 +99,11 @@ const DICTS = {
   chessForKids,
   pieceValues,
   cheatSheet,
+  // 第四批 B (threads/50.md)
+  tacticsPin,
+  tacticsSkewer,
+  tacticsDiscovered,
+  kingAndQueen,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -224,6 +233,24 @@ ANCHORS["/printables/chess-cheat-sheet"] = new Set([
   "chess",
   "xiangqi",
   ...cheatSheet.content.sections.map((s) => s.id),
+]);
+// 第四批 B (threads/50.md)
+for (const [path, dict] of [
+  ["/tactics/chess/pin", tacticsPin],
+  ["/tactics/chess/skewer", tacticsSkewer],
+  ["/tactics/chess/discovered-attack", tacticsDiscovered],
+] as const)
+  ANCHORS[path] = new Set([
+    "puzzles",
+    "quick-answers",
+    "next",
+    ...dict.content.sections.map((s) => s.id),
+    ...dict.content.puzzles.map((p) => p.id),
+  ]);
+ANCHORS["/endgames/chess/king-and-queen"] = new Set([
+  "quick-answers",
+  "next",
+  ...kingAndQueen.content.sections.map((s) => s.id),
 ]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
