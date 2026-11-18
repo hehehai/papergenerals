@@ -173,8 +173,8 @@ const gamesPage = {
             en: "Xiangqi also has famous positions that don't start from the opening at all: composed endgames, set up on the board. The best known is **Seven Stars Gathering**, passed down since the Qing dynasty and counted among the “four great street endgames”.",
           }),
           t({
-            zh: "它的名字来自棋盘上红黑双方各有七个子，就像七颗星。清代的好几本棋谱都收了它，局名略有不同。",
-            en: "It is named for the seven pieces each side has on the board, like seven stars. Several Qing-dynasty books include it, under slightly different names.",
+            zh: "它的名字来自棋盘上红黑双方各有七个子，就像七颗星。清代的好几本棋谱都收了它，局名略有不同。这些古谱是怎么来的，见[中国象棋的历史](/history-of-xiangqi#books)。",
+            en: "It is named for the seven pieces each side has on the board, like seven stars. Several Qing-dynasty books include it, under slightly different names. The story of those old books is in [the history of xiangqi](/history-of-xiangqi#books).",
           }),
           t({
             zh: "这个局面看上去红方马上就能赢，其实处处是陷阱，走错一步反而会被将死。以前街头常有人摆出这类残局，引过路的人下注，所以叫「江湖残局」——看着容易，其实很难赢，遇到了可千万别上当。双方都走对的话，通常是和棋——这种棋太深，我们这里只讲故事，不演全解。",

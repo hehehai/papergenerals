@@ -162,6 +162,10 @@ const xiangqiVsChessPage = {
             zh: "能确定的是：现在能找到的、讲到象棋走法的最早记载出自唐朝（牛僧孺《玄怪录》里的《岑顺》），那时的象棋和今天还不完全一样，到南宋才基本定型。棋盘中间的「楚河　汉界」，常被拿来讲秦末楚汉相争的故事。",
             en: "What is certain: the oldest surviving account of how the pieces moved comes from a Tang-dynasty story (“Cen Shun” in Niu Sengru's Xuanguai lu). The game then was not quite today's; it took its present form by the Southern Song dynasty. And the words in the river, 楚河 漢界 (“Chu River, Han Border”), recall the war between the states of Chu and Han over 2,000 years ago.",
           }),
+          t({
+            zh: "两种棋各自的故事——印度的恰图兰卡怎么变成国际象棋，唐朝的故事、宋朝的炮和河怎么变成象棋，还有「谁更早」的不同看法——写在[国际象棋的历史](/history-of-chess)和[中国象棋的历史](/history-of-xiangqi)里。",
+            en: "Each game's own story — how India's chaturanga became chess, and how a Tang-dynasty tale, Song-era cannons and a river became xiangqi, with the different views on which came first — is told in [the history of chess](/history-of-chess) and [the history of xiangqi](/history-of-xiangqi).",
+          }),
         ],
       },
       {

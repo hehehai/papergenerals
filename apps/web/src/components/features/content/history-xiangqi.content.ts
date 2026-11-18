@@ -50,8 +50,8 @@ const historyXiangqiPage = {
             en: "About 2,300 years ago",
           }),
           title: t({
-            zh: "书里第一次出现「象棋」两个字",
-            en: "The word “xiangqi” first appears",
+            zh: "古书里出现「象棋」两个字",
+            en: "The word “xiangqi” in an old poem",
           }),
           text: t({
             zh: "《楚辞》里写到「象棋」——说的是象牙做的棋子，玩的是另一种游戏「六博」。",
@@ -222,12 +222,12 @@ const historyXiangqiPage = {
           en: "**The oldest description of how the pieces moved is in a ghost story** written by Niu Sengru, a government minister of the Tang dynasty (618–907), China's golden age of poetry, about 1,200 years ago. It was later copied into a huge collection of tales, the Taiping Guangji.",
         }),
         t({
-          zh: "故事是这样的：一个叫岑顺的书生住进一座没人要的旧宅子。半夜，他听见战鼓咚咚响。墙根下的**老鼠洞变成了一座城门**，城里冲出几百个只有几寸高、穿着盔甲的小兵小马，两支军队摆好了阵。军师喊道：「天马斜飞度三止，上将横行系四方，辎车直入无回翔，六甲次第不乖行」——天马斜着飞，走过三格就停；上将左右走，管着四方；辎车一直往前冲，不能回头；步兵一个挨一个，规规矩矩。鼓一响，两边各有一匹马斜着走出三步；鼓再响，各有一个步兵横走一步……",
-          en: "Here's the story. A young scholar named Cen Shun moves into an empty old house. At midnight he hears war drums. **A mouse hole in the wall turns into a city gate**, and out march hundreds of tiny soldiers and horses in armour, only a few inches tall. Two armies line up. Their adviser calls out the rules of battle: the heavenly horse flies slantwise and stops after three; the general moves sideways and guards all four directions; the chariots charge straight ahead and never turn back; the foot soldiers keep in line. The drum sounds — on each side a horse leaps three steps slantwise. The drum sounds again — a foot soldier steps sideways…",
+          zh: "故事是这样的：一个叫岑顺的书生住进一座没人要的旧宅子。半夜，他听见战鼓咚咚响。墙根下的**老鼠洞变成了一座城门**，城里冲出几百个只有几寸高、穿着盔甲的小兵小马，两支军队摆好了阵。军师喊道：「天马斜飞度三止，上将横行系四方，辎车直入无回翔，六甲次第不乖行」——天马斜着飞，走过三格就停；上将左右走，管着四方；辎车一直往前冲，不能回头；步兵一个挨一个，规规矩矩。鼓一响，两边各有一匹马斜着走了三尺就停下；鼓再响，各有一个步兵横着走了一尺……",
+          en: "Here's the story. A young scholar named Cen Shun moves into an empty old house. At midnight he hears war drums. **A mouse hole in the wall turns into a city gate**, and out march hundreds of tiny soldiers and horses in armour, only a few inches tall. Two armies line up. Their adviser calls out the rules of battle: the heavenly horse flies slantwise and stops after three; the general moves sideways and guards all four directions; the chariots charge straight ahead and never turn back; the foot soldiers keep in line. The drum sounds — on each side a horse leaps slantwise three feet and stops. The drum sounds again — a foot soldier steps one foot sideways…",
         }),
         t({
-          zh: "后来家里人挖开那面墙，下面原来是一座古墓，里面有一副棋盘，上面摆满了金铜做的小马。岑顺这才明白：他每天晚上看的「打仗」，就是**象戏**。故事最后说，这事发生在宝应元年，也就是公元 762 年。",
-          en: "In the end his family digs under the wall and finds an ancient tomb. Inside is a game board covered with little horses of gold and bronze. Only then does Cen Shun understand: the battles he watched every night were a game of **xiangxi**. The story says it all happened in the year 762.",
+          zh: "后来家里人在屋里往下挖，挖到八九尺深，原来下面是一座古墓，里面有一副棋盘，上面摆满了金铜做的小马。大家这才明白：岑顺每天晚上看的「打仗」，就是**象戏**。故事最后说，这事发生在宝应元年，也就是公元 762 年。",
+          en: "In the end his family digs down into the floor of his room and finds an ancient tomb. Inside is a game board covered with little horses of gold and bronze. Only then do they understand: the battles Cen Shun watched every night were a game of **xiangxi**. The story says it all happened in the year 762.",
         }),
         t({
           zh: "**这是一篇小说，不是真事。**可写小说的人要让读者看得懂，所以它告诉我们：那时候的人已经熟悉一种有将、马、车、步兵的棋。马斜着走，和今天的「马走日」很像；车却只能往前，不能后退，和今天不一样；故事里也没有说到炮。后人常把这种棋叫「宝应象棋」。德国棋史学者巴纳沙克（Peter Banaschak）也认为，《玄怪录》是讲象棋的第一份真正的史料。",
@@ -246,8 +246,8 @@ const historyXiangqiPage = {
           en: "**In the Song dynasty (960–1279), about 750 to 1,050 years ago, xiangqi grew into almost exactly today's game — and everyone, from street sellers to the emperor's court, played it.**",
         }),
         t({
-          zh: "**北宋（大约 950 年前）。**学者程颢写过一首《象戏》诗：「车马尚存周战法……中军八面将军重，河外尖斜步卒轻」——车和马还保留着古代打仗的样子，将军坐在中间最要紧，过了河的步卒斜着、轻快地往前冲。诗里已经有了**河**。同一时期还有人在棋里加了**炮**。那时的「炮」不是用火药的大炮，而是**抛石头的投石机**，所以老式棋子上的「砲」字是石字旁。这也说明了炮为什么要「隔山打牛」：石头是从别人头顶上飞过去的。",
-          en: "**About 950 years ago**, the scholar Cheng Hao wrote a poem called “The Xiang Game”: the chariots and horses still fight in the old way, the general sits in the middle where he matters most, and the foot soldiers “beyond the river” dash ahead. **There is a river on the board.** Around the same time, a new piece joined the game: the **cannon**. In those days it wasn't a gun with gunpowder but a **catapult that threw stones** — the old way of writing its name even contains the sign for “stone”. That's why the cannon captures by jumping over a piece: the stone flies over everyone's heads!",
+          zh: "**北宋（大约 950 年前）。**学者程颢写过一首《象戏》诗：「车马尚存周战法……中军八面将军重，河外尖斜步卒轻」——诗里有按古代打法走的车和马，有坐镇中军、最要紧的将军，还有「河外」的步卒。棋盘上已经有了**河**。同一时期还有人在棋里加了**炮**。那时的「炮」不是用火药的大炮，而是**抛石头的投石机**，所以老式棋子上的「砲」字是石字旁。这也说明了炮为什么要「隔山打牛」：石头是从别人头顶上飞过去的。",
+          en: "**About 950 years ago**, the scholar Cheng Hao wrote a poem called “The Xiang Game”: the chariots and horses still fight in the old way, the general sits in the middle where he matters most, and there are foot soldiers “beyond the river”. **There is a river on the board.** Around the same time, a new piece joined the game: the **cannon**. In those days it wasn't a gun with gunpowder but a **catapult that threw stones** — one old way of writing its name even contains the sign for “stone”. That's why the cannon captures by jumping over a piece: the stone flies over everyone's heads!",
         }),
         t({
           zh: "**南宋（大约 800 年前）。**诗人刘克庄写了一首《象弈》，里面说「屹然两国立，限以大河界」「三十二子者，一一具变态」「远砲勿虚发」——两个国家隔着一条大河对峙，**32 个子**各有各的变化，远处的炮别乱放。32 个子、一条河、会打炮，和今天一模一样。",
@@ -255,7 +255,7 @@ const historyXiangqiPage = {
         }),
         t({
           zh: "**你知道吗？**南宋的都城临安（今天的杭州）热闹极了。一本记录临安生活的书《武林旧事》里，街上的小买卖有卖「象棋」的，和卖风筝、卖弹弓的挤在一起；宫里还有专门陪皇帝下棋的「棋待诏」，名单里有十位象棋高手，其中一位是女棋手**沈姑姑**。",
-          en: "**Did you know?** The Southern Song capital, Lin'an (today's Hangzhou), was a bustling city. A book about life there, Old Stories of Wulin, lists the things sold in its streets: chess sets were sold right next to kites and catapult toys. The palace even had official chess players to play with the emperor; the list includes ten xiangqi masters, and one of them is a woman, **Aunt Shen**.",
+          en: "**Did you know?** The Southern Song capital, Lin'an (today's Hangzhou), was a bustling city. A book about life there, Old Stories of Wulin, lists the things sold in its streets: chess sets were sold right next to kites and slingshots. The palace even had official chess players to play with the emperor; its list includes ten xiangqi masters, and one of them is a woman, listed as **Aunt Shen**.",
         }),
         t({
           zh: "南宋末年陈元靓编的《事林广记》里，留下了现在能看到的最早的完整象棋棋谱。棋盘上每个点、每条线是怎么回事，可以看[象棋规则](/rules/xiangqi)。",
@@ -306,8 +306,8 @@ const historyXiangqiPage = {
           en: "**History:** About 2,200 years ago, after China's first empire (the Qin) fell, two leaders fought to rule the country: Xiang Yu of the state of Chu and Liu Bang of the state of Han. According to the Records of the Grand Historian, in 203 BC they agreed to split the land along a canal called the Hong Canal — the west for Han, the east for Chu. Liu Bang won in the end and founded the Han dynasty. That is why the river on a xiangqi board is often labelled 楚河 漢界, “Chu River, Han Border”.",
         }),
         t({
-          zh: "**传说：**民间流传，汉朝大将韩信被关进牢里，想写兵书又不让写，就发明了一种「纸上谈兵」的游戏教狱卒玩，这就是象棋。这个故事很好听，18 世纪就被欧洲人写进了书里；1998 年还有一位学者李大卫（David H. Li）写书，认为韩信在公元前 204 到前 203 年的冬天发明了象棋的雏形。可是**没有任何古书或文物能证明**：讲到象棋怎么走的最早记载，比韩信晚了将近一千年。研究棋史的学者巴纳沙克说，这个说法「几乎没有任何根据」。所以我们说它是传说。",
-          en: "**Legend:** A popular story says that Han Xin, a brilliant general who helped Liu Bang win, invented xiangqi while locked in prison, to teach his guards a game of war on paper. Europeans were already writing this story down in the 1700s, and in 1998 a writer named David H. Li published a book arguing that Han Xin created an early form of the game in the winter of 204–203 BC. But **no old book or object proves it**: the first account of how the pieces moved comes almost a thousand years after Han Xin. The chess historian Peter Banaschak said the idea is “based on virtually nothing”. So we call it a legend.",
+          zh: "**传说：**民间流传，汉朝大将韩信被关进牢里，想写兵书又不让写，就发明了一种「纸上谈兵」的游戏教狱卒玩，这就是象棋。「韩信发明象棋」的说法流传很久，18 世纪就有欧洲人把它记进了书里；1998 年还有一位学者李大卫（David H. Li）写书，认为韩信在公元前 204 到前 203 年的冬天发明了象棋的雏形。可是**没有任何古书或文物能证明**：讲到象棋怎么走的最早记载，比韩信晚了将近一千年。研究棋史的学者巴纳沙克说，这个说法「几乎没有任何根据」。所以我们说它是传说。",
+          en: "**Legend:** A popular story says that Han Xin, a brilliant general who helped Liu Bang win, invented xiangqi while locked in prison, to teach his guards a game of war on paper. Europeans were already writing down that Han Xin invented the game in the 1700s, and in 1998 a writer named David H. Li published a book arguing that Han Xin created an early form of the game in the winter of 204–203 BC. But **no old book or object proves it**: the first account of how the pieces moved comes almost a thousand years after Han Xin. The chess historian Peter Banaschak said the idea is “based on virtually nothing”. So we call it a legend.",
         }),
         t({
           zh: "**你知道吗？**「楚河汉界」这四个字写在棋盘上，可能比你想的晚得多。古象棋谱收藏家刘国斌考证，这四个字是 20 世纪二三十年代才出现在棋盘上的——这是他一个人的研究，我们还没找到别的证据，所以只能说「有人这么考证」。",
@@ -350,12 +350,12 @@ const historyXiangqiPage = {
           en: "**In the last hundred years xiangqi gained national and world championships — and now you can play it online and study it with computers.**",
         }),
         t({
-          zh: "1956 年，下棋被正式算作一项体育运动。同一年年底，北京举行了第一届全国象棋锦标赛，冠军是广东的杨官璘。1960 年，上海一个 15 岁的少年**胡荣华**第一次参加全国比赛就拿了冠军，后来一口气拿了十次，人称「十连霸」。今天的大师们下的棋，可以看我们的名局：[李智屏对吕钦](/games/xiangqi/li-zhiping-vs-lu-qin)。",
-          en: "In 1956, board games were officially recognised as a sport in China, and that December the first national xiangqi championship was held in Beijing; the winner was Yang Guanlin from Guangdong. In 1960 a 15-year-old from Shanghai, **Hu Ronghua**, won the national title the very first time he played — and went on to win it ten times in a row. To see how modern masters play, try our famous game [Li Zhiping vs Lü Qin](/games/xiangqi/li-zhiping-vs-lu-qin).",
+          zh: "1956 年，下棋被正式算作一项体育运动。同一年年底，北京举行了第一届全国象棋锦标赛，冠军是广东的杨官璘。1960 年，上海一个 15 岁的少年**胡荣华**第一次参加全国比赛就拿了冠军，到 1979 年一共拿了十次全国冠军（有一次是和杨官璘并列），人称「十连霸」。今天的大师们下的棋，可以看我们的名局：[李智屏对吕钦](/games/xiangqi/li-zhiping-vs-lu-qin)。",
+          en: "In 1956, board games were officially recognised as a sport in China, and that December the first national xiangqi championship was held in Beijing; the winner was Yang Guanlin from Guangdong. In 1960 a 15-year-old from Shanghai, **Hu Ronghua**, won the national title the very first time he played — and by 1979 he had won it ten times (once shared with Yang Guanlin). To see how modern masters play, try our famous game [Li Zhiping vs Lü Qin](/games/xiangqi/li-zhiping-vs-lu-qin).",
         }),
         t({
-          zh: "象棋也走出了中国。1990 年，第一届世界象棋锦标赛在新加坡举行，之后大约每两年一次；2008 年北京第一届世界智力运动会、2010 年广州亚运会和 2023 年杭州亚运会都有象棋比赛。欧洲、美洲很多国家也有自己的象棋协会。",
-          en: "Xiangqi has travelled far beyond China. The first World Xiangqi Championship was held in Singapore in 1990, and roughly every two years since. Xiangqi was part of the first World Mind Sports Games in Beijing in 2008 and of the Asian Games in Guangzhou (2010) and Hangzhou (2023). Many countries in Europe and the Americas now have their own xiangqi associations.",
+          zh: "象棋也走出了中国。1990 年，第一届世界象棋锦标赛在新加坡举行，之后大约每两年一次；2008 年北京第一届世界智力运动会、2010 年广州亚运会和 2023 年杭州亚运会都有象棋比赛。欧洲很多国家也有自己的象棋协会。",
+          en: "Xiangqi has travelled far beyond China. The first World Xiangqi Championship was held in Singapore in 1990, and roughly every two years since. Xiangqi was part of the first World Mind Sports Games in Beijing in 2008 and of the Asian Games in Guangzhou (2010) and Hangzhou (2023). Many European countries now have their own xiangqi associations.",
         }),
         t({
           zh: "今天，住在不同国家的爷爷和孙子也能在网上下一盘。电脑也成了好老师：免费开源的象棋程序 **Pikafish**（从国际象棋程序 Stockfish 改过来的）和「**象棋云库**」能告诉你一步棋好不好。我们网站说「这步棋好不好」时，用的就是它们。想马上下一盘，可以[和电脑下](/ai)。",
@@ -395,8 +395,8 @@ const historyXiangqiPage = {
             en: "What do the neighbours' versions look like?",
           }),
           text: t({
-            zh: "**越南**人下的「将棋」（cờ tướng）和中国象棋几乎一样，棋子上也常写汉字。**朝鲜半岛**的「将棋」（장기）是从象棋变来的：棋盘也是 9×10，可中间**没有河**，帅、将一开始站在九宫正中间，棋子是八角形的，两个王上常写着「漢」和「楚」。**日本的将棋**差别更大：棋盘 9×9，吃掉的子还能放回棋盘给自己用。将棋和象棋是什么关系，学者说法不一：有人认为它经过中国或朝鲜传到日本，也有人认为它更接近东南亚（比如泰国）的棋。",
-            en: "In **Vietnam**, people play cờ tướng, which is almost the same game as xiangqi; the pieces often still carry Chinese characters. **Korea's** janggi grew out of xiangqi: the board is 9 by 10 too, but there is **no river**, each General starts in the very centre of its palace, the pieces are octagons, and the two Generals are often labelled 漢 (Han) and 楚 (Chu). **Japan's** shogi is more different: a 9 by 9 board, and captured pieces can be dropped back onto the board on your side! How shogi is related to xiangqi is debated: some say it reached Japan through China or Korea, others that it is closer to the chess of Southeast Asia, such as Thailand's.",
+            zh: "**越南**的 cờ tướng（意思是「将军的棋」）和中国象棋几乎一样，棋子上也常写汉字。**朝鲜半岛**的「将棋」（장기）是从象棋变来的：棋盘也是 9×10，可中间**没有河**，帅、将一开始站在九宫正中间，棋子是八角形的，两个王上常写着「漢」和「楚」。**日本的将棋**差别更大：棋盘 9×9，吃掉的子还能放回棋盘给自己用。将棋和象棋是什么关系，学者说法不一：有人认为它经过中国或朝鲜传到日本，也有人认为它更接近东南亚（比如泰国）的棋。",
+            en: "In **Vietnam**, people play cờ tướng (“the general's game”), which is almost the same game as xiangqi; the pieces often still carry Chinese characters. **Korea's** janggi grew out of xiangqi: the board is 9 by 10 too, but there is **no river**, each General starts in the very centre of its palace, the pieces are octagons, and the two Generals are often labelled 漢 (Han) and 楚 (Chu). **Japan's** shogi is more different: a 9 by 9 board, and captured pieces can be dropped back onto the board on your side! How shogi is related to xiangqi is debated: some say it reached Japan through China or Korea, others that it is closer to the chess of Southeast Asia, such as Thailand's.",
           }),
         },
       ],
