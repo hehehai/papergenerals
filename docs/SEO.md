@@ -49,6 +49,12 @@
 | `/tactics/chess/discovered-attack` | 国际象棋闪击和双将：一步出两个威胁   | Discovered Attack, Check & Double Check    | `learn` | + **Article**、BreadcrumbList（… › 国际象棋战术 › 闪击）             | 整页 + 3 张图 + 5 道「试一试」+ 快问快答                       |
 | `/endgames/chess/king-and-queen`   | 国际象棋王后杀单王：四步将死，别逼和 | How to Checkmate with King and Queen       | `learn` | + **Article**、BreadcrumbList                                        | 整页 + 7 张图 + 回放 + 3 道「试一试」+ 3 个练习局面 + 快问快答 |
 
+国际象棋的历史（2026-11-18，项目 threads/57.md）：
+
+| 页面                | 标题（中）                           | 标题（英）                                 | 分享图  | 结构化数据                                          | 正文                                                                       |
+| ------------------- | ------------------------------------ | ------------------------------------------ | ------- | --------------------------------------------------- | -------------------------------------------------------------------------- |
+| `/history-of-chess` | 国际象棋的历史：谁发明的？讲给孩子听 | Who invented chess? Chess history for kids | `learn` | + **Article**、BreadcrumbList（首页 › 学下棋 › 页） | 整页 + 时间轴 + 4 张图 + 1475 年对局回放 + 1 道「试一试」+ 快问快答 + 出处 |
+
 每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3），以及两个图标：`/favicon.svg` 和 `/favicon.ico`（16 / 32 / 48 px，给必应、RSS 阅读器和老浏览器；由 `favicon.svg` 生成：`node scripts/pwa-icons.mjs --favicon`）。
 
 **不进搜索的页面**（`noindex, nofollow`，没有 canonical / hreflang；同时在 `robots.txt` 里 `Disallow`）：房间 `/r/CODE`（分享图 `room`，标题带房间号）、登录注册和账号（`/signin` `/signup` `/forget-password` `/reset-password` `/verify-email` `/account/*` `/feedback`）、`/prices`（隐藏）、404、`/offline`、`/dev/*`、`/panel`。登记在 `NOINDEX_PREFIXES`。
