@@ -30,6 +30,7 @@ import { thirdBatchCFull, thirdBatchCLinks } from "./llms-third-c";
 import { fourthBatchAFull, fourthBatchALinks } from "./llms-fourth-a";
 import { fourthBatchBFull, fourthBatchBLinks } from "./llms-fourth-b";
 import { fourthBatchCFull, fourthBatchCLinks } from "./llms-fourth-c";
+import { historyChessFull, historyChessLinks } from "./llms-history-chess";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -180,6 +181,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...fourthBatchALinks(locale),
     ...fourthBatchBLinks(locale),
     ...fourthBatchCLinks(locale).guides,
+    ...historyChessLinks(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -714,6 +716,7 @@ function families(locale: AppLocale): string[] {
     ...thirdBatchCFull(locale, colon),
     ...fourthBatchAFull(locale, colon),
     ...fourthBatchCFull(locale, colon),
+    ...historyChessFull(locale, colon),
   ];
 }
 

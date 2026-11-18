@@ -134,8 +134,8 @@ const castlingPage = {
             en: "After castling, keep an eye on your king: don't push the three pawns in front of it without a reason, or the enemy queen and rooks may come through; but if none of them ever moves, watch out for the [back-rank mate](/checkmates/chess#back-rank-mate).",
           }),
           t({
-            zh: "**易位是怎么来的？**按维基百科「王车易位」和「国际象棋规则」两个条目的说法，它来自中世纪的「王跳」：王第一次走的时候可以跳两格。14–15 世纪的欧洲已经有这种走法，17 世纪才定成今天的样子；意大利有些地方一直到 19 世纪后期还用别的易位规则。",
-            en: "**Where does castling come from?** According to Wikipedia's “Castling” and “Rules of chess” articles, it grew out of the medieval “king's leap”, when a king could jump two squares on its first move. Something like it was played in Europe by the 14th–15th centuries, it took its present form in the 17th century, and parts of Italy kept other castling rules until the late 19th century.",
+            zh: "**易位是怎么来的？**按维基百科「王车易位」和「国际象棋规则」两个条目的说法，它来自中世纪的「王跳」：王第一次走的时候可以跳两格。14–15 世纪的欧洲已经有这种走法，17 世纪才定成今天的样子；意大利有些地方一直到 19 世纪后期还用别的易位规则。国际象棋其他规则是怎么一点点变成今天这样的，见[国际象棋的历史](/history-of-chess#rules)。",
+            en: "**Where does castling come from?** According to Wikipedia's “Castling” and “Rules of chess” articles, it grew out of the medieval “king's leap”, when a king could jump two squares on its first move. Something like it was played in Europe by the 14th–15th centuries, it took its present form in the 17th century, and parts of Italy kept other castling rules until the late 19th century. How the other rules grew into today's chess is told in [the history of chess](/history-of-chess#rules).",
           }),
         ],
       },

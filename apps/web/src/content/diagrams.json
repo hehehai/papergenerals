@@ -419,6 +419,36 @@
     "height": 600,
     "hash": "00876da80ef46391"
   },
+  "history-love-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "aa734f48cb84533a"
+  },
+  "history-new-bishop": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "8edb4e397531bd1b"
+  },
+  "history-new-queen": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1fb91fcac2724045"
+  },
+  "history-old-bishop": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "2e834c0e7a8b5aff"
+  },
+  "history-old-queen": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7aee04859609848f"
+  },
   "immortal-game-bd6": {
     "variant": "chess",
     "width": 600,

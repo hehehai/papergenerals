@@ -93,7 +93,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/rules/chess",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -114,7 +114,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.7,
     collection: { published: "2026-11-06", of: "games" },
@@ -273,7 +273,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/chess-for-kids",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-14" },
@@ -289,14 +289,14 @@ export const SEO_PAGES: SeoPage[] = [
   // 第四批 A (threads/49.md): one chess rule per page.
   {
     path: "/rules/chess/castling",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-17" },
   },
   {
     path: "/rules/chess/en-passant",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-17" },
@@ -377,6 +377,14 @@ export const SEO_PAGES: SeoPage[] = [
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-17" },
+  },
+  // History (threads/57.md): the history of chess.
+  {
+    path: "/history-of-chess",
+    lastmod: "2026-11-18",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-18" },
   },
 ];
 

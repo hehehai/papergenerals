@@ -32,6 +32,7 @@ export type Byline =
   | "tablebase"
   | "puzzles"
   | "research"
+  | "history"
   | "plain";
 
 export interface Crumb {

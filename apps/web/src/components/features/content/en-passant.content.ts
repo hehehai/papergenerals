@@ -125,8 +125,8 @@ const enPassantPage = {
             en: "In early chess a pawn could only ever move one square. Somewhere between the 13th and 16th centuries, to speed games up, European players let a pawn move two squares on its first move. But then a pawn could skip past the square an enemy pawn guards and slip by unchallenged. En passant closes that loophole: **the extra step can't be used to dodge a capture.**",
           }),
           t({
-            zh: "不过各地接受得有早有晚。16 世纪西班牙棋手鲁伊·洛佩斯的书里已经写到它；意大利很多地方长期没有这条规则，直到 19 世纪后期才改用和别处一样的规则。（这段历史综合了维基百科「吃过路兵」条目和 Chess.com 的「En Passant」词条。）",
-            en: "It wasn't accepted everywhere at once. The 16th-century Spanish master Ruy López already writes about it, while in Italy many players went without it for centuries, until Italy adopted the rules used elsewhere in the late 1800s. (This history combines Wikipedia's “En passant” article and Chess.com's “En Passant” page.)",
+            zh: "不过各地接受得有早有晚。16 世纪西班牙棋手鲁伊·洛佩斯的书里已经写到它；意大利很多地方长期没有这条规则，直到 19 世纪后期才改用和别处一样的规则。（这段历史综合了维基百科「吃过路兵」条目和 Chess.com 的「En Passant」词条。）更早的故事——古代的后和象有多弱、「疯狂的后」怎么让棋变快——见[国际象棋的历史](/history-of-chess)。",
+            en: "It wasn't accepted everywhere at once. The 16th-century Spanish master Ruy López already writes about it, while in Italy many players went without it for centuries, until Italy adopted the rules used elsewhere in the late 1800s. (This history combines Wikipedia's “En passant” article and Chess.com's “En Passant” page.) For the older story — how weak the medieval queen and bishop were, and how the “mad queen” sped the game up — see [the history of chess](/history-of-chess).",
           }),
           t({
             zh: "因为很多人不知道这条规则，网上下棋的网站常常收到「对方的兵怎么吃掉了旁边的兵，是不是出 bug 了」的投诉。现在你知道了，下次就不会被吓一跳。",

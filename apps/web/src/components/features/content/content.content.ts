@@ -73,6 +73,13 @@ const contentUi = {
           en: "By {{name}} · every study checked against its published abstract or full text, puzzles with our move generator",
         })
       ),
+      // history pages (history of chess / xiangqi): facts checked against two sources
+      history: insert(
+        t({
+          zh: "作者 {{name}} · 历史事实都对照过至少两个来源",
+          en: "By {{name}} · every historical fact checked against at least two sources",
+        })
+      ),
     },
     bylinePlain: insert(t({ zh: "作者 {{name}}", en: "By {{name}}" })),
     toc: t({ zh: "这一页讲什么", en: "On this page" }),

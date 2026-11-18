@@ -159,6 +159,10 @@ const gamesPage = {
             zh: "**换你来下。**回放到任何一步，都可以点「从这个局面和电脑接着下」，看看你能不能像高手一样赢下来。",
             en: "**Take over.** At any move of the replay, press “Play on from here against the computer” and see whether you can win it like the master did.",
           }),
+          t({
+            zh: "**还想看更老的棋？**目前已知最早按今天的规则下的一盘棋，是大约 1475 年写在一首西班牙诗里的，可以在[国际象棋的历史](/history-of-chess#mad-queen)里回放。",
+            en: "**Want an even older game?** The oldest known game played with today's queen and bishop was written into a Spanish poem around 1475; you can replay it on [the history of chess](/history-of-chess#mad-queen).",
+          }),
         ],
       },
       {

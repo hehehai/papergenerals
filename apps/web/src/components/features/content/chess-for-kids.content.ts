@@ -290,8 +290,8 @@ const chessForKidsPage = {
       }),
       paragraphs: [
         t({
-          zh: "会了国际象棋，再学中国象棋会快很多：很多棋子是「亲戚」。给孩子的象棋入门在[少儿象棋入门](/xiangqi-for-kids)，两种棋的区别在[这一页](/xiangqi-vs-chess)。",
-          en: "Once chess clicks, xiangqi comes quickly — many pieces are relatives. Our [xiangqi for kids](/xiangqi-for-kids) guide is the twin of this page, and [xiangqi vs chess](/xiangqi-vs-chess) sets out the differences.",
+          zh: "会了国际象棋，再学中国象棋会快很多：很多棋子是「亲戚」。给孩子的象棋入门在[少儿象棋入门](/xiangqi-for-kids)，两种棋的区别在[这一页](/xiangqi-vs-chess)。孩子想听国际象棋 1500 年的故事（古代的后只能走一格！），看[国际象棋的历史](/history-of-chess)。",
+          en: "Once chess clicks, xiangqi comes quickly — many pieces are relatives. Our [xiangqi for kids](/xiangqi-for-kids) guide is the twin of this page, and [xiangqi vs chess](/xiangqi-vs-chess) sets out the differences. For the 1,500-year story of chess (the old queen could only move one square!), read [the history of chess](/history-of-chess).",
         }),
         t({
           zh: "给家长的更多建议（屏幕时间、网站的安全设置）在[家长指南](/for-parents)；下棋对孩子有什么好处、研究怎么说，见[下棋对孩子的好处](/benefits-of-chess)。",

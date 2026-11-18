@@ -24,6 +24,7 @@ import { RULE_TOPIC_FIGURES } from "./rules/topic-pages";
 import { LINE_FIGURES } from "./tactics/lines";
 import { KQK_ALL_FIGURES } from "./endgames/king-and-queen";
 import { XIANGQI_PIECES_FIGURES } from "./xiangqi-pieces";
+import { HISTORY_CHESS_FIGURES } from "./history-chess";
 
 export { FAMOUS_GAMES };
 
@@ -65,6 +66,8 @@ export const ALL_FIGURES: Figure[] = [
   ...KQK_ALL_FIGURES,
   // 第四批 C (threads/51.md): xiangqi pieces (benefits-of-chess reuses checkmate puzzles)
   ...XIANGQI_PIECES_FIGURES,
+  // History (threads/57.md): old vs new queen and bishop, the 1475 mate
+  ...HISTORY_CHESS_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>
