@@ -18,7 +18,7 @@ import { BoardIsland } from "./board-island";
 import { XiangqiIcon } from "./piece-icons";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { Paragraphs, Rich } from "./rich-text";
-import { H3, H4, META, PROSE, PROSE_SM, SUMMARY } from "./typography";
+import { H3, H4, PROSE, PROSE_SM, SUMMARY } from "./typography";
 
 const PATH = "/history-of-xiangqi";
 
@@ -42,12 +42,12 @@ function Timeline() {
               className="dd-focus group block flex-1 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.18)] bg-white/70 px-4 py-3 transition-colors hover:border-crayon-red sm:px-5"
               href={`#${stop.section}`}
             >
-              <p className={`${META} font-medium text-crayon-red`}>{w.when}</p>
+              <p className="font-medium font-read text-[0.95rem] text-crayon-red md:text-base">
+                {w.when}
+              </p>
               <p className={`mt-0.5 ${H4}`}>{w.title}</p>
               <p className={`mt-1 ${PROSE_SM}`}>{w.text}</p>
-              <p
-                className={`mt-1 ${META} text-crayon-blue underline decoration-dashed underline-offset-4 group-hover:text-crayon-red`}
-              >
+              <p className="mt-1 font-read text-[0.95rem] text-crayon-blue underline decoration-dashed underline-offset-4 group-hover:text-crayon-red md:text-base">
                 {c.jump} ↓
               </p>
             </a>

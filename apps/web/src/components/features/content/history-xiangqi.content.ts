@@ -27,7 +27,7 @@ const historyXiangqiPage = {
       }),
     },
     title: t({
-      zh: "中国象棋的历史：象棋是怎么一步步长成今天这样的",
+      zh: "中国象棋的历史：写给孩子的象棋故事",
       en: "The History of Xiangqi (Chinese Chess): A Story for Kids",
     }),
     lead: t({
@@ -501,20 +501,20 @@ const historyXiangqiPage = {
           title: t({ zh: "古书原文", en: "Old Chinese texts" }),
           items: [
             t({
-              zh: "《楚辞·招魂》及王逸注：[楚辞章句·卷九](https://zh.wikisource.org/wiki/%E6%A5%9A%E8%A9%9E%E7%AB%A0%E5%8F%A5_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B709)；刘向《说苑·善说》：[说苑·卷十一](https://zh.wikisource.org/wiki/%E8%AA%AA%E8%8B%91/%E5%8D%B711)",
-              en: "Chu Ci, “Summons of the Soul”, with Wang Yi's commentary: [Chuci Zhangju, ch. 9](https://zh.wikisource.org/wiki/%E6%A5%9A%E8%A9%9E%E7%AB%A0%E5%8F%A5_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B709); Liu Xiang, Shuo Yuan: [ch. 11](https://zh.wikisource.org/wiki/%E8%AA%AA%E8%8B%91/%E5%8D%B711)",
+              zh: "《楚辞·招魂》及王逸注：[楚辞章句·卷九](https://zh.wikisource.org/wiki/%E6%A5%9A%E8%A9%9E%E7%AB%A0%E5%8F%A5_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B709)；刘向《说苑·善说》：[说苑·卷十一](https://zh.wikisource.org/wiki/%E8%AA%AA%E8%8B%91/%E5%8D%B711)",
+              en: "Chu Ci, “Summons of the Soul”, with Wang Yi's commentary: [Chuci Zhangju, ch. 9](https://zh.wikisource.org/wiki/%E6%A5%9A%E8%A9%9E%E7%AB%A0%E5%8F%A5_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B709); Liu Xiang, Shuo Yuan: [ch. 11](https://zh.wikisource.org/wiki/%E8%AA%AA%E8%8B%91/%E5%8D%B711)",
             }),
             t({
-              zh: "《周书·武帝纪》天和四年「帝制象经成」：[周书·卷五](https://zh.wikisource.org/wiki/%E5%91%A8%E6%9B%B8/%E5%8D%B705)；杨慎《丹铅总录》论《象经》：[卷八](https://zh.wikisource.org/wiki/%E4%B8%B9%E9%89%9B%E7%B8%BD%E9%8C%84_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B708)；方以智《通雅》：[卷三十五](https://zh.wikisource.org/wiki/%E9%80%9A%E9%9B%85_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B735)",
-              en: "Book of Zhou, the emperor finishes his game book in 569: [ch. 5](https://zh.wikisource.org/wiki/%E5%91%A8%E6%9B%B8/%E5%8D%B705); Yang Shen on the book: [Danqian Zonglu, ch. 8](https://zh.wikisource.org/wiki/%E4%B8%B9%E9%89%9B%E7%B8%BD%E9%8C%84_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B708); Fang Yizhi: [Tongya, ch. 35](https://zh.wikisource.org/wiki/%E9%80%9A%E9%9B%85_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B735)",
+              zh: "《周书·武帝纪》天和四年「帝制象经成」：[周书·卷五](https://zh.wikisource.org/wiki/%E5%91%A8%E6%9B%B8/%E5%8D%B705)；杨慎《丹铅总录》论《象经》：[卷八](https://zh.wikisource.org/wiki/%E4%B8%B9%E9%89%9B%E7%B8%BD%E9%8C%84_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B708)；方以智《通雅》：[卷三十五](https://zh.wikisource.org/wiki/%E9%80%9A%E9%9B%85_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B735)",
+              en: "Book of Zhou, the emperor finishes his game book in 569: [ch. 5](https://zh.wikisource.org/wiki/%E5%91%A8%E6%9B%B8/%E5%8D%B705); Yang Shen on the book: [Danqian Zonglu, ch. 8](https://zh.wikisource.org/wiki/%E4%B8%B9%E9%89%9B%E7%B8%BD%E9%8C%84_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B708); Fang Yizhi: [Tongya, ch. 35](https://zh.wikisource.org/wiki/%E9%80%9A%E9%9B%85_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B735)",
             }),
             t({
-              zh: "牛僧孺《玄怪录·岑顺》，见《太平广记》[卷三百六十九](https://zh.wikisource.org/wiki/%E5%A4%AA%E5%B9%B3%E5%BB%A3%E8%A8%98/%E5%8D%B7%E7%AC%AC369)；胡应麟的评论：《少室山房笔丛》[卷二十四](https://zh.wikisource.org/wiki/%E5%B0%91%E5%AE%A4%E5%B1%B1%E6%88%BF%E7%AD%86%E5%8F%A2_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B724)",
-              en: "Niu Sengru, “Cen Shun”, in the Taiping Guangji, [ch. 369](https://zh.wikisource.org/wiki/%E5%A4%AA%E5%B9%B3%E5%BB%A3%E8%A8%98/%E5%8D%B7%E7%AC%AC369); Hu Yinglin's comment on it: [Shaoshi Shanfang Bicong, ch. 24](https://zh.wikisource.org/wiki/%E5%B0%91%E5%AE%A4%E5%B1%B1%E6%88%BF%E7%AD%86%E5%8F%A2_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B724)",
+              zh: "牛僧孺《玄怪录·岑顺》，见《太平广记》[卷三百六十九](https://zh.wikisource.org/wiki/%E5%A4%AA%E5%B9%B3%E5%BB%A3%E8%A8%98/%E5%8D%B7%E7%AC%AC369)；胡应麟的评论：《少室山房笔丛》[卷二十四](https://zh.wikisource.org/wiki/%E5%B0%91%E5%AE%A4%E5%B1%B1%E6%88%BF%E7%AD%86%E5%8F%A2_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B724)",
+              en: "Niu Sengru, “Cen Shun”, in the Taiping Guangji, [ch. 369](https://zh.wikisource.org/wiki/%E5%A4%AA%E5%B9%B3%E5%BB%A3%E8%A8%98/%E5%8D%B7%E7%AC%AC369); Hu Yinglin's comment on it: [Shaoshi Shanfang Bicong, ch. 24](https://zh.wikisource.org/wiki/%E5%B0%91%E5%AE%A4%E5%B1%B1%E6%88%BF%E7%AD%86%E5%8F%A2_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B724)",
             }),
             t({
-              zh: "程颢《象戏》：《二程文集》[卷一](https://zh.wikisource.org/wiki/%E4%BA%8C%E7%A8%8B%E6%96%87%E9%9B%86_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701)；刘克庄《象弈一首呈叶潜仲》：《后村集》[卷五](https://zh.wikisource.org/wiki/%E5%BE%8C%E6%9D%91%E9%9B%86_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B705)；周密《武林旧事》[卷六](https://zh.wikisource.org/wiki/%E6%AD%A6%E6%9E%97%E8%88%8A%E4%BA%8B/%E5%8D%B7%E5%85%AD)",
-              en: "Cheng Hao's poem: [Er Cheng Wenji, ch. 1](https://zh.wikisource.org/wiki/%E4%BA%8C%E7%A8%8B%E6%96%87%E9%9B%86_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701); Liu Kezhuang's poem: [Houcun Ji, ch. 5](https://zh.wikisource.org/wiki/%E5%BE%8C%E6%9D%91%E9%9B%86_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B705); Zhou Mi, Old Stories of Wulin: [ch. 6](https://zh.wikisource.org/wiki/%E6%AD%A6%E6%9E%97%E8%88%8A%E4%BA%8B/%E5%8D%B7%E5%85%AD)",
+              zh: "程颢《象戏》：《二程文集》[卷一](https://zh.wikisource.org/wiki/%E4%BA%8C%E7%A8%8B%E6%96%87%E9%9B%86_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B701)；刘克庄《象弈一首呈叶潜仲》：《后村集》[卷五](https://zh.wikisource.org/wiki/%E5%BE%8C%E6%9D%91%E9%9B%86_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B705)；周密《武林旧事》[卷六](https://zh.wikisource.org/wiki/%E6%AD%A6%E6%9E%97%E8%88%8A%E4%BA%8B/%E5%8D%B7%E5%85%AD)",
+              en: "Cheng Hao's poem: [Er Cheng Wenji, ch. 1](https://zh.wikisource.org/wiki/%E4%BA%8C%E7%A8%8B%E6%96%87%E9%9B%86_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B701); Liu Kezhuang's poem: [Houcun Ji, ch. 5](https://zh.wikisource.org/wiki/%E5%BE%8C%E6%9D%91%E9%9B%86_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B705); Zhou Mi, Old Stories of Wulin: [ch. 6](https://zh.wikisource.org/wiki/%E6%AD%A6%E6%9E%97%E8%88%8A%E4%BA%8B/%E5%8D%B7%E5%85%AD)",
             }),
             t({
               zh: "「橘中戏」的故事（出自《玄怪录》）：《古今图书集成·艺术典》[第 801 卷](https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E5%8D%9A%E7%89%A9%E5%BD%99%E7%B7%A8/%E8%97%9D%E8%A1%93%E5%85%B8/%E7%AC%AC801%E5%8D%B7)；司马迁《史记·项羽本纪》：[卷七](https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7007)",
