@@ -50,6 +50,7 @@ function Timeline() {
       when: { value: string };
       title: { value: string };
       text: { value: string };
+      alt?: { value: string };
     }
   >;
   return (
@@ -61,9 +62,20 @@ function Timeline() {
         const words = items[e.id]!;
         return (
           <li
-            className="relative break-inside-avoid border-pencil-muted/60 border-l-2 border-dashed pb-6 pl-9"
+            className="relative flow-root break-inside-avoid border-pencil-muted/60 border-l-2 border-dashed pb-6 pl-9"
             key={e.id}
           >
+            {e.art && words.alt && (
+              <img
+                alt={words.alt.value}
+                className="float-right mb-1 ml-3 size-24 sm:size-36 lg:size-40"
+                decoding="async"
+                height={352}
+                loading="lazy"
+                src={`/images/content/history-chess-${e.id}.webp`}
+                width={352}
+              />
+            )}
             <span
               aria-hidden="true"
               className={`absolute top-0 -left-[1.45rem] flex size-11 items-center justify-center rounded-full border-2 ${ERA_BEAD(e.year)}`}

@@ -79,6 +79,10 @@ const historyXiangqiPage = {
             zh: "牛僧孺的《玄怪录》里，一个故事写到马斜着走、车只往前冲。",
             en: "A story by Niu Sengru describes a horse that leaps sideways and chariots that only charge forward.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：老墙根下的老鼠洞变成了一座小城门，几寸高的小兵、小马和一辆战车从里面列队走出来，旁边点着蜡烛、放着一面鼓。",
+            en: "Coloured-pencil drawing: a mouse hole at the bottom of an old wall has become a tiny city gate, and little soldiers, horses and a chariot march out beside a candle and a drum.",
+          }),
         },
         "northern-song": {
           when: t({
@@ -89,6 +93,10 @@ const historyXiangqiPage = {
           text: t({
             zh: "学者程颢写诗说到「河外」的步卒；同时代的司马光写下了隔一个子才能打的「砲」。",
             en: "Cheng Hao writes of soldiers “beyond the river”; Sima Guang writes rules for a catapult that jumps one piece.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一张中间有一条蓝色河的象棋盘，圆片棋子站在线的交叉点上；前面一枚大棋子上画着一架古代的投石机，旁边有一块小石头。",
+            en: "Coloured-pencil drawing: a xiangqi board with a blue river across the middle and round pieces on the line crossings; in front, a big piece painted with an old stone-throwing catapult, next to a small stone.",
           }),
         },
         "southern-song": {

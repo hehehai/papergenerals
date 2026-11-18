@@ -55,6 +55,10 @@ const historyChessPage = {
             zh: "最早的祖先。名字的意思是「军队的四个部分」。",
             en: "The oldest known ancestor. Its name means “four parts of an army.”",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一张不分黑白格的 8×8 古棋盘上，站着小象、马、战车、国王和步兵的雕刻棋子，旁边有一盏油灯和一片棕榈叶。",
+            en: "Coloured-pencil drawing: carved elephant, horse, chariot, king and foot-soldier pieces on an old 8×8 board with no light and dark squares, beside an oil lamp and a palm leaf.",
+          }),
         },
         persia: {
           when: t({ zh: "约 600 年", en: "About 600" }),
@@ -178,6 +182,10 @@ const historyChessPage = {
           text: t({
             zh: "IBM 的电脑以 3.5 比 2.5 赢了卡斯帕罗夫。",
             en: "IBM's computer beats Garry Kasparov 3½–2½.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一台高高的老式蓝色电脑机柜，亮着一排排小灯，旁边小桌上摆着一盘下到一半的国际象棋，对面放着一把空椅子。",
+            en: "Coloured-pencil drawing: a tall old blue computer cabinet with rows of little lights beside a small table with a chess game in progress and an empty chair.",
           }),
         },
         alphazero: {

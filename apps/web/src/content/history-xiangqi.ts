@@ -18,14 +18,19 @@ export interface TimelineStop {
   side: "r" | "b";
   /** The section of the page that tells this part (anchor). */
   section: string;
+  /**
+   * Has a picture: /images/content/history-xiangqi-<id>.webp (352×352,
+   * coloured-pencil style, no text; alt text in `timeline.items.<id>.alt`).
+   */
+  art?: boolean;
 }
 
 /** Oldest first. */
 export const TIMELINE: TimelineStop[] = [
   { id: "chuci", piece: "B", side: "b", section: "early" },
   { id: "xiangjing", piece: "A", side: "r", section: "early" },
-  { id: "tang", piece: "N", side: "b", section: "tang" },
-  { id: "northern-song", piece: "C", side: "r", section: "song" },
+  { id: "tang", piece: "N", side: "b", section: "tang", art: true },
+  { id: "northern-song", piece: "C", side: "r", section: "song", art: true },
   { id: "southern-song", piece: "K", side: "b", section: "song" },
   { id: "ming", piece: "R", side: "r", section: "books" },
   { id: "qing", piece: "A", side: "b", section: "books" },
