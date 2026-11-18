@@ -200,7 +200,7 @@ export const HISTORY_CHESS_SOURCES: HistorySource[] = [
   {
     id: "nms-lewis",
     text: "National Museums Scotland, “The story of the Lewis chess pieces”",
-    url: "https://www.nms.ac.uk/explore-our-collections/stories/scottish-history-and-archaeology/lewis-chess-pieces/",
+    url: "https://www.nms.ac.uk/discover-catalogue/the-story-of-the-lewis-chess-pieces",
   },
   {
     id: "wiki-lewis",
@@ -240,27 +240,27 @@ export const HISTORY_CHESS_SOURCES: HistorySource[] = [
   {
     id: "fide-about",
     text: "FIDE, “About FIDE”",
-    url: "https://www.fide.com/fide/about-fide",
+    url: "https://www.fide.com/about-fide/",
   },
   {
     id: "wchof-menchik",
     text: "World Chess Hall of Fame, “Vera Menchik”",
-    url: "https://worldchesshof.org/hof-inductee/vera-menchik",
+    url: "https://worldchesshof.org/inductee/vera-menchik/",
   },
   {
     id: "wchof-xie",
     text: "World Chess Hall of Fame, “Xie Jun”",
-    url: "https://worldchesshof.org/hof-inductee/xie-jun",
+    url: "https://worldchesshof.org/inductee/xie-jun/",
   },
   {
     id: "fide-ding",
     text: "FIDE, “Ding Liren makes history, becoming World Champion” (30 April 2023)",
-    url: "https://www.fide.com/news/2365",
+    url: "https://www.fide.com/ding-liren-makes-history-becoming-world-champion/",
   },
   {
     id: "fide-gukesh",
     text: "FIDE, “FIDE World Championship Game 14: Gukesh D claims title” (12 December 2024)",
-    url: "https://fide.com/news/3347",
+    url: "https://www.fide.com/fide-world-championship-game-14-gukesh-d-claims-title/",
   },
   {
     id: "bbc-gukesh",
@@ -280,7 +280,7 @@ export const HISTORY_CHESS_SOURCES: HistorySource[] = [
   {
     id: "deepmind",
     text: "Google DeepMind, “AlphaZero: Shedding new light on chess, shogi, and Go” (2018)",
-    url: "https://deepmind.google/discover/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/",
+    url: "https://deepmind.google/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/",
   },
   {
     id: "chesscom-engine",

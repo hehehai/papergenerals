@@ -76,8 +76,8 @@ const contentUi = {
       // history pages (history of chess / xiangqi): facts checked against two sources
       history: insert(
         t({
-          zh: "作者 {{name}} · 历史事实都对照过至少两个来源",
-          en: "By {{name}} · every historical fact checked against at least two sources",
+          zh: "作者 {{name}} · 主要史实都对照过至少两个来源；只有一个来源的地方，写明了是谁说的",
+          en: "By {{name}} · main facts checked against at least two sources; where there is only one, we say who said it",
         })
       ),
     },

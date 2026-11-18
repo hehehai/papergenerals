@@ -331,6 +331,7 @@ const STEPS: Record<string, Set<string>> = {
  * by thread #58; remove once both history pages are merged.
  */
 const PENDING_PAGES = ["/history-of-xiangqi"];
+ANCHORS["/history-of-xiangqi"] = new Set(["related"]);
 const PAGES = new Set([...SEO_PAGES.map((p) => p.path), ...PENDING_PAGES]);
 
 describe.each(Object.entries(DICTS))("%s", (_, dict) => {

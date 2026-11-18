@@ -31,8 +31,8 @@ const historyChessPage = {
       en: "The History of Chess for Kids: Who Invented Chess?",
     }),
     lead: t({
-      zh: "**国际象棋大约 1500 年前起源于印度**——这是大多数历史学家的看法。那时它叫「恰图兰卡」。后来它传到波斯（今天的伊朗），再跟着阿拉伯世界走到北非和西班牙，大约一千年前到了欧洲。15 世纪末，后和象换上了新走法，棋才变成今天的样子。这一页带你走一遍这 1500 年：古代的后有多弱，「将死」这个词从哪来，第一位世界冠军是谁，电脑怎么学会下棋——还有一盘 500 多年前写在诗里的棋，你可以在棋盘上亲手走一走。",
-      en: "**Chess began in India about 1,500 years ago** — that is what most historians think. Back then it was called chaturanga. It traveled to Persia (today's Iran), spread across the Arab world to North Africa and Spain, and reached Europe about a thousand years ago. Near the end of the 1400s the queen and the bishop got brand-new moves, and the game became the chess we play today. This page walks you through those 1,500 years: how weak the old queen was, where the word “checkmate” comes from, who the first world champion was and how computers learned to play — plus a game from a poem written more than 500 years ago that you can replay yourself.",
+      zh: "**国际象棋大约 1500 年前起源于印度**——这是大多数历史学家的看法。那时它叫「恰图兰卡」。后来它传到波斯（今天的伊朗），又跟着阿拉伯人传到北非和西班牙，大约一千年前已经传遍了欧洲。15 世纪末，后和象换上了新走法，棋才变成今天的样子。这一页带你走一遍这 1500 年：古代的后有多弱，英文的「将死」checkmate 是从哪儿来的，第一位世界冠军是谁，电脑怎么学会下棋——还有一盘 500 多年前写在诗里的棋，你可以在棋盘上亲手走一走。",
+      en: "**Chess began in India about 1,500 years ago** — that is what most historians think. Back then it was called chaturanga. It traveled to Persia (today's Iran), then with the Arabs to North Africa and Spain, and by about a thousand years ago it had spread all over Europe. Near the end of the 1400s the queen and the bishop got brand-new moves, and the game became the chess we play today. This page walks you through those 1,500 years: how weak the old queen was, where the word “checkmate” comes from, who the first world champion was and how computers learned to play — plus a game from a poem written more than 500 years ago that you can replay yourself.",
     }),
     timeline: {
       heading: t({
@@ -49,7 +49,7 @@ const historyChessPage = {
       }),
       items: {
         india: {
-          when: t({ zh: "约 6 世纪", en: "6th century" }),
+          when: t({ zh: "约 6 世纪", en: "About the 500s" }),
           title: t({ zh: "印度：恰图兰卡", en: "India: chaturanga" }),
           text: t({
             zh: "最早的祖先。名字的意思是「军队的四个部分」。",
@@ -165,8 +165,8 @@ const historyChessPage = {
           when: t({ zh: "1991 年", en: "1991" }),
           title: t({ zh: "谢军夺冠", en: "Xie Jun wins" }),
           text: t({
-            zh: "第一位来自亚洲的女子世界冠军。",
-            en: "The first women's world champion from Asia.",
+            zh: "第一位来自中国、也是第一位来自亚洲的女子世界冠军。",
+            en: "The first women's world champion from China, and from Asia.",
           }),
         },
         "deep-blue": {
@@ -187,8 +187,8 @@ const historyChessPage = {
             en: "AlphaZero teaches itself",
           }),
           text: t({
-            zh: "只知道规则，自己和自己下，4 小时就超过了当时的 Stockfish。",
-            en: "Knowing only the rules, it played itself and passed Stockfish in 4 hours.",
+            zh: "只知道规则，自己和自己下，据 DeepMind 说 4 小时就超过了 Stockfish。",
+            en: "Knowing only the rules, it played itself and, DeepMind says, passed Stockfish in 4 hours.",
           }),
         },
         ding: {
@@ -223,8 +223,8 @@ const historyChessPage = {
           en: "**Nobody knows the inventor's name. Most historians think chess grew out of chaturanga, a game played in India by about the 500s.**",
         }),
         t({
-          zh: "「恰图兰卡」是梵文，意思是「（军队的）四个部分」：步兵、骑兵、象兵和战车。你看今天的兵、马、象、车，是不是正好对得上？它也是在 8×8 的棋盘上下的，也有一个王，把对方的王困住就赢——这两点是所有国际象棋家族的棋都有的。",
-          en: "Chaturanga is a Sanskrit word meaning “the four parts” of an army: foot soldiers, horsemen, elephants and chariots. Look at today's pawns, knights, bishops and rooks — four kinds, just like that army. It was played on an 8×8 board, and you won by trapping the enemy king, two things every game in the chess family still shares.",
+          zh: "「恰图兰卡」是梵文，意思是「（军队的）四个部分」：步兵、骑兵、象兵和战车。你看今天的兵、马、象、车，是不是正好对得上？它也是在 8×8 的棋盘上下的，也有一个王，把对方的王困住就赢——这两点，今天的国际象棋还是一样。",
+          en: "Chaturanga is a Sanskrit word meaning “the four parts” of an army: foot soldiers, horsemen, elephants and chariots. Look at today's pawns, knights, bishops and rooks — four kinds, just like that army. It was played on an 8×8 board, and you won by trapping the enemy king — just like chess today.",
         }),
         t({
           zh: "历史学家是怎么知道的？靠古书。大约 1400 年前（公元 600 年前后），印度和波斯的书里开始提到这种棋。再早就没有可靠的文字记录了，所以「哪一年、哪个人发明的」，谁也说不准。研究棋史最有名的英国学者默里（H. J. R. Murray）在 1913 年的《国际象棋史》里就是这样一本本古书查过来的。",
@@ -248,25 +248,25 @@ const historyChessPage = {
     },
     persia: {
       heading: t({
-        zh: "「将死」这个词是从哪儿来的？",
+        zh: "英文的「将死」checkmate 是从哪儿来的？",
         en: "Where does the word “checkmate” come from?",
       }),
       paragraphs: [
         t({
-          zh: "**「将死」来自波斯语：国际象棋从印度传到波斯以后，波斯人发明了「将军」时要喊一声的习惯。**波斯人叫这种棋「恰特朗」，后来阿拉伯人叫它「沙特兰兹」。",
+          zh: "**英文的 checkmate（将死）来自波斯语：国际象棋传到波斯以后，下棋的人攻击对方的王时，要喊一声提醒对方。**后来阿拉伯人把这种棋叫作「沙特兰兹」。（中文的「将军」「将死」是从中国象棋借来的叫法。）",
           en: "**“Checkmate” comes from Persian: after chess reached Persia from India, Persian players began calling out a warning when they attacked the king.** They called the game chatrang; later the Arabs called it shatranj.",
         }),
         t({
-          zh: "要攻击对方的王了，就喊一声「沙！」（Shāh，波斯语的「国王」），意思是「小心你的国王」——这就是今天的「将军」。王被将住、又逃不掉，就喊「沙·马特！」（Shāh māt）。英文的 checkmate 就是从它变来的；欧洲很多语言里「国际象棋」这个词，也是从「沙」变来的。",
+          zh: "要攻击对方的王了，就喊一声「沙！」（Shāh，波斯语的「国王」），意思是「小心你的国王」——就像我们说「将军」。王被将住、又逃不掉，就喊「沙·马特！」（Shāh māt）。英文的 checkmate 就是从它变来的；欧洲很多语言里「国际象棋」这个词，也是从「沙」变来的。",
           en: "When you attacked the enemy king you said “Shāh!” — Persian for “king”, as in “watch your king!” That is our “check.” When the king was attacked and could not escape, you said “Shāh māt!” The English word checkmate grew out of it, and in many European languages the name of the game itself (Schach in German, échecs in French, chess in English) comes from shāh.",
         }),
         t({
-          zh: "那「马特」是什么意思？常听人说是「国王死了」。可默里在书里写得很清楚：māt 在波斯语里是「没办法了、被打败了」，「死了」是后来的误会。所以「将死」更准确的意思是：**国王没路可走了**。这也正好合规则——国际象棋里的王从来不会真的被吃掉。",
-          en: "So what does māt mean? You will often hear “the king is dead.” But Murray explains that in Persian māt means “at a loss, helpless, defeated”; “dead” was a later misunderstanding. A better translation of checkmate is **“the king is helpless”** — which fits the rules, because in chess the king is never actually captured.",
+          zh: "那「马特」是什么意思？常听人说是「国王死了」。可默里在书里解释，māt 在波斯语里是「没办法了、被打败了」，今天很多词典也这么写（也有人认为它和阿拉伯语的「死了」有关）。所以「将死」更好的理解是：**国王没路可走了**。这也正好合规则——国际象棋里的王从来不会真的被吃掉。",
+          en: "So what does māt mean? You'll often hear “the king is dead.” But Murray explains that in Persian māt means “at a loss, helpless, defeated,” and many dictionaries agree (others link it to the Arabic word for “died”). So a better way to say checkmate is **“the king is helpless”** — which fits the rules, because in chess the king is never actually captured.",
         }),
         t({
-          zh: "阿拉伯世界很快爱上了这种棋。大约到 10 世纪，它已经传到了北非、西班牙和意大利的西西里岛——下一站，就是欧洲。",
-          en: "The Arab world took to the game quickly. By the 900s it had spread to North Africa, Spain and the island of Sicily — the doorway to Europe.",
+          zh: "阿拉伯世界很快爱上了这种棋。大约到 10 世纪，它已经传到了北非、西班牙和意大利的西西里岛——从这里，它很快传遍了整个欧洲。",
+          en: "The Arab world took to the game quickly. By the 900s it had spread to North Africa, Spain and the island of Sicily — and from there across the rest of Europe.",
         }),
       ],
     },
@@ -304,8 +304,8 @@ const historyChessPage = {
         en: "How weak were the old queen and bishop?",
       }),
       intro: t({
-        zh: "**很弱：古代的后每次只能斜走一格，古代的象只能斜着跳两格。**下面四张图，左边是古代，右边是今天，棋子都站在同一个格子 d4 上，绿点是它能去的地方。",
-        en: "**Very weak: the old queen moved just one square diagonally, and the old bishop could only jump two squares diagonally.** In the four boards below, the left one is the old move and the right one today's, with the piece on the same square, d4. Green dots show where it can go.",
+        zh: "**很弱：古代的后每次只能斜走一格，古代的象只能斜着跳两格。**下面四张图两两一组：先是古代，再是今天，棋子都站在同一个格子 d4 上，绿点是它能去的地方。",
+        en: "**Very weak: the old queen moved just one square diagonally, and the old bishop could only jump two squares diagonally.** The boards below come in pairs — the old move first, then today's — with the piece on the same square, d4. Green dots show where it can go.",
       }),
       figures: {
         "history-old-queen": {
@@ -367,7 +367,7 @@ const historyChessPage = {
     madQueen: {
       heading: t({
         zh: "「疯狂的后」：棋为什么一下子变快了？",
-        en: "The “mad queen”: how chess suddenly got fast",
+        en: "Why did chess suddenly get faster? The “mad queen”",
       }),
       paragraphs: [
         t({
@@ -375,8 +375,8 @@ const historyChessPage = {
           en: "**Near the end of the 1400s the queen and bishop suddenly got new moves: the queen could go any distance in a straight line, the bishop any distance diagonally.** One of the weakest pieces became the strongest one on the board.",
         }),
         t({
-          zh: "新棋太猛了，人们给它起外号：意大利人叫它「发疯的棋」，法国人叫它「发疯的王后的棋」，西班牙人叫它「王后棋」。老下法很快就没人下了：默里查到，大约 1510 年，意大利和西班牙的主要地方已经都改下新棋；他说，各地差不多只用了一代人的时间就全换成了新棋。",
-          en: "The new game was so fierce that people gave it nicknames: “mad chess” in Italy, “the mad queen's chess” in France, “the queen's chess” in Spain. The old game vanished fast. Murray found that by about 1510 it was gone from the main centers of Italy and Spain; everywhere, he wrote, the new game pushed out the old one within a single generation.",
+          zh: "新棋太猛了，人们给它起外号：意大利人叫它「发疯的棋」，法国人叫它「发疯的王后的棋」，西班牙人叫它「王后棋」。老下法很快就没人下了。默里说，新棋取代老棋的速度「快得惊人」：大约 1510 年，意大利和西班牙的大城市已经没人下老棋了；新棋传到德国要晚一些，1536 年还被当成新鲜玩意儿。",
+          en: "The new game was so fierce that people gave it nicknames: “mad chess” in Italy, “the mad queen's chess” in France, “the queen's chess” in Spain. The old game vanished fast. Murray called the speed “phenomenal”: by about 1510 nobody in the main towns of Italy and Spain still played it, though the new game reached Germany later and was still a novelty there in 1536.",
         }),
         t({
           zh: "新走法最早出现在哪儿？**历史学家还没有定论。**默里在 1913 年认为意大利的可能性最大；后来的研究者更重视西班牙瓦伦西亚的一首诗《爱情之棋》，很多人认为新棋最早出现在西班牙。",
@@ -401,8 +401,8 @@ const historyChessPage = {
           en: "Mate in one with the new queen, as in 1475",
         }),
         intro: t({
-          zh: "这是那盘棋第 21 步之前的局面，轮到白方。古代的后只能斜走一格，在这里什么也做不了；新的后呢？",
-          en: "This is the position before White's 21st move. The old queen, stepping one square diagonally, could do nothing here. What can the new queen do?",
+          zh: "这是那盘棋第 21 步之前的局面，轮到白方。古代的后只能斜走一格，在这里连将军都做不到；新的后呢？",
+          en: "This is the position before White's 21st move. The old queen, stepping one square diagonally, couldn't even give check here. What can the new queen do?",
         }),
         alt: t({
           zh: "《爱情之棋》第 21 步前的局面：白后在 d7，黑王在 f8，轮到白方",
@@ -467,8 +467,8 @@ const historyChessPage = {
           en: "In 1924 national chess federations founded **FIDE** in Paris, with the Latin motto “Gens una sumus”, “We are one family.” Today it runs the World Championship, the ratings and the official rules.",
         }),
         t({
-          zh: "女子世界冠军从 1927 年开始评，第一位冠军是**维拉·门奇克**，她还常常赢男子高手。1991 年，中国棋手**谢军**成为女子世界冠军，是第一位来自亚洲的女子世界冠军。",
-          en: "The Women's World Championship began in 1927, and its first champion, **Vera Menchik**, also beat many of the top men. In 1991 **Xie Jun** of China became women's world champion, the first from Asia.",
+          zh: "女子世界冠军从 1927 年开始评，第一位冠军是**维拉·门奇克**，她也赢过不少男子高手。1991 年，中国棋手**谢军**成为女子世界冠军，是第一位来自中国、也是第一位来自亚洲的女子世界冠军。",
+          en: "The Women's World Championship began in 1927, and its first champion, **Vera Menchik**, also beat many of the top men. In 1991 **Xie Jun** of China became women's world champion, the first from China and the first from Asia.",
         }),
         t({
           zh: "2023 年，中国棋手**丁立人**成为国际象棋的第 17 位世界冠军，也是第一位拿到这个头衔的中国棋手。2024 年，18 岁的印度棋手**古克什**赢了丁立人，成为历史上最年轻的世界冠军。",
@@ -491,12 +491,12 @@ const historyChessPage = {
           en: "**Computer chess began with paper and pencil.** In the late 1940s the British mathematician Alan Turing wrote a chess program, but no computer existed that could run it. So he played the computer himself, following his program's rules step by step with pencil and paper.",
         }),
         t({
-          zh: "后来电脑越来越快。1997 年，IBM 的「深蓝」和世界冠军卡斯帕罗夫下了 6 盘，以 3.5 比 2.5 获胜——这是电脑第一次在正式比赛的条件下赢了当时的世界冠军。深蓝每秒钟能看 2 亿个局面。",
-          en: "Computers kept getting faster. In 1997 IBM's Deep Blue played world champion Garry Kasparov in a six-game match and won 3½–2½, the first time a computer beat a reigning world champion under normal tournament conditions. Deep Blue could look at 200 million positions every second.",
+          zh: "后来电脑越来越快。1996 年，IBM 的「深蓝」第一次在正式比赛里赢了世界冠军卡斯帕罗夫一盘，可整场 6 盘还是输了。1997 年两边再赛 6 盘，深蓝以 3.5 比 2.5 获胜——这是电脑第一次在正式比赛里**赢下整场比赛**，对手是当时的世界冠军。深蓝每秒钟能看 2 亿个局面。",
+          en: "Computers kept getting faster. In 1996 IBM's Deep Blue beat world champion Garry Kasparov in one game under normal tournament conditions — but lost the six-game match. In the 1997 rematch it won 3½–2½: the first time a computer beat a reigning world champion **in a whole match**. Deep Blue could look at 200 million positions every second.",
         }),
         t({
-          zh: "2017 年，DeepMind 公司的 AlphaZero 换了一种学法：只告诉它规则，让它自己和自己下，从零学起。练了 4 个小时，它就超过了当时的冠军程序 Stockfish。",
-          en: "In 2017 DeepMind's AlphaZero learned in a new way: it was given only the rules and taught itself from scratch by playing against itself. After just 4 hours of training it was already stronger than the champion program of the day, Stockfish.",
+          zh: "2017 年，DeepMind 公司的 AlphaZero 换了一种学法：只告诉它规则，让它自己和自己下，从零学起。DeepMind 说，只练了 4 个小时，它就超过了当时的冠军程序 Stockfish。",
+          en: "In 2017 DeepMind's AlphaZero learned in a new way: it was given only the rules and taught itself by playing against itself. DeepMind says that after just 4 hours of training it was already stronger than the champion program of the day, Stockfish.",
         }),
         t({
           zh: "今天，最强的下棋程序已经比任何人类棋手都强得多，手机上就能用。棋手用它们复盘、找错；我们网站上说「哪步好、哪步不好」，也是用免费的 Stockfish 核对的。网上下棋也成了很多人的日常：据国际棋联估计，现在全世界平均每天要下 6000 多万盘棋。想试试？可以[和电脑下一盘](/ai)。",
@@ -511,8 +511,8 @@ const historyChessPage = {
       }),
       items: [
         t({
-          zh: "**车的英文名 rook 来自波斯语 rukh，一般认为意思是「战车」。**巧的是，中国象棋里也有车，走法也是横竖直走。",
-          en: "**The rook's name comes from the Persian word rukh, usually taken to mean “chariot.”** Fun coincidence: xiangqi (Chinese chess) has a chariot too, and it moves the same way, straight along rows and columns.",
+          zh: "**车的英文名 rook 来自波斯语 rukh，一般认为意思是「战车」。**中国象棋里也有车，走法也是横竖直走——这正是很多人觉得两种棋是亲戚的原因之一。",
+          en: "**The rook's name comes from the Persian word rukh, usually taken to mean “chariot.”** Xiangqi (Chinese chess) has a chariot too, and it moves the same way — one of the reasons many people think the two games are related.",
         }),
         t({
           zh: "**象在不同的语言里名字很不一样**：西班牙语现在还叫它 alfil，就是阿拉伯语的「大象」；法语叫它 fou，意思是「小丑」；英语叫它 bishop，「主教」。",
@@ -539,12 +539,12 @@ const historyChessPage = {
       }),
       paragraphs: [
         t({
-          zh: "**很可能有关系，但谁先谁后、是不是一个祖先，历史学家还有不同看法。**",
-          en: "**Probably, but historians still disagree about which came first and whether they share one ancestor.**",
+          zh: "**大多数学者认为有关系，但谁先谁后，到今天还没有定论。**",
+          en: "**Most scholars think so, but which came first is still not settled.**",
         }),
         t({
-          zh: "两种棋有很多相像的地方：都有王（帅、将）、车、马、象（相）、兵（卒）；车的走法一样，马也都走「日」字（只是中国象棋的马会被「蹩腿」）。很多研究棋史的学者认为，中国象棋和国际象棋都受到了古印度那种棋的影响；也有学者认为中国象棋是在中国自己发展起来的，甚至可能更早。现在的证据还不够下结论，详细的故事可以看[中国象棋的历史](/history-of-xiangqi)。",
-          en: "The two games have a lot in common: both have a king (called the general in xiangqi), chariots or rooks, horses or knights, elephants and soldiers; the rook and chariot move the same way, and the horse and knight both move in an L shape (though the xiangqi horse can be blocked). Many chess historians think both games grew from that early Indian game; others think xiangqi developed in China on its own, perhaps even earlier. The evidence isn't strong enough to settle it. The full story is on our [history of xiangqi](/history-of-xiangqi) page.",
+          zh: "两种棋有很多相像的地方：都有王（帅、将）、车、马、象（相）、兵（卒）；车的走法一样，马也都走「日」字（只是中国象棋的马会被「蹩腿」）。**大多数研究棋史的学者认为**，两种棋都来自古印度的那种棋；也有学者认为这一家棋的源头在中国，甚至反过来影响了印度。现在的证据还不够下结论，详细的故事可以看[中国象棋的历史](/history-of-xiangqi#related)。",
+          en: "The two games have a lot in common: both have a king (called the general in xiangqi), chariots or rooks, horses or knights, elephants and soldiers; the rook and chariot move the same way, and the horse and knight both move in an L shape (though the xiangqi horse can be blocked). **Most chess historians** think both grew from that early Indian game; a few scholars think the family began in China and even influenced India. The evidence isn't strong enough to settle it. The full story is on our [history of xiangqi](/history-of-xiangqi#related) page.",
         }),
         t({
           zh: "想知道两种棋今天到底有哪些不同，看[中国象棋和国际象棋有什么区别](/xiangqi-vs-chess)。",
@@ -580,8 +580,8 @@ const historyChessPage = {
           en: "What does “checkmate” mean?",
         }),
         a: t({
-          zh: "它来自波斯语 Shāh māt。常被说成「国王死了」，但更准确的意思是「国王没办法了、被打败了」。",
-          en: "It comes from the Persian Shāh māt. It is often translated “the king is dead,” but it really means “the king is helpless” or “defeated.”",
+          zh: "它来自波斯语 Shāh māt。常被说成「国王死了」，但很多学者认为更准确的意思是「国王没办法了、被打败了」。",
+          en: "It comes from the Persian Shāh māt. It is often translated “the king is dead,” but many scholars think it really means “the king is helpless” or “defeated.”",
         }),
       },
       {
@@ -610,26 +610,26 @@ const historyChessPage = {
           en: "When did a computer first beat the world chess champion?",
         }),
         a: t({
-          zh: "1997 年。IBM 的「深蓝」在 6 盘的比赛里以 3.5 比 2.5 赢了卡斯帕罗夫。",
-          en: "In 1997, when IBM's Deep Blue beat Garry Kasparov 3½–2½ in a six-game match.",
+          zh: "1996 年深蓝第一次赢了卡斯帕罗夫一盘，但整场比赛输了；1997 年它以 3.5 比 2.5 赢下 6 盘的整场比赛，这是电脑第一次赢下和世界冠军的比赛。",
+          en: "Deep Blue first won a single game against Garry Kasparov in 1996 but lost that match; in 1997 it beat him 3½–2½ over six games, the first time a computer won a match against a reigning world champion.",
         }),
       },
       {
         q: t({
-          zh: "国际象棋和中国象棋谁更早？",
-          en: "Which is older, chess or xiangqi?",
+          zh: "国际象棋的规则是什么时候变成今天这样的？",
+          en: "When did chess get its modern rules?",
         }),
         a: t({
-          zh: "还没有定论。很多学者认为两种棋都受到古印度那种棋的影响，也有学者认为中国象棋是自己发展起来的，现在的证据不够下结论。",
-          en: "Nobody knows for sure. Many historians think both grew from the early Indian game; others think xiangqi developed in China on its own. The evidence can't settle it yet.",
+          zh: "大约 1475–1500 年，后和象换上了今天的走法；兵第一步走两格、吃过路兵和王车易位是后来陆续加上的，王车易位大约 17 世纪才定型，意大利一些地方到 19 世纪后期才统一规则。",
+          en: "The queen and bishop got today's moves around 1475–1500; the pawn's two-step, en passant and castling came later — castling took its present form around the 1600s, and parts of Italy only fell into line in the late 1800s.",
         }),
       },
     ],
     sources: {
       heading: t({ zh: "出处", en: "Sources" }),
       intro: t({
-        zh: "这一页的每一件史实，我们都至少对照了下面两个来源（原文都是英文）。只有一种说法、或者历史学家还在争论的，正文里都写明了。那盘 1475 年的棋，着法对照了维基百科和比尔·沃尔的文章，再用网站下棋用的走法生成器逐步检查过。",
-        en: "Every historical fact on this page was checked against at least two of the sources below. Where only one source says something, or historians still disagree, the text says so. The moves of the 1475 game follow Wikipedia and Bill Wall's article and were checked move by move with the move generator our games run on.",
+        zh: "这一页的主要史实，我们都至少对照了下面两个来源（原文都是英文）。只有一个来源的地方，正文写明了是谁说的；历史学家还在争论的，也写明了。那盘 1475 年的棋，着法对照了维基百科和比尔·沃尔的文章，再用网站下棋用的走法生成器逐步检查过。",
+        en: "The main facts on this page were checked against at least two of the sources below. Where only one source says something, the text says who said it; where historians still disagree, it says that too. The moves of the 1475 game follow Wikipedia and Bill Wall's article and were checked move by move with the move generator our games run on.",
       }),
     },
     next: {
