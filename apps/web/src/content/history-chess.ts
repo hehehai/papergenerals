@@ -283,8 +283,18 @@ export const HISTORY_CHESS_SOURCES: HistorySource[] = [
     url: "https://deepmind.google/discover/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/",
   },
   {
+    id: "chesscom-engine",
+    text: "Chess.com, “Chess Engine”",
+    url: "https://www.chess.com/terms/chess-engine",
+  },
+  {
+    id: "wiki-xiangqi",
+    text: "Wikipedia, “Xiangqi” (History)",
+    url: "https://en.wikipedia.org/wiki/Xiangqi",
+  },
+  {
     id: "wiki-computers",
-    text: "Wikipedia, “Turochamp”, “Deep Blue versus Garry Kasparov”, “AlphaZero”, “Ding Liren”, “Gukesh Dommaraju”, “Vera Menchik”, “Xie Jun”, “FIDE”",
+    text: "Wikipedia, “Turochamp”, “Deep Blue versus Garry Kasparov”, “AlphaZero”, “Ding Liren”, “Gukesh Dommaraju”, “Vera Menchik”, “Xie Jun”, “FIDE”, “Deep Blue (chess computer)”",
     url: "https://en.wikipedia.org/wiki/Turochamp",
   },
 ];

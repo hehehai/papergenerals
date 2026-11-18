@@ -253,8 +253,8 @@ const historyChessPage = {
       }),
       paragraphs: [
         t({
-          zh: "**「将死」来自波斯语：国际象棋从印度传到波斯以后，波斯人发明了「将军」时要喊一声的习惯。**波斯人叫这种棋「恰特朗」，后来阿拉伯人发不好这个音，叫它「沙特兰兹」。",
-          en: "**“Checkmate” comes from Persian: after chess reached Persia from India, Persian players began calling out a warning when they attacked the king.** They called the game chatrang; later the Arabs, who had no “ch” or “ng” sounds, called it shatranj.",
+          zh: "**「将死」来自波斯语：国际象棋从印度传到波斯以后，波斯人发明了「将军」时要喊一声的习惯。**波斯人叫这种棋「恰特朗」，后来阿拉伯人叫它「沙特兰兹」。",
+          en: "**“Checkmate” comes from Persian: after chess reached Persia from India, Persian players began calling out a warning when they attacked the king.** They called the game chatrang; later the Arabs called it shatranj.",
         }),
         t({
           zh: "要攻击对方的王了，就喊一声「沙！」（Shāh，波斯语的「国王」），意思是「小心你的国王」——这就是今天的「将军」。王被将住、又逃不掉，就喊「沙·马特！」（Shāh māt）。英文的 checkmate 就是从它变来的；欧洲很多语言里「国际象棋」这个词，也是从「沙」变来的。",
@@ -281,8 +281,8 @@ const historyChessPage = {
           en: "**Chess came into Europe through Spain and Italy, and by about the year 1000 it was known all over the continent.**",
         }),
         t({
-          zh: "欧洲最早写到国际象棋的文字之一，是瑞士艾因西德伦修道院里的一首拉丁文诗，大约写于公元 1000 年前后。诗里说，有些人会把棋盘涂成两种颜色，算起来更方便——原来最早的棋盘是不分黑白格的！诗里也已经有了「王后」（拉丁文 regina）。在波斯和阿拉伯，王旁边那个子叫「菲尔兹」，意思是**大臣、军师**；到了欧洲，大家觉得站在国王身边的应该是王后，名字就改了。",
-          en: "One of the oldest European writings about chess is a Latin poem from the monastery of Einsiedeln in Switzerland, from around the year 1000. It says that some players paint their boards in two colors to make the moves easier to follow — so the first boards were not checkered at all! The poem also has a queen (regina in Latin). In Persia and the Arab world, the piece beside the king was the firzan, the king's **counselor or minister**; in Europe people thought the one standing next to a king should be a queen, and the name changed.",
+          zh: "欧洲最早写到国际象棋的文字之一，是瑞士艾因西德伦修道院里的一首拉丁文诗，大约写于公元 1000 年前后。诗里说，有些人会把棋盘涂成两种颜色，算起来更方便——原来最早的棋盘是不分黑白格的！诗里也已经有了「王后」（拉丁文 regina）。在波斯和阿拉伯，王旁边那个子叫「菲尔兹」，意思是**大臣、军师**；到了欧洲，它渐渐改叫「王后」——也许是因为它总站在国王身边。",
+          en: "One of the oldest European writings about chess is a Latin poem from the monastery of Einsiedeln in Switzerland, from around the year 1000. It says that some players paint their boards in two colors to make the moves easier to follow — so the first boards were not checkered at all! The poem also has a queen (regina in Latin). In Persia and the Arab world, the piece beside the king was the firzan, the king's **counselor or minister**; in Europe it slowly became the queen — perhaps because it always stands beside the king.",
         }),
         t({
           zh: "**你知道吗？**1831 年，苏格兰刘易斯岛的海边沙丘里，挖出了一大堆古老的棋子。它们大多是用海象牙雕的：国王坐在宝座上，膝上横着剑；王后用手托着脸；车是拿着盾和剑的步兵武士。博物馆的研究者认为，它们大约是 800 多年前（12 世纪后期到 13 世纪初）在挪威做的。今天它们分别放在伦敦的大英博物馆和爱丁堡的苏格兰国家博物馆里。",
@@ -293,8 +293,8 @@ const historyChessPage = {
           en: "And the story isn't over: in 2019 an old chess piece that had sat in a drawer in Edinburgh for decades turned out to be one of the missing Lewis rooks. A grandfather had bought it for £5 in 1964; at auction it sold for £735,000.",
         }),
         t({
-          zh: "1283 年，西班牙卡斯蒂利亚国王阿方索十世让人编了一本《游戏之书》，讲国际象棋、骰子和一种像双陆棋的游戏，画了 100 多道棋题。这是欧洲最早专门讲国际象棋的书。",
-          en: "In 1283 King Alfonso X of Castile, in Spain, had his scribes finish a “Book of Games” about chess, dice and a backgammon-like game, with more than 100 chess puzzles drawn in it — the oldest European book about chess.",
+          zh: "1283 年，西班牙卡斯蒂利亚国王阿方索十世让人编了一本《游戏之书》，讲国际象棋、骰子和一种像双陆棋的游戏，画了 100 多道棋题。这是欧洲留下来最早的棋书之一。",
+          en: "In 1283 King Alfonso X of Castile, in Spain, had his scribes finish a “Book of Games” about chess, dice and a backgammon-like game, with more than 100 chess puzzles drawn in it — one of the oldest chess books in Europe.",
         }),
       ],
     },
@@ -383,8 +383,8 @@ const historyChessPage = {
           en: "Where did the new moves start? **Historians still don't agree.** Murray, in 1913, thought Italy most likely; later researchers have paid more attention to a poem from Valencia, in Spain, called “Scachs d'amor” (Chess of Love), and many now think the new chess began in Spain.",
         }),
         t({
-          zh: "《爱情之棋》是三个瓦伦西亚人合写的诗：两个人「下」一盘棋，第三个人当裁判讲规则，每一步棋都是一段诗。研究者认为它大约写于 1475 年（以前也有人认为是 1497 年）。它是目前已知**最早按新规则下的一盘棋**。诗人更在乎故事好看，不一定每一步都挑最好的棋。点下面的棋盘从头回放，留意白方的后：它一路冲进对方阵地，最后一步将死了黑王。",
-          en: "“Scachs d'amor” was written by three men from Valencia: two of them “play” a game while the third acts as referee and explains the rules, one verse for every move. Researchers date it to about 1475 (it used to be dated 1497). It is the **oldest known game played with the new rules**. The poets cared more about the story than about finding the best moves. Replay it below and watch White's queen: it charges deep into Black's camp and gives checkmate with the last move.",
+          zh: "《爱情之棋》是三个瓦伦西亚人合写的诗：两个人「下」一盘棋，第三个人当裁判讲规则，每一步棋都是一段诗。研究者认为它大约写于 1475 年（以前也有人认为是 1497 年）。它是目前已知**最早按新规则下的一盘棋**。研究这首诗的人认为，诗人更在乎故事好看，不一定每一步都挑最好的棋。点下面的棋盘从头回放，留意白方的后：它一路冲进对方阵地，最后一步将死了黑王。",
+          en: "“Scachs d'amor” was written by three men from Valencia: two of them “play” a game while the third acts as referee and explains the rules, one verse for every move. Researchers date it to about 1475 (it used to be dated 1497). It is the **oldest known game played with the new rules**. Scholars of the poem think the poets cared more about the story than about finding the best moves. Replay it below and watch White's queen: it charges deep into Black's camp and gives checkmate with the last move.",
         }),
       ],
       replayAlt: t({

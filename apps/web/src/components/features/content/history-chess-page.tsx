@@ -39,8 +39,8 @@ const ERA_BEAD = (year: number) =>
 /**
  * The timeline: one pencil line down the left, a bead with a piece for
  * each event, its date in the cute hand and one sentence. One column on
- * every screen (readable on a phone); on wide screens the entries sit in
- * two columns along the same line.
+ * phones; on wide screens two newspaper columns (top to bottom, then the
+ * next column), each with its own line, so the order still reads down.
  */
 function Timeline() {
   const c = useIntlayer("history-chess-page").timeline;
@@ -55,15 +55,18 @@ function Timeline() {
   return (
     <ol
       aria-label={c.label.value}
-      className="content-wide relative mt-8 grid gap-x-10 gap-y-5 border-pencil-muted/60 border-l-2 border-dashed py-2 pl-7 sm:pl-9 lg:grid-cols-2"
+      className="content-wide mt-8 pl-6 lg:columns-2 lg:gap-x-14"
     >
       {TIMELINE.map((e) => {
         const words = items[e.id]!;
         return (
-          <li className="relative" key={e.id}>
+          <li
+            className="relative break-inside-avoid border-pencil-muted/60 border-l-2 border-dashed pb-6 pl-9"
+            key={e.id}
+          >
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 -left-[2.95rem] flex size-11 items-center justify-center rounded-full border-2 sm:-left-[3.45rem] ${ERA_BEAD(e.year)}`}
+              className={`absolute top-0 -left-[1.45rem] flex size-11 items-center justify-center rounded-full border-2 ${ERA_BEAD(e.year)}`}
             >
               <span className="scale-90">
                 <ChessIcon type={e.piece} />
