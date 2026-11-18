@@ -47,7 +47,7 @@ function Timeline() {
               </p>
               <p className={`mt-0.5 ${H4}`}>{w.title}</p>
               <p className={`mt-1 ${PROSE_SM}`}>{w.text}</p>
-              <p className="mt-1 font-read text-[0.95rem] text-crayon-blue underline decoration-dashed underline-offset-4 group-hover:text-crayon-red md:text-base">
+              <p className="mt-1 hidden font-read text-[0.95rem] text-crayon-blue sm:block underline decoration-dashed underline-offset-4 group-hover:text-crayon-red md:text-base">
                 {c.jump} ↓
               </p>
             </a>

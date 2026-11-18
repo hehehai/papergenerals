@@ -87,8 +87,8 @@ const historyXiangqiPage = {
           }),
           title: t({ zh: "棋盘上有了河", en: "A river on the board" }),
           text: t({
-            zh: "学者程颢写诗，说到「河外」的步卒；那时的棋里已经有车、马、将。",
-            en: "The scholar Cheng Hao writes a poem with soldiers “beyond the river”, chariots, horses and a general.",
+            zh: "学者程颢写诗说到「河外」的步卒；同时代的司马光写下了隔一个子才能打的「砲」。",
+            en: "Cheng Hao writes of soldiers “beyond the river”; Sima Guang writes rules for a catapult that jumps one piece.",
           }),
         },
         "southern-song": {
@@ -198,11 +198,11 @@ const historyXiangqiPage = {
           en: "**Same name, different game.** Very old Chinese books use the words xiangqi and xiangxi (“xiang game”), but they were mostly talking about other games.",
         }),
         t({
-          zh: "**战国时期（大约 2300 年前）。**《楚辞·招魂》里有一句「菎蔽象棋，有六簙些」。给《楚辞》作注的汉代学者王逸解释：这里的「象棋」是**象牙做的棋子**，玩的是一种叫「六博」的游戏——六博要掷签子决定怎么走，有点像今天掷骰子的飞行棋，和象棋很不一样。汉代刘向的《说苑》里，也有人对孟尝君说他闲时「斗象棋」，但书里没写怎么玩。",
-          en: "**About 2,300 years ago**, during China's Warring States period (when several kingdoms fought each other), a poem in the Chu Ci (Songs of the South) mentions xiangqi. A scholar who explained the poem about 1,900 years ago, Wang Yi, said it meant **ivory game pieces** for a game called liubo — a game where you threw sticks, a bit like dice, to decide your moves. That is very different from xiangqi. Another old book, the Shuo Yuan, has someone telling a lord that he enjoys “fighting with xiangqi” in his spare time — but it never says how the game was played.",
+          zh: "**战国时期（大约 2300 年前）。**古诗集《楚辞》里有一句「菎蔽象棋，有六簙些」。古人解释说，这里的「象棋」是**象牙做的棋子**，用来玩一种叫「六博」的游戏。六博要掷签子决定怎么走，有点像掷骰子的飞行棋，和象棋很不一样。汉朝的书里也有人说某位贵族闲了就「斗象棋」，可书里没写怎么玩。",
+          en: "**About 2,300 years ago**, during China's Warring States period (when several kingdoms fought each other), a poem in the Chu Ci (Songs of the South) mentions xiangqi. An ancient note on the poem explains that it meant **ivory game pieces** for a game called liubo — a game where you threw sticks, a bit like dice, to decide your moves. That is very different from xiangqi. Another old book, the Shuo Yuan, has someone telling a lord that he enjoys “fighting with xiangqi” in his spare time — but it never says how the game was played.",
         }),
         t({
-          zh: "**北周（569 年，1450 多年前）。**北周武帝写了一本《象经》，写完还把满朝大臣召来，给他们讲解。可后来的书里说，这个「象戏」的棋子是按**太阳、月亮、星星**来起名的，和打仗的车马不一样。明朝学者方以智说得很干脆：「象棋始于唐，周武之《象经》，非今之象戏也」——象棋从唐朝开始，北周武帝的《象经》不是今天的象棋。默里也是这么看的。",
+          zh: "**北周（569 年，1450 多年前）。**北周武帝写了一本《象经》，还把满朝大臣叫来听他讲。可这种「象戏」的棋子是按**太阳、月亮、星星**起名的，不是车和马。明朝学者方以智说得很干脆：「象棋始于唐」——象棋是从唐朝开始的，北周武帝那个不是今天的象棋。",
           en: "**In AD 569**, Emperor Wu of the Northern Zhou (one of the kingdoms that ruled northern China then) wrote a book about a “xiang game”, and called his officials together to explain it to them. But later books say its pieces were named after **the sun, the moon, the planets and the stars** — not chariots and horses. A Ming-dynasty scholar, Fang Yizhi, put it plainly: xiangqi began in the Tang dynasty, and the emperor's game was not today's xiangqi. Murray agreed.",
         }),
         t({
@@ -230,8 +230,8 @@ const historyXiangqiPage = {
           en: "In the end his family digs down into the floor of his room and finds an ancient tomb. Inside is a game board covered with little horses of gold and bronze. Only then do they understand: the battles Cen Shun watched every night were a game of **xiangxi**. The story says it all happened in the year 762.",
         }),
         t({
-          zh: "**这是一篇小说，不是真事。**可写小说的人要让读者看得懂，所以它告诉我们：那时候的人已经熟悉一种有将、马、车、步兵的棋。马斜着走，和今天的「马走日」很像；车却只能往前，不能后退，和今天不一样；故事里也没有说到炮。后人常把这种棋叫「宝应象棋」。德国棋史学者巴纳沙克（Peter Banaschak）也认为，《玄怪录》是讲象棋的第一份真正的史料。",
-          en: "**It's a made-up story, not a real event.** But a writer wants readers to follow along, so it tells us that people then already knew a game with a general, horses, chariots and foot soldiers. The horse moved slantwise, much like today's horse; the chariot could only go forward, unlike today's; and the story never mentions a cannon. The German chess historian Peter Banaschak calls this book the first real source on xiangqi.",
+          zh: "**这是一篇小说，不是真事。**可写小说的人要让读者看得懂，所以它告诉我们：那时候的人已经熟悉一种有将、马、车、步兵的棋。马斜着走，和今天的「马走日」很像；车却只能往前，不能后退，和今天不一样；军师念的四句规则里也没有炮（打仗时倒是写到石头乱飞，后人对唐朝的棋里有没有炮看法不一）。后人常把这种棋叫「宝应象棋」。德国棋史学者巴纳沙克（Peter Banaschak）也认为，《玄怪录》是讲象棋的第一份真正的史料。",
+          en: "**It's a made-up story, not a real event.** But a writer wants readers to follow along, so it tells us that people then already knew a game with a general, horses, chariots and foot soldiers. The horse moved slantwise, much like today's horse; the chariot could only go forward, unlike today's; and the adviser's rules don't mention a cannon (stones do fly during the battle, so historians argue about whether the Tang game had one). The German chess historian Peter Banaschak calls this book the first real source on xiangqi.",
         }),
       ],
     },
@@ -246,16 +246,16 @@ const historyXiangqiPage = {
           en: "**In the Song dynasty (960–1279), about 750 to 1,050 years ago, xiangqi grew into almost exactly today's game — and everyone, from street sellers to the emperor's court, played it.**",
         }),
         t({
-          zh: "**北宋（大约 950 年前）。**学者程颢写过一首《象戏》诗：「车马尚存周战法……中军八面将军重，河外尖斜步卒轻」——诗里有按古代打法走的车和马，有坐镇中军、最要紧的将军，还有「河外」的步卒。棋盘上已经有了**河**。同一时期还有人在棋里加了**炮**。那时的「炮」不是用火药的大炮，而是**抛石头的投石机**，所以老式棋子上的「砲」字是石字旁。这也说明了炮为什么要「隔山打牛」：石头是从别人头顶上飞过去的。",
-          en: "**About 950 years ago**, the scholar Cheng Hao wrote a poem called “The Xiang Game”: the chariots and horses still fight in the old way, the general sits in the middle where he matters most, and there are foot soldiers “beyond the river”. **There is a river on the board.** Around the same time, a new piece joined the game: the **cannon**. In those days it wasn't a gun with gunpowder but a **catapult that threw stones** — one old way of writing its name even contains the sign for “stone”. That's why the cannon captures by jumping over a piece: the stone flies over everyone's heads!",
+          zh: "**北宋（大约 950 年前）。**学者程颢写过一首《象戏》诗：「车马尚存周战法……中军八面将军重，河外尖斜步卒轻」——诗里有按古代打法走的车和马，有坐镇中军、最要紧的将军，还有「河外」的步卒。棋盘上已经有了**河**。和程颢同时代的司马光（就是小时候砸缸救人的那位）照着象戏改编过一种七个人一起玩的「七国象戏」，里面就有「**砲**」。他写的规则是：前面隔着一个棋子才能打；一个都不隔，或者隔了两个，都不能打——和今天的炮一模一样。那时的砲不是用火药的大炮，而是**抛石头的投石机**，所以写成石字旁。很多人这样解释炮为什么要「隔子打」：石头是从别人头顶上飞过去的。",
+          en: "**About 950 years ago**, the scholar Cheng Hao wrote a poem called “The Xiang Game”: the chariots and horses still fight in the old way, the general sits in the middle where he matters most, and there are foot soldiers “beyond the river”. **There is a river on the board.** Sima Guang, a famous statesman of the same time (Chinese children know him from a story about smashing a water jar to save a friend), made up a seven-player “Seven Kingdoms” version of the game, and it has a **catapult** piece. His rule: it may strike only if exactly one piece stands in between — not none, not two — just like today's cannon. It threw stones rather than firing gunpowder, which is why one old way of writing its name contains the sign for “stone”. Many people explain the jump this way: the stone flies over everyone's heads!",
         }),
         t({
           zh: "**南宋（大约 800 年前）。**诗人刘克庄写了一首《象弈》，里面说「屹然两国立，限以大河界」「三十二子者，一一具变态」「远砲勿虚发」——两个国家隔着一条大河对峙，**32 个子**各有各的变化，远处的炮别乱放。32 个子、一条河、会打炮，和今天一模一样。",
           en: "**About 800 years ago**, the poet Liu Kezhuang wrote “Playing Xiangqi”: two kingdoms stand facing each other, **divided by a great river**; **thirty-two pieces**, each with its own tricks; and “don't fire the far cannon for nothing”. Thirty-two pieces, a river and cannons — just like the game you play today.",
         }),
         t({
-          zh: "**你知道吗？**南宋的都城临安（今天的杭州）热闹极了。一本记录临安生活的书《武林旧事》里，街上的小买卖有卖「象棋」的，和卖风筝、卖弹弓的挤在一起；宫里还有专门陪皇帝下棋的「棋待诏」，名单里有十位象棋高手，其中一位是女棋手**沈姑姑**。",
-          en: "**Did you know?** The Southern Song capital, Lin'an (today's Hangzhou), was a bustling city. A book about life there, Old Stories of Wulin, lists the things sold in its streets: chess sets were sold right next to kites and slingshots. The palace even had official chess players to play with the emperor; its list includes ten xiangqi masters, and one of them is a woman, listed as **Aunt Shen**.",
+          zh: "**你知道吗？**南宋的都城临安（今天的杭州）热闹极了。周密的《武林旧事》记下了临安的样子：街上的小买卖里有卖「象棋」的，就挤在卖风筝、卖弹弓的中间。书里还有一份「棋待诏」名单（棋待诏原是陪皇帝下棋的棋手的称号），注明下象棋的有十位，其中一位名字后面写着「女流」——她叫**沈姑姑**，是位女棋手。",
+          en: "**Did you know?** The Southern Song capital, Lin'an (today's Hangzhou), was a bustling city. A book about it, Old Stories of Wulin (Wulin is an old name for Hangzhou), lists what was sold in its streets: chess sets, right next to kites and slingshots. The same book has a list of “chess attendants” — a title once given to players who played with the emperor. Ten of them are marked as xiangqi players, and one is marked “woman”: **Aunt Shen**.",
         }),
         t({
           zh: "南宋末年陈元靓编的《事林广记》里，留下了现在能看到的最早的完整象棋棋谱。棋盘上每个点、每条线是怎么回事，可以看[象棋规则](/rules/xiangqi)。",
@@ -274,12 +274,12 @@ const historyXiangqiPage = {
           en: "**In the Ming (1368–1644) and Qing (1644–1912) dynasties, strong players wrote their best ideas down in books, and those books are still read today.**",
         }),
         t({
-          zh: "明朝的《适情雅趣》（1570 年）是一部大全，开局、中局、残局都有。最有名的是《**橘中秘**》，明朝朱晋桢编，1632 年刊印，专讲「当头炮」怎么进攻。清朝王再越的《**梅花谱**》专讲黑方用「屏风马」怎么防守，一直靠手抄流传，到 1917 年才印成书。这两本合称「橘梅」。",
-          en: "The Shiqing Yaqu (1570) collected openings, middle games and endings in one big volume. The most famous book is **The Secrets in the Orange** (Juzhong Mi), put together by Zhu Jinzhen and printed in 1632; it teaches the attack with a cannon in the middle. In the Qing dynasty, Wang Zaiyue's **Plum Blossom Manual** showed Black how to defend; it was copied by hand for about two hundred years before it was printed in 1917. Players still call the two books “the Orange and the Plum”. Murray wrote in 1913 that The Secrets in the Orange was still a standard book.",
+          zh: "明朝的《适情雅趣》（1570 年）是一部大全，开局、中局、残局都有。最有名的是《**橘中秘**》，明朝朱晋桢编，1632 年刊印，专讲「当头炮」怎么进攻。清朝王再越的《**梅花谱**》最有名的一部分，教后走的一方用「屏风马」对付当头炮，还能反过来赢棋。它一直靠手抄流传，到 1917 年才印成书。这两本合称「橘梅」。",
+          en: "The Shiqing Yaqu (1570) collected openings, middle games and endings in one big volume. The most famous book is **The Secrets in the Orange** (Juzhong Mi), put together by Zhu Jinzhen and printed in 1632; it teaches the attack with a cannon in the middle. In the Qing dynasty, Wang Zaiyue's **Plum Blossom Manual** became famous for showing how the second player can meet the central cannon with the “screen horses” defence — and still win. It was copied by hand for about two hundred years before it was printed in 1917. Players still call the two books “the Orange and the Plum”. Murray wrote in 1913 that The Secrets in the Orange was still a standard book.",
         }),
         t({
-          zh: "**为什么叫「橘中秘」？**唐朝的《玄怪录》里还有一个故事：四川巴邛有户人家，霜降后摘下两个特别大的橘子，剖开一看，每个橘子里都坐着两个白胡子老头在下**象戏**。一个老头笑着说：「橘中之乐，不减商山」——在橘子里下棋，快乐不比神仙差。从宋朝起，诗人就用「橘中戏」代指下象棋（刘克庄那首诗开头就是「君看橘中戏」），书名里的「橘中」用的很可能就是这个典故。",
-          en: "**Why an orange?** Another Tang-dynasty tale tells of a family who picked two huge oranges after the first frost. When they cut them open, inside each one sat **two old men with white beards, playing xiangxi**! One of them said that playing inside an orange was as much fun as living with the immortals. From the Song dynasty on, poets called xiangqi “the game in the orange” — Liu Kezhuang's poem begins with those very words — and that's very likely where the book's name comes from.",
+          zh: "**为什么叫「橘中秘」？**唐朝的《玄怪录》里还有一个故事：四川巴邛有户人家，霜降后摘下两个特别大的橘子，剖开一看，每个橘子里都坐着两个白胡子老头在下**象戏**。一个老头笑着说：「橘中之乐，不减商山」——在橘子里下棋，快乐不比神仙差。从宋朝起，诗人就用「橘中戏」代指下象棋（刘克庄那首诗的第三句就是「君看橘中戏」），书名里的「橘中」用的很可能就是这个典故。",
+          en: "**Why an orange?** Another Tang-dynasty tale tells of a family who picked two huge oranges after the first frost. When they cut them open, inside each one sat **two old men with white beards, playing xiangxi**! One of them said that playing inside an orange was as much fun as living with the immortals. From the Song dynasty on, poets called xiangqi “the game in the orange” — Liu Kezhuang's poem uses those very words in its first lines — and that's very likely where the book's name comes from.",
         }),
         t({
           zh: "想看看古谱里的棋有多厉害？《橘中秘》的第一局就在我们的名局里：[《橘中秘》弃马局](/games/xiangqi/juzhongmi-horse-sacrifice)，红方故意送一匹马，13 个回合就用重炮将死了黑方，可以一步步回放。",
@@ -310,8 +310,8 @@ const historyXiangqiPage = {
           en: "**Legend:** A popular story says that Han Xin, a brilliant general who helped Liu Bang win, invented xiangqi while locked in prison, to teach his guards a game of war on paper. Europeans were already writing down that Han Xin invented the game in the 1700s, and in 1998 a writer named David H. Li published a book arguing that Han Xin created an early form of the game in the winter of 204–203 BC. But **no old book or object proves it**: the first account of how the pieces moved comes almost a thousand years after Han Xin. The chess historian Peter Banaschak said the idea is “based on virtually nothing”. So we call it a legend.",
         }),
         t({
-          zh: "**你知道吗？**「楚河汉界」这四个字写在棋盘上，可能比你想的晚得多。古象棋谱收藏家刘国斌考证，这四个字是 20 世纪二三十年代才出现在棋盘上的——这是他一个人的研究，我们还没找到别的证据，所以只能说「有人这么考证」。",
-          en: "**Did you know?** The words on the river may be much newer than you'd think. A collector of old xiangqi books, Liu Guobin, found that they only appeared on boards in the 1920s or 1930s. That's one person's research, and we haven't found a second source yet — so treat it as a “maybe”.",
+          zh: "**你知道吗？**「楚河汉界」这四个字写在棋盘上，可能比你想的晚得多。有资料说（张展《象棋人生》引古棋谱收藏家刘国斌的考证），这四个字是 20 世纪二三十年代才出现在棋盘上的。默里 1913 年的书里也写着，那时棋盘中间的河一般是空着的。不过这方面的研究还不多，只能说「可能」。",
+          en: "**Did you know?** The words on the river may be much newer than you'd think. A collector of old xiangqi books, Liu Guobin, found that they only appeared on boards in the 1920s or 1930s, and Murray wrote in 1913 that the river was usually left blank. There's little research on this, so treat it as a “maybe”.",
         }),
       ],
     },
@@ -326,16 +326,16 @@ const historyXiangqiPage = {
           en: "**Most chess historians think they are relatives, both linked to an old game from India — but which came first is still not settled.**",
         }),
         t({
-          zh: "两种棋长得很像：都有王（帅、将）、车、马、象、兵，都要把对方的王将死。**多数学者的看法**（默里 1913 年就这么写，今天的百科也这么写）是：两种棋的老祖宗是古印度的「恰图兰卡」，最早的可靠记载在大约 1400–1500 年前；它往西经过波斯传到阿拉伯和欧洲，变成国际象棋；往东传到中国，和中国的棋盘、围棋走在线上的习惯结合，变成了象棋。",
+          zh: "两种棋长得很像：都有王（帅、将）、车、马、象、兵，都要把对方的王将死。**大多数学者认为**（默里 1913 年就这么写，今天的百科也这么写）：两种棋的老祖宗是古印度的「恰图兰卡」，最早的可靠记载在大约 1400–1500 年前；它往西经过波斯传到阿拉伯和欧洲，变成国际象棋；往东传到中国，和中国的棋盘、围棋走在线上的习惯结合，变成了象棋。",
           en: "The two games look alike: both have a king (the General), chariots (rooks), horses (knights), elephants and foot soldiers, and both are won by checkmating the king. **The view of most historians** — Murray wrote it in 1913, and encyclopedias say it today — is that both descend from chaturanga, a game recorded in India about 1,400 to 1,500 years ago. Travelling west through Persia, it became chess; travelling east to China, it met Chinese boards and the habit (from the game of Go) of playing on the lines, and became xiangqi.",
         }),
         t({
-          zh: "**也有不同的看法。**英国学者李约瑟在 1962 年提出，棋类可能起源于中国古代用来占卜、观察天象的游戏；李大卫认为象棋在汉朝就出现了，还反过来影响了印度。批评的学者说，这些想法缺少古书和文物上的证据。",
-          en: "**Some disagree.** In 1962 the British scholar Joseph Needham suggested that chess-like games grew out of ancient Chinese games used to tell the future and follow the stars. David H. Li argued that xiangqi appeared in the Han dynasty and travelled to India, not the other way round. Critics answer that these ideas lack evidence from old texts or objects.",
+          zh: "**也有不同的看法。**英国学者李约瑟在 1962 年提出，棋类可能起源于中国古代用来占卜、观察天象的游戏；美国学者 David H. Li（中文常译作李大卫）认为，象棋在楚汉相争时就有了，还反过来传到了印度。批评的学者说，这些想法缺少古书和文物上的证据。",
+          en: "**Some disagree.** In 1962 the British scholar Joseph Needham suggested that chess-like games grew out of ancient Chinese games used to tell the future and follow the stars. David H. Li argued that xiangqi already existed in the time of Han Xin, more than 2,200 years ago, and travelled to India, not the other way round. Critics answer that these ideas lack evidence from old texts or objects.",
         }),
         t({
-          zh: "**我们能确定的**：现在找到的、讲清楚恰图兰卡的记载，比讲清楚象棋怎么走的记载（762 年那个故事）早一点。可「记载更早」不等于「游戏更早」——很多游戏在被人写下来之前，已经玩了很久。所以诚实的回答是：**还不知道**。两种棋今天有哪些不一样，可以看[象棋和国际象棋的区别](/xiangqi-vs-chess)；国际象棋这一边的故事，在[国际象棋的历史](/history-of-chess)里。",
-          en: "**What we can say for sure:** the first clear records of chaturanga are a little older than the first clear description of xiangqi's moves (the story set in 762). But an older record doesn't prove an older game — people often play a game for a long time before anyone writes it down. So the honest answer is: **we don't know yet**. To see how the two games differ today, read [xiangqi vs chess](/xiangqi-vs-chess); for chess's side of the story, see [the history of chess](/history-of-chess).",
+          zh: "**我们能确定的**：现在找到的、提到恰图兰卡的可靠记载（大约 600 年前后），比最早讲到象棋怎么走的记载（762 年那个故事）早一百多年。可「记载更早」不等于「游戏更早」——很多游戏在被人写下来之前，已经玩了很久。所以诚实的回答是：**还不知道**。两种棋今天有哪些不一样，可以看[象棋和国际象棋的区别](/xiangqi-vs-chess)；国际象棋这一边的故事，在[国际象棋的历史](/history-of-chess)里。",
+          en: "**What we can say for sure:** the earliest reliable mentions of chaturanga (around the year 600) are about 150 years older than the first description of xiangqi's moves (the story set in 762). But an older record doesn't prove an older game — people often play a game for a long time before anyone writes it down. So the honest answer is: **we don't know yet**. To see how the two games differ today, read [xiangqi vs chess](/xiangqi-vs-chess); for chess's side of the story, see [the history of chess](/history-of-chess).",
         }),
       ],
     },
@@ -395,7 +395,7 @@ const historyXiangqiPage = {
             en: "What do the neighbours' versions look like?",
           }),
           text: t({
-            zh: "**越南**的 cờ tướng（意思是「将军的棋」）和中国象棋几乎一样，棋子上也常写汉字。**朝鲜半岛**的「将棋」（장기）是从象棋变来的：棋盘也是 9×10，可中间**没有河**，帅、将一开始站在九宫正中间，棋子是八角形的，两个王上常写着「漢」和「楚」。**日本的将棋**差别更大：棋盘 9×9，吃掉的子还能放回棋盘给自己用。将棋和象棋是什么关系，学者说法不一：有人认为它经过中国或朝鲜传到日本，也有人认为它更接近东南亚（比如泰国）的棋。",
+            zh: "**越南**的 cờ tướng（意思是「将军的棋」）和中国象棋几乎一样，棋子上也常写汉字。**朝鲜半岛**的「韩国象棋」（韩文写作 장기，读作 janggi）是从象棋变来的：棋盘也是 9×10，可中间**没有河**，帅、将一开始站在九宫正中间，棋子是八角形的，两个王上常写着「漢」和「楚」。**日本将棋**差别更大：棋盘 9×9，吃掉的子还能放回棋盘给自己用。将棋和象棋是什么关系，学者说法不一：有人认为它经过中国或朝鲜传到日本，也有人认为它更接近东南亚（比如泰国）的棋。",
             en: "In **Vietnam**, people play cờ tướng (“the general's game”), which is almost the same game as xiangqi; the pieces often still carry Chinese characters. **Korea's** janggi grew out of xiangqi: the board is 9 by 10 too, but there is **no river**, each General starts in the very centre of its palace, the pieces are octagons, and the two Generals are often labelled 漢 (Han) and 楚 (Chu). **Japan's** shogi is more different: a 9 by 9 board, and captured pieces can be dropped back onto the board on your side! How shogi is related to xiangqi is debated: some say it reached Japan through China or Korea, others that it is closer to the chess of Southeast Asia, such as Thailand's.",
           }),
         },
@@ -447,8 +447,8 @@ const historyXiangqiPage = {
           en: "Is Chinese chess older than chess?",
         }),
         a: t({
-          zh: "还没有定论。恰图兰卡的最早可靠记载比象棋的早一点，大多数学者认为两种棋都和它有关；也有学者认为源头在中国。记载早，不等于游戏一定更早。",
-          en: "Nobody knows for sure. The first reliable records of chaturanga, the Indian game most historians see as chess's ancestor, are a little older than xiangqi's — but an older record doesn't prove an older game, and some scholars think the family began in China.",
+          zh: "还没有定论。提到恰图兰卡的可靠记载比讲到象棋走法的记载早一百多年，大多数学者认为两种棋都和它有关；也有学者认为源头在中国。记载早，不等于游戏一定更早。",
+          en: "Nobody knows for sure. The first reliable records of chaturanga, the Indian game most historians see as chess's ancestor, are about 150 years older than the first description of xiangqi's moves — but an older record doesn't prove an older game, and some scholars think the family began in China.",
         }),
       },
       {
@@ -464,8 +464,8 @@ const historyXiangqiPage = {
           en: "When was the cannon added to xiangqi?",
         }),
         a: t({
-          zh: "宋朝。唐朝的故事里还没有炮；宋朝的书和诗里有了，那时的炮是抛石头的投石机。",
-          en: "In the Song dynasty. The Tang story has no cannon; Song books and poems do — and it was a stone-throwing catapult, not a gun.",
+          zh: "宋朝。唐朝那个故事里，军师念的规则还没有炮；宋朝的诗和棋书里就有了，规则和今天一样要隔一个子才能打。那时的炮是抛石头的投石机。",
+          en: "In the Song dynasty. The rules recited in the Tang story have no cannon; Song poems and game books do, and it already had to jump over exactly one piece to capture. Back then it was a stone-throwing catapult, not a gun.",
         }),
       },
       {
@@ -484,7 +484,7 @@ const historyXiangqiPage = {
           en: "Do people in Vietnam and Korea play xiangqi?",
         }),
         a: t({
-          zh: "越南的 cờ tướng 和中国象棋几乎一样；朝鲜半岛的将棋是从象棋变来的，但棋盘中间没有河，规则也有不同。",
+          zh: "越南的 cờ tướng 和中国象棋几乎一样；韩国象棋（장기）是从中国象棋变来的，但棋盘中间没有河，规则也有不同。",
           en: "Vietnam's cờ tướng is almost the same game; Korea's janggi grew out of xiangqi but has no river and some different rules.",
         }),
       },
@@ -517,6 +517,10 @@ const historyXiangqiPage = {
               en: "Cheng Hao's poem: [Er Cheng Wenji, ch. 1](https://zh.wikisource.org/wiki/%E4%BA%8C%E7%A8%8B%E6%96%87%E9%9B%86_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B701); Liu Kezhuang's poem: [Houcun Ji, ch. 5](https://zh.wikisource.org/wiki/%E5%BE%8C%E6%9D%91%E9%9B%86_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B705); Zhou Mi, Old Stories of Wulin: [ch. 6](https://zh.wikisource.org/wiki/%E6%AD%A6%E6%9E%97%E8%88%8A%E4%BA%8B/%E5%8D%B7%E5%85%AD)",
             }),
             t({
+              zh: "司马光《古局象棋图》（七国象戏，「前隔一棋，乃可擊物」）：《古今图书集成·艺术典》[第 798 卷](https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E5%8D%9A%E7%89%A9%E5%BD%99%E7%B7%A8/%E8%97%9D%E8%A1%93%E5%85%B8/%E7%AC%AC798%E5%8D%B7)",
+              en: "Sima Guang's Seven Kingdoms game (the catapult must jump exactly one piece): [Gujin Tushu Jicheng, Arts, ch. 798](https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E5%8D%9A%E7%89%A9%E5%BD%99%E7%B7%A8/%E8%97%9D%E8%A1%93%E5%85%B8/%E7%AC%AC798%E5%8D%B7)",
+            }),
+            t({
               zh: "「橘中戏」的故事（出自《玄怪录》）：《古今图书集成·艺术典》[第 801 卷](https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E5%8D%9A%E7%89%A9%E5%BD%99%E7%B7%A8/%E8%97%9D%E8%A1%93%E5%85%B8/%E7%AC%AC801%E5%8D%B7)；司马迁《史记·项羽本纪》：[卷七](https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7007)",
               en: "The tale of the old men in the oranges: [Gujin Tushu Jicheng, Arts, ch. 801](https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E5%8D%9A%E7%89%A9%E5%BD%99%E7%B7%A8/%E8%97%9D%E8%A1%93%E5%85%B8/%E7%AC%AC801%E5%8D%B7); Sima Qian, Records of the Grand Historian, the life of Xiang Yu: [ch. 7](https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7007)",
             }),
@@ -527,8 +531,8 @@ const historyXiangqiPage = {
           title: t({ zh: "棋史学者", en: "Chess historians" }),
           items: [
             t({
-              zh: "H. J. R. Murray（默里），A History of Chess（《国际象棋史》），牛津大学出版社，1913 年，第七章「中国、朝鲜和日本的象棋」：[互联网档案馆全文](https://archive.org/details/AHistoryOfChessHJRMurray)",
-              en: "H. J. R. Murray, A History of Chess, Oxford University Press, 1913, chapter VII, “Chess in China, Corea and Japan”: [full text at the Internet Archive](https://archive.org/details/AHistoryOfChessHJRMurray)",
+              zh: "H. J. R. Murray（默里），A History of Chess（《国际象棋史》），牛津大学出版社，1913 年，第七章「中国、朝鲜和日本的象棋」（第 126 页：那时棋盘中间的河一般空着不写字）：[互联网档案馆全文](https://archive.org/details/AHistoryOfChessHJRMurray)",
+              en: "H. J. R. Murray, A History of Chess, Oxford University Press, 1913, chapter VII, “Chess in China, Corea and Japan” (p. 126: the river was then usually left blank): [full text at the Internet Archive](https://archive.org/details/AHistoryOfChessHJRMurray)",
             }),
             t({
               zh: "Peter Banaschak（巴纳沙克），对李大卫《象棋的谱系》（The Genealogy of Chess，1998）的书评：[存档](https://web.archive.org/web/20170619073907/http://www.banaschak.net/schach/ligenealogyofchess.htm)",
