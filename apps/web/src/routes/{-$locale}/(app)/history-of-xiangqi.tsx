@@ -1,0 +1,23 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { getIntlayerAsync } from "intlayer";
+import { HistoryXiangqiPage } from "@/components/features/content/history-xiangqi-page";
+import { toLocale } from "@/lib/i18n";
+import { createPageMeta, metaOf } from "@/lib/seo";
+
+/** 中国象棋的历史 (content page, docs/内容页开发.md; threads/58.md). */
+export const Route = createFileRoute("/{-$locale}/(app)/history-of-xiangqi")({
+  component: HistoryXiangqiPage,
+  loader: async ({ params }) =>
+    metaOf(
+      await getIntlayerAsync("history-xiangqi-page", toLocale(params.locale))
+    ),
+  staleTime: Number.POSITIVE_INFINITY,
+  head: ({ params, loaderData }) =>
+    createPageMeta({
+      locale: params.locale,
+      ...loaderData,
+      og: "learn",
+      type: "article",
+      url: "/history-of-xiangqi",
+    }),
+});

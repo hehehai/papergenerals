@@ -30,6 +30,10 @@ import { thirdBatchCFull, thirdBatchCLinks } from "./llms-third-c";
 import { fourthBatchAFull, fourthBatchALinks } from "./llms-fourth-a";
 import { fourthBatchBFull, fourthBatchBLinks } from "./llms-fourth-b";
 import { fourthBatchCFull, fourthBatchCLinks } from "./llms-fourth-c";
+import {
+  historyXiangqiFull,
+  historyXiangqiLinks,
+} from "./llms-history-xiangqi";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -180,6 +184,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...fourthBatchALinks(locale),
     ...fourthBatchBLinks(locale),
     ...fourthBatchCLinks(locale).guides,
+    ...historyXiangqiLinks(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -714,6 +719,7 @@ function families(locale: AppLocale): string[] {
     ...thirdBatchCFull(locale, colon),
     ...fourthBatchAFull(locale, colon),
     ...fourthBatchCFull(locale, colon),
+    ...historyXiangqiFull(locale, colon),
   ];
 }
 

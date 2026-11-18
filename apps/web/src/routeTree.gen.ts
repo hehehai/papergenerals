@@ -35,6 +35,7 @@ import { Route as Char123LocaleChar125appChessPieceValuesRouteImport } from './r
 import { Route as Char123LocaleChar125appChessTermsRouteImport } from './routes/{-$locale}/(app)/chess-terms'
 import { Route as Char123LocaleChar125appFaqRouteImport } from './routes/{-$locale}/(app)/faq'
 import { Route as Char123LocaleChar125appForParentsRouteImport } from './routes/{-$locale}/(app)/for-parents'
+import { Route as Char123LocaleChar125appHistoryOfXiangqiRouteImport } from './routes/{-$locale}/(app)/history-of-xiangqi'
 import { Route as Char123LocaleChar125appLunarNewYearRouteImport } from './routes/{-$locale}/(app)/lunar-new-year'
 import { Route as Char123LocaleChar125appPiecesRouteImport } from './routes/{-$locale}/(app)/pieces'
 import { Route as Char123LocaleChar125appPressRouteImport } from './routes/{-$locale}/(app)/press'
@@ -238,6 +239,12 @@ const Char123LocaleChar125appForParentsRoute =
   Char123LocaleChar125appForParentsRouteImport.update({
     id: '/for-parents',
     path: '/for-parents',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appHistoryOfXiangqiRoute =
+  Char123LocaleChar125appHistoryOfXiangqiRouteImport.update({
+    id: '/history-of-xiangqi',
+    path: '/history-of-xiangqi',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appLunarNewYearRoute =
@@ -642,6 +649,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
+  '/{-$locale}/history-of-xiangqi': typeof Char123LocaleChar125appHistoryOfXiangqiRoute
   '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/press': typeof Char123LocaleChar125appPressRoute
@@ -730,6 +738,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
+  '/{-$locale}/history-of-xiangqi': typeof Char123LocaleChar125appHistoryOfXiangqiRoute
   '/{-$locale}/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/press': typeof Char123LocaleChar125appPressRoute
@@ -820,6 +829,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/(app)/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/(app)/for-parents': typeof Char123LocaleChar125appForParentsRoute
+  '/{-$locale}/(app)/history-of-xiangqi': typeof Char123LocaleChar125appHistoryOfXiangqiRoute
   '/{-$locale}/(app)/lunar-new-year': typeof Char123LocaleChar125appLunarNewYearRoute
   '/{-$locale}/(app)/pieces': typeof Char123LocaleChar125appPiecesRoute
   '/{-$locale}/(app)/press': typeof Char123LocaleChar125appPressRoute
@@ -911,6 +921,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/chess-terms'
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
+    | '/{-$locale}/history-of-xiangqi'
     | '/{-$locale}/lunar-new-year'
     | '/{-$locale}/pieces'
     | '/{-$locale}/press'
@@ -999,6 +1010,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/chess-terms'
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
+    | '/{-$locale}/history-of-xiangqi'
     | '/{-$locale}/lunar-new-year'
     | '/{-$locale}/pieces'
     | '/{-$locale}/press'
@@ -1088,6 +1100,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/chess-terms'
     | '/{-$locale}/(app)/faq'
     | '/{-$locale}/(app)/for-parents'
+    | '/{-$locale}/(app)/history-of-xiangqi'
     | '/{-$locale}/(app)/lunar-new-year'
     | '/{-$locale}/(app)/pieces'
     | '/{-$locale}/(app)/press'
@@ -1347,6 +1360,13 @@ declare module '@tanstack/react-router' {
       path: '/for-parents'
       fullPath: '/{-$locale}/for-parents'
       preLoaderRoute: typeof Char123LocaleChar125appForParentsRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/history-of-xiangqi': {
+      id: '/{-$locale}/(app)/history-of-xiangqi'
+      path: '/history-of-xiangqi'
+      fullPath: '/{-$locale}/history-of-xiangqi'
+      preLoaderRoute: typeof Char123LocaleChar125appHistoryOfXiangqiRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/lunar-new-year': {
@@ -1830,6 +1850,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appChessTermsRoute: typeof Char123LocaleChar125appChessTermsRoute
   Char123LocaleChar125appFaqRoute: typeof Char123LocaleChar125appFaqRoute
   Char123LocaleChar125appForParentsRoute: typeof Char123LocaleChar125appForParentsRoute
+  Char123LocaleChar125appHistoryOfXiangqiRoute: typeof Char123LocaleChar125appHistoryOfXiangqiRoute
   Char123LocaleChar125appLunarNewYearRoute: typeof Char123LocaleChar125appLunarNewYearRoute
   Char123LocaleChar125appPiecesRoute: typeof Char123LocaleChar125appPiecesRoute
   Char123LocaleChar125appPressRoute: typeof Char123LocaleChar125appPressRoute
@@ -1898,6 +1919,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
     Char123LocaleChar125appFaqRoute: Char123LocaleChar125appFaqRoute,
     Char123LocaleChar125appForParentsRoute:
       Char123LocaleChar125appForParentsRoute,
+    Char123LocaleChar125appHistoryOfXiangqiRoute:
+      Char123LocaleChar125appHistoryOfXiangqiRoute,
     Char123LocaleChar125appLunarNewYearRoute:
       Char123LocaleChar125appLunarNewYearRoute,
     Char123LocaleChar125appPiecesRoute: Char123LocaleChar125appPiecesRoute,

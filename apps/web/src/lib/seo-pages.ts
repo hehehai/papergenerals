@@ -330,6 +330,14 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.7,
     article: { published: "2026-11-17" },
   },
+  // History of xiangqi (threads/58.md).
+  {
+    path: "/history-of-xiangqi",
+    lastmod: "2026-11-18",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-18" },
+  },
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
   {
     path: "/puzzles",
