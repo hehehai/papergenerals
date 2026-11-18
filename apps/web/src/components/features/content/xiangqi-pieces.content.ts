@@ -219,8 +219,8 @@ const xiangqiPiecesPage = {
           en: "A xiangqi board is made of **9 lines going up and 10 going across**, which cross at **90 points**. The pieces stand on the points, not in the squares — a chess board, by contrast, has 64 squares.",
         }),
         t({
-          zh: "**河界**：中间那一行（除了两边的边线）没有竖线，叫「河」，常写着「楚河　汉界」（图上写的是繁体「漢界」），说的是秦朝之后楚、汉两家争天下（楚汉相争）时的分界。河只管两种子：相不能过河，兵过了河才能横走。",
-          en: "**The river** runs across the middle, where the up-and-down lines stop (all but the two edge lines). It often says 楚河 漢界 — “River of Chu, Border of Han”, after the war between the states of Chu and Han that followed the fall of the Qin dynasty. The river only matters to two pieces: the Elephant can't cross it, and the Soldier may step sideways only once it has crossed.",
+          zh: "**河界**：中间那一行（除了两边的边线）没有竖线，叫「河」，常写着「楚河　汉界」（图上写的是繁体「漢界」），说的是秦朝之后楚、汉两家争天下（楚汉相争）时的分界。河只管两种子：相不能过河，兵过了河才能横走。这几个字的来历和韩信发明象棋的传说，见[中国象棋的历史](/history-of-xiangqi#river)。",
+          en: "**The river** runs across the middle, where the up-and-down lines stop (all but the two edge lines). It often says 楚河 漢界 — “River of Chu, Border of Han”, after the war between the states of Chu and Han that followed the fall of the Qin dynasty. The river only matters to two pieces: the Elephant can't cross it, and the Soldier may step sideways only once it has crossed. Where those words come from — and the legend that General Han Xin invented the game — is in [the history of xiangqi](/history-of-xiangqi#river).",
         }),
         t({
           zh: "**九宫**：两边各有一个画着斜线的 3×3 小方框，是帅（将）和仕（士）的家，他们一步也不能出去。",

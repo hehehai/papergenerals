@@ -86,7 +86,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Content pages (docs/内容页开发.md).
   {
     path: "/rules/xiangqi",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -107,7 +107,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/xiangqi-vs-chess",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-04" },
@@ -207,7 +207,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/lunar-new-year",
-    lastmod: "2026-11-13",
+    lastmod: "2026-11-18",
     changefreq: "yearly",
     priority: 0.6,
     article: { published: "2026-11-06" },
@@ -318,7 +318,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Fourth batch C (threads/51.md): xiangqi pieces, benefits of chess.
   {
     path: "/rules/xiangqi/pieces",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-17" },
@@ -329,6 +329,14 @@ export const SEO_PAGES: SeoPage[] = [
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-17" },
+  },
+  // History of xiangqi (threads/58.md).
+  {
+    path: "/history-of-xiangqi",
+    lastmod: "2026-11-18",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-18" },
   },
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
   {

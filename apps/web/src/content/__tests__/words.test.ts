@@ -45,6 +45,7 @@ import kingAndQueen from "@/components/features/content/king-and-queen.content";
 import xiangqiPieces from "@/components/features/content/xiangqi-pieces.content";
 import benefitsOfChess from "@/components/features/content/benefits-of-chess.content";
 import historyChess from "@/components/features/content/history-chess.content";
+import historyXiangqi from "@/components/features/content/history-xiangqi.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -122,6 +123,8 @@ const DICTS = {
   benefitsOfChess,
   // History (threads/57.md)
   historyChess,
+  // 象棋历史 (threads/58.md)
+  historyXiangqi,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -322,17 +325,29 @@ ANCHORS["/history-of-chess"] = new Set([
   "sources",
   "next",
 ]);
+// 象棋历史 (threads/58.md)
+ANCHORS["/history-of-xiangqi"] = new Set([
+  "timeline",
+  "name",
+  "early",
+  "tang",
+  "song",
+  "books",
+  "river",
+  "related",
+  "modern",
+  "fun",
+  "try",
+  "quick-answers",
+  "sources",
+  "next",
+  ...historyXiangqi.content.fun.items.map((i) => i.id),
+]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
 };
-/**
- * TEMPORARY (threads/57.md): /history-of-xiangqi is written in parallel
- * by thread #58; remove once both history pages are merged.
- */
-const PENDING_PAGES = ["/history-of-xiangqi"];
-ANCHORS["/history-of-xiangqi"] = new Set(["related"]);
-const PAGES = new Set([...SEO_PAGES.map((p) => p.path), ...PENDING_PAGES]);
+const PAGES = new Set(SEO_PAGES.map((p) => p.path));
 
 describe.each(Object.entries(DICTS))("%s", (_, dict) => {
   const pairs = texts(dict.content);
