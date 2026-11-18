@@ -13,22 +13,21 @@ import type { BoardMark } from "@/game/board-scene";
 import { cmv, cpos, sqs } from "./coords";
 import type { Figure, Puzzle } from "./types";
 
-/** Timeline entries, oldest first (words: `timeline.items.<id>`). */
+/**
+ * Timeline entries, oldest first (words: `timeline.items.<id>`). Each has a
+ * picture /images/content/history-chess-<id>.webp (352×352, coloured
+ * pencil, no text; alt in `timeline.items.<id>.alt`; threads/61.md).
+ */
 export interface TimelineEntry {
   id: string;
   /** Rough year, only for sorting (the page shows the dictionary's label). */
   year: number;
   /** The little piece drawn on the line. */
   piece: ChessPieceType;
-  /**
-   * Has a picture: /images/content/history-chess-<id>.webp (352×352,
-   * coloured-pencil style, no text; alt text in `timeline.items.<id>.alt`).
-   */
-  art?: boolean;
 }
 
 export const TIMELINE: TimelineEntry[] = [
-  { id: "india", year: 550, piece: "P", art: true },
+  { id: "india", year: 550, piece: "P" },
   { id: "persia", year: 600, piece: "K" },
   { id: "arabs", year: 750, piece: "N" },
   { id: "europe", year: 1000, piece: "R" },
@@ -42,7 +41,7 @@ export const TIMELINE: TimelineEntry[] = [
   { id: "menchik", year: 1927, piece: "Q" },
   { id: "turing", year: 1950, piece: "P" },
   { id: "xie-jun", year: 1991, piece: "Q" },
-  { id: "deep-blue", year: 1997, piece: "B", art: true },
+  { id: "deep-blue", year: 1997, piece: "B" },
   { id: "alphazero", year: 2017, piece: "N" },
   { id: "ding", year: 2023, piece: "K" },
   { id: "gukesh", year: 2024, piece: "K" },

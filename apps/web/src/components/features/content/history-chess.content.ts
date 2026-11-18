@@ -70,6 +70,10 @@ const historyChessPage = {
             zh: "波斯人叫它「恰特朗」，后来阿拉伯人叫它「沙特兰兹」。",
             en: "Persians called it chatrang; later the Arabs called it shatranj.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：波斯花地毯上摊开一本画着棋盘的古书，旁边是一张不分黑白格的棋盘，上面有几枚简单的古代棋子，还有一把铜壶和一个石榴。",
+            en: "Coloured-pencil drawing: an old book with a painted game board lies open on a Persian carpet, beside a plain one-colour board with a few simple old pieces, a brass jug and a pomegranate.",
+          }),
         },
         arabs: {
           when: t({ zh: "约 10 世纪", en: "By the 900s" }),
@@ -81,6 +85,10 @@ const historyChessPage = {
             zh: "跟着阿拉伯世界，传到北非、西班牙和西西里岛。",
             en: "The Arab world carried it to North Africa, Spain and Sicily.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一艘挂着三角帆的小木船在海上航行，船上装着棋盒、卷起来的棋布和一袋棋子，岸边有棕榈树和马蹄形的石拱门。",
+            en: "Coloured-pencil drawing: a small boat with a triangular sail carries a game box, a rolled-up board cloth and a bag of pieces past a palm tree and a horseshoe-shaped stone arch.",
+          }),
         },
         europe: {
           when: t({ zh: "约 1000 年", en: "About 1000" }),
@@ -88,6 +96,10 @@ const historyChessPage = {
           text: t({
             zh: "瑞士一座修道院留下一首写棋的诗，里面已经有「王后」。",
             en: "A poem from a Swiss monastery already has a “queen.”",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：修道院石墙下的书桌上，放着羽毛笔、墨水瓶和一张羊皮纸，旁边是一张两种颜色相间的棋盘，上面有一个戴王冠的「王后」棋子。",
+            en: "Coloured-pencil drawing: a monastery desk with a quill, an ink pot and a sheet of parchment, next to a two-coloured board with a little crowned queen piece.",
           }),
         },
         lewis: {
@@ -97,6 +109,10 @@ const historyChessPage = {
             zh: "海象牙雕的棋子，1831 年在苏格兰的海边被发现。",
             en: "Walrus-ivory pieces, found on a Scottish island in 1831.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：海边沙丘里半埋着一小堆象牙白色的雕刻棋子，有坐在宝座上的国王和王后，还有一个拿盾牌的小卫兵。",
+            en: "Coloured-pencil drawing: little ivory-white carved pieces — kings and queens on thrones and a small guard with a shield — half buried in a sand dune by the sea.",
+          }),
         },
         alfonso: {
           when: t({ zh: "1283 年", en: "1283" }),
@@ -105,6 +121,10 @@ const historyChessPage = {
             zh: "西班牙国王阿方索十世让人编的书，有 100 多道棋题。",
             en: "King Alfonso X of Castile's book, with over 100 chess puzzles.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：书架上摊开一本装饰华丽的古书，书页上画着一道道棋题的小棋盘，旁边放着一顶金色王冠和一支蜡烛。",
+            en: "Coloured-pencil drawing: a richly decorated old book open on a stand, its pages painted with small chess-puzzle boards, beside a golden crown and a candle.",
+          }),
         },
         queen: {
           when: t({ zh: "约 1475–1500 年", en: "About 1475–1500" }),
@@ -112,6 +132,10 @@ const historyChessPage = {
           text: t({
             zh: "后和象换上新走法，棋一下子变快了。",
             en: "The queen and bishop get new moves, and chess speeds up.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一个笑眯眯的王后棋子在棋盘上飞快地横冲直撞，身后画着长长的直线和斜线箭头，一个象棋子也沿着斜线滑过来。",
+            en: "Coloured-pencil drawing: a smiling queen piece dashes across the board with long straight and diagonal arrows behind her, and a bishop slides along a diagonal.",
           }),
         },
         lucena: {
@@ -124,6 +148,10 @@ const historyChessPage = {
             zh: "西班牙人卢塞纳的书，是留到今天最早的印刷版棋书。",
             en: "Lucena's book from Spain is the oldest printed chess book that survives.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一台老式木头印刷机，上面刚印好一张棋盘图，旁边是一叠纸和两个上墨用的皮球。",
+            en: "Coloured-pencil drawing: an old wooden printing press with a freshly printed chessboard diagram, a stack of paper and two leather ink balls.",
+          }),
         },
         london: {
           when: t({ zh: "1851 年", en: "1851" }),
@@ -131,6 +159,10 @@ const historyChessPage = {
           text: t({
             zh: "第一次请各国高手来比的现代大赛，德国的安德森夺冠。",
             en: "The first modern international tournament; Adolf Anderssen of Germany wins.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一间老式比赛厅的角落，两张桌子上各有一盘正在下的国际象棋，旁边有煤气灯、一只银奖杯和一串彩色小三角旗。",
+            en: "Coloured-pencil drawing: the corner of an old tournament hall with two games in progress, a gas lamp, a small silver trophy and a string of coloured pennants.",
           }),
         },
         champion: {
@@ -140,6 +172,10 @@ const historyChessPage = {
             zh: "斯坦尼茨赢了楚克尔托特。",
             en: "Wilhelm Steinitz beats Johannes Zukertort.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一只围着桂冠的金奖杯，旁边的棋盘上白王站得笔直，桌上还放着一顶高礼帽和一根手杖。",
+            en: "Coloured-pencil drawing: a gold trophy in a laurel wreath beside a chessboard where the white king stands tall, with a top hat and a walking cane on the table.",
+          }),
         },
         fide: {
           when: t({ zh: "1924 年", en: "1924" }),
@@ -147,6 +183,10 @@ const historyChessPage = {
           text: t({
             zh: "在巴黎成立，口号是「我们是一家人」。",
             en: "In Paris, with the motto “We are one family.”",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一张圆桌上的棋盘被一圈彩色小旗围着，一个兵和一匹马手拉着手，远处是巴黎的铁塔。",
+            en: "Coloured-pencil drawing: a chessboard on a round table ringed by little coloured flags, with a pawn and a knight holding hands and a Paris tower in the distance.",
           }),
         },
         menchik: {
@@ -156,6 +196,10 @@ const historyChessPage = {
             en: "The first women's world champion",
           }),
           text: t({ zh: "维拉·门奇克。", en: "Vera Menchik." }),
+          alt: t({
+            zh: "彩色铅笔画：一个戴着 1920 年代小圆帽的王后棋子，笑着举起一只金奖杯，旁边是一张棋盘。",
+            en: "Coloured-pencil drawing: a smiling queen piece in a little 1920s hat holds up a gold trophy next to a chessboard.",
+          }),
         },
         turing: {
           when: t({ zh: "约 1950 年", en: "About 1950" }),
@@ -164,6 +208,10 @@ const historyChessPage = {
             zh: "图灵写了下棋程序，没有电脑能运行，就自己用纸笔算。",
             en: "Alan Turing writes one, with no computer to run it, and works it out by hand.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：书桌上铺满了画着箭头和小棋盘草图的纸，旁边有铅笔、橡皮、一杯热茶和一盘国际象棋，没有电脑。",
+            en: "Coloured-pencil drawing: a desk covered with papers full of arrows and little board sketches, with a pencil, an eraser, a cup of tea and a chessboard — and no computer.",
+          }),
         },
         "xie-jun": {
           when: t({ zh: "1991 年", en: "1991" }),
@@ -171,6 +219,10 @@ const historyChessPage = {
           text: t({
             zh: "第一位来自中国、也是第一位来自亚洲的女子世界冠军。",
             en: "The first women's world champion from China, and from Asia.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一个披着红绸带的王后棋子高高举起金奖杯，旁边有一枝梅花、彩纸和一张棋盘。",
+            en: "Coloured-pencil drawing: a queen piece with a red silk sash lifts a gold trophy, with a plum-blossom branch, confetti and a chessboard.",
           }),
         },
         "deep-blue": {
@@ -198,6 +250,10 @@ const historyChessPage = {
             zh: "只知道规则，自己和自己下，据 DeepMind 说 4 小时就超过了 Stockfish。",
             en: "Knowing only the rules, it played itself and, DeepMind says, passed Stockfish in 4 hours.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：两个一模一样的小机器人隔着棋盘对下，周围一个圆圈箭头，棋盘前放着一个沙漏。",
+            en: "Coloured-pencil drawing: two identical little robots play chess against each other inside a looping arrow, with an hourglass in front of the board.",
+          }),
         },
         ding: {
           when: t({ zh: "2023 年", en: "2023" }),
@@ -209,6 +265,10 @@ const historyChessPage = {
             zh: "第 17 位世界冠军，第一位拿到这个头衔的中国棋手。",
             en: "The 17th world champion, and the first from China.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一个围着红围巾的国王棋子站在棋盘上举起金奖杯，旁边挂着红灯笼，彩纸飞舞。",
+            en: "Coloured-pencil drawing: a king piece in a red scarf lifts a gold trophy on a chessboard, with red lanterns and confetti.",
+          }),
         },
         gukesh: {
           when: t({ zh: "2024 年", en: "2024" }),
@@ -216,6 +276,10 @@ const historyChessPage = {
           text: t({
             zh: "印度的古克什成为历史上最年轻的世界冠军。",
             en: "Gukesh D of India becomes the youngest world champion ever.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一个戴着橙色万寿菊花环的小兵棋子，举起一只差不多和它一样大的金奖杯，彩纸飞舞。",
+            en: "Coloured-pencil drawing: a small pawn wearing a garland of orange marigolds lifts a gold trophy almost as big as itself, with confetti all around.",
           }),
         },
       },

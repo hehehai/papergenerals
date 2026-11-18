@@ -42,17 +42,15 @@ function Timeline() {
               className="dd-focus group flow-root flex-1 rounded-sm border-[1.5px] border-[rgb(47_43_58/0.18)] bg-white/70 px-4 py-3 transition-colors hover:border-crayon-red sm:px-5"
               href={`#${stop.section}`}
             >
-              {stop.art && "alt" in w && (
-                <img
-                  alt={(w as { alt: { value: string } }).alt.value}
-                  className="float-right mb-1 ml-3 size-24 sm:size-44"
-                  decoding="async"
-                  height={352}
-                  loading="lazy"
-                  src={`/images/content/history-xiangqi-${stop.id}.webp`}
-                  width={352}
-                />
-              )}
+              <img
+                alt={w.alt.value}
+                className="float-right mb-1 ml-3 size-24 sm:size-[140px]"
+                decoding="async"
+                height={352}
+                loading="lazy"
+                src={`/images/content/history-xiangqi-${stop.id}.webp`}
+                width={352}
+              />
               <p className="font-medium font-read text-[0.95rem] text-crayon-red md:text-base">
                 {w.when}
               </p>

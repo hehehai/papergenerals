@@ -57,6 +57,10 @@ const historyXiangqiPage = {
             zh: "《楚辞》里写到「象棋」——说的是象牙做的棋子，玩的是另一种游戏「六博」。",
             en: "An old Chinese poem uses the word — but it means ivory game pieces for a different game, liubo.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一张红黑漆的六博棋盘，上面有几枚长方形的象牙棋子，旁边是六根细长的竹签和一卷竹简。",
+            en: "Coloured-pencil drawing: a red and black lacquered liubo board with a few small ivory pieces, six long thin bamboo sticks and a rolled bundle of bamboo slips.",
+          }),
         },
         xiangjing: {
           when: t({ zh: "569 年 · 北周", en: "AD 569" }),
@@ -67,6 +71,10 @@ const historyXiangqiPage = {
           text: t({
             zh: "北周武帝的「象戏」和太阳、月亮、星星有关，也不是今天的象棋。",
             en: "Emperor Wu of the Northern Zhou explains his “xiang game” about the sun, moon and stars — not today's xiangqi either.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：摊开的竹简上方，画着笑脸的太阳、弯弯的月亮和用虚线连起来的星星，旁边是一块画着圆圈和星点的圆棋盘。",
+            en: "Coloured-pencil drawing: an unrolled bamboo-slip book under a smiling sun, a crescent moon and stars joined by dotted lines, beside a round board marked with circles and stars.",
           }),
         },
         tang: {
@@ -112,6 +120,10 @@ const historyXiangqiPage = {
             zh: "诗人刘克庄写到 32 个子、大河和炮；杭州街上卖象棋，宫里有象棋高手。",
             en: "The poet Liu Kezhuang counts 32 pieces, a river and cannons; chess sets are sold in the streets of Hangzhou.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一个挂着红灯笼的小货摊，摊上摆着一摞摞红色和蓝色的圆片象棋子、几个布袋和一篮棋子，头顶有柳枝。",
+            en: "Coloured-pencil drawing: a little street stall with a red lantern, piled with stacks of round red and blue xiangqi pieces, little cloth bags and a basket of pieces, under a willow branch.",
+          }),
         },
         ming: {
           when: t({
@@ -122,6 +134,10 @@ const historyXiangqiPage = {
           text: t({
             zh: "《适情雅趣》《橘中秘》出版，教人怎么开局、怎么杀棋。",
             en: "Books such as The Secrets in the Orange teach openings and checkmates.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：一本线装书摊开着，书页上印着摆好开局的象棋棋盘图，旁边有一个橘子、一块砚台和一支毛笔。",
+            en: "Coloured-pencil drawing: an open thread-bound book printed with a xiangqi board set up for a game, beside an orange, an ink stone and a brush.",
           }),
         },
         qing: {
@@ -134,6 +150,10 @@ const historyXiangqiPage = {
             zh: "《梅花谱》靠手抄流传；「七星聚会」这样的残局题在民间很有名。",
             en: "The Plum Blossom Manual is copied by hand, and tricky endgame puzzles become famous.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：砚台上搁着毛笔，一张纸上正抄着一道象棋残局图，旁边有一本旧线装书和一瓶插着的粉色梅花。",
+            en: "Coloured-pencil drawing: a brush on an ink stone and a sheet where a xiangqi endgame diagram is being copied by hand, beside an old stitched book and a vase of pink plum blossom.",
+          }),
         },
         "1956": {
           when: t({ zh: "1956 年", en: "1956" }),
@@ -144,6 +164,10 @@ const historyXiangqiPage = {
           text: t({
             zh: "杨官璘夺冠；1960 年，15 岁的胡荣华第一次参赛就拿了冠军。",
             en: "Yang Guanlin wins; in 1960 a 15-year-old, Hu Ronghua, wins on his first try.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：比赛桌上的大棋盘正下到一半，旁边是一只系着红花的金奖杯，一个戴帽子的小棋子笑着站在奖杯旁。",
+            en: "Coloured-pencil drawing: a big xiangqi board mid-game on a tournament table, a gold trophy with a red rosette, and a little smiling piece in a cap standing proudly beside it.",
           }),
         },
         "1990": {
@@ -156,6 +180,10 @@ const historyXiangqiPage = {
             zh: "在新加坡举行，之后大约每两年一次。",
             en: "Held in Singapore, and roughly every two years since.",
           }),
+          alt: t({
+            zh: "彩色铅笔画：一个地球仪和一只金奖杯后面，摆着一盘摆好开局的象棋，上面挂着一串彩色小三角旗。",
+            en: "Coloured-pencil drawing: a globe and a gold trophy behind a xiangqi board set up for a game, under a string of coloured pennants.",
+          }),
         },
         today: {
           when: t({ zh: "今天", en: "Today" }),
@@ -166,6 +194,10 @@ const historyXiangqiPage = {
           text: t({
             zh: "隔着大洋也能一起下；免费的象棋程序 Pikafish 能告诉你哪步棋好。",
             en: "You can play across oceans, and free programs like Pikafish show which moves are good.",
+          }),
+          alt: t({
+            zh: "彩色铅笔画：平板电脑和手机的屏幕上是同一盘象棋，一条虚线越过小地球把它们连起来，屏幕上一个小箭头和闪光提示哪步棋好。",
+            en: "Coloured-pencil drawing: a tablet and a phone show the same xiangqi game, joined by a dotted arc over a little globe, with a small arrow and a sparkle hinting at a good move.",
           }),
         },
       },
