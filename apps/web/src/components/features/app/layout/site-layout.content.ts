@@ -59,6 +59,8 @@ const siteLayoutContent = {
       puzzles: t({ zh: "每日一题", en: "Daily puzzles" }),
       vs: t({ zh: "象棋和国际象棋的区别", en: "Xiangqi vs chess" }),
       games: t({ zh: "名局", en: "Famous games" }),
+      historyChess: t({ zh: "国际象棋的历史", en: "History of chess" }),
+      historyXiangqi: t({ zh: "象棋的历史", en: "History of xiangqi" }),
       families: t({ zh: "家长与老师", en: "Parents & teachers" }),
       kids: t({ zh: "少儿象棋入门", en: "Xiangqi for kids" }),
       chessKids: t({ zh: "少儿国际象棋入门", en: "Chess for kids" }),

@@ -165,6 +165,14 @@ const learnRulesContent = {
         zh: "名局：歌剧院对局、世纪之局、许银川的车马杀……一步一步看",
         en: "Famous games, move by move: the Opera Game, the Game of the Century and more",
       }),
+      historyChess: t({
+        zh: "国际象棋的历史：谁发明的？1500 年的故事",
+        en: "The history of chess: who invented it? A 1,500-year story",
+      }),
+      historyXiangqi: t({
+        zh: "象棋的历史：从唐朝的故事到楚河汉界",
+        en: "The history of xiangqi: from a Tang-dynasty tale to today",
+      }),
       puzzles: t({
         zh: "每日一题：每天一道象棋题、一道国际象棋题，免费不限次",
         en: "Daily puzzles: a new xiangqi and chess puzzle every day, free and unlimited",
