@@ -268,8 +268,8 @@ const rulesXiangqiPage = {
             en: "For all the pieces' names and the board on one page, see [xiangqi pieces](/rules/xiangqi/pieces). The fastest way to learn the rules is to **move the pieces yourself**: our 19-step [xiangqi lesson](/learn/xiangqi) lets you try every piece with two little teachers. Then have a go at the [10 basic checkmates](/checkmates/xiangqi). To watch strong players, the [famous games](/games) page starts with [a 13-move win from a 1632 book](/games/xiangqi/juzhongmi-horse-sacrifice).",
           }),
           t({
-            zh: "准备好了，就[和电脑下一盘](/ai)（有四档难度，可以悔棋），或者回[首页](/)开个房间，把链接发给朋友。会下国际象棋？看看[象棋和国际象棋有什么不一样](/xiangqi-vs-chess)。想知道象棋是怎么来的，读读[中国象棋的历史](/history-of-xiangqi)。",
-            en: "When you feel ready, [play the computer](/ai) (four levels, undo allowed) or open a room on the [home page](/) and send the link to a friend. Already know chess? Read [how xiangqi and chess differ](/xiangqi-vs-chess). Curious where the game came from? Read [the history of xiangqi](/history-of-xiangqi).",
+            zh: "准备好了，就[和电脑下一盘](/ai)（有四档难度，可以悔棋），或者回[首页](/)开个房间，把链接发给朋友。会下国际象棋？看看[象棋和国际象棋有什么不一样](/xiangqi-vs-chess)。想知道象棋是怎么来的，读读[中国象棋的历史](/history-of-xiangqi)。开局头几步怎么走，看[象棋开局入门](/openings/xiangqi)。",
+            en: "When you feel ready, [play the computer](/ai) (four levels, undo allowed) or open a room on the [home page](/) and send the link to a friend. Already know chess? Read [how xiangqi and chess differ](/xiangqi-vs-chess). Curious where the game came from? Read [the history of xiangqi](/history-of-xiangqi). How to play the first few moves is on [xiangqi openings](/openings/xiangqi).",
           }),
           t({
             zh: "带孩子学？看看[少儿象棋入门](/xiangqi-for-kids)，还可以打印一套[纸棋盘和棋子](/printables)在桌上下，或者打印一张[一页纸速查表](/printables/chess-cheat-sheet)放在棋盘旁边；每个子值几分，看[棋子价值](/chess-piece-values)。",

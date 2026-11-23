@@ -46,6 +46,7 @@ import xiangqiPieces from "@/components/features/content/xiangqi-pieces.content"
 import benefitsOfChess from "@/components/features/content/benefits-of-chess.content";
 import historyChess from "@/components/features/content/history-chess.content";
 import historyXiangqi from "@/components/features/content/history-xiangqi.content";
+import openingsXiangqi from "@/components/features/content/openings-xiangqi.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -125,6 +126,8 @@ const DICTS = {
   historyChess,
   // 象棋历史 (threads/58.md)
   historyXiangqi,
+  // 第五批 (threads/64.md)
+  openingsXiangqi,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -342,6 +345,18 @@ ANCHORS["/history-of-xiangqi"] = new Set([
   "sources",
   "next",
   ...historyXiangqi.content.fun.items.map((i) => i.id),
+]);
+// 第五批 (threads/64.md): sections, the three traps, the 「试一试」 boards.
+ANCHORS["/openings/xiangqi"] = new Set([
+  ...openingsXiangqi.content.sections.map((s) => s.id),
+  "trap-chariot",
+  "trap-pawn",
+  "trap-center",
+  "xq-opening-try-rook",
+  "xq-opening-try-pawn",
+  "quick-answers",
+  "sources",
+  "next",
 ]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
