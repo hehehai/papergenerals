@@ -1433,6 +1433,48 @@
     "height": 640,
     "hash": "65acd2127b3ca26d"
   },
+  "xq-opening-central-cannon": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "949ed8a48bef46ce"
+  },
+  "xq-opening-early-chariot": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "aa1bfa7c34e46d34"
+  },
+  "xq-opening-elephant": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "8785dbc83d3a8991"
+  },
+  "xq-opening-pawn": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "4b551ee06dc1b810"
+  },
+  "xq-opening-screen-horses": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "116ae9c63718688b"
+  },
+  "xq-opening-try-pawn": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "197cd35736d2a3cc"
+  },
+  "xq-opening-try-rook": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "09b68ceea1aaaa89"
+  },
   "zhong-pao": {
     "variant": "xiangqi",
     "width": 550,
