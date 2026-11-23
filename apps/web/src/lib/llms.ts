@@ -31,6 +31,7 @@ import { fourthBatchAFull, fourthBatchALinks } from "./llms-fourth-a";
 import { fourthBatchBFull, fourthBatchBLinks } from "./llms-fourth-b";
 import { fourthBatchCFull, fourthBatchCLinks } from "./llms-fourth-c";
 import { historyChessFull, historyChessLinks } from "./llms-history-chess";
+import { italianGameFull, italianGameLinks } from "./llms-italian-game";
 import {
   historyXiangqiFull,
   historyXiangqiLinks,
@@ -187,6 +188,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...fourthBatchCLinks(locale).guides,
     ...historyChessLinks(locale),
     ...historyXiangqiLinks(locale),
+    ...italianGameLinks(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -723,6 +725,7 @@ function families(locale: AppLocale): string[] {
     ...fourthBatchCFull(locale, colon),
     ...historyChessFull(locale, colon),
     ...historyXiangqiFull(locale, colon),
+    ...italianGameFull(locale, colon),
   ];
 }
 
