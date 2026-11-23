@@ -80,9 +80,9 @@ function Checklist({ words }: { words: Words }) {
         @page { margin: 15mm; }
         body { font: 13pt/1.6 system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; color: #000; }
         [data-card] { max-width: 120mm; border: 2px dashed #555; border-radius: 4mm; padding: 6mm 8mm; }
-        [data-card] p:first-child { font-size: 18pt; font-weight: 700; margin: 0 0 3mm; }
+        [data-card] > p:first-child { font-size: 18pt; font-weight: 700; margin: 0 0 3mm; }
         ol { margin: 0; padding-left: 7mm; } li { margin: 2mm 0; }
-        [data-card] > p:last-child { font-size: 9pt; color: #444; margin: 4mm 0 0; }
+        [data-card] > div p { font-size: 9pt; color: #444; margin: 4mm 0 0; }
         button { display: none; }
       </style></head><body>${html}</body></html>`
     );

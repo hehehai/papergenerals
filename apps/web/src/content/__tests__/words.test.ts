@@ -382,6 +382,14 @@ describe.each(Object.entries(DICTS))("%s", (_, dict) => {
       }
   });
 
+  // A ")" inside a link's address ends the link early (threads/65.md):
+  // write it as %29 (Blunder_%28chess%29).
+  it("has no parentheses inside link addresses", () => {
+    for (const { zh, en } of pairs)
+      for (const text of [zh, en])
+        expect(text, text).not.toMatch(/\]\([^)\s]*\(/);
+  });
+
   it("links to the same places in both languages", () => {
     for (const { zh, en } of pairs)
       expect(linksOf(zh).sort(), zh).toEqual(linksOf(en).sort());

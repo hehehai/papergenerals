@@ -46,8 +46,8 @@ const chessStrategyPage = {
             en: "**You win when the other king is in check and has no legal way out — that's checkmate.** You also win if your opponent resigns, or runs out of time in a timed game. The full rules are on our [chess rules](/rules/chess#check) page.",
           }),
           t({
-            zh: "将死很少是突然出现的。新手的棋常常是这样输赢的：一方先白丢了一个子，另一方多了子，进攻的子比对方防守的子多，最后把王将死。所以下面大部分好习惯都和**子**有关：保住自己的子，赢下对方的子。",
-            en: "Checkmate rarely comes out of nowhere. A common story in beginners' games: one side drops a piece, the other side now has more attackers than there are defenders, and the king falls. That's why most of the habits below are about **pieces: keeping yours and winning theirs**.",
+            zh: "新手的棋常常是这样分出输赢的：一方先白丢了一个子，另一方多了子，进攻的子比对方防守的子多，最后把王将死。所以下面大部分好习惯都和**子**有关：保住自己的子，赢下对方的子。",
+            en: "A common story in beginners' games: one side drops a piece, the other side now has more attackers than there are defenders, and the king falls. That's why most of the habits below are about **pieces: keeping yours and winning theirs**.",
           }),
           t({
             zh: "常听到的「策略」和「战术」不是一回事：**策略**是长远的打算（子放在哪里、什么时候兑子），**战术**是几步之内就能赢东西的招数，比如双攻。白送子、漏看对方的招，这种大错（叫「漏着」）在新手的棋里最多见，所以先把它们改掉，是多赢棋最快的办法。",
@@ -82,12 +82,12 @@ const chessStrategyPage = {
         ],
         after: [
           t({
-            zh: "这三个问题里最要紧的是**将军、吃子、威胁**——这三种棋会逼对方马上应对，先看对方的，再看自己的。维基百科讲[漏着](https://en.wikipedia.org/wiki/Blunder_(chess))的条目也是这么说的：新手犯大错，多半是因为没去想对方的将军、吃子和威胁。",
-            en: "The heart of the three questions is **checks, captures and threats** — the moves that force a reply. Look for your opponent's first, then your own. Wikipedia's article on [blunders](https://en.wikipedia.org/wiki/Blunder_(chess)) puts it the same way: beginners' blunders mostly come from not considering the opponent's checks, captures and threats.",
+            zh: "这三个问题里最要紧的是**将军、吃子、威胁**——这三种棋会逼对方马上应对，先看对方的，再看自己的。维基百科讲[漏着](https://en.wikipedia.org/wiki/Blunder_%28chess%29)的条目也这么说：新手犯大错，常常是因为没去想对方的将军、吃子和威胁。",
+            en: "The heart of the three questions is **checks, captures and threats** — the moves that force a reply. Look for your opponent's first, then your own. Wikipedia's article on [blunders](https://en.wikipedia.org/wiki/Blunder_%28chess%29) says the same: beginners often blunder because they don't consider the opponent's checks, captures and threats.",
           }),
           t({
-            zh: "上面这道题，就是[少儿国际象棋入门](/chess-for-kids#try)里那道底线杀，这回换你来防。给王开一个格子透透气（比如走 h3），以后就不怕底线杀了——这样的兵步英文叫 luft，是德语「空气」的意思。",
-            en: "That's the same back-rank mate as the puzzle on our [chess for kids](/chess-for-kids#try) page — this time you're the one defending. A pawn move that gives your king a square to breathe, like h3, is called **luft** (German for “air”).",
+            zh: "上面这道题，就是[少儿国际象棋入门](/chess-for-kids#try)里那道底线杀，这回换你来防。没事的时候把王前面的一个兵推一格（比如 h3），给王留一个「透气孔」，就不容易被[底线杀](/checkmates/chess#back-rank-mate)了。一个就够：王前面的兵是王的保镖，别都推上去。英文把这样的兵步叫 luft，是德语「空气」的意思。",
+            en: "That's the same back-rank mate as the puzzle on our [chess for kids](/chess-for-kids#try) page — this time you're the one defending. When you have a quiet moment, push one pawn in front of your king (h3, for example) to give it a square to breathe, and [back-rank mates](/checkmates/chess#back-rank-mate) lose their sting. One is enough — those pawns are your king's bodyguards. A move like this is called **luft** (German for “air”).",
           }),
         ],
       },
@@ -153,8 +153,8 @@ const chessStrategyPage = {
             en: "**Knights and bishops first**: move each one once and point it at the centre. Keep the queen at home for now, so the smaller pieces can't chase her around and win time.",
           }),
           t({
-            zh: "**早点易位**：[王车易位](/rules/chess/castling)把王藏到角上、躲在兵后面，同时把车带到中间来。王一直留在中间，等中间的兵兑掉以后就很危险。",
-            en: "**Castle early**: [castling](/rules/chess/castling) tucks your king into a corner behind its pawns and brings a rook toward the middle. A king left in the centre gets into trouble once the middle pawns are traded.",
+            zh: "**早点易位**：大多数对局里，[王车易位](/rules/chess/castling)都该早点走：它把王藏到角上、躲在兵后面，同时把车带到中间来。王一直留在中间，等中间的兵兑掉以后就很危险。",
+            en: "**Castle early** — in most games, that is: [castling](/rules/chess/castling) tucks your king into a corner behind its pawns and brings a rook toward the middle. A king left in the centre gets into trouble once the middle pawns are traded.",
           }),
           t({
             zh: "想要一套完整的开局来练？[意大利开局](/openings/chess/italian-game)正好把这三件事都做到了。",
@@ -170,8 +170,8 @@ const chessStrategyPage = {
         }),
         paragraphs: [
           t({
-            zh: "**一个子单打独斗很难赢，两个子盯着同一个格子就容易得多。**一个格子你攻击两次、对方只保护一次，通常你就能在那里吃到东西。",
-            en: "**One piece on its own rarely wins; two pieces aiming at the same square usually do.** If you attack a square twice and it is guarded only once, you can usually win something there.",
+            zh: "**一个子单打独斗很难赢，两个子盯着同一个格子就容易得多。**一个格子你攻击两次、对方只保护一次，通常你就能在那里吃到东西——前提是先吃的那个子不比它值钱（见上面算分的办法）。",
+            en: "**One piece on its own rarely wins; two pieces aiming at the same square usually do.** If you attack a square twice and it is guarded only once, you can usually win something there — as long as the piece that captures first isn't worth more than what it takes.",
           }),
           t({
             zh: "常见的好搭档：后和象（或车）站在同一条线上，一个在前一个在后；两个车放在同一条没有兵的直线上；兵保护着中间的马，对方的小子就赶不走它。",
@@ -243,8 +243,8 @@ const chessStrategyPage = {
             en: "**After each game, win or lose, go back and find the move where things changed.** Was a piece left hanging? Did you miss a check? One lesson per game is plenty.",
           }),
           t({
-            zh: "在纸上谈兵[和电脑下棋](/ai)时可以悔棋，也可以要提示，用它们看看自己漏了什么。这一页上每个棋盘下面都有「从这个局面和电脑接着下」，可以从任何一个局面开始练。",
-            en: "When you [play the computer](/ai) on Paper Generals you can take moves back and ask for a hint — use them to see what you missed. Every board on this page also has a link to keep playing that position against the computer.",
+            zh: "在纸上谈兵[和电脑下棋](/ai)时可以悔棋，也可以要提示，用它们看看自己漏了什么。这一页上 4 个「试一试」棋盘下面都有「从这个局面和电脑接着下」，可以从那个局面开始练。",
+            en: "When you [play the computer](/ai) on Paper Generals you can take moves back and ask for a hint — use them to see what you missed. Each of the four **Try it** boards on this page also has a link to keep playing that position against the computer.",
           }),
           t({
             zh: "看别人怎么赢也很有用：17 步的[歌剧院对局](/games/chess/opera-game)里，出子快、子与子配合得好的一方赢得多漂亮，一看就懂。",
@@ -291,8 +291,8 @@ const chessStrategyPage = {
           en: "Don't leave pieces hanging",
         }),
         text: t({
-          zh: "：每个子都要有保护，或者站在打不到的地方。",
-          en: ": every piece should be guarded, or out of reach.",
+          zh: "：走完看一眼，别让哪个子没人保护、又被对方打着。",
+          en: ": after each move, check that nothing is attacked and unguarded.",
         }),
       },
       {
@@ -364,12 +364,12 @@ const chessStrategyPage = {
       {
         to: "ahead",
         title: t({
-          zh: "领先了就兑子",
+          zh: "领先了就等价兑子",
           en: "When you're ahead, trade pieces",
         }),
         text: t({
-          zh: "，再用练熟的杀法收官。",
-          en: " and finish with a checkmate you know.",
+          zh: "，兵先留着，再用练熟的杀法收官。",
+          en: " (keep your pawns) and finish with a checkmate you know.",
         }),
       },
       {
@@ -397,7 +397,7 @@ const chessStrategyPage = {
           en: "**Is my move safe?** After it, can any of my pieces be taken for free — including the one I'm moving?",
         }),
         t({
-          zh: "**我能将军、吃子、威胁吗？**把能将军、能吃子的棋都看一遍，看起来不像样的也看。",
+          zh: "**我能将军、吃子、威胁吗？**把能将军、能吃子的棋都看一遍，看着不可能的也别跳过。",
           en: "**Can I check, capture or threaten?** Look at every check and every capture you have, even the silly-looking ones.",
         }),
       ],
@@ -481,7 +481,7 @@ const chessStrategyPage = {
       "strategy-try-free": {
         heading: t({
           zh: "试一试：哪个子是白送的？",
-          en: "Try it: something is free",
+          en: "Try it: which piece is free?",
         }),
         intro: t({
           zh: "白方走。黑方刚把马跳到 c6（铅笔线），打你的后。别急着把后逃走——先把所有能吃的子看一遍：黑方有一个子是白送的。",
@@ -528,12 +528,12 @@ const chessStrategyPage = {
           en: "Try it: check, then win the queen",
         }),
         intro: t({
-          zh: "白方走。黑方刚把马跳到 d5（铅笔线）。找一步棋，同时将军、又打到黑后。",
-          en: "White to move. Black has just played the knight to d5 (the pencil line). Find the move that gives check and attacks the queen at the same time.",
+          zh: "白方走。黑马刚在 d5 吃掉了你的象（铅笔线）。先别急着吃回来——找一步棋，同时将军、又打到黑后。",
+          en: "White to move. Black's knight has just taken your bishop on d5 (the pencil line). Don't rush to take back — find the move that gives check and attacks the queen at the same time.",
         }),
         alt: t({
-          zh: "试一试：白马在 g7，黑王在 d8，黑后在 c5，黑马刚跳到 d5",
-          en: "Try it: a white knight on g7, the black king on d8, the black queen on c5 and a black knight just arrived on d5",
+          zh: "试一试：白马在 g7，黑王在 d8，黑后在 c5，黑马刚在 d5 吃了白象",
+          en: "Try it: a white knight on g7, the black king on d8, the black queen on c5, and a black knight that has just captured on d5",
         }),
         hint: t({
           zh: "g7 的马跳到哪里，既能将军，又能打到 c5？",
@@ -574,13 +574,16 @@ const chessStrategyPage = {
     },
     /** 「黑方想干什么」's answer (the folded line under the board). */
     defendAnswer: t({
-      zh: "黑方想走 **Re1** 底线杀。防法有好几种，电脑认为都一样好：挺一个王前的兵给王让个格子（h3、h4、g3、g4、f3、f4），王走 Kf1 自己看住 e1，或者车退回 Rb1 守住底线。",
-      en: "Black wants **...Re1**, a back-rank mate. Several moves stop it, and the computer rates them all about equal: push one of the king's pawns to give it a square (h3, h4, g3, g4, f3 or f4), play Kf1 so the king guards e1 itself, or bring the rook back with Rb1.",
+      zh: "黑方想走 **Re1** 底线杀。防法有好几种，电脑认为都一样好：挺一个王前的兵给王让个格子（h3、h4、g3、g4、f3、f4），王走 Kf1 自己看住 e1，或者车退回 Rb1 守住底线。拿不准的话，走 h3 就行。",
+      en: "Black wants **...Re1**, a back-rank mate. Several moves stop it, and the computer rates them all about equal: push one of the king's pawns to give it a square (h3, h4, g3, g4, f3 or f4), play Kf1 so the king guards e1 itself, or bring the rook back with Rb1. If you're not sure which, h3 is a fine choice.",
     }),
     labels: {
       hint: t({ zh: "提示", en: "Hint" }),
       answer: t({ zh: "答案", en: "Answer" }),
-      source: t({ zh: "题目来自 lichess 谜题", en: "Puzzle from lichess" }),
+      source: t({
+        zh: "题目来自 lichess 开放题库（CC0）",
+        en: "Puzzle from the lichess open database (CC0)",
+      }),
     },
     quick: [
       {
@@ -615,12 +618,12 @@ const chessStrategyPage = {
       },
       {
         q: t({
-          zh: "什么叫「白送子」？",
+          zh: "什么叫「白送子」（悬着的子）？",
           en: "What does “hanging” mean in chess?",
         }),
         a: t({
-          zh: "一个子被对方攻击，又没有自己的子保护，对方就能白吃它。英文叫 hanging piece。",
-          en: "A hanging piece is attacked and not guarded, so your opponent can take it for free.",
+          zh: "一个子被对方攻击，又没有自己的子保护，对方就能白吃它，英文叫 hanging piece。走棋前看一眼：我有没有子悬着？对方有没有？更多叫法见[术语中英对照](/chess-terms#hanging-piece)。",
+          en: "A hanging piece is attacked and not guarded, so your opponent can take it for free. More terms in our [chess glossary](/chess-terms#hanging-piece).",
         }),
       },
       {
