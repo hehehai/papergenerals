@@ -148,7 +148,7 @@ const openingsXiangqiPage = {
           }),
           t({
             zh: "飞相局也很古老，可很长时间被人看不起，所以才有「臭棋乱飞相」这句老话。二十世纪八十年代，胡荣华等大师把它研究透了，飞相局才流行起来，现在是高手常用的开局之一。",
-            en: "It's an old opening too, but for centuries people looked down on it (see the saying “only bad players fly their elephants” above). In the 1980s, grandmasters led by Hu Ronghua studied it deeply, and it became one of the openings top players use all the time.",
+            en: "It's an old opening too, but for a long time people looked down on it (see the saying “only bad players fly their elephants” above). In the 1980s, grandmasters led by Hu Ronghua studied it deeply, and it became one of the openings top players use all the time.",
           }),
           t({
             zh: "**适合谁？**飞相局不急着进攻，下起来比较稳，适合喜欢先守后攻的人；电脑也认为它和中炮差不多好。新手可以先学中炮和屏风马，会下了再试试它。",
