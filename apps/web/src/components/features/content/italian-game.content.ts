@@ -158,7 +158,7 @@ const italianGamePage = {
             en: "**Step 3: White chooses fast or slow.** Fast is **5.d4**, pushing into the centre at once — the old main line Greco was already playing four hundred years ago. Slow is **5.d3**, guarding e4 first, then castling and placing the pieces calmly; the ten-move main line on [the openings page](/openings/chess#white) goes this way. The computer likes both equally.",
           }),
           t({
-            zh: "**第四步：对方的兵冲到中心，就用自己的兵去顶它。**5.d4 exd4 6.cxd4 以后，黑方先 6…Bb4+ 将军，7.Bd2 Bxd2+ 8.Nbxd2 把象换掉，然后 **8…d5！**：这个兵同时打 c4 的象和 e4 的兵，白方的大中心就保不住了。电脑认为这样双方差不多。",
+            zh: "**第四步：对方的兵冲到中心，就用自己的兵去顶它。**5.d4 exd4 6.cxd4 以后，黑方先 6…Bb4+ 将军，7.Bd2 Bxd2+ 8.Nbxd2 把象换掉，然后走 **8…d5！** 这个兵同时打 c4 的象和 e4 的兵，白方的大中心就保不住了。电脑认为这样双方差不多。",
             en: "**Step 4: when the enemy pawns charge the centre, hit them with a pawn.** After 5.d4 exd4 6.cxd4 Black checks with 6…Bb4+, trades bishops with 7.Bd2 Bxd2+ 8.Nbxd2, and then plays **8…d5!** — the pawn attacks both the bishop on c4 and the pawn on e4, and White's big centre falls apart. The computer calls the position about equal.",
           }),
           t({
@@ -191,7 +191,7 @@ const italianGamePage = {
             en: "Now Black has only one really good move: **4…d5!** The pawn blocks the bishop's diagonal to f7 and opens the way for the bishop on c8. The computer says every other move leaves Black clearly worse. Try it yourself:",
           }),
           t({
-            zh: "4…d5 5.exd5 以后，黑方别急着把兵吃回来，而是走 **5…Na5！**：马去赶 c4 的象，让它离开对准 f7 的斜线。黑方暂时少一个兵，但子出得快，白方的子还要退回去。电脑认为这样双方差不多。",
+            zh: "4…d5 5.exd5 以后，黑方别急着把兵吃回来，而是走 **5…Na5！**，用马去赶 c4 的象，让它离开对准 f7 的斜线。黑方暂时少一个兵，但子出得快，白方的子还要退回去。电脑认为这样双方差不多。",
             en: "After 4…d5 5.exd5, Black shouldn't rush to take the pawn back. Instead **5…Na5!** chases the bishop off its diagonal to f7. Black is a pawn down for now, but develops quickly while White's pieces have to step back. The computer calls it roughly equal.",
           }),
           t({
@@ -376,8 +376,8 @@ const italianGamePage = {
         }),
         groups: {
           d5: t({
-            zh: "对啦！d5 兵挡住了白象看向 f7 的斜线，c8 的象也能出来了。电脑认为这是唯一的好棋。",
-            en: "Yes! The d5 pawn blocks the bishop's line to f7 and lets the c8 bishop out. The computer says this is the only good move.",
+            zh: "d5 兵挡住了白象看向 f7 的斜线，c8 的象也能出来了。电脑认为这是唯一的好棋。",
+            en: "The d5 pawn blocks the bishop's line to f7 and lets the c8 bishop out. The computer says this is the only good move.",
           }),
           traxler: t({
             zh: "这叫特拉克斯勒反击（Traxler）：不管 f7，反过来打白方的 f2。这是高手才敢下的冒险走法，电脑认为白方占优，比如 5.Bxf7+ 先吃兵将军。",
@@ -416,8 +416,8 @@ const italianGamePage = {
         }),
         groups: {
           ke6: t({
-            zh: "对啦！王走到 e6 保护 d5 的马，这是唯一不丢子的走法。不过王站在棋盘中间，接下来还要非常小心。",
-            en: "Right! The king guards the d5 knight from e6 — the only move that keeps the piece. But the king is in the middle of the board, so Black must stay very careful.",
+            zh: "王走到 e6 保护 d5 的马，这是唯一不丢子的走法。不过王站在棋盘中间，接下来还要非常小心。",
+            en: "The king guards the d5 knight from e6 — the only move that keeps the piece. But the king is in the middle of the board, so Black must stay very careful.",
           }),
           kg8: t({
             zh: "王躲到 g8，可 d5 的马没人保护了：白方 8.Bxd5+ 将军，三步就能将死！",
