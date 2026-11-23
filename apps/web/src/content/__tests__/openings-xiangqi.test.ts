@@ -67,13 +67,16 @@ describe("xiangqi openings", () => {
       ).toEqual([]);
   });
 
-  it("the puzzles' answers are 炮二进七 and 马7进5", () => {
+  it("the puzzles' answers are C2+7 and H7+5 (Chinese notation too)", () => {
+    expect(
+      moveLabel(ROOK_TRAP_PUZZLE.fen, ROOK_TRAP_PUZZLE.solution[0]!, "en")
+    ).toBe("C2+7");
     expect(
       moveLabel(ROOK_TRAP_PUZZLE.fen, ROOK_TRAP_PUZZLE.solution[0]!, "zh")
-    ).toBe("炮二进七");
+    ).toBe("炮二进七"); // i18n-keep: notation under test
     expect(
       moveLabel(PAWN_TRAP_PUZZLE.fen, PAWN_TRAP_PUZZLE.solution[0]!, "zh")
-    ).toBe("马7进5");
+    ).toBe("马7进5"); // i18n-keep: notation under test
     expect(
       moveLabel(PAWN_TRAP_PUZZLE.fen, PAWN_TRAP_PUZZLE.solution[0]!, "en")
     ).toBe("H7+5");
@@ -101,11 +104,15 @@ describe("xiangqi openings", () => {
       zh.add(moveLabel(p.fen, p.solution[0]!, "zh"));
       en.add(moveLabel(p.fen, p.solution[0]!, "en"));
     }
-    const ZH = /[车马炮相仕帅兵将士象卒][一二三四五六七八九1-9][进退平][一二三四五六七八九1-9]/g;
+    // i18n-keep: the characters of Chinese move notation
+    const ZH =
+      /[车马炮相仕帅兵将士象卒][一二三四五六七八九1-9][进退平][一二三四五六七八九1-9]/g; // i18n-keep: notation
     const EN = /\b[KAERHCP][1-9][.+-][1-9]\b/g;
     for (const { zh: z, en: e } of texts(words.content)) {
-      for (const m of z.match(ZH) ?? []) expect(zh.has(m), `${m} in ${z}`).toBe(true);
-      for (const m of e.match(EN) ?? []) expect(en.has(m), `${m} in ${e}`).toBe(true);
+      for (const m of z.match(ZH) ?? [])
+        expect(zh.has(m), `${m} in ${z}`).toBe(true);
+      for (const m of e.match(EN) ?? [])
+        expect(en.has(m), `${m} in ${e}`).toBe(true);
     }
   });
 

@@ -23,9 +23,7 @@ const paras = (items: readonly unknown[]) =>
 
 /** Moves numbered in pairs: 1. 炮二平五 马8进7 2. … */
 const numbered = (labels: string[]) =>
-  labels
-    .map((l, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${l}` : l))
-    .join(" ");
+  labels.map((l, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${l}` : l)).join(" ");
 
 /** The link line (guides). */
 export function openingsXiangqiLinks(locale: AppLocale): string[] {
@@ -50,7 +48,10 @@ export function openingsXiangqiFull(
     t.sections.map((x) => [s(x.id), x] as const)
   );
   const sec = (id: string, more: string[] = []) =>
-    section(sections[id]!.heading, [...paras(sections[id]!.paragraphs), ...more]);
+    section(sections[id]!.heading, [
+      ...paras(sections[id]!.paragraphs),
+      ...more,
+    ]);
   const puzzle = (
     p: typeof ROOK_TRAP_PUZZLE,
     w: { prompt: unknown; hint: unknown; explain: unknown }

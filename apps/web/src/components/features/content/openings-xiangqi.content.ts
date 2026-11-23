@@ -137,7 +137,10 @@ const openingsXiangqiPage = {
       },
       {
         id: "elephant",
-        heading: t({ zh: "飞相局是什么？", en: "What is the Elephant Opening?" }),
+        heading: t({
+          zh: "飞相局是什么？",
+          en: "What is the Elephant Opening?",
+        }),
         paragraphs: [
           t({
             zh: "**飞相局**是红方第一步把相飞到中间：相三进五（或者相七进五）。相守在老将前面，先把家守好，再看对方怎么走。",
@@ -273,12 +276,18 @@ const openingsXiangqiPage = {
         en: "This one isn't an old saying — we made it up from the ideas above, to help children remember:",
       }),
       lines: [
-        t({ zh: "马先跳，车再跑，", en: "Hop a horse, then let the chariot go;" }),
+        t({
+          zh: "马先跳，车再跑，",
+          en: "Hop a horse, then let the chariot go;",
+        }),
         t({
           zh: "中兵有马护得牢；",
           en: "keep a horse by the middle soldier, so.",
         }),
-        t({ zh: "一个子，走一遭，", en: "Move each piece just once, not twice," }),
+        t({
+          zh: "一个子，走一遭，",
+          en: "Move each piece just once, not twice,",
+        }),
         t({
           zh: "白给的子先瞧瞧。",
           en: "and when a piece looks free, think twice!",

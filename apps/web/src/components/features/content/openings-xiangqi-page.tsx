@@ -43,7 +43,12 @@ const PLACES: Record<string, { after: number; figure: string }[]> = {
 
 type Text = { value: string };
 type FigureWords = { alt: Text; caption: ReactNode };
-type PuzzleWords = { prompt: ReactNode; alt: Text; hint: ReactNode; explain: ReactNode };
+type PuzzleWords = {
+  prompt: ReactNode;
+  alt: Text;
+  hint: ReactNode;
+  explain: ReactNode;
+};
 
 export function OpeningsXiangqiPage() {
   const c = useIntlayer("openings-xiangqi-page");
