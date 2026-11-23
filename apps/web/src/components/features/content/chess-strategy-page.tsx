@@ -68,7 +68,7 @@ function Checklist({ words }: { words: Words }) {
     frame.setAttribute("aria-hidden", "true");
     frame.style.cssText =
       "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
-    document.body.append(frame);
+    document.body.appendChild(frame);
     const doc = frame.contentDocument!;
     doc.open();
     doc.write(

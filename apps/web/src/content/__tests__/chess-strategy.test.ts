@@ -14,7 +14,7 @@ import words from "@/components/features/content/chess-strategy.content";
 import { uciMove } from "../checkmates/scholars-mate";
 import { sq } from "../coords";
 import { answerText } from "../puzzles/answer";
-import { puzzleProblems } from "../puzzles/check";
+import { fenOf, puzzleProblems } from "../puzzles/check";
 import dailyChess from "../puzzles/chess.json";
 import {
   STRATEGY_BLOCKS,
@@ -149,7 +149,7 @@ describe("pictures", () => {
     const g = createGame("chess", hanging.fen);
     expect(g.play(uciMove("b7e4"), g.turn).ok).toBe(true);
     // Nothing of White's can take back on e4.
-    expect(legalUci(g.fen).filter((m) => m.endsWith("e4"))).toEqual([]);
+    expect(legalUci(fenOf(g)).filter((m) => m.endsWith("e4"))).toEqual([]);
     const pawn = STRATEGY_FIGURES.find((x) => x.id === "strategy-pawn-attack")!;
     const p = createGame("chess", pawn.fen);
     expect(p.play(uciMove("d5e4"), p.turn).ok).toBe(true);

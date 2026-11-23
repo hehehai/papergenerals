@@ -140,18 +140,25 @@ export const STRATEGY_TRIES: StrategyTry[] = [
     answer: "1. Qg7#",
   },
   {
-    // lichess puzzle bW54g: 14...Qa8 walks into a knight check.
+    // lichess puzzle vsP4G: 19...Nd5 leaves the king and queen a knight's
+    // jump apart (bW54g, the first choice, failed the 每日一题 check:
+    // 1.Qxa8+ also wins something).
     id: "strategy-try-fork",
-    fen: "q3k2r/1bp2p1p/2n1pp2/1Nbp4/Q7/4PN2/3P1PPP/4KB1R w Kk - 0 1",
-    solution: [cmv("b5c7"), cmv("e8e7"), cmv("c7a8")],
+    fen: "r2k3r/pbp3Np/1p1p1p2/2qn4/8/2N5/PPP3PP/R2QRK2 w - - 0 1",
+    solution: [cmv("g7e6"), cmv("d8c8"), cmv("e6c5")],
     goal: "material",
-    answer: "1. Nxc7+ Ke7 2. Nxa8",
-    lastMove: cmv("d8a8"),
-    ref: "bW54g",
+    answer: "1. Ne6+ Kc8 2. Nxc5",
+    lastMove: cmv("e7d5"),
+    ref: "vsP4G",
   },
 ];
 
-/** Filled in from Stockfish's verdict on every legal move (engine.md). */
+/**
+ * Stockfish 19, every legal move (multipv 22, 60 s, depth 39; engine.md):
+ * the seven pawn and king moves are all 0.00, Rb1 −0.10 — they hold; the
+ * two rook moves lose the rook (mate in 18 for Black), the other twelve
+ * allow ...Re1#.
+ */
 export const STRATEGY_DEFEND: StrategyDefend = {
   // Black's rook has just come to e8: …Re1 would be a back-rank mate.
   id: "strategy-try-threat",
@@ -159,7 +166,37 @@ export const STRATEGY_DEFEND: StrategyDefend = {
   lastMove: cmv("f8e8"),
   best: "h2h3",
   bestSan: "1. h3",
-  groups: [],
+  groups: [
+    {
+      key: "luft",
+      good: true,
+      moves: ["h2h3", "h2h4", "g2g3", "g2g4", "f2f3", "f2f4"],
+    },
+    { key: "kingUp", good: true, moves: ["g1f1"] },
+    { key: "rookBack", good: true, moves: ["b7b1"] },
+    { key: "rookE7", good: false, moves: ["b7e7"], reply: "e8e7" },
+    { key: "rookB8", good: false, moves: ["b7b8"], reply: "e8b8" },
+    {
+      key: "mated",
+      good: false,
+      moves: [
+        "a2a3",
+        "a2a4",
+        "g1h1",
+        "b7a7",
+        "b7c7",
+        "b7d7",
+        "b7f7",
+        "b7b6",
+        "b7b5",
+        "b7b4",
+        "b7b3",
+        "b7b2",
+      ],
+      reply: "e8e1",
+      replyMates: true,
+    },
+  ],
 };
 
 /** What each section shows after its paragraphs (before its `after`). */

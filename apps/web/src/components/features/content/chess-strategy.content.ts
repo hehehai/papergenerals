@@ -17,7 +17,7 @@ const chessStrategyPage = {
         en: "How to Win at Chess: 10 Beginner Strategies",
       }),
       description: t({
-        zh: "国际象棋（西洋棋）怎么下才能赢？给孩子和新手的 10 个策略：每步先看对方想干什么、别白送子、抢中心、出子、易位、找双攻、领先就兑子，附「走棋前想三件事」卡片和 4 道试一试。",
+        zh: "国际象棋（西洋棋）怎么下才能赢？给新手的 10 个策略：先看对方想干什么、别白送子、抢中心、出子、易位、找双攻、领先就兑子，附「走棋前想三件事」卡片和 4 道试一试。",
         en: "How to win at chess: 10 beginner strategies — spot your opponent's threats, stop giving away pieces, castle, find forks, trade when ahead. With 4 puzzles.",
       }),
       ogAlt: t({
@@ -203,8 +203,8 @@ const chessStrategyPage = {
         ],
         after: [
           t({
-            zh: "黑方的象可以在 a8 把马吃回去，但用一个马换一个后，还是大赚。想多练：[双攻](/tactics/chess/fork)、[牵制](/tactics/chess/pin)，还有每天一道的[每日一题](/puzzles)。",
-            en: "Black's bishop can take the knight back on a8, but a knight for a queen is still a great deal. For more practice: [the fork](/tactics/chess/fork), [the pin](/tactics/chess/pin), and a new [daily puzzle](/puzzles) every day.",
+            zh: "黑方可以用兵把马吃回去，但用一个马换一个后，还是大赚。想多练：[双攻](/tactics/chess/fork)、[牵制](/tactics/chess/pin)，还有每天一道的[每日一题](/puzzles)。",
+            en: "Black can take the knight back with a pawn, but a knight for a queen is still a great deal. For more practice: [the fork](/tactics/chess/fork), [the pin](/tactics/chess/pin), and a new [daily puzzle](/puzzles) every day.",
           }),
         ],
       },
@@ -484,29 +484,59 @@ const chessStrategyPage = {
       },
       "strategy-try-fork": {
         heading: t({
-          zh: "试一试：一步打两个",
-          en: "Try it: a family fork",
+          zh: "试一试：将军，顺手吃后",
+          en: "Try it: check, then win the queen",
         }),
         intro: t({
-          zh: "白方走。黑方刚把后走到 a8（铅笔线）。找一步棋，同时将军、又打到黑后。",
-          en: "White to move. Black has just put the queen on a8 (the pencil line). Find the move that gives check and attacks the queen at the same time.",
+          zh: "白方走。黑方刚把马跳到 d5（铅笔线）。找一步棋，同时将军、又打到黑后。",
+          en: "White to move. Black has just played the knight to d5 (the pencil line). Find the move that gives check and attacks the queen at the same time.",
         }),
         alt: t({
-          zh: "试一试：白马在 b5，黑王在 e8，黑后刚走到 a8",
-          en: "Try it: a white knight on b5, the black king on e8 and the black queen just arrived on a8",
+          zh: "试一试：白马在 g7，黑王在 d8，黑后在 c5，黑马刚跳到 d5",
+          en: "Try it: a white knight on g7, the black king on d8, the black queen on c5 and a black knight just arrived on d5",
         }),
         hint: t({
-          zh: "b5 的马可以吃一个兵，同时将军。",
-          en: "Your knight on b5 can take a pawn with check.",
+          zh: "g7 的马跳到哪里，既能将军，又能打到 c5？",
+          en: "Where can the knight on g7 jump to check the king and hit c5 too?",
         }),
         praise: t({
-          zh: "马吃 c7 的兵将军，同时打 a8 的后；王一走开，马就吃后。",
-          en: "The knight takes on c7 with check and attacks the queen on a8; once the king steps away, the knight takes her.",
+          zh: "马跳到 e6 将军，同时打 c5 的后；王一走开，马就吃后。",
+          en: "From e6 the knight checks the king and attacks the queen on c5; once the king steps away, the knight takes her.",
         }),
       },
     },
     /** Why each group of moves in 「黑方想干什么」 holds or fails (strategy.ts). */
-    groups: {},
+    groups: {
+      luft: t({
+        zh: "防住了！王身边让出了一个格子，黑车再走到 e1 将军，王就能躲开，这就不是将死了。",
+        en: "Well done! Your king now has a square to escape to, so ...Re1+ is no longer checkmate.",
+      }),
+      kingUp: t({
+        zh: "防住了！王自己看住了 e1：黑车敢走过来，王就把它吃掉。",
+        en: "Well done! The king now guards e1 itself: if the rook comes, the king takes it.",
+      }),
+      rookBack: t({
+        zh: "防住了！车回到底线保护 e1：黑车走过来将军，白车就把它吃掉。",
+        en: "Well done! Your rook is back guarding the back row: if ...Re1+, the rook takes it.",
+      }),
+      rookE7: t({
+        zh: "白车走到 e7，正好被黑车吃掉，白白丢了一个车。",
+        en: "On e7 the rook can simply be taken — a whole rook for nothing.",
+      }),
+      rookB8: t({
+        zh: "车到 b8 将军，可黑车一吃就没了，白白丢了一个车。",
+        en: "Rb8+ is a check, but the black rook just takes it — a whole rook for nothing.",
+      }),
+      mated: t({
+        zh: "黑车走到 e1 将军，白王被自己的三个兵挡住，没地方躲——将死了。",
+        en: "The rook goes to e1 with check, and the king is boxed in by its own three pawns — checkmate.",
+      }),
+    },
+    /** 「黑方想干什么」's answer (the folded line under the board). */
+    defendAnswer: t({
+      zh: "黑方想走 **Re1** 底线杀。防法有好几种，电脑认为都一样好：挺一个王前的兵给王让个格子（h3、h4、g3、g4、f3、f4），王走 Kf1 自己看住 e1，或者车退回 Rb1 守住底线。",
+      en: "Black wants **...Re1**, a back-rank mate. Several moves stop it, and the computer rates them all about equal: push one of the king's pawns to give it a square (h3, h4, g3, g4, f3 or f4), play Kf1 so the king guards e1 itself, or bring the rook back with Rb1.",
+    }),
     labels: {
       hint: t({ zh: "提示", en: "Hint" }),
       answer: t({ zh: "答案", en: "Answer" }),
@@ -545,7 +575,7 @@ const chessStrategyPage = {
       },
       {
         q: t({
-          zh: "「白送子」「挂着的子」是什么意思？",
+          zh: "什么叫「白送子」？",
           en: "What does “hanging” mean in chess?",
         }),
         a: t({
