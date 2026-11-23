@@ -140,7 +140,7 @@ export const STRATEGY_TRIES: StrategyTry[] = [
     answer: "1. Qg7#",
   },
   {
-    // lichess puzzle vsP4G: 19...Nd5 leaves the king and queen a knight's
+    // lichess puzzle vsP4G: 19...Nxd5 (takes White's bishop) leaves the king and queen a knight's
     // jump apart (bW54g, the first choice, failed the 每日一题 check:
     // 1.Qxa8+ also wins something).
     id: "strategy-try-fork",
