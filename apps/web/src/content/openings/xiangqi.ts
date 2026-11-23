@@ -68,11 +68,17 @@ export const CENTER_PAWN_LINE = line(
 /** 车一进一? 炮8进7: the chariot steps up and the horse behind it hangs. */
 export const EARLY_CHARIOT_LINE = line("early-chariot", "i0i1 h7h0");
 
-/** The first 「试一试」: 兵七进一 车9进1? and Red to play 炮二进七. */
-export const ROOK_TRAP_LINE = line("rook-trap", "c3c4 i9i8");
+/**
+ * The first 「试一试」: 兵七进一 马2进3 马八进七 车9进1? and Red to play
+ * 炮二进七 (with Black's left horse out, nothing else wins anything).
+ */
+export const ROOK_TRAP_LINE = line("rook-trap", "c3c4 b9c7 b0c2 i9i8");
 
-/** The second: 炮二平五 马8进7 炮五进四? and Black to play 马7进5. */
-export const PAWN_TRAP_LINE = line("pawn-trap", "h2e2 h9g7 e2e6");
+/**
+ * The second: 炮二平五 马8进7 马八进七 车9平8 炮五进四? and Black to play
+ * 马7进5 (with Red's left horse out, Black's cannon can't take it instead).
+ */
+export const PAWN_TRAP_LINE = line("pawn-trap", "h2e2 h9g7 b0c2 i9h9 e2e6");
 
 export const XIANGQI_LINES = [
   SCREEN_HORSES_LINE,
@@ -190,32 +196,28 @@ export const XIANGQI_OPENING_FIGURES: XiangqiOpeningFigure[] = [
   fig("xq-opening-early-chariot", EARLY_CHARIOT_LINE, 1, {
     marks: [arrow("h7", "h0", "red"), ring("h0")],
   }),
-  // 炮五进四 in the 顺炮: the cannon has taken a soldier, alone.
-  fig("xq-opening-center-pawn", CENTER_PAWN_LINE, 4, {
-    marks: [ring("e6", "orange")],
-  }),
 ];
 
 /**
- * 「试一试」 1 (Red to move): after 兵七进一 车9进1?, the black horse on h9
+ * 「试一试」 1 (Red to move): after 兵七进一 马2进3 马八进七 车9进1?, the black horse on h9
  * has nobody guarding it: 炮二进七 jumps the black cannon and takes it.
  */
 export const ROOK_TRAP_PUZZLE: Puzzle = {
   id: "xq-opening-try-rook",
   variant: "xiangqi",
-  fen: positionAfter(ROOK_TRAP_LINE, 2),
+  fen: positionAfter(ROOK_TRAP_LINE, 4),
   solution: [xmv("h2h9")],
 };
 
 /**
  * 「试一试」 2 (Black to move, the board turns round): after 炮二平五 马8进7
- * 炮五进四?, the red cannon has taken a soldier the horse guards:
+ * 马八进七 车9平8 炮五进四?, the red cannon has taken a soldier the horse guards:
  * 马7进5 takes the cannon.
  */
 export const PAWN_TRAP_PUZZLE: Puzzle = {
   id: "xq-opening-try-pawn",
   variant: "xiangqi",
-  fen: positionAfter(PAWN_TRAP_LINE, 3),
+  fen: positionAfter(PAWN_TRAP_LINE, 5),
   solution: [xmv("g7e6")],
 };
 

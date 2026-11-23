@@ -22,7 +22,7 @@ const openingsXiangqiPage = {
       }),
       description: t({
         zh: "象棋开局怎么走？三件事：出车马炮、守中路、不浪费步数。附开局口诀和出处，中炮、屏风马、飞相局、仙人指路的头几步，新手三个坑和两道试一试。",
-        en: "Chinese chess openings for beginners: what the first moves should do, old sayings explained, the Central Cannon, Screen Horses, Elephant and Pawn openings, and traps.",
+        en: "Xiangqi openings for beginners: what the first moves should do, old sayings explained, Central Cannon, Screen Horses, Elephant and Pawn openings, traps.",
       }),
       ogAlt: t({
         zh: "象棋开局：手绘棋盘上的中炮对屏风马",
@@ -338,13 +338,13 @@ const openingsXiangqiPage = {
         }),
         paragraphs: [
           t({
-            zh: "开局时，车站在角上，正好护着旁边的马。要是第一步就走车一进一，马就没人保护了：黑方炮8进7，隔着红炮把马吃掉。电脑认为红方第一步就吃了大亏。所以要**先跳马，再出车**——马跳出去了，车再走就安全了。",
-            en: "At the start, each chariot sits in its corner guarding the horse next to it. If Red's first move is R1+1, the chariot steps up and the horse is left alone: Black plays C8+7, jumping over Red's cannon to take the horse. The computer says Red is badly behind after just one move. So **jump the horse first, then bring out the chariot** — once the horse has gone, the chariot can move safely.",
+            zh: "开局时，车站在角上，正好护着旁边的马。要是第一步就走车一进一，马就没人保护了：黑方炮8进7，隔着红炮把马吃掉。电脑认为红方走完这一步就已经落后了。所以要**先跳马，再出车**——马跳出去了，车再走就安全了。",
+            en: "At the start, each chariot sits in its corner guarding the horse next to it. If Red's first move is R1+1, the chariot steps up and the horse is left alone: Black plays C8+7, jumping over Red's cannon to take the horse. The computer says Red is already worse after just one move. So **jump the horse first, then bring out the chariot** — once the horse has gone, the chariot can move safely.",
           }),
         ],
         after: t({
-          zh: "黑方也会犯同样的错。轮到你执红：",
-          en: "Black can make the same mistake. Your turn, as Red:",
+          zh: "黑方也会犯同样的错。下面这盘先走了兵七进一 马2进3 马八进七，黑方接着走了车9进1。轮到你执红：",
+          en: "Black can make the same mistake. In this game the first moves were P7+1 H2+3 H8+7, and then Black played R9+1. Your turn, as Red:",
         }),
       },
       pawn: {
@@ -354,8 +354,8 @@ const openingsXiangqiPage = {
         }),
         paragraphs: [
           t({
-            zh: "中卒有马护着的时候，用炮去吃它就是送炮：炮二平五 马8进7，红方接着就炮五进四吃掉中卒。可黑马一步就能跳到中卒的位置。换来一个卒，丢了一个炮，大亏。",
-            en: "When a horse guards the middle soldier, taking it with the cannon just gives the cannon away: after C2.5 H8+7, Red plays C5+4, grabbing the soldier. But the black horse can jump straight onto that point. Red wins a soldier and loses a cannon — a bad deal.",
+            zh: "中卒有马护着的时候，用炮去吃它就是送炮。比如炮二平五 马8进7 马八进七 车9平8，红方接着就炮五进四吃掉中卒。可黑马一步就能跳到中卒的位置。换来一个卒，丢了一个炮，大亏。",
+            en: "When a horse guards the middle soldier, taking it with the cannon just gives the cannon away. Say the game goes C2.5 H8+7 H8+7 R9.8, and then Red plays C5+4, grabbing the soldier. But the black horse can jump straight onto that point. Red wins a soldier and loses a cannon — a bad deal.",
           }),
         ],
         after: t({
@@ -443,16 +443,16 @@ const openingsXiangqiPage = {
           en: "Red to move and win a piece",
         }),
         alt: t({
-          zh: "试一试：兵七进一 车9进1 以后，轮到红方走，黑方右边的马没有人保护",
-          en: "Puzzle: after P7+1 R9+1 it's Red's move, and the black horse in Black's right-hand corner has no guard",
+          zh: "试一试：兵七进一 马2进3 马八进七 车9进1 以后，轮到红方走，黑方右边的马没有人保护",
+          en: "Puzzle: after P7+1 H2+3 H8+7 R9+1 it's Red's move, and the black horse in Black's right-hand corner has no guard",
         }),
         hint: t({
           zh: "黑车离开了角落。现在谁在保护黑方右边的那匹马？哪个红子能隔着一个子打到它？",
           en: "Black's chariot has left its corner. Who guards the horse next to it now? Which red piece can reach it by jumping over one piece?",
         }),
         explain: t({
-          zh: "红炮隔着黑炮（炮架）把马吃掉，黑方没有子能吃回来，红方白赚一匹马。这和「坑一」一模一样，只是这次犯错的是黑方。",
-          en: "The red cannon jumps over Black's cannon and takes the horse, and no black piece can take back. Red is a horse up — the same trap as above, only this time Black fell into it.",
+          zh: "红炮隔着黑炮（炮架）把马吃掉，黑方没有子能马上吃回来，红方多了一匹马。这和「坑一」一模一样，只是这次犯错的是黑方。",
+          en: "The red cannon jumps over Black's cannon and takes the horse, and no black piece can take it straight back. Red is a horse up — the same trap as above, only this time Black fell into it.",
         }),
       },
       "xq-opening-try-pawn": {
@@ -461,8 +461,8 @@ const openingsXiangqiPage = {
           en: "Black to move and win a piece",
         }),
         alt: t({
-          zh: "试一试：炮二平五 马8进7 炮五进四 以后，轮到黑方走，红炮刚吃掉中卒，站在黑方阵地里，黑方在棋盘下方",
-          en: "Puzzle: after C2.5 H8+7 C5+4 it's Black's move; the red cannon has just taken the middle soldier and stands in Black's camp; Black is at the bottom of the board",
+          zh: "试一试：炮二平五 马8进7 马八进七 车9平8 炮五进四 以后，轮到黑方走，红炮刚吃掉中卒，站在黑方阵地里，黑方在棋盘下方",
+          en: "Puzzle: after C2.5 H8+7 H8+7 R9.8 C5+4 it's Black's move; the red cannon has just taken the middle soldier and stands in Black's camp; Black is at the bottom of the board",
         }),
         hint: t({
           zh: "红炮刚吃掉中卒。哪匹黑马能一步跳到红炮站的位置？",
