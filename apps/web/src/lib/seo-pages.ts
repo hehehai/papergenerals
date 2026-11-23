@@ -237,7 +237,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Third batch (2026-11, threads/34): chess tactics and openings.
   {
     path: "/tactics/chess",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -259,7 +259,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Third batch C (threads/35.md): piece values, glossary, chess for kids, cheat sheets.
   {
     path: "/chess-piece-values",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -273,7 +273,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/chess-for-kids",
-    lastmod: "2026-11-18",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-14" },
@@ -393,6 +393,14 @@ export const SEO_PAGES: SeoPage[] = [
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-18" },
+  },
+  // Fifth batch (threads/62.md): chess strategy for beginners.
+  {
+    path: "/chess-strategy-for-beginners",
+    lastmod: "2026-11-23",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-23" },
   },
 ];
 
