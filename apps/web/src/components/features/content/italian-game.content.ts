@@ -72,7 +72,7 @@ const italianGamePage = {
           }),
           t({
             zh: "它是有记录的最古老的开局之一。16 世纪就有棋手研究它，比如意大利的波莱里奥（Polerio）；意大利人格雷科（Greco）在 1620 年前后整理的对局里，它也是最常见的开局之一。",
-            en: "It is one of the oldest recorded openings. Players such as the Italian Giulio Polerio were already studying it in the 1500s, and it is one of the most common openings in the games the Italian Gioachino Greco collected around 1620.",
+            en: "It is one of the oldest recorded openings. Players such as the Italian Giulio Cesare Polerio were already studying it in the 1500s, and it is one of the most common openings in the games the Italian Gioachino Greco collected around 1620.",
           }),
         ],
       },
@@ -125,7 +125,7 @@ const italianGamePage = {
             en: "**3…Bc5** is the **Giuoco Piano** (Italian for “quiet game”): Black's bishop also takes its most active diagonal and aims at White's f2. The game stays calm, which suits beginners.",
           }),
           t({
-            zh: "**3…Nf6** 叫**双马防御**：黑方先出第二个马，马上攻击白方的 e4 兵。它比 3…Bc5 尖锐，因为白方可以走 4.Ng5 去打 f7。",
+            zh: "**3…Nf6** 叫**双马防御**（也叫两马防御）：黑方先出第二个马，马上攻击白方的 e4 兵。它比 3…Bc5 尖锐，因为白方可以走 4.Ng5 去打 f7。",
             en: "**3…Nf6** is the **Two Knights Defence**: Black brings out the second knight and attacks White's e4 pawn straight away. It is sharper than 3…Bc5, because White can answer 4.Ng5 and go after f7.",
           }),
           t({
@@ -158,12 +158,12 @@ const italianGamePage = {
             en: "**Step 3: White chooses fast or slow.** Fast is **5.d4**, pushing into the centre at once — the old main line Greco was already playing four hundred years ago. Slow is **5.d3**, guarding e4 first, then castling and placing the pieces calmly; the ten-move main line on [the openings page](/openings/chess#white) goes this way. The computer likes both equally.",
           }),
           t({
-            zh: "**第四步：对方的兵冲到中心，就用自己的兵去顶它。**5.d4 exd4 6.cxd4 以后，黑方先 6…Bb4+ 将军，7.Bd2 Bxd2+ 8.Nbxd2 把象换掉，然后走 **8…d5！** 这个兵同时打 c4 的象和 e4 的兵，白方的大中心就保不住了。电脑认为这样双方差不多。",
-            en: "**Step 4: when the enemy pawns charge the centre, hit them with a pawn.** After 5.d4 exd4 6.cxd4 Black checks with 6…Bb4+, trades bishops with 7.Bd2 Bxd2+ 8.Nbxd2, and then plays **8…d5!** — the pawn attacks both the bishop on c4 and the pawn on e4, and White's big centre falls apart. The computer calls the position about equal.",
+            zh: "**第四步：白兵冲到中心，黑方就用兵去顶。**5.d4 exd4 6.cxd4 以后，黑方先用象将军、再把象换掉（6…Bb4+ 7.Bd2 Bxd2+ 8.Nbxd2），然后走 **8…d5！** 这个兵同时打 c4 的象和 e4 的兵，白方两个兵并排占中心的局面就维持不住了。电脑认为这样双方差不多。",
+            en: "**Step 4: when White's pawns charge the centre, Black hits back with a pawn.** After 5.d4 exd4 6.cxd4, Black checks and trades bishops (6…Bb4+ 7.Bd2 Bxd2+ 8.Nbxd2), then plays **8…d5!** — the pawn attacks both the bishop on c4 and the pawn on e4, and White can't keep two pawns side by side in the centre. The computer calls it about equal.",
           }),
           t({
-            zh: "下面的棋盘把这条线走到第 11 步：中心的兵换掉了，双方都易位了，开局就快结束了。",
-            en: "The board below plays this line to move 11: the centre pawns have been traded, both kings have castled, and the opening is nearly over.",
+            zh: "下面的棋盘把这条线走到第 11 步：e 兵都换掉了，双方都易位了，开局就快结束了。",
+            en: "The board below plays this line to move 11: the e-pawns have been traded, both kings have castled, and the opening is nearly over.",
           }),
         ],
       },
@@ -212,8 +212,8 @@ const italianGamePage = {
             en: "The **Fried Liver Attack** happens in the Two Knights when Black, instead of 5…Na5, takes the pawn back with **5…Nxd5?** and White at once sacrifices a knight with **6.Nxf7!** In full: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5 d5 5.exd5 Nxd5? 6.Nxf7!",
           }),
           t({
-            zh: "名字来自一道意大利菜：把猪肝用网油包起来烤，就像黑王被白方的子团团围住。它也很古老，已知最早的一盘是意大利棋手波莱里奥（Polerio）在 1606 年以前下的。",
-            en: "The name comes from an Italian dish, fegatello: pork liver wrapped in a net of fat and roasted — just as Black's king gets wrapped up by White's pieces. It is very old too: the earliest known game was played by the Italian Giulio Cesare Polerio before 1606.",
+            zh: "名字来自一道意大利菜 fegatello：把猪肝裹上一层薄薄的猪油网，下锅煎。它也很古老：已知最早的一盘是意大利棋手波莱里奥（Polerio）在 1606 年以前下的。",
+            en: "The name comes from an Italian dish, fegatello: pieces of pork liver wrapped in a thin net of fat and fried in a pan. It is very old too: the earliest known game was played by the Italian Giulio Cesare Polerio before 1606.",
           }),
           t({
             zh: "6.Nxf7 马吃掉 f7 兵，同时攻击黑后和 h8 的车。黑方只好 6…Kxf7 吃掉马，白方 **7.Qf3+** 将军，同时攻击 d5 的马。轮到黑方，王该走到哪里？",
@@ -241,8 +241,8 @@ const italianGamePage = {
         }),
         paragraphs: [
           t({
-            zh: "下面几种错，在刚学棋的小朋友的对局里最常见。每一种都和 f7（或白方的 f2）有关。",
-            en: "These mistakes turn up again and again in beginners' games, and every one of them has to do with f7 (or White's f2).",
+            zh: "下面几种错，在刚学棋的小朋友的对局里最常见。每一种都和 f7（或白方的 f2）有关。还有一个是白方贪吃掉进去的，放在下一节。",
+            en: "These mistakes turn up again and again in beginners' games, and every one of them has to do with f7 (or White's f2). One more — a trap for greedy White — gets its own section below.",
           }),
           t({
             zh: "**一、看见 f7 就急着冲。**f7 是弱点，可只用一两个子去打，常常打不下来，还会丢子。比如 3…Bc5 以后走 4.Ng5??，g5 的马没有子保护，黑后从 d8 斜着走过去就吃掉了。双马防御里能走 4.Ng5，是因为 f6 的黑马正好挡住了这条斜线。",
@@ -266,12 +266,12 @@ const italianGamePage = {
         }),
         paragraphs: [
           t({
-            zh: "**四、贪吃送上门的兵。**黑方第三步走 **3…Nd4**，叫布莱克本先令弃兵（Blackburne Shilling Gambit）。它其实是步坏棋：白方只要不去吃 e5 兵，比如走 4.Nxd4 把这个马换掉，或者 4.O-O 先易位，电脑认为白方占优。",
-            en: "**4. Grabbing a pawn that's offered.** Black's **3…Nd4** is called the Blackburne Shilling Gambit. It is actually a bad move: as long as White leaves the e5 pawn alone — trading the knight off with 4.Nxd4, say, or castling with 4.O-O — the computer says White is better.",
+            zh: "**白方要是贪吃黑方送上门的 e5 兵，可能第 7 步就被将死**——这就是布莱克本先令陷阱（先令是英国旧时的一种硬币）。黑方第三步走 **3…Nd4**，叫布莱克本先令弃兵（Blackburne Shilling Gambit）。它其实是步坏棋：白方只要不去吃 e5 兵，比如走 4.Nxd4 把这个马换掉，或者 4.O-O 先易位，电脑认为白方占优。",
+            en: "**If White grabs the e5 pawn Black seems to give away, White can be checkmated by move 7** — that's the Blackburne Shilling trap (a shilling is an old British coin). Black's **3…Nd4** is called the Blackburne Shilling Gambit. It is actually a bad move: as long as White leaves the e5 pawn alone — trading the knight off with 4.Nxd4, say, or castling with 4.O-O — the computer says White is better.",
           }),
           t({
-            zh: "可是很多人看见 e5 兵没人保护，就走 **4.Nxe5?** 吃兵。黑后 **4…Qg5!** 同时攻击 e5 的马和 g2 兵，电脑认为这时已经是黑方稍好。白方要是再贪，**5.Nxf7??** 去打后和车，就会 5…Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3#：白王被自己的子围住，被马「闷杀」（就算 7.Qe2 挡将，也要丢后）。",
-            en: "But many players see the unguarded e5 pawn and take it with **4.Nxe5?** Then **4…Qg5!** attacks both the knight on e5 and the g2 pawn, and the computer already prefers Black. If White stays greedy with **5.Nxf7??**, forking queen and rook, it goes 5…Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3#: White's king is smothered by its own pieces and mated by the knight (blocking with 7.Qe2 instead just loses the queen).",
+            zh: "可是很多人看见 e5 兵没人保护，就走 **4.Nxe5?** 吃兵。黑后 **4…Qg5!** 同时攻击 e5 的马和 g2 兵，电脑认为这时已经是黑方稍好，白方最好赶紧 5.O-O 易位，还能接着下。白方要是再贪，**5.Nxf7??** 去打后和车，就会 5…Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3#：白王被自己的子围住，被马「闷杀」（就算 7.Qe2 挡将，也要丢后）。",
+            en: "But many players see the unguarded e5 pawn and take it with **4.Nxe5?** Then **4…Qg5!** attacks both the knight on e5 and the g2 pawn, and the computer already prefers Black; White's best now is to castle, 5.O-O, and play on. If White stays greedy with **5.Nxf7??**, forking queen and rook, it goes 5…Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3#: White's king is smothered by its own pieces and mated by the knight (blocking with 7.Qe2 instead just loses the queen).",
           }),
           t({
             zh: "传说英国大师布莱克本（Blackburne）在咖啡馆里用这个陷阱，每盘赢别人一先令，名字就是这么来的；不过也有人指出，找不到他真下过这个开局的棋谱。",
@@ -380,7 +380,7 @@ const italianGamePage = {
             en: "The d5 pawn blocks the bishop's line to f7 and lets the c8 bishop out. The computer says this is the only good move.",
           }),
           traxler: t({
-            zh: "这叫特拉克斯勒反击（Traxler）：不管 f7，反过来打白方的 f2。这是高手才敢下的冒险走法，电脑认为白方占优，比如 5.Bxf7+ 先吃兵将军。",
+            zh: "这叫特拉克斯勒反击（Traxler）：不管 f7，反过来打白方的 f2。这是很冒险的下法，连高手都很少下，电脑认为白方占优，比如 5.Bxf7+ 先吃兵将军。",
             en: "This is the Traxler Counterattack: ignore f7 and hit back at f2. It's a wild gamble even strong players rarely try, and the computer prefers White — for example 5.Bxf7+, taking the pawn with check.",
           }),
           bishop: t({
@@ -388,8 +388,12 @@ const italianGamePage = {
             en: "The bishop takes on f7 with check! Black's king is driven out, can never castle now, and White's attack is only starting.",
           }),
           knight: t({
-            zh: "白马吃掉 f7 兵，同时打黑后和 h8 的车（双攻），黑方要丢车。",
-            en: "The knight takes on f7 and attacks the queen and the h8 rook at once — a fork. Black loses the rook.",
+            zh: "白马吃掉 f7 兵，同时打黑后和 h8 的车（双攻），黑方总要丢掉其中一个，多半是车。",
+            en: "The knight takes on f7 and attacks the queen and the h8 rook at once — a fork. Black will lose one of them, usually the rook.",
+          }),
+          nd5: t({
+            zh: "这个马挡住了白象，可它自己没人保护。白马吃掉 f7 兵：黑王吃回马以后，白象吃掉 d5 的马还将军，黑王被拖了出来，白方多一个兵，攻击很猛。",
+            en: "The knight blocks the bishop, but nothing guards it. White's knight takes on f7; if the king takes back, the bishop grabs the d5 knight with check. Black's king is dragged out, and White is a pawn up with a strong attack.",
           }),
           mated: t({
             zh: "e7 的马把王的退路堵上了：Bxf7# 直接将死！",
@@ -420,12 +424,12 @@ const italianGamePage = {
             en: "The king guards the d5 knight from e6 — the only move that keeps the piece. But the king is in the middle of the board, so Black must stay very careful.",
           }),
           kg8: t({
-            zh: "王躲到 g8，可 d5 的马没人保护了：白方 8.Bxd5+ 将军，三步就能将死！",
-            en: "The king hides on g8, but now nobody guards the d5 knight: 8.Bxd5+ is check, and White mates in three!",
+            zh: "王躲到 g8 反而更糟：白方 8.Bxd5+ 吃马还将军，黑后吃回来也没用，白方三步就能将死！",
+            en: "Hiding on g8 is even worse: 8.Bxd5+ takes the knight with check, and even if the queen takes back, White mates in three!",
           }),
           lose: t({
-            zh: "d5 的马被白象和白后一起攻击，这样保不住它：白象把它吃掉，白方多了一个子。",
-            en: "The d5 knight is attacked by both the bishop and the queen, and this move doesn't save it: the bishop takes it, and White is a piece up.",
+            zh: "d5 的马被白象和白后一起攻击，这步棋保不住它：白象把它吃掉，白方不但把弃掉的马赚了回来，还多一个兵，黑王也还露在外面。",
+            en: "The d5 knight is attacked by both the bishop and the queen, and this move doesn't save it: the bishop takes it, so White wins back the sacrificed knight with a pawn to spare — and Black's king is still out in the open.",
           }),
         },
       },
@@ -583,8 +587,8 @@ const italianGamePage = {
           en: "Why is it called the Fried Liver Attack?",
         }),
         a: t({
-          zh: "名字来自一道意大利菜：猪肝用网油包着烤，就像黑王被白方的子团团围住。",
-          en: "It's named after an Italian dish of pork liver wrapped in fat and roasted — like Black's king wrapped up by White's pieces.",
+          zh: "名字来自一道意大利菜 fegatello：猪肝裹上一层薄薄的猪油网，下锅煎。",
+          en: "It's named after an Italian dish, fegatello: pork liver wrapped in a thin net of fat and fried.",
         }),
       },
       {

@@ -131,7 +131,7 @@ const openingsChessPage = {
         }),
         paragraphs: [
           t({
-            zh: "黑方第三步也可以走 3…Nf6（两马防御），这是好棋。可白方接着 4.Ng5，马和象一起打 f7，这时黑方要小心了。正确的应法是 4…d5！5.exd5，然后 **5…Na5**，用马去赶白象。",
+            zh: "黑方第三步也可以走 3…Nf6（双马防御，也叫两马防御），这是好棋。可白方接着 4.Ng5，马和象一起打 f7，这时黑方要小心了。正确的应法是 4…d5！5.exd5，然后 **5…Na5**，用马去赶白象。",
             en: "On move three Black can also play 3…Nf6, the Two Knights Defence — a good move. But after 4.Ng5 the knight and the bishop both hit f7, and Black has to be careful. The right reply is 4…d5! 5.exd5, and then **5…Na5**, chasing the white bishop.",
           }),
           t({
@@ -140,7 +140,7 @@ const openingsChessPage = {
           }),
           t({
             zh: "电脑认为 5…Nxd5 以后白方占优，而 5…Na5 双方差不多。黑王在中间的局面人下起来非常难守，所以常见的说法是：黑方别走 5…Nxd5。想更省心，第三步就走 3…Bc5，根本不给白方这个机会。煎肝攻击的来历、黑王该怎么走，详见[意大利开局](/openings/chess/italian-game#fried-liver)。",
-            en: "The computer says White is better after 5…Nxd5, while after 5…Na5 the game is about level. With the king stuck in the middle, Black's position is very hard to defend over the board, which is why the usual advice is simply: don't play 5…Nxd5. For a quieter life, play 3…Bc5 on move three and the trap never comes up. Where the name comes from and how Black's king should run: see [the Italian Game](/openings/chess/italian-game#fried-liver).",
+            en: "The computer says White is better after 5…Nxd5, while after 5…Na5 the game is about level. With the king stuck in the middle, Black's position is very hard to defend over the board, which is why the usual advice is simply: don't play 5…Nxd5. For a quieter life, play 3…Bc5 on move three and the trap never comes up. To see where the name comes from and where Black's king should go, read [the Italian Game](/openings/chess/italian-game#fried-liver).",
           }),
           t({
             zh: "这个陷阱也说明：开局里**王的安全最要紧**。黑王一被拖到中间，白方哪怕弃掉一个马、让后早早出来，也很划算。",
@@ -213,7 +213,7 @@ const openingsChessPage = {
       ],
     },
     trapReplayAlt: t({
-      zh: "煎肝攻击的回放棋盘：两马防御里黑方走 5…Nxd5，白方 6.Nxf7 弃马",
+      zh: "煎肝攻击的回放棋盘：双马防御里黑方走 5…Nxd5，白方 6.Nxf7 弃马",
       en: "Replay board of the Fried Liver Attack: Black plays 5…Nxd5 in the Two Knights and White sacrifices with 6.Nxf7",
     }),
     figures: {
@@ -269,7 +269,7 @@ const openingsChessPage = {
       },
       "opening-two-knights": {
         alt: t({
-          zh: "两马防御 4.Ng5 以后：白马和白象都在攻击 f7",
+          zh: "双马防御 4.Ng5 以后：白马和白象都在攻击 f7",
           en: "The Two Knights after 4.Ng5: the white knight and bishop both attack f7",
         }),
         caption: t({

@@ -198,6 +198,7 @@ const NG5_GROUPS: DefendGroupData[] = [
     moves: ["h8g8", "d8e7", "f6h5", "f6g4", "f6e4", "c6a5", "b7b5"],
     reply: "c4f7",
   },
+  { key: "nd5", good: false, moves: ["f6d5"], reply: "g5f7" },
   {
     key: "mated",
     good: false,
@@ -219,7 +220,6 @@ const NG5_GROUPS: DefendGroupData[] = [
       "c6b8",
       "c6d4",
       "c6b4",
-      "f6d5",
       "h7h6",
       "g7g6",
       "d7d6",
