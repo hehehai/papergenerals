@@ -231,7 +231,16 @@ const NG5_GROUPS: DefendGroupData[] = [
     reply: "g5f7",
   },
 ];
-const QF3_GROUPS: DefendGroupData[] = [];
+const QF3_GROUPS: DefendGroupData[] = [
+  { key: "ke6", good: true, moves: ["f7e6"] },
+  { key: "kg8", good: false, moves: ["f7g8"], reply: "c4d5" },
+  {
+    key: "lose",
+    good: false,
+    moves: ["f7e8", "f7e7", "f7g6", "d8f6", "c8f5"],
+    reply: "c4d5",
+  },
+];
 
 export const ITALIAN_DEFENDS: DefendPuzzle[] = [
   {

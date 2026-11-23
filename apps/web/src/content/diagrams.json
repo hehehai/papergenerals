@@ -479,6 +479,66 @@
     "height": 600,
     "hash": "c82fdac2893cb1be"
   },
+  "italian-game-bc4": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ee72f955d2f83bbd"
+  },
+  "italian-game-defend-ng5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "5732f8ed27ff9fc4"
+  },
+  "italian-game-defend-qf3": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "8f3e5c7531c7944e"
+  },
+  "italian-game-giuoco-d5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "949459a9b9e5d43e"
+  },
+  "italian-game-na5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1bd5439ae8e6c1b0"
+  },
+  "italian-game-ng5-blunder": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3a0f6a711733520b"
+  },
+  "italian-game-shilling-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "27736779774e7319"
+  },
+  "italian-game-shilling-qg5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1ad71e9a517b3c8f"
+  },
+  "italian-game-try-f7": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fbeff333bf1818d4"
+  },
+  "italian-game-two-knights": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1e0ee59d400ba4ff"
+  },
   "juzhongmi-horse-sacrifice-bait": {
     "variant": "xiangqi",
     "width": 550,

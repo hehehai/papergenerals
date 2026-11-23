@@ -19,7 +19,7 @@ const italianGamePage = {
         en: "Italian Game Chess Opening for Beginners",
       }),
       description: t({
-        zh: "意大利开局是 1.e4 e5 2.Nf3 Nc6 3.Bc4，出子快、瞄准 f7，很适合新手。讲黑方 3…Bc5 和 3…Nf6 两种应法的思路、煎肝攻击怎么躲，还有三道试一试。",
+        zh: "意大利开局走法：1.e4 e5 2.Nf3 Nc6 3.Bc4，出子快、瞄准 f7，适合新手。讲黑方两种应法、怎么躲开煎肝攻击，附三道练习。",
         en: "The Italian Game (1.e4 e5 2.Nf3 Nc6 3.Bc4) for beginners: the ideas after 3…Bc5 and 3…Nf6, how to avoid the Fried Liver Attack, and puzzles to try.",
       }),
       ogAlt: t({
@@ -129,8 +129,8 @@ const italianGamePage = {
             en: "**3…Nf6** is the **Two Knights Defence**: Black brings out the second knight and attacks White's e4 pawn straight away. It is sharper than 3…Bc5, because White can answer 4.Ng5 and go after f7.",
           }),
           t({
-            zh: "别的应法，比如 3…Be7、3…d6，也能下，只是有点被动，电脑认为黑方会稍差一点。要小心的是 3…Nd4：它看上去像白送一个兵，其实是个陷阱，[后面](#pitfalls)会讲。",
-            en: "Other moves such as 3…Be7 or 3…d6 are playable but a bit passive, and the computer gives White a little more. Watch out for 3…Nd4: it looks like a free pawn for White, but it is a trap — more on that [below](#pitfalls).",
+            zh: "别的应法，比如 3…Be7、3…d6，也能下，只是有点被动，电脑认为黑方会稍差一点。要小心的是 3…Nd4：它看上去像白送一个兵，其实是个陷阱，[后面](/openings/chess/italian-game#shilling)会讲。",
+            en: "Other moves such as 3…Be7 or 3…d6 are playable but a bit passive, and the computer gives White a little more. Watch out for 3…Nd4: it looks like a free pawn for White, but it is a trap — more on that [below](/openings/chess/italian-game#shilling).",
           }),
         ],
       },
@@ -424,8 +424,8 @@ const italianGamePage = {
             en: "The king hides on g8, but now nobody guards the d5 knight: 8.Bxd5+ is check, and White mates in three!",
           }),
           lose: t({
-            zh: "这样 d5 的马就没人保护了，白象把它吃掉，白方多了一个子。",
-            en: "Now nothing guards the d5 knight, and the bishop takes it — White is a piece up.",
+            zh: "d5 的马被白象和白后一起攻击，这样保不住它：白象把它吃掉，白方多了一个子。",
+            en: "The d5 knight is attacked by both the bishop and the queen, and this move doesn't save it: the bishop takes it, and White is a piece up.",
           }),
         },
       },
