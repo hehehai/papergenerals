@@ -30,7 +30,7 @@ interface Words {
     paragraphs: readonly unknown[];
     after?: readonly unknown[];
   }[];
-  tips: readonly { text: unknown }[];
+  tips: readonly { title: unknown; text: unknown }[];
   checklist: { title: unknown; items: readonly unknown[] };
   figures: Record<string, { caption: unknown }>;
   tries: Record<string, { heading: unknown; intro: unknown; praise?: unknown }>;
@@ -60,7 +60,9 @@ export function strategyFull(locale: AppLocale, colon: string): string[] {
       switch (b.kind) {
         case "tips":
           return [
-            ...w.tips.map((t, i) => `${i + 1}. ${plainText(s(t.text))}`),
+            ...w.tips.map(
+              (t, i) => `${i + 1}. ${s(t.title)}${plainText(s(t.text))}`
+            ),
             "",
           ];
         case "checklist":

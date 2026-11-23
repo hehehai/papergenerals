@@ -44,9 +44,13 @@ function Tips({ words }: { words: Words }) {
     >
       {words.tips.map((tip, i) => (
         <li key={i}>
-          <a className={LINK_CLASS} href={`#${idOf(tip.to)}`}>
-            <Rich text={tip.text.value} />
+          <a
+            className={`font-semibold ${LINK_CLASS}`}
+            href={`#${idOf(tip.to)}`}
+          >
+            {tip.title.value}
           </a>
+          <Rich text={tip.text.value} />
         </li>
       ))}
     </ol>

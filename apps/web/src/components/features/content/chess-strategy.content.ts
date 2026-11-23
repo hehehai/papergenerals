@@ -17,7 +17,7 @@ const chessStrategyPage = {
         en: "How to Win at Chess: 10 Beginner Strategies",
       }),
       description: t({
-        zh: "国际象棋（西洋棋）怎么下才能赢？给新手的 10 个策略：先看对方想干什么、别白送子、抢中心、出子、易位、找双攻、领先就兑子，附「走棋前想三件事」卡片和 4 道试一试。",
+        zh: "国际象棋（西洋棋）怎么下才能赢？给新手的 10 个策略：先看对方想干什么、别白送子、抢中心、出子、易位、找双攻、领先就兑子，附走棋前三问卡片和 4 道试一试。",
         en: "How to win at chess: 10 beginner strategies — spot your opponent's threats, stop giving away pieces, castle, find forks, trade when ahead. With 4 puzzles.",
       }),
       ogAlt: t({
@@ -275,72 +275,112 @@ const chessStrategyPage = {
     tips: [
       {
         to: "think",
+        title: t({
+          zh: "每走一步前，先看对方想干什么",
+          en: "Before every move, ask what your opponent wants",
+        }),
         text: t({
-          zh: "**每走一步前，先看对方想干什么**：将军、吃子、威胁。",
-          en: "**Before every move, ask what your opponent wants**: checks, captures, threats.",
+          zh: "：将军、吃子、威胁。",
+          en: ": checks, captures, threats.",
         }),
       },
       {
         to: "safe",
+        title: t({
+          zh: "别把子挂在那里白送",
+          en: "Don't leave pieces hanging",
+        }),
         text: t({
-          zh: "**别把子挂在那里白送**：每个子都要有保护，或者站在打不到的地方。",
-          en: "**Don't leave pieces hanging**: every piece should be guarded, or out of reach.",
+          zh: "：每个子都要有保护，或者站在打不到的地方。",
+          en: ": every piece should be guarded, or out of reach.",
         }),
       },
       {
         to: "free",
+        title: t({
+          zh: "对方白送的子要吃",
+          en: "Take free pieces",
+        }),
         text: t({
-          zh: "**对方白送的子要吃**，但先想想它为什么是白送的。",
-          en: "**Take free pieces** — after asking why they're free.",
+          zh: "，但先想想它为什么是白送的。",
+          en: " — after asking why they're free.",
         }),
       },
       {
         to: "start",
+        title: t({
+          zh: "抢中心",
+          en: "Fight for the centre",
+        }),
         text: t({
-          zh: "**抢中心**：用兵和子占住、盯住棋盘中间。",
-          en: "**Fight for the centre** with your pawns and pieces.",
+          zh: "：用兵和子占住、盯住棋盘中间。",
+          en: " with your pawns and pieces.",
         }),
       },
       {
         to: "start",
+        title: t({
+          zh: "先出马和象",
+          en: "Bring out your knights and bishops",
+        }),
         text: t({
-          zh: "**先出马和象**，后和车晚一点再动。",
-          en: "**Bring out your knights and bishops** before your queen and rooks.",
+          zh: "，后和车晚一点再动。",
+          en: " before your queen and rooks.",
         }),
       },
       {
         to: "start",
+        title: t({
+          zh: "早点王车易位",
+          en: "Castle early",
+        }),
         text: t({
-          zh: "**早点王车易位**，把王藏好。",
-          en: "**Castle early** to keep your king safe.",
+          zh: "，把王藏好。",
+          en: " to keep your king safe.",
         }),
       },
       {
         to: "team",
+        title: t({
+          zh: "让棋子互相配合",
+          en: "Make your pieces work together",
+        }),
         text: t({
-          zh: "**让棋子互相配合**：两个子打一个格子，比一个子强。",
-          en: "**Make your pieces work together**: two attackers beat one defender.",
+          zh: "：两个子打一个格子，比一个子强。",
+          en: ": two attackers beat one defender.",
         }),
       },
       {
         to: "tactics",
+        title: t({
+          zh: "每步都找战术",
+          en: "Look for forks, pins and other tactics",
+        }),
         text: t({
-          zh: "**每步都找战术**：双攻、牵制……自己的和对方的都要看。",
-          en: "**Look for forks, pins and other tactics** on every move — yours and theirs.",
+          zh: "：双攻、牵制……自己的和对方的都要看。",
+          en: " on every move — yours and theirs.",
         }),
       },
       {
         to: "ahead",
+        title: t({
+          zh: "领先了就兑子",
+          en: "When you're ahead, trade pieces",
+        }),
         text: t({
-          zh: "**领先了就兑子**，再用练熟的杀法收官。",
-          en: "**When you're ahead, trade pieces** and finish with a checkmate you know.",
+          zh: "，再用练熟的杀法收官。",
+          en: " and finish with a checkmate you know.",
         }),
       },
       {
         to: "review",
+        title: t({
+          zh: "每盘棋都复盘",
+          en: "Look back at every game",
+        }),
         text: t({
-          zh: "**每盘棋都复盘**，找到局势变了的那一步。",
-          en: "**Look back at every game** and find the move where it turned.",
+          zh: "，找到局势变了的那一步。",
+          en: " and find the move where it turned.",
         }),
       },
     ],
@@ -508,16 +548,16 @@ const chessStrategyPage = {
     /** Why each group of moves in 「黑方想干什么」 holds or fails (strategy.ts). */
     groups: {
       luft: t({
-        zh: "防住了！王身边让出了一个格子，黑车再走到 e1 将军，王就能躲开，这就不是将死了。",
-        en: "Well done! Your king now has a square to escape to, so ...Re1+ is no longer checkmate.",
+        zh: "王身边让出了一个格子，黑车再走到 e1 将军，王就能躲开，这就不是将死了。",
+        en: "Your king now has a square to escape to, so ...Re1+ is no longer checkmate.",
       }),
       kingUp: t({
-        zh: "防住了！王自己看住了 e1：黑车敢走过来，王就把它吃掉。",
-        en: "Well done! The king now guards e1 itself: if the rook comes, the king takes it.",
+        zh: "王自己看住了 e1：黑车敢走过来，王就把它吃掉。",
+        en: "The king now guards e1 itself: if the rook comes, the king takes it.",
       }),
       rookBack: t({
-        zh: "防住了！车回到底线保护 e1：黑车走过来将军，白车就把它吃掉。",
-        en: "Well done! Your rook is back guarding the back row: if ...Re1+, the rook takes it.",
+        zh: "车回到底线保护 e1：黑车走过来将军，白车就把它吃掉。",
+        en: "Your rook is back guarding the back row: if ...Re1+, the rook takes it.",
       }),
       rookE7: t({
         zh: "白车走到 e7，正好被黑车吃掉，白白丢了一个车。",
