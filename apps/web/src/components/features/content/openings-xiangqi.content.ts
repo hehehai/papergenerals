@@ -94,7 +94,7 @@ const openingsXiangqiPage = {
         paragraphs: [
           t({
             zh: "**中炮**就是第一步把炮摆到正中间那条线上：炮二平五（或者炮八平五）。它也叫**当头炮**，因为炮正对着对方的「头」——中卒和后面的老将。",
-            en: "In the **Central Cannon**, Red's first move puts a cannon on the middle line: C2.5 (or C8.5, from the other side). Its Chinese name, *dāng tóu pào*, means “the cannon right at your head”: it points straight at Black's middle soldier and the general behind it.",
+            en: "In the **Central Cannon**, Red's first move puts a cannon on the middle line: C2.5 (or C8.5, from the other side). Its Chinese name, dāng tóu pào, means “the cannon right at your head”: it points straight at Black's middle soldier and the general behind it.",
           }),
           t({
             zh: "**为什么这样走？**[炮](/rules/xiangqi#cannon)要隔着一个子才能吃子。摆到中路以后，它隔着自己的中兵瞄着黑方的中卒；中卒要是没人保护，红炮就能把它吃掉，直接冲到黑方老将的面前。所以黑方马上就得想办法守中路，红方抢到了主动。",
@@ -119,7 +119,7 @@ const openingsXiangqiPage = {
         paragraphs: [
           t({
             zh: "**屏风马**就是黑方把两匹马都跳到中间（马8进7 和 马2进3），一左一右护住中卒，像一扇挡在老将前面的**屏风**，所以叫屏风马。它是对付中炮最常用的办法。",
-            en: "With the **Screen Horses** (*píng fēng mǎ*), Black jumps both horses in towards the middle (H8+7 and H2+3), one on each side of the middle soldier. A *píng fēng* is a folding screen, the kind that stands in front of a door: the two horses stand like one in front of Black's general. It's the most popular answer to the Central Cannon.",
+            en: "With the **Screen Horses** (píng fēng mǎ), Black jumps both horses in towards the middle (H8+7 and H2+3), one on each side of the middle soldier. A píng fēng is a folding screen, the kind that stands in front of a door: the two horses stand like one in front of Black's general. It's the most popular answer to the Central Cannon.",
           }),
           t({
             zh: "看图：两匹黑马都能跳到中卒的位置（蓝色箭头），红炮要是去吃中卒，马马上就能把红炮吃回来。红方这边，炮、马、车也都出来了——这就是「开局三件事」做好了的样子。",
@@ -144,7 +144,7 @@ const openingsXiangqiPage = {
         paragraphs: [
           t({
             zh: "**飞相局**是红方第一步把相飞到中间：相三进五（或者相七进五）。相守在老将前面，先把家守好，再看对方怎么走。",
-            en: "In the **Elephant Opening** (*fēi xiàng jú*, “flying elephant”), Red's first move flies an elephant to the middle: E3+5 (or E7+5). The elephant stands guard in front of the general — Red makes the home safe first and waits to see what Black does.",
+            en: "In the **Elephant Opening** (fēi xiàng jú, “flying elephant”), Red's first move flies an elephant to the middle: E3+5 (or E7+5). The elephant stands guard in front of the general — Red makes the home safe first and waits to see what Black does.",
           }),
           t({
             zh: "飞相局也很古老，可很长时间被人看不起，所以才有「臭棋乱飞相」这句老话。二十世纪八十年代，胡荣华等大师把它研究透了，飞相局才流行起来，现在是高手常用的开局之一。",
@@ -162,7 +162,7 @@ const openingsXiangqiPage = {
         paragraphs: [
           t({
             zh: "**仙人指路**是红方第一步挺兵：兵七进一（或者兵三进一），也叫**进兵局**。",
-            en: "In the **Pawn Opening**, Red's first move pushes the soldier on line 7 (P7+1) or line 3 (P3+1) one step. Its Chinese name, *xiān rén zhǐ lù*, means “an immortal points the way” — an immortal being a wise old figure from Chinese legend.",
+            en: "In the **Pawn Opening**, Red's first move pushes the soldier on line 7 (P7+1) or line 3 (P3+1) one step. Its Chinese name, xiān rén zhǐ lù, means “an immortal points the way” — an immortal being a wise old figure from Chinese legend.",
           }),
           t({
             zh: "**为什么叫仙人指路？**一个兵先走出来，像神仙伸手指了指路，别人猜不透后面要走什么，还能试探对方的打算。",
@@ -494,7 +494,7 @@ const openingsXiangqiPage = {
         }),
         a: t({
           zh: "是。都是指把炮摆到正中间的五路，正对着对方的中卒和老将。",
-          en: "Yes — *dāng tóu pào* is simply the Chinese name for the Central Cannon: a cannon on the middle line, aimed at the other side's middle soldier and general.",
+          en: "Yes — dāng tóu pào is simply the Chinese name for the Central Cannon: a cannon on the middle line, aimed at the other side's middle soldier and general.",
         }),
       },
       {
