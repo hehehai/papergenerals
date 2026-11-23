@@ -200,7 +200,7 @@ describe("page and dictionary", () => {
     for (const f of ITALIAN_ALL_FIGURES) expect(figureById(f.id)).toBe(f);
   });
 
-  it("has 5–8 quick answers and ends with 「接下来」", () => {
+  it("has 5–8 quick answers and ends with the next section", () => {
     expect(c.quick.length).toBeGreaterThanOrEqual(5);
     expect(c.quick.length).toBeLessThanOrEqual(8);
     expect(c.sections.at(-1)!.id).toBe("next");
