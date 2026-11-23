@@ -282,7 +282,7 @@ const openingsXiangqiPage = {
         }),
         t({
           zh: "中兵有马护得牢；",
-          en: "keep a horse by the middle soldier, so.",
+          en: "guard the middle soldier with a horse, just so.",
         }),
         t({
           zh: "一个子，走一遭，",
