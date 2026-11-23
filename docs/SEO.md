@@ -55,6 +55,12 @@
 | ------------------- | ------------------------------------ | ------------------------------------------ | ------- | --------------------------------------------------- | -------------------------------------------------------------------------- |
 | `/history-of-chess` | 国际象棋的历史：谁发明的？讲给孩子听 | Who invented chess? Chess history for kids | `learn` | + **Article**、BreadcrumbList（首页 › 学下棋 › 页） | 整页 + 时间轴 + 4 张图 + 1475 年对局回放 + 1 道「试一试」+ 快问快答 + 出处 |
 
+意大利开局（第五批，2026-11-23，项目 threads/63.md）：
+
+| 页面                           | 标题（中）                                 | 标题（英）                               | 分享图  | 结构化数据                                                         | 正文                                                                           |
+| ------------------------------ | ------------------------------------------ | ---------------------------------------- | ------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `/openings/chess/italian-game` | 意大利开局走法：新手怎么下，怎么防煎肝攻击 | Italian Game Chess Opening for Beginners | `learn` | + **Article**、BreadcrumbList（首页 › 学下棋 › 国际象棋开局 › 页） | 整页 + 9 张图 + 4 条回放 + 2 道「试一试」防守 + 1 道 lichess 两步杀 + 快问快答 |
+
 每个公开页面都有：`<title>`、`description`、`keywords`（百度 / 必应会看）、`robots: index, follow, max-image-preview:large`、canonical（自己）、hreflang `en` / `zh` / `x-default`（= 英文，不带前缀的地址）、Open Graph（`og:title/description/url/type/site_name/locale/locale:alternate`、`og:image` + 宽高 + `alt`）、Twitter 卡片（`summary_large_image`）。所有页面还有 `applicable-device: pc,mobile`（百度）、theme-color、manifest、apple-touch-icon（P3），以及两个图标：`/favicon.svg` 和 `/favicon.ico`（16 / 32 / 48 px，给必应、RSS 阅读器和老浏览器；由 `favicon.svg` 生成：`node scripts/pwa-icons.mjs --favicon`）。
 
 **不进搜索的页面**（`noindex, nofollow`，没有 canonical / hreflang；同时在 `robots.txt` 里 `Disallow`）：房间 `/r/CODE`（分享图 `room`，标题带房间号）、登录注册和账号（`/signin` `/signup` `/forget-password` `/reset-password` `/verify-email` `/account/*` `/feedback`）、`/prices`（隐藏）、404、`/offline`、`/dev/*`、`/panel`。登记在 `NOINDEX_PREFIXES`。
