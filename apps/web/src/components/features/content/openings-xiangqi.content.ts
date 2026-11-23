@@ -247,8 +247,8 @@ const openingsXiangqiPage = {
           en: "“Don't move the same piece twice unless you have to”",
         }),
         meaning: t({
-          zh: "这是很多象棋书和教程里写的开局原则。一个子走两次，就少出一个子。除非要吃子、要逃命，开局时先让还没动过的子出来。比如先马二进三、再马三退二，马回了老家，电脑认为红方就白丢了先走的好处。",
-          en: "Many xiangqi books and lessons give this rule. Every second move with the same piece is a move some other piece didn't get. Unless you're capturing or escaping, bring out a piece that hasn't moved yet. If Red jumps a horse out and then straight back home, the computer says Red has wasted the advantage of moving first.",
+          zh: "这是很多象棋教程里都写着的开局原则。一个子走两次，就少出一个子。除非要吃子、要逃命，开局时先让还没动过的子出来。比如先马二进三、再马三退二，马回了老家，电脑认为红方就白丢了先走的好处。",
+          en: "Many xiangqi guides give this rule. Every second move with the same piece is a move some other piece didn't get. Unless you're capturing or escaping, bring out a piece that hasn't moved yet. If Red jumps a horse out and then straight back home, the computer says Red has wasted the advantage of moving first.",
         }),
       },
       {
