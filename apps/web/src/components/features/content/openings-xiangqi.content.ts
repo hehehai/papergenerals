@@ -39,8 +39,8 @@ const openingsXiangqiPage = {
     }),
     notationTitle: t({ zh: "怎么看着法", en: "How to read the moves" }),
     notation: t({
-      zh: "这一页的着法用中文记谱：「炮二平五」就是二路的炮横着走到五路。线的编号从各自的右手边数起，红方用汉字（一到九），黑方用数字（1 到 9）。",
-      en: "Moves on this page are written in WXF notation: “C2.5” means the cannon (C) on line 2 moves across to line 5; “H8+7” means the horse on line 8 jumps forward to line 7; “R1+1” means the chariot on line 1 moves one point forward. The up-and-down lines are numbered 1 to 9 from each player's own right-hand side. Other letters: E = elephant, A = advisor, P = soldier, K = general.",
+      zh: "这一页的着法用中文记谱：「炮二平五」就是二路的炮横着走到五路。线的编号从各自的右手边数起，红方用汉字（一到九），黑方用数字（1 到 9）。「进」是往前走，「退」是往后走，「平」是横着走。",
+      en: "Moves on this page are written in WXF notation: “C2.5” means the cannon (C) on line 2 moves across to line 5; “H8+7” means the horse on line 8 jumps forward to line 7; “R1+1” means the chariot on line 1 moves one point forward. The up-and-down lines are numbered 1 to 9 from each player's own right-hand side. Other letters: E = elephant, A = advisor, P = soldier, K = general. “+” means forward, “−” means backward, “.” means sideways. (Some sites write C2=5 instead of C2.5.)",
     }),
     sections: [
       {
@@ -63,8 +63,8 @@ const openingsXiangqiPage = {
             en: "**2. Guard the middle.** Your general lives in the [palace](/rules/xiangqi#general), and the middle line (line 5) runs straight at it. The other side loves to put a cannon on that line, aiming through the middle soldier at your general. So **keep at least one horse guarding your middle soldier**, and leave your advisors and elephants where they are for now — they're the general's garden wall.",
           }),
           t({
-            zh: "**三、不浪费步数。**双方一人走一步，谁先把子出齐，谁就先动手。同一个子来回走、把老将挪来挪去、随便挺边上的兵，都是白白送给对方时间。比如第一步就把帅往上走一步（帅五进一），电脑认为这一步就让红方先走的好处没了，还落后了。",
-            en: "**3. Don't waste moves.** You take turns, so whoever gets their pieces out first gets to attack first. Moving the same piece back and forth, walking the general around, or pushing edge soldiers for no reason all hand your opponent free time. For example, if Red's very first move is to step the general up (K5+1), the computer says Red has thrown away the advantage of moving first and is now a little behind.",
+            zh: "**三、不浪费步数。**双方一人走一步，谁先把子出齐，谁就先动手。同一个子来回走、把老将挪来挪去，都是白白送给对方时间。比如第一步就把帅往上走一步（帅五进一），电脑认为这一步就让红方先走的好处没了，还落后了。",
+            en: "**3. Don't waste moves.** You take turns, so whoever gets their pieces out first gets to attack first. Moving the same piece back and forth, or walking the general around, hands your opponent free time. For example, if Red's very first move is to step the general up (K5+1), the computer says Red has thrown away the advantage of moving first and is now behind.",
           }),
           t({
             zh: "这三件事不是规则，是下棋的人总结出来的经验。高手有时候故意不照着走；新手照着走，开局就很少吃大亏。",
@@ -119,7 +119,7 @@ const openingsXiangqiPage = {
         paragraphs: [
           t({
             zh: "**屏风马**就是黑方把两匹马都跳到中间（马8进7 和 马2进3），一左一右护住中卒，像一扇挡在老将前面的**屏风**，所以叫屏风马。它是对付中炮最常用的办法。",
-            en: "With the **Screen Horses** (píng fēng mǎ), Black jumps both horses in towards the middle (H8+7 and H2+3), one on each side of the middle soldier. A píng fēng is a folding screen, the kind that stands in front of a door: the two horses stand like one in front of Black's general. It's the most popular answer to the Central Cannon.",
+            en: "With the **Screen Horses** (píng fēng mǎ, also called the Screen Horse Defense), Black jumps both horses in towards the middle (H8+7 and H2+3), one on each side of the middle soldier. A píng fēng is a folding screen, the kind that stands in front of a door: the two horses stand like one in front of Black's general. It's the most popular answer to the Central Cannon.",
           }),
           t({
             zh: "看图：两匹黑马都能跳到中卒的位置（蓝色箭头），红炮要是去吃中卒，马马上就能把红炮吃回来。红方这边，炮、马、车也都出来了——这就是「开局三件事」做好了的样子。",
@@ -130,8 +130,8 @@ const openingsXiangqiPage = {
             en: "**Where it comes from.** The Screen Horses are old, but for a long time players thought both sides putting a cannon in the middle was the proper way, so few used them. Then the Qing-dynasty Plum Blossom Manual by Wang Zaiyue showed the second player how to beat the Central Cannon with the Screen Horses, and they caught on. **Central Cannon against Screen Horses** is still the most common opening in top tournaments. Our [history of xiangqi](/history-of-xiangqi#books) tells the story of these old books.",
           }),
           t({
-            zh: "下面的棋盘可以一步一步看中炮对屏风马的头五个回合（这一路叫「中炮过河车对屏风马平炮兑车」）。每一步都是象棋云库里排在最前面的着法之一，每一步为什么这样走，写在棋盘下面。",
-            en: "The board below plays through the first five moves of Central Cannon against Screen Horses, one move at a time. Every move is among the cloud book's top choices; why each one is played is written underneath.",
+            zh: "下面的棋盘可以一步一步看中炮对屏风马的头五个回合（这一路叫「中炮过河车互进七兵对屏风马平炮兑车」，开局编号 C40）。每一步都是象棋云库里排在最前面的着法之一，每一步为什么这样走，写在棋盘下面。",
+            en: "The board below plays through the first five moves of Central Cannon against Screen Horses, one move at a time (in the ECCO list this line is C40). Every move is among the cloud book's top choices; why each one is played is written underneath.",
           }),
         ],
       },
@@ -258,11 +258,11 @@ const openingsXiangqiPage = {
         id: "elephant",
         saying: t({
           zh: "臭棋乱飞相",
-          en: "“Only bad players fly their elephants”",
+          en: "“Only bad players fly their elephants around”",
         }),
         meaning: t({
-          zh: "以前很多人看不起飞相局，才有这句老话。二十世纪八十年代以后，飞相局成了高手常用的开局，这句话就不对了（见下面「飞相局」）。对新手来说它还有一点道理：没想好就随手动士、象，常常是在浪费步数。",
-          en: "The saying comes from the days when people looked down on the Elephant Opening. Since the 1980s that opening has been a favourite of top players, so the saying is out of date (see the Elephant Opening below). For beginners there's still a grain of truth in it: moving advisors and elephants without a reason often wastes moves.",
+          zh: "以前很多人看不起飞相局，才有这句老话。二十世纪八十年代以后，飞相局成了高手常用的开局，用这句话来说飞相局就不对了（见下面「飞相局」）。不过「乱」字说得有道理：没想好就随手动士、象，常常是在浪费步数。",
+          en: "The saying comes from the days when people looked down on the Elephant Opening. Since the 1980s that opening has been a favourite of top players, so as a verdict on the Elephant Opening it's out of date (see below). But the word “randomly” still holds for beginners: moving advisors and elephants without a reason often wastes moves.",
         }),
       },
     ],
@@ -277,7 +277,7 @@ const openingsXiangqiPage = {
       }),
       lines: [
         t({
-          zh: "马先跳，车再跑，",
+          zh: "马先跳，车随到，",
           en: "Hop a horse, then let the chariot go;",
         }),
         t({
@@ -285,12 +285,12 @@ const openingsXiangqiPage = {
           en: "guard the middle soldier with a horse, just so.",
         }),
         t({
-          zh: "一个子，走一遭，",
-          en: "Move each piece just once, not twice,",
+          zh: "多出子，少乱跑，",
+          en: "Bring out every piece — don't fuss with one too much;",
         }),
         t({
           zh: "白给的子先瞧瞧。",
-          en: "and when a piece looks free, think twice!",
+          en: "a free piece may be bait, so look before you touch!",
         }),
       ],
     },
@@ -309,16 +309,16 @@ const openingsXiangqiPage = {
           en: "**1. C2.5 H8+7**: Red puts the cannon in the middle, aiming at Black's middle soldier; Black jumps a horse out to guard it — the old saying in action.",
         }),
         t({
-          zh: "**2. 马二进三 车9平8**：红方跳马，给角上的车让出路；黑方把车横着挪一步，开到 8 路这条直线上，车的路通了。",
-          en: "**2. H2+3 R9.8**: Red's horse jumps out, clearing the way for the chariot in the corner; Black slides a chariot one step sideways onto line 8, where it has an open road.",
+          zh: "**2. 马二进三 车9平8**：红方跳马，给角上的车让出路；黑方把车从角上横挪一步，到 8 路。8 路前面还隔着自己的炮，等第 5 步炮挪开，这辆车就能直冲下来了。",
+          en: "**2. H2+3 R9.8**: Red's horse jumps out, clearing the way for the chariot in the corner; Black slides a chariot one step sideways onto line 8. Its own cannon still stands in front of it — on move 5 that cannon steps aside.",
         }),
         t({
-          zh: "**3. 车一平二 马2进3**：红车也开出来，和黑车在一条线上面对面；黑方跳另一匹马，屏风马摆好了。",
-          en: "**3. R1.2 H2+3**: Red's chariot comes out too, facing Black's chariot on the same line; Black jumps the other horse, and the Screen Horses are in place.",
+          zh: "**3. 车一平二 马2进3**：红车也开到 2 路，和黑车在同一条直线上，中间隔着黑炮；黑方跳另一匹马，屏风马摆好了。",
+          en: "**3. R1.2 H2+3**: Red's chariot comes out onto the same line as Black's, with a black cannon between them; Black jumps the other horse, and the Screen Horses are in place.",
         }),
         t({
-          zh: "**4. 兵七进一 卒7进1**：双方都把马前面的兵（卒）往前挺一步，给马让出往前跳的路。",
-          en: "**4. P7+1 P7+1**: both sides push the soldier in front of a horse, so the horse can jump forward later.",
+          zh: "**4. 兵七进一 卒7进1**：红方挺七路兵，以后左马跳出来再往前跳，就不会被兵挡住；黑方挺 7 路卒，刚跳出来的那匹马往前跳的路也通了。",
+          en: "**4. P7+1 P7+1**: Red pushes the soldier on line 7, so the other horse will have a clear road once it comes out; Black pushes the soldier in front of the horse that has already jumped, so it can jump forward later.",
         }),
         t({
           zh: "**5. 车二进六 炮8平9**：红车冲过河，压到黑方的卒林线上；黑方把炮挪到边上，让开 8 路，黑车就直接对着红车，要拿车换车（这一招叫「平炮兑车」）。",
@@ -344,18 +344,18 @@ const openingsXiangqiPage = {
         ],
         after: t({
           zh: "黑方也会犯同样的错。下面这盘先走了兵七进一 马2进3 马八进七，黑方接着走了车9进1。轮到你执红：",
-          en: "Black can make the same mistake. In this game the first moves were P7+1 H2+3 H8+7, and then Black played R9+1. Your turn, as Red:",
+          en: "Black can make the same mistake. In this game the first moves were 1. P7+1 H2+3 2. H8+7, and then Black played R9+1. Your turn, as Red:",
         }),
       },
       pawn: {
         heading: t({
           zh: "坑二：炮打中兵，结果丢了炮",
-          en: "Trap 2: the cannon grabs the middle soldier and gets lost",
+          en: "Trap 2: the cannon grabs the middle soldier and gets captured",
         }),
         paragraphs: [
           t({
             zh: "中卒有马护着的时候，用炮去吃它就是送炮。比如炮二平五 马8进7 马八进七 车9平8，红方接着就炮五进四吃掉中卒。可黑马一步就能跳到中卒的位置。换来一个卒，丢了一个炮，大亏。",
-            en: "When a horse guards the middle soldier, taking it with the cannon just gives the cannon away. Say the game goes C2.5 H8+7 H8+7 R9.8, and then Red plays C5+4, grabbing the soldier. But the black horse can jump straight onto that point. Red wins a soldier and loses a cannon — a bad deal.",
+            en: "When a horse guards the middle soldier, taking it with the cannon just gives the cannon away. Say the game goes 1. C2.5 H8+7 2. H8+7 R9.8, and then Red plays 3. C5+4, grabbing the soldier. But the black horse can jump straight onto that point. Red wins a soldier and loses a cannon — a bad deal.",
           }),
         ],
         after: t({
@@ -370,8 +370,8 @@ const openingsXiangqiPage = {
         }),
         paragraphs: [
           t({
-            zh: "就算中卒没人保护，急着去吃也常常不好。比如两边都走中炮（这叫**顺炮**）：炮二平五 炮8平5，红方炮五进四吃掉中卒，还将了军，黑方士4进5挡住。看起来红方白赚一个卒，可红方别的子一个都没出来，那门炮孤零零地站在黑方阵地里；黑方却可以一边出子，一边找机会赶它。",
-            en: "Even when the middle soldier is unguarded, rushing to take it is often a mistake. Say both sides open with a central cannon: C2.5 C8.5. Red takes the middle soldier with C5+4 — check! — and Black blocks with A4+5. Red seems to have won a soldier for free. But none of Red's other pieces are out, and that cannon is standing alone in Black's camp, while Black gets to bring pieces out and look for ways to chase it.",
+            zh: "就算中卒没人保护，急着去吃也常常不好。比如两边都把同一侧的炮摆到中路（这叫**顺炮**）：炮二平五 炮8平5，红方炮五进四吃掉中卒，还将了军，黑方士4进5挡住。看起来红方白赚一个卒，可红方别的子一个都没出来，那门炮孤零零地站在黑方阵地里；黑方却可以一边出子，一边找机会赶它；黑方少了中卒以后，两匹马反而更容易跳到中间来。",
+            en: "Even when the middle soldier is unguarded, rushing to take it is often a mistake. Say both sides put the cannon from the same side in the middle: C2.5 C8.5. Red takes the middle soldier with C5+4 — check! — and Black blocks with A4+5. Red seems to have won a soldier for free. But none of Red's other pieces are out, and that cannon is standing alone in Black's camp, while Black gets to bring pieces out and look for ways to chase it. Without its middle soldier, Black's horses actually find it easier to reach the centre.",
           }),
           t({
             zh: "电脑怎么看？第二步要是先跳马（马二进三），红方稍好一点；吃了中卒以后，这一点优势反而没了，双方差不多。英文维基百科也把这一招当作新手的陷阱。",
@@ -443,12 +443,12 @@ const openingsXiangqiPage = {
           en: "Red to move and win a piece",
         }),
         alt: t({
-          zh: "试一试：兵七进一 马2进3 马八进七 车9进1 以后，轮到红方走，黑方右边的马没有人保护",
-          en: "Puzzle: after P7+1 H2+3 H8+7 R9+1 it's Red's move, and the black horse in Black's right-hand corner has no guard",
+          zh: "试一试：兵七进一 马2进3 马八进七 车9进1 以后，轮到红方走，棋盘右上角的黑马没有人保护",
+          en: "Puzzle: after P7+1 H2+3 H8+7 R9+1 it's Red's move, and the black horse in the top-right corner has no guard",
         }),
         hint: t({
-          zh: "黑车离开了角落。现在谁在保护黑方右边的那匹马？哪个红子能隔着一个子打到它？",
-          en: "Black's chariot has left its corner. Who guards the horse next to it now? Which red piece can reach it by jumping over one piece?",
+          zh: "黑车离开了角落。现在谁在保护棋盘右上角那匹黑马？哪个红子能隔着一个子打到它？",
+          en: "Black's chariot has left its corner. Who guards the black horse in the top-right corner now? Which red piece can reach it by jumping over one piece?",
         }),
         explain: t({
           zh: "红炮隔着黑炮（炮架）把马吃掉，黑方没有子能马上吃回来，红方多了一匹马。这和「坑一」一模一样，只是这次犯错的是黑方。",
@@ -462,7 +462,7 @@ const openingsXiangqiPage = {
         }),
         alt: t({
           zh: "试一试：炮二平五 马8进7 马八进七 车9平8 炮五进四 以后，轮到黑方走，红炮刚吃掉中卒，站在黑方阵地里，黑方在棋盘下方",
-          en: "Puzzle: after C2.5 H8+7 H8+7 R9.8 C5+4 it's Black's move; the red cannon has just taken the middle soldier and stands in Black's camp; Black is at the bottom of the board",
+          en: "Puzzle: after 1. C2.5 H8+7 2. H8+7 R9.8 3. C5+4 it's Black's move; the red cannon has just taken the middle soldier and stands in Black's camp; Black is at the bottom of the board",
         }),
         hint: t({
           zh: "红炮刚吃掉中卒。哪匹黑马能一步跳到红炮站的位置？",
@@ -490,11 +490,11 @@ const openingsXiangqiPage = {
       {
         q: t({
           zh: "中炮和当头炮是一回事吗？",
-          en: "Is the Central Cannon the same as the “cannon at the head”?",
+          en: "Is dāng tóu pào the same as the Central Cannon?",
         }),
         a: t({
           zh: "是。都是指把炮摆到正中间的五路，正对着对方的中卒和老将。",
-          en: "Yes — dāng tóu pào is simply the Chinese name for the Central Cannon: a cannon on the middle line, aimed at the other side's middle soldier and general.",
+          en: "Yes — dāng tóu pào (“cannon at the head”) is the Chinese name for the Central Cannon: a cannon on the middle line, aimed at the other side's middle soldier and general.",
         }),
       },
       {
@@ -543,8 +543,8 @@ const openingsXiangqiPage = {
           en: "Do I need to memorise lots of xiangqi openings?",
         }),
         a: t({
-          zh: "新手不用。中国象棋开局编号从 A00 排到 E99，有 500 个号，可只要记住开局三件事，再学会中炮和屏风马，就够下很多盘了。",
-          en: "Not as a beginner. The Encyclopedia of Chinese Chess Openings numbers openings from A00 to E99 — 500 codes — but the three jobs plus the Central Cannon and the Screen Horses will carry you through a lot of games.",
+          zh: "新手不用。中国象棋开局编号（ECCO）从 A00 排到 E99，分得非常细，可只要记住开局三件事，再学会中炮和屏风马，就够下很多盘了。",
+          en: "Not as a beginner. The Encyclopedia of Chinese Chess Openings sorts openings into codes from A00 to E99 — hundreds of them — but the three jobs plus the Central Cannon and the Screen Horses will carry you through a lot of games.",
         }),
       },
     ],

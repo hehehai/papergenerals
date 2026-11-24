@@ -70,7 +70,7 @@ export const EARLY_CHARIOT_LINE = line("early-chariot", "i0i1 h7h0");
 
 /**
  * The first 「试一试」: 兵七进一 马2进3 马八进七 车9进1? and Red to play
- * 炮二进七 (with Black's left horse out, nothing else wins anything).
+ * 炮二进七 (with Black's b9 horse out, nothing else wins anything).
  */
 export const ROOK_TRAP_LINE = line("rook-trap", "c3c4 b9c7 b0c2 i9i8");
 
