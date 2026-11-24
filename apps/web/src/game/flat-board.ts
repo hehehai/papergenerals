@@ -527,7 +527,8 @@ export class FlatBoard implements BoardSurface {
         this.ox - L.cx * cell,
         this.oy - (L.ranks - 1 - L.cy) * cell,
         cell,
-        this.locale
+        this.locale,
+        this.flip ? "b" : "r"
       );
     ctx.restore();
   }
