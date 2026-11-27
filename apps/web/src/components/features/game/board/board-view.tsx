@@ -21,6 +21,7 @@ import {
   type Tier3d,
 } from "@/game/quality";
 import { useBoardQuality } from "@/game/use-board-quality";
+import { webglAvailable } from "@/game/webgl-support";
 import { viewport } from "@/game/view-framing";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
@@ -141,6 +142,13 @@ export function BoardView({
           ariaLabel: paperRef.current.aria2d,
         });
       } else {
+        // No WebGL here (a crawler without a GPU, WebGL turned off): the 2D
+        // board, without downloading three.js first (this effect runs again
+        // for it).
+        if (!webglAvailable()) {
+          reportNo3d("no-webgl");
+          return;
+        }
         let BoardSceneClass: typeof BoardScene;
         try {
           // The fonts and the 3D code (three.js) download side by side.
