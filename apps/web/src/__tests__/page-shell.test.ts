@@ -71,7 +71,7 @@ describe("lazy extras of the layout can't take the page down", () => {
       }
     });
 
-  it("the root's other extras (confirm box, PWA, 偏好同步) are in LazySlots too", () => {
+  it("the root's other extras (confirm box, PWA, prefs sync) are in LazySlots too", () => {
     const doc = functionBody(src("routes/__root.tsx"), "RootDocument");
     for (const name of [
       "PageConfirmHost",
