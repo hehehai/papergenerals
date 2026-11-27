@@ -7,13 +7,14 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, type ReactNode, useEffect } from "react";
 import { IntlayerProvider } from "react-intlayer";
 import { ConfirmHost } from "@/components/doodle/confirm-dialog";
 import { PwaLayer } from "@/components/features/pwa/pwa-layer";
 import { PrefsSync } from "@/components/features/common/prefs-sync";
 import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { LazySlot } from "@/components/shared/widget-boundary";
 import { jsonLdScript, organizationSchema, websiteSchema } from "@/lib/json-ld";
 import { loadAnalyticsWhenIdle } from "@/lib/analytics";
 import { loadExtFontsWhenIdle } from "@/lib/ext-fonts";
@@ -104,15 +105,50 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     };
   },
 
+  // The document (<html>, <head>) is the shell, outside the root's error
+  // boundary: whatever fails below, the page keeps its canonical, hreflang,
+  // title and description. Before, a root-level error (a lazy chunk of the
+  // toasts or 偏好同步 that didn't load while Google rendered) replaced the
+  // whole document with the error page, <head> and all — and Google filed
+  // the page as a duplicate without a canonical (docs/SEO.md「错误页和状态码」).
+  shellComponent: RootShell,
   component: RootDocument,
 });
 
-function RootDocument() {
-  useEffect(loadExtFontsWhenIdle, []);
-  // Everything except the admin panel is drawn on notebook paper (always light).
-  const paper = useRouterState({
+/** Is the page on notebook paper? Everything except the admin panel (always light). */
+const usePaper = () =>
+  useRouterState({
     select: (s) => !s.location.pathname.startsWith("/panel"),
   });
+
+/**
+ * The document around every page. Keep it to what can't fail: anything
+ * that loads or reads the browser goes in RootDocument (inside the error
+ * boundary).
+ */
+function RootShell({ children }: { children: ReactNode }) {
+  const paper = usePaper();
+  // en pages have no prefix, zh pages live under /zh (see intlayer.config.ts);
+  // /panel is outside {-$locale} and always zh.
+  const locale = useUrlLocale();
+  return (
+    <html dir="ltr" lang={HTML_LANG[locale]} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body
+        className={cn("min-h-screen", paper && "pg-paper-theme paper-grid")}
+      >
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootDocument() {
+  useEffect(loadExtFontsWhenIdle, []);
+  const paper = usePaper();
   // Pages made for other sites' iframes (/embed/…, lib/embed.ts): no
   // analytics, no account, no install prompt, no toasts or dialogs.
   const embed = useRouterState({
@@ -123,49 +159,48 @@ function RootDocument() {
     if (!embed) loadAnalyticsWhenIdle();
   }, [embed]);
   const site = paper && !embed;
-  // en pages have no prefix, zh pages live under /zh (see intlayer.config.ts);
-  // /panel is outside {-$locale} and always zh.
   const locale = useUrlLocale();
   // The page's CSP nonce, for the theme's inline script (server only).
   const nonce = useRouter().options.ssr?.nonce;
   const toaster = useAfterLoad();
   return (
-    <html dir="ltr" lang={HTML_LANG[locale]} suppressHydrationWarning>
-      <head>
-        <HeadContent />
-      </head>
-      <body
-        className={cn("min-h-screen", paper && "pg-paper-theme paper-grid")}
-      >
-        {/* User pages are always light paper; only the admin panel can switch themes. */}
-        <IntlayerProvider locale={locale}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            forcedTheme={paper ? "light" : undefined}
-            nonce={nonce}
-          >
-            <Outlet />
-            {/* askConfirm(): the hand-drawn confirm box of user pages. */}
-            {site && <PageConfirmHost />}
-            {site && <PwaLayer locale={locale} />}
-            {site && <PrefsSync />}
-            {toaster && !embed && (
-              <Suspense fallback={null}>
-                <Toaster
-                  richColors
-                  {...(paper && { theme: "light" as const })}
-                />
-              </Suspense>
-            )}
-          </ThemeProvider>
-        </IntlayerProvider>
-        {paper && <PaperOverlay />}
-
-        <Scripts />
-      </body>
-    </html>
+    <>
+      {/* User pages are always light paper; only the admin panel can switch themes. */}
+      <IntlayerProvider locale={locale}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          forcedTheme={paper ? "light" : undefined}
+          nonce={nonce}
+        >
+          <Outlet />
+          {/* The extras below never take the page down (LazySlot). */}
+          {/* askConfirm(): the hand-drawn confirm box of user pages. */}
+          {site && (
+            <LazySlot name="confirm host">
+              <PageConfirmHost />
+            </LazySlot>
+          )}
+          {site && (
+            <LazySlot name="pwa layer">
+              <PwaLayer locale={locale} />
+            </LazySlot>
+          )}
+          {site && (
+            <LazySlot name="prefs sync">
+              <PrefsSync />
+            </LazySlot>
+          )}
+          {toaster && !embed && (
+            <LazySlot name="toaster">
+              <Toaster richColors {...(paper && { theme: "light" as const })} />
+            </LazySlot>
+          )}
+        </ThemeProvider>
+      </IntlayerProvider>
+      {paper && <PaperOverlay />}
+    </>
   );
 }
 

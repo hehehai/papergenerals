@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
+import { LazySlot } from "@/components/shared/widget-boundary";
 import { useOnline } from "@/hooks/use-online";
 import type { OfflineWhat } from "./offline-note";
 import { useInstallMode } from "./use-pwa";
@@ -30,18 +31,18 @@ export function OfflineNotice({
   const online = useOnline();
   if (online) return null;
   return (
-    <Suspense fallback={null}>
+    <LazySlot name="offline note">
       <Note className={className} what={what} />
-    </Suspense>
+    </LazySlot>
   );
 }
 
 /** The room page's 「房间要联网」 (render it while offline). */
 export function OfflineRoomPanel() {
   return (
-    <Suspense fallback={null}>
+    <LazySlot name="offline panel">
       <Panel />
-    </Suspense>
+    </LazySlot>
   );
 }
 
@@ -50,8 +51,8 @@ export function InstallEntry(props: Parameters<typeof Install>[0]) {
   const mode = useInstallMode();
   if (mode === "installed" || mode === "unsupported") return null;
   return (
-    <Suspense fallback={null}>
+    <LazySlot name="install entry">
       <Install {...props} />
-    </Suspense>
+    </LazySlot>
   );
 }

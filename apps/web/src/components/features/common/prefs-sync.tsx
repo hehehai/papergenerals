@@ -3,7 +3,8 @@
  * in the root layout (user pages); its code (and the auth client it reads
  * the session with) loads once the page is up and the browser is idle.
  */
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
+import { LazySlot } from "@/components/shared/widget-boundary";
 import { useAfterLoad } from "@/hooks/use-after-load";
 
 const Session = lazy(() =>
@@ -16,8 +17,8 @@ export function PrefsSync() {
   const ready = useAfterLoad();
   if (!ready) return null;
   return (
-    <Suspense fallback={null}>
+    <LazySlot name="prefs sync session">
       <Session />
-    </Suspense>
+    </LazySlot>
   );
 }

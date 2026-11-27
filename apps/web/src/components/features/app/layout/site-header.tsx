@@ -1,8 +1,9 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleDivider } from "@/components/doodle";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { LocalizedLink } from "@/components/i18n/localized-link";
+import { LazySlot } from "@/components/shared/widget-boundary";
 import { SiteHeaderUserPlaceholder } from "./site-header-user-button";
 import { SiteMobileNavButton, SiteNav } from "./site-nav";
 import { SiteWordmark } from "./site-wordmark";
@@ -11,6 +12,8 @@ import { SiteWordmark } from "./site-wordmark";
 // auth client) are not part of the first screen's code: until their chunks
 // are there (right after hydration starts), the server's HTML — the same
 // buttons — stays; on a client-side navigation the placeholders show them.
+// If a chunk fails, the placeholder stays instead of the page becoming the
+// error page.
 const SiteHeaderUser = lazy(() =>
   import("./site-header-user").then((m) => ({ default: m.SiteHeaderUser }))
 );
@@ -46,11 +49,12 @@ export function SiteHeader({ user }: SiteHeaderProps) {
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <LocaleSwitcher className="max-lg:hidden" />
           {user ? (
-            <Suspense
+            <LazySlot
               fallback={<SiteHeaderUserPlaceholder initialUser={user} />}
+              name="header account menu"
             >
               <SiteHeaderUser initialUser={user} />
-            </Suspense>
+            </LazySlot>
           ) : (
             <>
               <DoodleButton
@@ -70,9 +74,9 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             </>
           )}
           <LocaleSwitcher className="-mx-2 lg:hidden" compact />
-          <Suspense fallback={<SiteMobileNavButton />}>
+          <LazySlot fallback={<SiteMobileNavButton />} name="mobile menu">
             <SiteMobileNav user={Boolean(user)} />
-          </Suspense>
+          </LazySlot>
         </div>
       </div>
       <DoodleDivider

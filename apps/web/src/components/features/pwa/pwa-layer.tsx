@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, useEffect } from "react";
+import { LazySlot } from "@/components/shared/widget-boundary";
 import { useOnline } from "@/hooks/use-online";
 import { exposeTestHook } from "@/lib/test-hooks";
 import {
@@ -34,8 +35,8 @@ export function PwaLayer({ locale }: { locale: "zh" | "en" }) {
   const online = useOnline();
   if (!updatePromptVisible(update) && online) return null;
   return (
-    <Suspense fallback={null}>
+    <LazySlot name="pwa notices">
       <PwaNotices />
-    </Suspense>
+    </LazySlot>
   );
 }
