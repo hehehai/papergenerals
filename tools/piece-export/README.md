@@ -7,7 +7,7 @@
 ## 怎么跑
 
 ```bash
-source ~/helper/.pg-env.sh            # 或：export PATH=~/.local/node24/bin:~/bin-pg:$PATH
+# 确保 node >= 24 与 pnpm 在 PATH 中
 cd apps/web                           # 在 apps/web 里跑：tsx 要用它的 tsconfig（@/ 路径）
 pnpm exec tsx ../../tools/piece-export/export.ts --sets forest,dinos,classic --out /tmp/pg-piece-export
 cd ../..

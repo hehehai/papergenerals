@@ -10,7 +10,7 @@ import { type Dictionary, t } from "intlayer";
  * `sections`: the page's own text (more than the template around it), written
  * from the product's real rules, steps and features.
  *
- * DRAFT — 待 guanwei 审阅：每一段 `sections` 都是新写的草稿（中英同步），
+ * DRAFT — 待审阅：每一段 `sections` 都是新写的草稿（中英同步），
  * 发布前请逐段看事实是否准确、语气是否合适。
  */
 const pageIntroContent = {

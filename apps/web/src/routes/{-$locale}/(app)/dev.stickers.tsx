@@ -13,7 +13,7 @@ import { EMOTE_CELL } from "@/game/emotes/sheet";
  * Unlisted preview of the 30 emotes (贴图表情, game/emotes/): every emote
  * drawn live at chat size (64 px) and small (32 px, the audience bench),
  * with its Chinese and English names. `?sheet=1` shows only the overview
- * grid (docs/screenshots/stickers/overview.jpg); scripts/emotes.mjs reads
+ * grid (tmp/stickers/overview.jpg); scripts/emotes.mjs reads
  * `window.__emoteSheet()` here to write the WebP sprite sheet.
  */
 export const Route = createFileRoute("/{-$locale}/(app)/dev/stickers")({

@@ -1,4 +1,6 @@
-import { chromium } from "/home/guanwei/scratch/vzpw/node_modules/playwright-core/index.mjs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || "playwright-core");
 const b = await chromium.launch({
   executablePath:
     process.env.HOME +

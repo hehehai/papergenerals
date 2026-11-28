@@ -1,10 +1,10 @@
-// 贴图音效试听：用生产构建里的 emote-sounds 代码离线渲染 30 个贴图的音效（1→30，间隔 0.8 秒）成 docs/screenshots/stickers/sounds-preview.mp3 + .txt。
+// 贴图音效试听：用生产构建里的 emote-sounds 代码离线渲染 30 个贴图的音效（1→30，间隔 0.8 秒）成 tmp/stickers/sounds-preview.mp3 + .txt。
 // 先 NODE_ENV=production pnpm --filter web build，再在 :3070 跑 vite preview，然后：node apps/web/scripts/emote-sounds-preview.mjs
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { CHROME, chromium } from "./perf/lib.mjs";
 const WT = new URL("../../../", import.meta.url).pathname.replace(/\/$/, "");
-const OUT = `${WT}/docs/screenshots/stickers`;
+const OUT = `${WT}/tmp/stickers`;
 const chunk = fs
   .readdirSync(`${WT}/apps/web/dist/client/assets`)
   .find((f) => /^emote-sounds-.*\.js$/.test(f));

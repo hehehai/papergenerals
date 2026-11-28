@@ -11,7 +11,7 @@ import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import { Paragraphs, Rich } from "./rich-text";
 import { CAPTION, H4, PROSE } from "./typography";
 
-/** The room options screenshot (docs/screenshots/guides, 2× pixels). */
+/** The room options screenshot (2× pixels). */
 export const ROOM_SHOT = { width: 400, height: 560 };
 export const roomShotSrc = (locale: "zh" | "en") =>
   `/images/guides/create-room-${locale}.webp`;

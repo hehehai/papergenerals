@@ -8,7 +8,7 @@
  *
  *   src/game/emotes/emotes-{0,1,2}.webp    one sheet per flipbook frame (6 × 5
  *                                          cells of 128 px each)
- *   docs/screenshots/stickers/overview.jpg with --overview: all 30 with
+ *   tmp/stickers/overview.jpg with --overview: all 30 with
  *                                          their Chinese / English names
  *
  * Browser: playwright-core + Chromium (PLAYWRIGHT_CORE / CHROME, see
@@ -29,7 +29,7 @@ const base = arg("base", "http://localhost:3020").replace(/\/$/, "");
 const sheetFile = (f) => path.join(here, `../src/game/emotes/emotes-${f}.webp`);
 const OVERVIEW = path.join(
   here,
-  "../../../docs/screenshots/stickers/overview.jpg"
+  "../../../tmp/stickers/overview.jpg"
 );
 
 const browser = await chromium.launch({ executablePath: CHROME });

@@ -2,8 +2,7 @@
  * Shared helpers of the performance scripts (see docs/性能.md).
  *
  * Browser: playwright-core + Chromium. Paths come from the environment:
- *   PLAYWRIGHT_CORE  path to playwright-core (default: resolved from here,
- *                    then ~/scratch/vzpw/node_modules/playwright-core)
+ *   PLAYWRIGHT_CORE  path to playwright-core (default: resolved from node_modules)
  *   CHROME           Chromium executable (default: Playwright's chromium-1248)
  * WebGL runs on SwiftShader (software): frame rates are low in absolute
  * terms; compare runs with each other, not with a phone.
@@ -18,7 +17,6 @@ function loadPlaywright() {
   const tries = [
     process.env.PLAYWRIGHT_CORE,
     "playwright-core",
-    path.join(os.homedir(), "scratch/vzpw/node_modules/playwright-core"),
   ].filter(Boolean);
   for (const t of tries) {
     try {
