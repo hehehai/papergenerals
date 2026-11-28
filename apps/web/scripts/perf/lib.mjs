@@ -14,10 +14,9 @@ import path from "node:path";
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
-  const tries = [
-    process.env.PLAYWRIGHT_CORE,
-    "playwright-core",
-  ].filter(Boolean);
+  const tries = [process.env.PLAYWRIGHT_CORE, "playwright-core"].filter(
+    Boolean
+  );
   for (const t of tries) {
     try {
       return require(t);

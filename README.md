@@ -34,26 +34,26 @@ Built on **Cloudflare Workers + Durable Objects**, designed to run free at small
 
 ## Screenshots
 
-| 3D Match | Piece Workshop |
-| --- | --- |
+| 3D Match                                                   | Piece Workshop                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- |
 | ![3D Match](apps/web/public/press/screenshots/play-3d.jpg) | ![Piece Workshop](apps/web/public/press/screenshots/workshop.jpg) |
 
-| Interactive Tutorial | Daily Puzzles |
-| --- | --- |
+| Interactive Tutorial                                                 | Daily Puzzles                                                   |
+| -------------------------------------------------------------------- | --------------------------------------------------------------- |
 | ![Interactive Tutorial](apps/web/public/press/screenshots/learn.jpg) | ![Daily Puzzles](apps/web/public/press/screenshots/puzzles.jpg) |
 
 ---
 
 ## Tech Stack & Architecture
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 19, TanStack Start / Router, Tailwind CSS v4, Three.js (3D) + Canvas (2D) |
-| Backend & Realtime | Cloudflare Workers, Durable Objects (`GameRoom`, `PlayerRooms`), Hono, oRPC |
-| Data & Storage | Cloudflare D1 (SQLite + Drizzle ORM), Cloudflare R2, Cloudflare Email Service |
-| Auth & i18n | Better Auth, Intlayer (EN default, `/zh` for Chinese) |
-| Game Logic | Custom Xiangqi rules & engine + `chess.js` (BSD-2-Clause) + custom Chess engine (`packages/game`) |
-| Tooling | pnpm workspaces, Vite+, TypeScript, Vitest |
+| Layer              | Technology                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Frontend           | React 19, TanStack Start / Router, Tailwind CSS v4, Three.js (3D) + Canvas (2D)                   |
+| Backend & Realtime | Cloudflare Workers, Durable Objects (`GameRoom`, `PlayerRooms`), Hono, oRPC                       |
+| Data & Storage     | Cloudflare D1 (SQLite + Drizzle ORM), Cloudflare R2, Cloudflare Email Service                     |
+| Auth & i18n        | Better Auth, Intlayer (EN default, `/zh` for Chinese)                                             |
+| Game Logic         | Custom Xiangqi rules & engine + `chess.js` (BSD-2-Clause) + custom Chess engine (`packages/game`) |
+| Tooling            | pnpm workspaces, Vite+, TypeScript, Vitest                                                        |
 
 ```text
 Browser (React + Three.js / 2D Canvas + Engine Web Worker)
@@ -87,14 +87,14 @@ Optional: `pnpm db:seed` inserts a local demo admin account (`admin@papergeneral
 
 ### Common Commands
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev:web` | Start local dev server (`http://localhost:3020`) |
-| `pnpm check` | Lint, format check, architecture boundary check (`pnpm arch`), and i18n check |
-| `pnpm check-types` | TypeScript typecheck across all workspaces |
-| `pnpm -r test` | Run all unit tests |
-| `NODE_ENV=production pnpm --filter web build` | Production Cloudflare Workers build |
-| `pnpm --filter web fonts` | Rebuild subsetted Chinese web fonts |
+| Command                                       | Description                                                                   |
+| --------------------------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm dev:web`                                | Start local dev server (`http://localhost:3020`)                              |
+| `pnpm check`                                  | Lint, format check, architecture boundary check (`pnpm arch`), and i18n check |
+| `pnpm check-types`                            | TypeScript typecheck across all workspaces                                    |
+| `pnpm -r test`                                | Run all unit tests                                                            |
+| `NODE_ENV=production pnpm --filter web build` | Production Cloudflare Workers build                                           |
+| `pnpm --filter web fonts`                     | Rebuild subsetted Chinese web fonts                                           |
 
 ---
 
@@ -132,12 +132,12 @@ Key engineering docs (in Chinese): [`docs/架构.md`](docs/架构.md) · [`docs/
 
 ## License & Asset Rights
 
-| Scope | License / Terms |
-| --- | --- |
-| **Source code** (app, rules, built-in engines, Web Audio synth, tools) | [Apache License 2.0](LICENSE) (see also [NOTICE](NOTICE)) |
-| **Forest Friends SVG pack** (`apps/web/public/pieces/`) | [CC BY 4.0](apps/web/public/pieces/LICENSE.txt) — credit `Paper Generals (papergenerals.com/pieces)` |
-| **Printable PDFs** (`apps/web/public/printables/`) | Free to print, photocopy & share for home, school, and club use; **no commercial resale** |
-| **Other 11 piece sets, 30 stickers, illustrations, editorial copy & branding** | **All rights reserved** — see [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md) |
-| **Sound effects & web fonts** | Kenney CC0 (`apps/web/public/audio/`) & SIL OFL 1.1 fonts |
+| Scope                                                                          | License / Terms                                                                                      |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| **Source code** (app, rules, built-in engines, Web Audio synth, tools)         | [Apache License 2.0](LICENSE) (see also [NOTICE](NOTICE))                                            |
+| **Forest Friends SVG pack** (`apps/web/public/pieces/`)                        | [CC BY 4.0](apps/web/public/pieces/LICENSE.txt) — credit `Paper Generals (papergenerals.com/pieces)` |
+| **Printable PDFs** (`apps/web/public/printables/`)                             | Free to print, photocopy & share for home, school, and club use; **no commercial resale**            |
+| **Other 11 piece sets, 30 stickers, illustrations, editorial copy & branding** | **All rights reserved** — see [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md)                               |
+| **Sound effects & web fonts**                                                  | Kenney CC0 (`apps/web/public/audio/`) & SIL OFL 1.1 fonts                                            |
 
 > **AI-assisted creation disclosure**: The piece characters, stickers, and doodles are drawn in code in a colored-pencil style; their designs, drawing code, history timeline illustrations, and much of the site's code were created with AI assistance and reviewed/curated by the author (`hehehai`).

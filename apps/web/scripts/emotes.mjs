@@ -27,10 +27,7 @@ const arg = (name, def) => {
 };
 const base = arg("base", "http://localhost:3020").replace(/\/$/, "");
 const sheetFile = (f) => path.join(here, `../src/game/emotes/emotes-${f}.webp`);
-const OVERVIEW = path.join(
-  here,
-  "../../../tmp/stickers/overview.jpg"
-);
+const OVERVIEW = path.join(here, "../../../tmp/stickers/overview.jpg");
 
 const browser = await chromium.launch({ executablePath: CHROME });
 try {

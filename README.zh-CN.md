@@ -34,26 +34,26 @@
 
 ## 页面预览
 
-| 3D 对局 | 棋子工坊 |
-| --- | --- |
+| 3D 对局                                                   | 棋子工坊                                                    |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
 | ![3D 对局](apps/web/public/press/screenshots/play-3d.jpg) | ![棋子工坊](apps/web/public/press/screenshots/workshop.jpg) |
 
-| 新手教程 | 每日一题 |
-| --- | --- |
+| 新手教程                                                 | 每日一题                                                   |
+| -------------------------------------------------------- | ---------------------------------------------------------- |
 | ![新手教程](apps/web/public/press/screenshots/learn.jpg) | ![每日一题](apps/web/public/press/screenshots/puzzles.jpg) |
 
 ---
 
 ## 技术栈与架构
 
-| 层级 | 技术选型 |
-| --- | --- |
-| 前端 | React 19、TanStack Start / Router、Tailwind CSS v4、Three.js（3D）+ Canvas（2D） |
-| 后端与实时对局 | Cloudflare Workers、Durable Objects（`GameRoom`、`PlayerRooms`）、Hono、oRPC |
-| 数据与存储 | Cloudflare D1（SQLite + Drizzle ORM）、Cloudflare R2、Cloudflare Email Service |
-| 认证与多语言 | Better Auth、Intlayer（英文默认无前缀，中文走 `/zh`） |
-| 棋类逻辑 | 自研中国象棋规则与引擎 + `chess.js`（BSD-2-Clause）+ 自研国际象棋引擎（`packages/game`） |
-| 工程工具 | pnpm workspaces、Vite+、TypeScript、Vitest |
+| 层级           | 技术选型                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| 前端           | React 19、TanStack Start / Router、Tailwind CSS v4、Three.js（3D）+ Canvas（2D）         |
+| 后端与实时对局 | Cloudflare Workers、Durable Objects（`GameRoom`、`PlayerRooms`）、Hono、oRPC             |
+| 数据与存储     | Cloudflare D1（SQLite + Drizzle ORM）、Cloudflare R2、Cloudflare Email Service           |
+| 认证与多语言   | Better Auth、Intlayer（英文默认无前缀，中文走 `/zh`）                                    |
+| 棋类逻辑       | 自研中国象棋规则与引擎 + `chess.js`（BSD-2-Clause）+ 自研国际象棋引擎（`packages/game`） |
+| 工程工具       | pnpm workspaces、Vite+、TypeScript、Vitest                                               |
 
 ```text
 浏览器（React + Three.js / 2D Canvas + 引擎 Web Worker）
@@ -87,14 +87,14 @@ pnpm dev:web
 
 ### 常用命令
 
-| 命令 | 说明 |
-| --- | --- |
-| `pnpm dev:web` | 启动本地开发服务器（`http://localhost:3020`） |
-| `pnpm check` | 代码检查、格式化检查、架构边界检查（`pnpm arch`）与多语言检查 |
-| `pnpm check-types` | 全仓库 TypeScript 类型检查 |
-| `pnpm -r test` | 运行全部单元测试 |
-| `NODE_ENV=production pnpm --filter web build` | 生产构建（Cloudflare Workers） |
-| `pnpm --filter web fonts` | 重新生成中文字体子集 |
+| 命令                                          | 说明                                                          |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| `pnpm dev:web`                                | 启动本地开发服务器（`http://localhost:3020`）                 |
+| `pnpm check`                                  | 代码检查、格式化检查、架构边界检查（`pnpm arch`）与多语言检查 |
+| `pnpm check-types`                            | 全仓库 TypeScript 类型检查                                    |
+| `pnpm -r test`                                | 运行全部单元测试                                              |
+| `NODE_ENV=production pnpm --filter web build` | 生产构建（Cloudflare Workers）                                |
+| `pnpm --filter web fonts`                     | 重新生成中文字体子集                                          |
 
 ---
 
@@ -132,12 +132,12 @@ pnpm dev:web
 
 ## 开源协议与资产授权
 
-| 范围 | 许可 / 条款 |
-| --- | --- |
-| **源代码**（前后端、规则与自研引擎、Web Audio 合成音效、工具脚本） | [Apache License 2.0](LICENSE)（另见 [NOTICE](NOTICE)） |
-| **森林套装 SVG 导出包**（`apps/web/public/pieces/`） | [CC BY 4.0](apps/web/public/pieces/LICENSE.txt) —— 署名 `Paper Generals (papergenerals.com/pieces)` |
-| **可打印 PDF 资料**（`apps/web/public/printables/`） | 家庭、学校、中文学校与棋社可免费打印、复印与分发；**禁止出售** |
-| **其余 11 套棋子、30 个贴纸、插图、原创文章与品牌标识** | **保留所有权利（All Rights Reserved）** —— 详见 [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md) |
-| **音效与网页字体** | Kenney CC0（`apps/web/public/audio/`）与 SIL OFL 1.1 开源字体 |
+| 范围                                                               | 许可 / 条款                                                                                         |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| **源代码**（前后端、规则与自研引擎、Web Audio 合成音效、工具脚本） | [Apache License 2.0](LICENSE)（另见 [NOTICE](NOTICE)）                                              |
+| **森林套装 SVG 导出包**（`apps/web/public/pieces/`）               | [CC BY 4.0](apps/web/public/pieces/LICENSE.txt) —— 署名 `Paper Generals (papergenerals.com/pieces)` |
+| **可打印 PDF 资料**（`apps/web/public/printables/`）               | 家庭、学校、中文学校与棋社可免费打印、复印与分发；**禁止出售**                                      |
+| **其余 11 套棋子、30 个贴纸、插图、原创文章与品牌标识**            | **保留所有权利（All Rights Reserved）** —— 详见 [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md)            |
+| **音效与网页字体**                                                 | Kenney CC0（`apps/web/public/audio/`）与 SIL OFL 1.1 开源字体                                       |
 
 > **AI 辅助创作说明**：棋子角色、贴纸与涂鸦以彩铅风格由代码绘制；其造型、绘制代码、历史时间轴插图及大部分网站代码均在 AI 辅助下编写，并由作者（`hehehai`）审定。
