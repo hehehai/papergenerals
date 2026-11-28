@@ -137,7 +137,7 @@ pnpm dev:web
 | **源代码**（前后端、规则与自研引擎、Web Audio 合成音效、工具脚本） | [Apache License 2.0](LICENSE)（另见 [NOTICE](NOTICE)）                                              |
 | **森林套装 SVG 导出包**（`apps/web/public/pieces/`）               | [CC BY 4.0](apps/web/public/pieces/LICENSE.txt) —— 署名 `Paper Generals (papergenerals.com/pieces)` |
 | **可打印 PDF 资料**（`apps/web/public/printables/`）               | 家庭、学校、中文学校与棋社可免费打印、复印与分发；**禁止出售**                                      |
-| **其余 11 套棋子、30 个贴纸、插图、原创文章与品牌标识**            | **保留所有权利（All Rights Reserved）** —— 详见 [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md)            |
+| **其余 11 套棋子、30 个贴纸、插图、原创文章与品牌标识**            | **保留所有权利（All Rights Reserved）** —— 详见 [`docs/asset-terms.md`](docs/asset-terms.md)        |
 | **音效与网页字体**                                                 | Kenney CC0（`apps/web/public/audio/`）与 SIL OFL 1.1 开源字体                                       |
 
 > **AI 辅助创作说明**：棋子角色、贴纸与涂鸦以彩铅风格由代码绘制；其造型、绘制代码、历史时间轴插图及大部分网站代码均在 AI 辅助下编写，并由作者（`hehehai`）审定。

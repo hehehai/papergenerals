@@ -137,7 +137,7 @@ Key engineering docs (in Chinese): [`docs/架构.md`](docs/架构.md) · [`docs/
 | **Source code** (app, rules, built-in engines, Web Audio synth, tools)         | [Apache License 2.0](LICENSE) (see also [NOTICE](NOTICE))                                            |
 | **Forest Friends SVG pack** (`apps/web/public/pieces/`)                        | [CC BY 4.0](apps/web/public/pieces/LICENSE.txt) — credit `Paper Generals (papergenerals.com/pieces)` |
 | **Printable PDFs** (`apps/web/public/printables/`)                             | Free to print, photocopy & share for home, school, and club use; **no commercial resale**            |
-| **Other 11 piece sets, 30 stickers, illustrations, editorial copy & branding** | **All rights reserved** — see [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md)                               |
+| **Other 11 piece sets, 30 stickers, illustrations, editorial copy & branding** | **All rights reserved** — see [`docs/asset-terms.md`](docs/asset-terms.md)                           |
 | **Sound effects & web fonts**                                                  | Kenney CC0 (`apps/web/public/audio/`) & SIL OFL 1.1 fonts                                            |
 
 > **AI-assisted creation disclosure**: The piece characters, stickers, and doodles are drawn in code in a colored-pencil style; their designs, drawing code, history timeline illustrations, and much of the site's code were created with AI assistance and reviewed/curated by the author (`hehehai`).
