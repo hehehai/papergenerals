@@ -1,5 +1,5 @@
 /**
- * Built-in xiangqi engine (MIT, written for Paper Generals — no GPL code).
+ * Built-in xiangqi engine (Apache-2.0, written for Paper Generals — no GPL code).
  * Levels, options and results are shared by every variant's engine
  * (../../engine/levels.ts).
  *

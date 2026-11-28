@@ -1,5 +1,5 @@
 /**
- * Computer players (人机), one engine per variant (all MIT, written for
+ * Computer players (人机), one engine per variant (all Apache-2.0, written for
  * Paper Generals — no GPL code): xiangqi/engine and chess/engine. Pages call `engineSearch(variant, moves,
  * options)` in a Web Worker (apps/web/src/game/engine.worker.ts).
  *

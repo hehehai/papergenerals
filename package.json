@@ -1,5 +1,27 @@
 {
   "name": "papergenerals",
+  "description": "Xiangqi & Chess on notebook paper — bilingual (EN/ZH) 3D board game with custom piece drawing, tutorials, daily puzzles & printables, on Cloudflare Workers.",
+  "license": "Apache-2.0",
+  "homepage": "https://papergenerals.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hehehai/papergenerals.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hehehai/papergenerals/issues"
+  },
+  "keywords": [
+    "xiangqi",
+    "chinese-chess",
+    "chess",
+    "board-game",
+    "threejs",
+    "cloudflare-workers",
+    "durable-objects",
+    "tanstack-start",
+    "react",
+    "bilingual"
+  ],
   "private": true,
   "type": "module",
   "workspaces": [

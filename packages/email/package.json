@@ -1,5 +1,6 @@
 {
   "name": "@papergenerals/email",
+  "license": "Apache-2.0",
   "exports": {
     ".": {
       "default": "./src/index.ts"

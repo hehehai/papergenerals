@@ -1,5 +1,5 @@
 /**
- * Built-in chess engine (MIT, written for Paper Generals — no Stockfish or
+ * Built-in chess engine (Apache-2.0, written for Paper Generals — no Stockfish or
  * other GPL code). Same design and levels as the xiangqi engine; its own
  * 0x88 move generator (board.ts), evaluation (eval.ts), search (search.ts)
  * and a small opening book (book.ts).

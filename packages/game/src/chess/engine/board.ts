@@ -1,5 +1,5 @@
 /**
- * Fast chess board for the built-in engine (MIT, written for Paper
+ * Fast chess board for the built-in engine (Apache-2.0, written for Paper
  * Generals). It generates its own moves on a 0x88 board — chess.js (the
  * rules in ../game.ts) is far too slow for a search — and is cross-checked
  * against chess.js and the standard perft numbers in the tests.

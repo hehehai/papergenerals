@@ -1,5 +1,5 @@
 /**
- * Fast xiangqi board for the built-in engine (MIT, independent of the UI
+ * Fast xiangqi board for the built-in engine (Apache-2.0, independent of the UI
  * rules in ../rules.ts, which it is cross-checked against in the tests).
  *
  * Layout: a 16x16 mailbox in an Int8Array. Square index
