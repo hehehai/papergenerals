@@ -267,7 +267,8 @@ export class BoardScene implements BoardSurface {
       this.geo,
       this.locale,
       this.labels,
-      this.quality
+      this.quality,
+      options.orientation === "b" ? "b" : "r"
     );
     this.paper.shadow.visible = this.quality.shadowMap > 0;
     this.overlay = new BoardOverlay(this.world, this.geo, this.boil, () =>
@@ -338,8 +339,7 @@ export class BoardScene implements BoardSurface {
     this.board = null;
     this.lost = { r: [], b: [] };
     this.targets = [];
-    drawPaper(this.paper.canvas, this.geo, this.locale, this.labels);
-    this.paper.texture.needsUpdate = true;
+    this.redrawPaper();
     // The overlay (trails, hints, check ring) is sized to the board.
     this.overlay.setGeometry(this.geo);
     this.cam.reframe(true);
@@ -404,11 +404,27 @@ export class BoardScene implements BoardSurface {
     return c;
   }
 
+  /** Draw the notebook page again (variant, labels or the facing side changed). */
+  private redrawPaper() {
+    drawPaper(
+      this.paper.canvas,
+      this.geo,
+      this.locale,
+      this.labels,
+      this.flip ? "b" : "r"
+    );
+    this.paper.texture.needsUpdate = true;
+    this.invalidate();
+  }
+
   setOrientation(side: Side) {
     const flip = side === "b" ? Math.PI : 0;
     if (flip === this.flip && this.cam.framed) return;
+    const turned = flip !== this.flip;
     this.flip = flip;
     this.world.rotation.y = this.flip;
+    // The board's words are written for the side at the bottom.
+    if (turned && this.geo.variant === "xiangqi") this.redrawPaper();
     // New side, fresh view (the player's nudge stays: it is screen-relative).
     this.cam.reframe(true);
   }

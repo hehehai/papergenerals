@@ -86,7 +86,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Content pages (docs/内容页开发.md).
   {
     path: "/rules/xiangqi",
-    lastmod: "2026-11-18",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -100,7 +100,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/checkmates/xiangqi",
-    lastmod: "2026-11-15",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-04" },
@@ -186,7 +186,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Second batch (2026-11): children, parents, printables, Lunar New Year.
   {
     path: "/xiangqi-for-kids",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-06" },
@@ -333,7 +333,7 @@ export const SEO_PAGES: SeoPage[] = [
   // History of xiangqi (threads/58.md).
   {
     path: "/history-of-xiangqi",
-    lastmod: "2026-11-18",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-18" },
@@ -405,6 +405,14 @@ export const SEO_PAGES: SeoPage[] = [
   // 第五批 (threads/63.md): the Italian Game.
   {
     path: "/openings/chess/italian-game",
+    lastmod: "2026-11-23",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-23" },
+  },
+  // 第五批 (threads/64.md): xiangqi openings.
+  {
+    path: "/openings/xiangqi",
     lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,

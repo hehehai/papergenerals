@@ -21,14 +21,23 @@ const RIVER = ["楚 河", "漢 界"] as const; // i18n-keep: 楚河 漢界 stays
  * pixels per cell. English pages keep 楚河 漢界 as decoration with a small
  * "river" under it, and number Red's files 9…1 in digits (WXF notation)
  * instead of 九…一.
+ *
+ * `facing`: the side at the bottom of the screen. A board seen by Black
+ * is turned round as a whole (2D: the canvas, 3D: the world), so for
+ * `"b"` every word (file numbers, 楚河 漢界, "river") is written upside
+ * down here, in the same place — after the turn it reads upright, and
+ * Black's 1…9 along the bottom read as numbers again (a 9 not a 6).
  */
 export function drawXiangqiBoard(
   ctx: Ctx,
   ox: number,
   oy: number,
   px: number,
-  locale: CanvasLocale = "zh"
+  locale: CanvasLocale = "zh",
+  facing: "r" | "b" = "r"
 ) {
+  /** Words turn with the board: upright for whoever sits at the bottom. */
+  const turn = facing === "b" ? Math.PI : 0;
   const P = (x: number, y: number): Pt => [ox + x * px, oy + (9 - y) * px];
   const line: PencilOptions = {
     color: "#4a4038",
@@ -142,13 +151,13 @@ export function drawXiangqiBoard(
     size: px * 0.55,
     font: FONTS.brush,
     color: "#3d4f7a",
-    rot: -0.03,
+    rot: -0.03 + turn,
   });
   scrawl(ctx, RIVER[1], ox + 6 * px, oy + 4.5 * px, {
     size: px * 0.55,
     font: FONTS.brush,
     color: "#8a3b1f",
-    rot: 0.03,
+    rot: 0.03 + turn,
   });
   const en = locale === "en";
   if (en)
@@ -156,7 +165,7 @@ export function drawXiangqiBoard(
       size: px * 0.42,
       font: CANVAS_FONTS.en.hand,
       color: "#5d6f96",
-      rot: -0.02,
+      rot: -0.02 + turn,
       alpha: 0.85,
     });
   for (let x = 0; x <= 8; x++) {
@@ -164,11 +173,13 @@ export function drawXiangqiBoard(
       size: px * 0.3,
       color: INK.r,
       font: en ? CANVAS_FONTS.en.cute : FONTS.hand,
+      rot: turn,
     });
     scrawl(ctx, String(x + 1), P(x, 9)[0], T - px * 0.36, {
       size: px * 0.3,
       color: INK.b,
       font: FONTS.cute,
+      rot: turn,
     });
   }
 }

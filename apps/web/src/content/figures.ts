@@ -27,6 +27,7 @@ import { XIANGQI_PIECES_FIGURES } from "./xiangqi-pieces";
 import { HISTORY_CHESS_FIGURES } from "./history-chess";
 import { STRATEGY_ALL_FIGURES } from "./strategy";
 import { ITALIAN_ALL_FIGURES } from "./openings/italian-game";
+import { XIANGQI_OPENING_ALL_FIGURES } from "./openings/xiangqi";
 
 export { FAMOUS_GAMES };
 
@@ -74,6 +75,8 @@ export const ALL_FIGURES: Figure[] = [
   ...STRATEGY_ALL_FIGURES,
   // 第五批 (threads/63.md): the Italian Game
   ...ITALIAN_ALL_FIGURES,
+  // 第五批 (threads/64.md): xiangqi openings
+  ...XIANGQI_OPENING_ALL_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

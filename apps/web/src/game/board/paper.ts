@@ -3,6 +3,7 @@
  * margin, doodles (sun, clouds, rainbow, grass, stars), the board itself
  * (BoardGeometry.draw) and handwriting around it, on one big canvas texture.
  */
+import type { Side } from "@papergenerals/game";
 import * as THREE from "three";
 import * as Art from "../art";
 import type { BoardGeometry } from "../board-geometry";
@@ -45,13 +46,15 @@ export function createPaper(
   locale: CanvasLocale,
   labels: PaperLabels,
   /** 画质: canvas px per world unit (default 96) and the anisotropy cap. */
-  quality: { paperPx?: number; anisotropy?: number } = {}
+  quality: { paperPx?: number; anisotropy?: number } = {},
+  /** The side at the bottom of the screen (see drawPaper). */
+  facing: Side = "r"
 ): Paper {
   const canvas = document.createElement("canvas");
   const px = quality.paperPx ?? PAPER_PX;
   canvas.width = PAPER_W * px;
   canvas.height = PAPER_H * px;
-  drawPaper(canvas, geo, locale, labels);
+  drawPaper(canvas, geo, locale, labels, facing);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(
@@ -80,7 +83,12 @@ export function drawPaper(
   c: HTMLCanvasElement,
   geo: BoardGeometry,
   locale: CanvasLocale,
-  labels: PaperLabels
+  labels: PaperLabels,
+  /**
+   * The side at the bottom of the screen: the world turns round for Black,
+   * and the board's words are written for whoever sits at the bottom.
+   */
+  facing: Side = "r"
 ) {
   const ctx = c.getContext("2d")!;
   wipe(ctx);
@@ -111,7 +119,7 @@ export function drawPaper(
   ctx.fillStyle = "rgba(255,253,246,0.75)";
   const [bx, bz, bw, bd] = geo.backing;
   ctx.fillRect(W(bx), H(bz), PX * bw, PX * bd);
-  geo.draw(ctx, W(0), H(0), PX, locale);
+  geo.draw(ctx, W(0), H(0), PX, locale, facing);
   Art.doodleSun(ctx, W(-8.3), H(-6.2), 95 * s);
   Art.doodleCloud(ctx, W(-9.2), H(-3.2), 70 * s);
   Art.doodleCloud(ctx, W(8.2), H(-6.6), 60 * s, "#6b84c9");

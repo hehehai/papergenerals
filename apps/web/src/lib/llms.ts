@@ -37,6 +37,10 @@ import {
   historyXiangqiLinks,
 } from "./llms-history-xiangqi";
 import { strategyFull, strategyLinks } from "./llms-strategy";
+import {
+  openingsXiangqiFull,
+  openingsXiangqiLinks,
+} from "./llms-openings-xiangqi";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -191,6 +195,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...historyXiangqiLinks(locale),
     ...strategyLinks(locale),
     ...italianGameLinks(locale),
+    ...openingsXiangqiLinks(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -729,6 +734,7 @@ function families(locale: AppLocale): string[] {
     ...historyXiangqiFull(locale, colon),
     ...strategyFull(locale, colon),
     ...italianGameFull(locale, colon),
+    ...openingsXiangqiFull(locale, colon),
   ];
 }
 
