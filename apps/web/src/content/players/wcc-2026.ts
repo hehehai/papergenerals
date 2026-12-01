@@ -190,6 +190,7 @@ export const GAME6_PUZZLE_FIGURE: Figure = {
   variant: "chess",
   fen: GAME6_PUZZLE_FEN,
   lastMove: cmv("e2g4"),
+  orientation: "b",
 };
 
 export const GAME6_PUZZLE = {

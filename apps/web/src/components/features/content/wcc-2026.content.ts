@@ -13,8 +13,8 @@ const wcc2026 = {
   content: {
     meta: {
       title: t({
-        zh: "2026国际象棋世界冠军赛：古克什对辛达罗夫 · 纸上谈兵",
-        en: "World Chess Championship 2026 Guide · Paper Generals",
+        zh: "2026国际象棋世界冠军赛：古克什对辛达罗夫",
+        en: "World Chess Championship 2026 Guide",
       }),
       description: t({
         zh: "给孩子和家长看懂 2026 国际象棋世界冠军赛：赛制、截至 12 月 1 日比分、古克什与辛达罗夫的成长故事，配第 6 局弃车回放与试一试。",
@@ -287,7 +287,7 @@ const wcc2026 = {
       hintLabel: t({ zh: "提示", en: "Hint" }),
       answerLabel: t({ zh: "答案", en: "Answer" }),
       hint: t({
-        zh: "看看 b6 的黑马：跳到棋盘最左侧的边格，既能配合黑后和黑象瞄准 b2，又让白方防不胜防。",
+        zh: "看看 b6 的黑马：跳到边格 a4，既能配合黑后和黑象瞄准 b2，又让白方防不胜防。",
         en: "Look at the black knight on b6: jumping to the rim square a4 attacks b2 alongside the queen and bishop, and White cannot stop it.",
       }),
       after: t({
