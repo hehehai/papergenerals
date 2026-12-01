@@ -3,10 +3,12 @@
  * 2026 FIDE World Chess Championship (Gukesh Dommaraju vs. Javokhir Sindarov,
  * Geneva, 24 Nov – 12 Dec 2026).
  *
- * Designed as an evergreen page: updating `MATCH_STATUS` and `MATCH_GAMES`
- * after the match finishes updates the scoreboard and status banner while
- * keeping the player stories, format explainer, Game 6 replay and "Try it"
- * puzzle intact.
+ * Designed as an evergreen page: after the match finishes, update
+ * `MATCH_STATUS` and `MATCH_GAMES` here, and update `statusBox`, `lead`,
+ * `scoreboard.heading`, `scoreboard.intro`, `scoreboard.scheduleNote`, and
+ * `quick` in `wcc-2026.content.ts` so the scoreboard and status banner reflect
+ * the final result while keeping the player stories, format explainer, Game 6
+ * replay and "Try it" puzzle intact.
  *
  * Words: wcc-2026.content.ts.
  * Tests (content/__tests__/wcc-2026.test.ts): Game 6 UCI/SAN checked against

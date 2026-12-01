@@ -51,12 +51,12 @@ const wcc2026 = {
     },
     scoreboard: {
       heading: t({
-        zh: "截至 12 月 1 日的比分与赛程",
-        en: "Scoreboard and schedule (as of December 1)",
+        zh: "截至 12 月 1 日，现在比分是多少？",
+        en: "What is the score as of December 1?",
       }),
       intro: t({
-        zh: "**谁先拿到 7.5 分，谁就是世界冠军。**每赢一盘得 1 分，和棋各得 0.5 分，输棋得 0 分。下面这张记分牌记录了全部 14 盘慢棋的进度（单数局辛达罗夫执白，双数局古克什执白）。",
-        en: "**The first player to reach 7.5 points wins the match.** A win is worth 1 point, a draw is 0.5, and a loss is 0. Here is where all 14 scheduled classical games stand (Sindarov plays White in odd games, Gukesh in even games).",
+        zh: "**截至 12 月 1 日，辛达罗夫以 4 比 2 领先古克什；谁先拿到 7.5 分，谁就是世界冠军。**每赢一盘得 1 分，和棋各得 0.5 分，输棋得 0 分。下面这张记分牌记录了全部 14 盘慢棋的进度（单数局辛达罗夫执白，双数局古克什执白）。",
+        en: "**As of December 1, Javokhir Sindarov leads Gukesh 4–2, and the first player to reach 7.5 points wins the match.** A win is worth 1 point, a draw is 0.5, and a loss is 0. Here is where all 14 scheduled classical games stand (Sindarov plays White in odd games, Gukesh in even games).",
       }),
       tableLabel: t({
         zh: "2026 国际象棋世界冠军赛 14 局比分表",
@@ -115,8 +115,8 @@ const wcc2026 = {
     },
     players: {
       heading: t({
-        zh: "两位 20 岁主角：古克什与辛达罗夫",
-        en: "Meet the two 20-year-old players: Gukesh and Sindarov",
+        zh: "两位 20 岁主角是谁？古克什与辛达罗夫",
+        en: "Who are the two 20-year-old players?",
       }),
       intro: t({
         zh: "**开赛这一天，两位棋手都只有 20 岁——这是 1886 年首届正式世界冠军赛以来最年轻的对决。**他们都在 12 岁就拿到了特级大师（GM）称号，成长路线却各有精彩（想认识更多少年天才，可以接着看[国际象棋神童与最年轻特级大师](/players/chess-prodigies)）。",
@@ -188,8 +188,8 @@ const wcc2026 = {
           ],
           story: [
             t({
-              zh: "辛达罗夫的启蒙老师是他的爷爷——一位会写侦探小说的国际象棋爱好者。四岁半学会走子以后，辛达罗夫和三个弟弟常在家里切磋，2018 年 10 月以 12 岁 10 个月零 8 天成为当时史上第二年轻的特级大师（巧的是，三个月后古克什就以不到三个月之差刷新了这项纪录！）。",
-              en: "Sindarov learned the moves at age four and a half from his grandfather, a chess official who also writes detective novels. Growing up with three younger brothers who played too, he became the second-youngest Grandmaster in history in October 2018 — a mark Gukesh edged past less than three months later!",
+              zh: "辛达罗夫的启蒙老师是他的爷爷——乌兹别克斯坦棋协副主席，同时也是一位会写侦探小说的作家。四岁半学会走子以后，辛达罗夫常在家里和同样学棋的弟弟切磋，2018 年 10 月以 12 岁 10 个月零 8 天成为当时史上第二年轻的特级大师（巧的是，三个月后古克什就以不到三个月之差刷新了这项纪录！）。",
+              en: "Sindarov learned the moves at age four and a half from his grandfather, vice president of Uzbekistan's chess federation and a detective novelist. He grew up with three younger brothers—one of whom, Islombek, plays chess too—and in October 2018 became the second-youngest Grandmaster in history, a mark Gukesh edged past less than three months later!",
             }),
             t({
               zh: "他先帮乌兹别克斯坦队拿下了 2022 年和 2026 年两届奥林匹克团体金牌。接着，他迎来爆发的一年：2025 年 11 月，19 岁的他在印度果阿战胜中国名将韦奕，成为史上最年轻的国际棋联世界杯冠军。",
@@ -205,8 +205,8 @@ const wcc2026 = {
     },
     game6: {
       heading: t({
-        zh: "精选名局回放：第 6 局的精彩弃车（25 回合）",
-        en: "Game 6 replay: Sindarov's daring rook sacrifice in 25 moves",
+        zh: "第 6 局发生了什么？25 回合精彩弃车回放",
+        en: "What happened in Game 6? A 25-move rook sacrifice",
       }),
       paragraphs: [
         t({
@@ -281,18 +281,18 @@ const wcc2026 = {
         en: "Game 6 move 23 puzzle position: Black to move with the knight on b6 ready to join the attack on White's king",
       }),
       praise: t({
-        zh: "太准了！23...Na4! 把第二匹马也调到白王城下（Stockfish 显示这是全场唯一立刻大优的着法），24...Naxb2! 撕开白王前的兵盾，下一回合古克什就认输了。",
-        en: "Spot on! 23...Na4! brings the second knight straight to White's king (Stockfish's only overwhelmingly winning move), and 24...Naxb2! rips open the king's shield — Gukesh resigned one move later.",
+        zh: "太准了！23...Na4! 把第二匹马也调到白王城下（Stockfish 显示这是全场唯一立刻大优的着法），24...Naxb2! 撕开白王前的兵盾——注意必须用 a4 马吃而不能用 c4 马吃，否则白方有 25.Bb5! 抽打黑后把局面拉回均势！下一回合古克什就认输了。",
+        en: "Spot on! 23...Na4! brings the second knight straight to White's king (Stockfish's only overwhelmingly winning move), and 24...Naxb2! rips open the king's shield — it has to be the a4 knight, because 24...Ncxb2? lets White counter with 25.Bb5! attacking Black's queen and equalizing! Gukesh resigned one move later.",
       }),
       hintLabel: t({ zh: "提示", en: "Hint" }),
       answerLabel: t({ zh: "答案", en: "Answer" }),
       hint: t({
-        zh: "看看 b6 的黑马：跳到边格 a4，既能配合黑后和黑象瞄准 b2，又让白方防不胜防。",
-        en: "Look at the black knight on b6: jumping to the rim square a4 attacks b2 alongside the queen and bishop, and White cannot stop it.",
+        zh: "看看 b6 的黑马：跳到边格 a4，就能和 c4 上的另一匹黑马双马夹击白王前的 b2 兵，让白方防不胜防。",
+        en: "Look at the black knight on b6: jumping to the rim square a4 teams up with the knight on c4 to double-attack the b2 pawn in front of White's king.",
       }),
       after: t({
-        zh: "实战中，24...Naxb2! 之后，古克什试着走 **25.Bxc4** 换子，辛达罗夫用后吃回 **25...Qxc4**，同时威胁吃白马、吃白车甚至将杀白王。面对无可挽回的局面，古克什握手认输。走完这道题，你可以点棋盘下面的「从这个局面和电脑接着下」，亲自把黑方的胜利下完！",
-        en: "In the actual game, after 24...Naxb2!, Gukesh tried 25.Bxc4, and Sindarov recaptured **25...Qxc4**, threatening White's knight, rook, and king all at once. With no defense left, Gukesh resigned. Try pressing “Play on from here against the computer” below the board to finish off the attack yourself!",
+        zh: "实战中，24...Naxb2! 之后，古克什试着走 **25.Bxc4** 换子，辛达罗夫用后吃回 **25...Qxc4**，既直接瞄准 e2 白车，又配合 c8 车和 b2 马威胁吃 c2 将杀白王。面对无可挽回的局面，古克什握手认输。走完这道题，你可以点棋盘下面的「从这个局面和电脑接着下」，亲自把黑方的胜利下完！",
+        en: "In the actual game, after 24...Naxb2!, Gukesh tried 25.Bxc4, and Sindarov recaptured **25...Qxc4**, attacking the rook on e2 while teaming up with the c8 rook and b2 knight to threaten checkmate on c2. With no defense left, Gukesh resigned. Try pressing “Play on from here against the computer” below the board to finish off the attack yourself!",
       }),
     },
     quick: [

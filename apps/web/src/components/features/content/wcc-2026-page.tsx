@@ -183,7 +183,19 @@ export function Wcc2026Page() {
 
   return (
     <ArticleLayout
-      about={[gameThing("chess")]}
+      about={[
+        gameThing("chess"),
+        {
+          "@type": "Person",
+          name: "Gukesh Dommaraju",
+          sameAs: "https://en.wikipedia.org/wiki/Gukesh_Dommaraju",
+        },
+        {
+          "@type": "Person",
+          name: "Javokhir Sindarov",
+          sameAs: "https://en.wikipedia.org/wiki/Javokhir_Sindarov",
+        },
+      ]}
       byline="history"
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },
