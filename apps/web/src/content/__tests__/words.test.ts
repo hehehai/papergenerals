@@ -378,6 +378,23 @@ ANCHORS["/players/chess-prodigies"] = new Set([
   "sources",
   "next",
 ]);
+// 中国象棋传奇大师 (threads/74.md)
+ANCHORS["/players/xiangqi-masters"] = new Set([
+  "roster",
+  "grandmaster",
+  "yang-guanlin",
+  "hu-ronghua",
+  "lu-qin",
+  "xu-yinchuan",
+  "tang-dan",
+  "wang-linna",
+  "world-2025",
+  "master-game",
+  "try",
+  "quick-answers",
+  "sources",
+  "next",
+]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),

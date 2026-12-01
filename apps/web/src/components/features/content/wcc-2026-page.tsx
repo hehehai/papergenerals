@@ -196,7 +196,7 @@ export function Wcc2026Page() {
           sameAs: "https://en.wikipedia.org/wiki/Javokhir_Sindarov",
         },
       ]}
-      byline="history"
+      byline="historyStockfish"
       crumbs={[
         { name: ui.crumbs.home.value, path: "/" },
         { name: ui.crumbs.learn.value, path: "/learn" },
