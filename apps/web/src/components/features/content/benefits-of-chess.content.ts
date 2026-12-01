@@ -360,8 +360,8 @@ const benefitsOfChessPage = {
           en: "Ready to start? Read [chess for kids](/chess-for-kids) or [xiangqi for kids](/xiangqi-for-kids); both games have a free voiced lesson ([chess](/learn/chess), [xiangqi](/learn/xiangqi)), and you can [play the computer](/ai) any time.",
         }),
         t({
-          zh: "网站安全、怎么开房间和孩子下，看[家长指南](/for-parents)；想在桌上下，可以打印[纸棋盘和棋子](/printables)。",
-          en: "For safety settings and how to set up a game with your child, see our [guide for parents](/for-parents); to play on the table, print a [paper board and pieces](/printables).",
+          zh: "网站安全、怎么开房间和孩子下，看[家长指南](/for-parents)；想在桌上下，可以打印[纸棋盘和棋子](/printables)；也想看看 12 岁特级大师和世界冠军的童年故事，看[国际象棋神童](/players/chess-prodigies)。",
+          en: "For safety settings and how to set up a game with your child, see our [guide for parents](/for-parents); to play on the table, print a [paper board and pieces](/printables); and for stories of young grandmasters (plus why kids don't need to be prodigies), read [chess prodigies](/players/chess-prodigies).",
         }),
       ],
     },

@@ -110,8 +110,8 @@ const gameGameOfTheCenturyPage = {
             en: "His overall score in the tournament was nothing special. But one game, played at the Marshall Chess Club against Donald Byrne — one of America's leading masters and more than ten years older than Bobby — made everyone remember his name.",
           }),
           t({
-            zh: "棋评家汉斯·克莫赫（Hans Kmoch）在 1956 年 12 月的美国杂志《国际象棋评论》（Chess Review）上发表了这盘棋，叫它「世纪之局」（也有人译作「世纪对局」）。他是拿它和历史上其他「神童」下的棋相比，说它能和最好的那些放在一起。后来，费舍尔 14 岁拿到全美冠军，15 岁成为当时世界上最年轻的特级大师，1972 年成为世界冠军。",
-            en: "The writer Hans Kmoch published the game in the American magazine Chess Review in December 1956 and called it “The Game of the Century”. He was comparing it with games by other child prodigies, and said it matched the best of them. Fischer went on to win the US Championship at 14, at 15 became the youngest grandmaster the world had yet seen, and was world champion in 1972.",
+            zh: "棋评家汉斯·克莫赫（Hans Kmoch）在 1956 年 12 月的美国杂志《国际象棋评论》（Chess Review）上发表了这盘棋，叫它「世纪之局」（也有人译作「世纪对局」）。他是拿它和历史上其他「神童」下的棋相比，说它能和最好的那些放在一起。后来，费舍尔 14 岁拿到全美冠军，15 岁成为当时世界上最年轻的特级大师，1972 年成为世界冠军。想认识更多像费舍尔一样少年成名的天才棋手，可以看看[国际象棋神童](/players/chess-prodigies)。",
+            en: "The writer Hans Kmoch published the game in the American magazine Chess Review in December 1956 and called it “The Game of the Century”. He was comparing it with games by other child prodigies, and said it matched the best of them. Fischer went on to win the US Championship at 14, at 15 became the youngest grandmaster the world had yet seen, and was world champion in 1972. To meet more young stars like Fischer, read our [chess prodigies](/players/chess-prodigies) guide.",
           }),
         ],
       },
