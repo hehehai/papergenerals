@@ -17,8 +17,8 @@ const chessProdigiesPage = {
         en: "Chess Prodigies & Youngest Grandmasters",
       }),
       description: t({
-        zh: "史上最年轻国际象棋特级大师阿比曼尤·米什拉（12 岁）与最年轻世界冠军古克什（18 岁）的故事：详解 GM 称号、纪录演变、六位天才少年童年、13 岁卡尔森名局回放与两道试一试。",
-        en: "Meet the youngest chess grandmaster (Abhimanyu Mishra, age 12), the youngest World Champion (Gukesh, age 18), and six prodigies' childhood stories — with a 13-year-old Carlsen game replay and two puzzles.",
+        zh: "认识史上最年轻特级大师米什拉（12 岁）与最年轻世界冠军古克什（18 岁）：详解 GM 门槛、六位神童童年故事，附 13 岁卡尔森名局回放与两道杀题。",
+        en: "Meet the youngest chess grandmaster (Abhimanyu Mishra, 12) and World Champion (Gukesh, 18), with six prodigy stories, a Carlsen replay, and 2 puzzles.",
       }),
       ogAlt: t({
         zh: "国际象棋神童：最年轻特级大师与世界冠军的棋盘故事",
