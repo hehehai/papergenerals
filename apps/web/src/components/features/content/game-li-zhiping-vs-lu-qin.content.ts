@@ -213,8 +213,8 @@ const gameLiZhipingVsLuQinPage = {
             en: "In the last check the Cannon uses Red's own Horse as its screen. Many mating patterns use this idea; the Horse and Cannon mate in [basic xiangqi checkmates](/checkmates/xiangqi) is one of them: the Horse in front, the Cannon behind. Why can a Horse be blocked, and why does a Cannon need a screen? [The xiangqi rules](/rules/xiangqi#horse) explain, and the [xiangqi lesson](/learn/xiangqi?step=horse) lets you practise.",
           }),
           t({
-            zh: "然后去[和电脑下一盘](/ai)，看看你能不能也用连续将军把对方的将赶出来；或者在[首页](/)开个房间，和朋友一起摆一摆第 14 回合：一个人当吕钦，想一想不吃炮的话该怎么走。",
-            en: "Then [play the computer](/ai) and see whether you can drive out the enemy General with a run of checks too. Or open a room on the [home page](/) and set up move 14 with a friend: one of you plays Lü Qin and works out what to do instead of taking the Cannon.",
+            zh: "然后去[和电脑下一盘](/ai)，看看你能不能也用连续将军把对方的将赶出来；想认识吕钦和另外几位传奇棋王的故事，可以看看[中国象棋传奇大师](/players/xiangqi-masters)；或者在[首页](/)开个房间，和朋友一起摆一摆第 14 回合：一个人当吕钦，想一想不吃炮的话该怎么走。",
+            en: "Then [play the computer](/ai) and see whether you can drive out the enemy General with a run of checks too. To learn more about Lü Qin and five other legends, visit [famous xiangqi masters](/players/xiangqi-masters). Or open a room on the [home page](/) and set up move 14 with a friend: one of you plays Lü Qin and works out what to do instead of taking the Cannon.",
           }),
         ],
       },

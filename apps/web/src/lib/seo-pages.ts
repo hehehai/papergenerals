@@ -164,14 +164,14 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games/xiangqi/dong-xubin-vs-xu-yinchuan",
-    lastmod: "2026-11-13",
+    lastmod: "2026-12-01",
     changefreq: "yearly",
     priority: 0.6,
     article: { published: "2026-11-06", plies: 62 },
   },
   {
     path: "/games/xiangqi/li-zhiping-vs-lu-qin",
-    lastmod: "2026-11-13",
+    lastmod: "2026-12-01",
     changefreq: "yearly",
     priority: 0.6,
     article: { published: "2026-11-06", plies: 33 },
@@ -333,7 +333,7 @@ export const SEO_PAGES: SeoPage[] = [
   // History of xiangqi (threads/58.md).
   {
     path: "/history-of-xiangqi",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-18" },
@@ -405,6 +405,14 @@ export const SEO_PAGES: SeoPage[] = [
   // Players (threads/73.md): chess prodigies & youngest grandmasters.
   {
     path: "/players/chess-prodigies",
+    lastmod: "2026-12-01",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-12-01" },
+  },
+  // Players (threads/74.md): xiangqi legendary masters.
+  {
+    path: "/players/xiangqi-masters",
     lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,

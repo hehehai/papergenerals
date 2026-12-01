@@ -34,6 +34,7 @@ export type Byline =
   | "research"
   | "history"
   | "historyStockfish"
+  | "playersXiangqi"
   | "plain";
 
 export interface Crumb {

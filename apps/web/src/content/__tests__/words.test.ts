@@ -48,6 +48,7 @@ import historyChess from "@/components/features/content/history-chess.content";
 import historyXiangqi from "@/components/features/content/history-xiangqi.content";
 import wcc2026 from "@/components/features/content/wcc-2026.content";
 import chessProdigies from "@/components/features/content/chess-prodigies.content";
+import xiangqiMasters from "@/components/features/content/xiangqi-masters.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -131,6 +132,8 @@ const DICTS = {
   wcc2026,
   // 国际象棋神童 (threads/73.md)
   chessProdigies,
+  // 中国象棋传奇大师 (threads/74.md)
+  xiangqiMasters,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
