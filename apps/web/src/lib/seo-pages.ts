@@ -251,7 +251,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/openings/chess",
-    lastmod: "2026-11-14",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -397,6 +397,14 @@ export const SEO_PAGES: SeoPage[] = [
   // Fifth batch (threads/62.md): chess strategy for beginners.
   {
     path: "/chess-strategy-for-beginners",
+    lastmod: "2026-11-23",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-23" },
+  },
+  // 第五批 (threads/63.md): the Italian Game.
+  {
+    path: "/openings/chess/italian-game",
     lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
