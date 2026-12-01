@@ -44,8 +44,8 @@ const chessProdigiesPage = {
           en: "Grandmaster (GM) is the highest title awarded by FIDE, the world chess federation — apart from World Champion, nothing ranks above it.",
         }),
         t({
-          zh: "想拿到 GM 称号，必须同时跨过两道硬门槛：第一，国际棋联等级分曾经达到或超过 **2500 分**；第二，在正式国际比赛里拿到至少 **3 个特级大师序分（GM norm）**，合计至少下满 27 盘棋，且对局表现分达到 2600 以上、对手里包含来自不同国家或地区的称号棋手。按 2022 年 7 月起实施的新规，这 3 个序分里至少有 1 个必须来自大型公开赛、奥林匹克团体赛或同等资格赛。",
-          en: "To earn it, a player must clear two tough bars: reach a FIDE rating of **2500** or higher, and score **three GM norms** across at least 27 tournament games — performing at a 2600+ level against strong titled opponents from multiple federations. Under rules in place since July 2022, at least one norm must come from a large open Swiss tournament or a major event such as the Chess Olympiad.",
+          zh: "想通过常规途径拿到 GM 称号，必须同时跨过两道硬门槛：第一，国际棋联等级分曾经达到或超过 **2500 分**；第二，在正式国际比赛里拿到至少 **3 个特级大师序分（GM norm）**，合计至少下满 27 盘棋，且对局表现分达到 2600 以上、对手里包含来自不同国家或地区的称号棋手。按 2022 年 7 月起实施的新规，这 3 个序分里至少有 1 个必须来自大型公开赛、奥林匹克团体赛或同等资格赛。",
+          en: "Through the standard path, a player must clear two tough bars: reach a FIDE rating of **2500** or higher, and score **three GM norms** across at least 27 tournament games — performing at a 2600+ level against strong titled opponents from multiple federations. Under rules in place since July 2022, at least one norm must come from a large open Swiss tournament or a major event such as the Chess Olympiad.",
         }),
         t({
           zh: "国际棋联在 1950 年正式设立特级大师称号，男女通用，拿到就是一辈子的荣誉。全世界会下国际象棋的人数以亿计，但历史上拿到过 GM 称号的棋手大约只有两千人。也正因为门槛这么高，一个十二三岁的孩子拿到特级大师，才会让整个棋坛惊叹。",
@@ -157,8 +157,8 @@ const chessProdigiesPage = {
     },
     champion: {
       heading: t({
-        zh: "最年轻的世界冠军：18 岁的古克什与 2026 青春对决",
-        en: "The youngest World Chess Champion: Gukesh at 18",
+        zh: "谁是最年轻的国际象棋世界冠军？",
+        en: "Who is the youngest World Chess Champion?",
       }),
       paragraphs: [
         t({
@@ -318,8 +318,8 @@ const chessProdigiesPage = {
             en: "White to move and checkmate in 1.",
           }),
           intro: t({
-            zh: "这就是上面那盘棋的第 29 回合。黑车刚退到 f6 挡住将军，却把 f6 的车牵死了——因为白车正从 g3 盯着黑王！白后落到哪一格，黑王一步也逃不掉？",
-            en: "This is move 29 of the game above. Black's rook just stepped to f6 to block the check, leaving the rook pinned and the king boxed in. Which square lets White's queen deliver instant checkmate?",
+            zh: "这就是上面那盘棋的第 29 回合。黑车刚退到 f6 挡住将军，却反而把黑王的退路堵得更死，而 g3 的白车又牢牢封住了整个 g 线。白后落到哪一格，黑王一步也逃不掉？",
+            en: "This is move 29 of the game above. Black's rook just stepped to f6 to block the check, crowding the king even more while White's rook on g3 seals off the entire g-file. Which square lets White's queen deliver instant checkmate?",
           }),
           alt: t({
             zh: "2004 年卡尔森对恩斯特第 29 回合前局面：白方后在 f5、车在 g3，轮到白方一步将死",
@@ -330,7 +330,7 @@ const chessProdigiesPage = {
             en: "The black king on f7 cannot step to the g-file because of the white rook on g3. Look for a queen check on the 7th rank.",
           }),
           answer: t({
-            zh: "**29. Qd7#**。白后跳到 d7 将军，黑王去不了 g 线（白车看守），去不了 e7、e8、f8（被白后或黑自己的车挡死），也没有任何黑子能吃掉 d7 的白后。",
+            zh: "**29. Qd7#**。白后跳到 d7 将军，白车牢牢封住 g 线，白后封住 e8、e7、e6，f6 和 f8 也被黑方自己的车堵死，而且没有任何黑子能吃掉 d7 的白后。",
             en: "**29. Qd7#**. The queen checks on d7, cutting off every escape square while the rook on g3 guards the g-file — checkmate!",
           }),
         },
@@ -421,8 +421,8 @@ const chessProdigiesPage = {
           en: "What rating do you need to become a grandmaster?",
         }),
         a: t({
-          zh: "按照国际棋联规则，必须曾经达到至少 2500 分的 FIDE 等级分，同时在正式国际比赛里取得 3 个特级大师序分（合计至少 27 盘棋，且至少 1 个来自公开赛或奥赛等规定赛事）。",
-          en: "Under FIDE rules, a player must reach a FIDE rating of at least 2500 and earn three GM norms across at least 27 tournament games, with at least one norm from an open tournament or major event.",
+          zh: "按照国际棋联常规规则，必须曾经达到至少 2500 分的 FIDE 等级分，同时在正式国际比赛里取得 3 个特级大师序分（合计至少 27 盘棋，且至少 1 个来自公开赛或奥赛等规定赛事）。",
+          en: "Under FIDE's standard rules, a player must reach a FIDE rating of at least 2500 and earn three GM norms across at least 27 tournament games, with at least one norm from an open tournament or major event.",
         }),
       },
       {
