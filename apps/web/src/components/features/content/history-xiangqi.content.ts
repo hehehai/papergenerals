@@ -612,8 +612,8 @@ const historyXiangqiPage = {
           en: "Now that you know the story, the best part is **playing it yourself**: [learn xiangqi step by step](/learn/xiangqi), from the board to your first checkmate — or, if you already know how, [play the computer](/ai).",
         }),
         t({
-          zh: "还想多看一点：[象棋规则](/rules/xiangqi)、[象棋棋子一览](/rules/xiangqi/pieces)、[象棋和国际象棋的区别](/xiangqi-vs-chess)、[国际象棋的历史](/history-of-chess)、[名局](/games)，以及适合全家的[少儿象棋入门](/xiangqi-for-kids)和[春节下象棋](/lunar-new-year)。",
-          en: "More to read: [xiangqi rules](/rules/xiangqi), [xiangqi pieces](/rules/xiangqi/pieces), [xiangqi vs chess](/xiangqi-vs-chess), [the history of chess](/history-of-chess), [famous games](/games), and for families, [xiangqi for kids](/xiangqi-for-kids) and [Lunar New Year xiangqi](/lunar-new-year).",
+          zh: "还想多看一点：[象棋规则](/rules/xiangqi)、[象棋棋子一览](/rules/xiangqi/pieces)、[象棋和国际象棋的区别](/xiangqi-vs-chess)、[国际象棋的历史](/history-of-chess)、[中国象棋传奇大师](/players/xiangqi-masters)、[名局](/games)，以及适合全家的[少儿象棋入门](/xiangqi-for-kids)和[春节下象棋](/lunar-new-year)。",
+          en: "More to read: [xiangqi rules](/rules/xiangqi), [xiangqi pieces](/rules/xiangqi/pieces), [xiangqi vs chess](/xiangqi-vs-chess), [the history of chess](/history-of-chess), [famous xiangqi masters](/players/xiangqi-masters), [famous games](/games), and for families, [xiangqi for kids](/xiangqi-for-kids) and [Lunar New Year xiangqi](/lunar-new-year).",
         }),
       ],
     },

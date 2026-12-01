@@ -218,8 +218,8 @@ const gameDongXubinVsXuYinchuanPage = {
             en: "Why can't the General leave its palace, and how can a Chariot travel so far in one move? [The xiangqi rules](/rules/xiangqi#general) explain every piece, and the [xiangqi lesson](/learn/xiangqi?step=chariot) lets you practise the Chariot yourself. Two Chariots working together also make the Double Chariots mate in [basic xiangqi checkmates](/checkmates/xiangqi) — try that puzzle.",
           }),
           t({
-            zh: "然后去[和电脑下一盘](/ai)，试着让两个车一起进攻。也可以在[首页](/)开个房间，和朋友一起把最后几步摆一遍：一个人当董旭彬，看看能不能找到别的走法守住。",
-            en: "Then [play the computer](/ai) and try attacking with both Chariots together. Or open a room on the [home page](/) and set up the last few moves with a friend: one of you plays Dong Xubin and looks for a better defence.",
+            zh: "然后去[和电脑下一盘](/ai)，试着让两个车一起进攻；想多了解许银川和其他几位棋王的故事，可以看看[中国象棋传奇大师](/players/xiangqi-masters)。也可以在[首页](/)开个房间，和朋友一起把最后几步摆一遍：一个人当董旭彬，看看能不能找到别的走法守住。",
+            en: "Then [play the computer](/ai) and try attacking with both Chariots together. To read more about Xu Yinchuan and other legends of the game, see [famous xiangqi masters](/players/xiangqi-masters). Or open a room on the [home page](/) and set up the last few moves with a friend: one of you plays Dong Xubin and looks for a better defence.",
           }),
         ],
       },

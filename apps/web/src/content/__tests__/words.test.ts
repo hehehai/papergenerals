@@ -46,6 +46,7 @@ import xiangqiPieces from "@/components/features/content/xiangqi-pieces.content"
 import benefitsOfChess from "@/components/features/content/benefits-of-chess.content";
 import historyChess from "@/components/features/content/history-chess.content";
 import historyXiangqi from "@/components/features/content/history-xiangqi.content";
+import xiangqiMasters from "@/components/features/content/xiangqi-masters.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -125,6 +126,8 @@ const DICTS = {
   historyChess,
   // 象棋历史 (threads/58.md)
   historyXiangqi,
+  // 中国象棋传奇大师 (threads/74.md)
+  xiangqiMasters,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
