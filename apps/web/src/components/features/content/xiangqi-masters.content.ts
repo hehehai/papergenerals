@@ -19,7 +19,7 @@ const xiangqiMastersPage = {
         en: "Famous Xiangqi Players: 6 Grandmasters",
       }),
       description: t({
-        zh: "认识杨官璘、胡荣华、吕钦、许银川、唐丹、王琳娜 6 位象棋特级大师与 2025 世锦赛新星赖理兄，附胡荣华飞相局回放与 2 道杀法试一试。",
+        zh: "认识杨官璘、胡荣华、吕钦、许银川、唐丹、王琳娜 6 位象棋特级大师与 2025 世界冠军赖理兄，附胡荣华飞相局回放与 2 道杀法试一试。",
         en: "Meet 6 legendary xiangqi Grandmasters (Yang Guanlin, Hu Ronghua, Lu Qin, Xu Yinchuan, Tang Dan, Wang Linna) and 2025 champion Lai Ly Huynh, with puzzles.",
       }),
     },
@@ -28,8 +28,8 @@ const xiangqiMastersPage = {
       en: "Famous Xiangqi Players: 6 Chinese Chess Grandmasters",
     }),
     lead: t({
-      zh: "想认识中国象棋史上最受尊敬的「棋王」？这一页带孩子和家长认识 6 位零争议的传奇象棋特级大师——杨官璘、胡荣华、吕钦、许银川、唐丹和王琳娜，再聊聊 2025 年世界象棋锦标赛越南棋手赖理兄夺冠的新气象；往下滑还能在棋盘上回放胡荣华的飞相局名局，亲手走两道杀法题。",
-      en: "Who are the most famous xiangqi (Chinese chess) players in history? Meet six legendary Grandmasters — Yang Guanlin, Hu Ronghua, Lu Qin, Xu Yinchuan, Tang Dan, and Wang Linna — plus Vietnam's Lai Ly Huynh, whose 2025 World Championship victory opened a new chapter for the game. Below, you can replay a real Hu Ronghua master game and try two checkmate puzzles on the board.",
+      zh: "中国象棋史上最受尊敬的传奇特级大师包括杨官璘、胡荣华、吕钦、许银川、唐丹和王琳娜，而在 2025 年世界象棋锦标赛上，越南棋手赖理兄的夺冠更为这项古老棋艺掀开了国际化新篇章。往下滑认识他们的故事，还能在棋盘上回放胡荣华的飞相局名局，亲手走两道杀法题。",
+      en: "The most famous xiangqi (Chinese chess) players in history include six legendary Grandmasters — Yang Guanlin, Hu Ronghua, Lu Qin, Xu Yinchuan, Tang Dan, and Wang Linna — alongside Vietnam's Lai Ly Huynh, whose 2025 World Championship victory opened a new global chapter for the game. Below, explore their stories, replay a real Hu Ronghua master game, and try two checkmate puzzles on the board.",
     }),
     roster: {
       heading: t({
@@ -37,10 +37,10 @@ const xiangqiMastersPage = {
         en: "Meet the 7 stars at a glance",
       }),
       intro: t({
-        zh: "下面每张卡片都配了一枚代表他们棋风的手绘棋子——点任意一张卡片，就能直接跳到他的故事。",
+        zh: "下面每张卡片都配了一枚代表棋风的手绘棋子——点任意一张卡片，就能直接跳到对应的故事。",
         en: "Each card carries a hand-drawn xiangqi piece that fits that player's style. Tap any card to jump straight to their story.",
       }),
-      jump: t({ zh: "看他的故事", en: "Read story" }),
+      jump: t({ zh: "读故事", en: "Read story" }),
       items: {
         yang: {
           tag: t({
@@ -130,8 +130,8 @@ const xiangqiMastersPage = {
           }),
           name: t({ zh: "赖理兄（越南）", en: "Lai Ly Huynh (Vietnam)" }),
           blurb: t({
-            zh: "2025 年上海第 19 届世锦赛执黑夺冠，成为 35 年来首位非中国籍男子个人世界冠军。",
-            en: "Won the 2025 World Championship in Shanghai with the black pieces — the first non-Chinese men's standard winner in 35 years.",
+            zh: "2025 年上海第 19 届世锦赛执黑夺冠，成为自 1990 年世锦赛创办以来首位非中国籍男子个人世界冠军。",
+            en: "Won the 2025 World Championship in Shanghai with the black pieces — the first non-Chinese men's standard champion since the tournament began in 1990.",
           }),
         },
       },
@@ -263,7 +263,7 @@ const xiangqiMastersPage = {
       }),
       paragraphs: [
         t({
-          zh: "王琳娜来自黑龙江绥化，是中国女子象棋史上第二位集世界、亚洲、全国锦标赛冠军于一身的「大满贯」棋手。",
+          zh: "王琳娜来自黑龙江绥化，是继胡明之后中国女子象棋史上第二位集世界、亚洲、全国锦标赛冠军于一身的「大满贯」棋手。",
           en: "Hailing from Suihua in Heilongjiang Province, Wang Linna became the second woman in Chinese xiangqi history (after Hu Ming) to complete the Grand Slam of world, Asian, and national titles.",
         }),
         t({
@@ -319,8 +319,8 @@ const xiangqiMastersPage = {
           en: "Move 1 (E3+5): Hu's signature Fly-Elephant move strengthens the center first and waits to see how Black commits.",
         }),
         t({
-          zh: "第 42–43 回合「车七进二」「马三退一」：红车封锁黑将的退路，红马灵巧回跳亮出绝杀威胁。经 Pikafish 核对，这两步都是全场最快的强制杀棋着法，黑方已无力抵挡，爽快认负。",
-          en: "Moves 42–43 (R7+2 and H3-1): Red's chariot seals the back rank and the horse steps back to set up an unstoppable mating net. Checked with Pikafish, both moves are the engine's fastest forced-mate choices, and Black resigned on the spot.",
+          zh: "第 42–43 回合「车七进二」「马三退一」：红车挺进将军、逼黑士退回九宫中路挡驾，红马随即灵巧回跳织出无解杀网。经 Pikafish 核对，这两步都是全场最快的强制杀棋着法，黑方已无力抵挡，爽快认负。",
+          en: "Moves 42–43 (R7+2 and H3-1): Red's chariot slides up to deliver check — forcing Black's advisor back into the center — and the horse steps back to weave an unstoppable mating net. Checked with Pikafish, both moves are the engine's fastest forced-mate choices, and Black resigned on the spot.",
         }),
       ],
     },
@@ -346,7 +346,7 @@ const xiangqiMastersPage = {
         }),
         hint: t({
           zh: "黑将左右两边被自己的两个士堵住了！把另一门红炮也挪到中路，两门炮排成一条直线试试。",
-          en: "Black's own Advisors block the General on both sides! Line up your second Cannon on the center file behind the first one.",
+          en: "Black's own Advisors block the General on both sides! Slide your second Cannon onto the center file in front of the first one so the two Cannons line up straight at the General.",
         }),
       },
       p2: {
@@ -360,7 +360,7 @@ const xiangqiMastersPage = {
         }),
         hint: t({
           zh: "注意黑卒挡住了红马往左跳的马腿！先用红马往右上「卧槽」将军，逼黑将走出底线，第二步车就能封死整条横线。",
-          en: "Notice the Black pawn blocks one of your Horse's jumps! Leap the Horse up to the slot square to check first, forcing the General forward so your Chariot can finish on rank 8.",
+          en: "Notice the Black pawn blocks one of your Horse's jumps! Leap the Horse up to the slot square to check first, forcing the General off the back line so your Chariot can slide up and checkmate along that row.",
         }),
       },
       more: t({
