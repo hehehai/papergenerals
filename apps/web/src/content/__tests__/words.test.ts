@@ -46,6 +46,9 @@ import xiangqiPieces from "@/components/features/content/xiangqi-pieces.content"
 import benefitsOfChess from "@/components/features/content/benefits-of-chess.content";
 import historyChess from "@/components/features/content/history-chess.content";
 import historyXiangqi from "@/components/features/content/history-xiangqi.content";
+import chessStrategy from "@/components/features/content/chess-strategy.content";
+import italianGame from "@/components/features/content/italian-game.content";
+import openingsXiangqi from "@/components/features/content/openings-xiangqi.content";
 import wcc2026 from "@/components/features/content/wcc-2026.content";
 import chessProdigies from "@/components/features/content/chess-prodigies.content";
 import xiangqiMasters from "@/components/features/content/xiangqi-masters.content";
@@ -128,6 +131,12 @@ const DICTS = {
   historyChess,
   // 象棋历史 (threads/58.md)
   historyXiangqi,
+  // 第五批 (threads/62.md)
+  chessStrategy,
+  // 第五批: the Italian Game (threads/63.md)
+  italianGame,
+  // 第五批 (threads/64.md)
+  openingsXiangqi,
   // Players & events (threads/72.md)
   wcc2026,
   // 国际象棋神童 (threads/73.md)
@@ -352,6 +361,30 @@ ANCHORS["/history-of-xiangqi"] = new Set([
   "next",
   ...historyXiangqi.content.fun.items.map((i) => i.id),
 ]);
+// 第五批 (threads/62.md): sections, the card, 「试一试」 boards.
+ANCHORS["/chess-strategy-for-beginners"] = new Set([
+  "quick-answers",
+  "think-card",
+  ...chessStrategy.content.sections.map((s) => s.id),
+  ...Object.keys(chessStrategy.content.tries),
+]);
+// 第五批: the Italian Game (threads/63.md)
+ANCHORS["/openings/chess/italian-game"] = new Set([
+  "quick-answers",
+  ...italianGame.content.sections.map((s) => s.id),
+  ...Object.keys(italianGame.content.defends),
+  "italian-game-try-f7",
+]);
+// 第五批 (threads/64.md): sections, the three traps, the 「试一试」 boards.
+ANCHORS["/openings/xiangqi"] = new Set([
+  ...openingsXiangqi.content.sections.map((s) => s.id),
+  "trap-chariot",
+  "trap-pawn",
+  "trap-center",
+  "xq-opening-try-rook",
+  "xq-opening-try-pawn",
+  "quick-answers",
+]);
 // Players & events (threads/72.md)
 ANCHORS["/players/world-chess-championship-2026"] = new Set([
   "scoreboard",
@@ -400,7 +433,6 @@ const STEPS: Record<string, Set<string>> = {
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
 };
 const PAGES = new Set(SEO_PAGES.map((p) => p.path));
-
 describe.each(Object.entries(DICTS))("%s", (_, dict) => {
   const pairs = texts(dict.content);
 
@@ -415,6 +447,14 @@ describe.each(Object.entries(DICTS))("%s", (_, dict) => {
         const step = new URLSearchParams(query).get("step");
         if (step) expect(STEPS[path]?.has(step), href).toBe(true);
       }
+  });
+
+  // A ")" inside a link's address ends the link early (threads/65.md):
+  // write it as %29 (Blunder_%28chess%29).
+  it("has no parentheses inside link addresses", () => {
+    for (const { zh, en } of pairs)
+      for (const text of [zh, en])
+        expect(text, text).not.toMatch(/\]\([^)\s]*\(/);
   });
 
   it("links to the same places in both languages", () => {

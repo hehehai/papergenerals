@@ -65,7 +65,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/about",
-    lastmod: "2026-11-15",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.6,
   },
@@ -86,7 +86,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Content pages (docs/内容页开发.md).
   {
     path: "/rules/xiangqi",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-04" },
@@ -100,7 +100,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/checkmates/xiangqi",
-    lastmod: "2026-11-15",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-04" },
@@ -186,7 +186,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Second batch (2026-11): children, parents, printables, Lunar New Year.
   {
     path: "/xiangqi-for-kids",
-    lastmod: "2026-11-17",
+    lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-06" },
@@ -200,7 +200,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/printables",
-    lastmod: "2026-11-14",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     collection: { published: "2026-11-06", of: "files" },
@@ -237,7 +237,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Third batch (2026-11, threads/34): chess tactics and openings.
   {
     path: "/tactics/chess",
-    lastmod: "2026-11-17",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -251,7 +251,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/openings/chess",
-    lastmod: "2026-11-14",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -259,7 +259,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Third batch C (threads/35.md): piece values, glossary, chess for kids, cheat sheets.
   {
     path: "/chess-piece-values",
-    lastmod: "2026-11-17",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
@@ -281,7 +281,7 @@ export const SEO_PAGES: SeoPage[] = [
   {
     // Landing page of the one-page cheat sheets (PDFs of /printables).
     path: "/printables/chess-cheat-sheet",
-    lastmod: "2026-11-14",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-14" },
@@ -289,21 +289,21 @@ export const SEO_PAGES: SeoPage[] = [
   // 第四批 A (threads/49.md): one chess rule per page.
   {
     path: "/rules/chess/castling",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-17" },
   },
   {
     path: "/rules/chess/en-passant",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-17" },
   },
   {
     path: "/rules/chess/promotion",
-    lastmod: "2026-11-17",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-17" },
@@ -360,7 +360,7 @@ export const SEO_PAGES: SeoPage[] = [
   // Fourth batch B (threads/50.md): pin, skewer, discovered attack, king and queen.
   {
     path: "/tactics/chess/pin",
-    lastmod: "2026-11-17",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.6,
     article: { published: "2026-11-17" },
@@ -393,6 +393,30 @@ export const SEO_PAGES: SeoPage[] = [
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-18" },
+  },
+  // Fifth batch (threads/62.md): chess strategy for beginners.
+  {
+    path: "/chess-strategy-for-beginners",
+    lastmod: "2026-11-23",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-23" },
+  },
+  // 第五批 (threads/63.md): the Italian Game.
+  {
+    path: "/openings/chess/italian-game",
+    lastmod: "2026-11-23",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-23" },
+  },
+  // 第五批 (threads/64.md): xiangqi openings.
+  {
+    path: "/openings/xiangqi",
+    lastmod: "2026-11-23",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-11-23" },
   },
   // Players & events (threads/72.md): World Chess Championship 2026.
   {

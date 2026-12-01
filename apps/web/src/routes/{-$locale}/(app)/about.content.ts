@@ -4,7 +4,7 @@ const aboutPageContent = {
   key: "about-page",
   content: {
     meta: {
-      title: t({ zh: "关于", en: "About" }),
+      title: t({ zh: "关于我们：免费手绘象棋与国际象棋", en: "About" }),
       description: t({
         zh: "纸上谈兵（Paper Generals）是什么：免费的手绘中国象棋和国际象棋网站，可以约朋友对弈、和电脑练习、跟新手教程学规则、亲手画棋子，能装到桌面、离线玩。",
         en: "What Paper Generals (纸上谈兵) is and who makes it: a free, hand-drawn chess and xiangqi site. Play friends or the computer, learn, draw your pieces.",
@@ -139,14 +139,15 @@ const aboutPageContent = {
         en: "Why: the idea is simple — chess and xiangqi drawn on a page of a notebook, so that learning and playing feel as easy as doodling with a friend. It is made for kids and parents first, and for any grown-up who wants a relaxed game — so it is free, nothing to download, and no account needed. A room link is all a friend needs to join, so a grandparent and a grandchild can play from different cities.",
       }),
       how: t({
-        zh: "怎么做的：棋子角色、贴纸和涂鸦都是用代码一笔一笔「画」出来的彩铅风格，没有用现成的图片；它们的造型和绘制代码都由 AI 编写，作者审定。两种棋的电脑对手是为本站写的引擎，小老师的配音用语音合成生成，音效来自免费的 CC0 素材，网站运行在 Cloudflare 上。网站的代码大多由 AI 编写，作者负责设计、审定和维护。",
-        en: "How it’s made: the piece characters, stickers and doodles are drawn in code, stroke by stroke, in colored pencil style, with no stock pictures; their designs and drawing code were written by AI and reviewed by the maker. The computer opponents for both games are engines written for the site, the teachers’ voices are made with text-to-speech, the sound effects are free CC0 recordings, and the site runs on Cloudflare. Most of the site's code was written by AI; the maker designs, reviews and runs it.",
+        zh: "怎么做的：棋子角色、贴纸和涂鸦都是用代码一笔一笔「画」出来的彩铅风格，没有用现成的图片；它们的造型和绘制代码都由 AI 编写，作者审定。两种棋的电脑对手是为本站写的引擎，小老师的配音用语音合成生成，音效来自免费的 CC0 素材，网站运行在 Cloudflare 上。网站的代码大多由 AI 编写，作者负责设计、审定和维护，并已在 GitHub（github.com/hehehai/papergenerals）以 Apache-2.0 协议开源。",
+        en: "How it’s made: the piece characters, stickers and doodles are drawn in code, stroke by stroke, in colored pencil style, with no stock pictures; their designs and drawing code were written by AI and reviewed by the maker. The computer opponents for both games are engines written for the site, the teachers’ voices are made with text-to-speech, the sound effects are free CC0 recordings, and the site runs on Cloudflare. Most of the site's code was written by AI; the maker designs, reviews and runs it, and the code is open source on GitHub (github.com/hehehai/papergenerals) under Apache-2.0.",
       }),
       checks: t({
         zh: "棋理怎么核对：合不合规则，以网站下棋用的走法生成器为准，规则页、杀法、名局和每道题的每一步都用它检查过。页面上说一步棋「好」或「不好」的地方，国际象棋用 Stockfish 核对，中国象棋用 Pikafish 和象棋云库（chessdb.cn）核对，不用本站人机对战的引擎；历史事实至少对照两个来源。发现错误，请写信到 york@papergenerals.com。",
         en: "How the chess is checked: what is legal comes from the move generator our games run on, and every move on the rules, checkmate and famous-game pages and in every puzzle is checked with it. Wherever a page calls a move good or bad, chess is checked with Stockfish and xiangqi with Pikafish and the chessdb.cn cloud library, not with the engine behind the site's computer opponent. Historical facts are checked against at least two sources. Spotted a mistake? Write to york@papergenerals.com.",
       }),
       links: t({ zh: "作者的主页：", en: "The maker’s pages:" }),
+      repo: t({ zh: "开源仓库", en: "GitHub repo" }),
       legal: t({
         zh: "隐私政策",
         en: "Privacy policy",

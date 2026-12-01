@@ -479,6 +479,66 @@
     "height": 600,
     "hash": "c82fdac2893cb1be"
   },
+  "italian-game-bc4": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ee72f955d2f83bbd"
+  },
+  "italian-game-defend-ng5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "5732f8ed27ff9fc4"
+  },
+  "italian-game-defend-qf3": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "8f3e5c7531c7944e"
+  },
+  "italian-game-giuoco-d5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "949459a9b9e5d43e"
+  },
+  "italian-game-na5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1bd5439ae8e6c1b0"
+  },
+  "italian-game-ng5-blunder": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3a0f6a711733520b"
+  },
+  "italian-game-shilling-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "27736779774e7319"
+  },
+  "italian-game-shilling-qg5": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1ad71e9a517b3c8f"
+  },
+  "italian-game-try-f7": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "fbeff333bf1818d4"
+  },
+  "italian-game-two-knights": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1e0ee59d400ba4ff"
+  },
   "juzhongmi-horse-sacrifice-bait": {
     "variant": "xiangqi",
     "width": 550,
@@ -1193,6 +1253,60 @@
     "height": 600,
     "hash": "48f111b8f1c67c13"
   },
+  "strategy-hanging": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "361ae9e52858ac9b"
+  },
+  "strategy-knight-center": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ac3eba92c772ae9f"
+  },
+  "strategy-knight-rim": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "75f16ff24c156326"
+  },
+  "strategy-pawn-attack": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1f939366b483b2a2"
+  },
+  "strategy-trade": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3a9fc8b5210b1d68"
+  },
+  "strategy-try-fork": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "495da2f43167818e"
+  },
+  "strategy-try-free": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "0adfd657c26d5984"
+  },
+  "strategy-try-team": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ec7578447c19a9b3"
+  },
+  "strategy-try-threat": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4a93f5a3aad30d93"
+  },
   "tactic-discovered-attack": {
     "variant": "chess",
     "width": 600,
@@ -1474,6 +1588,48 @@
     "width": 550,
     "height": 640,
     "hash": "65acd2127b3ca26d"
+  },
+  "xq-opening-central-cannon": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "949ed8a48bef46ce"
+  },
+  "xq-opening-early-chariot": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "aa1bfa7c34e46d34"
+  },
+  "xq-opening-elephant": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "8785dbc83d3a8991"
+  },
+  "xq-opening-pawn": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "4b551ee06dc1b810"
+  },
+  "xq-opening-screen-horses": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "116ae9c63718688b"
+  },
+  "xq-opening-try-pawn": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "992dafa27b114882"
+  },
+  "xq-opening-try-rook": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "7478625952a40c3f"
   },
   "zhong-pao": {
     "variant": "xiangqi",

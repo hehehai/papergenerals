@@ -48,7 +48,9 @@ export interface BoardGeometry {
     cx: number,
     cy: number,
     px: number,
-    locale: CanvasLocale
+    locale: CanvasLocale,
+    /** The side at the bottom of the screen (xiangqi writes its words upright for it). */
+    facing?: Side
   ): void;
   /** Size (world units) of the overlay for move trails and hints, centred on the board. */
   overlay: { w: number; h: number };
@@ -82,8 +84,8 @@ const XIANGQI_GEOMETRY: BoardGeometry = (() => {
     bounds: { halfW: 4.7, halfD: 5.5 },
     backing: [-4.6, -5.1, 9.2, 10.2],
     // drawXiangqiBoard takes the pixel of intersection x = 0, y = 9.
-    draw: (ctx, ox, oy, px, locale) =>
-      Art.drawXiangqiBoard(ctx, ox - cx * px, oy - cy * px, px, locale),
+    draw: (ctx, ox, oy, px, locale, facing) =>
+      Art.drawXiangqiBoard(ctx, ox - cx * px, oy - cy * px, px, locale, facing),
     overlay: { w: 11, h: 12 },
     trayPos: (side, i) => {
       const col = Math.floor(i / 8);

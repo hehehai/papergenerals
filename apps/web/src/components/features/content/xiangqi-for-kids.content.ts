@@ -244,8 +244,8 @@ const xiangqiForKidsPage = {
           en: "Once xiangqi clicks, chess comes quickly — many of the pieces are relatives. [Xiangqi vs chess](/xiangqi-vs-chess) sets out the differences in one table, the [chess rules](/rules/chess) are here, and [chess for kids](/chess-for-kids) is the twin of this guide.",
         }),
         t({
-          zh: "春节快到了？[春节和孩子下象棋](/lunar-new-year)里有家庭活动和中文学校的课堂流程。棋子的名字、读音和英文叫法，见[象棋棋子一览](/rules/xiangqi/pieces)；学象棋到底有什么好处，研究怎么说，见[下棋对孩子的好处](/benefits-of-chess)。",
-          en: "Lunar New Year coming up? Our [Lunar New Year activities](/lunar-new-year) page has ideas for families and a ready-made classroom plan. The pieces' names, with pinyin and English, are on [xiangqi pieces](/rules/xiangqi/pieces); what research says chess and xiangqi do for children is on [benefits of chess for kids](/benefits-of-chess).",
+          zh: "春节快到了？[春节和孩子下象棋](/lunar-new-year)里有家庭活动和中文学校的课堂流程。棋子的名字、读音和英文叫法，见[象棋棋子一览](/rules/xiangqi/pieces)；学象棋到底有什么好处，研究怎么说，见[下棋对孩子的好处](/benefits-of-chess)。孩子想知道开局头几步怎么走，有一页[象棋开局入门](/openings/xiangqi)，口诀和陷阱都讲了。",
+          en: "Lunar New Year coming up? Our [Lunar New Year activities](/lunar-new-year) page has ideas for families and a ready-made classroom plan. The pieces' names, with pinyin and English, are on [xiangqi pieces](/rules/xiangqi/pieces); what research says chess and xiangqi do for children is on [benefits of chess for kids](/benefits-of-chess). Ready for the first moves? [Xiangqi openings](/openings/xiangqi) explains the old sayings and the common traps.",
         }),
       ],
     },

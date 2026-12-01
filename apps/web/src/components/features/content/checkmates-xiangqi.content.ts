@@ -412,8 +412,8 @@ const checkmatesXiangqiPage = {
       heading: t({ zh: "接着练", en: "Keep practising" }),
       paragraphs: [
         t({
-          zh: "[象棋入门课](/learn/xiangqi?step=drill-1)的最后有三道「一步杀」，接着做做看；然后[和电脑下一盘](/ai)，试着用上今天学的杀法。规则还有不清楚的地方，回到[中国象棋规则](/rules/xiangqi)查一查。",
-          en: "The [xiangqi lesson](/learn/xiangqi?step=drill-1) ends with three mate-in-one drills — try them next. Then [play the computer](/ai) and use today's patterns for real. Unsure about a rule? Look it up in [how to play xiangqi](/rules/xiangqi).",
+          zh: "[象棋入门课](/learn/xiangqi?step=drill-1)的最后有三道「一步杀」，接着做做看；然后[和电脑下一盘](/ai)，试着用上今天学的杀法。规则还有不清楚的地方，回到[中国象棋规则](/rules/xiangqi)查一查。想让一盘棋从头就走得顺，先看[象棋开局入门](/openings/xiangqi)。",
+          en: "The [xiangqi lesson](/learn/xiangqi?step=drill-1) ends with three mate-in-one drills — try them next. Then [play the computer](/ai) and use today's patterns for real. Unsure about a rule? Look it up in [how to play xiangqi](/rules/xiangqi). To get your games off to a good start, read [xiangqi openings](/openings/xiangqi).",
         }),
         t({
           zh: "想看这些杀法在真正的对局里怎么出现？古谱《橘中秘》的[弃马局](/games/xiangqi/juzhongmi-horse-sacrifice)最后用的就是「重炮」；[李智屏对吕钦](/games/xiangqi/li-zhiping-vs-lu-qin)里，红炮借自己的马当炮架将军；[董旭彬对许银川](/games/xiangqi/dong-xubin-vs-xu-yinchuan)的最后，是两个车加一匹马的绝杀。更多见[名局](/games)。",

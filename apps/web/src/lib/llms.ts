@@ -31,10 +31,16 @@ import { fourthBatchAFull, fourthBatchALinks } from "./llms-fourth-a";
 import { fourthBatchBFull, fourthBatchBLinks } from "./llms-fourth-b";
 import { fourthBatchCFull, fourthBatchCLinks } from "./llms-fourth-c";
 import { historyChessFull, historyChessLinks } from "./llms-history-chess";
+import { italianGameFull, italianGameLinks } from "./llms-italian-game";
 import {
   historyXiangqiFull,
   historyXiangqiLinks,
 } from "./llms-history-xiangqi";
+import { strategyFull, strategyLinks } from "./llms-strategy";
+import {
+  openingsXiangqiFull,
+  openingsXiangqiLinks,
+} from "./llms-openings-xiangqi";
 import { wcc2026Full, wcc2026Links } from "./llms-wcc-2026";
 import {
   chessProdigiesFull,
@@ -196,6 +202,9 @@ function pageLinks(locale: AppLocale): string[] {
     ...fourthBatchCLinks(locale).guides,
     ...historyChessLinks(locale),
     ...historyXiangqiLinks(locale),
+    ...strategyLinks(locale),
+    ...italianGameLinks(locale),
+    ...openingsXiangqiLinks(locale),
     ...wcc2026Links(locale),
     ...chessProdigiesLinks(locale),
     ...playersXiangqiLinks(locale),
@@ -735,6 +744,9 @@ function families(locale: AppLocale): string[] {
     ...fourthBatchCFull(locale, colon),
     ...historyChessFull(locale, colon),
     ...historyXiangqiFull(locale, colon),
+    ...strategyFull(locale, colon),
+    ...italianGameFull(locale, colon),
+    ...openingsXiangqiFull(locale, colon),
     ...wcc2026Full(locale, colon),
     ...chessProdigiesFull(locale, colon),
     ...playersXiangqiFull(locale, colon),

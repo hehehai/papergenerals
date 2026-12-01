@@ -13,7 +13,7 @@ const castlingPage = {
   content: {
     meta: {
       title: t({
-        zh: "王车易位规则：5 个条件和长短易位",
+        zh: "王车易位怎么走？图解 5 个条件与长短易位",
         en: "Castling in Chess: Rules and How to Castle",
       }),
       description: t({
@@ -61,10 +61,14 @@ const castlingPage = {
       {
         id: "conditions",
         heading: t({
-          zh: "什么时候可以易位？5 个条件",
+          zh: "王车易位的 5 个条件",
           en: "When can you castle? The 5 conditions",
         }),
         paragraphs: [
+          t({
+            zh: "**速查清单（5 条都要满足才能易位）：**1. 王从开局起没走过；2. 要易位的那个车没走过；3. 王和车之间没有任何棋子；4. 王当前没有被将军；5. 王经过的格子和落脚的格子都没有被对方攻击。",
+            en: "**Quick checklist (all 5 must hold to castle):** 1. The king has not moved yet; 2. That rook has not moved yet; 3. No pieces stand between the king and rook; 4. The king is not in check; 5. The squares the king crosses and lands on are not attacked.",
+          }),
           t({
             zh: "国际棋联的规则（第 3.8.2 条）把条件分成两类。**永远不能再易位**的两种：",
             en: "The FIDE Laws (Article 3.8.2) split the conditions into two kinds. Two things take the right away **for good**:",

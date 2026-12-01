@@ -13,11 +13,11 @@ const cheatSheetPage = {
     meta: {
       title: t({
         zh: "国际象棋一页纸速查表：免费打印 PDF",
-        en: "Chess cheat sheet: printable one-page PDF",
+        en: "Free 1-Page Printable Chess Cheat Sheet PDF",
       }),
       description: t({
         zh: "免费打印的一页纸速查表：国际象棋和中国象棋各一张，每种棋子怎么走、值几分、特殊规则都在一页上，中英文各一份，A4 和 Letter 都有。",
-        en: "Free printable chess cheat sheet: how every piece moves, what it's worth, castling, en passant and promotion on one page. Xiangqi too. A4 or Letter.",
+        en: "Download a free 1-page printable chess cheat sheet PDF: piece moves, point values, castling, en passant & promotion. Xiangqi too, in A4 and US Letter.",
       }),
       ogAlt: t({
         zh: "一页纸速查表：国际象棋和中国象棋规则",

@@ -222,6 +222,21 @@ function AboutComponent() {
                   {link.handle}
                 </DoodleButton>
               ))}
+              <DoodleButton
+                icon={<span className="i-hugeicons-github" />}
+                render={
+                  <a
+                    aria-label="GitHub hehehai/papergenerals"
+                    href="https://github.com/hehehai/papergenerals"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  />
+                }
+                size="sm"
+                tone="plain"
+              >
+                {c.maker.repo}
+              </DoodleButton>
             </div>
           </DoodleCard>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">

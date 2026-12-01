@@ -12,7 +12,7 @@ const enPassantPage = {
   content: {
     meta: {
       title: t({
-        zh: "吃过路兵是什么意思？规则图解和练习",
+        zh: "吃过路兵规则图解：3 个条件和练习",
         en: "En Passant in Chess: The Rule Explained",
       }),
       description: t({
@@ -303,7 +303,7 @@ const enPassantPage = {
       {
         q: t({
           zh: "吃过路兵只能吃兵吗？",
-          en: "Can en passant capture pieces other than pawns?",
+          en: "Can you en passant a knight or other piece?",
         }),
         a: t({
           zh: "是的，只有兵能吃过路兵，也只有刚一步走了两格的兵能被这样吃。",

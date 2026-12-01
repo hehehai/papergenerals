@@ -12,11 +12,11 @@ const printablesPage = {
   content: {
     meta: {
       title: t({
-        zh: "免费打印：象棋纸棋盘、棋子、涂色页和证书",
+        zh: "免费打印下载：象棋纸棋盘 PDF、棋子与涂色页",
         en: "Free printable xiangqi & chess boards",
       }),
       description: t({
-        zh: "免费下载打印：中国象棋和国际象棋的纸棋盘和棋子（Print & Play）、春节版纸象棋、涂色页、空白棋子模板和可以写名字的证书，A4 和 Letter 都有。",
+        zh: "免费下载打印（列印）PDF：中国象棋和国际象棋纸棋盘与棋子、春节版纸象棋、涂色页、空白模板和证书，A4 和 Letter 尺寸都有。",
         en: "Free PDFs: printable xiangqi and chess boards and pieces, a Lunar New Year set, chess coloring pages, blank templates and kids' certificates. A4 or Letter.",
       }),
       ogAlt: t({
@@ -27,12 +27,15 @@ const printablesPage = {
     crumb: t({ zh: "打印资料", en: "Printables" }),
     title: t({ zh: "免费打印资料", en: "Free Printables" }),
     lead: t({
-      zh: "打印出来，剪一剪就能下：中国象棋和国际象棋的**纸棋盘和棋子**、春节版纸象棋、**涂色页**、**空白棋子模板**和可以写名字的**证书**。全部免费，A4 和 Letter（美国信纸）两种尺寸，适合在家和中文学校、课堂里用。",
+      zh: "PDF 免费下载打印（台湾、香港称列印），剪一剪就能下：中国象棋和国际象棋的**纸棋盘和棋子**、春节版纸象棋、**涂色页**、**空白棋子模板**和可以写名字的**证书**。全部免费，A4 和 Letter（美国信纸）两种尺寸，适合在家和中文学校、课堂里用。",
       en: "Print, cut and play: **paper boards and pieces** for xiangqi (Chinese chess) and chess, a Lunar New Year set, **coloring pages**, **blank piece templates** and **certificates** with a space for a name. All free, in A4 and US Letter, for home and the classroom.",
     }),
     toc: t({ zh: "有哪些资料", en: "What's here" }),
     kinds: {
-      play: t({ zh: "纸棋盘和棋子", en: "Boards and pieces" }),
+      play: t({
+        zh: "纸棋盘和棋子（PDF 下载 / 列印）",
+        en: "Boards and pieces",
+      }),
       coloring: t({ zh: "涂色页", en: "Coloring pages" }),
       template: t({ zh: "空白模板", en: "Templates" }),
       certificate: t({ zh: "证书", en: "Certificates" }),

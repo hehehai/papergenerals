@@ -12,7 +12,7 @@ const rulesXiangqiPage = {
     meta: {
       title: t({
         zh: "中国象棋规则：棋盘、七种棋子怎么走、怎么算赢",
-        en: "Xiangqi rules: board, pieces and how to win",
+        en: "How to Play Xiangqi (Chinese Chess): Rules",
       }),
       description: t({
         zh: "给孩子和新手的中国象棋规则：棋盘和九宫、帅仕相马车炮兵怎么走、蹩马腿和塞象眼、将帅不照面、将死和困毙，以及长将、60 回合不吃子怎么判。配图，一页看懂。",
@@ -268,8 +268,8 @@ const rulesXiangqiPage = {
             en: "For all the pieces' names and the board on one page, see [xiangqi pieces](/rules/xiangqi/pieces). The fastest way to learn the rules is to **move the pieces yourself**: our 19-step [xiangqi lesson](/learn/xiangqi) lets you try every piece with two little teachers. Then have a go at the [10 basic checkmates](/checkmates/xiangqi). To watch strong players, the [famous games](/games) page starts with [a 13-move win from a 1632 book](/games/xiangqi/juzhongmi-horse-sacrifice).",
           }),
           t({
-            zh: "准备好了，就[和电脑下一盘](/ai)（有四档难度，可以悔棋），或者回[首页](/)开个房间，把链接发给朋友。会下国际象棋？看看[象棋和国际象棋有什么不一样](/xiangqi-vs-chess)。想知道象棋是怎么来的，读读[中国象棋的历史](/history-of-xiangqi)。",
-            en: "When you feel ready, [play the computer](/ai) (four levels, undo allowed) or open a room on the [home page](/) and send the link to a friend. Already know chess? Read [how xiangqi and chess differ](/xiangqi-vs-chess). Curious where the game came from? Read [the history of xiangqi](/history-of-xiangqi).",
+            zh: "准备好了，就[和电脑下一盘](/ai)（有四档难度，可以悔棋），或者回[首页](/)开个房间，把链接发给朋友。会下国际象棋？看看[象棋和国际象棋有什么不一样](/xiangqi-vs-chess)。想知道象棋是怎么来的，读读[中国象棋的历史](/history-of-xiangqi)。开局头几步怎么走，看[象棋开局入门](/openings/xiangqi)。",
+            en: "When you feel ready, [play the computer](/ai) (four levels, undo allowed) or open a room on the [home page](/) and send the link to a friend. Already know chess? Read [how xiangqi and chess differ](/xiangqi-vs-chess). Curious where the game came from? Read [the history of xiangqi](/history-of-xiangqi). How to play the first few moves is on [xiangqi openings](/openings/xiangqi).",
           }),
           t({
             zh: "带孩子学？看看[少儿象棋入门](/xiangqi-for-kids)，还可以打印一套[纸棋盘和棋子](/printables)在桌上下，或者打印一张[一页纸速查表](/printables/chess-cheat-sheet)放在棋盘旁边；每个子值几分，看[棋子价值](/chess-piece-values)。",
@@ -531,6 +531,16 @@ const rulesXiangqiPage = {
     },
     /** 快问快答 (quick-answers.tsx): only facts this page already states. */
     quick: [
+      {
+        q: t({
+          zh: "中国象棋英文叫什么？",
+          en: "What is Chinese chess called?",
+        }),
+        a: t({
+          zh: "英文通常叫 **Xiangqi**（读音接近 shahng-chee），也常写作 **Chinese chess**。",
+          en: "It is called **Xiangqi** (pronounced roughly “shahng-chee”), or **Chinese chess** in English.",
+        }),
+      },
       {
         q: t({
           zh: "象棋谁先走？",

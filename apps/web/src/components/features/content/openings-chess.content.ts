@@ -93,8 +93,8 @@ const openingsChessPage = {
             en: "“What's the best opening for White?” There's no single answer: the computer rates 1.e4, 1.d4, 1.Nf3 and 1.c4 almost the same, each giving White only a tiny edge. For beginners we recommend the **Italian Game, starting with 1.e4**: the pieces come out quickly, every move has a simple reason, and it practises all three principles.",
           }),
           t({
-            zh: "**意大利开局**是 1.e4 e5 2.Nf3 Nc6 3.Bc4。它是有记录的最古老的开局之一：四百多年前，意大利的波莱里奥（Polerio）、格雷科（Greco）这些棋手就下过、写过它。黑方接着走 3…Bc5，叫做 **Giuoco Piano**，意大利语的意思是「安静的棋」。",
-            en: "The **Italian Game** is 1.e4 e5 2.Nf3 Nc6 3.Bc4. It is one of the oldest recorded openings: Italian masters such as Polerio and Greco were already playing it and writing about it more than 400 years ago. When Black answers 3…Bc5, it's called the **Giuoco Piano**, Italian for “the quiet game”.",
+            zh: "**意大利开局**是 1.e4 e5 2.Nf3 Nc6 3.Bc4。它是有记录的最古老的开局之一：四百多年前，意大利的波莱里奥（Polerio）、格雷科（Greco）这些棋手就下过、写过它。黑方接着走 3…Bc5，叫做 **Giuoco Piano**，意大利语的意思是「安静的棋」。黑方另外几种应法和每种的思路，详见[意大利开局](/openings/chess/italian-game)。",
+            en: "The **Italian Game** is 1.e4 e5 2.Nf3 Nc6 3.Bc4. It is one of the oldest recorded openings: Italian masters such as Polerio and Greco were already playing it and writing about it more than 400 years ago. When Black answers 3…Bc5, it's called the **Giuoco Piano**, Italian for “the quiet game”. For Black's other answers and the plan behind each, see [the Italian Game](/openings/chess/italian-game).",
           }),
           t({
             zh: "下面这条主线走到第 10 步，双方都照着原则下：先出马和象，再易位，然后把子摆到好位置。每一步电脑都认为是好棋（和它自己选的最好着法差不多）。先用棋盘看一遍，再看每一步为什么这样走。",
@@ -131,7 +131,7 @@ const openingsChessPage = {
         }),
         paragraphs: [
           t({
-            zh: "黑方第三步也可以走 3…Nf6（两马防御），这是好棋。可白方接着 4.Ng5，马和象一起打 f7，这时黑方要小心了。正确的应法是 4…d5！5.exd5，然后 **5…Na5**，用马去赶白象。",
+            zh: "黑方第三步也可以走 3…Nf6（双马防御，也叫两马防御），这是好棋。可白方接着 4.Ng5，马和象一起打 f7，这时黑方要小心了。正确的应法是 4…d5！5.exd5，然后 **5…Na5**，用马去赶白象。",
             en: "On move three Black can also play 3…Nf6, the Two Knights Defence — a good move. But after 4.Ng5 the knight and the bishop both hit f7, and Black has to be careful. The right reply is 4…d5! 5.exd5, and then **5…Na5**, chasing the white bishop.",
           }),
           t({
@@ -139,8 +139,8 @@ const openingsChessPage = {
             en: "Many players recapture automatically with **5…Nxd5?** — and walk into it: **6.Nxf7!** The knight takes the f7 pawn and attacks the queen and the rook on h8. After 6…Kxf7 7.Qf3+ Ke6 8.Nc3, Black's king has been dragged into the middle of the board and White's pieces pour in. This is the famous **Fried Liver Attack**.",
           }),
           t({
-            zh: "电脑认为 5…Nxd5 以后白方占优，而 5…Na5 双方差不多。黑王在中间的局面人下起来非常难守，所以常见的说法是：黑方别走 5…Nxd5。想更省心，第三步就走 3…Bc5，根本不给白方这个机会。",
-            en: "The computer says White is better after 5…Nxd5, while after 5…Na5 the game is about level. With the king stuck in the middle, Black's position is very hard to defend over the board, which is why the usual advice is simply: don't play 5…Nxd5. For a quieter life, play 3…Bc5 on move three and the trap never comes up.",
+            zh: "电脑认为 5…Nxd5 以后白方占优，而 5…Na5 双方差不多。黑王在中间的局面人下起来非常难守，所以常见的说法是：黑方别走 5…Nxd5。想更省心，第三步就走 3…Bc5，根本不给白方这个机会。煎肝攻击的来历、黑王该怎么走，详见[意大利开局](/openings/chess/italian-game#fried-liver)。",
+            en: "The computer says White is better after 5…Nxd5, while after 5…Na5 the game is about level. With the king stuck in the middle, Black's position is very hard to defend over the board, which is why the usual advice is simply: don't play 5…Nxd5. For a quieter life, play 3…Bc5 on move three and the trap never comes up. To see where the name comes from and where Black's king should go, read [the Italian Game](/openings/chess/italian-game#fried-liver).",
           }),
           t({
             zh: "这个陷阱也说明：开局里**王的安全最要紧**。黑王一被拖到中间，白方哪怕弃掉一个马、让后早早出来，也很划算。",
@@ -153,8 +153,8 @@ const openingsChessPage = {
         heading: t({ zh: "接下来", en: "What next" }),
         paragraphs: [
           t({
-            zh: "开局下得好，中局就会出现战术机会：去[国际象棋战术入门](/tactics/chess)学双攻、牵制这些招数。想看高手怎么快速出子、惩罚对方的慢棋？看[歌剧院对局](/games/chess/opera-game)，莫菲 17 步就赢了。",
-            en: "A good opening leads to chances in the middlegame: learn forks, pins and the rest on [chess tactics for beginners](/tactics/chess). Want to see fast development punish slow play? Replay [the Opera Game](/games/chess/opera-game), where Morphy wins in 17 moves.",
+            zh: "开局下得好，中局就会出现战术机会：去[国际象棋战术入门](/tactics/chess)学双攻、牵制这些招数；开局走完不知道中局怎么想，可以看[国际象棋怎么赢：新手 10 个好习惯](/chess-strategy-for-beginners)。想看高手怎么快速出子、惩罚对方的慢棋？看[歌剧院对局](/games/chess/opera-game)，莫菲 17 步就赢了。也下中国象棋？看看[象棋开局入门](/openings/xiangqi)。",
+            en: "A good opening leads to chances in the middlegame: learn forks, pins and the rest on [chess tactics for beginners](/tactics/chess), or read [how to win at chess: 10 beginner strategies](/chess-strategy-for-beginners) for what to do once the opening is over. Want to see fast development punish slow play? Replay [the Opera Game](/games/chess/opera-game), where Morphy wins in 17 moves. Play Chinese chess too? See [xiangqi openings for beginners](/openings/xiangqi).",
           }),
           t({
             zh: "刚学会走棋？先把[国际象棋新手教程](/learn/chess)走一遍。想马上试试意大利开局？去[和电脑下一盘](/ai)，执白照着主线走；或者把上面的主线放到最后一步，再点「从这个局面和电脑接着下」，从第 10 步以后接着下（这时轮到黑方，你执黑）。",
@@ -213,7 +213,7 @@ const openingsChessPage = {
       ],
     },
     trapReplayAlt: t({
-      zh: "煎肝攻击的回放棋盘：两马防御里黑方走 5…Nxd5，白方 6.Nxf7 弃马",
+      zh: "煎肝攻击的回放棋盘：双马防御里黑方走 5…Nxd5，白方 6.Nxf7 弃马",
       en: "Replay board of the Fried Liver Attack: Black plays 5…Nxd5 in the Two Knights and White sacrifices with 6.Nxf7",
     }),
     figures: {
@@ -269,7 +269,7 @@ const openingsChessPage = {
       },
       "opening-two-knights": {
         alt: t({
-          zh: "两马防御 4.Ng5 以后：白马和白象都在攻击 f7",
+          zh: "双马防御 4.Ng5 以后：白马和白象都在攻击 f7",
           en: "The Two Knights after 4.Ng5: the white knight and bishop both attack f7",
         }),
         caption: t({
