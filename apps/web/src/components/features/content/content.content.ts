@@ -80,6 +80,13 @@ const contentUi = {
           en: "By {{name}} · main facts checked against at least two sources; where there is only one, we say who said it",
         })
       ),
+      // player / event pages with both historical facts and Stockfish-checked chess
+      historyStockfish: insert(
+        t({
+          zh: "作者 {{name}} · 主要史实对照至少两个来源，棋局和题目用走法生成器与 Stockfish 核对过",
+          en: "By {{name}} · main facts checked against at least two sources; game moves and puzzles checked with our move generator and Stockfish",
+        })
+      ),
     },
     bylinePlain: insert(t({ zh: "作者 {{name}}", en: "By {{name}}" })),
     toc: t({ zh: "这一页讲什么", en: "On this page" }),

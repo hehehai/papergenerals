@@ -67,6 +67,7 @@ import { Route as Char123LocaleChar125appDevStickersRouteImport } from './routes
 import { Route as Char123LocaleChar125appGamesIndexRouteImport } from './routes/{-$locale}/(app)/games/index'
 import { Route as Char123LocaleChar125appLearnIndexRouteImport } from './routes/{-$locale}/(app)/learn/index'
 import { Route as Char123LocaleChar125appLearnVariantRouteImport } from './routes/{-$locale}/(app)/learn/$variant'
+import { Route as Char123LocaleChar125appPlayersChessProdigiesRouteImport } from './routes/{-$locale}/(app)/players/chess-prodigies'
 import { Route as Char123LocaleChar125appPrintablesIndexRouteImport } from './routes/{-$locale}/(app)/printables/index'
 import { Route as Char123LocaleChar125appPrintablesChessCheatSheetRouteImport } from './routes/{-$locale}/(app)/printables/chess-cheat-sheet'
 import { Route as Char123LocaleChar125appuserAccountIndexRouteImport } from './routes/{-$locale}/(app)/(user)/account/index'
@@ -434,6 +435,12 @@ const Char123LocaleChar125appLearnVariantRoute =
     path: '/learn/$variant',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appPlayersChessProdigiesRoute =
+  Char123LocaleChar125appPlayersChessProdigiesRouteImport.update({
+    id: '/players/chess-prodigies',
+    path: '/players/chess-prodigies',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appPrintablesIndexRoute =
   Char123LocaleChar125appPrintablesIndexRouteImport.update({
     id: '/printables/',
@@ -688,6 +695,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/players/chess-prodigies': typeof Char123LocaleChar125appPlayersChessProdigiesRoute
   '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn/': typeof Char123LocaleChar125appLearnIndexRoute
@@ -776,6 +784,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/players/chess-prodigies': typeof Char123LocaleChar125appPlayersChessProdigiesRoute
   '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/games': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/learn': typeof Char123LocaleChar125appLearnIndexRoute
@@ -870,6 +879,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/dev/sets': typeof Char123LocaleChar125appDevSetsRoute
   '/{-$locale}/(app)/dev/stickers': typeof Char123LocaleChar125appDevStickersRoute
   '/{-$locale}/(app)/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
+  '/{-$locale}/(app)/players/chess-prodigies': typeof Char123LocaleChar125appPlayersChessProdigiesRoute
   '/{-$locale}/(app)/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   '/{-$locale}/(app)/games/': typeof Char123LocaleChar125appGamesIndexRoute
   '/{-$locale}/(app)/learn/': typeof Char123LocaleChar125appLearnIndexRoute
@@ -963,6 +973,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/dev/sets'
     | '/{-$locale}/dev/stickers'
     | '/{-$locale}/learn/$variant'
+    | '/{-$locale}/players/chess-prodigies'
     | '/{-$locale}/printables/chess-cheat-sheet'
     | '/{-$locale}/games/'
     | '/{-$locale}/learn/'
@@ -1051,6 +1062,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/dev/sets'
     | '/{-$locale}/dev/stickers'
     | '/{-$locale}/learn/$variant'
+    | '/{-$locale}/players/chess-prodigies'
     | '/{-$locale}/printables/chess-cheat-sheet'
     | '/{-$locale}/games'
     | '/{-$locale}/learn'
@@ -1144,6 +1156,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/dev/sets'
     | '/{-$locale}/(app)/dev/stickers'
     | '/{-$locale}/(app)/learn/$variant'
+    | '/{-$locale}/(app)/players/chess-prodigies'
     | '/{-$locale}/(app)/printables/chess-cheat-sheet'
     | '/{-$locale}/(app)/games/'
     | '/{-$locale}/(app)/learn/'
@@ -1599,6 +1612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appLearnVariantRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/players/chess-prodigies': {
+      id: '/{-$locale}/(app)/players/chess-prodigies'
+      path: '/players/chess-prodigies'
+      fullPath: '/{-$locale}/players/chess-prodigies'
+      preLoaderRoute: typeof Char123LocaleChar125appPlayersChessProdigiesRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/printables/': {
       id: '/{-$locale}/(app)/printables/'
       path: '/printables'
@@ -1892,6 +1912,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appDevSetsRoute: typeof Char123LocaleChar125appDevSetsRoute
   Char123LocaleChar125appDevStickersRoute: typeof Char123LocaleChar125appDevStickersRoute
   Char123LocaleChar125appLearnVariantRoute: typeof Char123LocaleChar125appLearnVariantRoute
+  Char123LocaleChar125appPlayersChessProdigiesRoute: typeof Char123LocaleChar125appPlayersChessProdigiesRoute
   Char123LocaleChar125appPrintablesChessCheatSheetRoute: typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
   Char123LocaleChar125appGamesIndexRoute: typeof Char123LocaleChar125appGamesIndexRoute
   Char123LocaleChar125appLearnIndexRoute: typeof Char123LocaleChar125appLearnIndexRoute
@@ -1975,6 +1996,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appDevStickersRoute,
     Char123LocaleChar125appLearnVariantRoute:
       Char123LocaleChar125appLearnVariantRoute,
+    Char123LocaleChar125appPlayersChessProdigiesRoute:
+      Char123LocaleChar125appPlayersChessProdigiesRoute,
     Char123LocaleChar125appPrintablesChessCheatSheetRoute:
       Char123LocaleChar125appPrintablesChessCheatSheetRoute,
     Char123LocaleChar125appGamesIndexRoute:
