@@ -129,7 +129,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games/chess/game-of-the-century",
-    lastmod: "2026-11-13",
+    lastmod: "2026-12-01",
     changefreq: "yearly",
     priority: 0.6,
     article: { published: "2026-11-06", plies: 82 },
@@ -273,7 +273,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/chess-for-kids",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-11-14" },
@@ -325,7 +325,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/benefits-of-chess",
-    lastmod: "2026-11-17",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-17" },
@@ -400,6 +400,14 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-12-01",
     changefreq: "weekly",
     priority: 0.8,
+    article: { published: "2026-12-01" },
+  },
+  // Players (threads/73.md): chess prodigies & youngest grandmasters.
+  {
+    path: "/players/chess-prodigies",
+    lastmod: "2026-12-01",
+    changefreq: "monthly",
+    priority: 0.7,
     article: { published: "2026-12-01" },
   },
 ];

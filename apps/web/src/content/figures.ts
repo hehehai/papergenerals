@@ -26,6 +26,7 @@ import { KQK_ALL_FIGURES } from "./endgames/king-and-queen";
 import { XIANGQI_PIECES_FIGURES } from "./xiangqi-pieces";
 import { HISTORY_CHESS_FIGURES } from "./history-chess";
 import { WCC2026_FIGURES } from "./players/wcc-2026";
+import { PRODIGY_FIGURES } from "./players/chess-prodigies";
 
 export { FAMOUS_GAMES };
 
@@ -71,6 +72,8 @@ export const ALL_FIGURES: Figure[] = [
   ...HISTORY_CHESS_FIGURES,
   // Players & events (threads/72.md): World Chess Championship 2026 Game 6
   ...WCC2026_FIGURES,
+  // Players (threads/73.md): chess prodigies diagram & two puzzles
+  ...PRODIGY_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>
