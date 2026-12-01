@@ -1175,6 +1175,60 @@
     "height": 600,
     "hash": "48f111b8f1c67c13"
   },
+  "strategy-hanging": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "361ae9e52858ac9b"
+  },
+  "strategy-knight-center": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ac3eba92c772ae9f"
+  },
+  "strategy-knight-rim": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "75f16ff24c156326"
+  },
+  "strategy-pawn-attack": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "1f939366b483b2a2"
+  },
+  "strategy-trade": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "3a9fc8b5210b1d68"
+  },
+  "strategy-try-fork": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "495da2f43167818e"
+  },
+  "strategy-try-free": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "0adfd657c26d5984"
+  },
+  "strategy-try-team": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ec7578447c19a9b3"
+  },
+  "strategy-try-threat": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4a93f5a3aad30d93"
+  },
   "tactic-discovered-attack": {
     "variant": "chess",
     "width": 600,

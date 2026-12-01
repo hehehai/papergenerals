@@ -32,6 +32,7 @@ import { Route as Char123LocaleChar125appAboutRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125appBenefitsOfChessRouteImport } from './routes/{-$locale}/(app)/benefits-of-chess'
 import { Route as Char123LocaleChar125appChessForKidsRouteImport } from './routes/{-$locale}/(app)/chess-for-kids'
 import { Route as Char123LocaleChar125appChessPieceValuesRouteImport } from './routes/{-$locale}/(app)/chess-piece-values'
+import { Route as Char123LocaleChar125appChessStrategyForBeginnersRouteImport } from './routes/{-$locale}/(app)/chess-strategy-for-beginners'
 import { Route as Char123LocaleChar125appChessTermsRouteImport } from './routes/{-$locale}/(app)/chess-terms'
 import { Route as Char123LocaleChar125appFaqRouteImport } from './routes/{-$locale}/(app)/faq'
 import { Route as Char123LocaleChar125appForParentsRouteImport } from './routes/{-$locale}/(app)/for-parents'
@@ -222,6 +223,12 @@ const Char123LocaleChar125appChessPieceValuesRoute =
   Char123LocaleChar125appChessPieceValuesRouteImport.update({
     id: '/chess-piece-values',
     path: '/chess-piece-values',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
+const Char123LocaleChar125appChessStrategyForBeginnersRoute =
+  Char123LocaleChar125appChessStrategyForBeginnersRouteImport.update({
+    id: '/chess-strategy-for-beginners',
+    path: '/chess-strategy-for-beginners',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
 const Char123LocaleChar125appChessTermsRoute =
@@ -653,6 +660,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/benefits-of-chess': typeof Char123LocaleChar125appBenefitsOfChessRoute
   '/{-$locale}/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
   '/{-$locale}/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
+  '/{-$locale}/chess-strategy-for-beginners': typeof Char123LocaleChar125appChessStrategyForBeginnersRoute
   '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
@@ -743,6 +751,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/benefits-of-chess': typeof Char123LocaleChar125appBenefitsOfChessRoute
   '/{-$locale}/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
   '/{-$locale}/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
+  '/{-$locale}/chess-strategy-for-beginners': typeof Char123LocaleChar125appChessStrategyForBeginnersRoute
   '/{-$locale}/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/for-parents': typeof Char123LocaleChar125appForParentsRoute
@@ -835,6 +844,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/benefits-of-chess': typeof Char123LocaleChar125appBenefitsOfChessRoute
   '/{-$locale}/(app)/chess-for-kids': typeof Char123LocaleChar125appChessForKidsRoute
   '/{-$locale}/(app)/chess-piece-values': typeof Char123LocaleChar125appChessPieceValuesRoute
+  '/{-$locale}/(app)/chess-strategy-for-beginners': typeof Char123LocaleChar125appChessStrategyForBeginnersRoute
   '/{-$locale}/(app)/chess-terms': typeof Char123LocaleChar125appChessTermsRoute
   '/{-$locale}/(app)/faq': typeof Char123LocaleChar125appFaqRoute
   '/{-$locale}/(app)/for-parents': typeof Char123LocaleChar125appForParentsRoute
@@ -928,6 +938,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/benefits-of-chess'
     | '/{-$locale}/chess-for-kids'
     | '/{-$locale}/chess-piece-values'
+    | '/{-$locale}/chess-strategy-for-beginners'
     | '/{-$locale}/chess-terms'
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
@@ -1018,6 +1029,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/benefits-of-chess'
     | '/{-$locale}/chess-for-kids'
     | '/{-$locale}/chess-piece-values'
+    | '/{-$locale}/chess-strategy-for-beginners'
     | '/{-$locale}/chess-terms'
     | '/{-$locale}/faq'
     | '/{-$locale}/for-parents'
@@ -1109,6 +1121,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/benefits-of-chess'
     | '/{-$locale}/(app)/chess-for-kids'
     | '/{-$locale}/(app)/chess-piece-values'
+    | '/{-$locale}/(app)/chess-strategy-for-beginners'
     | '/{-$locale}/(app)/chess-terms'
     | '/{-$locale}/(app)/faq'
     | '/{-$locale}/(app)/for-parents'
@@ -1352,6 +1365,13 @@ declare module '@tanstack/react-router' {
       path: '/chess-piece-values'
       fullPath: '/{-$locale}/chess-piece-values'
       preLoaderRoute: typeof Char123LocaleChar125appChessPieceValuesRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
+    '/{-$locale}/(app)/chess-strategy-for-beginners': {
+      id: '/{-$locale}/(app)/chess-strategy-for-beginners'
+      path: '/chess-strategy-for-beginners'
+      fullPath: '/{-$locale}/chess-strategy-for-beginners'
+      preLoaderRoute: typeof Char123LocaleChar125appChessStrategyForBeginnersRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
     '/{-$locale}/(app)/chess-terms': {
@@ -1867,6 +1887,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appBenefitsOfChessRoute: typeof Char123LocaleChar125appBenefitsOfChessRoute
   Char123LocaleChar125appChessForKidsRoute: typeof Char123LocaleChar125appChessForKidsRoute
   Char123LocaleChar125appChessPieceValuesRoute: typeof Char123LocaleChar125appChessPieceValuesRoute
+  Char123LocaleChar125appChessStrategyForBeginnersRoute: typeof Char123LocaleChar125appChessStrategyForBeginnersRoute
   Char123LocaleChar125appChessTermsRoute: typeof Char123LocaleChar125appChessTermsRoute
   Char123LocaleChar125appFaqRoute: typeof Char123LocaleChar125appFaqRoute
   Char123LocaleChar125appForParentsRoute: typeof Char123LocaleChar125appForParentsRoute
@@ -1935,6 +1956,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appChessForKidsRoute,
     Char123LocaleChar125appChessPieceValuesRoute:
       Char123LocaleChar125appChessPieceValuesRoute,
+    Char123LocaleChar125appChessStrategyForBeginnersRoute:
+      Char123LocaleChar125appChessStrategyForBeginnersRoute,
     Char123LocaleChar125appChessTermsRoute:
       Char123LocaleChar125appChessTermsRoute,
     Char123LocaleChar125appFaqRoute: Char123LocaleChar125appFaqRoute,

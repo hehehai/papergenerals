@@ -532,6 +532,10 @@ const pieceValuesPage = {
             zh: "看不懂「得半子」「轻子」这些词？查[国际象棋术语中英对照](/chess-terms)。",
             en: "Puzzled by words like “minor piece” or “the exchange”? Look them up in our [chess terms glossary](/chess-terms).",
           }),
+          t({
+            zh: "不白送子、领先了就兑子，是新手最先该养成的两个好习惯，其余几条见[国际象棋怎么赢](/chess-strategy-for-beginners)。",
+            en: "Not giving pieces away, and trading when you're ahead, are two of the first habits every beginner should learn; the rest are in [how to win at chess](/chess-strategy-for-beginners).",
+          }),
         ],
       },
     ],

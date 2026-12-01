@@ -270,6 +270,10 @@ const chessForKidsPage = {
           en: "**Learn to win pieces**: read about [tactics](/tactics/chess) and [the fork](/tactics/chess/fork), and use the [piece values](/chess-piece-values) to judge trades.",
         }),
         t({
+          zh: "**学会多赢棋**：[国际象棋怎么赢](/chess-strategy-for-beginners)里有 10 个好习惯，还有一张可以打印的「走棋前想三件事」小卡片。",
+          en: "**Win more games**: [how to win at chess](/chess-strategy-for-beginners) has 10 good habits and a printable card of three questions to ask before every move.",
+        }),
+        t({
           zh: "**天天练一点**：[每日一题](/puzzles)每天一道，做对了会记下连续天数。",
           en: "**A little every day**: one [daily puzzle](/puzzles) a day, with a streak to keep.",
         }),

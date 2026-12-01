@@ -351,6 +351,10 @@ const tacticsChessPage = {
           zh: "刚学会走棋？先把[国际象棋新手教程](/learn/chess)走一遍，再回来看战术。想知道开局怎么下才不容易中招？看[国际象棋开局入门](/openings/chess)。也会下中国象棋？象棋里也有「捉双」，[象棋基本杀法](/checkmates/xiangqi)里的马后炮也是几个子一起配合。",
           en: "Just learned the moves? Take the [chess lessons](/learn/chess) first, then come back for tactics. Want an opening that keeps you out of trouble? See [chess openings for beginners](/openings/chess). Playing xiangqi too? Chinese chess has forks as well, and its [basic checkmates](/checkmates/xiangqi) are all about teamwork.",
         }),
+        t({
+          zh: "战术之外，怎样一盘一盘地多赢棋？看[国际象棋怎么赢：给新手的 10 个好习惯](/chess-strategy-for-beginners)。",
+          en: "Beyond tactics, how do you win more games? See [how to win at chess: 10 strategies for beginners](/chess-strategy-for-beginners).",
+        }),
       ],
     },
   },
