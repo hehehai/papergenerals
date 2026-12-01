@@ -33,6 +33,7 @@ export type Byline =
   | "puzzles"
   | "research"
   | "history"
+  | "playersXiangqi"
   | "plain";
 
 export interface Crumb {

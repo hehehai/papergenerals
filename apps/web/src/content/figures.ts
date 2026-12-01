@@ -25,6 +25,7 @@ import { LINE_FIGURES } from "./tactics/lines";
 import { KQK_ALL_FIGURES } from "./endgames/king-and-queen";
 import { XIANGQI_PIECES_FIGURES } from "./xiangqi-pieces";
 import { HISTORY_CHESS_FIGURES } from "./history-chess";
+import { XIANGQI_MASTERS_FIGURES } from "./xiangqi-masters";
 
 export { FAMOUS_GAMES };
 
@@ -68,6 +69,8 @@ export const ALL_FIGURES: Figure[] = [
   ...XIANGQI_PIECES_FIGURES,
   // History (threads/57.md): old vs new queen and bishop, the 1475 mate
   ...HISTORY_CHESS_FIGURES,
+  // Players (threads/74.md): xiangqi masters puzzles
+  ...XIANGQI_MASTERS_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

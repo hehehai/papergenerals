@@ -80,6 +80,13 @@ const contentUi = {
           en: "By {{name}} · main facts checked against at least two sources; where there is only one, we say who said it",
         })
       ),
+      // players pages (xiangqi masters): facts checked against two sources + game/puzzles with Pikafish
+      playersXiangqi: insert(
+        t({
+          zh: "作者 {{name}} · 人物与赛事史实对照过至少两个来源，棋局与题目用走法生成器和 Pikafish 核对过",
+          en: "By {{name}} · facts checked against at least two sources; game and puzzles checked with our move generator and Pikafish",
+        })
+      ),
     },
     bylinePlain: insert(t({ zh: "作者 {{name}}", en: "By {{name}}" })),
     toc: t({ zh: "这一页讲什么", en: "On this page" }),

@@ -1403,6 +1403,18 @@
     "height": 640,
     "hash": "44f34c4cb7f8e17f"
   },
+  "xiangqi-masters-double-cannon": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "4ad128b6eb98215b"
+  },
+  "xiangqi-masters-horse-chariot": {
+    "variant": "xiangqi",
+    "width": 550,
+    "height": 640,
+    "hash": "dacca3cc30c7d584"
+  },
   "xiangqi-palace": {
     "variant": "xiangqi",
     "width": 550,
