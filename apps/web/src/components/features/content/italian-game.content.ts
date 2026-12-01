@@ -288,8 +288,8 @@ const italianGamePage = {
         heading: t({ zh: "接下来", en: "What next" }),
         paragraphs: [
           t({
-            zh: "开局里藏着很多战术：煎肝攻击用的是[双攻](/tactics/chess/fork)，d5 的马被[牵制](/tactics/chess/pin)。去[国际象棋战术入门](/tactics/chess)把这些招数都学一遍；另一个有名的开局陷阱是[勒加尔陷阱](/games/chess/legal-trap)。拿不准一个子值多少，就看[子力价值](/chess-piece-values)。",
-            en: "Openings are full of tactics: the Fried Liver uses a [fork](/tactics/chess/fork), and the knight on d5 is [pinned](/tactics/chess/pin). Learn them all on [chess tactics for beginners](/tactics/chess); another famous opening trap is [Légal's trap](/games/chess/legal-trap). Not sure what a piece is worth? See [chess piece values](/chess-piece-values).",
+            zh: "开局里藏着很多战术：煎肝攻击用的是[双攻](/tactics/chess/fork)，d5 的马被[牵制](/tactics/chess/pin)。去[国际象棋战术入门](/tactics/chess)把这些招数都学一遍；开局走完不知道下一步怎么想，可以看[国际象棋怎么赢：新手 10 个好习惯](/chess-strategy-for-beginners)。另一个有名的开局陷阱是[勒加尔陷阱](/games/chess/legal-trap)。拿不准一个子值多少，就看[子力价值](/chess-piece-values)。",
+            en: "Openings are full of tactics: the Fried Liver uses a [fork](/tactics/chess/fork), and the knight on d5 is [pinned](/tactics/chess/pin). Learn them all on [chess tactics for beginners](/tactics/chess), or read [how to win at chess: 10 beginner strategies](/chess-strategy-for-beginners) for what to do after the opening. Another famous opening trap is [Légal's trap](/games/chess/legal-trap). Not sure what a piece is worth? See [chess piece values](/chess-piece-values).",
           }),
           t({
             zh: "想马上试试意大利开局？去[和电脑下一盘](/ai)，执白照着 1.e4、2.Nf3、3.Bc4 走；或者在上面任何一个棋盘下面点「从这个局面和电脑接着下」。每天还可以做一道[每日一题](/puzzles)。刚学走棋的，先上[国际象棋入门课](/learn/chess)，[王车易位](/rules/chess/castling)还不熟的，也可以先看看。",

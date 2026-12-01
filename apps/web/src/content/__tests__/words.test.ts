@@ -383,13 +383,6 @@ const STEPS: Record<string, Set<string>> = {
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
 };
 const PAGES = new Set(SEO_PAGES.map((p) => p.path));
-/**
- * 第五批 (threads/62.md): pages of the same batch written in parallel
- * branches (/openings/chess/italian-game). Temporary: remove once the
- * batch is merged and the pages are in SEO_PAGES.
- */
-const SAME_BATCH = new Set(["/openings/chess/italian-game"]);
-
 describe.each(Object.entries(DICTS))("%s", (_, dict) => {
   const pairs = texts(dict.content);
 
@@ -399,7 +392,6 @@ describe.each(Object.entries(DICTS))("%s", (_, dict) => {
         if (href.startsWith("https://") || href.startsWith("mailto:")) continue;
         const [rest = "", hash] = href.split("#");
         const [path = "", query] = rest.split("?");
-        if (SAME_BATCH.has(path) && !PAGES.has(path)) continue;
         expect(PAGES.has(path), href).toBe(true);
         if (hash) expect(ANCHORS[path]?.has(hash), href).toBe(true);
         const step = new URLSearchParams(query).get("step");

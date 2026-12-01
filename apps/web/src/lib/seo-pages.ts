@@ -251,7 +251,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/openings/chess",
-    lastmod: "2026-11-23",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-14" },
