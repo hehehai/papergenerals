@@ -1361,6 +1361,18 @@
     "height": 600,
     "hash": "662eed94b4f54eea"
   },
+  "wcc2026-g6-sacrifice": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "ba24b8918c326137"
+  },
+  "wcc2026-g6-try": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "96d3d5dbfd6b43e5"
+  },
   "wo-cao-ma": {
     "variant": "xiangqi",
     "width": 550,

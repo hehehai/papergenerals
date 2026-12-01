@@ -163,6 +163,10 @@ const gamesPage = {
             zh: "**还想看更老的棋？**目前已知最早按今天的规则下的一盘棋，是大约 1475 年写在一首西班牙诗里的，可以在[国际象棋的历史](/history-of-chess#mad-queen)里回放。",
             en: "**Want an even older game?** The oldest known game played with today's queen and bishop was written into a Spanish poem around 1475; you can replay it on [the history of chess](/history-of-chess#mad-queen).",
           }),
+          t({
+            zh: "**想看正在进行的新名局？**[2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)里可以回放辛达罗夫第 6 局 25 回合精彩弃车取胜的完整棋谱。",
+            en: "**Want a brand-new championship classic?** Our [2026 World Chess Championship](/players/world-chess-championship-2026) guide includes the full interactive replay of Javokhir Sindarov's 25-move Game 6 rook sacrifice.",
+          }),
         ],
       },
       {
