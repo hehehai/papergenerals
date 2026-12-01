@@ -32,7 +32,10 @@ const printablesPage = {
     }),
     toc: t({ zh: "有哪些资料", en: "What's here" }),
     kinds: {
-      play: t({ zh: "纸棋盘和棋子（PDF 下载 / 列印）", en: "Boards and pieces" }),
+      play: t({
+        zh: "纸棋盘和棋子（PDF 下载 / 列印）",
+        en: "Boards and pieces",
+      }),
       coloring: t({ zh: "涂色页", en: "Coloring pages" }),
       template: t({ zh: "空白模板", en: "Templates" }),
       certificate: t({ zh: "证书", en: "Certificates" }),
