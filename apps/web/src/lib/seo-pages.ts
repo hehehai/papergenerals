@@ -114,7 +114,7 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/games",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     collection: { published: "2026-11-06", of: "games" },
@@ -389,10 +389,18 @@ export const SEO_PAGES: SeoPage[] = [
   // History (threads/57.md): the history of chess.
   {
     path: "/history-of-chess",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-11-18" },
+  },
+  // Players & events (threads/72.md): World Chess Championship 2026.
+  {
+    path: "/players/world-chess-championship-2026",
+    lastmod: "2026-12-01",
+    changefreq: "weekly",
+    priority: 0.8,
+    article: { published: "2026-12-01" },
   },
 ];
 

@@ -46,6 +46,7 @@ import xiangqiPieces from "@/components/features/content/xiangqi-pieces.content"
 import benefitsOfChess from "@/components/features/content/benefits-of-chess.content";
 import historyChess from "@/components/features/content/history-chess.content";
 import historyXiangqi from "@/components/features/content/history-xiangqi.content";
+import wcc2026 from "@/components/features/content/wcc-2026.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -125,6 +126,8 @@ const DICTS = {
   historyChess,
   // 象棋历史 (threads/58.md)
   historyXiangqi,
+  // Players & events (threads/72.md)
+  wcc2026,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -343,11 +346,27 @@ ANCHORS["/history-of-xiangqi"] = new Set([
   "next",
   ...historyXiangqi.content.fun.items.map((i) => i.id),
 ]);
+// Players & events (threads/72.md)
+ANCHORS["/players/world-chess-championship-2026"] = new Set([
+  "scoreboard",
+  "how-it-works",
+  "players",
+  "game-6",
+  "try-it",
+  "quick-answers",
+  "sources",
+  "next",
+]);
+/**
+ * Temporary exception while parallel batch threads are still open (threads/72.md):
+ * /players/chess-prodigies is written in a sibling thread; remove once merged.
+ */
+const PENDING_PAGES = new Set(["/players/chess-prodigies"]);
 const STEPS: Record<string, Set<string>> = {
   "/learn/xiangqi": new Set(XIANGQI_COURSE.steps.map((s) => s.id)),
   "/learn/chess": new Set(CHESS_COURSE.steps.map((s) => s.id)),
 };
-const PAGES = new Set(SEO_PAGES.map((p) => p.path));
+const PAGES = new Set([...SEO_PAGES.map((p) => p.path), ...PENDING_PAGES]);
 
 describe.each(Object.entries(DICTS))("%s", (_, dict) => {
   const pairs = texts(dict.content);

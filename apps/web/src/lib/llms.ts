@@ -35,6 +35,7 @@ import {
   historyXiangqiFull,
   historyXiangqiLinks,
 } from "./llms-history-xiangqi";
+import { wcc2026Full, wcc2026Links } from "./llms-wcc-2026";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -187,6 +188,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...fourthBatchCLinks(locale).guides,
     ...historyChessLinks(locale),
     ...historyXiangqiLinks(locale),
+    ...wcc2026Links(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -723,6 +725,7 @@ function families(locale: AppLocale): string[] {
     ...fourthBatchCFull(locale, colon),
     ...historyChessFull(locale, colon),
     ...historyXiangqiFull(locale, colon),
+    ...wcc2026Full(locale, colon),
   ];
 }
 
