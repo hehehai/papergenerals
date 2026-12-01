@@ -13,7 +13,7 @@ const pieceValuesPage = {
     meta: {
       title: t({
         zh: "棋子价值：国际象棋和中国象棋各值几分",
-        en: "Chess piece values: points for each piece",
+        en: "Chess Piece Values (1-3-3-5-9) Explained",
       }),
       description: t({
         zh: "国际象棋的兵、马、象、车、后各值几分？中国象棋的车、马、炮呢？一张表讲清两种棋的子力价值和出处，附「这样换划不划算」小练习。",
@@ -119,6 +119,16 @@ const pieceValuesPage = {
         },
         {
           q: t({
+            zh: "国际象棋的马值几分？",
+            en: "How many points is a knight (horse) worth in chess?",
+          }),
+          a: t({
+            zh: "通常算 **3 分**，和象一样。马是唯一能跳过别的子的棋子，在棋盘中间最多可以控制 8 个格子。",
+            en: "**3 points** — the same as a bishop. The knight (often called a horse by beginners) is the only piece that can jump over others, and from the centre of the board it reaches up to 8 squares.",
+          }),
+        },
+        {
+          q: t({
             zh: "马和象哪个更值钱？",
             en: "Is a bishop or a knight worth more?",
           }),
@@ -152,7 +162,7 @@ const pieceValuesPage = {
     xiangqi: {
       heading: t({
         zh: "中国象棋：车 9，马炮 4，士相 2，兵 1",
-        en: "Xiangqi: chariot 9, horse and cannon 4, advisor and elephant 2, soldier 1",
+        en: "Chinese Chess (Xiangqi) Piece Values",
       }),
       caption: t({
         zh: "中国象棋棋子的常见分值（没过河的兵 = 1）",

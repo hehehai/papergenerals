@@ -303,12 +303,22 @@ const promotionPage = {
       },
       {
         q: t({
-          zh: "什么是低升变？",
-          en: "What is underpromotion?",
+          zh: "为什么要升变成马或车，而不是后？",
+          en: "Why would you promote a pawn to a knight or rook instead of a queen?",
         }),
         a: t({
-          zh: "升变成车、象或马，而不是后。常见的原因有两个：变马能一下子将军加捉子，或者变后会逼和。",
-          en: "Promoting to a rook, bishop or knight instead of a queen — usually because a knight gives a check-and-fork, or because a queen would stalemate.",
+          zh: "这叫低升变，常见的原因有两个：变马能一下子将军加捉子，或者变后会逼和。",
+          en: "This is called underpromotion — usually because a knight gives a check-and-fork, or because a queen would cause stalemate.",
+        }),
+      },
+      {
+        q: t({
+          zh: "兵升变以后轮到谁走？",
+          en: "After pawn promotion, whose turn is it?",
+        }),
+        a: t({
+          zh: "轮到对方走。升变和兵走到底线合起来算你这一步，选好新子之后立刻换对方行棋。",
+          en: "Your opponent's turn. Moving the pawn to the last row and choosing the new piece count together as one move, so play passes straight to the other side.",
         }),
       },
       {

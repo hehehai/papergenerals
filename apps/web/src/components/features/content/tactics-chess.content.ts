@@ -15,7 +15,7 @@ const tacticsChessPage = {
     meta: {
       title: t({
         zh: "国际象棋战术入门：双攻、牵制等 7 招",
-        en: "Chess Tactics for Beginners: 7 Tricks to Know",
+        en: "Chess Tactics for Beginners: 7 Key Tricks",
       }),
       description: t({
         zh: "孩子和新手必会的 7 种国际象棋战术：双攻、牵制、串击、闪击、双将、消除保护、困子。每种一张图、几句讲解和一道「试一试」，做完还能去每日一题接着练。",

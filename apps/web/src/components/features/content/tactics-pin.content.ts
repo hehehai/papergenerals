@@ -15,7 +15,7 @@ const tacticsPinPage = {
   content: {
     meta: {
       title: t({
-        zh: "国际象棋牵制（钉住）是什么？5 道练习",
+        zh: "国际象棋牵制（Pin/钉住）是什么意思？附练习",
         en: "Pin in Chess: Absolute & Relative Pins",
       }),
       description: t({
@@ -270,11 +270,11 @@ const tacticsPinPage = {
     quick: [
       {
         q: t({
-          zh: "牵制和钉住是一回事吗？",
+          zh: "国际象棋里的 Pin（牵制 / 钉住）是什么意思？",
           en: "What does it mean when a piece is pinned?",
         }),
         a: t({
-          zh: "是。牵制和钉住是同一种战术的两个叫法，英文都叫 pin。",
+          zh: "Pin 就是牵制（也叫钉住）：你的象、车或后隔着对方一个子，对准后面更值钱的子（通常是王），让前面那个子不能走或不敢走。",
           en: "It's stuck in front of a more valuable piece on the same line. With the king behind, moving off the line is against the rules; with anything else behind, moving loses that piece.",
         }),
       },
