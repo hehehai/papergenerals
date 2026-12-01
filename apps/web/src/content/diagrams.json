@@ -953,6 +953,24 @@
     "height": 600,
     "hash": "79f354996d2b2ae0"
   },
+  "prodigies-carlsen-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "4e7edc5b7e6d8fc9"
+  },
+  "prodigies-carlsen-ng6": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "9ff49e96ed2e33e7"
+  },
+  "prodigies-polgar-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "86a45f4f9f390813"
+  },
   "promotion-capture": {
     "variant": "chess",
     "width": 600,
