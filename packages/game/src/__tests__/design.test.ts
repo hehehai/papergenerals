@@ -472,6 +472,19 @@ describe("built-in character art", () => {
 });
 
 describe("piece sets", () => {
+  it("defaults to still idle animation while staying compatible with saved sway sets", () => {
+    expect(DEFAULT_PIECE_ANIM).toEqual({
+      idle: "still",
+      capture: "scribble",
+    });
+    expect(
+      normalizePieceSet({
+        pieces: {},
+        anim: { idle: "sway", capture: "scribble" },
+      })?.anim
+    ).toEqual({ idle: "sway", capture: "scribble" });
+  });
+
   it("migrates the legacy flat record", () => {
     const r = pieceSetDesignsSchema.safeParse({ N: legacyDesign });
     expect(r.success).toBe(true);

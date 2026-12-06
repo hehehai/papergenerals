@@ -83,23 +83,33 @@ describe("画质 rules", () => {
     expect(medianFrameMs([16, 17, 16, 17, 18, 16, 17, 5000, 16])).toBe(16.5);
   });
 
-  it("profiles: high is what the board always did; reduced motion stills the lines", () => {
+  it("profiles: boil is off by default across all tiers; reduced motion stops idle and pulse", () => {
     const high = qualityProfile("high");
     expect(high).toMatchObject({
       maxDpr: { game: 1.25, other: 1.5 },
       antialias: true,
       shadowMap: 1024,
       paperPx: 96,
-      boilMs: 125,
+      boilMs: 0,
+      livelyFps: 15,
+    });
+    expect(qualityProfile("mid")).toMatchObject({
+      boilMs: 0,
+      livelyFps: 15,
+      anisotropy: 4,
     });
     expect(qualityProfile("low")).toMatchObject({
       shadowMap: 0,
       antialias: false,
+      boilMs: 0,
       idleFps: 0,
+      livelyFps: 15,
+      anisotropy: 2,
     });
     expect(qualityProfile("mid", true)).toMatchObject({
       boilMs: 0,
       idleFps: 0,
+      livelyFps: 0,
     });
     expect(lowerTier("high", "low")).toBe("low");
     expect(lowerTier("2d", "mid")).toBe("2d");

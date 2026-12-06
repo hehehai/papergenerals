@@ -19,8 +19,15 @@ import { buildPieceFigure, buildStickers } from "./decor3d";
 import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
 import { hasSketchPaperArt } from "./paper3d";
 import { sketchKey } from "./sketch-cutout";
-import { animDue, idleFps, idleSleep } from "./board/frame-policy";
 import { idlePose } from "./piece-anim";
+
+const PREVIEW_IDLE_FPS: Record<IdleAnim, number> = {
+  still: 0,
+  sway: 15,
+  breathe: 20,
+  bounce: 30,
+};
+const IDLE_SLEEP_MS = 60_000;
 import { SceneLoop } from "./scene-loop";
 import { TweenQueue } from "./tween-queue";
 import { disposeScene } from "./dispose-scene";
@@ -364,10 +371,11 @@ export class PiecePreview {
       this.autoRotate && !this.reducedMotion && now > this.pausedUntil;
     const active =
       tweening || this.tweens.size > 0 || rotating || this.dragX !== null;
-    const fps = this.sleeping ? 0 : idleFps([effectiveIdle], 1);
-    if (!active && !this.dirty && !animDue(now, this.lastRender, fps)) {
-      return idleSleep(now, 0, this.lastRender, fps, 0);
-    }
+    const fps = this.sleeping ? 0 : PREVIEW_IDLE_FPS[effectiveIdle];
+    const animReady = fps > 0 && now - this.lastRender >= 1000 / fps - 4;
+    const sleep = () =>
+      fps > 0 ? Math.max(0, this.lastRender + 1000 / fps - now) : IDLE_SLEEP_MS;
+    if (!active && !this.dirty && !animReady) return sleep();
     if (rotating) {
       this.spin += 0.012;
       if (this.paper) {
@@ -391,7 +399,7 @@ export class PiecePreview {
     this.dirty = false;
     this.lastRender = now;
     this.renderer.render(this.scene, this.camera);
-    return active ? 0 : idleSleep(now, 0, this.lastRender, fps, 0);
+    return active ? 0 : sleep();
   };
 }
 

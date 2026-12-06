@@ -1,13 +1,22 @@
+import * as THREE from "three";
 import { describe, expect, it } from "vite-plus/test";
-import { createGame, gameFromMoves, type Move } from "@papergenerals/game";
+import {
+  createGame,
+  DEFAULT_PIECE_ANIM,
+  gameFromMoves,
+  type Move,
+} from "@papergenerals/game";
+import { boardGeometry } from "../board-geometry";
 import {
   animDue,
   BOIL_MS,
   boilDue,
+  IDLE_FOREVER_MS,
   idleFps,
   idleSleep,
 } from "../board/frame-policy";
 import { moveChanges } from "../board/move-diff";
+import { BoardPieces } from "../board/pieces";
 
 const mv = (fx: number, fy: number, tx: number, ty: number): Move => ({
   from: [fx, fy],
@@ -22,7 +31,8 @@ describe("frame policy (on-demand rendering)", () => {
     expect(idleFps(["breathe", "sway"], 0)).toBe(0);
   });
 
-  it("the lines boil every 125 ms", () => {
+  it("boilDue is always false when boilMs is 0 (default)", () => {
+    expect(boilDue(1000, 0, 0)).toBe(false);
     expect(boilDue(1000, 1000 - BOIL_MS + 1)).toBe(false);
     expect(boilDue(1000, 1000 - BOIL_MS)).toBe(true);
   });
@@ -33,12 +43,40 @@ describe("frame policy (on-demand rendering)", () => {
     expect(animDue(1000, 0, 0)).toBe(false);
   });
 
-  it("sleeps until the next boil or animation frame", () => {
+  it("sleeps forever (0 FPS) when boilMs is 0 and idle fps is 0", () => {
+    expect(idleSleep(1000, 950, 950, 0, 0)).toBe(IDLE_FOREVER_MS);
     // boil only: next boil 125 ms after the last
     expect(idleSleep(1000, 950, 950, 0)).toBe(75);
     // 15 fps: next frame 66.7 ms after the last render
     expect(idleSleep(1000, 990, 950, 15)).toBeCloseTo(16.7, 1);
     expect(idleSleep(1000, 0, 0, 0)).toBe(0);
+  });
+});
+
+describe("BoardPieces idle policy", () => {
+  it("classic pieces (null designs) stay still at 0 fps; custom idle sets still animate", () => {
+    const world = new THREE.Group();
+    const pieces = new BoardPieces(world, () => boardGeometry("chess"), {
+      changed: () => undefined,
+      newMaterials: () => undefined,
+    });
+    expect(DEFAULT_PIECE_ANIM.idle).toBe("still");
+    expect(pieces.idleAnim("r")).toBe("still");
+    expect(pieces.idleAnim("b")).toBe("still");
+    expect(pieces.idleFps()).toBe(0);
+
+    // Custom set with explicit sway is respected while classic side stays still
+    pieces.setDesigns({
+      r: { pieces: {}, anim: { idle: "sway", capture: "scribble" } },
+      b: null,
+    });
+    expect(pieces.idleAnim("r")).toBe("sway");
+    expect(pieces.idleAnim("b")).toBe("still");
+
+    // idleCap = 0 (low quality / reduced motion) forces still
+    pieces.idleCap = 0;
+    expect(pieces.idleAnim("r")).toBe("still");
+    pieces.dispose();
   });
 });
 
