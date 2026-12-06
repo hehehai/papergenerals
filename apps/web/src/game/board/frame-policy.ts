@@ -1,18 +1,17 @@
 /**
- * On-demand rendering (docs/性能.md §3.4). A board where nothing moves still
- * "boils" (the pencil lines jitter 8 times a second) and its pieces idle
- * (sway, breathe, bounce): it is redrawn at the boil rate or at the rate
- * its idle animation needs to look smooth (sway / breathe move well under a
- * pixel per frame at these rates), instead of at the display rate. Moves,
- * captures, the camera moving, a piece lifting or a finger on the board run
- * at the display rate.
+ * On-demand rendering (docs/性能.md §3.4). A still board with default "still"
+ * pieces sleeps at 0 FPS (IDLE_FOREVER_MS) until an interaction or animation
+ * wakes it. Custom piece sets with an idle animation (sway, breathe, bounce)
+ * or pulsing lesson targets redraw only at the rate they need; moves,
+ * captures, camera motion, a piece lifting or a pointer on the board run at
+ * the display rate.
  */
 import type { IdleAnim } from "@papergenerals/game";
 
-/** The pencil lines jitter every BOIL_MS. */
+/** Legacy line-jitter interval (ms); default quality profiles set boilMs = 0. */
 export const BOIL_MS = 125;
 
-/** Redraw rate of each idle animation (0: boil only). */
+/** Redraw rate of each idle animation (0: sleep until woken). */
 const IDLE_FPS: Record<IdleAnim, number> = {
   still: 0,
   sway: 15,
@@ -20,8 +19,8 @@ const IDLE_FPS: Record<IdleAnim, number> = {
   bounce: 30,
 };
 
-/** A selected piece hopping, lesson targets pulsing. */
-export const LIVELY_FPS = 30;
+/** Lesson targets pulsing softly. */
+export const LIVELY_FPS = 15;
 
 /** Redraw rate of the idle animations of a board (0: boil only, or no pieces). */
 export function idleFps(anims: readonly IdleAnim[], pieces: number): number {

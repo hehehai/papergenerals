@@ -51,27 +51,27 @@ export interface QualityProfile {
   shadowMap: number;
   /** Canvas px per world unit of the paper texture (when the scene is built). */
   paperPx: number;
-  /** The pencil lines jitter every this many ms; 0 = they stand still. */
+  /** The pencil lines jitter every this many ms; 0 = they stand still (default). */
   boilMs: number;
   /** Highest redraw rate of the pieces' idle animations; 0 = they stand still. */
   idleFps: number;
-  /** Redraw rate while a selected piece hops / lesson targets pulse. */
+  /** Redraw rate while lesson targets pulse; 0 = static highlight. */
   livelyFps: number;
   /** Texture anisotropy cap of the paper. */
   anisotropy: number;
 }
 
 const PROFILES: Record<Tier3d, QualityProfile> = {
-  // What the board always did (docs/性能.md §3.4).
+  // Crisp notebook page at 0 FPS when still (boil disabled by default).
   high: {
     tier: "high",
     maxDpr: { game: 1.25, other: 1.5 },
     antialias: true,
     shadowMap: 1024,
     paperPx: 96,
-    boilMs: 125,
+    boilMs: 0,
     idleFps: 30,
-    livelyFps: 30,
+    livelyFps: 15,
     anisotropy: 16,
   },
   mid: {
@@ -80,36 +80,36 @@ const PROFILES: Record<Tier3d, QualityProfile> = {
     antialias: true,
     shadowMap: 512,
     paperPx: 80,
-    boilMs: 125,
+    boilMs: 0,
     idleFps: 15,
-    livelyFps: 30,
+    livelyFps: 15,
     anisotropy: 4,
   },
   // Still the notebook page and pencil lines: no shadows, no MSAA, a
-  // smaller paper texture, lines jitter half as often, pieces stand still.
+  // smaller paper texture, pieces stand still, anisotropy 2 reduces moire.
   low: {
     tier: "low",
     maxDpr: { game: 1, other: 1 },
     antialias: false,
     shadowMap: 0,
     paperPx: 64,
-    boilMs: 250,
+    boilMs: 0,
     idleFps: 0,
     livelyFps: 15,
-    anisotropy: 1,
+    anisotropy: 2,
   },
 };
 
 /**
- * The profile of a 3D tier. `reducedMotion` (prefers-reduced-motion): the
- * lines stop jittering and the pieces stop idling (moves still animate).
+ * The profile of a 3D tier. `reducedMotion` (prefers-reduced-motion):
+ * pieces stop idling and lesson targets stop pulsing (moves still animate).
  */
 export function qualityProfile(
   tier: Tier3d,
   reducedMotion = false
 ): QualityProfile {
   const p = PROFILES[tier];
-  return reducedMotion ? { ...p, boilMs: 0, idleFps: 0 } : p;
+  return reducedMotion ? { ...p, boilMs: 0, idleFps: 0, livelyFps: 0 } : p;
 }
 
 // ------------------------------------------------------------ device signals

@@ -55,7 +55,7 @@ export class BoardCamera {
       const saved = loadNudge();
       this.nudge.set(saved.x, saved.z);
     }
-    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 1.0, 100);
     this.controls = new OrbitControls(this.camera, el);
     // Pan = the small "nudge": right drag, Shift/Ctrl + left drag, two-finger
     // drag, arrow keys (when the canvas has focus). Clamped in clampNudge().

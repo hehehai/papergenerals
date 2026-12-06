@@ -192,7 +192,7 @@ export const CAPTURE_ANIMS = ["scribble", "crumple", "eraser"] as const;
 export type IdleAnim = (typeof IDLE_ANIMS)[number];
 export type CaptureAnim = (typeof CAPTURE_ANIMS)[number];
 export const DEFAULT_PIECE_ANIM = {
-  idle: "sway",
+  idle: "still",
   capture: "scribble",
 } as const satisfies { idle: IdleAnim; capture: CaptureAnim };
 

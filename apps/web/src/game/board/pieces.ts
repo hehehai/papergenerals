@@ -57,6 +57,7 @@ export class BoardPieces {
   lean = -0.22;
   /** 画质: highest idle redraw rate (0: the pieces stand still). */
   idleCap = Infinity;
+  private faceAnisotropy: number;
 
   constructor(
     private world: THREE.Group,
@@ -66,8 +67,11 @@ export class BoardPieces {
       changed: () => void;
       /** New materials (shaders to compile before the next frame). */
       newMaterials: () => void;
-    }
-  ) {}
+    },
+    maxAnisotropy = 4
+  ) {
+    this.faceAnisotropy = Math.min(4, maxAnisotropy);
+  }
 
   get size() {
     return this.views.size;
@@ -123,7 +127,10 @@ export class BoardPieces {
 
   idleAnim(side: Side): IdleAnim {
     if (this.idleCap <= 0) return "still";
-    return this.designs[side]?.anim.idle ?? DEFAULT_PIECE_ANIM.idle;
+    const design = this.designs[side];
+    // Classic pieces have no figure standee: never spin the idle loop.
+    if (!design) return "still";
+    return design.anim.idle ?? DEFAULT_PIECE_ANIM.idle;
   }
 
   /** Redraw rate of the idle animations on the board (0: boil only). */
@@ -245,6 +252,7 @@ export class BoardPieces {
           : Art.pieceFace(pieceLabel(geo.variant, side, type), side)
       );
       t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = this.faceAnisotropy;
       this.faceTextures.set(key, t);
     }
     return t;
@@ -277,11 +285,13 @@ export class BoardPieces {
   /**
    * One frame of poses: lifting, idle animations (time `t` s), figures
    * turned to the camera (azimuth `az`, board turned by `flip`) and leaning
-   * back; `boil`: the figures jitter a little with the lines.
+   * back. Selected pieces settle smoothly at `liftTarget` without hopping.
    */
-  pose(t: number, az: number, flip: number, boil: boolean) {
+  pose(t: number, az: number, flip: number) {
     for (const v of this.views.values()) {
-      v.lift.position.y += (v.liftTarget - v.lift.position.y) * 0.2;
+      const dy = v.liftTarget - v.lift.position.y;
+      v.lift.position.y =
+        Math.abs(dy) <= 1e-3 ? v.liftTarget : v.lift.position.y + dy * 0.2;
       v.base.rotation.y = Math.PI / 2 + flip + v.tilt;
       if (v.sleeping) {
         v.holder.rotation.y = az - flip;
@@ -290,17 +300,13 @@ export class BoardPieces {
         v.holder.scale.set(1, 1, 1);
       } else {
         const idle = idlePose(this.idleAnim(v.side), t, v.phase);
-        const hop = v.liftTarget
-          ? Math.max(0, Math.sin(t * 3.2 + v.phase)) * 0.08
-          : 0;
         v.holder.rotation.y = az - flip + idle.yaw;
         v.holder.rotation.z = idle.roll;
-        v.holder.position.set(0, 0.16 + idle.hop + hop, 0);
+        v.holder.position.set(0, 0.16 + idle.hop, 0);
         v.holder.scale.set(idle.sx, idle.sy, idle.sx);
       }
       if (v.figure) {
         v.figure.rotation.x = this.lean;
-        if (boil) v.figure.scale.setScalar(1 + (Math.random() - 0.5) * 0.02);
       }
     }
   }

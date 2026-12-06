@@ -11,7 +11,7 @@ import * as THREE from "three";
 import * as Art from "../art";
 import type { BoardGeometry } from "../board-geometry";
 import { wipe } from "../canvas";
-import { type BoilSeed, boilMaterial, canvasTexture } from "./boil";
+import { canvasTexture } from "./boil";
 import { type BoardMark, drawMarks } from "./marks";
 
 /** Overlay canvas px per world unit. */
@@ -39,14 +39,16 @@ export class BoardOverlay {
   private pulseTex: THREE.CanvasTexture;
   private pulseMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private _pulsing = false;
+  private anisotropy: number;
 
   constructor(
     world: THREE.Group,
     private geo: BoardGeometry,
-    boil: BoilSeed,
     /** Something was drawn: the scene must redraw. */
-    private changed: () => void
+    private changed: () => void,
+    maxAnisotropy = 4
   ) {
+    this.anisotropy = Math.min(4, maxAnisotropy);
     const ov = geo.overlay;
     const mk = () => document.createElement("canvas");
     this.ovCanvas = mk();
@@ -62,25 +64,37 @@ export class BoardOverlay {
     this.trailCtx = this.trailCanvas.getContext("2d")!;
     this.hintCtx = this.hintCanvas.getContext("2d")!;
     this.sizeCanvases();
-    this.ovTex = canvasTexture(this.ovCanvas);
+    this.ovTex = canvasTexture(this.ovCanvas, this.anisotropy);
     this.ovMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(ov.w, ov.h),
-      boilMaterial(this.ovTex, boil, { transparent: true, depthWrite: false })
+      new THREE.MeshBasicMaterial({
+        map: this.ovTex,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      })
     );
     this.ovMesh.rotation.x = -Math.PI / 2;
     this.ovMesh.position.y = 0.008;
+    this.ovMesh.renderOrder = 3;
     world.add(this.ovMesh);
-    this.pulseTex = canvasTexture(this.pulseCanvas);
+    this.pulseTex = canvasTexture(this.pulseCanvas, this.anisotropy);
     this.pulseMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(ov.w, ov.h),
       new THREE.MeshBasicMaterial({
         map: this.pulseTex,
         transparent: true,
         depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
       })
     );
     this.pulseMesh.rotation.x = -Math.PI / 2;
     this.pulseMesh.position.y = 0.006;
+    this.pulseMesh.renderOrder = 2;
     this.pulseMesh.visible = false;
     world.add(this.pulseMesh);
   }
@@ -96,12 +110,12 @@ export class BoardOverlay {
     const ov = geo.overlay;
     this.sizeCanvases();
     this.ovTex.dispose();
-    this.ovTex = canvasTexture(this.ovCanvas);
+    this.ovTex = canvasTexture(this.ovCanvas, this.anisotropy);
     this.ovMesh.material.map = this.ovTex;
     this.ovMesh.geometry.dispose();
     this.ovMesh.geometry = new THREE.PlaneGeometry(ov.w, ov.h);
     this.pulseTex.dispose();
-    this.pulseTex = canvasTexture(this.pulseCanvas);
+    this.pulseTex = canvasTexture(this.pulseCanvas, this.anisotropy);
     this.pulseMesh.material.map = this.pulseTex;
     this.pulseMesh.geometry.dispose();
     this.pulseMesh.geometry = new THREE.PlaneGeometry(ov.w, ov.h);
@@ -144,10 +158,12 @@ export class BoardOverlay {
     this.ovTex.needsUpdate = true;
   }
 
-  /** Each frame: the pulsing targets breathe (time in s). */
-  breathe(t: number) {
-    if (this._pulsing)
-      this.pulseMesh.material.opacity = 0.5 + 0.5 * Math.sin(t * 4.2) ** 2;
+  /** Each frame: the pulsing targets breathe gently (time in s). */
+  breathe(t: number, reducedMotion = false) {
+    if (!this._pulsing) return;
+    this.pulseMesh.material.opacity = reducedMotion
+      ? 0.9
+      : 0.72 + 0.28 * Math.sin(t * 1.3) ** 2;
   }
 
   // ---------------------------------------------------------------- selection

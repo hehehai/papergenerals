@@ -9,7 +9,6 @@ import * as Art from "../art";
 import type { BoardGeometry } from "../board-geometry";
 import { wipe } from "../canvas";
 import { CANVAS_FONTS, type CanvasLocale } from "../canvas-fonts";
-import { type BoilSeed, boilMaterial } from "./boil";
 
 /** Page size (world units) and canvas px per unit. */
 const PAPER_W = 26;
@@ -41,7 +40,6 @@ export interface Paper {
 export function createPaper(
   world: THREE.Group,
   renderer: THREE.WebGLRenderer,
-  boil: BoilSeed,
   geo: BoardGeometry,
   locale: CanvasLocale,
   labels: PaperLabels,
@@ -63,9 +61,10 @@ export function createPaper(
   );
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(PAPER_W, PAPER_H),
-    boilMaterial(texture, boil)
+    new THREE.MeshBasicMaterial({ map: texture })
   );
   mesh.rotation.x = -Math.PI / 2;
+  mesh.renderOrder = 0;
   world.add(mesh);
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(PAPER_W, PAPER_H),
@@ -73,6 +72,7 @@ export function createPaper(
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.004;
+  shadow.renderOrder = 1;
   shadow.receiveShadow = true;
   world.add(shadow);
   return { canvas, texture, mesh, shadow };

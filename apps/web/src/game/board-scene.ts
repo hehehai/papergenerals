@@ -116,7 +116,6 @@ export class BoardScene implements BoardSurface {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private world = new THREE.Group();
-  private boil = { value: 0 };
   private paper: Paper;
   private overlay: BoardOverlay;
   private pieces: BoardPieces;
@@ -260,10 +259,10 @@ export class BoardScene implements BoardSurface {
     this.scene.add(sun);
     this.scene.add(this.world);
 
+    const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
     this.paper = createPaper(
       this.world,
       this.renderer,
-      this.boil,
       this.geo,
       this.locale,
       this.labels,
@@ -271,13 +270,21 @@ export class BoardScene implements BoardSurface {
       options.orientation === "b" ? "b" : "r"
     );
     this.paper.shadow.visible = this.quality.shadowMap > 0;
-    this.overlay = new BoardOverlay(this.world, this.geo, this.boil, () =>
-      this.invalidate()
+    this.overlay = new BoardOverlay(
+      this.world,
+      this.geo,
+      () => this.invalidate(),
+      maxAnisotropy
     );
-    this.pieces = new BoardPieces(this.world, () => this.geo, {
-      changed: () => this.invalidate(),
-      newMaterials: () => this.shaderEpoch++,
-    });
+    this.pieces = new BoardPieces(
+      this.world,
+      () => this.geo,
+      {
+        changed: () => this.invalidate(),
+        newMaterials: () => this.shaderEpoch++,
+      },
+      maxAnisotropy
+    );
     this.pieces.idleCap = this.quality.idleFps;
 
     this.flip = options.orientation === "b" ? Math.PI : 0;
@@ -378,11 +385,12 @@ export class BoardScene implements BoardSurface {
 
   /** Live WebGL objects and pieces (tests: leaks across variant switches). */
   stats() {
-    const { memory, programs } = this.renderer.info;
+    const { memory, programs, render } = this.renderer.info;
     return {
       geometries: memory.geometries,
       textures: memory.textures,
       programs: programs?.length ?? 0,
+      frames: render.frame,
       pieces: this.pieces.size,
       objects: this.scene.children.length + this.world.children.length,
     };
@@ -756,8 +764,8 @@ export class BoardScene implements BoardSurface {
     const tweening = this.tweens.size > 0;
     this.tweens.advance(now);
     const controlsChanged = this.cam.update();
-    const { lifting, lifted } = this.pieces.motion();
-    const lively = this.overlay.pulsing || lifted;
+    const { lifting } = this.pieces.motion();
+    const lively = this.overlay.pulsing && this.quality.livelyFps > 0;
     // The start-up probe: a few frames back to back (frame meter).
     if (this.probeAt && now >= this.probeAt && !this.compiling) {
       this.probeAt = 0;
@@ -787,14 +795,11 @@ export class BoardScene implements BoardSurface {
     }
 
     const t = this.timer.getElapsed();
-    this.overlay.breathe(t);
-    if (boilTick) {
-      this.lastBoil = now;
-      this.boil.value = Math.floor(Math.random() * 100);
-    }
+    this.overlay.breathe(t, this.quality.livelyFps <= 0);
+    if (boilTick) this.lastBoil = now;
     const az = this.cam.controls.getAzimuthalAngle();
     this.pieces.lean = this.cam.lean();
-    this.pieces.pose(t, az, this.flip, boilTick);
+    this.pieces.pose(t, az, this.flip);
     if (this.parallelCompile && this.compiledEpoch !== this.shaderEpoch) {
       // New materials: compile their shaders off the main thread first, and
       // keep the last frame on screen meanwhile (moves and effects are
@@ -815,9 +820,8 @@ export class BoardScene implements BoardSurface {
       this.prevActive = 0;
       return 16;
     }
-    // Shadows follow the pieces: every frame while they move, else with
-    // the boil (idle poses drift by far less than a pixel in between).
-    if (tweening || lifting || this.dirty || boilTick || lively)
+    // Shadows follow the pieces: only when pieces move, lift, or the scene changes.
+    if (tweening || lifting || this.dirty || lively)
       this.renderer.shadowMap.needsUpdate = true;
     this.dirty = false;
     this.lastRender = now;
