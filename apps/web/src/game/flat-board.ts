@@ -170,6 +170,9 @@ export class FlatBoard implements BoardSurface {
   private resizeObserver: ResizeObserver;
   private dirty = true;
   private disposed = false;
+  private reducedMotion = false;
+  private motionMq: MediaQueryList | null = null;
+  private onMotionChange: (() => void) | null = null;
   private epoch = 0;
   private rendered = false;
   private firstFrameDone!: () => void;
@@ -203,6 +206,16 @@ export class FlatBoard implements BoardSurface {
     el.setAttribute("role", "img");
     if (options.ariaLabel) el.setAttribute("aria-label", options.ariaLabel);
     el.addEventListener("click", this.onClick);
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (mq) {
+      this.motionMq = mq;
+      this.reducedMotion = mq.matches;
+      this.onMotionChange = () => {
+        this.reducedMotion = mq.matches;
+        this.invalidate();
+      };
+      mq.addEventListener?.("change", this.onMotionChange);
+    }
     if (options.game) {
       el.tabIndex = 0;
       el.style.outline = "none";
@@ -397,6 +410,8 @@ export class FlatBoard implements BoardSurface {
     this.loop.dispose();
     this.tweens.clear();
     this.resizeObserver.disconnect();
+    if (this.motionMq && this.onMotionChange)
+      this.motionMq.removeEventListener?.("change", this.onMotionChange);
     this.canvas.removeEventListener("click", this.onClick);
     this.canvas.removeEventListener("keydown", this.onKey);
     this.canvas.removeEventListener("blur", this.onBlur);
@@ -679,10 +694,11 @@ export class FlatBoard implements BoardSurface {
     if (this.disposed) return 0;
     const animating = this.tweens.size > 0;
     this.tweens.advance(now);
-    if (animating || this.dirty || this.pulsing) this.render(now);
+    const breathing = this.pulsing && !this.reducedMotion;
+    if (animating || this.dirty || breathing) this.render(now);
     if (this.tweens.size > 0) return 0;
-    // Pulsing lesson targets breathe slowly: ~12 frames a second is plenty.
-    return this.pulsing ? 80 : 60_000;
+    // Pulsing lesson targets breathe slowly (~12fps); static under reduced-motion.
+    return breathing ? 80 : 60_000;
   };
 
   private render(now: number) {
@@ -693,7 +709,9 @@ export class FlatBoard implements BoardSurface {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.back, 0, 0);
     if (this.pulsing) {
-      ctx.globalAlpha = 0.5 + 0.5 * Math.sin((now / 1000) * 4.2) ** 2;
+      ctx.globalAlpha = this.reducedMotion
+        ? 0.9
+        : 0.72 + 0.28 * Math.sin((now / 1000) * 1.3) ** 2;
       ctx.drawImage(this.pulseLayer, 0, 0);
       ctx.globalAlpha = 1;
     }

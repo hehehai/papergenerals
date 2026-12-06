@@ -19,6 +19,7 @@ import { buildPieceFigure, buildStickers } from "./decor3d";
 import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
 import { hasSketchPaperArt } from "./paper3d";
 import { sketchKey } from "./sketch-cutout";
+import { animDue, idleFps, idleSleep } from "./board/frame-policy";
 import { idlePose } from "./piece-anim";
 import { SceneLoop } from "./scene-loop";
 import { TweenQueue } from "./tween-queue";
@@ -48,6 +49,13 @@ export class PiecePreview {
   /** A flat paper standee: rock it to and fro instead of spinning it edge-on. */
   private paper = false;
   private spin = 0;
+  /** Auto-rotation is off by default so the preview rests at 0 FPS; user drags 360°. */
+  private autoRotate = false;
+  private reducedMotion = false;
+  private motionMq: MediaQueryList | null = null;
+  private onMotionChange: (() => void) | null = null;
+  private dirty = true;
+  private lastRender = 0;
   private demo: Promise<void> | null = null;
   private tweens = new TweenQueue();
   private loop: SceneLoop;
@@ -96,14 +104,31 @@ export class PiecePreview {
     el.addEventListener("pointerdown", (e) => {
       this.dragX = e.clientX;
       el.setPointerCapture(e.pointerId);
+      this.invalidate();
     });
     el.addEventListener("pointermove", (e) => {
       if (this.dragX === null) return;
       this.turntable.rotation.y += (e.clientX - this.dragX) * 0.01;
       this.dragX = e.clientX;
       this.pausedUntil = performance.now() + 1500;
+      this.invalidate();
     });
-    el.addEventListener("pointerup", () => (this.dragX = null));
+    el.addEventListener("pointerup", () => {
+      this.dragX = null;
+    });
+    el.addEventListener("pointercancel", () => {
+      this.dragX = null;
+    });
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (mq) {
+      this.motionMq = mq;
+      this.reducedMotion = mq.matches;
+      this.onMotionChange = () => {
+        this.reducedMotion = mq.matches;
+        this.invalidate();
+      };
+      mq.addEventListener?.("change", this.onMotionChange);
+    }
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(container);
     this.resize();
@@ -132,8 +157,13 @@ export class PiecePreview {
           : Art.pieceFace(slotChar(type, side), side)
       );
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(
+        4,
+        this.renderer.capabilities.getMaxAnisotropy()
+      );
       this.faceMat.map = tex;
       this.faceMat.needsUpdate = true;
+      this.invalidate();
     }
     window.clearTimeout(this.pendingPaper);
     const look = pieceLookOf(design);
@@ -154,8 +184,13 @@ export class PiecePreview {
         this.wireKey = key;
         this.figureOf = side + type;
         this.clearFigure();
-        this.wire = buildPieceFigure(design, side, { type, height: 1.2 });
+        this.wire = buildPieceFigure(design, side, {
+          type,
+          height: 1.2,
+          onUpdate: () => this.invalidate(),
+        });
         this.holder.add(this.wire);
+        this.invalidate();
       };
       // While drawing / erasing / undoing on the shown piece, cut the new
       // drawing out once the strokes settle; the old cut-out stays meanwhile.
@@ -197,6 +232,7 @@ export class PiecePreview {
       this.decor = buildStickers(design, side, 1.2);
       this.holder.add(this.decor);
     }
+    this.invalidate();
   }
 
   private clearFigure() {
@@ -213,10 +249,28 @@ export class PiecePreview {
   setAngle(rad: number, holdMs = 60_000) {
     this.turntable.rotation.y = rad;
     this.pausedUntil = performance.now() + holdMs;
+    this.invalidate();
+  }
+
+  /** Toggle optional turntable auto-rotation (off by default; ignored under reduced motion). */
+  setAutoRotate(on: boolean) {
+    this.autoRotate = on;
+    this.invalidate();
   }
 
   setIdle(idle: IdleAnim) {
     this.idle = idle;
+    this.invalidate();
+  }
+
+  /** Render count and state (tests). */
+  stats() {
+    return {
+      frames: this.renderer.info.render.frame,
+      autoRotate: this.autoRotate,
+      idle: this.idle,
+      angle: this.turntable.rotation.y,
+    };
   }
 
   /** Demo of a capture animation on the shown piece; it then gets back up. */
@@ -255,7 +309,9 @@ export class PiecePreview {
         this.root.position.set(0, 0, 0);
         this.root.rotation.set(0, 0, 0);
         this.demo = null;
+        this.invalidate();
       });
+    this.invalidate();
     return this.demo;
   }
 
@@ -269,6 +325,8 @@ export class PiecePreview {
     this.loop.dispose();
     this.tweens.clear();
     window.clearTimeout(this.pendingPaper);
+    if (this.motionMq && this.onMotionChange)
+      this.motionMq.removeEventListener?.("change", this.onMotionChange);
     this.observer.disconnect();
     this.clearFigure();
     this.faceMat.map?.dispose();
@@ -277,8 +335,15 @@ export class PiecePreview {
     this.renderer.domElement.remove();
   }
 
+  private invalidate() {
+    this.dirty = true;
+    this.loop?.wake();
+  }
+
   private tween(dur: number, fn: (t: number) => void) {
-    return this.tweens.add(dur, fn);
+    const done = this.tweens.add(dur, fn);
+    this.invalidate();
+    return done;
   }
 
   private resize() {
@@ -288,11 +353,22 @@ export class PiecePreview {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.invalidate();
   }
 
-  private frame = (now: number) => {
+  private frame = (now: number): number => {
+    const tweening = this.tweens.size > 0;
     this.tweens.advance(now);
-    if (now > this.pausedUntil) {
+    const effectiveIdle: IdleAnim = this.reducedMotion ? "still" : this.idle;
+    const rotating =
+      this.autoRotate && !this.reducedMotion && now > this.pausedUntil;
+    const active =
+      tweening || this.tweens.size > 0 || rotating || this.dragX !== null;
+    const fps = this.sleeping ? 0 : idleFps([effectiveIdle], 1);
+    if (!active && !this.dirty && !animDue(now, this.lastRender, fps)) {
+      return idleSleep(now, 0, this.lastRender, fps, 0);
+    }
+    if (rotating) {
       this.spin += 0.012;
       if (this.paper) {
         // ease back towards the rocking angle after a drag
@@ -307,12 +383,15 @@ export class PiecePreview {
       h.position.set(0.2, 0.1, 0);
       h.scale.set(1, 1, 1);
     } else {
-      const pose = idlePose(this.idle, now / 1000, 0);
+      const pose = idlePose(effectiveIdle, now / 1000, 0);
       h.rotation.set(0, pose.yaw, pose.roll);
       h.position.set(0, 0.16 + pose.hop, 0);
       h.scale.set(pose.sx, pose.sy, pose.sx);
     }
+    this.dirty = false;
+    this.lastRender = now;
     this.renderer.render(this.scene, this.camera);
+    return active ? 0 : idleSleep(now, 0, this.lastRender, fps, 0);
   };
 }
 

@@ -230,6 +230,10 @@ export class BoardPieces {
       type: setPieceTypeOf(v.type) ?? undefined,
       height: 1.2,
       thickness: 0.026,
+      onUpdate: () => {
+        this.hooks.changed();
+        this.hooks.newMaterials();
+      },
     });
     v.figure.rotation.x = this.lean;
     v.figure.traverse((o) => {

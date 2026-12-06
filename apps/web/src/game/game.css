@@ -256,7 +256,7 @@
   }
 }
 .pg-pencil {
-  animation: pg-pencil-wiggle 0.28s ease-in-out infinite alternate;
+  animation: pg-pencil-wiggle 0.6s ease-in-out infinite alternate;
 }
 @keyframes pg-pencil-wiggle {
   from {
@@ -299,6 +299,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pg-note-swap,
+  .pg-pop,
+  .pg-pop-in,
   .pg-wiggle,
   .pg-scribble,
   .pg-pencil-track,

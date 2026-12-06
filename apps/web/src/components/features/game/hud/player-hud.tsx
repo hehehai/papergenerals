@@ -242,7 +242,8 @@ function ClockDisplay({
       className={cn(
         "shrink-0 font-cute tabular-nums",
         compact ? "text-[22px]" : "text-[24px]",
-        low && "animate-pulse"
+        low &&
+          "rounded-md border border-[#d0302a]/40 bg-[#d0302a]/12 px-1.5 font-bold"
       )}
       data-testid={`clock-${side}`}
       style={{ color: low ? "#d0302a" : PAPER_INK[side] }}

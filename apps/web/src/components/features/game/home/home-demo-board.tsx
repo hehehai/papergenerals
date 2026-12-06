@@ -130,10 +130,7 @@ export function DemoBoard() {
           </div>
         </div>
       </DoodleCard>
-      <Whale
-        animate="bob"
-        className="pointer-events-none absolute -right-2 -bottom-10 z-10 w-28 sm:w-36 lg:-bottom-12 lg:w-40"
-      />
+      <Whale className="pointer-events-none absolute -right-2 -bottom-10 z-10 w-28 sm:w-36 lg:-bottom-12 lg:w-40" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-8 left-2 z-10 flex items-end"

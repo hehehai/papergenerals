@@ -107,7 +107,7 @@ export interface HomeDemo {
   scene: BoardSurface;
 }
 
-const MOVE_GAP = 1300;
+const MOVE_GAP = 1800;
 const END_PAUSE = 2500;
 
 export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
