@@ -33,6 +33,20 @@ const juditPolgarPage = {
       zh: "**公认史上最强的女子国际象棋手是匈牙利特级大师朱迪特·波尔加（Judit Polgár）——她是历史上唯一突破 2700 分（最高 2735 分）、冲进公开世界排名前十（最高第 8 名）并打进公开世界冠军赛决赛阶段的女棋手。**她一生从未参加过女子世界冠军赛，而是从小选择直接挑战公开赛场的顶尖高手，先后击败过卡斯帕罗夫、卡尔森等 11 位世界冠军。这一页带你走进波尔加的成长故事，回放她 2002 年击败世界第一卡斯帕罗夫的经典名局，亲手走两步她下过的精彩绝杀，再认识从门契克到谢军、侯逸凡、居文君的传奇女子世界冠军。",
       en: "**Judit Polgár of Hungary is widely regarded as the strongest female chess player of all time — the only woman to cross a 2700 FIDE rating (peaking at 2735), break into the world top 10 (reaching No. 8), and compete in the final stage of an open World Chess Championship.** She never played for the Women's World Championship, choosing instead to test herself in open tournaments against the strongest players on earth and defeating 11 current or former world champions, including Garry Kasparov and Magnus Carlsen. On this page, you can read her story, replay her historic 2002 win over Kasparov, try two real checkmates from her games, and meet the legendary Women's World Champions from Vera Menchik to Ju Wenjun.",
     }),
+    art: {
+      queen: t({
+        zh: "彩铅手绘插图：戴着金色王冠、披着红斗篷的卡通白皇后立于阶梯顶端，周围闪着金星，象征勇闯公开赛世界前十",
+        en: "Colored-pencil illustration of a cheerful white chess queen in a golden crown and red cape standing proudly atop a stone staircase",
+      }),
+      desk: t({
+        zh: "彩铅手绘插图：温馨木书桌上的国际象棋盘、杯里的三支彩色铅笔、一叠笔记本与白皇后旁的小王冠，象征家庭学棋氛围",
+        en: "Colored-pencil illustration of a cozy wooden study desk with a chessboard, three colored pencils in a cup, notebooks, and a tiny crown",
+      }),
+      crowns: t({
+        zh: "彩铅手绘插图：六枚戴王冠的卡通棋子与橄榄枝花环围着金色奖杯，象征历代女子国际象棋世界冠军的传承",
+        en: "Colored-pencil illustration of six crowned chess pieces woven in a laurel wreath around a golden trophy, celebrating women's world champions",
+      }),
+    },
     whyStrongest: {
       heading: t({
         zh: "为什么朱迪特·波尔加被公认为史上最强女棋手？",

@@ -119,7 +119,18 @@ export function MikhailTalPage() {
       toc={toc}
     >
       <ArticleSection heading={c.story.heading} id="who-was-tal">
-        <Paragraphs items={c.story.paragraphs} />
+        <div className="flow-root">
+          <img
+            alt={c.art.hat.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-tal-hat.webp"
+            width={352}
+          />
+          <Paragraphs items={c.story.paragraphs} />
+        </div>
         <div className="content-wide mt-6">
           <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
             <thead className="max-sm:sr-only">
@@ -186,7 +197,18 @@ export function MikhailTalPage() {
       </ArticleSection>
 
       <ArticleSection heading={c.sacrifices.heading} id="why-sacrifices">
-        <Paragraphs items={c.sacrifices.paragraphs} />
+        <div className="flow-root">
+          <img
+            alt={c.art.forest.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-tal-forest.webp"
+            width={352}
+          />
+          <Paragraphs items={c.sacrifices.paragraphs} />
+        </div>
         <div className="content-wide mt-6">
           <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
             <thead className="max-sm:sr-only">
@@ -319,7 +341,18 @@ export function MikhailTalPage() {
       </ArticleSection>
 
       <ArticleSection heading={c.pitfalls.heading} id="pitfalls">
-        <Paragraphs items={[c.pitfalls.intro]} />
+        <div className="flow-root">
+          <img
+            alt={c.art.scale.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-tal-scale.webp"
+            width={352}
+          />
+          <Paragraphs items={[c.pitfalls.intro]} />
+        </div>
         <div className="content-wide mt-6 grid gap-5 sm:grid-cols-2">
           {TAL_PITFALL_CARDS.map((card) => {
             const item = pitfallItems[card.id]!;

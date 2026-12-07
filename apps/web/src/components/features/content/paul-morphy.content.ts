@@ -33,6 +33,20 @@ const paulMorphyPage = {
       zh: "**保罗·莫菲（Paul Morphy，1837–1884）是 19 世纪最耀眼的美国国际象棋天才。他一生认真参加正式比赛的时间加起来不到两年，却横扫了美国和欧洲几乎所有顶尖高手，被后世世界冠军费舍尔、卡斯帕罗夫奉为「现代国际象棋开局法则的奠基人」。**今天每个学棋的孩子都会背的「快出子、占中心、早易位」，正是莫菲在一百六十多年前用一盘盘行云流水的快胜示范给全世界的。",
       en: "**Paul Morphy (1837–1884) was the brightest American chess genius of the 19th century. His serious tournament and match career lasted less than two years, yet he swept aside almost every top master in America and Europe — and later World Champions Bobby Fischer and Garry Kasparov hailed him as the forefather of modern chess.** The three opening habits every beginner learns today — develop fast, control the center, and castle early — are the exact principles Morphy demonstrated over 160 years ago.",
     }),
+    art: {
+      ship: t({
+        zh: "彩铅手绘插图：复古木帆船扬起白帆乘风破浪，甲板上载着棋盘与白马，象征莫菲 1858 年渡海远征欧洲",
+        en: "Colored-pencil illustration of a vintage wooden sailing ship riding blue waves with a chessboard and white knight on deck",
+      }),
+      opening: t({
+        zh: "彩铅手绘插图：斜放的迷你棋盘上白马和白象冲向发光中心格，白王安心躲在城堡车盾后面，图解三条黄金开局原则",
+        en: "Colored-pencil illustration of a knight and bishop leaping toward glowing center squares while a white king shelters behind a rook",
+      }),
+      opera: t({
+        zh: "彩铅手绘插图：红绒金边的复古歌剧院包厢、轻搭的丝带与棋盘上方微光悬浮的棋子，呼应歌剧院名局与蒙眼盲棋传奇",
+        en: "Colored-pencil illustration of a crimson velvet opera box with a draped blindfold ribbon and luminous chess pieces floating above a board",
+      }),
+    },
     story: {
       heading: t({
         zh: "保罗·莫菲是谁？他为何不到两年就征服了棋坛？",

@@ -112,11 +112,33 @@ export function JuditPolgarPage() {
       toc={toc}
     >
       <ArticleSection heading={c.whyStrongest.heading} id="why-strongest">
-        <Paragraphs items={c.whyStrongest.paragraphs} />
+        <div className="flow-root">
+          <img
+            alt={c.art.queen.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-polgar-queen.webp"
+            width={352}
+          />
+          <Paragraphs items={c.whyStrongest.paragraphs} />
+        </div>
       </ArticleSection>
 
       <ArticleSection heading={c.family.heading} id="family-and-gm">
-        <Paragraphs items={c.family.paragraphs} />
+        <div className="flow-root">
+          <img
+            alt={c.art.desk.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-polgar-desk.webp"
+            width={352}
+          />
+          <Paragraphs items={c.family.paragraphs} />
+        </div>
         <NoteBox title={c.family.championsNoteTitle.value}>
           {c.family.championsNote.map((p, i) => (
             <p className="mt-2" key={i}>
@@ -193,7 +215,18 @@ export function JuditPolgarPage() {
       </ArticleSection>
 
       <ArticleSection heading={c.champions.heading} id="champions">
-        <Paragraphs items={[c.champions.intro]} />
+        <div className="flow-root">
+          <img
+            alt={c.art.crowns.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-polgar-crowns.webp"
+            width={352}
+          />
+          <Paragraphs items={[c.champions.intro]} />
+        </div>
         {/* Phones: each row becomes a card with column labels via data-label. */}
         <div className="content-wide mt-6">
           <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>

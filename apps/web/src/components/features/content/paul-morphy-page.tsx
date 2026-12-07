@@ -112,7 +112,18 @@ export function PaulMorphyPage() {
       toc={toc}
     >
       <ArticleSection heading={c.story.heading} id="who-was-morphy">
-        <Paragraphs items={c.story.paragraphs} />
+        <div className="flow-root">
+          <img
+            alt={c.art.ship.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-morphy-ship.webp"
+            width={352}
+          />
+          <Paragraphs items={c.story.paragraphs} />
+        </div>
         <div className="content-wide mt-6">
           <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
             <thead className="max-sm:sr-only">
@@ -179,7 +190,18 @@ export function PaulMorphyPage() {
       </ArticleSection>
 
       <ArticleSection heading={c.principles.heading} id="opening-principles">
-        <Paragraphs items={c.principles.intro} />
+        <div className="flow-root">
+          <img
+            alt={c.art.opening.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-morphy-opening.webp"
+            width={352}
+          />
+          <Paragraphs items={c.principles.intro} />
+        </div>
         <div className="mt-6 space-y-8">
           {OPENING_PRINCIPLES.map((rule) => {
             const item = principleItems[rule.id]!;
@@ -227,7 +249,18 @@ export function PaulMorphyPage() {
       </ArticleSection>
 
       <ArticleSection heading={c.game.heading} id="paulsen-game">
-        <Paragraphs items={c.game.paragraphs} />
+        <div className="flow-root">
+          <img
+            alt={c.art.opera.value}
+            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
+            decoding="async"
+            height={352}
+            loading="lazy"
+            src="/images/content/player-morphy-opera.webp"
+            width={352}
+          />
+          <Paragraphs items={c.game.paragraphs} />
+        </div>
         <ContentFigure
           alt={c.game.figureAlt.value}
           caption={c.game.figureCaption.value}

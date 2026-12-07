@@ -34,6 +34,20 @@ const mikhailTalPage = {
       zh: "**米哈伊尔·塔尔（Mikhail Tal，1936–1992）是国际象棋第 8 届世界冠军，来自拉脱维亚首都里加。他被称为「里加魔术师」（The Magician from Riga），因为他在棋盘上总能走出让人意想不到的弃子攻杀——看似白白送掉一匹马、一只车甚至皇后，却在几步之后把对手的王围得水泄不通。**这一页会用新手也能听懂的话，讲清楚「为什么少一个子反而能赢」，带你完整回放他 1959 年弃后击败前世界冠军斯梅斯洛夫的名局，再亲手走出两道塔尔的经典杀招。",
       en: "**Mikhail Tal (1936–1992) was the eighth World Chess Champion, born in Riga, Latvia. Chess fans call him “the Magician from Riga” because of his fearless piece sacrifices — giving up a knight, a rook, or even his queen to tear open the enemy king's shelter.** This guide explains in plain language why giving away material can actually help you win, replays Tal's thrilling 1959 queen-sacrifice victory over former World Champion Vasily Smyslov, and lets you try two real Tal tactics yourself.",
     }),
+    art: {
+      hat: t({
+        zh: "彩铅手绘插图：倾斜的深棕色魔术师高帽系着红丝带，帽口飞出星光与活跃的白马白皇后，呼应里加魔术师美誉",
+        en: "Colored-pencil illustration of a magician's top hat bursting with golden stars as a spirited white knight and queen leap out",
+      }),
+      forest: t({
+        zh: "彩铅手绘插图：一盏暖黄色铜提灯照亮幽深彩铅松林里蜿蜒的黑白棋格小路，呼应深入幽暗森林的经典比喻",
+        en: "Colored-pencil illustration of a glowing golden brass lantern lighting a winding checkered path through a cozy pine forest",
+      }),
+      scale: t({
+        zh: "彩铅手绘插图：金色天平一端托着一只小木车，另一端因闪亮王冠与红金进攻火花而沉下，比喻弃子换取主动权",
+        en: "Colored-pencil illustration of a golden balance scale where a small rook is outweighed by a radiant crown and attacking sparks",
+      }),
+    },
     story: {
       heading: t({
         zh: "米哈伊尔·塔尔是谁？从里加少年到 23 岁世界冠军",
