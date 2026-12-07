@@ -150,11 +150,11 @@ export const RULE_DEVELOP_FIGURE: Figure = {
   marks: [ring("c1 a2", "red"), ring("d3 e6 e8 b6 d7", "blue")],
 };
 
-/** Principle 2 diagram: Italian Game setup controlling the four center squares and preparing d4. */
+/** Principle 2 diagram: legal Italian Game after 4...Nf6, controlling the four center squares and preparing 5.d4. */
 export const RULE_CENTER_FIGURE: Figure = {
   id: "morphy-rule-center",
   variant: "chess",
-  fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQ1RK1 w kq - 4 5",
+  fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
   marks: [
     ring("d4 e4 d5 e5", "orange"),
     arrow("c3", "d4", "blue"),
@@ -163,11 +163,11 @@ export const RULE_CENTER_FIGURE: Figure = {
   ],
 };
 
-/** Principle 3 diagram: White has castled early and put a rook on the central e-file against an uncastled king. */
+/** Principle 3 diagram: legal Scotch Gambit (1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d4 exd4 5.O-O Nxe4 6.Re1) with an open e-file aiming straight at the uncastled black king. */
 export const RULE_CASTLE_FIGURE: Figure = {
   id: "morphy-rule-castle",
   variant: "chess",
-  fen: "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQR1K1 b kq - 1 6",
+  fen: "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/5N2/PPP2PPP/RNBQR1K1 b kq - 1 6",
   marks: [ring("g1", "green"), ring("e8", "red"), arrow("e1", "e8", "red")],
 };
 

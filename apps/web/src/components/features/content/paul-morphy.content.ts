@@ -17,8 +17,8 @@ const paulMorphyPage = {
         en: "Paul Morphy: Father of Modern Openings",
       }),
       description: t({
-        zh: "认识 19 世纪国际象棋天才保罗·莫菲：为什么他只下了不到两年大赛就被尊为现代开局法则之父？学 3 条黄金开局原则，回放 1857 年弃后名局并挑战两道妙手题。",
-        en: "Meet Paul Morphy, the 19th-century chess genius behind modern opening principles: his 1858 European tour, 3 golden rules, his 1857 queen sacrifice, and 2 puzzles.",
+        zh: "认识 19 世纪国际象棋天才保罗·莫菲：学他 3 条黄金开局原则，回放 1857 年弃后名局，再挑战两道 Stockfish 验过的妙手题。",
+        en: "Meet Paul Morphy, the chess genius behind modern opening principles: his 1858 European tour, 3 golden rules, 1857 queen sacrifice, and 2 puzzles.",
       }),
       ogAlt: t({
         zh: "保罗·莫菲：1857 年弃后名局与现代国际象棋开局法则",
@@ -48,7 +48,7 @@ const paulMorphyPage = {
           en: "Surprisingly, Morphy stepped back from chess during his school years to focus on his studies. He earned his law degree from the University of Louisiana (now Tulane University) in April 1857 — still too young to practice law. With time on his hands, the 20-year-old accepted an invitation to the First American Chess Congress in New York. He tore through the 16-player knockout tournament and defeated German-born star Louis Paulsen **+5 -1 =2** in the final.",
         }),
         t({
-          zh: "1858 年，莫菲横渡大西洋远征欧洲，本想挑战当时英国棋坛的领袖霍华德·斯汤顿（现代国际象棋「斯汤顿样式」棋子就是以他命名的）。但斯汤顿年事渐高，正忙于编纂莎士比亚全集，两人最终没能下成正式对抗赛。于是莫菲在伦敦和巴黎逐一迎战欧洲各路名将：正式对抗赛 **+9 -3 =2** 击败勒文塔尔，**+5 -2 =1** 击败法国职业高手丹尼尔·哈维茨，又在 1858 年 12 月与当时公认的欧洲第一高手、德国大师阿道夫·安德森交手，以 **+7 -2 =2** 大获全胜！",
+          zh: "1858 年，莫菲横渡大西洋远征欧洲，本想挑战当时英国棋坛的领袖霍华德·斯汤顿（现代国际象棋「斯汤顿样式」棋子就是以他命名的）。但斯汤顿年事渐高，正忙于编纂莎士比亚全集，两人最终没能下成正式对抗赛。于是莫菲在伦敦和巴黎逐一迎战欧洲各路名将：正式对抗赛 **+9 -3 =2** 击败勒文塔尔，**+5 -2 =1** 击败常驻巴黎的德国职业高手丹尼尔·哈维茨，又在 1858 年 12 月与当时公认的欧洲第一高手、德国大师阿道夫·安德森交手，以 **+7 -2 =2** 大获全胜！",
           en: "In 1858 Morphy sailed to Europe hoping to challenge England's leading master, Howard Staunton (whose name lives on in the standard Staunton chess set). Staunton was past his prime and busy editing Shakespeare, so their match never happened. Instead, Morphy took on Europe's finest across London and Paris: he defeated Johann Löwenthal **+9 -3 =2**, beat Paris resident professional Daniel Harrwitz **+5 -2 =1**, and in December 1858 crushed Germany's Adolf Anderssen — widely viewed as Europe's strongest player — by **+7 -2 =2**.",
         }),
         t({
@@ -127,8 +127,8 @@ const paulMorphyPage = {
           en: "In the 1850s, chess was viewed as an amateur pastime rather than a respectable profession. Morphy wanted to practice law, but the American Civil War disrupted his plans — and later, people came to see the famous chess celebrity rather than hire a lawyer.",
         }),
         t({
-          zh: "离开赛场后，莫菲逐渐淡出公众视野。到了晚年，他的身心健康变差，变得更加孤僻多疑，最终在 1884 年夏天于新奥尔良家中安然离世，年仅 47 岁。后人既惊叹他短暂而耀眼的巅峰，又惋惜他早早告别棋坛，因此称他为「国际象棋的骄傲与哀伤（The Pride and Sorrow of Chess）」。",
-          en: "Away from tournaments, Morphy gradually withdrew from public life. In his later years his mental and physical health declined, and he died quietly at home in New Orleans in July 1884 at age 47. Because his peak was so dazzling and so brief, chess history remembers him as “The Pride and Sorrow of Chess.”",
+          zh: "离开赛场后，莫菲逐渐淡出公众视野。到了晚年，他的身心健康变差，变得更加孤僻多疑，最终在 1884 年夏天于新奥尔良家中离世，年仅 47 岁。后人既惊叹他短暂而耀眼的巅峰，又惋惜他早早告别棋坛，因此称他为「国际象棋的骄傲与哀伤（The Pride and Sorrow of Chess）」。",
+          en: "Away from tournaments, Morphy gradually withdrew from public life. In his later years his mental and physical health declined, and he died at home in New Orleans in July 1884 at age 47. Because his peak was so dazzling and so brief, chess history remembers him as “The Pride and Sorrow of Chess.”",
         }),
       ],
     },
@@ -188,8 +188,8 @@ const paulMorphyPage = {
             en: "Opening center control diagram: orange rings mark d4, e4, d5, and e5, with White's c3, f3, and c4 aimed at the center",
           }),
           caption: t({
-            zh: "先把兵、马、象对准中心四格（橙圈），再寻找时机推 d4 或 e4 打开线路，让车和象畅通无阻。",
-            en: "Aim your pawns, knights, and bishops at the four central squares (orange rings), then open lines so your rooks and bishops can fly.",
+            zh: "先把兵、马、象对准中心四格（橙圈），再寻找时机推 d4 打开线路，让车和象畅通无阻。",
+            en: "Aim your pawns, knights, and bishops at the four central squares (orange rings), then push d4 to open lines so your rooks and bishops can fly.",
           }),
         },
         castle: {
@@ -206,12 +206,12 @@ const paulMorphyPage = {
             en: "Morphy made [castling](/rules/chess/castling) do double duty: in a single move, his king tucked safely into the corner while his rook stepped straight toward the central files. Whenever an opponent delayed castling to grab a pawn, Morphy rushed a rook onto the e-file or d-file and punished the exposed king.",
           }),
           alt: t({
-            zh: "王车易位示意图：白王已安全藏在 g1，白车来到 e1 直线瞄准尚未易位的黑王 e8",
-            en: "Castling diagram: White's king is safe on g1 while the e1 rook aims straight down the file at Black's uncastled king on e8",
+            zh: "王车易位与敞开直线示意图：白王已安全藏在 g1，白车沿敞开的 e 线占据 e1，直接瞄准尚未易位的黑王 e8 并牵制 e4 黑马",
+            en: "Castling and open e-file diagram: White's king is safe on g1 while the e1 rook aims straight down the open e-file at Black's uncastled king on e8",
           }),
           caption: t({
-            zh: "绿圈的白王安全藏在城堡里，白车顺势占据 e 线，直接瞄准红圈里还没易位的黑王。",
-            en: "White's king is safely tucked away (green ring), and the rook jumps to the e-file aiming right at Black's uncastled king (red ring).",
+            zh: "绿圈的白王安全藏在城堡里，白车顺势占据完全敞开的 e 线，直接瞄准红圈里还没易位的黑王（顺带牵制 e4 的黑马）。",
+            en: "White's king is safely tucked away (green ring), and the rook jumps onto the wide-open e-file aiming straight at Black's uncastled king (red ring).",
           }),
         },
       },
@@ -220,23 +220,23 @@ const paulMorphyPage = {
         en: "Want to see all 3 rules win in 17 moves?",
       }),
       operaBoxText: t({
-        zh: "保罗·莫菲最有名的[歌剧院对局（Opera Game）](/games/chess/opera-game)本站已经做好了完整逐着回放和两道杀题！那里有莫菲怎么长易位出车、怎么双象钉住黑马、怎么 16.Qb8+! 弃后绝杀的全过程；下面我们在这一页里，带你欣赏莫菲另一盘同样震撼的 1857 年弃后名局。",
+        zh: "保罗·莫菲最有名的[歌剧院对局（Opera Game）](/games/chess/opera-game)本站已经做好了完整逐着回放和两道杀题！那里有莫菲怎么长易位出车、怎么用双象牵制（钉住）黑马、怎么 16.Qb8+! 弃后绝杀的全过程；下面我们在这一页里，带你欣赏莫菲另一盘同样震撼的 1857 年弃后名局。",
         en: "You can replay **Paul Morphy's Opera Game** move by move — with two interactive checkmate puzzles — on our dedicated [Opera Game page](/games/chess/opera-game). Below on this page, we spotlight a different Morphy masterpiece that proves the exact same opening principles from the Black side.",
       }),
     },
     game: {
       heading: t({
         zh: "除了歌剧院名局，莫菲还有哪一盘必看？（1857 年弃后名局）",
-        en: "Beyond the Opera Game: Morphy's 1857 Queen Sacrifice",
+        en: "Which other Paul Morphy game is a must-see? (1857 Queen Sacrifice)",
       }),
       paragraphs: [
         t({
-          zh: "这盘棋下在 1857 年 11 月纽约首届美国国际象棋大会决赛第 6 局，白方是德国裔强手路易斯·保尔森（Louis Paulsen），黑方是当时只有 20 岁的保罗·莫菲。前 11 回合双方都还平稳，但从第 12 回合起，白方连续违背了「莫菲法则」：",
-          en: "Played in November 1857 during Game 6 of the First American Chess Congress final in New York, this clash pitted strong German-born master Louis Paulsen (White) against 20-year-old Paul Morphy (Black). After a calm opening, White broke Morphy's rules twice in a row:",
+          zh: "这盘棋下在 1857 年 11 月纽约首届美国国际象棋大会决赛第 6 局，白方是德国裔强手路易斯·保尔森（Louis Paulsen），黑方是当时只有 20 岁的保罗·莫菲。前 11 回合双方都还平稳，但从第 12 回合起，白方一步步陷入了出子难题：",
+          en: "Played in November 1857 during Game 6 of the First American Chess Congress final in New York, this clash pitted strong German-born master Louis Paulsen (White) against 20-year-old Paul Morphy (Black). After a calm opening, White gradually ran into development trouble:",
         }),
         t({
-          zh: "白方走 **12.c3?** 挡住了自己出子的节奏，被莫菲敏锐地走 **12...Qd3!** 把黑后像钉子一样楔进白方腹地，死死堵住了白方 d2 兵和 c1 象的出路。接着第 16 回合白方又走 **16.Ra2?** 试图护兵，结果 c1 象彻底被关在家里出不来。电脑分析确认，这两步慢棋让黑方迅速取得了压倒性攻势。",
-          en: "First, **12.c3?** slowed White down and allowed Morphy's sharp **12...Qd3!**, driving the black queen like a wedge into White's camp and freezing White's d2 pawn and c1 bishop in place. Then **16.Ra2?** left the c1 bishop locked at home. Computer analysis confirms those slow moves handed Black a crushing attack.",
+          zh: "白方走 **12.c3** 后，莫菲敏锐地走 **12...Qd3!** 把黑后像钉子一样楔进白方腹地，死死顶住了白方 d2 兵和 c1 象的出路。电脑分析确认，此时白方原本仍大体均势，甚至到第 16 回合若先走 **16.Qa6** 驱赶黑后还有反击机会；真正让白方瞬间崩盘的是 **16.Ra2??**——把车放到边线、放任 c1 象继续睡在家里，Stockfish 判定这一步直接让白方从微优跌入黑方胜势。",
+          en: "After **12.c3**, Morphy replied with the sharp **12...Qd3!**, driving the black queen like a wedge into White's camp and cramping White's d2 pawn and c1 bishop. Computer analysis confirms the game was still roughly level here — and on move 16 White even had a fine counterpunch with **16.Qa6**. The real turning point was the blunder **16.Ra2??**: sidelining the rook while leaving the c1 bishop asleep at home instantly swung the position from a slight White edge to a winning Black attack.",
         }),
         t({
           zh: "于是，当白方第 17 回合把白后调去边缘 **17.Qa6** 想兑掉黑后时，莫菲已经把双车、双象、后全部调动到位——他看准白王前唯一防守的 f3 象，轰然走出流传百世的 **17...Qxf3!!** 直接弃掉皇后！白方不得不吃掉黑后，随后黑车和双象排山倒海杀向白王，白方直到认输时，家里那个 c1 象还一步都没走过！",
@@ -367,7 +367,7 @@ const paulMorphyPage = {
           en: "Which Paul Morphy chess game should a beginner study first?",
         }),
         a: t({
-          zh: "首选 1858 年的歌剧院对局（Opera Game），只有 17 步，把快速出子、王车易位、牵制和弃后将死讲得清清楚楚；看完之后，再看这一页的 1857 年保尔森对莫菲弃后名局，就能体会黑方如何用同样的原则反击。",
+          zh: "首选 1858 年的歌剧院对局（Opera Game），只有 17 步，把快速出子、王车易位、牵制（钉住）和弃后将死讲得清清楚楚；看完之后，再看这一页的 1857 年保尔森对莫菲弃后名局，就能体会黑方如何用同样的原则反击。",
           en: "Start with the 1858 Opera Game: it lasts just 17 moves and teaches fast development, castling, pins, and a queen sacrifice mate in crystal-clear style. Follow it with the 1857 Paulsen vs. Morphy game on this page to see the same principles in action with Black.",
         }),
       },
