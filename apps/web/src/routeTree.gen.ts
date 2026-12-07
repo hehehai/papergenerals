@@ -70,6 +70,7 @@ import { Route as Char123LocaleChar125appLearnIndexRouteImport } from './routes/
 import { Route as Char123LocaleChar125appLearnVariantRouteImport } from './routes/{-$locale}/(app)/learn/$variant'
 import { Route as Char123LocaleChar125appOpeningsXiangqiRouteImport } from './routes/{-$locale}/(app)/openings/xiangqi'
 import { Route as Char123LocaleChar125appPlayersChessProdigiesRouteImport } from './routes/{-$locale}/(app)/players/chess-prodigies'
+import { Route as Char123LocaleChar125appPlayersJuditPolgarRouteImport } from './routes/{-$locale}/(app)/players/judit-polgar'
 import { Route as Char123LocaleChar125appPlayersWorldChessChampionship2026RouteImport } from './routes/{-$locale}/(app)/players/world-chess-championship-2026'
 import { Route as Char123LocaleChar125appPlayersXiangqiMastersRouteImport } from './routes/{-$locale}/(app)/players/xiangqi-masters'
 import { Route as Char123LocaleChar125appPrintablesIndexRouteImport } from './routes/{-$locale}/(app)/printables/index'
@@ -458,6 +459,12 @@ const Char123LocaleChar125appPlayersChessProdigiesRoute =
     path: '/players/chess-prodigies',
     getParentRoute: () => Char123LocaleChar125appRouteRoute,
   } as any)
+const Char123LocaleChar125appPlayersJuditPolgarRoute =
+  Char123LocaleChar125appPlayersJuditPolgarRouteImport.update({
+    id: '/players/judit-polgar',
+    path: '/players/judit-polgar',
+    getParentRoute: () => Char123LocaleChar125appRouteRoute,
+  } as any)
 const Char123LocaleChar125appPlayersWorldChessChampionship2026Route =
   Char123LocaleChar125appPlayersWorldChessChampionship2026RouteImport.update({
     id: '/players/world-chess-championship-2026',
@@ -733,6 +740,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/openings/xiangqi': typeof Char123LocaleChar125appOpeningsXiangqiRoute
   '/{-$locale}/players/chess-prodigies': typeof Char123LocaleChar125appPlayersChessProdigiesRoute
+  '/{-$locale}/players/judit-polgar': typeof Char123LocaleChar125appPlayersJuditPolgarRoute
   '/{-$locale}/players/world-chess-championship-2026': typeof Char123LocaleChar125appPlayersWorldChessChampionship2026Route
   '/{-$locale}/players/xiangqi-masters': typeof Char123LocaleChar125appPlayersXiangqiMastersRoute
   '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
@@ -827,6 +835,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/openings/xiangqi': typeof Char123LocaleChar125appOpeningsXiangqiRoute
   '/{-$locale}/players/chess-prodigies': typeof Char123LocaleChar125appPlayersChessProdigiesRoute
+  '/{-$locale}/players/judit-polgar': typeof Char123LocaleChar125appPlayersJuditPolgarRoute
   '/{-$locale}/players/world-chess-championship-2026': typeof Char123LocaleChar125appPlayersWorldChessChampionship2026Route
   '/{-$locale}/players/xiangqi-masters': typeof Char123LocaleChar125appPlayersXiangqiMastersRoute
   '/{-$locale}/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
@@ -927,6 +936,7 @@ export interface FileRoutesById {
   '/{-$locale}/(app)/learn/$variant': typeof Char123LocaleChar125appLearnVariantRoute
   '/{-$locale}/(app)/openings/xiangqi': typeof Char123LocaleChar125appOpeningsXiangqiRoute
   '/{-$locale}/(app)/players/chess-prodigies': typeof Char123LocaleChar125appPlayersChessProdigiesRoute
+  '/{-$locale}/(app)/players/judit-polgar': typeof Char123LocaleChar125appPlayersJuditPolgarRoute
   '/{-$locale}/(app)/players/world-chess-championship-2026': typeof Char123LocaleChar125appPlayersWorldChessChampionship2026Route
   '/{-$locale}/(app)/players/xiangqi-masters': typeof Char123LocaleChar125appPlayersXiangqiMastersRoute
   '/{-$locale}/(app)/printables/chess-cheat-sheet': typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
@@ -1026,6 +1036,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/learn/$variant'
     | '/{-$locale}/openings/xiangqi'
     | '/{-$locale}/players/chess-prodigies'
+    | '/{-$locale}/players/judit-polgar'
     | '/{-$locale}/players/world-chess-championship-2026'
     | '/{-$locale}/players/xiangqi-masters'
     | '/{-$locale}/printables/chess-cheat-sheet'
@@ -1120,6 +1131,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/learn/$variant'
     | '/{-$locale}/openings/xiangqi'
     | '/{-$locale}/players/chess-prodigies'
+    | '/{-$locale}/players/judit-polgar'
     | '/{-$locale}/players/world-chess-championship-2026'
     | '/{-$locale}/players/xiangqi-masters'
     | '/{-$locale}/printables/chess-cheat-sheet'
@@ -1219,6 +1231,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/(app)/learn/$variant'
     | '/{-$locale}/(app)/openings/xiangqi'
     | '/{-$locale}/(app)/players/chess-prodigies'
+    | '/{-$locale}/(app)/players/judit-polgar'
     | '/{-$locale}/(app)/players/world-chess-championship-2026'
     | '/{-$locale}/(app)/players/xiangqi-masters'
     | '/{-$locale}/(app)/printables/chess-cheat-sheet'
@@ -1698,6 +1711,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125appPlayersChessProdigiesRouteImport
       parentRoute: typeof Char123LocaleChar125appRouteRoute
     }
+    '/{-$locale}/(app)/players/judit-polgar': {
+      id: '/{-$locale}/(app)/players/judit-polgar'
+      path: '/players/judit-polgar'
+      fullPath: '/{-$locale}/players/judit-polgar'
+      preLoaderRoute: typeof Char123LocaleChar125appPlayersJuditPolgarRouteImport
+      parentRoute: typeof Char123LocaleChar125appRouteRoute
+    }
     '/{-$locale}/(app)/players/world-chess-championship-2026': {
       id: '/{-$locale}/(app)/players/world-chess-championship-2026'
       path: '/players/world-chess-championship-2026'
@@ -2015,6 +2035,7 @@ interface Char123LocaleChar125appRouteRouteChildren {
   Char123LocaleChar125appLearnVariantRoute: typeof Char123LocaleChar125appLearnVariantRoute
   Char123LocaleChar125appOpeningsXiangqiRoute: typeof Char123LocaleChar125appOpeningsXiangqiRoute
   Char123LocaleChar125appPlayersChessProdigiesRoute: typeof Char123LocaleChar125appPlayersChessProdigiesRoute
+  Char123LocaleChar125appPlayersJuditPolgarRoute: typeof Char123LocaleChar125appPlayersJuditPolgarRoute
   Char123LocaleChar125appPlayersWorldChessChampionship2026Route: typeof Char123LocaleChar125appPlayersWorldChessChampionship2026Route
   Char123LocaleChar125appPlayersXiangqiMastersRoute: typeof Char123LocaleChar125appPlayersXiangqiMastersRoute
   Char123LocaleChar125appPrintablesChessCheatSheetRoute: typeof Char123LocaleChar125appPrintablesChessCheatSheetRoute
@@ -2107,6 +2128,8 @@ const Char123LocaleChar125appRouteRouteChildren: Char123LocaleChar125appRouteRou
       Char123LocaleChar125appOpeningsXiangqiRoute,
     Char123LocaleChar125appPlayersChessProdigiesRoute:
       Char123LocaleChar125appPlayersChessProdigiesRoute,
+    Char123LocaleChar125appPlayersJuditPolgarRoute:
+      Char123LocaleChar125appPlayersJuditPolgarRoute,
     Char123LocaleChar125appPlayersWorldChessChampionship2026Route:
       Char123LocaleChar125appPlayersWorldChessChampionship2026Route,
     Char123LocaleChar125appPlayersXiangqiMastersRoute:

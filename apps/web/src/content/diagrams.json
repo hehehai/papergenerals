@@ -1013,6 +1013,24 @@
     "height": 600,
     "hash": "79f354996d2b2ae0"
   },
+  "polgar-chilingirova-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "a0d6d2817c2e5032"
+  },
+  "polgar-kasparov-re6": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "a35bb0ae3c0c7fbb"
+  },
+  "polgar-oviedo-mate": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "9e0dc57e383f8a7c"
+  },
   "prodigies-carlsen-mate": {
     "variant": "chess",
     "width": 600,
