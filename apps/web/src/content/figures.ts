@@ -31,6 +31,7 @@ import { XIANGQI_OPENING_ALL_FIGURES } from "./openings/xiangqi";
 import { WCC2026_FIGURES } from "./players/wcc-2026";
 import { PRODIGY_FIGURES } from "./players/chess-prodigies";
 import { POLGAR_FIGURES } from "./players/judit-polgar";
+import { MORPHY_FIGURES } from "./players/paul-morphy";
 import { XIANGQI_MASTERS_FIGURES } from "./xiangqi-masters";
 
 export { FAMOUS_GAMES };
@@ -87,6 +88,8 @@ export const ALL_FIGURES: Figure[] = [
   ...PRODIGY_FIGURES,
   // Players (threads/91.md): Judit Polgár diagram & two puzzles
   ...POLGAR_FIGURES,
+  // Players (threads/92.md): Paul Morphy opening principles, 1857 game & two puzzles
+  ...MORPHY_FIGURES,
   // Players (threads/74.md): xiangqi masters puzzles
   ...XIANGQI_MASTERS_FIGURES,
 ];

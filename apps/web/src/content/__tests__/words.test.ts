@@ -52,6 +52,7 @@ import openingsXiangqi from "@/components/features/content/openings-xiangqi.cont
 import wcc2026 from "@/components/features/content/wcc-2026.content";
 import chessProdigies from "@/components/features/content/chess-prodigies.content";
 import juditPolgar from "@/components/features/content/judit-polgar.content";
+import paulMorphy from "@/components/features/content/paul-morphy.content";
 import xiangqiMasters from "@/components/features/content/xiangqi-masters.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
@@ -144,6 +145,8 @@ const DICTS = {
   chessProdigies,
   // 朱迪特·波尔加与传奇女子国际象棋手 (threads/91.md)
   juditPolgar,
+  // 保罗·莫菲 (threads/92.md)
+  paulMorphy,
   // 中国象棋传奇大师 (threads/74.md)
   xiangqiMasters,
 };
@@ -424,6 +427,21 @@ ANCHORS["/players/judit-polgar"] = new Set([
   "polgar-chilingirova",
   "champions",
   "lessons",
+  "quick-answers",
+  "sources",
+  "next",
+]);
+// 保罗·莫菲 (threads/92.md)
+ANCHORS["/players/paul-morphy"] = new Set([
+  "who-was-morphy",
+  "opening-principles",
+  "rule-develop",
+  "rule-center",
+  "rule-castle",
+  "paulsen-game",
+  "try-it",
+  "paulsen-qxf3",
+  "baucher-rxh6",
   "quick-answers",
   "sources",
   "next",

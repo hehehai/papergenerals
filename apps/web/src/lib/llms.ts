@@ -47,6 +47,7 @@ import {
   chessProdigiesLinks,
 } from "./llms-chess-prodigies";
 import { juditPolgarFull, juditPolgarLinks } from "./llms-judit-polgar";
+import { paulMorphyFull, paulMorphyLinks } from "./llms-paul-morphy";
 import {
   playersXiangqiFull,
   playersXiangqiLinks,
@@ -209,6 +210,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...wcc2026Links(locale),
     ...chessProdigiesLinks(locale),
     ...juditPolgarLinks(locale),
+    ...paulMorphyLinks(locale),
     ...playersXiangqiLinks(locale),
     "",
     `## ${h.famous}`,
@@ -752,6 +754,7 @@ function families(locale: AppLocale): string[] {
     ...wcc2026Full(locale, colon),
     ...chessProdigiesFull(locale, colon),
     ...juditPolgarFull(locale, colon),
+    ...paulMorphyFull(locale, colon),
     ...playersXiangqiFull(locale, colon),
   ];
 }

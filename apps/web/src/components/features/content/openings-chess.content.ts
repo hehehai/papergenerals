@@ -153,8 +153,8 @@ const openingsChessPage = {
         heading: t({ zh: "接下来", en: "What next" }),
         paragraphs: [
           t({
-            zh: "开局下得好，中局就会出现战术机会：去[国际象棋战术入门](/tactics/chess)学双攻、牵制这些招数；开局走完不知道中局怎么想，可以看[国际象棋怎么赢：新手 10 个好习惯](/chess-strategy-for-beginners)。想看高手怎么快速出子、惩罚对方的慢棋？看[歌剧院对局](/games/chess/opera-game)，莫菲 17 步就赢了。也下中国象棋？看看[象棋开局入门](/openings/xiangqi)。",
-            en: "A good opening leads to chances in the middlegame: learn forks, pins and the rest on [chess tactics for beginners](/tactics/chess), or read [how to win at chess: 10 beginner strategies](/chess-strategy-for-beginners) for what to do once the opening is over. Want to see fast development punish slow play? Replay [the Opera Game](/games/chess/opera-game), where Morphy wins in 17 moves. Play Chinese chess too? See [xiangqi openings for beginners](/openings/xiangqi).",
+            zh: "开局下得好，中局就会出现战术机会：去[国际象棋战术入门](/tactics/chess)学双攻、牵制这些招数；开局走完不知道中局怎么想，可以看[国际象棋怎么赢：新手 10 个好习惯](/chess-strategy-for-beginners)。想看高手怎么快速出子、惩罚对方的慢棋？看[歌剧院对局](/games/chess/opera-game)和[保罗·莫菲：现代开局法则之父](/players/paul-morphy)。也下中国象棋？看看[象棋开局入门](/openings/xiangqi)。",
+            en: "A good opening leads to chances in the middlegame: learn forks, pins and the rest on [chess tactics for beginners](/tactics/chess), or read [how to win at chess: 10 beginner strategies](/chess-strategy-for-beginners) for what to do once the opening is over. Want to see fast development punish slow play? Replay [the Opera Game](/games/chess/opera-game) and read [Paul Morphy: father of modern chess openings](/players/paul-morphy). Play Chinese chess too? See [xiangqi openings for beginners](/openings/xiangqi).",
           }),
           t({
             zh: "刚学会走棋？先把[国际象棋新手教程](/learn/chess)走一遍。想马上试试意大利开局？去[和电脑下一盘](/ai)，执白照着主线走；或者把上面的主线放到最后一步，再点「从这个局面和电脑接着下」，从第 10 步以后接着下（这时轮到黑方，你执黑）。",
