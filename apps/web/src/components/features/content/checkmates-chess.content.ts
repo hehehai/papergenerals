@@ -472,8 +472,8 @@ const checkmatesChessPage = {
           en: "The [chess lesson](/learn/chess?step=drill-1) ends with three mate-in-one drills — try them next. Then [play the computer](/ai) and use today's patterns for real. Want to win material first? See [chess tactics for beginners](/tactics/chess). Unsure about a rule? Look it up in [how to play chess](/rules/chess).",
         }),
         t({
-          zh: "想每天练一练？[每日一题](/puzzles)每天有一道国际象棋题、一道中国象棋题，一步杀、两步杀都有。也下中国象棋？[象棋基本杀法](/checkmates/xiangqi)里有马后炮、重炮、闷宫等 10 招，「闷宫」和这里的「闷杀」是同一个道理。",
-          en: "Want a little practice every day? [Daily puzzles](/puzzles) has a new chess and xiangqi puzzle each day, with mates in one and two. Play Chinese chess too? [Basic xiangqi checkmates](/checkmates/xiangqi) has ten patterns of its own; its “smothered cannon” works just like the smothered mate here.",
+          zh: "想每天练一练？[每日一题](/puzzles)每天有一道国际象棋题、一道中国象棋题，一步杀、两步杀都有。想看「里加魔术师」怎样靠弃子打开杀王大门，去读[米哈伊尔·塔尔](/players/mikhail-tal)。也下中国象棋？[象棋基本杀法](/checkmates/xiangqi)里有马后炮、重炮、闷宫等 10 招，「闷宫」和这里的「闷杀」是同一个道理。",
+          en: "Want a little practice every day? [Daily puzzles](/puzzles) has a new chess and xiangqi puzzle each day, with mates in one and two. To see how the Magician from Riga opened the door to checkmate with fearless sacrifices, read [Mikhail Tal](/players/mikhail-tal). Play Chinese chess too? [Basic xiangqi checkmates](/checkmates/xiangqi) has ten patterns of its own; its “smothered cannon” works just like the smothered mate here.",
         }),
       ],
     },

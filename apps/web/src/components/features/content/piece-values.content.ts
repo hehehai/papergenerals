@@ -543,8 +543,8 @@ const pieceValuesPage = {
             en: "Puzzled by words like “minor piece” or “the exchange”? Look them up in our [chess terms glossary](/chess-terms).",
           }),
           t({
-            zh: "不白送子、领先了就兑子，是新手最先该养成的两个好习惯，其余几条见[国际象棋怎么赢](/chess-strategy-for-beginners)。",
-            en: "Not giving pieces away, and trading when you're ahead, are two of the first habits every beginner should learn; the rest are in [how to win at chess](/chess-strategy-for-beginners).",
+            zh: "不白送子、领先了就兑子，是新手最先该养成的两个好习惯，其余几条见[国际象棋怎么赢](/chess-strategy-for-beginners)。什么时候可以故意「少一个子」来换取猛烈进攻？看「里加魔术师」[米哈伊尔·塔尔的弃子艺术](/players/mikhail-tal)。",
+            en: "Not giving pieces away, and trading when you're ahead, are two of the first habits every beginner should learn; the rest are in [how to win at chess](/chess-strategy-for-beginners). Curious when a grandmaster gives up a piece on purpose for a fierce attack? Meet [Mikhail Tal, the Magician from Riga](/players/mikhail-tal).",
           }),
         ],
       },

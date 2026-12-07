@@ -352,8 +352,8 @@ const tacticsChessPage = {
           en: "Just learned the moves? Take the [chess lessons](/learn/chess) first, then come back for tactics. Want an opening that keeps you out of trouble? See [chess openings for beginners](/openings/chess). Playing xiangqi too? Chinese chess has forks as well, and its [basic checkmates](/checkmates/xiangqi) are all about teamwork.",
         }),
         t({
-          zh: "战术之外，怎样一盘一盘地多赢棋？看[国际象棋怎么赢：给新手的 10 个好习惯](/chess-strategy-for-beginners)。",
-          en: "Beyond tactics, how do you win more games? See [how to win at chess: 10 strategies for beginners](/chess-strategy-for-beginners).",
+          zh: "战术之外，怎样一盘一盘地多赢棋？看[国际象棋怎么赢：给新手的 10 个好习惯](/chess-strategy-for-beginners)。想看世界冠军怎么把弃子战术下成魔术？去读[米哈伊尔·塔尔：里加魔术师与弃子攻杀](/players/mikhail-tal)。",
+          en: "Beyond tactics, how do you win more games? See [how to win at chess: 10 strategies for beginners](/chess-strategy-for-beginners). Want to see a World Champion turn tactical sacrifices into magic? Read [Mikhail Tal: the Magician from Riga](/players/mikhail-tal).",
         }),
       ],
     },

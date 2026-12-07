@@ -1391,6 +1391,30 @@
     "height": 600,
     "hash": "8e34f48751a32e77"
   },
+  "tal-benko-rh8": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "029950bbb10945b3"
+  },
+  "tal-botvinnik-nf4": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "e5fec6c5ee45e034"
+  },
+  "tal-smyslov-puzzle": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d9df79cd0a86c38a"
+  },
+  "tal-smyslov-qxf7": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "44a3f49df4c7a637"
+  },
   "term-discovered-attack": {
     "variant": "chess",
     "width": 600,

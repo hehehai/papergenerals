@@ -50,6 +50,7 @@ import {
   playersXiangqiFull,
   playersXiangqiLinks,
 } from "./llms-players-xiangqi";
+import { mikhailTalFull, mikhailTalLinks } from "./llms-mikhail-tal";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -208,6 +209,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...wcc2026Links(locale),
     ...chessProdigiesLinks(locale),
     ...playersXiangqiLinks(locale),
+    ...mikhailTalLinks(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -750,6 +752,7 @@ function families(locale: AppLocale): string[] {
     ...wcc2026Full(locale, colon),
     ...chessProdigiesFull(locale, colon),
     ...playersXiangqiFull(locale, colon),
+    ...mikhailTalFull(locale, colon),
   ];
 }
 

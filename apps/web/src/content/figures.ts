@@ -31,6 +31,7 @@ import { XIANGQI_OPENING_ALL_FIGURES } from "./openings/xiangqi";
 import { WCC2026_FIGURES } from "./players/wcc-2026";
 import { PRODIGY_FIGURES } from "./players/chess-prodigies";
 import { XIANGQI_MASTERS_FIGURES } from "./xiangqi-masters";
+import { MIKHAIL_TAL_FIGURES } from "./players/mikhail-tal";
 
 export { FAMOUS_GAMES };
 
@@ -86,6 +87,8 @@ export const ALL_FIGURES: Figure[] = [
   ...PRODIGY_FIGURES,
   // Players (threads/74.md): xiangqi masters puzzles
   ...XIANGQI_MASTERS_FIGURES,
+  // Players (threads/93.md): Mikhail Tal diagrams & two puzzles
+  ...MIKHAIL_TAL_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

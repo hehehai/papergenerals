@@ -457,8 +457,8 @@ const chessProdigiesPage = {
       heading: t({ zh: "接下来看什么", en: "What to read next" }),
       paragraphs: [
         t({
-          zh: "想看两位昔日 12 岁神童如今的世界冠军赛？去读 [2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)，或者回放 13 岁费舍尔的 [世纪之局](/games/chess/game-of-the-century)。",
-          en: "Want to follow two former 12-year-old prodigies playing for the world title? Read about the [2026 World Chess Championship](/players/world-chess-championship-2026), or replay 13-year-old Bobby Fischer's [Game of the Century](/games/chess/game-of-the-century).",
+          zh: "想看两位昔日 12 岁神童如今的世界冠军赛？去读 [2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)，回放 13 岁费舍尔的 [世纪之局](/games/chess/game-of-the-century)，或者认识 23 岁就凭大胆弃子夺得世界冠军的[米哈伊尔·塔尔](/players/mikhail-tal)。",
+          en: "Want to follow two former 12-year-old prodigies playing for the world title? Read about the [2026 World Chess Championship](/players/world-chess-championship-2026), replay 13-year-old Bobby Fischer's [Game of the Century](/games/chess/game-of-the-century), or meet [Mikhail Tal](/players/mikhail-tal), who won the world crown at 23 with daring sacrifices.",
         }),
         t({
           zh: "想自己学招数？先看 [国际象棋基础战术](/tactics/chess) 和 [国际象棋规则](/rules/chess)，或者跟着 [国际象棋入门课](/learn/chess) 一步步练，再去 [人机对战](/ai) 试试手气。",
