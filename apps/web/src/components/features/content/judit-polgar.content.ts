@@ -98,8 +98,8 @@ const juditPolgarPage = {
           en: "In September 2002, Moscow hosted the star-studded Russia vs. Rest of the World rapid match (25 minutes plus 10 seconds per move). In Round 5, 26-year-old Judit Polgár had the White pieces against Garry Kasparov, the reigning World No. 1 rated 2838. Kasparov had once made dismissive remarks about women in chess, and **no female player had ever defeated a reigning World No. 1 in competitive play**.",
         }),
         t({
-          zh: "卡斯帕罗夫执黑选了以坚固著称的西班牙开局柏林防御，第 8 回合双方就把皇后兑掉了——看起来像一盘平淡的残局。但波尔加一步步把黑王死死钉在棋盘中央，耐心地打开线路，让双车顺着开放路线杀进黑方腹地。第 30 回合 **30. Re6!** 切入六线后，黑方的防线开始全面松动；第 39 回合 **39. Rcc7** 把双车并排摆上七线（国际象棋里著名的「双车占七线」），卡斯帕罗夫连丢两兵、黑王无处可逃，在第 42 回合认输。这场胜利也帮助世界联队以 52 比 48 赢得对抗赛。",
-          en: "Kasparov chose the rock-solid Berlin Defense in the Ruy Lopez, and queens came off as early as move 8 — usually a sign of a quiet endgame. Yet Polgár kept Kasparov's king stranded in the center, patiently pried open lines, and aimed both rooks at his camp. After **30. Re6!** invaded the sixth rank, Black's defense started to crumble; by **39. Rcc7** her rooks stood side by side on the seventh rank, and two pawns down with his king trapped, Kasparov resigned on move 42. The win helped the Rest of the World take the match 52–48.",
+          zh: "卡斯帕罗夫执黑选了以坚固著称的西班牙开局柏林防御，第 8 回合双方就把皇后兑掉了——看起来像一盘平淡的残局。但波尔加一步步把黑王死死钉在棋盘中央，耐心地打开线路，让双车顺着开放路线杀进黑方腹地。第 30 回合 **30. Re6!** 切入六线后，黑方的防线开始全面松动；第 39 回合 **39. Rcc7** 把双车并排摆上七线（国际象棋里著名的「双车占七线」），黑方七线兵阵土崩瓦解（已少一兵且 a7 兵也守不住）、黑王无处可逃，卡斯帕罗夫在第 42 回合认输。这场胜利也帮助世界联队以 52 比 48 赢得对抗赛。",
+          en: "Kasparov chose the rock-solid Berlin Defense in the Ruy Lopez, and queens came off as early as move 8 — usually a sign of a quiet endgame. Yet Polgár kept Kasparov's king stranded in the center, patiently pried open lines, and aimed both rooks at his camp. After **30. Re6!** invaded the sixth rank, Black's defense started to crumble; by **39. Rcc7** her rooks stood side by side on the seventh rank, and with his seventh-rank pawns collapsing (already a pawn down and about to lose a7) and his king trapped, Kasparov resigned on move 42. The win helped the Rest of the World take the match 52–48.",
         }),
       ],
       figureAlt: t({
@@ -169,8 +169,8 @@ const juditPolgarPage = {
             en: "White to move and checkmate in 2.",
           }),
           intro: t({
-            zh: "1988 年希腊塞萨洛尼基女子奥赛（波尔加三姐妹帮匈牙利夺得金牌的那届比赛），**12 岁**的朱迪特执白对阵奇林吉罗娃，刚刚豪迈地走出弃后 **17. Qxf8+! Kxf8**。现在黑王被拉到 f8，找出两步将死的唯一招法！",
-            en: "At the 1988 Thessaloniki Chess Olympiad (where the Polgár sisters won gold for Hungary), **12-year-old** Judit had just sacrificed her queen with **17. Qxf8+! Kxf8** against Pavlina Chilingirova. Black's king is stranded on f8 — find the unique mate in two!",
+            zh: "1988 年希腊塞萨洛尼基女子奥赛（波尔加三姐妹帮匈牙利夺得金牌的那届比赛），**12 岁**的朱迪特执白对阵奇林吉罗娃，豪迈地走出弃后 **17. Qxf8+!**，黑方实战直接认输。假设黑王应以 **17...Kxf8** 吃掉白后，看看白方怎么两步将死黑王！",
+            en: "At the 1988 Thessaloniki Chess Olympiad (where the Polgár sisters won gold for Hungary), **12-year-old** Judit sacrificed her queen with **17. Qxf8+!** against Pavlina Chilingirova, and Black resigned on the spot. Suppose Black captures with **17...Kxf8** — find White's unique mate in two!",
           }),
           alt: t({
             zh: "1988 年 12 岁波尔加对奇林吉罗娃局面：白方刚弃后，黑王在 f8，白象在 g5、白车在 e1，轮到白方两步将死",
@@ -211,7 +211,7 @@ const juditPolgarPage = {
             en: "Vera Menchik",
           }),
           years: t({
-            zh: "1927、1930、1931、1933、1935、1937（对抗赛与循环赛）、1939",
+            zh: "1927–1944（1927、1930、1931、1933、1935、1937×2、1939）",
             en: "1927–1944 (1927, 1930, 1931, 1933, 1935, 1937×2, 1939)",
           }),
           titles: t({ zh: "8 次", en: "8 titles" }),
@@ -258,8 +258,8 @@ const juditPolgarPage = {
           }),
           titles: t({ zh: "4 次", en: "4 titles" }),
           highlight: t({
-            zh: "1991 年在马尼拉击败齐布尔达尼泽，成为**亚洲及中国首位女子世界冠军**，终结了苏联棋手长达 41 年的垄断；也是首位同时在对抗赛制和淘汰赛制下夺冠的棋手，2019 年入选世界国际象棋名人堂。",
-            en: "Ended 41 years of Soviet dominance in 1991 to become the **first Asian and Chinese Women's World Champion** and first Asian female GM; the first player to win under both match and knockout formats, and a 2019 World Chess Hall of Fame inductee.",
+            zh: "1991 年在马尼拉击败齐布尔达尼泽，成为**亚洲及中国首位女子世界冠军**与亚洲首位女子特级大师，终结了苏联棋手长达 41 年的垄断；也是首位同时在对抗赛制和淘汰赛制下夺冠的棋手，2019 年入选世界国际象棋名人堂。",
+            en: "Defeated Chiburdanidze in Manila in 1991 to end 41 years of Soviet dominance, becoming the **first Asian and Chinese Women's World Champion** and first Asian female GM; the first player to win under both match and knockout formats, and a 2019 World Chess Hall of Fame inductee.",
           }),
         },
         houYifan: {
@@ -343,7 +343,7 @@ const juditPolgarPage = {
             en: "Make the board a playground",
           }),
           text: t({
-            zh: "2014 年退役后，波尔加担任过匈牙利国家男队主教练，还创办了波尔加国际象棋基金会和全球国际象棋节，把棋盘变成孩子的「Chess Palace」游戏课堂。对孩子来说，长期喜欢下棋远比一时的输赢更珍贵。",
+            zh: "2014 年退役后，波尔加担任过匈牙利国家男队主教练，还创办了波尔加国际象棋基金会和全球国际象棋节，把棋盘变成孩子的「国际象棋宫殿（Chess Palace）」游戏课堂。对孩子来说，长期喜欢下棋远比一时的输赢更珍贵。",
             en: "After retiring in 2014, Polgár coached Hungary's national men's team and founded the Judit Polgár Chess Foundation and Global Chess Festival, turning chess into a playful learning world for kids. Loving the game lasts much longer than any single trophy.",
           }),
         },
@@ -396,8 +396,8 @@ const juditPolgarPage = {
           en: "Who is the second-highest-rated female chess player in history?",
         }),
         a: t({
-          zh: "中国四届女子世界冠军侯逸凡。她在 2015 年 3 月国际棋联等级分达到 2686 分，曾短暂登顶女子世界第一，也是史上最年轻的女子特级大师（14 岁 6 个月）与最年轻女子世界冠军（16 岁）。",
-          en: "China's four-time Women's World Champion Hou Yifan. She reached a peak FIDE rating of 2686 in March 2015, briefly taking the women's No. 1 ranking, and holds the records for youngest female GM (14 years, 6 months) and youngest Women's World Champion (16).",
+          zh: "中国四届女子世界冠军侯逸凡。她在 2015 年 3 月国际棋联等级分达到 2686 分，终结了波尔加连续 26 年的女子世界第一纪录并此后长期稳居女子世界第一逾十年，也是史上最年轻的女子特级大师（14 岁 6 个月）与最年轻女子世界冠军（16 岁）。",
+          en: "China's four-time Women's World Champion Hou Yifan. She reached a peak FIDE rating of 2686 in March 2015 — ending Polgár's 26-year run and holding the women's No. 1 spot for over a decade — and holds the records for youngest female GM (14 years, 6 months) and youngest Women's World Champion (16).",
         }),
       },
     ],
