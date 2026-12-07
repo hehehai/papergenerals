@@ -33,6 +33,7 @@ import { PRODIGY_FIGURES } from "./players/chess-prodigies";
 import { POLGAR_FIGURES } from "./players/judit-polgar";
 import { MORPHY_FIGURES } from "./players/paul-morphy";
 import { XIANGQI_MASTERS_FIGURES } from "./xiangqi-masters";
+import { MIKHAIL_TAL_FIGURES } from "./players/mikhail-tal";
 
 export { FAMOUS_GAMES };
 
@@ -92,6 +93,8 @@ export const ALL_FIGURES: Figure[] = [
   ...MORPHY_FIGURES,
   // Players (threads/74.md): xiangqi masters puzzles
   ...XIANGQI_MASTERS_FIGURES,
+  // Players (threads/93.md): Mikhail Tal diagrams & two puzzles
+  ...MIKHAIL_TAL_FIGURES,
 ];
 
 export const figureById = (id: string): Figure | undefined =>

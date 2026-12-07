@@ -458,6 +458,14 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.7,
     article: { published: "2026-12-07" },
   },
+  // Players (threads/93.md): Mikhail Tal, Magician from Riga & sacrifices.
+  {
+    path: "/players/mikhail-tal",
+    lastmod: "2026-12-07",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-12-07" },
+  },
 ];
 
 /**

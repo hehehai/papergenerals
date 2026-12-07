@@ -54,6 +54,7 @@ import chessProdigies from "@/components/features/content/chess-prodigies.conten
 import juditPolgar from "@/components/features/content/judit-polgar.content";
 import paulMorphy from "@/components/features/content/paul-morphy.content";
 import xiangqiMasters from "@/components/features/content/xiangqi-masters.content";
+import mikhailTal from "@/components/features/content/mikhail-tal.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -149,6 +150,8 @@ const DICTS = {
   paulMorphy,
   // 中国象棋传奇大师 (threads/74.md)
   xiangqiMasters,
+  // 米哈伊尔·塔尔 (threads/93.md)
+  mikhailTal,
 };
 
 /** Anchors each content page has (section ids, pattern ids…). */
@@ -459,6 +462,19 @@ ANCHORS["/players/xiangqi-masters"] = new Set([
   "world-2025",
   "master-game",
   "try",
+  "quick-answers",
+  "sources",
+  "next",
+]);
+// 米哈伊尔·塔尔 (threads/93.md)
+ANCHORS["/players/mikhail-tal"] = new Set([
+  "who-was-tal",
+  "why-sacrifices",
+  "famous-game",
+  "try-it",
+  "tal-benko-rh8",
+  "tal-smyslov-puzzle",
+  "pitfalls",
   "quick-answers",
   "sources",
   "next",
