@@ -412,8 +412,8 @@ const juditPolgarPage = {
       heading: t({ zh: "接下来看什么", en: "What to read next" }),
       paragraphs: [
         t({
-          zh: "想看包括波尔加在内的少年天才故事？去读 [国际象棋神童与最年轻特级大师](/players/chess-prodigies)；想关注最新的世界棋王之争，看 [2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)。",
-          en: "Want more stories of young prodigies, including Judit Polgár at 15? Read [chess prodigies and youngest grandmasters](/players/chess-prodigies), or follow the latest open title match in [World Chess Championship 2026](/players/world-chess-championship-2026).",
+          zh: "想看包括波尔加在内的少年天才故事？去读 [国际象棋神童与最年轻特级大师](/players/chess-prodigies)；喜欢犀利进攻与弃子艺术，也可以看 [米哈伊尔·塔尔](/players/mikhail-tal) 和 19 世纪天才 [保罗·莫菲](/players/paul-morphy)；想关注最新世界棋王之争，看 [2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)。",
+          en: "Want more stories of young prodigies, including Judit Polgár at 15? Read [chess prodigies and youngest grandmasters](/players/chess-prodigies), meet attacking legends [Mikhail Tal](/players/mikhail-tal) and [Paul Morphy](/players/paul-morphy), or follow the latest open title match in [World Chess Championship 2026](/players/world-chess-championship-2026).",
         }),
         t({
           zh: "想自己练战术、学进攻？可以逛逛 [国际象棋基础战术](/tactics/chess) 和 [世界名局合集](/games)，或者带孩子从 [少儿国际象棋入门](/chess-for-kids)、[国际象棋入门课](/learn/chess) 开始，再到 [人机对战](/ai) 试试身手。",

@@ -458,8 +458,8 @@ const mikhailTalPage = {
           en: "Want to build the foundation behind every smart sacrifice? Read [chess piece values](/chess-piece-values), [chess tactics for beginners](/tactics/chess), and [basic chess checkmates](/checkmates/chess).",
         }),
         t({
-          zh: "还想认识更多棋坛传奇？去看看[国际象棋神童与最年轻特级大师](/players/chess-prodigies)、[国际象棋名局赏析](/games)，或者先跟着[国际象棋入门课](/learn/chess)练好基本功，再去[人机对战](/ai)试试自己的攻杀手气。",
-          en: "Ready for more chess legends? Meet the [chess prodigies and youngest grandmasters](/players/chess-prodigies), browse our [famous games](/games), sharpen your basics in the [chess lesson](/learn/chess), or [play the computer](/ai).",
+          zh: "还想认识更多棋坛传奇？去看看 19 世纪进攻先驱[保罗·莫菲](/players/paul-morphy)、同样以犀利攻杀闻名的[朱迪特·波尔加](/players/judit-polgar)、[国际象棋神童与最年轻特级大师](/players/chess-prodigies)和[国际象棋名局赏析](/games)，或者先跟着[国际象棋入门课](/learn/chess)练好基本功，再去[人机对战](/ai)试试自己的攻杀手气。",
+          en: "Ready for more chess legends? Meet 19th-century attacking pioneer [Paul Morphy](/players/paul-morphy), fearless tactician [Judit Polgár](/players/judit-polgar), the [chess prodigies and youngest grandmasters](/players/chess-prodigies), and our [famous games](/games), sharpen your basics in the [chess lesson](/learn/chess), or [play the computer](/ai).",
         }),
       ],
     },
