@@ -712,8 +712,8 @@ const historyChessPage = {
           en: "Want to play? Start with the [chess rules](/rules/chess) or the step-by-step [chess lesson](/learn/chess), then [play the computer](/ai). The order we suggest for children is in [chess for kids](/chess-for-kids).",
         }),
         t({
-          zh: "也想知道中国象棋的故事？看[中国象棋的历史](/history-of-xiangqi)。想听 12 岁特级大师和 18 岁世界冠军的童年故事，看[国际象棋神童](/players/chess-prodigies)。想看今天的棋子各值几分，看[棋子价值](/chess-piece-values)。",
-          en: "Curious about the other chess family? Read the [history of xiangqi](/history-of-xiangqi). For stories of 12-year-old grandmasters and 18-year-old world champions, meet the [chess prodigies](/players/chess-prodigies). And to see what each piece is worth today, see [chess piece values](/chess-piece-values).",
+          zh: "也想知道中国象棋的故事？看[中国象棋的历史](/history-of-xiangqi)。想听 12 岁特级大师和 18 岁世界冠军的童年故事，看[国际象棋神童](/players/chess-prodigies)；想了解 19 世纪开局大师的传奇，读[保罗·莫菲](/players/paul-morphy)。想看今天的棋子各值几分，看[棋子价值](/chess-piece-values)。",
+          en: "Curious about the other chess family? Read the [history of xiangqi](/history-of-xiangqi). For stories of 12-year-old grandmasters and 18-year-old world champions, meet the [chess prodigies](/players/chess-prodigies), or read about 19th-century opening legend [Paul Morphy](/players/paul-morphy). And to see what each piece is worth today, see [chess piece values](/chess-piece-values).",
         }),
       ],
     },

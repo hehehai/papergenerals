@@ -442,6 +442,14 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.7,
     article: { published: "2026-12-01" },
   },
+  // Players (threads/92.md): Paul Morphy & modern opening principles.
+  {
+    path: "/players/paul-morphy",
+    lastmod: "2026-12-07",
+    changefreq: "monthly",
+    priority: 0.7,
+    article: { published: "2026-12-07" },
+  },
 ];
 
 /**

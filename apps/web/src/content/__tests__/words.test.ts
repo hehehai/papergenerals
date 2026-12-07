@@ -51,6 +51,7 @@ import italianGame from "@/components/features/content/italian-game.content";
 import openingsXiangqi from "@/components/features/content/openings-xiangqi.content";
 import wcc2026 from "@/components/features/content/wcc-2026.content";
 import chessProdigies from "@/components/features/content/chess-prodigies.content";
+import paulMorphy from "@/components/features/content/paul-morphy.content";
 import xiangqiMasters from "@/components/features/content/xiangqi-masters.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
@@ -141,6 +142,7 @@ const DICTS = {
   wcc2026,
   // 国际象棋神童 (threads/73.md)
   chessProdigies,
+  paulMorphy,
   // 中国象棋传奇大师 (threads/74.md)
   xiangqiMasters,
 };
@@ -407,6 +409,21 @@ ANCHORS["/players/chess-prodigies"] = new Set([
   "carlsen-mate",
   "polgar-mate",
   "for-parents",
+  "quick-answers",
+  "sources",
+  "next",
+]);
+// 保罗·莫菲 (threads/92.md)
+ANCHORS["/players/paul-morphy"] = new Set([
+  "who-was-morphy",
+  "opening-principles",
+  "rule-develop",
+  "rule-center",
+  "rule-castle",
+  "paulsen-game",
+  "try-it",
+  "paulsen-qxf3",
+  "baucher-rxh6",
   "quick-answers",
   "sources",
   "next",

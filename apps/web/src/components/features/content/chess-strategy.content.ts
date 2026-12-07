@@ -265,8 +265,8 @@ const chessStrategyPage = {
             en: "Ready to use the 10 habits? [Play the computer](/ai) and ask the three questions before every move, then solve today's [daily puzzle](/puzzles).",
           }),
           t({
-            zh: "想再学一点：[国际象棋开局](/openings/chess)、[国际象棋战术](/tactics/chess)、[基本杀法](/checkmates/chess)。带孩子学棋的家长，可以看[少儿国际象棋入门](/chess-for-kids)，再打印一张[规则速查表](/printables/chess-cheat-sheet)。",
-            en: "Want to learn more? See [chess openings](/openings/chess), [chess tactics](/tactics/chess) and [basic checkmates](/checkmates/chess). Parents teaching a child can read [chess for kids](/chess-for-kids) and print a [one-page cheat sheet](/printables/chess-cheat-sheet).",
+            zh: "想再学一点：[国际象棋开局](/openings/chess)、[国际象棋战术](/tactics/chess)、[基本杀法](/checkmates/chess)，也可以看看[保罗·莫菲的 3 条黄金开局法则](/players/paul-morphy)。带孩子学棋的家长，可以看[少儿国际象棋入门](/chess-for-kids)，再打印一张[规则速查表](/printables/chess-cheat-sheet)。",
+            en: "Want to learn more? See [chess openings](/openings/chess), [chess tactics](/tactics/chess), [basic checkmates](/checkmates/chess), or [Paul Morphy's 3 golden opening rules](/players/paul-morphy). Parents teaching a child can read [chess for kids](/chess-for-kids) and print a [one-page cheat sheet](/printables/chess-cheat-sheet).",
           }),
         ],
       },
