@@ -330,8 +330,8 @@ const paulMorphyPage = {
             en: "First sacrifice the h3 rook on h6 with check; once the black king captures it, lift the d1 rook to d3 to threaten Rh3#!",
           }),
           answer: t({
-            zh: "**25.Rxh6+! Kxh6 26.Rd3!** 黑王被迫走到露天，面对 27.Rh3# 的致命威胁，黑方只剩 26...Kh5，随后 27.Qf7+ 就会把黑王一路追杀到底。莫菲是蒙着眼睛算出这一整套组合的！",
-            en: "**25.Rxh6+! Kxh6 26.Rd3!** Forced into the open against the threat of 27.Rh3#, Black only has 26...Kh5, after which 27.Qf7+ hunts the king down to checkmate — and Morphy calculated it all blindfolded!",
+            zh: "**25.Rxh6+! Kxh6 26.Rd3!** 黑王被迫走到露天，面对 27.Rh3# 的致命威胁（即使黑方弃象拖延也难逃强制将杀）。实战中黑方走 26...Kh5，随后 27.Qf7+ 就会把黑王一路追杀到底。莫菲是蒙着眼睛算出这一整套组合的！",
+            en: "**25.Rxh6+! Kxh6 26.Rd3!** Forced into the open against the threat of 27.Rh3#, Black faces a forced checkmate even with desperate bishop checks. In the game Black played 26...Kh5, and 27.Qf7+ hunted the king down — and Morphy calculated it all blindfolded!",
           }),
           praise: t({
             zh: "太精彩了！25.Rxh6+! Kxh6 26.Rd3! 直接把黑王拉进必杀网，莫菲当年可是蒙着眼睛走出来的。",

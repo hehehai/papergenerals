@@ -4,11 +4,7 @@
  * 「试一试」 puzzles are legal and valid, and checks dictionary / data
  * alignment and SEO title length limits.
  */
-import {
-  type ChessGame,
-  createGame,
-  gameFromMoves,
-} from "@papergenerals/game";
+import { type ChessGame, createGame, gameFromMoves } from "@papergenerals/game";
 import { describe, expect, it } from "vite-plus/test";
 import dict from "@/components/features/content/paul-morphy.content";
 import { CHESS_START_FEN } from "../checkmates/scholars-mate";

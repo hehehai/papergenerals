@@ -881,6 +881,42 @@
     "height": 640,
     "hash": "4c6cffe4e282af7f"
   },
+  "morphy-paulsen-qxf3": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "9217745f79868e19"
+  },
+  "morphy-puzzle-qxf3": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "cf82548ad4442804"
+  },
+  "morphy-puzzle-rxh6": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "67d256b165814278"
+  },
+  "morphy-rule-castle": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "d9fda488dcd3a377"
+  },
+  "morphy-rule-center": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "7f9e1a2aadf0f1a4"
+  },
+  "morphy-rule-develop": {
+    "variant": "chess",
+    "width": 600,
+    "height": 600,
+    "hash": "82bcf5c59f306493"
+  },
   "opening-black-e5": {
     "variant": "chess",
     "width": 600,
