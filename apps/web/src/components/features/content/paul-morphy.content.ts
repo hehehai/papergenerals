@@ -407,8 +407,8 @@ const paulMorphyPage = {
           en: "Haven't replayed Morphy's most famous 17-move miniature yet? Head straight to [the Opera Game](/games/chess/opera-game)! To put his three opening rules into your own games, read [chess openings for beginners](/openings/chess) and [how to win at chess: 10 beginner strategies](/chess-strategy-for-beginners).",
         }),
         t({
-          zh: "喜欢棋坛天才的故事？去认识从卡帕布兰卡到古克什的[国际象棋神童](/players/chess-prodigies)、把弃子攻杀推到极致的[米哈伊尔·塔尔](/players/mikhail-tal)，以及史上最强女子棋手[朱迪特·波尔加](/players/judit-polgar)，或者翻看[国际象棋的历史](/history-of-chess)了解历代世界冠军的传承。手痒了，就去[和电脑下一盘](/ai)，或挑战今天的[每日一题](/puzzles#chess)！",
-          en: "Enjoy stories of chess legends? Meet more young stars on [chess prodigies](/players/chess-prodigies), daring attacker [Mikhail Tal](/players/mikhail-tal), and trailblazing grandmaster [Judit Polgár](/players/judit-polgar), or trace how chess evolved in [the history of chess](/history-of-chess). Ready to play? Challenge the computer in [play vs. AI](/ai) or try today's [daily chess puzzle](/puzzles#chess).",
+          zh: "喜欢棋坛天才的故事？去认识从卡帕布兰卡到古克什的[国际象棋神童](/players/chess-prodigies)、把弃子攻杀推到极致的[米哈伊尔·塔尔](/players/mikhail-tal)，以及史上最强女子棋手[朱迪特·波尔加](/players/judit-polgar)，或者翻看[国际象棋的历史](/history-of-chess)了解历代世界冠军的传承。手痒了，可以先跟着[国际象棋入门课](/learn/chess)热身，再去[和电脑下一盘](/ai)，或挑战今天的[每日一题](/puzzles#chess)！",
+          en: "Enjoy stories of chess legends? Meet more young stars on [chess prodigies](/players/chess-prodigies), daring attacker [Mikhail Tal](/players/mikhail-tal), and trailblazing grandmaster [Judit Polgár](/players/judit-polgar), or trace how chess evolved in [the history of chess](/history-of-chess). Ready to play? Warm up with our [chess lesson](/learn/chess), challenge the computer in [play vs. AI](/ai), or try today's [daily chess puzzle](/puzzles#chess).",
         }),
       ],
     },
