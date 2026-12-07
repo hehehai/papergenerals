@@ -45,7 +45,7 @@ const mikhailTalPage = {
           en: "Mikhail Tal was born in Riga, Latvia, on 9 November 1936. A lively reader with a sharp memory, he learned chess as a boy and quickly fell in love with bold, imaginative attacks. Within a few years he climbed from the bottom board of his youth team to become Latvian Champion.",
         }),
         t({
-          zh: "1957 年，年仅 20 岁的塔尔在高手云集的苏联全国锦标赛中夺冠，国际棋联破格直接授予他特级大师（GM）称号。短短三年后，1960 年他在莫斯科以 **12.5 比 8.5** 击败老牌世界冠军米哈伊尔·鲍特维尼克，以 **23 岁** 成为当时史上最年轻的世界冠军——这项纪录一直保持了 25 年，直到 1985 年才被 22 岁的卡斯帕罗夫打破（如今纪录属于 18 岁的古克什，更多少年传奇可以看[国际象棋神童](/players/chess-prodigies)）。",
+          zh: "1957 年，年仅 20 岁的塔尔在高手云集的苏联全国锦标赛中夺冠，国际棋联破格直接授予他特级大师（GM）称号。短短三年后，1960 年他在莫斯科以 **12.5 比 8.5** 击败老牌世界冠军米哈伊尔·鲍特维尼克，以 **23 岁** 成为当时史上最年轻的世界冠军——这项纪录一直保持了 25 年，直到 1985 年才被 22 岁的卡斯帕罗夫打破（如今纪录属于 2024 年 18 岁夺冠的古克什，更多少年传奇可以看[国际象棋神童](/players/chess-prodigies)）。",
           en: "In 1957, at just 20 years old, Tal won the fierce USSR Championship and FIDE awarded him the Grandmaster title on the spot. Only three years later, in Moscow in 1960, he defeated reigning champion Mikhail Botvinnik **12½–8½** to become the **8th World Chess Champion** at age **23** — the youngest in history at the time, a record that stood for 25 years until Garry Kasparov won at 22 in 1985 (and later Gukesh Dommaraju at 18 in 2024; meet them on our [chess prodigies](/players/chess-prodigies) page).",
         }),
         t({
@@ -205,8 +205,8 @@ const mikhailTalPage = {
         calculation: {
           aspect: t({ zh: "怎么验证", en: "How to check it" }),
           tactical: t({
-            zh: "可以一步一步算清：每步将军、吃子、双攻（捉双）都有确切答案。",
-            en: "You can calculate every forcing check, capture, and fork to the end.",
+            zh: "可以一步一步算清：每步将军、吃子、[双攻（捉双）](/tactics/chess/fork)都有确切答案。",
+            en: "You can calculate every forcing check, capture, and [fork](/tactics/chess/fork) to the end.",
           }),
           real: t({
             zh: "分支太多，人类很难算到头，更多依靠直觉、进攻感觉和实战压力。",
@@ -281,8 +281,8 @@ const mikhailTalPage = {
         en: "Mikhail Tal (White) vs. Vasily Smyslov (Black), 1959 Candidates Tournament (Bled), 26 moves (1–0). Step through the moves or click below to play on against the computer from any position.",
       }),
       after: t({
-        zh: "为什么 **19.Qxf7!!** 让前世界冠军斯梅斯洛夫无计可施？因为白后吃掉 f7 兵后，同时威胁底线绝杀，而黑车如果直接吃后（19...Rxf7），白方紧接着 **20.Nxf7+** 就能将军抽吃黑车、甚至配合 d1 车威胁底线。实战中斯梅斯洛夫先用 **19...Qa1+ 20.Kd2** 把皇后躲开一步再吃白后（**20...Rxf7**），却正好撞上塔尔早就准备好的 **21.Nxf7+ Kg8 22.Rxa1**——白方不仅瞬间抢回皇后，还净赚了一只车（得半子以上优势）！从第 19 回合到第 22 回合，双方的每一手都是 Stockfish 的第一推荐着法。走到第 26 回合 **26.Bd4**，黑方大势已去，斯梅斯洛夫认输。想看更多经典的弃子短局，还可以翻看[国际象棋名局赏析](/games)。",
-        en: "Why was **19.Qxf7!!** unstoppable? White's queen threatens mate while daring Black's rook to capture it. Smyslov tried **19...Qa1+ 20.Kd2 Rxf7**, hoping to save his own queen first, but ran straight into Tal's calculated reply: **21.Nxf7+ Kg8 22.Rxa1**! White wins the queen right back and comes out ahead a full exchange in a completely winning endgame — Stockfish confirms every single move from 19.Qxf7 to 22...Kxf7 was the engine's top choice for both sides. After **26.Bd4**, Smyslov resigned. For more classic attacking miniatures, browse our [famous games collection](/games).",
+        zh: "为什么 **19.Qxf7!!** 让前世界冠军斯梅斯洛夫无计可施？因为黑车如果立刻吃后（19...Rxf7），就会离开底线让 d8 失守，白方直接走 **20.Rxd8+!** 即可三步底线绝杀（20...Ne8 21.Rxe8+ Rf8 22.Rxf8#）。实战中斯梅斯洛夫不敢立刻吃后，只好先用 **19...Qa1+ 20.Kd2** 把皇后躲开一步再吃白后（**20...Rxf7**），却正好撞上塔尔早就准备好的 **21.Nxf7+ Kg8 22.Rxa1**——白马吃车带将军抢到先手，让 a1 黑后没空逃跑，白方不仅吃回皇后，还用马换掉黑车并顺手赢回一兵，净赚半子（一车换一象的优势）！从第 19 回合到第 22 回合，双方的每一手都是 Stockfish 的第一推荐着法。走到第 26 回合 **26.Bd4**，黑方大势已去，斯梅斯洛夫认输。想看更多经典的弃子短局，还可以翻看[国际象棋名局赏析](/games)。",
+        en: "Why was **19.Qxf7!!** unstoppable? If Black's rook captures the queen immediately (19...Rxf7), it abandons the back rank and White forces checkmate in 3 with **20.Rxd8+! Ne8 21.Rxe8+ Rf8 22.Rxf8#**. Smyslov instead tried **19...Qa1+ 20.Kd2 Rxf7**, hoping to save his own queen first, but ran straight into Tal's calculated reply: **21.Nxf7+ Kg8 22.Rxa1**! Capturing the rook with check gains a vital tempo so Black's queen on a1 has no time to escape — White wins the queen right back and emerges ahead a full exchange in a completely winning endgame. Stockfish confirms every single move from 19.Qxf7 to 22...Kxf7 was the engine's top choice for both sides. After **26.Bd4**, Smyslov resigned. For more classic attacking miniatures, browse our [famous games collection](/games).",
       }),
     },
     tryIt: {
@@ -325,7 +325,7 @@ const mikhailTalPage = {
         },
         "tal-smyslov-puzzle": {
           title: t({
-            zh: "第 2 题：塔尔弃后，双攻赢子（塔尔 对 斯梅斯洛夫，1959）",
+            zh: "第 2 题：塔尔弃后，先手赢半子（塔尔 对 斯梅斯洛夫，1959）",
             en: "Puzzle 2: Tal's queen sacrifice (Tal vs. Smyslov, 1959)",
           }),
           prompt: t({
@@ -341,12 +341,12 @@ const mikhailTalPage = {
             en: "Tal vs. Smyslov (1959) before move 19: White queen on h5, knight on h6, bishop on c3 against Black queen on a2 and king on h8",
           }),
           hint: t({
-            zh: "大胆用白后吃掉 f7 兵！之后别忘了躲开将军、再用马在 f7 将军抽车并吃回黑后。",
-            en: "Capture the f7 pawn with your queen! After Black's check, step the king to d2, fork with the knight on f7, and scoop up the queen on a1.",
+            zh: "大胆用白后吃掉 f7 兵！躲开黑后将军后，再用马吃掉 f7 的黑车并带将军抢先手，逼黑王挪步后顺手用 d1 车吃掉 a1 的黑后。",
+            en: "Capture the f7 pawn with your queen! After stepping your king to d2, capture the black rook on f7 with check to gain a tempo — Black's king must move, leaving the queen on a1 for your d1 rook.",
           }),
           answer: t({
-            zh: "**19. Qxf7! Qa1+ 20. Kd2 Rxf7 21. Nxf7+ Kg8 22. Rxa1**。这是一次教科书级的「假弃子（战术弃子）」：白方虽然先送出皇后，但借助 f7 格的[双攻（捉双）](/tactics/chess/fork)和 d1 车的配合，把黑后吃回来的同时净赚一只车。Stockfish 显示 19.Qxf7 是全场唯一大优制胜着法，其他走法都只能均势。",
-            en: "**19. Qxf7! Qa1+ 20. Kd2 Rxf7 21. Nxf7+ Kg8 22. Rxa1**. A textbook tactical sacrifice: White gives up the queen for a moment, then uses the knight [fork](/tactics/chess/fork) on f7 and the d1 rook to win Black's queen back while coming out a clean exchange ahead. Stockfish confirms 19.Qxf7 is the only winning move; every other line is roughly equal.",
+            zh: "**19. Qxf7! Qa1+ 20. Kd2 Rxf7 21. Nxf7+ Kg8 22. Rxa1**。这是一次教科书级的「假弃子（战术弃子）」：白方先送出皇后（若黑方立刻 19...Rxf7，白方 20.Rxd8+! 即可三步底线绝杀）；实战中黑方被迫先将军再吃后，白方用 21.Nxf7+ 直接吃车带将军抢先手，让黑后没空逃跑，下一手 22.Rxa1 吃回黑后的同时净赚半子（一车换一象）。Stockfish 显示 19.Qxf7 是全场唯一大优制胜着法，其他走法都只能均势。",
+            en: "**19. Qxf7! Qa1+ 20. Kd2 Rxf7 21. Nxf7+ Kg8 22. Rxa1**. A textbook tactical sacrifice: if Black takes the queen right away (19...Rxf7), White forces a back-rank checkmate in 3 with 20.Rxd8+!. Instead Black checks first, and White plays 21.Nxf7+ to capture the rook with check and gain a vital tempo — leaving Black's queen on a1 no time to escape before 22.Rxa1 wins it back, coming out a clean exchange ahead. Stockfish confirms 19.Qxf7 is the only winning move; every other line is roughly equal.",
           }),
         },
       },

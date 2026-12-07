@@ -71,7 +71,7 @@ describe("mikhail tal: puzzles are verified", () => {
     expect(createGame("chess", TAL_BENKO_PUZZLE.fen).over).toBe(false);
   });
 
-  it("Tal–Smyslov puzzle (19.Qxf7!) plays cleanly to win the queen back with an extra rook", () => {
+  it("Tal–Smyslov puzzle (19.Qxf7!) plays cleanly to win the queen back with an extra exchange", () => {
     const g = gameFromMoves(
       "chess",
       TAL_SMYSLOV_PUZZLE.solution,

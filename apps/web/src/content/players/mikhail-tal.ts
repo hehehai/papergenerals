@@ -238,10 +238,6 @@ export const TAL_SOURCES: { label: string; url: string }[] = [
     url: "https://en.wikipedia.org/wiki/World_Chess_Championship_1961",
   },
   {
-    label: "Wikipedia — Candidates Tournament 1959",
-    url: "https://en.wikipedia.org/wiki/Candidates_Tournament_1959",
-  },
-  {
     label: "Wikiquote — Mikhail Tal",
     url: "https://en.wikiquote.org/wiki/Mikhail_Tal",
   },
