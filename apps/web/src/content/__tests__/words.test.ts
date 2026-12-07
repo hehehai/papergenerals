@@ -51,6 +51,7 @@ import italianGame from "@/components/features/content/italian-game.content";
 import openingsXiangqi from "@/components/features/content/openings-xiangqi.content";
 import wcc2026 from "@/components/features/content/wcc-2026.content";
 import chessProdigies from "@/components/features/content/chess-prodigies.content";
+import juditPolgar from "@/components/features/content/judit-polgar.content";
 import xiangqiMasters from "@/components/features/content/xiangqi-masters.content";
 import { CHESS_COURSE } from "@/game/learn/chess-course";
 import { XIANGQI_COURSE } from "@/game/learn/xiangqi-course";
@@ -141,6 +142,8 @@ const DICTS = {
   wcc2026,
   // 国际象棋神童 (threads/73.md)
   chessProdigies,
+  // 朱迪特·波尔加与传奇女子国际象棋手 (threads/91.md)
+  juditPolgar,
   // 中国象棋传奇大师 (threads/74.md)
   xiangqiMasters,
 };
@@ -407,6 +410,20 @@ ANCHORS["/players/chess-prodigies"] = new Set([
   "carlsen-mate",
   "polgar-mate",
   "for-parents",
+  "quick-answers",
+  "sources",
+  "next",
+]);
+// 朱迪特·波尔加与传奇女子国际象棋手 (threads/91.md)
+ANCHORS["/players/judit-polgar"] = new Set([
+  "why-strongest",
+  "family-and-gm",
+  "kasparov-game",
+  "try-it",
+  "polgar-oviedo",
+  "polgar-chilingirova",
+  "champions",
+  "lessons",
   "quick-answers",
   "sources",
   "next",

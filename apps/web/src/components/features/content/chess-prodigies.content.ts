@@ -242,8 +242,8 @@ const chessProdigiesPage = {
             en: "Broke overall GM record at 15",
           }),
           text: t({
-            zh: "匈牙利姑娘朱迪特和两位姐姐在家接受父母的教育实验，每天把下棋当成主课。她 **12 岁**就冲进世界前 100 名并登顶女子世界第一，1991 年以 **15 岁 4 个月**打破费舍尔保持了 33 年的最年轻特级大师纪录，也是史上唯一打进世界前十、突破 2700 分并击败过世界第一卡斯帕罗夫的女棋手。",
-            en: "Raised in Hungary with her two sisters in their parents' home-education project, Judit treated chess as a daily craft. At **12**, she broke into the world top 100 and became the world's top-rated woman. In 1991, at **15 years and 4 months**, she broke Bobby Fischer's 33-year-old youngest GM record — and remains the only woman to reach the world top 10, cross 2700, and beat a reigning world number one (Garry Kasparov).",
+            zh: "匈牙利姑娘朱迪特和两位姐姐在家接受父母的教育实验，每天把下棋当成主课。她 **12 岁**就冲进世界前 100 名并登顶女子世界第一，1991 年以 **15 岁 4 个月**打破费舍尔保持了 33 年的最年轻特级大师纪录，也是史上唯一打进世界前十、突破 2700 分并击败过世界第一卡斯帕罗夫的女棋手——想看她的完整故事和名局，可以读 [朱迪特·波尔加与传奇女棋手](/players/judit-polgar)。",
+            en: "Raised in Hungary with her two sisters in their parents' home-education project, Judit treated chess as a daily craft. At **12**, she broke into the world top 100 and became the world's top-rated woman. In 1991, at **15 years and 4 months**, she broke Bobby Fischer's 33-year-old youngest GM record — and remains the only woman to reach the world top 10, cross 2700, and beat a reigning world number one (Garry Kasparov). Read her full story on our [Judit Polgár page](/players/judit-polgar).",
           }),
         },
         capablanca: {
