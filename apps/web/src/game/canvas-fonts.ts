@@ -8,7 +8,7 @@
 import { loadExtFonts } from "@/lib/ext-fonts";
 
 export type FontRole = "brush" | "hand" | "cute";
-export type CanvasLocale = "zh" | "en";
+export type CanvasLocale = "zh" | "en" | "ja";
 
 export const CANVAS_FONTS: Record<CanvasLocale, Record<FontRole, string>> = {
   zh: {
@@ -21,10 +21,15 @@ export const CANVAS_FONTS: Record<CanvasLocale, Record<FontRole, string>> = {
     hand: '"Caveat", "Long Cang Glyphs", "Long Cang Ext"',
     cute: '"Patrick Hand", "ZCOOL KuaiLe Glyphs", "ZCOOL KuaiLe Ext"',
   },
+  ja: {
+    brush: '"Yuji Syuku", "Yuji Syuku Ext", "Ma Shan Zheng Glyphs"',
+    hand: '"Zen Kurenaido", "Zen Kurenaido Ext", "Long Cang Glyphs"',
+    cute: '"Yomogi", "Yomogi Ext", "ZCOOL KuaiLe Glyphs"',
+  },
 };
 
 export const toCanvasLocale = (locale: string | undefined): CanvasLocale =>
-  locale === "en" ? "en" : "zh";
+  locale === "en" ? "en" : locale === "ja" ? "ja" : "zh";
 
 /** Font family stack of a role in a language. */
 function fontFamily(role: FontRole, locale: string | undefined) {

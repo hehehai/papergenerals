@@ -30,6 +30,16 @@
     "Patrick Hand", "ZCOOL KuaiLe Glyphs", "ZCOOL KuaiLe Ext", sans-serif;
 }
 
+/* Japanese pages: same swap as the doodle fonts (doodle.css). */
+:root:lang(ja) {
+  --pg-font-hand:
+    "Zen Kurenaido", "Zen Kurenaido Ext", "Long Cang Glyphs", cursive;
+  --pg-font-brush:
+    "Yuji Syuku", "Yuji Syuku Ext", "Ma Shan Zheng Glyphs", serif;
+  --pg-font-cute:
+    "Yomogi", "Yomogi Ext", "ZCOOL KuaiLe Glyphs", sans-serif;
+}
+
 .pg-hand {
   font-family: var(--pg-font-hand);
 }

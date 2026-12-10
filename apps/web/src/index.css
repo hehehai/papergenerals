@@ -6,6 +6,10 @@
    scripts/fonts.mjs); the full fonts load later as "<Face> Ext" fallbacks
    (src/lib/ext-fonts.ts). */
 @import "./assets/fonts/cjk-fonts.css";
+/* Japanese handwriting subsets (html:lang(ja), see doodle.css): 0 bytes
+   downloaded on EN/ZH pages because their font-family names are only used
+   under :root:lang(ja). */
+@import "./assets/fonts/ja-fonts.css";
 /* English pages (html:lang(en), see doodle.css). Every @font-face has a
    unicode-range, so a page only downloads the files for glyphs it shows:
    Chinese pages never fetch these, English pages fetch the CJK files only
