@@ -606,7 +606,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yuji-syuku/files/yuji-syuku-75-400-normal.woff2) format("woff2");
-  unicode-range: U+2464,U+2501,U+2640,U+2642,U+339d,U+4f0e,U+5091,U+50b5,U+5132,U+51cc,U+558b,U+55aa,U+5bee,U+5dfe,U+60b6,U+62b9,U+6349,U+6566,U+6590,U+6842,U+689d,U+6c70,U+6ff1,U+7815,U+7881,U+7aaa,U+7bc7,U+7def,U+7fa8,U+8017,U+8036,U+8061,U+821f,U+8429,U+8ce0,U+8e74,U+9019,U+90ca,U+9162,U+932f,U+93ae,U+9644,U+990c,U+9cf3,U+ff56,U+ff6e,U+ff7e,U+ff85;
+  unicode-range: U+2464,U+2501,U+2640,U+2642,U+339d,U+4f0e,U+5091,U+50b5,U+5132,U+51cc,U+558b,U+55aa,U+5bee,U+5dfe,U+60b6,U+62b9,U+6349,U+6566,U+6590,U+689d,U+6c70,U+6ff1,U+7815,U+7881,U+7aaa,U+7bc7,U+7def,U+7fa8,U+8017,U+8036,U+8061,U+821f,U+8429,U+8ce0,U+8e74,U+9019,U+90ca,U+9162,U+932f,U+93ae,U+9644,U+990c,U+9cf3,U+ff56,U+ff6e,U+ff7e,U+ff85;
 }
 @font-face {
   font-family: "Yuji Syuku Ext";
@@ -814,7 +814,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yuji-syuku/files/yuji-syuku-101-400-normal.woff2) format("woff2");
-  unicode-range: U+25bc,U+3012,U+4ef2,U+4f0a,U+5373,U+539a,U+559c,U+5727,U+5742,U+59ff,U+5bc6,U+5dfb,U+5e45,U+5ead,U+5fb3,U+6211,U+639b,U+63a8,U+6545,U+6575,U+6628,U+672d,U+68a8,U+6d25,U+707d,U+767e,U+7834,U+7bc9,U+82e6,U+8349,U+8a2a,U+8da3,U+91cc,U+967d,U+97ff,U+9996,U+ff1c,U+ff2f,U+ff32,U+ff34;
+  unicode-range: U+25bc,U+3012,U+4ef2,U+4f0a,U+539a,U+559c,U+5727,U+5742,U+59ff,U+5bc6,U+5dfb,U+5e45,U+5ead,U+5fb3,U+6211,U+639b,U+63a8,U+6545,U+6628,U+672d,U+68a8,U+6d25,U+707d,U+767e,U+7834,U+7bc9,U+82e6,U+8349,U+8a2a,U+8da3,U+91cc,U+967d,U+97ff,U+9996,U+ff1c,U+ff2f,U+ff32,U+ff34;
 }
 @font-face {
   font-family: "Yuji Syuku Ext";
@@ -822,7 +822,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yuji-syuku/files/yuji-syuku-102-400-normal.woff2) format("woff2");
-  unicode-range: U+4e73,U+4e94,U+4f3c,U+5009,U+5145,U+51ac,U+5238,U+5802,U+5922,U+5a66,U+6797,U+685c,U+6b7b,U+6c5f,U+6cc9,U+6ce2,U+6d17,U+6e21,U+7642,U+76db,U+8001,U+821e,U+8857,U+8b70,U+8cb4,U+8f03,U+9e7f,U+9ebb,U+ff05,U+ff33;
+  unicode-range: U+4e73,U+4f3c,U+5009,U+5145,U+51ac,U+5238,U+5802,U+5922,U+5a66,U+6797,U+685c,U+6b7b,U+6c5f,U+6cc9,U+6ce2,U+6d17,U+6e21,U+7642,U+76db,U+8001,U+821e,U+8857,U+8b70,U+8cb4,U+8f03,U+9e7f,U+9ebb,U+ff05,U+ff33;
 }
 @font-face {
   font-family: "Yuji Syuku Ext";
@@ -878,7 +878,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yuji-syuku/files/yuji-syuku-109-400-normal.woff2) format("woff2");
-  unicode-range: U+533a,U+534a,U+5eab,U+5f79,U+6751,U+7c21,U+7cfb,U+80b2,U+82b8,U+8fba,U+9999,U+ff10,U+ff14-ff15;
+  unicode-range: U+533a,U+534a,U+5eab,U+5f79,U+6751,U+7c21,U+7cfb,U+80b2,U+82b8,U+8fba,U+ff10,U+ff14-ff15;
 }
 @font-face {
   font-family: "Yuji Syuku Ext";
@@ -894,7 +894,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yuji-syuku/files/yuji-syuku-111-400-normal.woff2) format("woff2");
-  unicode-range: U+4e8c,U+512a,U+52d9,U+5468,U+5ba2,U+652f,U+7537,U+79c1,U+7dcf,U+8cfc,U+9a13,U+ff13,U+ff5c;
+  unicode-range: U+512a,U+52d9,U+5ba2,U+652f,U+7537,U+79c1,U+7dcf,U+8cfc,U+9a13,U+ff13,U+ff5c;
 }
 @font-face {
   font-family: "Yuji Syuku Ext";
@@ -1574,7 +1574,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zen-kurenaido/files/zen-kurenaido-75-400-normal.woff2) format("woff2");
-  unicode-range: U+2464,U+2501,U+2640,U+2642,U+339d,U+4f0e,U+5091,U+50b5,U+5132,U+51cc,U+558b,U+55aa,U+5bee,U+5dfe,U+60b6,U+62b9,U+6349,U+6566,U+6590,U+6842,U+689d,U+6c70,U+6ff1,U+7815,U+7881,U+7aaa,U+7bc7,U+7def,U+7fa8,U+8017,U+8036,U+8061,U+821f,U+8429,U+8ce0,U+8e74,U+9019,U+90ca,U+9162,U+932f,U+93ae,U+9644,U+990c,U+9cf3,U+ff56,U+ff6e,U+ff7e,U+ff85;
+  unicode-range: U+2464,U+2501,U+2640,U+2642,U+339d,U+4f0e,U+5091,U+50b5,U+5132,U+51cc,U+558b,U+55aa,U+5bee,U+5dfe,U+60b6,U+62b9,U+6349,U+6566,U+6590,U+689d,U+6c70,U+6ff1,U+7815,U+7881,U+7aaa,U+7bc7,U+7def,U+7fa8,U+8017,U+8036,U+8061,U+821f,U+8429,U+8ce0,U+8e74,U+9019,U+90ca,U+9162,U+932f,U+93ae,U+9644,U+990c,U+9cf3,U+ff56,U+ff6e,U+ff7e,U+ff85;
 }
 @font-face {
   font-family: "Zen Kurenaido Ext";
@@ -1782,7 +1782,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zen-kurenaido/files/zen-kurenaido-101-400-normal.woff2) format("woff2");
-  unicode-range: U+25bc,U+3012,U+4ef2,U+4f0a,U+5373,U+539a,U+559c,U+5727,U+5742,U+59ff,U+5bc6,U+5dfb,U+5e45,U+5ead,U+5fb3,U+6211,U+639b,U+63a8,U+6545,U+6575,U+6628,U+672d,U+68a8,U+6d25,U+707d,U+767e,U+7834,U+7bc9,U+82e6,U+8349,U+8a2a,U+8da3,U+91cc,U+967d,U+97ff,U+9996,U+ff1c,U+ff2f,U+ff32,U+ff34;
+  unicode-range: U+25bc,U+3012,U+4ef2,U+4f0a,U+539a,U+559c,U+5727,U+5742,U+59ff,U+5bc6,U+5dfb,U+5e45,U+5ead,U+5fb3,U+6211,U+639b,U+63a8,U+6545,U+6628,U+672d,U+68a8,U+6d25,U+707d,U+767e,U+7834,U+7bc9,U+82e6,U+8349,U+8a2a,U+8da3,U+91cc,U+967d,U+97ff,U+9996,U+ff1c,U+ff2f,U+ff32,U+ff34;
 }
 @font-face {
   font-family: "Zen Kurenaido Ext";
@@ -1790,7 +1790,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zen-kurenaido/files/zen-kurenaido-102-400-normal.woff2) format("woff2");
-  unicode-range: U+4e73,U+4e94,U+4f3c,U+5009,U+5145,U+51ac,U+5238,U+5802,U+5922,U+5a66,U+6797,U+685c,U+6b7b,U+6c5f,U+6cc9,U+6ce2,U+6d17,U+6e21,U+7642,U+76db,U+8001,U+821e,U+8857,U+8b70,U+8cb4,U+8f03,U+9e7f,U+9ebb,U+ff05,U+ff33;
+  unicode-range: U+4e73,U+4f3c,U+5009,U+5145,U+51ac,U+5238,U+5802,U+5922,U+5a66,U+6797,U+685c,U+6b7b,U+6c5f,U+6cc9,U+6ce2,U+6d17,U+6e21,U+7642,U+76db,U+8001,U+821e,U+8857,U+8b70,U+8cb4,U+8f03,U+9e7f,U+9ebb,U+ff05,U+ff33;
 }
 @font-face {
   font-family: "Zen Kurenaido Ext";
@@ -1846,7 +1846,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zen-kurenaido/files/zen-kurenaido-109-400-normal.woff2) format("woff2");
-  unicode-range: U+533a,U+534a,U+5eab,U+5f79,U+6751,U+7c21,U+7cfb,U+80b2,U+82b8,U+8fba,U+9999,U+ff10,U+ff14-ff15;
+  unicode-range: U+533a,U+534a,U+5eab,U+5f79,U+6751,U+7c21,U+7cfb,U+80b2,U+82b8,U+8fba,U+ff10,U+ff14-ff15;
 }
 @font-face {
   font-family: "Zen Kurenaido Ext";
@@ -1862,7 +1862,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zen-kurenaido/files/zen-kurenaido-111-400-normal.woff2) format("woff2");
-  unicode-range: U+4e8c,U+512a,U+52d9,U+5468,U+5ba2,U+652f,U+7537,U+79c1,U+7dcf,U+8cfc,U+9a13,U+ff13,U+ff5c;
+  unicode-range: U+512a,U+52d9,U+5ba2,U+652f,U+7537,U+79c1,U+7dcf,U+8cfc,U+9a13,U+ff13,U+ff5c;
 }
 @font-face {
   font-family: "Zen Kurenaido Ext";
@@ -2550,7 +2550,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yomogi/files/yomogi-75-400-normal.woff2) format("woff2");
-  unicode-range: U+2464,U+2501,U+2640,U+2642,U+339d,U+4f0e,U+5091,U+50b5,U+5132,U+51cc,U+558b,U+55aa,U+5bee,U+5dfe,U+60b6,U+62b9,U+6349,U+6566,U+6590,U+6842,U+689d,U+6c70,U+6ff1,U+7815,U+7881,U+7aaa,U+7bc7,U+7def,U+7fa8,U+8017,U+8036,U+8061,U+821f,U+8429,U+8ce0,U+8e74,U+9019,U+90ca,U+9162,U+932f,U+93ae,U+9644,U+990c,U+9cf3,U+ff56,U+ff6e,U+ff7e,U+ff85;
+  unicode-range: U+2464,U+2501,U+2640,U+2642,U+339d,U+4f0e,U+5091,U+50b5,U+5132,U+51cc,U+558b,U+55aa,U+5bee,U+5dfe,U+60b6,U+62b9,U+6349,U+6566,U+6590,U+689d,U+6c70,U+6ff1,U+7815,U+7881,U+7aaa,U+7bc7,U+7def,U+7fa8,U+8017,U+8036,U+8061,U+821f,U+8429,U+8ce0,U+8e74,U+9019,U+90ca,U+9162,U+932f,U+93ae,U+9644,U+990c,U+9cf3,U+ff56,U+ff6e,U+ff7e,U+ff85;
 }
 @font-face {
   font-family: "Yomogi Ext";
@@ -2758,7 +2758,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yomogi/files/yomogi-101-400-normal.woff2) format("woff2");
-  unicode-range: U+25bc,U+3012,U+4ef2,U+4f0a,U+5373,U+539a,U+559c,U+5727,U+5742,U+59ff,U+5bc6,U+5dfb,U+5e45,U+5ead,U+5fb3,U+6211,U+639b,U+63a8,U+6545,U+6575,U+6628,U+672d,U+68a8,U+6d25,U+707d,U+767e,U+7834,U+7bc9,U+82e6,U+8349,U+8a2a,U+8da3,U+91cc,U+967d,U+97ff,U+9996,U+ff1c,U+ff2f,U+ff32,U+ff34;
+  unicode-range: U+25bc,U+3012,U+4ef2,U+4f0a,U+539a,U+559c,U+5727,U+5742,U+59ff,U+5bc6,U+5dfb,U+5e45,U+5ead,U+5fb3,U+6211,U+639b,U+63a8,U+6545,U+6628,U+672d,U+68a8,U+6d25,U+707d,U+767e,U+7834,U+7bc9,U+82e6,U+8349,U+8a2a,U+8da3,U+91cc,U+967d,U+97ff,U+9996,U+ff1c,U+ff2f,U+ff32,U+ff34;
 }
 @font-face {
   font-family: "Yomogi Ext";
@@ -2766,7 +2766,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yomogi/files/yomogi-102-400-normal.woff2) format("woff2");
-  unicode-range: U+4e73,U+4e94,U+4f3c,U+5009,U+5145,U+51ac,U+5238,U+5802,U+5922,U+5a66,U+6797,U+685c,U+6b7b,U+6c5f,U+6cc9,U+6ce2,U+6d17,U+6e21,U+7642,U+76db,U+8001,U+821e,U+8857,U+8b70,U+8cb4,U+8f03,U+9e7f,U+9ebb,U+ff05,U+ff33;
+  unicode-range: U+4e73,U+4f3c,U+5009,U+5145,U+51ac,U+5238,U+5802,U+5922,U+5a66,U+6797,U+685c,U+6b7b,U+6c5f,U+6cc9,U+6ce2,U+6d17,U+6e21,U+7642,U+76db,U+8001,U+821e,U+8857,U+8b70,U+8cb4,U+8f03,U+9e7f,U+9ebb,U+ff05,U+ff33;
 }
 @font-face {
   font-family: "Yomogi Ext";
@@ -2822,7 +2822,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yomogi/files/yomogi-109-400-normal.woff2) format("woff2");
-  unicode-range: U+533a,U+534a,U+5eab,U+5f79,U+6751,U+7c21,U+7cfb,U+80b2,U+82b8,U+8fba,U+9999,U+ff10,U+ff14-ff15;
+  unicode-range: U+533a,U+534a,U+5eab,U+5f79,U+6751,U+7c21,U+7cfb,U+80b2,U+82b8,U+8fba,U+ff10,U+ff14-ff15;
 }
 @font-face {
   font-family: "Yomogi Ext";
@@ -2838,7 +2838,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/yomogi/files/yomogi-111-400-normal.woff2) format("woff2");
-  unicode-range: U+4e8c,U+512a,U+52d9,U+5468,U+5ba2,U+652f,U+7537,U+79c1,U+7dcf,U+8cfc,U+9a13,U+ff13,U+ff5c;
+  unicode-range: U+512a,U+52d9,U+5ba2,U+652f,U+7537,U+79c1,U+7dcf,U+8cfc,U+9a13,U+ff13,U+ff5c;
 }
 @font-face {
   font-family: "Yomogi Ext";
