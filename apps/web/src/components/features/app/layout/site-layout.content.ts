@@ -74,6 +74,16 @@ const siteLayoutContent = {
         en: "Chess rules",
         ja: "チェスのルール",
       }),
+      rulesShogi: t({
+        zh: "日本将棋规则",
+        en: "Shogi rules",
+        ja: "将棋のルール",
+      }),
+      shogiVsChess: t({
+        zh: "将棋 vs 国际象棋",
+        en: "Shogi vs chess",
+        ja: "将棋とチェスの違い",
+      }),
       checkmates: t({
         zh: "象棋基本杀法",
         en: "Xiangqi checkmates",

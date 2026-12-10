@@ -53,6 +53,7 @@ import {
   playersXiangqiLinks,
 } from "./llms-players-xiangqi";
 import { mikhailTalFull, mikhailTalLinks } from "./llms-mikhail-tal";
+import { shogiGuidesFull, shogiGuidesLinks } from "./llms-shogi";
 
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
@@ -215,6 +216,7 @@ function pageLinks(locale: AppLocale): string[] {
     ...paulMorphyLinks(locale),
     ...playersXiangqiLinks(locale),
     ...mikhailTalLinks(locale),
+    ...shogiGuidesLinks(locale),
     "",
     `## ${h.famous}`,
     "",
@@ -274,6 +276,7 @@ function jaPageLinks(): string[] {
     "",
     line(t.learn.crumbs.learn, "/learn", t.learn.meta.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
+    ...shogiGuidesLinks("ja"),
     "",
     `### ${h.about}`,
     "",
@@ -798,6 +801,7 @@ function families(locale: AppLocale): string[] {
     ...paulMorphyFull(locale, colon),
     ...playersXiangqiFull(locale, colon),
     ...mikhailTalFull(locale, colon),
+    ...shogiGuidesFull(locale, colon),
   ];
 }
 

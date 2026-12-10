@@ -54,6 +54,8 @@ export function LearnRules() {
         {(
           [
             ["/puzzles", c.more.puzzles],
+            ["/rules/shogi", c.more.rulesShogi],
+            ["/shogi-vs-chess", c.more.shogiVsChess],
             ["/checkmates/xiangqi", c.more.checkmates],
             ["/xiangqi-vs-chess", c.more.vs],
             ["/games", c.more.games],

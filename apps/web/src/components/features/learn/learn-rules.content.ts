@@ -209,6 +209,16 @@ const learnRulesContent = {
         en: "Xiangqi vs chess: what's the difference?",
         ja: "シャンチーとチェスの違いは？",
       }),
+      rulesShogi: t({
+        zh: "日本将棋规则：9×9 棋盘、升变与吃子打入新手全指南",
+        en: "How to play shogi: 9×9 board, drops, promotion & puzzles",
+        ja: "将棋のルール初心者入門：駒の動き・成り・持ち駒の覚え方",
+      }),
+      shogiVsChess: t({
+        zh: "世界三大象棋对比：日本将棋 vs 国际象棋 vs 中国象棋",
+        en: "Shogi vs chess vs xiangqi: how the three great chess games compare",
+        ja: "将棋・チェス・シャンチーの違い徹底比較",
+      }),
       games: t({
         zh: "名局：歌剧院对局、世纪之局、许银川的车马杀……一步一步看",
         en: "Famous games, move by move: the Opera Game, the Game of the Century and more",

@@ -492,6 +492,23 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.7,
     article: { published: "2026-12-07" },
   },
+  // Shogi Phase 2 core guides (trilingual: EN / ZH / JA).
+  {
+    path: "/rules/shogi",
+    lastmod: "2026-12-10",
+    changefreq: "monthly",
+    priority: 0.8,
+    ja: true,
+    article: { published: "2026-12-10" },
+  },
+  {
+    path: "/shogi-vs-chess",
+    lastmod: "2026-12-10",
+    changefreq: "monthly",
+    priority: 0.8,
+    ja: true,
+    article: { published: "2026-12-10" },
+  },
 ];
 
 /**

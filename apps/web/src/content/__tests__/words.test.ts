@@ -19,7 +19,9 @@ import gameLiZhipingVsLuQin from "@/components/features/content/game-li-zhiping-
 import gameJuzhongmiHorseSacrifice from "@/components/features/content/game-juzhongmi-horse-sacrifice.content";
 import gamesHub from "@/components/features/content/games.content";
 import rulesChess from "@/components/features/content/rules-chess.content";
+import rulesShogi from "@/components/features/content/rules-shogi.content";
 import rulesXiangqi from "@/components/features/content/rules-xiangqi.content";
+import shogiVsChess from "@/components/features/content/shogi-vs-chess.content";
 import vs from "@/components/features/content/xiangqi-vs-chess.content";
 import forParents from "@/components/features/content/for-parents.content";
 import kids from "@/components/features/content/xiangqi-for-kids.content";
@@ -100,6 +102,8 @@ const DICTS = {
   gamesHub,
   rulesXiangqi,
   rulesChess,
+  rulesShogi,
+  shogiVsChess,
   checkmates,
   vs,
   kids,
