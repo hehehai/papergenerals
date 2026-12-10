@@ -81,6 +81,16 @@ const LAYOUTS: Record<Variant, Layout> = {
     cy: 3.5,
     reach: 0.5,
   },
+  // Compile stub for Shogi — Step 1B will finalize 9×9 flat board rendering
+  shogi: {
+    files: 9,
+    ranks: 9,
+    halfW: 5.2,
+    halfD: 5.2,
+    cx: 4,
+    cy: 4,
+    reach: 0.5,
+  },
 };
 
 /** Overlay px per board step the 3D board's marks are drawn at (board/overlay.ts). */

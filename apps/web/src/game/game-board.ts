@@ -131,7 +131,7 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
     scene.setCheck(checkSquare(game));
     const last = pos.moves[pos.moves.length - 1];
     // (the side that moved last: the one not to move now)
-    if (last)
+    if (last && last.from)
       scene.markLastMove(last.from, last.to, game.turn === "r" ? "b" : "r");
     scene.setSelection(null);
     this.selected = null;
@@ -162,7 +162,12 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
       const land = piece && sounds(piece, voiceOf(piece.side, piece.type));
       if (!scene) return land?.();
       scene.setCheck(null);
-      await scene.playMove(move.from, move.to, land ?? undefined, board);
+      if (move.from) {
+        await scene.playMove(move.from, move.to, land ?? undefined, board);
+      } else if (after) {
+        scene.setPosition(after.board, { r: [], b: [] });
+        land?.();
+      }
       scene.setCheck(check);
     });
   }

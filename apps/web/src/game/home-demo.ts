@@ -71,10 +71,12 @@ function demoGame(variant: Variant): DemoGame {
   if (variant !== "chess")
     return { start, moves: XIANGQI_MOVES.map(([from, to]) => ({ from, to })) };
   const moves = CHESS_MOVES.split(" ").map((u) => {
-    const m: Move = { from: sq(u.slice(0, 2)), to: sq(u.slice(2, 4)) };
+    const from = sq(u.slice(0, 2));
+    const to = sq(u.slice(2, 4));
+    const m: Move = { from, to };
     if (!game.play(m, game.turn).ok) throw new Error(`demo move ${u}`);
     // VariantGame.board is a new array after every move.
-    return { ...m, after: game.board };
+    return { from, to, after: game.board };
   });
   return { start, moves };
 }

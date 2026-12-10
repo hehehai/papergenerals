@@ -199,9 +199,11 @@ export function useAiGame() {
       if (before.over) return false;
       const mover = before.turn;
       const stored: Move = {
-        from: [move.from[0], move.from[1]],
+        from: move.from ? [move.from[0], move.from[1]] : null,
         to: [move.to[0], move.to[1]],
         ...(move.promotion && { promotion: move.promotion }),
+        ...(move.promote && { promote: true }),
+        ...(move.drop && { drop: move.drop }),
       };
       const next = [...s.moves, stored];
       // An illegal move is not played: the cache stays at s.moves.

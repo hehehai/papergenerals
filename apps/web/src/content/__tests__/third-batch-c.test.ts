@@ -35,7 +35,7 @@ describe("piece values", () => {
       expect(
         puzzleProblems({
           id: p.id,
-          variant: p.variant,
+          variant: p.variant as "chess" | "xiangqi",
           level: 2,
           fen: p.fen,
           solution: p.solution,

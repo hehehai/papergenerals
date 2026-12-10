@@ -56,7 +56,7 @@ describe("judit polgar: puzzles have unique forced mates", () => {
     expect(wins).toHaveLength(1);
     const answer = POLGAR_OVIEDO_PUZZLE.solution[0]!;
     expect(
-      sameSquare(wins[0]!.from, answer.from) &&
+      sameSquare(wins[0]!.from!, answer.from!) &&
         sameSquare(wins[0]!.to, answer.to)
     ).toBe(true);
     const g = gameFromMoves(
@@ -77,7 +77,8 @@ describe("judit polgar: puzzles have unique forced mates", () => {
     expect(wins).toHaveLength(1);
     const first = POLGAR_CHILINGIROVA_PUZZLE.solution[0]!;
     expect(
-      sameSquare(wins[0]!.from, first.from) && sameSquare(wins[0]!.to, first.to)
+      sameSquare(wins[0]!.from!, first.from!) &&
+        sameSquare(wins[0]!.to, first.to)
     ).toBe(true);
     const g = gameFromMoves(
       "chess",

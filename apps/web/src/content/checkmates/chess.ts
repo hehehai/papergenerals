@@ -211,7 +211,7 @@ export const chessPatternFigure = (m: ChessMatePattern): Figure => ({
   fen: mirrorChessFen(m.mated),
   marks: m.marks.map(mirrorMark),
   lastMove: {
-    from: mirrorSquare(m.solution.from),
+    from: mirrorSquare(m.solution.from!),
     to: mirrorSquare(m.solution.to),
   },
 });

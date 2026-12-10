@@ -46,6 +46,8 @@ export interface Puzzle {
 export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
   chess: { width: 600, height: 600 },
   xiangqi: { width: 550, height: 640 },
+  // Compile stub for Shogi (Step 1B/Phase 3 diagrams)
+  shogi: { width: 600, height: 640 },
 };
 
 /**
@@ -54,11 +56,7 @@ export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
  * (`/images/content/ma-hou-pao-zh.webp`); chess boards are the same in both
  * (`/images/content/chess-start.webp`).
  */
-export const figureSrc = (
-  id: string,
-  variant: "chess" | "xiangqi",
-  locale: "zh" | "en"
-) =>
+export const figureSrc = (id: string, variant: Variant, locale: "zh" | "en") =>
   variant === "chess"
     ? `/images/content/${id}.webp`
     : `/images/content/${id}-${locale}.webp`;

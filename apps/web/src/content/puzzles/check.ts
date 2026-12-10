@@ -42,7 +42,9 @@ export const MARGIN = 2;
 export const PLIES_AFTER = (k: number) => 2 * k - 1;
 
 export const sameMove = (a: Move, b: Move) =>
-  sameSquare(a.from, b.from) &&
+  (a.from === null
+    ? b.from === null && a.drop === b.drop
+    : b.from !== null && sameSquare(a.from, b.from)) &&
   sameSquare(a.to, b.to) &&
   (a.promotion ?? "Q") === (b.promotion ?? "Q");
 

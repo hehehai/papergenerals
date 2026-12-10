@@ -75,7 +75,7 @@ const uci = (m: Move, chess: boolean) => {
   const files = "abcdefghi";
   const sq = ([x, y]: readonly [number, number]) =>
     `${files[x]}${chess ? y + 1 : y}`;
-  return `${sq(m.from)}${sq(m.to)}${m.promotion ? m.promotion.toLowerCase() : ""}`;
+  return `${sq(m.from!)}${sq(m.to)}${m.promotion ? m.promotion.toLowerCase() : ""}`;
 };
 
 function write(file: PuzzleFile) {
@@ -332,7 +332,7 @@ function pieces(fen: string) {
 function replyKind(after: string, r: Move): number {
   const { board } = boardFromFen(after);
   if (board[r.to[1]]![r.to[0]]) return 1;
-  const piece = board[r.from[1]]![r.from[0]]!;
+  const piece = board[r.from![1]]![r.from![0]]!;
   if (piece.type === "K") return 3;
   if (inCheck(board, "b")) return 2;
   // Not in check: a move into the palace, or next to the king, guards it.

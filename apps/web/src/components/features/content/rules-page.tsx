@@ -49,6 +49,8 @@ const SECTION_FIGURES: Record<Variant, Record<string, string[]>> = {
     promotion: ["chess-promotion"],
     check: ["chess-checkmate", "chess-stalemate"],
   },
+  // Compile stub for Shogi (Phase 3 rules page)
+  shogi: {},
 };
 
 /** 「纸上谈兵怎么判」 goes after this section. */
@@ -72,6 +74,8 @@ export interface RulesText {
 const TABLE_BEFORE: Record<Variant, string> = {
   xiangqi: "general",
   chess: "rook",
+  // Compile stub for Shogi (Phase 3 rules page)
+  shogi: "king",
 };
 const TABLE_ID = "pieces";
 

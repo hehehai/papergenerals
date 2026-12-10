@@ -149,8 +149,10 @@ export function RoomView({
         side: s.you.side,
       };
     },
-    play: (m, ply) =>
-      room.move([m.from[0], m.from[1]], [m.to[0], m.to[1]], ply, m.promotion),
+    play: (m, ply) => {
+      if (!m.from) return;
+      room.move([m.from[0], m.from[1]], [m.to[0], m.to[1]], ply, m.promotion);
+    },
     voiceOf,
   });
   const { sceneRef, animating, promo } = board;

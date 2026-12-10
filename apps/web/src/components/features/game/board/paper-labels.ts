@@ -19,6 +19,12 @@ export function usePaperLabels(): Record<Variant, PaperLabels> {
         motto: paperChess.motto.value,
         redFirst: paperChess.redFirst.value,
       },
+      // Compile stub for Shogi — Step 1B will add Shogi paper labels
+      shogi: {
+        title: paperChess.title.value,
+        motto: paperChess.motto.value,
+        redFirst: paperChess.redFirst.value,
+      },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

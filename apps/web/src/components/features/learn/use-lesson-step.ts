@@ -108,7 +108,7 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
       scene.setSelection(null);
       selected.current = null;
       const last = g.moves[g.moves.length - 1];
-      if (last)
+      if (last && last.from)
         scene.markLastMove(
           last.from,
           last.to,
@@ -176,12 +176,14 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
       (after !== undefined &&
         after.flat().filter(Boolean).length <
           before.board.flat().filter(Boolean).length);
-    await scene.playMove(
-      move.from,
-      move.to,
-      () => playCue(captures ? "capture" : "land"),
-      after
-    );
+    if (move.from) {
+      await scene.playMove(
+        move.from,
+        move.to,
+        () => playCue(captures ? "capture" : "land"),
+        after
+      );
+    }
   };
 
   // ------------------------------------------------------------ practice
@@ -363,7 +365,16 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
         setHint([
           ...stageMarks.filter((m) => m.kind !== "glow"),
           { kind: "glow", at: [move.to] },
-          { kind: "arrow", from: move.from, to: move.to, color: "green" },
+          ...(move.from
+            ? [
+                {
+                  kind: "arrow" as const,
+                  from: move.from,
+                  to: move.to,
+                  color: "green" as const,
+                },
+              ]
+            : []),
         ]);
     } else if (step.kind === "battle" && engine && !result) {
       try {
@@ -376,7 +387,16 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
         if (r.move && alive.current)
           setHint([
             { kind: "glow", at: [r.move.to] },
-            { kind: "arrow", from: r.move.from, to: r.move.to, color: "green" },
+            ...(r.move.from
+              ? [
+                  {
+                    kind: "arrow" as const,
+                    from: r.move.from,
+                    to: r.move.to,
+                    color: "green" as const,
+                  },
+                ]
+              : []),
           ]);
       } catch (error) {
         if (!(error instanceof EngineCancelledError)) console.warn(error);
@@ -426,12 +446,14 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
         variant === "chess"
           ? stepGame(variant, step, [...played, m]).board
           : undefined;
-      await scene.playMove(
-        m.from,
-        m.to,
-        () => playCue(victim ? "capture" : "land"),
-        after
-      );
+      if (m.from) {
+        await scene.playMove(
+          m.from,
+          m.to,
+          () => playCue(victim ? "capture" : "land"),
+          after
+        );
+      }
       played.push(m);
       g = stepGame(variant, step, played);
       await wait(550);

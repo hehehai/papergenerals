@@ -70,7 +70,7 @@ function checkPuzzle(p: Puzzle) {
   );
   for (const a of answers)
     expect(
-      wins.some((w) => sameSquare(w.from, a.from) && sameSquare(w.to, a.to)),
+      wins.some((w) => sameSquare(w.from!, a.from!) && sameSquare(w.to, a.to)),
       `${p.id}: ${JSON.stringify(a)} wins`
     ).toBe(true);
   if (n > 1)
@@ -90,7 +90,7 @@ describe("diagrams", () => {
   it.each(ALL_FIGURES.map((f) => [f.id, f] as const))(
     "%s is a legal position",
     (_, f) => {
-      expect(legal(f.variant, f.fen)).toEqual([]);
+      expect(legal(f.variant as "chess" | "xiangqi", f.fen)).toEqual([]);
     }
   );
 });
@@ -220,7 +220,7 @@ describe.each(FAMOUS_GAMES.map((g) => [g.slug, g] as const))(
             }
             const played = moves[p.ply + i]!;
             expect(
-              sameSquare(m.from, played.from) && sameSquare(m.to, played.to),
+              sameSquare(m.from!, played.from!) && sameSquare(m.to, played.to),
               `${p.id} move ${i + 1}`
             ).toBe(true);
           });

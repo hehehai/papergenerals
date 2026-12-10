@@ -64,9 +64,11 @@ export class EngineClient {
       id: ++this.seq,
       variant,
       moves: moves.map((m) => ({
-        from: [m.from[0], m.from[1]],
+        from: m.from ? [m.from[0], m.from[1]] : null,
         to: [m.to[0], m.to[1]],
         ...(m.promotion && { promotion: m.promotion }),
+        ...(m.promote && { promote: true }),
+        ...(m.drop && { drop: m.drop }),
       })),
       options,
       ...(fen && { fen }),

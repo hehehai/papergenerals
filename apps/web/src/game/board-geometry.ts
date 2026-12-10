@@ -192,6 +192,8 @@ const CHESS_GEOMETRY: BoardGeometry = (() => {
 const GEOMETRY: Record<Variant, BoardGeometry> = {
   xiangqi: XIANGQI_GEOMETRY,
   chess: CHESS_GEOMETRY,
+  // Compile stub for Shogi — Step 1B will implement 9×9 Shogi 3D geometry
+  shogi: CHESS_GEOMETRY,
 };
 
 /** The board geometry of a variant. */

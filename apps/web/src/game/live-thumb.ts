@@ -44,6 +44,7 @@ interface Layout {
 
 const LAYOUTS: Record<Variant, Layout> = (() => {
   const chessCell = (THUMB_WIDTH - 8) / 8; // 15
+  const shogiCell = (THUMB_WIDTH - 8) / 9;
   const xqMargin = 10;
   const xqCell = (THUMB_WIDTH - 2 * xqMargin) / 8; // 13.5
   return {
@@ -60,6 +61,14 @@ const LAYOUTS: Record<Variant, Layout> = (() => {
       cell: xqCell,
       ox: xqMargin,
       oy: xqMargin,
+    },
+    // Compile stub for Shogi — Step 1B will add Shogi piece glyphs to live thumbs
+    shogi: {
+      w: THUMB_WIDTH,
+      h: THUMB_WIDTH,
+      cell: shogiCell,
+      ox: 4,
+      oy: 4,
     },
   };
 })();
@@ -336,6 +345,7 @@ export async function drawLiveThumb(
       [last.from, 0.4],
       [last.to, 0.7],
     ] as const) {
+      if (!sq) continue;
       const [cx, cy] = centre(variant, sq[0], sq[1]);
       ctx.globalAlpha = alpha;
       ctx.beginPath();

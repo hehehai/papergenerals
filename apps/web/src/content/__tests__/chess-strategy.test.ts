@@ -66,7 +66,7 @@ describe.each(STRATEGY_TRIES.map((t) => [t.id, t] as const))(
       const g = createGame("chess", t.fen);
       const [x, y] = t.lastMove.to;
       expect(g.board[y]![x]?.side).not.toBe(g.turn);
-      const [fx, fy] = t.lastMove.from;
+      const [fx, fy] = t.lastMove.from!;
       expect(g.board[fy]![fx]).toBeFalsy();
     });
   }

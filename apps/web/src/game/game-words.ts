@@ -98,6 +98,8 @@ export function useGameWords(given?: Variant): GameWords {
       move_limit: c.reason.move_limit.value,
       fifty_moves: c.reason.fifty_moves.value,
       insufficient_material: c.reason.insufficient_material.value,
+      // Compile stub for Shogi impasse (Step 1B/Phase 2 dictionary)
+      impasse: c.reason.agreement.value,
       agreement: c.reason.agreement.value,
       abandon: c.reason.abandon.value,
       aborted: c.reason.aborted.value,
@@ -145,7 +147,8 @@ export function useGameWords(given?: Variant): GameWords {
       },
       round: (n) => c.round({ n }).value,
       move: (record) => moveText(variant, record, en ? "en" : "zh"),
-      piece: (type) => pieces[type] ?? type,
+      piece: (type) =>
+        (pieces as Partial<Record<PieceType, string>>)[type] ?? type,
       reason: (reason, verdict) => {
         if (!reason) return c.reason.unknown.value;
         // Chess: the clock ran out against a bare king.

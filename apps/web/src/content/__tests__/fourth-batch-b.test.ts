@@ -116,7 +116,7 @@ function legalMoves(fen: string): Move[] {
   return out;
 }
 const uci = (m: Move) =>
-  `${"abcdefgh"[m.from[0]]}${m.from[1] + 1}${"abcdefgh"[m.to[0]]}${m.to[1] + 1}`;
+  `${"abcdefgh"[m.from![0]]}${m.from![1] + 1}${"abcdefgh"[m.to[0]]}${m.to[1] + 1}`;
 const board = (fen: string) => fen.split(" ").slice(0, 2).join(" ");
 
 describe("/endgames/chess/king-and-queen", () => {
@@ -183,7 +183,7 @@ describe("/endgames/chess/king-and-queen", () => {
       const wins = winningMoves("chess", p.fen, 1);
       expect(wins).toHaveLength(1);
       expect(
-        sameSquare(wins[0]!.from, p.solution[0]!.from) &&
+        sameSquare(wins[0]!.from!, p.solution[0]!.from!) &&
           sameSquare(wins[0]!.to, p.solution[0]!.to)
       ).toBe(true);
       const stale = legalMoves(p.fen)

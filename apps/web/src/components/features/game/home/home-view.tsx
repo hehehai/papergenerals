@@ -209,7 +209,12 @@ export function HomeView({
               <PlayerCard
                 className="mt-6"
                 name={user.name}
-                stats={{ xiangqi: meXiangqi.data, chess: meChess.data }}
+                stats={{
+                  xiangqi: meXiangqi.data,
+                  chess: meChess.data,
+                  // Compile stub for Shogi — Step 1B will wire Shogi stats query
+                  shogi: undefined,
+                }}
               />
             ) : (
               <GuestCard className="mt-6" />

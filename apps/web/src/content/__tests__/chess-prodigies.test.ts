@@ -57,7 +57,7 @@ describe("chess prodigies: puzzles have unique forced mates", () => {
     expect(wins).toHaveLength(1);
     const answer = CARLSEN_MATE_PUZZLE.solution[0]!;
     expect(
-      sameSquare(wins[0]!.from, answer.from) &&
+      sameSquare(wins[0]!.from!, answer.from!) &&
         sameSquare(wins[0]!.to, answer.to)
     ).toBe(true);
     const g = gameFromMoves(
@@ -75,7 +75,8 @@ describe("chess prodigies: puzzles have unique forced mates", () => {
     expect(wins).toHaveLength(1);
     const first = POLGAR_MATE_PUZZLE.solution[0]!;
     expect(
-      sameSquare(wins[0]!.from, first.from) && sameSquare(wins[0]!.to, first.to)
+      sameSquare(wins[0]!.from!, first.from!) &&
+        sameSquare(wins[0]!.to, first.to)
     ).toBe(true);
     const g = gameFromMoves(
       "chess",

@@ -64,7 +64,7 @@ const PALACE_R = { kind: "zone", from: pt("d0"), to: pt("f2") } as const;
 
 /** 应将: how the player got out of check (`outcomes.<key>` lines). */
 function escapeOutcome(move: Move, board: Board): string {
-  const piece = board[move.from[1]]?.[move.from[0]];
+  const piece = move.from ? board[move.from[1]]?.[move.from[0]] : null;
   if (board[move.to[1]]?.[move.to[0]]) return "capture";
   return piece?.type === "K" ? "move" : "block";
 }

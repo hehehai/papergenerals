@@ -20,6 +20,7 @@ export function useIllegalText() {
   } = c;
   return (variant: Variant, reason: string | null): string | null => {
     if (!reason) return null;
+    if (variant === "shogi") return null;
     const table = words[variant] as Record<string, Words | undefined>;
     return table?.[reason]?.value ?? null;
   };
