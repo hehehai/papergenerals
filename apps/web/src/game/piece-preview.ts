@@ -31,7 +31,37 @@ const IDLE_SLEEP_MS = 60_000;
 import { SceneLoop } from "./scene-loop";
 import { TweenQueue } from "./tween-queue";
 import { disposeScene } from "./dispose-scene";
-import { chessTypeOf, slotChar } from "./piece-names";
+import { chessTypeOf, shogiSlotOf, slotChar } from "./piece-names";
+import { loadShogiFace } from "./prefs";
+import { SHOGI_KOMA_POLY, shogiPieceFaceCanvas } from "./shogi-faces";
+
+function createPreviewShogiGeometry(scale: number, depth: number) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < SHOGI_KOMA_POLY.length; i++) {
+    const [px, py] = SHOGI_KOMA_POLY[i]!;
+    const x = (px - 0.5) * scale;
+    const y = (0.5 - py) * scale;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: false,
+    curveSegments: 1,
+  });
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position!;
+  const uv = geo.attributes.uv!;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    uv.setXY(i, x / scale + 0.5, 0.5 - z / scale);
+  }
+  uv.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
 
 export class PiecePreview {
   private renderer: THREE.WebGLRenderer;
@@ -42,6 +72,10 @@ export class PiecePreview {
   private lift = new THREE.Group();
   private holder = new THREE.Group();
   private faceMat = new THREE.MeshBasicMaterial();
+  private discBase: THREE.Mesh;
+  private discOutline: THREE.Mesh;
+  private shogiBase: THREE.Mesh;
+  private shogiOutline: THREE.Mesh;
   private wire: THREE.Group | null = null;
   private decor: THREE.Group | null = null;
   private faceKey = "";
@@ -102,8 +136,24 @@ export class PiecePreview {
       inkOutlineMaterial
     );
     outline.position.y = 0.08;
+    const shogiBase = new THREE.Mesh(createPreviewShogiGeometry(0.96, 0.16), [
+      this.faceMat,
+      new THREE.MeshLambertMaterial({ color: 0xefe6d2 }),
+    ]);
+    shogiBase.position.y = 0.005;
+    shogiBase.visible = false;
+    const shogiOutline = new THREE.Mesh(
+      createPreviewShogiGeometry(1.01, 0.17),
+      inkOutlineMaterial
+    );
+    shogiOutline.position.y = 0;
+    shogiOutline.visible = false;
+    this.discBase = base;
+    this.discOutline = outline;
+    this.shogiBase = shogiBase;
+    this.shogiOutline = shogiOutline;
     this.holder.position.y = 0.16;
-    this.lift.add(outline, base, this.holder);
+    this.lift.add(outline, base, shogiOutline, shogiBase, this.holder);
     this.root.add(this.lift);
     this.turntable.add(this.root);
 
@@ -153,15 +203,23 @@ export class PiecePreview {
     variant: Variant = "xiangqi"
   ) {
     this.side = side;
+    const isShogi = variant === "shogi" && !!shogiSlotOf(type);
+    this.discBase.visible = !isShogi;
+    this.discOutline.visible = !isShogi;
+    this.shogiBase.visible = isShogi;
+    this.shogiOutline.visible = isShogi;
     const chess = variant === "chess" ? chessTypeOf(type) : null;
-    const faceKey = `${variant}|${side}${type}`;
+    const shogiStyle = isShogi ? loadShogiFace() : "";
+    const faceKey = `${variant}|${shogiStyle}|${side}${type}`;
     if (this.faceKey !== faceKey) {
       this.faceKey = faceKey;
       this.faceMat.map?.dispose();
       const tex = new THREE.CanvasTexture(
-        chess
-          ? Art.chessPieceFace(chess, side)
-          : Art.pieceFace(slotChar(type, side), side)
+        isShogi
+          ? shogiPieceFaceCanvas(type, side, loadShogiFace())
+          : chess
+            ? Art.chessPieceFace(chess, side)
+            : Art.pieceFace(slotChar(type, side), side)
       );
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = Math.min(
@@ -183,7 +241,7 @@ export class PiecePreview {
         look === "sketch"
           ? `sketch|${sketchKey(design.strokes, side)}`
           : art!.kind === "builtin"
-            ? `${art!.id}|${type}|${JSON.stringify(design.strokes)}`
+            ? `${art!.id}|${variant}|${type}|${JSON.stringify(design.strokes)}`
             : `${aiArtUrlOf(art!, side)}|${JSON.stringify(design.strokes)}`;
       const key = `paper|${side}|${src}|${JSON.stringify(design.decor ?? null)}`;
       if (key === this.wireKey) return;
@@ -193,6 +251,8 @@ export class PiecePreview {
         this.clearFigure();
         this.wire = buildPieceFigure(design, side, {
           type,
+          pieceType: type,
+          variant,
           height: 1.2,
           onUpdate: () => this.invalidate(),
         });

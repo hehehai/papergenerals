@@ -31,6 +31,7 @@ import {
 import { INK, sideColor } from "@/game/art";
 import { drawSlotMark, drawStrokes } from "@/game/draw-strokes";
 import { useGameVariant } from "@/game/game-variant";
+import { shogiStickerUrl } from "@/game/shogi-stickers";
 import {
   CHARACTER_SET_IDS,
   CHARACTER_SETS,
@@ -159,10 +160,11 @@ function PlainThumb({ id }: { id: "lines" | "classic" }) {
   );
 }
 
-/** Pieces shown on a gallery card, per game (chess shows its queen). */
-const CARD_PIECES: Record<"xiangqi" | "chess", SetPieceType[]> = {
+/** Pieces shown on a gallery card, per game. */
+const CARD_PIECES: Record<"xiangqi" | "chess" | "shogi", SetPieceType[]> = {
   xiangqi: ["K", "N", "P"],
   chess: ["K", "Q", "N"],
+  shogi: ["K", "R", "P"],
 };
 
 /** A hand-drawn filter chip. */
@@ -302,10 +304,22 @@ export function SetGallery({
                   strokeWidth={1.4}
                 />
               )}
-              <span className="flex h-12 items-end justify-center">
+              <span className="flex h-12 items-end justify-center gap-0.5">
                 {isCharacterSetId(s.id) ? (
-                  CARD_PIECES[variant === "shogi" ? "chess" : variant].map(
-                    (t) => (
+                  variant === "shogi" && s.id === "forest" ? (
+                    CARD_PIECES.shogi.map((t) => (
+                      <img
+                        alt=""
+                        aria-hidden="true"
+                        className="size-11 object-contain"
+                        decoding="async"
+                        draggable={false}
+                        key={t}
+                        src={shogiStickerUrl(t)!}
+                      />
+                    ))
+                  ) : (
+                    CARD_PIECES[variant].map((t) => (
                       <PieceCharacter
                         key={t}
                         type={t}
@@ -314,7 +328,7 @@ export function SetGallery({
                         set={s.id as BuiltinArtId}
                         label=""
                       />
-                    )
+                    ))
                   )
                 ) : (
                   <PlainThumb id={s.id as "lines" | "classic"} />

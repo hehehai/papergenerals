@@ -285,7 +285,7 @@ const XQ_START: [SetPieceType, Side, number, number][] = (() => {
 })();
 
 export const xqChar = (t: SetPieceType, side: Side) =>
-  t === "Q" ? "后" : PIECE_NAMES[side][t as Exclude<SetPieceType, "Q">];
+  t === "Q" ? "后" : ((PIECE_NAMES[side] as Record<string, string>)[t] ?? t);
 
 function XiangqiBoard({
   paper,
@@ -1151,7 +1151,7 @@ function ColoringSheet({
             ? `${xqChar(type, "r")} ${NAMES_EN[type].xiangqi}`
             : `${CHESS_ZH[type as ChessPieceType]} ${NAMES_EN[type].chess}`;
         const label = type
-          ? `${piece} · ${String(zh.characters[type])} ${String(en.characters[type])}`
+          ? `${piece} · ${String((zh.characters as Record<string, unknown>)[type] ?? "")} ${String((en.characters as Record<string, unknown>)[type] ?? "")}`
           : "画一个你自己的 · Draw your own!";
         const href = type ? pictures[`${type}|r`] : null;
         const boxH = ch - 90;
@@ -1225,6 +1225,9 @@ const NAMES_EN: Record<SetPieceType, { xiangqi: string; chess: string }> = {
   C: { xiangqi: "Cannon", chess: "" },
   P: { xiangqi: "Soldier", chess: "Pawn" },
   Q: { xiangqi: "", chess: "Queen" },
+  G: { xiangqi: "", chess: "" },
+  S: { xiangqi: "", chess: "" },
+  L: { xiangqi: "", chess: "" },
 };
 const CHESS_ZH: Record<ChessPieceType, string> = {
   K: "王",

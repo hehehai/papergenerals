@@ -81,6 +81,7 @@ export function SetCard({
   const pieceLabel = useSlotName();
   const variant = useGameVariant();
   const chess = variant === "chess";
+  const shogi = variant === "shogi";
   const slots = setPieceTypesOf(variant);
   const badges: Record<PieceStatus, string> = {
     drawn: c.status.drawn.value,
@@ -214,7 +215,7 @@ export function SetCard({
           rotate={-3}
           className="col-span-2 self-center text-base leading-snug sm:col-span-1"
         >
-          {chess ? c.tipChess : c.tip}
+          {shogi ? c.tipShogi : chess ? c.tipChess : c.tip}
           {!signedIn && c.tipSignIn}
         </StickyNote>
       </div>
@@ -232,7 +233,7 @@ export function SetCard({
         </span>
         {slots.map((t) => {
           const d = designs.pieces[t] ?? null;
-          const name = chess ? pieceLabel(t) : slotChar(t, "b");
+          const name = chess || shogi ? pieceLabel(t) : slotChar(t, "b");
           return (
             <button
               key={t}
@@ -258,10 +259,10 @@ export function SetCard({
         })}
       </div>
       <p className="mt-3 text-[15px] text-pencil">
-        {chess ? c.footer1Chess : c.footer1}{" "}
+        {shogi ? c.footer1Shogi : chess ? c.footer1Chess : c.footer1}{" "}
         <span className="text-crayon-red-line">{c.vermilion}</span> /{" "}
         <span className="text-crayon-blue-line">{c.indigo}</span>
-        {chess ? c.footer2Chess : c.footer2}
+        {shogi ? c.footer2Shogi : chess ? c.footer2Chess : c.footer2}
       </p>
     </DoodleCard>
   );

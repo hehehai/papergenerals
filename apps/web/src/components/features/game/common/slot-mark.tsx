@@ -1,14 +1,14 @@
 import type { SetPieceType, Side } from "@papergenerals/game";
 import { useGameVariant } from "@/game/game-variant";
-import { chessTypeOf, slotChar } from "@/game/piece-names";
+import { chessTypeOf, shogiSlotOf, slotChar } from "@/game/piece-names";
 import { cn } from "@/lib/utils";
 import { ChessGlyphIcon } from "./chess-glyph-icon";
+import { ShogiPieceIcon } from "./shogi-piece-icon";
 
 /**
  * A set slot's mark in the current game (`GameVariantProvider`): the 汉字 in
  * the brush font for xiangqi (帅 / 将, 后 for the queen), the classic
- * silhouette for chess (no Chinese on English chess pages). Colour the 汉字
- * with `className` / `style`; the silhouette uses the side's ink.
+ * silhouette for chess, or the pentagonal koma for shogi.
  */
 export function SlotMark({
   type,
@@ -24,6 +24,17 @@ export function SlotMark({
   title?: string;
 }) {
   const variant = useGameVariant();
+  if (variant === "shogi" && shogiSlotOf(type))
+    return (
+      <ShogiPieceIcon
+        className={cn(
+          "inline-block size-[1.2em] shrink-0 align-[-0.2em]",
+          className
+        )}
+        side={side}
+        type={type}
+      />
+    );
   const chess = variant === "chess" ? chessTypeOf(type) : null;
   if (chess)
     return (

@@ -72,6 +72,17 @@ export function characterAnchors(def: CharacterSetDef, type: SetPieceType) {
 const seedOf = (type: SetPieceType, side: Side) =>
   (type.charCodeAt(0) * 131 + (side === "r" ? 7 : 911)) % 2_000_000;
 
+const FALLBACK_BODY: Partial<Record<SetPieceType, "A" | "Q" | "C">> = {
+  G: "A",
+  S: "Q",
+  L: "C",
+};
+
+/** Resolve a body drawer for a slot (G/S/L fall back to A/Q/C on legacy sets). */
+function bodyOf(def: CharacterSetDef, type: SetPieceType) {
+  return def.bodies[type] ?? def.bodies[FALLBACK_BODY[type] ?? "P"]!;
+}
+
 /** Draw a character in "art" or "sil" mode onto a fresh box canvas. */
 function render(
   def: CharacterSetDef,
@@ -102,7 +113,7 @@ function render(
     grow,
     seed: seedOf(type, side),
   };
-  def.bodies[type](pen, def.palette?.(side) ?? PAL[side], side);
+  bodyOf(def, type)(pen, def.palette?.(side) ?? PAL[side], side);
   return c;
 }
 

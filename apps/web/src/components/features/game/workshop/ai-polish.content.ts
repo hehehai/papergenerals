@@ -55,6 +55,9 @@ const aiPolishContent = {
       C: t({ zh: "小火炮", en: "little cannon", ja: "ちいさな大砲" }),
       P: t({ zh: "小兵", en: "little soldier", ja: "ちいさな兵士" }),
       Q: t({ zh: "小女王", en: "little queen", ja: "ちいさな女王" }),
+      G: t({ zh: "金将小猫", en: "gold guardian", ja: "金のまもり猫" }),
+      S: t({ zh: "银将小兔", en: "silver scout", ja: "銀のうさぎ" }),
+      L: t({ zh: "香车小笋", en: "bamboo lancer", ja: "たけのこ槍兵" }),
     },
     /** Chess pages: the king's default subject (the others stay). */
     subjectKingChess: t({

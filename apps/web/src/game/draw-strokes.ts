@@ -8,7 +8,9 @@ import {
 import { chessPieceFace, FONTS, pencil, pieceFace, sideColor } from "./art";
 import { withoutExt } from "./canvas-fonts";
 import { chessGlyphSvgPaths } from "./chess-glyphs";
-import { chessTypeOf, slotChar } from "./piece-names";
+import { chessTypeOf, shogiSlotOf, slotChar } from "./piece-names";
+import { loadShogiFace } from "./prefs";
+import { drawShogiPiece } from "./shogi-faces";
 
 /**
  * Where the top of the classic disc sits on the drawing canvas (y up) for
@@ -49,6 +51,19 @@ export function drawClassicPiece(
   side: Side,
   size: number
 ) {
+  if (variant === "shogi" && shogiSlotOf(type)) {
+    drawShogiPiece(
+      ctx,
+      type,
+      side,
+      size / 2,
+      size * 0.62,
+      size * 0.56,
+      loadShogiFace(),
+      0
+    );
+    return;
+  }
   if (variant === "chess" && chessTypeOf(type))
     drawDisc(ctx, cachedChessFace(type, side), side, size);
   else drawClassicDisc(ctx, slotChar(type, side), side, size);
@@ -71,6 +86,14 @@ export function drawSlotMark(
   color: string,
   outline?: string
 ) {
+  if (variant === "shogi" && shogiSlotOf(type)) {
+    const faintGuide = color.startsWith("rgba(") || color === "#c9c4cc";
+    ctx.save();
+    ctx.globalAlpha = faintGuide ? 0.2 : 0.85;
+    drawShogiPiece(ctx, type, side, cx, cy, size * 1.15, loadShogiFace(), 0);
+    ctx.restore();
+    return;
+  }
   const chess = variant === "chess" ? chessTypeOf(type) : null;
   ctx.save();
   if (chess) {

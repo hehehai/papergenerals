@@ -35,6 +35,13 @@ const pieceSetsContent = {
           C: t({ zh: "小火炮", en: "Little Cannon", ja: "ちいさな大砲" }),
           P: t({ zh: "橡果兵", en: "Acorn Soldier", ja: "どんぐり兵" }),
           Q: t({ zh: "孔雀女王", en: "Peacock Queen", ja: "クジャク女王" }),
+          G: t({ zh: "金将招财猫", en: "Lucky Gold Cat", ja: "金のまねき猫" }),
+          S: t({
+            zh: "银将折纸兔",
+            en: "Origami Silver Bunny",
+            ja: "銀のおりがみ兎",
+          }),
+          L: t({ zh: "香车小竹笋", en: "Bamboo Lancer", ja: "たけのこ香車" }),
         },
       },
       ocean: {

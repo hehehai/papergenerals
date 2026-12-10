@@ -50,6 +50,9 @@ function usePieceSubjects(): Record<SetPieceType, string> {
       C: s.C.value,
       P: s.P.value,
       Q: s.Q.value,
+      G: s.G.value,
+      S: s.S.value,
+      L: s.L.value,
     }),
     [s, subjectKingChess, chess]
   );

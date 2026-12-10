@@ -112,18 +112,23 @@ const workshopContent = {
       en: "(White and Black share the look, colors swap automatically)",
       ja: "（白・黒で同じ形を使い、色が自動で切り替わります）",
     }),
+    crumbNoteShogi: t({
+      zh: "（先手 / 后手共用造型，底盘自动区分方向与配色）",
+      en: "(Sente and Gote share the look, base direction and colors swap)",
+      ja: "（先手・後手で同じ形を使い、向きと配色が自動で切り替わります）",
+    }),
     variant: {
       label: t({ zh: "给哪种棋做：", en: "Pieces for:", ja: "作るゲーム：" }),
       aria: t({ zh: "棋种", en: "Game", ja: "ゲームの種類" }),
       shared: t({
-        zh: "王、车、马、象、兵和中国象棋的帅、车、马、相、兵是同一份设计",
-        en: "King, rook, knight, bishop and pawn are the same designs as xiangqi’s general, chariot, horse, elephant and soldier",
-        ja: "チェスのキング・ルーク・ナイト・ビショップ・ポーンは、シャンチーの帥・車・馬・相・兵と共通のデザインです",
+        zh: "王/玉、车/飞车、马/桂马、象/角行、兵/步兵在三种棋里共用同一份设计",
+        en: "King, rook, knight, bishop and pawn share the same designs across chess, xiangqi and shogi",
+        ja: "王・飛・桂・角・歩（キング・ルーク・ナイト・ビショップ・ポーン）は3つのゲームで共通のデザインです",
       }),
       sharedShort: t({
-        zh: "两种棋共用 5 种棋子",
-        en: "5 pieces shared by both games",
-        ja: "2つのゲームで5種類の駒を共用",
+        zh: "三种棋共用 5 种棋子",
+        en: "5 pieces shared across games",
+        ja: "3つのゲームで5種類の駒を共用",
       }),
     },
     pickPiece: t({ zh: "选择棋子", en: "Choose a piece", ja: "駒を選ぶ" }),
@@ -135,6 +140,8 @@ const workshopContent = {
     redLook: t({ zh: "红方看看", en: "See Red", ja: "赤を見る" }),
     whiteLook: t({ zh: "白方看看", en: "See White", ja: "白を見る" }),
     blackLook: t({ zh: "黑方看看", en: "See Black", ja: "黒を見る" }),
+    senteLook: t({ zh: "先手看看", en: "See Sente", ja: "先手を見る" }),
+    goteLook: t({ zh: "后手看看", en: "See Gote", ja: "後手を見る" }),
     tools: {
       label: t({ zh: "画笔工具", en: "Drawing tools", ja: "描画ツール" }),
       pencil: t({ zh: "铅笔", en: "Pencil", ja: "鉛筆" }),
@@ -353,6 +360,11 @@ const workshopContent = {
         zh: " · 白方 / 黑方同款，自动换色",
         en: " · same look for White and Black, colors swap",
         ja: " · 白・黒共通デザイン（自動で配色変更）",
+      }),
+      sameLookShogi: t({
+        zh: " · 先手 / 后手同款，自动换边色与朝向",
+        en: " · same look for Sente and Gote, colors swap",
+        ja: " · 先手・後手共通デザイン（向きと配色が自動で切替）",
       }),
       confirmTheme: {
         title: insert(
@@ -754,6 +766,11 @@ const workshopContent = {
         en: "Tip: in chess the base always shows the piece’s silhouette, so your opponent knows which piece it is~",
         ja: "ヒント：チェスの台座には駒のシルエットが残るので、相手にもどの駒かひと目で分かります。",
       }),
+      tipShogi: t({
+        zh: "小贴士：日本将棋底座永远保留五边形与朝向，升变后立牌会自动戴上金色小皇冠～",
+        en: "Tip: in shogi the pentagonal base always shows direction, and promoted standees automatically wear a golden crown~",
+        ja: "ヒント：将棋の五角形の台座は向きを保ち、成ると紙スタンドに金の王冠が自動で付きます。",
+      }),
       tipSignIn: t({
         zh: " 登录后套装存到账号，换设备也能用。",
         en: " Log in to keep your set in your account on any device.",
@@ -799,6 +816,16 @@ const workshopContent = {
       footer2Chess: t({
         zh: "配色 · 没画的棋子用经典棋子补",
         en: " for White / Black · empty pieces use classic ones",
+        ja: "に切り替わります · 描いていない駒はクラシック駒になります",
+      }),
+      footer1Shogi: t({
+        zh: "每种棋子只画一次，「阵营色」的线在先手 / 后手自动换成",
+        en: "Draw each piece once: “team color” lines turn into",
+        ja: "各駒を1回描くだけで、「陣営カラー」の線は先手・後手に合わせて自動で",
+      }),
+      footer2Shogi: t({
+        zh: "配色 · 没画的棋子用经典五边形木牌补",
+        en: " for Sente / Gote · empty pieces use classic koma",
         ja: "に切り替わります · 描いていない駒はクラシック駒になります",
       }),
     },
