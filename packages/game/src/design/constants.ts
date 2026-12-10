@@ -154,13 +154,24 @@ export type PieceDisplay = (typeof PIECE_DISPLAYS)[number];
 
 /**
  * The pieces a set can draw (workshop slots, the keys of
- * `PieceSetDesigns.pieces`). One set serves both games: chess pieces use
+ * `PieceSetDesigns.pieces`). One set serves all three games: chess pieces use
  * the slot of their xiangqi counterpart (K 帅 ↔ king, R 车 ↔ rook, N 马 ↔
  * knight, B 相 ↔ bishop, P 兵 ↔ pawn — see board.ts); A 仕 and C 炮 are
- * xiangqi only and Q (the queen) chess only. Sets saved before the queen
- * existed have no Q: see `withDerivedQueen`.
+ * xiangqi only, Q (the queen) chess only, and G 金 / S 银 / L 香 shogi only.
+ * Promoted shogi pieces (+R, +B, +S, +N, +L, +P) share their unpromoted slot.
  */
-export type SetPieceType = "K" | "A" | "B" | "N" | "R" | "C" | "P" | "Q";
+export type SetPieceType =
+  | "K"
+  | "A"
+  | "B"
+  | "N"
+  | "R"
+  | "C"
+  | "P"
+  | "Q"
+  | "G"
+  | "S"
+  | "L";
 export const SET_PIECE_TYPES: readonly SetPieceType[] = [
   "K",
   "A",
@@ -170,21 +181,36 @@ export const SET_PIECE_TYPES: readonly SetPieceType[] = [
   "C",
   "P",
   "Q",
+  "G",
+  "S",
+  "L",
 ];
 
-/** The set slot showing a board piece (every piece letter has one). */
-export const setPieceTypeOf = (type: PieceType): SetPieceType | null =>
-  (SET_PIECE_TYPES as readonly PieceType[]).includes(type)
-    ? (type as SetPieceType)
+/** The set slot showing a board piece (promoted shogi pieces use their base slot). */
+export const setPieceTypeOf = (type: PieceType): SetPieceType | null => {
+  const base = type.startsWith("+") ? (type.slice(1) as PieceType) : type;
+  return (SET_PIECE_TYPES as readonly PieceType[]).includes(base)
+    ? (base as SetPieceType)
     : null;
+};
 
 /**
  * The set slots a game uses, in its display order: xiangqi K A B N R C P
- * (帅仕相马车炮兵), chess K Q R B N P (王后车象马兵). The five shared slots are
- * the same designs in both games.
+ * (帅仕相马车炮兵), chess K Q R B N P (王后车象马兵), shogi K R B G S N L P
+ * (玉飞角金银桂香步). The five shared slots are the same designs in all games.
  */
-export const setPieceTypesOf = (variant: Variant): readonly SetPieceType[] =>
-  variantInfo(variant).pieceTypes.flatMap((t) => setPieceTypeOf(t) ?? []);
+export const setPieceTypesOf = (variant: Variant): readonly SetPieceType[] => {
+  const seen = new Set<SetPieceType>();
+  const out: SetPieceType[] = [];
+  for (const t of variantInfo(variant).pieceTypes) {
+    const slot = setPieceTypeOf(t);
+    if (slot && !seen.has(slot)) {
+      seen.add(slot);
+      out.push(slot);
+    }
+  }
+  return out;
+};
 
 // ---------------------------------------------------------------- set-wide animations
 export const IDLE_ANIMS = ["breathe", "sway", "bounce", "still"] as const;

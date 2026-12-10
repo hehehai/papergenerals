@@ -70,6 +70,18 @@ export const AI_PIECE_PROMPTS: Record<
     details:
       "a tall jeweled crown or tiara and a long flowing gown or royal cape",
   },
+  G: {
+    subject: "a gold general guardian (the Gold piece of Japanese shogi)",
+    details: "a golden ribbon headband or collar bell",
+  },
+  S: {
+    subject: "a silver general scout (the Silver piece of Japanese shogi)",
+    details: "a small silver-blue folded origami paper cap",
+  },
+  L: {
+    subject: "a forward-charging lancer (the Lance piece of Japanese shogi)",
+    details: "an eager straight-ahead charging pose",
+  },
 };
 
 /**
