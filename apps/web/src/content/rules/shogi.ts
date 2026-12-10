@@ -120,3 +120,15 @@ export const SHOGI_RULE_SOURCES = [
     url: "https://en.wikipedia.org/wiki/Shogi",
   },
 ];
+
+/** Authoritative sources for /shogi-vs-chess (verified HTTP 200). */
+export const SHOGI_VS_SOURCES = [
+  {
+    key: "jsaHistory" as const,
+    url: "https://www.shogi.or.jp/history/",
+  },
+  {
+    key: "wikiShogi" as const,
+    url: "https://en.wikipedia.org/wiki/Shogi",
+  },
+];

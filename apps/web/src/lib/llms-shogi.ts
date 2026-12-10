@@ -4,7 +4,7 @@
  */
 import { getIntlayer } from "intlayer";
 import { plainText } from "@/content/markup";
-import { SHOGI_RULE_SOURCES } from "@/content/rules/shogi";
+import { SHOGI_RULE_SOURCES, SHOGI_VS_SOURCES } from "@/content/rules/shogi";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { quickText } from "./llms-quick";
 
@@ -102,5 +102,13 @@ export function shogiGuidesFull(locale: AppLocale, colon: string): string[] {
     ),
     ...section(vs.whichFirst.heading, paras(vs.whichFirst.paragraphs)),
     ...quickText(locale, vs.quick),
+    ...section(vs.sources.heading, [
+      plainText(s(vs.sources.intro)),
+      "",
+      ...SHOGI_VS_SOURCES.map(
+        (src) => `- ${s(vs.sources.items[src.key])}: ${src.url}`
+      ),
+      "",
+    ]),
   ];
 }

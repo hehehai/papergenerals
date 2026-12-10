@@ -6,12 +6,13 @@
  * and 5 visible quick answers (NO FAQPage JSON-LD).
  */
 import { useIntlayer } from "react-intlayer";
+import { SHOGI_VS_SOURCES } from "@/content/rules/shogi";
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection } from "./article-layout";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { Paragraphs, Rich } from "./rich-text";
-import { H3, H4, PROSE_SM } from "./typography";
+import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
+import { H3, H4, PROSE, PROSE_SM } from "./typography";
 
 const CELL =
   "px-3 py-3 align-top max-sm:block max-sm:px-0 max-sm:py-1 max-sm:before:mr-2 max-sm:before:font-cute max-sm:before:text-crayon-red max-sm:before:content-[attr(data-label)]";
@@ -34,6 +35,7 @@ export function ShogiVsChessPage() {
     { id: String(c.differences.id), label: c.differences.heading.value },
     { id: String(c.whichFirst.id), label: c.whichFirst.heading.value },
     { id: QUICK_ANSWERS_ID, label: ui.quickAnswers.value },
+    { id: String(c.sources.id), label: c.sources.heading.value },
   ];
 
   return (
@@ -179,6 +181,26 @@ export function ShogiVsChessPage() {
           a: item.a.value,
         }))}
       />
+
+      <ArticleSection heading={c.sources.heading} id={String(c.sources.id)}>
+        <p className={`mt-4 ${PROSE}`}>
+          <Rich text={c.sources.intro.value} />
+        </p>
+        <ul className={`mt-4 list-disc space-y-2 pl-5 ${PROSE_SM}`}>
+          {SHOGI_VS_SOURCES.map((src) => (
+            <li key={src.key}>
+              <a
+                className={LINK_CLASS}
+                href={src.url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {c.sources.items[src.key]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </ArticleSection>
     </ArticleLayout>
   );
 }

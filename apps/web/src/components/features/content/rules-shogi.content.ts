@@ -48,9 +48,9 @@ const rulesShogiPage = {
         ja: "色鉛筆イラスト：木製の五角形の将棋駒と折り鶴",
       }),
       handDrop: t({
-        zh: "手绘彩铅插图：木质驹台上的持驹与落子打入示意",
-        en: "Colored-pencil illustration of a wooden komadai piece stand with a shogi piece floating toward the board",
-        ja: "色鉛筆イラスト：駒台に並んだ持ち駒と盤面へ打つ動きのイメージ",
+        zh: "手绘彩铅插图：木质驹台与收进手牌区的五边形将棋持驹",
+        en: "Colored-pencil illustration of a wooden komadai piece stand with captured shogi pieces",
+        ja: "色鉛筆イラスト：木製の駒台と持ち駒の将棋駒",
       }),
     },
     boardSection: {
@@ -349,9 +349,9 @@ const rulesShogiPage = {
             ja: "第1問：基本の「頭金（あたまきん）」で1手詰め",
           }),
           prompt: t({
-            zh: "先手（你在下方）驹台里有一枚**金将**，棋盘上 5三 的步兵正守着 5二 格。点下面驹台里的「金」，把它打在后手玉将的正前方（5二），看看对方为什么无处可逃！",
+            zh: "先手（你在下方）驹台里有一枚**金将**，棋盘上 5三（5c）的步兵正守着 5二（5b）格。点下面驹台里的「金」，把它打在后手玉将的正前方（5二 / 5b），看看对方为什么无处可逃！",
             en: "You are Sente (bottom) with a **Gold General** in hand, and your Pawn on 5c guards square 5b. Tap the Gold in your hand rack below and drop it right in front of Gote's King (5b)!",
-            ja: "先手番（下側）で、持ち駒に**金将**があります。5三の歩が5二のマスを支えています。下の駒台から「金」を選び、相手玉の真正面（5二）に打ってみましょう！",
+            ja: "先手番（下側）で、持ち駒に**金将**があります。5三（5c）の歩が5二（5b）のマスを支えています。下の駒台から「金」を選び、相手玉の真正面（5二 / 5b）に打ってみましょう！",
           }),
           answer: t({
             zh: "5二金打（G*5b）——「头金」将死！5三的步兵护着金将，对方玉将既不能吃金，两侧又被香车和金将封死。",
@@ -371,9 +371,9 @@ const rulesShogiPage = {
             ja: "第2問：飛車を「龍王」に成って1手詰め",
           }),
           prompt: t({
-            zh: "你的**飞车**在 5四，4一 的金将正守着 5一。把飞车直冲进敌阵走到后手玉将旁边的 **5一**——弹窗问你要不要升变时，一定要选**升变（龙王）**！想想看：如果不升变，对方玉将会往哪一格逃跑？",
+            zh: "你的**飞车**在 5四（5d），4一（4a）的金将正守着 5一（5a）。把飞车直冲进敌阵走到后手玉将旁边的 **5一（5a）**——弹窗问你要不要升变时，一定要选**升变（龙王）**！想想看：如果不升变，对方玉将会往哪一格逃跑？",
             en: "Your **Rook** stands on 5d while your Gold on 4a guards 5a. Advance the Rook straight into the enemy camp to **5a** right beside Gote's King — and choose **Promote (Dragon King)** when asked! Without promotion, Gote's King would slip away to 6b.",
-            ja: "5四の**飛車**を敵陣の**5一**（相手玉の隣）へ真っすぐ進め、成るかどうかの選択で必ず**「成る（龍王）」**を選びましょう！4一の金が5一を守っています。成らないと6二へ逃げられてしまいます。",
+            ja: "5四（5d）の**飛車**を敵陣の**5一（5a）**（相手玉の隣）へ真っすぐ進め、成るかどうかの選択で必ず**「成る（龍王）」**を選びましょう！4一の金が5一を守っています。成らないと6二へ逃げられてしまいます。",
           }),
           answer: t({
             zh: "5一飛成（5d5a+）——升变龙王后多出斜走 1 格的能力，正好封住 6二 逃路，一步将死！",
@@ -432,7 +432,7 @@ const rulesShogiPage = {
           t({
             zh: "与日本主流在线将棋平台一致，单局超过 **256 手**未分胜负时自动判和棋，防止无限拖局。",
             en: "Matching major online shogi servers, a game that reaches **256 plies** without a winner ends automatically in a draw.",
-            ja: "日本のオンライン将棋サーバーにならい、**256手**に達しても決着しない場合は自動で引き分け（持将棋扱い）になります。",
+            ja: "日本のオンライン将棋サーバーにならい、**256手**に達しても決着しない場合は自動で引き分け（手数上限による引き分け）になります。",
           }),
         ],
       },

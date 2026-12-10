@@ -310,7 +310,7 @@ const shogiVsChessPage = {
           id: "stalemate-and-repetition",
           heading: t({
             zh: "4. 逼和、困毙与千日手：三种棋怎么处理「走不动」和「重复」？",
-            en: "4. Stalemate, Zugzwang & repetition: how draws work",
+            en: "4. Stalemate, Sennichite & perpetual check: how draws work",
             ja: "4. ステイルメイト・困斃・千日手：引き分けの違い",
           }),
           paragraphs: [
@@ -429,7 +429,7 @@ const shogiVsChessPage = {
         a: t({
           zh: "有！我们在[中国象棋和国际象棋的区别](/xiangqi-vs-chess)里把两种棋的棋子一一对应、逐条对比，如果你已经会其中一种、想快速学会另一种，那一页非常顺手。",
           en: "Yes! Our [Xiangqi vs Chess](/xiangqi-vs-chess) page pairs up every single piece between those two games, which is handy if you already know one and want to learn the other fast.",
-          ja: "はい！[シャンチーとチェスの違い](/xiangqi-vs-chess)（英語・中国語版）では2つのゲームの駒を1対1で詳しく比較しています。",
+          ja: "はい！[シャンチーとチェスの違い](/xiangqi-vs-chess)では2つのゲームの駒を1対1で詳しく比較しています。",
         }),
       },
       {
@@ -445,6 +445,31 @@ const shogiVsChessPage = {
         }),
       },
     ],
+    sources: {
+      id: "sources",
+      heading: t({
+        zh: "规则与历史参考来源",
+        en: "Sources & further reading",
+        ja: "参考文献・公式資料",
+      }),
+      intro: t({
+        zh: "本页规则对比与象棋家族历史边界综合自以下公开资料，并与本站既有历史专题互校。",
+        en: "The rule comparisons and historical boundaries on this page draw on public references cross-checked against our history guides.",
+        ja: "本ページのルール比較および歴史記述は、以下の公開資料と当サイトの歴史解説ページを照合して作成しています。",
+      }),
+      items: {
+        jsaHistory: t({
+          zh: "日本将棋连盟（日本将棋連盟）——将棋的历史与演进概述",
+          en: "Japan Shogi Association (JSA) — History of shogi (Japanese)",
+          ja: "日本将棋連盟 — 将棋の歴史",
+        }),
+        wikiShogi: t({
+          zh: "维基百科（英文）——Shogi（三大象棋关系、持驹起源与规则对比）",
+          en: "Wikipedia — Shogi (history, drop rule origins, and comparison with chess and xiangqi)",
+          ja: "Wikipedia（英語版）— Shogi（歴史・持ち駒の起源・他種目との比較）",
+        }),
+      },
+    },
   },
 } satisfies Dictionary;
 
