@@ -42,9 +42,9 @@ function mulberry(seed: number) {
 }
 
 describe("variant info", () => {
-  it("knows both boards", () => {
+  it("knows all three boards", () => {
     // display order: chess first (the default game)
-    expect(VARIANTS).toEqual(["chess", "xiangqi"]);
+    expect(VARIANTS).toEqual(["chess", "xiangqi", "shogi"]);
     // new choices default to chess; data from before variants is xiangqi
     expect(DEFAULT_VARIANT).toBe("chess");
     expect(LEGACY_VARIANT).toBe("xiangqi");
@@ -63,6 +63,16 @@ describe("variant info", () => {
     expect(chess.promotion).toBe(true);
     expect(chess.stalemate).toBe("draw");
     expect(xq.stalemate).toBe("loss");
+    const shogi = variantInfo("shogi");
+    expect([shogi.files, shogi.ranks, shogi.placement]).toEqual([
+      9,
+      9,
+      "square",
+    ]);
+    expect(shogi.promotion).toBe(true);
+    expect(shogi.hasHands).toBe(true);
+    expect(shogi.stalemate).toBe("loss");
+    expect(shogi.playable).toBe(true);
   });
 
   it("checks squares per variant", () => {
@@ -260,8 +270,8 @@ describe("variant rules", () => {
       expect(createGame(v).variant).toBe(v);
       expect(variantInfo(v).playable).toBe(true);
     }
-    expect(() => variantRules("shogi" as never)).toThrow(/Unknown variant/);
-    expect(() => engineSearch("shogi" as never, [])).toThrow();
+    expect(() => variantRules("go" as never)).toThrow(/Unknown variant/);
+    expect(() => engineSearch("go" as never, [])).toThrow();
   });
 
   it("write xiangqi moves in the page's language", () => {
@@ -301,8 +311,8 @@ describe("variant rules", () => {
         const legal = allLegalMoves(direct.board, direct.turn);
         const m = legal[Math.floor(rand() * legal.length)]!;
         // Legal targets match the rules function.
-        expect(viaInterface.legalTargets(m.from)).toEqual(
-          legalMoves(direct.board, m.from[0], m.from[1])
+        expect(viaInterface.legalTargets(m.from!)).toEqual(
+          legalMoves(direct.board, m.from![0], m.from![1])
         );
         const a = viaInterface.play(m, viaInterface.turn);
         const b = direct.play(m, direct.turn);

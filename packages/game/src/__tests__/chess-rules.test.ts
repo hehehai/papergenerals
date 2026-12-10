@@ -420,7 +420,7 @@ describe("chess board and ids against chess.js", () => {
         );
         const after = piecesOn(game.board);
         expect(new Set(after.map((p) => p.piece.id)).size).toBe(after.length);
-        const mover = before.get(prev[move.from[1]]![move.from[0]]!.id)!;
+        const mover = before.get(prev[move.from![1]]![move.from![0]]!.id)!;
         const landed = game.board[move.to[1]]![move.to[0]]!;
         expect(landed.id).toBe(mover.piece.id);
         expect(landed.type).toBe(

@@ -4,10 +4,20 @@
  * created with `createGame(variant)` / `gameFromMoves(variant, moves)`
  * (variant-rules.ts).
  */
-import type { Board, Move, PieceType, Side, Square } from "./board";
+import type {
+  Board,
+  Move,
+  PieceType,
+  ShogiHandPieceType,
+  Side,
+  Square,
+} from "./board";
 import type { Variant } from "./variant";
 
 export type GameResult = Side | "draw";
+
+export type ShogiHand = Record<ShogiHandPieceType, number>;
+export type ShogiHands = Record<Side, ShogiHand>;
 
 export type EndReason =
   | "checkmate"
@@ -21,6 +31,8 @@ export type EndReason =
   | "fifty_moves"
   /** Chess: neither side can mate any more (e.g. king against king and knight). */
   | "insufficient_material"
+  /** Shogi: impasse / 持将棋 (reserved for Phase 2+ declaration). */
+  | "impasse"
   | "agreement"
   | "abandon"
   /**
@@ -83,11 +95,18 @@ export interface VariantGame {
   legalTargets(from: Square): Square[];
   /**
    * The move from → to is a pawn promotion, so it needs `promotion` (the
-   * page asks which piece first). Always false in xiangqi.
+   * page asks which piece first). Always false in xiangqi; in shogi true
+   * when promotion is optional.
    */
   needsPromotion(from: Square, to: Square): boolean;
   /** Who moves a piece on this square (helper for UIs). */
   ownerAt(x: number, y: number): Side | null;
+  /** Shogi: captured pieces held in hand by each side; undefined in chess/xiangqi. */
+  readonly hands?: Record<Side, Readonly<Record<ShogiHandPieceType, number>>>;
+  /** Shogi: legal squares where `piece` from hand may be dropped. */
+  legalDropTargets?(piece: ShogiHandPieceType): Square[];
+  /** Shogi: whether moving from → to cannot promote, may promote, or must promote. */
+  promotionModeAt?(from: Square, to: Square): "none" | "optional" | "forced";
 }
 
 export { NO_CAPTURE_PLY_LIMIT, XiangqiGame } from "./xiangqi/game";

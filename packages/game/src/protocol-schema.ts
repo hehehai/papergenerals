@@ -3,7 +3,7 @@
  * settings, room codes and client messages, per variant.
  */
 import { z } from "zod";
-import { PROMOTION_PIECE_TYPES } from "./board";
+import { PROMOTION_PIECE_TYPES, SHOGI_HAND_PIECE_TYPES } from "./board";
 import { pieceSetDesignsSchema } from "./design";
 import { EMOTE_IDS } from "./emotes";
 import {
@@ -123,25 +123,45 @@ const otherClientMessages = [
   z.object({ t: z.literal("ping"), at: z.number().optional() }),
 ] as const;
 
-const moveMessage = <S extends z.ZodType, P extends z.ZodType>(
-  square: S,
-  promotion: P
+const moveMessage = <
+  F extends z.ZodType,
+  T extends z.ZodType,
+  P extends z.ZodType,
+  Pr extends z.ZodType,
+  D extends z.ZodType,
+>(
+  from: F,
+  to: T,
+  promotion: P,
+  promote: Pr,
+  drop: D
 ) =>
   z.object({
     t: z.literal("move"),
-    from: square,
-    to: square,
-    /** Chess: the piece a pawn promotes to. Must be absent in xiangqi. */
+    from,
+    to,
+    /** Chess: the piece a pawn promotes to. Must be absent in xiangqi/shogi. */
     promotion,
+    /** Shogi: whether the moving piece promotes. Must be absent in chess/xiangqi. */
+    promote,
+    /** Shogi: hand piece dropped onto `to` (when `from` is `null`). */
+    drop,
     ply: z.number().int().min(0),
   });
 
 /**
  * Any client message of any variant (squares within the largest board,
- * `promotion` allowed). Rooms parse with `clientMessageSchemaFor(variant)`.
+ * `promotion` / `promote` / `drop` allowed). Rooms parse with
+ * `clientMessageSchemaFor(variant)`.
  */
 export const clientMessageSchema = z.discriminatedUnion("t", [
-  moveMessage(anySquare, z.enum(PROMOTION_PIECE_TYPES).optional()),
+  moveMessage(
+    anySquare.nullable(),
+    anySquare,
+    z.enum(PROMOTION_PIECE_TYPES).optional(),
+    z.boolean().optional(),
+    z.enum(SHOGI_HAND_PIECE_TYPES).optional()
+  ),
   ...otherClientMessages,
 ]);
 
@@ -149,7 +169,8 @@ const schemaByVariant = new Map<Variant, z.ZodType<ClientMessage>>();
 
 /**
  * Client messages in a room of this variant: squares on its board (xiangqi
- * x 0–8 / y 0–9, chess 0–7 / 0–7), `promotion` only where moves promote.
+ * x 0–8 / y 0–9, chess 0–7 / 0–7, shogi 0–8 / 0–8), `promotion` only in
+ * chess, `promote` / `drop` only in shogi.
  */
 export function clientMessageSchemaFor(
   variant: Variant
@@ -157,13 +178,43 @@ export function clientMessageSchemaFor(
   let schema = schemaByVariant.get(variant);
   if (!schema) {
     const square = squareSchemaFor(variant);
-    const promotion = variantInfo(variant).promotion
-      ? z.enum(PROMOTION_PIECE_TYPES).optional()
-      : z.undefined().optional();
-    schema = z.discriminatedUnion("t", [
-      moveMessage(square, promotion),
-      ...otherClientMessages,
-    ]) as z.ZodType<ClientMessage>;
+    if (variant === "shogi") {
+      const shogiMove = z
+        .object({
+          t: z.literal("move"),
+          from: square.nullable(),
+          to: square,
+          promotion: z.undefined().optional(),
+          promote: z.boolean().optional(),
+          drop: z.enum(SHOGI_HAND_PIECE_TYPES).optional(),
+          ply: z.number().int().min(0),
+        })
+        .refine(
+          (m) =>
+            m.from === null
+              ? m.drop !== undefined && !m.promote
+              : m.drop === undefined,
+          { message: "Invalid shogi move shape" }
+        );
+      schema = z.discriminatedUnion("t", [
+        shogiMove,
+        ...otherClientMessages,
+      ]) as unknown as z.ZodType<ClientMessage>;
+    } else {
+      const promotion = variantInfo(variant).promotion
+        ? z.enum(PROMOTION_PIECE_TYPES).optional()
+        : z.undefined().optional();
+      schema = z.discriminatedUnion("t", [
+        moveMessage(
+          square,
+          square,
+          promotion,
+          z.undefined().optional(),
+          z.undefined().optional()
+        ),
+        ...otherClientMessages,
+      ]) as z.ZodType<ClientMessage>;
+    }
     schemaByVariant.set(variant, schema);
   }
   return schema;

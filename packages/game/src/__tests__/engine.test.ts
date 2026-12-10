@@ -27,7 +27,7 @@ import {
   toRulesMove,
 } from "../engine";
 
-const key = (m: Move) => `${m.from[0]}${m.from[1]}${m.to[0]}${m.to[1]}`;
+const key = (m: Move) => `${m.from![0]}${m.from![1]}${m.to[0]}${m.to[1]}`;
 
 function place(pieces: [number, number, Side, PieceType][]): Board {
   const b = emptyBoard();

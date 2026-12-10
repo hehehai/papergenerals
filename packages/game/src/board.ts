@@ -1,17 +1,18 @@
 /**
- * Board types shared by every variant (中国象棋 xiangqi, 国际象棋 chess).
+ * Board types shared by every variant (中国象棋 xiangqi, 国际象棋 chess, 日本将棋 shogi).
  *
  * Coordinates: `board[y][x]`, x = file (0 = left from the first player's
  * view), y = rank (0 = the first player's back rank). Sizes depend on the
- * variant (xiangqi 9 × 10 intersections, chess 8 × 8 squares): see
- * `variantInfo(variant)` in variant.ts.
+ * variant (xiangqi 9 × 10 intersections, chess 8 × 8 squares, shogi 9 × 9
+ * squares): see `variantInfo(variant)` in variant.ts.
  */
 
 /**
  * The two seats. `"r"` is the side that moves first — 红方 in xiangqi,
- * White in chess — and `"b"` the second (黑方 / Black). Rooms, clocks,
- * designs and stored games all key on these two letters, so they stay the
- * same for every variant; pages name them per variant (game-words).
+ * White in chess, 先手 (Sente) in shogi — and `"b"` the second (黑方 / Black /
+ * 后手 Gote). Rooms, clocks, designs and stored games all key on these two
+ * letters, so they stay the same for every variant; pages name them per
+ * variant (game-words).
  */
 export type Side = "r" | "b";
 
@@ -20,14 +21,32 @@ export type XiangqiPieceType = "K" | "A" | "B" | "N" | "R" | "C" | "P";
 /** Chess pieces: King, Queen, Rook, Bishop, Knight, Pawn. */
 export type ChessPieceType = "K" | "Q" | "R" | "B" | "N" | "P";
 
+/** Shogi base pieces: King/Jewel, Rook, Bishop, Gold, Silver, Knight, Lance, Pawn. */
+export type ShogiBasePieceType = "K" | "R" | "B" | "G" | "S" | "N" | "L" | "P";
+/** Shogi pieces that can be held in hand and dropped (all base pieces except King). */
+export type ShogiHandPieceType = "R" | "B" | "G" | "S" | "N" | "L" | "P";
+export const SHOGI_HAND_PIECE_TYPES: readonly ShogiHandPieceType[] = [
+  "R",
+  "B",
+  "G",
+  "S",
+  "N",
+  "L",
+  "P",
+];
+/** Shogi promoted pieces: Dragon King, Dragon Horse, Promoted Silver/Knight/Lance, Tokin. */
+export type ShogiPromotedPieceType = "+R" | "+B" | "+S" | "+N" | "+L" | "+P";
+/** Every Shogi piece type (8 base + 6 promoted). */
+export type ShogiPieceType = ShogiBasePieceType | ShogiPromotedPieceType;
+
 /**
  * Every piece letter of every variant. The letters are also the keys of a
- * piece set (`PieceSetDesigns.pieces`): one set serves both games, and the
- * pieces they share use the same key — K 帅 ↔ king, R 车 ↔ rook, N 马 ↔
- * knight, B 相 ↔ bishop, P 兵 ↔ pawn. A 仕 and C 炮 are xiangqi only, Q (the
- * queen) chess only.
+ * piece set (`PieceSetDesigns.pieces`): one set serves all games, and the
+ * pieces they share use the same key — K ↔ king, R ↔ rook, N ↔ knight,
+ * B ↔ bishop, P ↔ pawn. A and C are xiangqi only, Q chess only, G/S/L and
+ * promoted `+R/+B/+S/+N/+L/+P` shogi only.
  */
-export type PieceType = XiangqiPieceType | ChessPieceType;
+export type PieceType = XiangqiPieceType | ChessPieceType | ShogiPieceType;
 
 /** What a chess pawn may promote to (the `promotion` of a move). */
 export type PromotionPieceType = "Q" | "R" | "B" | "N";
@@ -50,11 +69,22 @@ export interface Piece {
 export type Board = (Piece | null)[][];
 
 export interface Move {
-  from: Square;
+  /** Start square on the board, or `null` for a Shogi hand drop. */
+  from: Square | null;
   to: Square;
-  /** Chess: the piece a pawn promotes to. Never set in xiangqi. */
+  /** Chess: the piece a pawn promotes to. Never set in xiangqi or shogi. */
   promotion?: PromotionPieceType;
+  /** Shogi: true when the moving piece promotes; false/undefined otherwise. */
+  promote?: boolean;
+  /** Shogi: piece type dropped from hand (when present, `from` is `null`). */
+  drop?: ShogiHandPieceType;
 }
+
+/** Type guard for a Shogi hand-drop move. */
+export const isDropMove = (
+  move: Move
+): move is Move & { from: null; drop: ShogiHandPieceType } =>
+  move.from === null && move.drop !== undefined;
 
 export const other = (side: Side): Side => (side === "r" ? "b" : "r");
 
@@ -64,11 +94,15 @@ export const at = (board: Board, [x, y]: Square): Piece | null =>
 export const sameSquare = (a: Square, b: Square) =>
   a[0] === b[0] && a[1] === b[1];
 
-/** The same move: squares and promotion. */
+/** The same move: squares, drop piece, and promotion flags. */
 export const sameMove = (a: Move, b: Move) =>
-  sameSquare(a.from, b.from) &&
+  (a.from === null
+    ? b.from === null
+    : b.from !== null && sameSquare(a.from, b.from)) &&
   sameSquare(a.to, b.to) &&
-  a.promotion === b.promotion;
+  a.promotion === b.promotion &&
+  Boolean(a.promote) === Boolean(b.promote) &&
+  a.drop === b.drop;
 
 export const cloneBoard = (board: Board): Board =>
   board.map((row) => row.slice());

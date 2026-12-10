@@ -50,6 +50,7 @@ export const MATE_SCORE = 1000;
 const VALUES: Record<Variant, readonly number[]> = {
   chess: [0, 1, 3, 3, 5, 9, 0, 0],
   xiangqi: [0, 0, 2, 2, 4, 9, 4, 1],
+  shogi: [0, 1, 3, 4, 5, 6, 8, 10, 0, 6, 5, 5, 6, 0, 11, 12],
 };
 
 interface Kit {
@@ -309,6 +310,8 @@ export function materialRival(
   const same = (code: number) => {
     const m = k.toMove(code);
     return (
+      m.from !== null &&
+      move.from !== null &&
       m.from[0] === move.from[0] &&
       m.from[1] === move.from[1] &&
       m.to[0] === move.to[0] &&

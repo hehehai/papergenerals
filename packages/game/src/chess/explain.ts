@@ -184,7 +184,7 @@ const enemy: (s: Side) => Side = (s) => (s === "r" ? "b" : "r");
 function castleReason(
   pos: Position,
   side: Side,
-  move: Move
+  move: Move & { from: Square }
 ): ChessIllegalReason | null {
   const { grid } = pos;
   const y = move.from[1];
@@ -216,7 +216,7 @@ function castleReason(
 function shapeReason(
   pos: Position,
   side: Side,
-  move: Move
+  move: Move & { from: Square }
 ): ChessIllegalReason | "castle" | null {
   const { grid } = pos;
   const piece = get(grid, move.from[0], move.from[1])!;
@@ -292,24 +292,26 @@ export function whyIllegalChess(
   fen: string,
   move: Move
 ): ChessIllegalReason | null {
+  if (!move.from) return "no_piece";
+  const from = move.from;
+  const boardMove = { ...move, from };
   const pos = parseFen(fen);
   const { grid, turn: side } = pos;
-  const piece = get(grid, move.from[0], move.from[1]);
+  const piece = get(grid, from[0], from[1]);
   if (!piece || !inside(move.to[0], move.to[1])) return "no_piece";
   if (piece.side !== side) return "not_your_piece";
-  if (move.from[0] === move.to[0] && move.from[1] === move.to[1])
-    return "same_square";
+  if (from[0] === move.to[0] && from[1] === move.to[1]) return "same_square";
   const target = get(grid, move.to[0], move.to[1]);
   if (target && target.side === side) return "own_piece";
-  const shape = shapeReason(pos, side, move);
-  if (shape === "castle") return castleReason(pos, side, move);
+  const shape = shapeReason(pos, side, boardMove);
+  if (shape === "castle") return castleReason(pos, side, boardMove);
   if (shape) return shape;
   // The board after the move (en passant takes the pawn beside).
   const after = grid.map((r) => r.slice());
-  after[move.from[1]]![move.from[0]] = null;
+  after[from[1]]![from[0]] = null;
   after[move.to[1]]![move.to[0]] = piece;
-  if (piece.type === "P" && move.from[0] !== move.to[0] && !target)
-    after[move.from[1]]![move.to[0]] = null;
+  if (piece.type === "P" && from[0] !== move.to[0] && !target)
+    after[from[1]]![move.to[0]] = null;
   const them = enemy(side);
   const king = piece.type === "K" ? move.to : kingOf(after, side);
   if (!king || !chessSquareAttacked(after, king, them)) return null;

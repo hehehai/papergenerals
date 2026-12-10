@@ -96,8 +96,14 @@ export class XiangqiGame implements VariantGame {
   play(move: Move, side: Side): PlayResult {
     if (this.over) return { ok: false, error: "game_over" };
     if (side !== this.turn) return { ok: false, error: "not_your_turn" };
-    // Nothing promotes in xiangqi.
-    if (move.promotion !== undefined || !isLegalMove(this.board, side, move))
+    // Nothing promotes or drops in xiangqi.
+    if (
+      !move.from ||
+      move.promotion !== undefined ||
+      move.promote !== undefined ||
+      move.drop !== undefined ||
+      !isLegalMove(this.board, side, move)
+    )
       return { ok: false, error: "illegal" };
 
     const text = notation(this.board, move);

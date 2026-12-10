@@ -25,8 +25,10 @@ import {
 const FILES = "abcdefghi";
 
 /** ICCS coordinates of a move: `h2e2` (files a–i from Red's left, ranks 0–9 from Red's side). */
-export const iccsOf = ({ from, to }: Move): string =>
-  `${FILES[from[0]]}${from[1]}${FILES[to[0]]}${to[1]}`;
+export const iccsOf = ({ from, to }: Move): string => {
+  if (!from) throw new Error("Xiangqi does not support drop moves");
+  return `${FILES[from[0]]}${from[1]}${FILES[to[0]]}${to[1]}`;
+};
 
 /** A move from ICCS (`h2e2`); throws on a malformed one. */
 export function moveOfIccs(iccs: string): Move {
@@ -77,6 +79,7 @@ export function normalizeXiangqiNotation(text: string): string {
  * (象3退5): the notation without 前 / 后.
  */
 function fileNumberForm(board: Board, move: Move): string | null {
+  if (!move.from) return null;
   const piece = board[move.from[1]]![move.from[0]];
   if (!piece || (piece.type !== "A" && piece.type !== "B")) return null;
   const text = notation(board, move);

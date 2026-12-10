@@ -63,7 +63,7 @@ function mulberry(seed: number) {
 }
 
 const uciOfMove = (m: Move) =>
-  `${squareName(m.from)}${squareName(m.to)}${m.promotion?.toLowerCase() ?? ""}`;
+  `${squareName(m.from!)}${squareName(m.to)}${m.promotion?.toLowerCase() ?? ""}`;
 
 /** Play `res.move` on a ChessGame built from the FEN. */
 function playOn(game: ChessGame, move: Move | null) {
