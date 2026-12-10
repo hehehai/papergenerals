@@ -13,7 +13,7 @@ import { CAPTION } from "./typography";
 
 const SIZES = diagrams as Record<
   string,
-  { width: number; height: number; variant?: "chess" | "xiangqi" }
+  { width: number; height: number; variant?: "chess" | "xiangqi" | "shogi" }
 >;
 
 /** The game a diagram shows (its picture's name depends on it). */

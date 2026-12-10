@@ -46,24 +46,23 @@ export interface Puzzle {
 export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
   chess: { width: 600, height: 600 },
   xiangqi: { width: 550, height: 640 },
-  // Compile stub for Shogi (Step 1B/Phase 3 diagrams)
-  shogi: { width: 600, height: 640 },
+  shogi: { width: 600, height: 600 },
 };
 
 /**
  * Where a diagram's picture is: xiangqi boards differ by language (file
  * numbers 九…一 / 9…1, the river's words), one per language
- * (`/images/content/ma-hou-pao-zh.webp`); chess boards are the same in both
- * (`/images/content/chess-start.webp`).
+ * (`/images/content/ma-hou-pao-zh.webp`); chess and shogi boards are the
+ * same in all languages (`/images/content/chess-start.webp`).
  */
 export const figureSrc = (
   id: string,
   variant: Variant,
   locale: "zh" | "en" | "ja"
 ) =>
-  variant === "chess"
-    ? `/images/content/${id}.webp`
-    : `/images/content/${id}-${locale === "zh" ? "zh" : "en"}.webp`;
+  variant === "xiangqi"
+    ? `/images/content/${id}-${locale === "zh" ? "zh" : "en"}.webp`
+    : `/images/content/${id}.webp`;
 
 /**
  * What a diagram draws, as one string: its picture is up to date while

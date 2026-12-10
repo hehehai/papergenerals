@@ -538,13 +538,20 @@ export function definedTermSetSchema(
 }
 
 /** A game (Chess, Xiangqi) as the `about` of an article. */
-export const gameThing = (variant: "chess" | "xiangqi"): Schema => ({
+export const gameThing = (variant: "chess" | "xiangqi" | "shogi"): Schema => ({
   "@type": "Thing",
-  name: variant === "chess" ? "Chess" : "Xiangqi (Chinese chess)",
+  name:
+    variant === "chess"
+      ? "Chess"
+      : variant === "shogi"
+        ? "Shogi (Japanese chess)"
+        : "Xiangqi (Chinese chess)",
   sameAs:
     variant === "chess"
       ? "https://en.wikipedia.org/wiki/Chess"
-      : "https://en.wikipedia.org/wiki/Xiangqi",
+      : variant === "shogi"
+        ? "https://en.wikipedia.org/wiki/Shogi"
+        : "https://en.wikipedia.org/wiki/Xiangqi",
 });
 
 /** Breadcrumbs: `[{ name: "首页", path: "/" }, { name: "学下棋", path: "/learn" }]`. */

@@ -40,13 +40,13 @@ import type { FamousGame } from "../games/types";
 import diagrams from "../diagrams.json";
 import { figureKey, figureSrc, type Puzzle } from "../types";
 
-function legal(variant: "chess" | "xiangqi", fen: string) {
+function legal(variant: "chess" | "xiangqi" | "shogi", fen: string) {
   if (variant === "xiangqi") {
     const { board, turn } = boardFromFen(fen);
     return xiangqiPositionProblems(board, turn);
   }
   try {
-    createGame("chess", fen);
+    createGame(variant, fen);
     return [];
   } catch (error) {
     return [String(error)];
@@ -90,7 +90,7 @@ describe("diagrams", () => {
   it.each(ALL_FIGURES.map((f) => [f.id, f] as const))(
     "%s is a legal position",
     (_, f) => {
-      expect(legal(f.variant as "chess" | "xiangqi", f.fen)).toEqual([]);
+      expect(legal(f.variant, f.fen)).toEqual([]);
     }
   );
 });

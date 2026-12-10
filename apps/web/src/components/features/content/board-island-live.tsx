@@ -15,6 +15,7 @@ import {
   parsePgn,
   positionKey,
   sameSquare,
+  ShogiGame,
   type Side,
   type Square,
   type VariantGame,
@@ -34,8 +35,12 @@ import { whyIllegal } from "@/game/why-illegal";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
 import { BoardView } from "../game/board/board-view";
-import { PromotionPicker } from "../game/board/promotion-picker";
+import {
+  PromotionPicker,
+  ShogiPromotionPicker,
+} from "../game/board/promotion-picker";
 import { useGameBoard } from "../game/board/use-game-board";
+import { ShogiHandRack } from "../game/hud/shogi-hand-rack";
 import { FigureImage } from "./content-figure";
 import { aiSideAfter } from "./ai-link";
 import { IslandControls, type IslandProps, IslandFrame } from "./board-island";
@@ -53,7 +58,9 @@ const sameFromTo = (a: Move, b: Move) =>
 /** The move a puzzle expects: a promotion only to the piece it names. */
 const isExpected = (expected: Move, move: Move) =>
   sameFromTo(expected, move) &&
-  (!expected.promotion || expected.promotion === move.promotion);
+  (!expected.promotion || expected.promotion === move.promotion) &&
+  (expected.promote === undefined ||
+    Boolean(expected.promote) === Boolean(move.promote));
 /** Autoplay: one move this often (ms). */
 const AUTOPLAY_MS = 1300;
 /** A wrong puzzle move stays on the board this long before going back. */
@@ -339,12 +346,7 @@ export default function BoardIslandLive({
   };
 
   const current = cache.get(moves, variant, fen).game;
-  const sideName = (s: Side) =>
-    variant === "shogi"
-      ? s === "r"
-        ? "Sente"
-        : "Gote"
-      : c.sides[s][variant].value;
+  const sideName = (s: Side) => c.sides[s][variant].value;
   const illegalText = useIllegalText();
 
   const message =
@@ -425,15 +427,25 @@ export default function BoardIslandLive({
               />
             </div>
           )}
-          {active && board.promo && (
-            // A pawn reached the last row (规则小题: 升变): which piece?
-            <PromotionPicker
-              compact
-              onCancel={board.cancelPromotion}
-              onPick={board.pickPromotion}
-              side={solver}
-            />
-          )}
+          {active &&
+            board.promo &&
+            (variant === "shogi" ? (
+              <ShogiPromotionPicker
+                compact
+                onCancel={() => board.pickShogiPromotion(null)}
+                onPick={(promote) => board.pickShogiPromotion(promote)}
+                pieceType={board.promo.pieceType ?? "P"}
+                side={solver}
+              />
+            ) : (
+              // A pawn reached the last row (规则小题: 升变): which piece?
+              <PromotionPicker
+                compact
+                onCancel={board.cancelPromotion}
+                onPick={board.pickPromotion}
+                side={solver}
+              />
+            ))}
           {!props.board && (
             <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border-[1.5px] border-[rgb(47_43_58/0.45)] bg-white/85 font-cute text-[0.95rem]">
               {(["3d", "2d"] as const).map((k) => (
@@ -457,41 +469,58 @@ export default function BoardIslandLive({
       }
       caption={props.caption}
       controls={
-        <IslandControls
-          ai={
-            props.noAi
-              ? false
-              : current.over
-                ? null
-                : {
-                    variant,
-                    fen: positionFen(current),
-                    // Puzzles and defences: the reader plays on with their own side.
-                    side: aiSideAfter(mode.kind, solver, current.turn),
-                  }
-          }
-          kind={mode.kind}
-          message={message}
-          newTab={props.newTab}
-          puzzle={{
-            canReset: moves.length > 0 || note !== "turn",
-            canAnswer:
-              mode.kind === "defend" ? note !== "answer" : !busy && !solved,
-            reset,
-            answer: showAnswer,
-          }}
-          replay={{
-            ply,
-            total,
-            playing,
-            show: (n) => {
-              setPlaying(false);
-              show(n);
-            },
-            toggle: () => setPlaying((p) => !p),
-          }}
-          success={note === "right" || note === "defended"}
-        />
+        <>
+          {variant === "shogi" && current instanceof ShogiGame && (
+            <div className="mb-2">
+              <ShogiHandRack
+                compact
+                hand={current.hands[solver]}
+                interactive={
+                  tries && !busy && !solved && current.turn === solver
+                }
+                onSelect={board.selectDrop}
+                selected={board.selectedDrop}
+                showFaceToggle
+                side={solver}
+              />
+            </div>
+          )}
+          <IslandControls
+            ai={
+              props.noAi
+                ? false
+                : current.over
+                  ? null
+                  : {
+                      variant,
+                      fen: positionFen(current),
+                      // Puzzles and defences: the reader plays on with their own side.
+                      side: aiSideAfter(mode.kind, solver, current.turn),
+                    }
+            }
+            kind={mode.kind}
+            message={message}
+            newTab={props.newTab}
+            puzzle={{
+              canReset: moves.length > 0 || note !== "turn",
+              canAnswer:
+                mode.kind === "defend" ? note !== "answer" : !busy && !solved,
+              reset,
+              answer: showAnswer,
+            }}
+            replay={{
+              ply,
+              total,
+              playing,
+              show: (n) => {
+                setPlaying(false);
+                show(n);
+              },
+              toggle: () => setPlaying((p) => !p),
+            }}
+            success={note === "right" || note === "defended"}
+          />
+        </>
       }
       figure={props.figure}
       width={props.width}
@@ -499,9 +528,9 @@ export default function BoardIslandLive({
   );
 }
 
-/** The FEN of a game's position (xiangqi: our FEN with the side to move). */
+/** The FEN of a game's position (xiangqi: our FEN with the side to move; shogi: SFEN). */
 function positionFen(game: VariantGame): string {
-  return game instanceof ChessGame
-    ? game.fen
-    : positionKey(game.board, game.turn);
+  if (game instanceof ChessGame) return game.fen;
+  if (game instanceof ShogiGame) return game.toSfen();
+  return positionKey(game.board, game.turn);
 }
