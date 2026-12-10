@@ -30,6 +30,15 @@ const boardContent = {
       }),
       redFirst: t({ zh: "白方先行 →", en: "White goes first →" }),
     },
+    /** The same page on a shogi board. */
+    paperShogi: {
+      title: t({ zh: "纸上谈兵", en: "Paper Generals" }),
+      motto: t({
+        zh: "吃子能打入，进阵可升变",
+        en: "Captured pieces join your hand",
+      }),
+      redFirst: t({ zh: "先手先行 →", en: "Sente goes first →" }),
+    },
     nudge: {
       touch: t({
         zh: "两指拖动可以挪棋盘",

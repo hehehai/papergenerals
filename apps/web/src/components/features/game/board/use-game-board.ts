@@ -3,7 +3,11 @@
  * (game/game-board.ts: the scene in step with the game, the player's
  * clicks, promotion, the piece sets) plus the promotion picker's state.
  */
-import type { PromotionPieceType, Square } from "@papergenerals/game";
+import type {
+  PromotionPieceType,
+  ShogiHandPieceType,
+  Square,
+} from "@papergenerals/game";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import type { BoardSurface } from "@/game/board-surface";
 import {
@@ -16,7 +20,12 @@ export type { GameBoardOptions, PendingPromotion } from "@/game/game-board";
 
 export function useGameBoard(options: GameBoardOptions) {
   const [promo, setPromo] = useState<PendingPromotion | null>(null);
-  const [board] = useState(() => new GameBoard(options, setPromo));
+  const [selectedDrop, setSelectedDrop] = useState<ShogiHandPieceType | null>(
+    null
+  );
+  const [board] = useState(
+    () => new GameBoard(options, setPromo, undefined, setSelectedDrop)
+  );
   // The latest options for the board's handlers (the board stays the same).
   useLayoutEffect(() => {
     board.setOptions(options);
@@ -43,9 +52,17 @@ export function useGameBoard(options: GameBoardOptions) {
     (square, targets, side) => board.select(square, targets, side),
     [board]
   );
+  const selectDrop = useCallback(
+    (piece: ShogiHandPieceType | null) => board.selectDrop(piece),
+    [board]
+  );
   /** The promotion picker answered (null: cancelled). */
   const pickPromotion = useCallback(
     (type: PromotionPieceType | null) => board.promote(promo, type),
+    [board, promo]
+  );
+  const pickShogiPromotion = useCallback(
+    (promote: boolean | null) => board.promoteShogi(promo, promote),
     [board, promo]
   );
   const cancelPromotion = useCallback(
@@ -63,8 +80,11 @@ export function useGameBoard(options: GameBoardOptions) {
     resync,
     animateMove,
     select,
+    selectedDrop,
+    selectDrop,
     promo,
     pickPromotion,
+    pickShogiPromotion,
     cancelPromotion,
     clearPromotion,
   };

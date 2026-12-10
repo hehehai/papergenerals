@@ -13,6 +13,16 @@ const promotionPickerContent = {
       en: "Usually the queen — she’s the strongest",
     }),
     cancel: t({ zh: "再想想", en: "Not yet" }),
+    shogiTitle: t({
+      zh: "要升变吗？",
+      en: "Promote this piece?",
+    }),
+    shogiHint: t({
+      zh: "进入敌阵，可翻面成更强的子",
+      en: "Inside the promotion zone — flip for stronger moves",
+    }),
+    shogiPromote: t({ zh: "升变", en: "Promote" }),
+    shogiKeep: t({ zh: "不升变", en: "Keep" }),
   },
 } satisfies Dictionary;
 

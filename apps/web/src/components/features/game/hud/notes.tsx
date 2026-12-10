@@ -119,7 +119,7 @@ export function useFirstCheckHint(inCheck: boolean) {
 
 export function CheckHintNote({ compact }: { compact?: boolean }) {
   const { checkHint: c } = useIntlayer("game-hud");
-  const chess = useGameVariant() === "chess";
+  const variant = useGameVariant();
   return (
     <StickyNote
       className={cn(
@@ -137,7 +137,7 @@ export function CheckHintNote({ compact }: { compact?: boolean }) {
       <br />
       {c.line2}
       <br />
-      {chess ? c.line3Chess : c.line3}
+      {variant === "xiangqi" ? c.line3 : c.line3Chess}
     </StickyNote>
   );
 }
