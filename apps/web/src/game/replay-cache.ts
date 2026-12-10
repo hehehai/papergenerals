@@ -10,6 +10,7 @@ import {
   type Square,
   type Variant,
   type VariantGame,
+  variantInfo,
 } from "@papergenerals/game";
 
 export interface Replayed {
@@ -91,8 +92,8 @@ function kingSquare(board: Board, side: Side): Square | null {
   return null;
 }
 
-/** Chess: the king to ring (the side to move is in check), else null. */
+/** Chess / Shogi: the king to ring (the side to move is in check), else null. */
 export function checkSquare(game: VariantGame): Square | null {
-  if (game.variant !== "chess" || !game.inCheck) return null;
+  if (!variantInfo(game.variant).checkRing || !game.inCheck) return null;
   return kingSquare(game.board, game.turn);
 }

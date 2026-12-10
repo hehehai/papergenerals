@@ -304,16 +304,18 @@ export function SetGallery({
               )}
               <span className="flex h-12 items-end justify-center">
                 {isCharacterSetId(s.id) ? (
-                  CARD_PIECES[variant].map((t) => (
-                    <PieceCharacter
-                      key={t}
-                      type={t}
-                      side="r"
-                      size={44}
-                      set={s.id as BuiltinArtId}
-                      label=""
-                    />
-                  ))
+                  CARD_PIECES[variant === "shogi" ? "chess" : variant].map(
+                    (t) => (
+                      <PieceCharacter
+                        key={t}
+                        type={t}
+                        side="r"
+                        size={44}
+                        set={s.id as BuiltinArtId}
+                        label=""
+                      />
+                    )
+                  )
                 ) : (
                   <PlainThumb id={s.id as "lines" | "classic"} />
                 )}

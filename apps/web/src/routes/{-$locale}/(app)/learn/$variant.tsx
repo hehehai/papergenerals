@@ -40,7 +40,7 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/$variant")({
       }),
       scripts: [
         jsonLdScript([
-          courseSchema(variant, locale, {
+          courseSchema(variant === "shogi" ? "chess" : variant, locale, {
             name: String(page.title),
             description: String(page.description),
           }),

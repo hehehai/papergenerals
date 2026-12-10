@@ -91,6 +91,8 @@ const MORE: Record<Variant, Record<string, StepMore>> = {
     "drill-3": OPERA,
     graduation: OPERA,
   },
+  // Compile stub for Shogi (Phase 2 interactive lessons)
+  shogi: {},
 };
 
 /** The link under a step (none for a step not listed). */

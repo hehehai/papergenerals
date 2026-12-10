@@ -22,6 +22,7 @@ import { LocalizedLink } from "@/components/i18n/localized-link";
 import { client, getErrorMessage } from "@/lib/orpc";
 import { OptionRow, OptionsPopover } from "./match-options";
 import { loadLastVariant, saveLastVariant } from "@/game/prefs";
+import { useGameWords } from "@/game/game-words";
 import { VariantChips } from "../common/variant-ui";
 import { CreateRoomMenuButton } from "./room-menu-buttons";
 
@@ -68,6 +69,7 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
   // 棋种: the last one picked here (localStorage; chess the first time).
   // Read when the popover opens (it is not rendered on the server).
   const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
+  const words = useGameWords(variant);
   const [open, setOpen] = useState(false);
   const openChange = (next: boolean) => {
     if (next) setVariant(loadLastVariant());
@@ -133,9 +135,15 @@ export function CreateRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
             options={[
               {
                 value: "r",
-                label: (variant === "chess" ? c.white : c.red).value,
+                label:
+                  variant === "shogi"
+                    ? words.side("r")
+                    : (variant === "chess" ? c.white : c.red).value,
               },
-              { value: "b", label: c.black.value },
+              {
+                value: "b",
+                label: variant === "shogi" ? words.side("b") : c.black.value,
+              },
               { value: "random", label: c.random.value },
             ]}
             outlined={false}

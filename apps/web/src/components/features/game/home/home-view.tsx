@@ -101,6 +101,10 @@ export function HomeView({
     ...orpc.app.game.me.queryOptions({ input: { variant: "chess" } }),
     enabled: signedIn,
   });
+  const meShogi = useQuery({
+    ...orpc.app.game.me.queryOptions({ input: { variant: "shogi" } }),
+    enabled: signedIn,
+  });
 
   // 「一次只下一盘」 (G1): my game in progress / a result I missed.
   const myGame = useMyGame(signedIn);
@@ -209,7 +213,11 @@ export function HomeView({
               <PlayerCard
                 className="mt-6"
                 name={user.name}
-                stats={{ xiangqi: meXiangqi.data, chess: meChess.data }}
+                stats={{
+                  xiangqi: meXiangqi.data,
+                  chess: meChess.data,
+                  shogi: meShogi.data,
+                }}
               />
             ) : (
               <GuestCard className="mt-6" />

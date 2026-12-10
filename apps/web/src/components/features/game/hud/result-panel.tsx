@@ -27,6 +27,8 @@ import { useGameVariant } from "@/game/game-variant";
 import { useGameWords, type Verdict } from "@/game/game-words";
 import { capturesBy, PAPER_INK, useWideLayout } from "./layout";
 import { PieceCharacter } from "../common/piece-character";
+import { ShogiPieceIcon } from "../common/shogi-piece-icon";
+import { cn } from "@/lib/utils";
 import { shareOrCopy, useFlag } from "../common/share";
 
 export type { Verdict };
@@ -240,7 +242,46 @@ function Characters({
   lastPiece: ResultPanelProps["lastPiece"];
 }) {
   const wide = useWideLayout();
-  const chess = useGameVariant() === "chess";
+  const variant = useGameVariant();
+  const chess = variant === "chess";
+  if (variant === "shogi") {
+    if (!winner) {
+      return (
+        <div className="flex items-end gap-2" aria-hidden>
+          <ShogiPieceIcon
+            className={cn("-rotate-6", wide ? "size-28" : "size-20")}
+            side="r"
+            type="K"
+          />
+          <ShogiPieceIcon
+            className={cn("rotate-6", wide ? "size-28" : "size-20")}
+            side="b"
+            type="K"
+          />
+        </div>
+      );
+    }
+    const finisher =
+      lastPiece && lastPiece.side === winner && lastPiece.type !== "K"
+        ? lastPiece.type
+        : null;
+    return (
+      <div className="relative flex items-end gap-1" aria-hidden>
+        <ShogiPieceIcon
+          className={cn("-rotate-3", wide ? "size-32" : "size-24")}
+          side={winner}
+          type="K"
+        />
+        {finisher && (
+          <ShogiPieceIcon
+            className={cn("rotate-6 -ml-4", wide ? "size-24" : "size-18")}
+            side={winner}
+            type={finisher}
+          />
+        )}
+      </div>
+    );
+  }
   if (!winner)
     return (
       <div className="flex items-end" aria-hidden>

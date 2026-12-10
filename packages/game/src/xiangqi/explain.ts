@@ -3,7 +3,7 @@
  * (新手教程: 「蹩马腿啦」「炮要隔一个子才能吃」…). The lesson pages turn the
  * reason into a sentence (and its recorded voice line).
  */
-import { at, type Board, type Move, type Side } from "../board";
+import { at, type Board, type Move, type Side, type Square } from "../board";
 import { applyMove, findKing, inCheck, pseudoMoves } from "./rules";
 
 export type XiangqiIllegalReason =
@@ -61,7 +61,7 @@ const inPalace = (side: Side, x: number, y: number) =>
   x >= 3 && x <= 5 && (side === "r" ? y >= 0 && y <= 2 : y >= 7 && y <= 9);
 
 /** Pieces strictly between two squares on one line. */
-function between(board: Board, [fx, fy]: Move["from"], [tx, ty]: Move["to"]) {
+function between(board: Board, [fx, fy]: Square, [tx, ty]: Square) {
   let n = 0;
   const dx = Math.sign(tx - fx);
   const dy = Math.sign(ty - fy);
@@ -74,7 +74,7 @@ function between(board: Board, [fx, fy]: Move["from"], [tx, ty]: Move["to"]) {
 function shapeReason(
   board: Board,
   side: Side,
-  move: Move
+  move: Move & { from: Square }
 ): XiangqiIllegalReason | null {
   const piece = at(board, move.from)!;
   const [fx, fy] = move.from;
@@ -138,18 +138,19 @@ export function whyIllegalXiangqi(
   side: Side,
   move: Move
 ): XiangqiIllegalReason | null {
-  const piece = at(board, move.from);
+  if (!move.from) return "no_piece";
+  const from = move.from;
+  const piece = at(board, from);
   if (!piece) return "no_piece";
   if (piece.side !== side) return "not_your_piece";
-  if (move.from[0] === move.to[0] && move.from[1] === move.to[1])
-    return "same_square";
+  if (from[0] === move.to[0] && from[1] === move.to[1]) return "same_square";
   const target = at(board, move.to);
   if (target && target.side === side) return "own_piece";
-  const shape = shapeReason(board, side, move);
+  const shape = shapeReason(board, side, { ...move, from });
   if (shape) return shape;
   // The shape is fine, so it is a pseudo-legal move (sanity check).
   if (
-    !pseudoMoves(board, move.from[0], move.from[1]).some(
+    !pseudoMoves(board, from[0], from[1]).some(
       ([x, y]) => x === move.to[0] && y === move.to[1]
     )
   )

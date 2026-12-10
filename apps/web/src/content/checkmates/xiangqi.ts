@@ -160,7 +160,7 @@ export function patternFigure(m: MatePattern): Figure {
     fen: mirrorXiangqiFen(mated),
     marks: m.marks.map(mirrorMark),
     lastMove: {
-      from: mirrorSquare(m.solution.from),
+      from: mirrorSquare(m.solution.from!),
       to: mirrorSquare(m.solution.to),
     },
   };

@@ -8,6 +8,7 @@ import type { MoveRecord, VariantGame } from "./game";
 import type { NotationLocale } from "./move-text";
 import { LEGACY_VARIANT, type Variant, type VariantInfo } from "./variant";
 import { CHESS_RULES } from "./chess/index";
+import { SHOGI_RULES } from "./shogi/index";
 import { XIANGQI_RULES } from "./xiangqi/index";
 
 export interface VariantRules {
@@ -27,6 +28,7 @@ export interface VariantRules {
 const RULES: Record<Variant, VariantRules> = {
   xiangqi: XIANGQI_RULES,
   chess: CHESS_RULES,
+  shogi: SHOGI_RULES,
 };
 
 /** The rules of a variant (throws for an unknown one). */

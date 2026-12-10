@@ -21,7 +21,9 @@ export { whyIllegal };
 
 /** The same squares (a goal's move matches whatever piece a pawn promotes to). */
 const sameFromTo = (a: Move, b: Move) =>
-  sameSquare(a.from, b.from) && sameSquare(a.to, b.to);
+  (a.from === null
+    ? b.from === null && a.drop === b.drop
+    : b.from !== null && sameSquare(a.from, b.from)) && sameSquare(a.to, b.to);
 
 /** A step's game after `moves` from its position. */
 export const stepGame = (
@@ -75,13 +77,20 @@ export function judgePractice(
   const goal = step.stages[stage]!.goal;
   // A promotion without its piece (the page always asks): a queen.
   const played: Move =
-    !move.promotion && game.needsPromotion(move.from, move.to)
+    move.from && !move.promotion && game.needsPromotion(move.from, move.to)
       ? { ...move, promotion: "Q" }
       : move;
   const after = gameFromMoves(variant, [...game.moves, played], step.fen);
   if (goalReached(goal, move, after)) return { ok: true, after };
   // A lesson about one piece: another piece moved.
-  if ("moves" in goal && !goal.moves.some((m) => sameSquare(m.from, move.from)))
+  if (
+    "moves" in goal &&
+    !goal.moves.some((m) =>
+      m.from === null
+        ? move.from === null && m.drop === move.drop
+        : move.from !== null && sameSquare(m.from, move.from)
+    )
+  )
     return { ok: false, reason: "wrong_piece" };
   if ("kind" in goal && goal.kind === "check")
     return { ok: false, reason: "not_check" };

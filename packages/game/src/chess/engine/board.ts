@@ -505,6 +505,7 @@ export class ChessEnginePosition {
 
   /** The legal move code of a rules move (0 if it isn't legal). */
   findMove(m: Move): number {
+    if (!m.from) return 0;
     const from = sqOf(m.from[0], m.from[1]);
     const to = sqOf(m.to[0], m.to[1]);
     const promo = m.promotion ? PROMO_TYPES[m.promotion] : 0;

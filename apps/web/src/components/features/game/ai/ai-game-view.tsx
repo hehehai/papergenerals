@@ -10,7 +10,10 @@ import { getGuestIdentity } from "@/game/guest";
 import { authClient } from "@/lib/auth-client";
 import { boardInset } from "../board/board-insets";
 import { BoardView } from "../board/board-view";
-import { PromotionPicker } from "../board/promotion-picker";
+import {
+  PromotionPicker,
+  ShogiPromotionPicker,
+} from "../board/promotion-picker";
 import { SoundButton } from "../common/sound-settings";
 import {
   capturesBy,
@@ -26,6 +29,7 @@ import {
   useFirstCheckHint,
   useWideLayout,
 } from "../hud";
+import { ShogiHandRack } from "../hud/shogi-hand-rack";
 import { AiResult } from "./ai-result";
 import { LevelPicker } from "./level-picker";
 import { NewGamePanel } from "./new-game-panel";
@@ -102,7 +106,8 @@ export function AiGameView() {
         })
       : t.headline.thinking({ move: words.toMove(turn) });
   const variantTag =
-    variant === "chess" ? `${words.variantName(variant)} · ` : "";
+    variant !== "xiangqi" ? `${words.variantName(variant)} · ` : "";
+  const shogiHands = variant === "shogi" ? replayed.game.hands : undefined;
   const sub = (
     <>
       {variantTag}
@@ -250,10 +255,13 @@ export function AiGameView() {
               title={headline}
             />
             <div
-              className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
+              className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-3 py-4 pl-4"
               {...boardInset("left")}
             >
               {c.top}
+              {shogiHands && (
+                <ShogiHandRack hand={shogiHands[top]} side={top} />
+              )}
               {strip(false)}
               {lastInfo && import.meta.env.DEV && (
                 <p className="-mt-2 pl-2 font-hand text-[14px] text-faint">
@@ -268,6 +276,16 @@ export function AiGameView() {
               <div className="pointer-events-auto flex flex-wrap gap-2 pl-1">
                 {actions("sm")}
               </div>
+              {shogiHands && (
+                <ShogiHandRack
+                  hand={shogiHands[bottom]}
+                  interactive={playing && turn === human}
+                  onSelect={board.selectDrop}
+                  selected={board.selectedDrop}
+                  showFaceToggle
+                  side={bottom}
+                />
+              )}
               {c.bottom}
             </div>
             <div
@@ -329,6 +347,9 @@ export function AiGameView() {
                 </div>
               </div>
               <HudHeadline className="mt-1" sub={sub} title={headline} />
+              {shogiHands && (
+                <ShogiHandRack compact hand={shogiHands[top]} side={top} />
+              )}
             </div>
             {levelOpen && game && (
               <div className="absolute top-[140px] right-3 z-40">
@@ -336,9 +357,20 @@ export function AiGameView() {
               </div>
             )}
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
               {...boardInset("bottom")}
             >
+              {shogiHands && (
+                <ShogiHandRack
+                  compact
+                  hand={shogiHands[bottom]}
+                  interactive={playing && turn === human}
+                  onSelect={board.selectDrop}
+                  selected={board.selectedDrop}
+                  showFaceToggle
+                  side={bottom}
+                />
+              )}
               {c.bottom}
               <MobileDock actions={actions("xs")} moves={strip(true)} />
             </div>
@@ -357,14 +389,24 @@ export function AiGameView() {
             {toast && <HudToast key={toast.id} text={toast.text} />}
           </>
         )}
-        {board.promo && playing && (
-          <PromotionPicker
-            compact={!wide}
-            onCancel={board.cancelPromotion}
-            onPick={board.pickPromotion}
-            side={human}
-          />
-        )}
+        {board.promo &&
+          playing &&
+          (variant === "shogi" ? (
+            <ShogiPromotionPicker
+              compact={!wide}
+              onCancel={() => board.pickShogiPromotion(null)}
+              onPick={(promote) => board.pickShogiPromotion(promote)}
+              pieceType={board.promo.pieceType ?? "P"}
+              side={human}
+            />
+          ) : (
+            <PromotionPicker
+              compact={!wide}
+              onCancel={board.cancelPromotion}
+              onPick={board.pickPromotion}
+              side={human}
+            />
+          ))}
 
         {game && over && !setupOpen && outcome && (
           <AiResult

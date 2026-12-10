@@ -45,7 +45,7 @@ describe("players/xiangqi-masters data", () => {
       const wins = winningMoves("xiangqi", p.fen, depth);
       expect(wins.length, `${p.id}: unique winning first move`).toBe(1);
       expect(
-        sameSquare(wins[0]!.from, p.solution[0]!.from) &&
+        sameSquare(wins[0]!.from!, p.solution[0]!.from!) &&
           sameSquare(wins[0]!.to, p.solution[0]!.to),
         `${p.id}: matches solution[0]`
       ).toBe(true);

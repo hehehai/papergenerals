@@ -119,6 +119,8 @@ export function PlayerHud({
   const foe: Side = side === "r" ? "b" : "r";
   const { player: c } = useIntlayer("game-hud");
   const words = useGameWords();
+  const variant = useGameVariant();
+  const isShogi = variant === "shogi";
   return (
     <DoodleCard
       className={cn(
@@ -174,36 +176,42 @@ export function PlayerHud({
           you={you ?? false}
         />
       </div>
-      <div
-        className={cn(
-          "flex items-center gap-1 font-cute text-[14px] text-pencil",
-          compact ? "mt-0.5 min-h-5" : "mt-1.5 min-h-6"
-        )}
-      >
-        <span className="shrink-0">{c.captured}</span>
-        <span className="flex min-w-0 flex-wrap gap-0.5">
-          {captured.length === 0 ? (
-            <span className="text-faint">—</span>
-          ) : (
-            captured.map((t, i) => (
-              <PieceToken
-                key={`${t}${i}`}
-                side={foe}
-                size={compact ? 18 : 22}
-                type={t}
-              />
-            ))
+      {(!isShogi || status) && (
+        <div
+          className={cn(
+            "flex items-center gap-1 font-cute text-[14px] text-pencil",
+            compact ? "mt-0.5 min-h-5" : "mt-1.5 min-h-6"
           )}
-        </span>
-        {status && (
-          <span
-            className="ml-auto shrink-0 pl-1"
-            style={{ color: PAPER_INK[side] }}
-          >
-            {status}
-          </span>
-        )}
-      </div>
+        >
+          {!isShogi && (
+            <>
+              <span className="shrink-0">{c.captured}</span>
+              <span className="flex min-w-0 flex-wrap gap-0.5">
+                {captured.length === 0 ? (
+                  <span className="text-faint">—</span>
+                ) : (
+                  captured.map((t, i) => (
+                    <PieceToken
+                      key={`${t}${i}`}
+                      side={foe}
+                      size={compact ? 18 : 22}
+                      type={t}
+                    />
+                  ))
+                )}
+              </span>
+            </>
+          )}
+          {status && (
+            <span
+              className="ml-auto shrink-0 pl-1"
+              style={{ color: PAPER_INK[side] }}
+            >
+              {status}
+            </span>
+          )}
+        </div>
+      )}
     </DoodleCard>
   );
 }

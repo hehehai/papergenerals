@@ -107,7 +107,7 @@ function Diagram({ figure }: { figure: Figure }) {
       boards.set(figure.id, board);
       const game = createGame(figure.variant, figure.fen);
       board.setPosition(game.board);
-      if (figure.lastMove) {
+      if (figure.lastMove && figure.lastMove.from) {
         const mover =
           game.board[figure.lastMove.to[1]]?.[figure.lastMove.to[0]];
         board.markLastMove(

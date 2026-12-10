@@ -9,6 +9,7 @@
 import {
   type ChessPieceType,
   PIECE_NAMES,
+  type PieceType,
   parseBoardText,
   parseLastMove,
   type Side,
@@ -27,6 +28,7 @@ import {
 } from "./art/pencil";
 import { chessGlyph, pieceFace } from "./art/pieces";
 import { makeCanvas } from "./canvas";
+import { drawShogiPiece } from "./shogi-faces";
 
 /** CSS width of every thumbnail (both games). */
 export const THUMB_WIDTH = 128;
@@ -44,6 +46,7 @@ interface Layout {
 
 const LAYOUTS: Record<Variant, Layout> = (() => {
   const chessCell = (THUMB_WIDTH - 8) / 8; // 15
+  const shogiCell = (THUMB_WIDTH - 8) / 9;
   const xqMargin = 10;
   const xqCell = (THUMB_WIDTH - 2 * xqMargin) / 8; // 13.5
   return {
@@ -61,6 +64,13 @@ const LAYOUTS: Record<Variant, Layout> = (() => {
       ox: xqMargin,
       oy: xqMargin,
     },
+    shogi: {
+      w: THUMB_WIDTH,
+      h: THUMB_WIDTH,
+      cell: shogiCell,
+      ox: 4,
+      oy: 4,
+    },
   };
 })();
 
@@ -75,6 +85,8 @@ function centre(variant: Variant, x: number, y: number): [number, number] {
   const L = LAYOUTS[variant];
   if (variant === "chess")
     return [L.ox + (x + 0.5) * L.cell, L.oy + (7 - y + 0.5) * L.cell];
+  if (variant === "shogi")
+    return [L.ox + (x + 0.5) * L.cell, L.oy + (8 - y + 0.5) * L.cell];
   return [L.ox + x * L.cell, L.oy + (9 - y) * L.cell];
 }
 
@@ -201,6 +213,51 @@ function drawXiangqiGrid(ctx: Ctx) {
 
 const boards = new Map<string, HTMLCanvasElement>();
 
+function drawShogiGrid(ctx: Ctx) {
+  const { ox, oy, cell } = LAYOUTS.shogi;
+  const size = cell * 9;
+  ctx.fillStyle = "rgba(232, 206, 158, 0.3)";
+  ctx.fillRect(ox, oy, size, size);
+  const line: PencilOptions = { color: "#4a4038", width: 0.55, amp: 0.2 };
+  for (let i = 1; i < 9; i++) {
+    pencil(
+      ctx,
+      [
+        [ox, oy + i * cell],
+        [ox + size, oy + i * cell],
+      ],
+      line
+    );
+    pencil(
+      ctx,
+      [
+        [ox + i * cell, oy],
+        [ox + i * cell, oy + size],
+      ],
+      line
+    );
+  }
+  pencil(
+    ctx,
+    [
+      [ox, oy],
+      [ox + size, oy],
+      [ox + size, oy + size],
+      [ox, oy + size],
+      [ox, oy],
+    ],
+    { ...line, width: 1.1 }
+  );
+  ctx.fillStyle = "#3f362f";
+  for (const gx of [3, 6]) {
+    for (const gy of [3, 6]) {
+      ctx.beginPath();
+      ctx.arc(ox + gx * cell, oy + gy * cell, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
 /** The empty board of a game at `dpr` (drawn once per page). */
 function emptyBoard(variant: Variant, dpr: number): HTMLCanvasElement {
   const key = `${variant}@${dpr}`;
@@ -212,8 +269,9 @@ function emptyBoard(variant: Variant, dpr: number): HTMLCanvasElement {
   ctx.scale(dpr, dpr);
   ctx.fillStyle = "#fbf6ea";
   ctx.fillRect(0, 0, w, h);
-  setSeed(variant === "chess" ? 811 : 977);
+  setSeed(variant === "chess" ? 811 : variant === "shogi" ? 733 : 977);
   if (variant === "chess") drawChessGrid(ctx);
+  else if (variant === "shogi") drawShogiGrid(ctx);
   else drawXiangqiGrid(ctx);
   boards.set(key, c);
   return c;
@@ -245,6 +303,17 @@ function face(variant: Variant, side: Side, type: string): HTMLCanvasElement {
         h,
         h + 1,
         FACE_PX * 0.94
+      );
+    } else if (variant === "shogi") {
+      c = makeCanvas(FACE_PX, FACE_PX);
+      drawShogiPiece(
+        c.getContext("2d")!,
+        type as PieceType,
+        side,
+        FACE_PX / 2,
+        FACE_PX / 2,
+        FACE_PX * 0.96,
+        "kanji"
       );
     } else
       c = pieceFace(PIECE_NAMES[side][type as XiangqiPieceType], side, FACE_PX);
@@ -336,6 +405,7 @@ export async function drawLiveThumb(
       [last.from, 0.4],
       [last.to, 0.7],
     ] as const) {
+      if (!sq) continue;
       const [cx, cy] = centre(variant, sq[0], sq[1]);
       ctx.globalAlpha = alpha;
       ctx.beginPath();
@@ -345,11 +415,12 @@ export async function drawLiveThumb(
     ctx.restore();
   }
   ctx.imageSmoothingQuality = "high";
-  const d = cell * (variant === "chess" ? 0.96 : 0.9);
+  const d = cell * (variant === "chess" || variant === "shogi" ? 0.96 : 0.9);
   for (const p of pieces) {
     const [cx, cy] = centre(variant, p.square[0], p.square[1]);
     const img = face(variant, p.side, p.type);
-    if (variant === "chess") ctx.drawImage(img, cx - d / 2, cy - d / 2, d, d);
+    if (variant === "chess" || variant === "shogi")
+      ctx.drawImage(img, cx - d / 2, cy - d / 2, d, d);
     else drawDisc(ctx, img, cx, cy, d);
   }
   if (last && variant === "xiangqi") {

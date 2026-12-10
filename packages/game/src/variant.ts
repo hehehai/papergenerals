@@ -11,7 +11,7 @@ import type { PieceType, Square } from "./board";
 import type { EndReason } from "./game";
 
 /** Every variant, in display order (chess first: the site's default game). */
-export const VARIANTS = ["chess", "xiangqi"] as const;
+export const VARIANTS = ["chess", "xiangqi", "shogi"] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 /**
@@ -37,15 +37,19 @@ export interface VariantInfo {
   placement: "intersection" | "square";
   /** The piece types of this game, in display order. */
   pieceTypes: readonly PieceType[];
-  /** Moves may carry `promotion` (chess pawns). */
+  /** Moves may carry `promotion` (chess pawns) or `promote` (shogi). */
   promotion: boolean;
+  /** Captured pieces go to hand and can be dropped back onto the board (shogi). */
+  hasHands: boolean;
+  /** Show a highlight ring on the king square when in check. */
+  checkRing: boolean;
   /** How a game can end on the board (resign / timeout / agreement / abandon are common to all). */
   endReasons: readonly EndReason[];
-  /** No legal move without being in check: xiangqi 困毙 loses, chess stalemate draws. */
+  /** No legal move without being in check: xiangqi 困毙 and shogi lose, chess stalemate draws. */
   stalemate: "loss" | "draw";
   /**
    * Implemented: rooms and 人机 accept it (the protocol rejects rooms of
-   * unplayable variants). Both are playable since phase ④.
+   * unplayable variants).
    */
   playable: boolean;
 }
@@ -58,6 +62,8 @@ const VARIANT_INFO: Record<Variant, VariantInfo> = {
     placement: "intersection",
     pieceTypes: ["K", "A", "B", "N", "R", "C", "P"],
     promotion: false,
+    hasHands: false,
+    checkRing: false,
     endReasons: [
       "checkmate",
       "stalemate",
@@ -75,6 +81,8 @@ const VARIANT_INFO: Record<Variant, VariantInfo> = {
     placement: "square",
     pieceTypes: ["K", "Q", "R", "B", "N", "P"],
     promotion: true,
+    hasHands: false,
+    checkRing: true,
     endReasons: [
       "checkmate",
       "stalemate",
@@ -83,6 +91,41 @@ const VARIANT_INFO: Record<Variant, VariantInfo> = {
       "fifty_moves",
     ],
     stalemate: "draw",
+    playable: true,
+  },
+  shogi: {
+    id: "shogi",
+    files: 9,
+    ranks: 9,
+    placement: "square",
+    pieceTypes: [
+      "K",
+      "R",
+      "B",
+      "G",
+      "S",
+      "N",
+      "L",
+      "P",
+      "+R",
+      "+B",
+      "+S",
+      "+N",
+      "+L",
+      "+P",
+    ],
+    promotion: true,
+    hasHands: true,
+    checkRing: true,
+    endReasons: [
+      "checkmate",
+      "stalemate",
+      "repetition",
+      "perpetual_check",
+      "impasse",
+      "move_limit",
+    ],
+    stalemate: "loss",
     playable: true,
   },
 };

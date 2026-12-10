@@ -34,7 +34,7 @@ import { puzzleProblems } from "../puzzles/check";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const files = "abcdefgh";
 const uci = (m: Move) =>
-  `${files[m.from[0]]}${m.from[1] + 1}${files[m.to[0]]}${m.to[1] + 1}`;
+  `${files[m.from![0]]}${m.from![1] + 1}${files[m.to[0]]}${m.to[1] + 1}`;
 
 function legalMoves(fen: string): Move[] {
   const g = createGame("chess", fen);

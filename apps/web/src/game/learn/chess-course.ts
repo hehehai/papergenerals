@@ -82,7 +82,7 @@ const CHESS_START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 /** 应将: how the player got out of check (`outcomes.<key>` lines). */
 function escapeOutcome(move: Move, board: Board): string {
-  const piece = board[move.from[1]]?.[move.from[0]];
+  const piece = move.from ? board[move.from[1]]?.[move.from[0]] : null;
   if (board[move.to[1]]?.[move.to[0]]) return "capture";
   return piece?.type === "K" ? "move" : "block";
 }

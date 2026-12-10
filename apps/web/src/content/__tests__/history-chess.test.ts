@@ -69,7 +69,7 @@ describe("history of chess: the 1475 game", () => {
     expect(wins).toHaveLength(1);
     const answer = LOVE_PUZZLE.solution[0]!;
     expect(
-      sameSquare(wins[0]!.from, answer.from) &&
+      sameSquare(wins[0]!.from!, answer.from!) &&
         sameSquare(wins[0]!.to, answer.to)
     ).toBe(true);
     const g = gameFromMoves("chess", LOVE_PUZZLE.solution, LOVE_PUZZLE.fen);
@@ -84,7 +84,7 @@ describe("history of chess: then and now", () => {
   const fromD4 = (fen: string) => {
     const d4 = sq("d4");
     return legalMovesOf(createGame("chess", fen))
-      .filter((m) => sameSquare(m.from, d4))
+      .filter((m) => sameSquare(m.from!, d4))
       .map((m) => key(m.to))
       .sort();
   };

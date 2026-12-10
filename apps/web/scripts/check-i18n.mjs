@@ -42,6 +42,7 @@ const JA_REQUIRED_DICTIONARIES = new Set([
   "home",
   "my-game",
   "game-hud",
+  "shogi-hand-rack",
   "result-panel",
   "live-games",
   "room-focus",

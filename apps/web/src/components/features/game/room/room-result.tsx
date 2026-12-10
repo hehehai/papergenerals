@@ -99,7 +99,7 @@ export function RoomResult({
         lastPiece ? { type: lastPiece.type, side: lastPiece.side } : null
       }
       modeText={
-        (variant === "chess" ? `${words.variantName(variant)} · ` : "") +
+        (variant !== "xiangqi" ? `${words.variantName(variant)} · ` : "") +
         words.tc(state.settings.timeControl)
       }
       onPeekChange={onPeekChange}

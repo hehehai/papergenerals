@@ -6,7 +6,7 @@ import type { PaperLabels } from "@/game/board-scene";
 /** The words handwritten on the paper around each game's board, in the page's language. */
 export function usePaperLabels(): Record<Variant, PaperLabels> {
   const c = useIntlayer("board");
-  const { paper, paperChess } = c;
+  const { paper, paperChess, paperShogi } = c;
   return useMemo(
     () => ({
       xiangqi: {
@@ -19,6 +19,11 @@ export function usePaperLabels(): Record<Variant, PaperLabels> {
         motto: paperChess.motto.value,
         redFirst: paperChess.redFirst.value,
       },
+      shogi: {
+        title: paperShogi.title.value,
+        motto: paperShogi.motto.value,
+        redFirst: paperShogi.redFirst.value,
+      },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -28,6 +33,9 @@ export function usePaperLabels(): Record<Variant, PaperLabels> {
       paperChess.title.value,
       paperChess.motto.value,
       paperChess.redFirst.value,
+      paperShogi.title.value,
+      paperShogi.motto.value,
+      paperShogi.redFirst.value,
     ]
   );
 }

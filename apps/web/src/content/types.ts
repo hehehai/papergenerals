@@ -46,6 +46,8 @@ export interface Puzzle {
 export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
   chess: { width: 600, height: 600 },
   xiangqi: { width: 550, height: 640 },
+  // Compile stub for Shogi (Step 1B/Phase 3 diagrams)
+  shogi: { width: 600, height: 640 },
 };
 
 /**
@@ -56,7 +58,7 @@ export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
  */
 export const figureSrc = (
   id: string,
-  variant: "chess" | "xiangqi",
+  variant: Variant,
   locale: "zh" | "en" | "ja"
 ) =>
   variant === "chess"

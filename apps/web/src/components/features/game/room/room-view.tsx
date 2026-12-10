@@ -44,7 +44,11 @@ import {
   useToast,
   useWideLayout,
 } from "../hud";
-import { PromotionPicker } from "../board/promotion-picker";
+import {
+  PromotionPicker,
+  ShogiPromotionPicker,
+} from "../board/promotion-picker";
+import { ShogiHandRack } from "../hud/shogi-hand-rack";
 import { InviteButton } from "./invite-button";
 import { useOnline } from "@/hooks/use-online";
 import { OfflineRoomPanel } from "../../pwa/lazy";
@@ -149,8 +153,18 @@ export function RoomView({
         side: s.you.side,
       };
     },
-    play: (m, ply) =>
-      room.move([m.from[0], m.from[1]], [m.to[0], m.to[1]], ply, m.promotion),
+    play: (m, ply) => {
+      room.move(
+        m.from ? [m.from[0], m.from[1]] : null,
+        [m.to[0], m.to[1]],
+        ply,
+        {
+          promotion: m.promotion,
+          promote: m.promote,
+          drop: m.drop,
+        }
+      );
+    },
     voiceOf,
   });
   const { sceneRef, animating, promo } = board;
@@ -333,9 +347,15 @@ export function RoomView({
         : mySide
           ? c.headline.waitFoe({ move: words.toMove(turn) })
           : words.toMove(turn);
-  // Chess games say so (xiangqi is the default game).
   const variantTag =
-    variant === "chess" ? `${words.variantName(variant)} · ` : "";
+    variant !== "xiangqi" ? `${words.variantName(variant)} · ` : "";
+  const shogiHands =
+    variant === "shogi"
+      ? (viewPly === null
+          ? replayed.game
+          : cache.get((state.moves ?? []).slice(0, viewPly), variant).game
+        ).hands
+      : undefined;
   const sub = (
     <>
       {variantTag}
@@ -586,14 +606,32 @@ export function RoomView({
               title={headline}
             />
             <div
-              className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-4 py-4 pl-4"
+              className="pointer-events-none absolute inset-y-0 left-0 flex w-[280px] flex-col gap-3 py-4 pl-4"
               {...boardInset("left")}
             >
               <PlayerHud {...playerProps(top)} />
+              {shogiHands && (
+                <ShogiHandRack hand={shogiHands[top]} side={top} />
+              )}
               {strip({ className: "max-h-[480px] min-h-[120px] flex-1" })}
               <div className="pointer-events-auto flex gap-2 pl-1">
                 {actions("sm")}
               </div>
+              {shogiHands && (
+                <ShogiHandRack
+                  hand={shogiHands[bottom]}
+                  interactive={
+                    playing &&
+                    mySide === bottom &&
+                    turn === mySide &&
+                    viewPly === null
+                  }
+                  onSelect={board.selectDrop}
+                  selected={board.selectedDrop}
+                  showFaceToggle
+                  side={bottom}
+                />
+              )}
               <PlayerHud className="mt-auto" {...playerProps(bottom)} />
             </div>
             {bench && (
@@ -672,16 +710,35 @@ export function RoomView({
                 </div>
               </div>
               <HudHeadline className="mt-1" sub={sub} title={headline} />
+              {shogiHands && (
+                <ShogiHandRack compact hand={shogiHands[top]} side={top} />
+              )}
               {replayBar && (
                 <div className="flex justify-center">{replayBar}</div>
               )}
             </div>
             <ChatTopNote chat={chatState} />
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
               {...boardInset("bottom")}
             >
               {bench && <AudienceBench layout="row" {...benchProps} />}
+              {shogiHands && (
+                <ShogiHandRack
+                  compact
+                  hand={shogiHands[bottom]}
+                  interactive={
+                    playing &&
+                    mySide === bottom &&
+                    turn === mySide &&
+                    viewPly === null
+                  }
+                  onSelect={board.selectDrop}
+                  selected={board.selectedDrop}
+                  showFaceToggle
+                  side={bottom}
+                />
+              )}
               <PlayerHud {...playerProps(bottom, true)} />
               <MobileDock
                 actions={actions("xs")}
@@ -755,14 +812,25 @@ export function RoomView({
             {toast && <HudToast key={toast.id} text={toast.text} />}
           </>
         )}
-        {promo && playing && mySide && (
-          <PromotionPicker
-            compact={!wide}
-            onCancel={board.cancelPromotion}
-            onPick={board.pickPromotion}
-            side={mySide}
-          />
-        )}
+        {promo &&
+          playing &&
+          mySide &&
+          (variant === "shogi" ? (
+            <ShogiPromotionPicker
+              compact={!wide}
+              onCancel={() => board.pickShogiPromotion(null)}
+              onPick={(promote) => board.pickShogiPromotion(promote)}
+              pieceType={promo.pieceType ?? "P"}
+              side={mySide}
+            />
+          ) : (
+            <PromotionPicker
+              compact={!wide}
+              onCancel={board.cancelPromotion}
+              onPick={board.pickPromotion}
+              side={mySide}
+            />
+          ))}
 
         {state.status === "waiting" && (
           <RoomWaiting onKick={room.kick} onSit={room.sit} state={state} />

@@ -32,7 +32,9 @@ import type { Designs, PaperLabels } from "./board-scene";
 import type { BoardSurface } from "./board-surface";
 import { makeCanvas, wipe } from "./canvas";
 import type { CanvasLocale } from "./canvas-fonts";
+import { loadShogiFace, onShogiFaceChange, type ShogiFaceStyle } from "./prefs";
 import { SceneLoop } from "./scene-loop";
+import { drawShogiPiece } from "./shogi-faces";
 import { TweenQueue } from "./tween-queue";
 import { type SafeInsets, viewport, ZERO_INSETS } from "./view-framing";
 
@@ -79,6 +81,16 @@ const LAYOUTS: Record<Variant, Layout> = {
     halfD: 4.75,
     cx: 3.5,
     cy: 3.5,
+    reach: 0.5,
+  },
+  // Compile stub for Shogi — Step 1B will finalize 9×9 flat board rendering
+  shogi: {
+    files: 9,
+    ranks: 9,
+    halfW: 5.2,
+    halfD: 5.2,
+    cx: 4,
+    cy: 4,
     reach: 0.5,
   },
 };
@@ -153,17 +165,21 @@ export class FlatBoard implements BoardSurface {
 
   private board: Board | null = null;
   private selected: Square | null = null;
+  private selectionSide: Side = "r";
   private targets: Square[] = [];
   private check: Square | null = null;
   private marks: readonly BoardMark[] = [];
   private pulsing = false;
   private trails: Trail[] = [];
+  private dropMark: { to: Square; side: Side } | null = null;
   private moving: Moving[] = [];
   private fading: { piece: Piece; at: Square; t: number } | null = null;
   private shaking: { square: Square; dx: number } | null = null;
   private popping: { square: Square; s: number } | null = null;
   /** Keyboard cursor (game screens). */
   private cursor: Square | null = null;
+  private shogiFaceStyle: ShogiFaceStyle = loadShogiFace();
+  private stopShogiFaceWatch: () => void;
 
   private tweens = new TweenQueue();
   private loop: SceneLoop;
@@ -190,6 +206,13 @@ export class FlatBoard implements BoardSurface {
     this.insets = options.insets ?? ZERO_INSETS;
     this.locale = options.locale ?? "zh";
     this.onSquareClick = options.onSquareClick;
+    this.stopShogiFaceWatch = onShogiFaceChange((style) => {
+      if (this.disposed || style === this.shogiFaceStyle) return;
+      this.shogiFaceStyle = style;
+      if (this._variant !== "shogi") return;
+      this.sprites.clear();
+      this.invalidate();
+    });
     this.canvas = document.createElement("canvas");
     this.ctx = this.canvas.getContext("2d")!;
     this.page = makeCanvas(1, 1);
@@ -246,6 +269,7 @@ export class FlatBoard implements BoardSurface {
     this.targets = [];
     this.check = null;
     this.trails = [];
+    this.dropMark = null;
     this.moving = [];
     this.fading = null;
     this.sprites.clear();
@@ -262,20 +286,32 @@ export class FlatBoard implements BoardSurface {
     this.inkChanged();
   }
 
-  setSelection(square: Square | null, targets: Square[] = []) {
+  setSelection(
+    square: Square | null,
+    targets: Square[] = [],
+    side: Side = "r"
+  ) {
     this.selected = square;
-    this.targets = square ? targets : [];
+    this.selectionSide = side;
+    this.targets = square || targets.length ? targets : [];
     this.inkChanged();
   }
 
-  markLastMove(from: Square, to: Square, side: Side) {
-    this.trails.push(this.trail(from, to, side, 1));
-    this.trails = this.trails.slice(-1);
+  markLastMove(from: Square | null, to: Square, side: Side) {
+    if (from) {
+      this.dropMark = null;
+      this.trails.push(this.trail(from, to, side, 1));
+      this.trails = this.trails.slice(-1);
+    } else {
+      this.trails = [];
+      this.dropMark = { to, side };
+    }
     this.inkChanged();
   }
 
   clearTrails() {
     this.trails = [];
+    this.dropMark = null;
     this.inkChanged();
   }
 
@@ -305,6 +341,7 @@ export class FlatBoard implements BoardSurface {
     this.board = change.board;
     this.selected = null;
     this.targets = [];
+    this.dropMark = null;
     const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
     for (const t of this.trails) t.alpha *= 0.45;
     const trail = this.trail(from, to, piece.side, 0);
@@ -357,6 +394,25 @@ export class FlatBoard implements BoardSurface {
     this.invalidate();
   }
 
+  async playDrop(to: Square, after: Board, onLand?: () => void): Promise<void> {
+    const piece = after[to[1]]?.[to[0]];
+    if (!piece) return;
+    const epoch = ++this.epoch;
+    this.board = cloneBoard(after);
+    this.selected = null;
+    this.targets = [];
+    this.trails = [];
+    this.dropMark = { to, side: piece.side };
+    this.inkChanged();
+    onLand?.();
+    await this.tween(180, (t) => {
+      if (this.epoch === epoch)
+        this.popping = { square: to, s: Math.sin(t * Math.PI) * 0.14 };
+    });
+    if (this.epoch === epoch) this.popping = null;
+    this.invalidate();
+  }
+
   shake(square: Square) {
     void this.tween(380, (t) => {
       this.shaking = {
@@ -376,6 +432,7 @@ export class FlatBoard implements BoardSurface {
     const flip = side === "b";
     if (flip === this.flip) return;
     this.flip = flip;
+    if (this._variant === "shogi") this.sprites.clear();
     this.relayout();
   }
 
@@ -407,6 +464,7 @@ export class FlatBoard implements BoardSurface {
 
   dispose() {
     this.disposed = true;
+    this.stopShogiFaceWatch();
     this.loop.dispose();
     this.tweens.clear();
     this.resizeObserver.disconnect();
@@ -533,9 +591,20 @@ export class FlatBoard implements BoardSurface {
       2 * L.halfW * cell,
       2 * (L.halfD - 0.1) * cell
     );
-    Art.setSeed(this._variant === "chess" ? 811 : 977);
+    Art.setSeed(
+      this._variant === "chess" ? 811 : this._variant === "shogi" ? 733 : 977
+    );
     if (this._variant === "chess")
       Art.drawChessBoard(ctx, this.ox, this.oy, cell, this.locale);
+    else if (this._variant === "shogi")
+      Art.drawShogiBoard(
+        ctx,
+        this.ox,
+        this.oy,
+        cell,
+        this.locale,
+        this.flip ? "b" : "r"
+      );
     else
       Art.drawXiangqiBoard(
         ctx,
@@ -588,9 +657,12 @@ export class FlatBoard implements BoardSurface {
     for (const c of [mctx, pctx, xctx]) c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  /** A piece's disc with a soft shadow (cached per piece kind and size). */
+  /** A piece's disc / koma with a soft shadow (cached per piece kind and size). */
   private sprite(side: Side, type: string): HTMLCanvasElement {
-    const key = side + type;
+    const key =
+      this._variant === "shogi"
+        ? `shogi:${this.shogiFaceStyle}:${this.flip ? 1 : 0}:${side}:${type}`
+        : side + type;
     let c = this.sprites.get(key);
     if (c) return c;
     const d = Math.max(8, this.spriteSize);
@@ -600,6 +672,28 @@ export class FlatBoard implements BoardSurface {
     const r = d / 2;
     const cx = pad + r;
     const cy = pad + r;
+    if (this._variant === "shogi") {
+      ctx.save();
+      ctx.translate(cx + d * 0.03, cy + d * 0.07);
+      ctx.fillStyle = "rgba(70, 55, 35, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.88, r * 0.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      const rot = (side === "b" ? Math.PI : 0) + (this.flip ? Math.PI : 0);
+      drawShogiPiece(
+        ctx,
+        type as Piece["type"],
+        side,
+        cx,
+        cy,
+        d * 0.96,
+        this.shogiFaceStyle,
+        rot
+      );
+      this.sprites.set(key, c);
+      return c;
+    }
     // Shadow: a soft ellipse a little below the disc (a gradient: canvas
     // `filter` is missing in older Safari).
     ctx.save();
@@ -787,6 +881,14 @@ export class FlatBoard implements BoardSurface {
       }
       ctx.restore();
     }
+    if (this.dropMark && !live) {
+      const { to, side } = this.dropMark;
+      const color = Art.sideColor(side);
+      Art.setSeed(to[0] * 17 + to[1] * 29 + 3);
+      this.at(ctx, to[0], to[1], (c) =>
+        Art.pencilCircle(c, 0, 0, 44, { color, width: 4, alpha: 0.8 })
+      );
+    }
   }
 
   private drawHints(ctx: CanvasRenderingContext2D) {
@@ -807,10 +909,14 @@ export class FlatBoard implements BoardSurface {
         });
       });
     }
-    if (!board || !this.selected) return;
-    const sel = board[this.selected[1]]?.[this.selected[0]];
-    const side = sel?.side ?? "r";
-    Art.setSeed(this.selected[0] * 10 + this.selected[1] + 7);
+    if (!board || (!this.selected && !this.targets.length)) return;
+    const sel = this.selected
+      ? board[this.selected[1]]?.[this.selected[0]]
+      : null;
+    const side = sel?.side ?? this.selectionSide;
+    Art.setSeed(
+      this.selected ? this.selected[0] * 10 + this.selected[1] + 7 : 41
+    );
     for (const [x, y] of this.targets)
       this.at(ctx, x, y, (c) => {
         if (board[y]![x])

@@ -45,11 +45,31 @@ export type RoomFilter = "all" | Variant;
 export function loadRoomFilter(): RoomFilter {
   if (typeof window === "undefined") return "all";
   const v = readString(STORAGE_KEYS.roomFilter);
-  return v === "xiangqi" || v === "chess" ? v : "all";
+  return isVariant(v) ? v : "all";
 }
 
 export function saveRoomFilter(filter: RoomFilter) {
   writeString(STORAGE_KEYS.roomFilter, filter);
+}
+
+/** Shogi piece face style: classic hand-drawn kanji or international direction icons. */
+export type ShogiFaceStyle = "kanji" | "intl";
+
+const shogiFaceListeners = new Set<(style: ShogiFaceStyle) => void>();
+
+export function loadShogiFace(): ShogiFaceStyle {
+  if (typeof window === "undefined") return "kanji";
+  return readString(STORAGE_KEYS.shogiFace) === "intl" ? "intl" : "kanji";
+}
+
+export function saveShogiFace(style: ShogiFaceStyle) {
+  writeString(STORAGE_KEYS.shogiFace, style);
+  for (const fn of shogiFaceListeners) fn(style);
+}
+
+export function onShogiFaceChange(fn: (style: ShogiFaceStyle) => void) {
+  shogiFaceListeners.add(fn);
+  return () => void shogiFaceListeners.delete(fn);
 }
 
 /** One-time hints: shown once per device (else once per page). */

@@ -1,5 +1,6 @@
 import type {
   ChessIllegalReason,
+  ShogiIllegalReason,
   Variant,
   XiangqiIllegalReason,
 } from "@papergenerals/game";
@@ -17,6 +18,7 @@ export function useIllegalText() {
   const words: {
     xiangqi: Record<XiangqiIllegalReason, Words>;
     chess: Record<ChessIllegalReason, Words>;
+    shogi: Record<ShogiIllegalReason, Words>;
   } = c;
   return (variant: Variant, reason: string | null): string | null => {
     if (!reason) return null;

@@ -12,12 +12,14 @@
 import type { Move } from "../board";
 import type { Variant } from "../variant";
 import { chessEngineSearch } from "../chess/engine/index";
+import { shogiEngineSearch } from "../shogi/engine/index";
 import { EnginePosition, searchBestMove } from "../xiangqi/engine/index";
 import type { EngineSearchOptions, EngineSearchResult } from "./levels";
 
 export * from "./levels";
 export * from "../xiangqi/engine/index";
 export * from "../chess/engine/index";
+export * from "../shogi/engine/index";
 
 /**
  * Best move for the side to move after `moves` (from the initial position,
@@ -36,6 +38,8 @@ export function engineSearch(
       return searchBestMove(EnginePosition.fromMoves(moves, fen), options);
     case "chess":
       return chessEngineSearch(moves, options, fen);
+    case "shogi":
+      return shogiEngineSearch(moves, options, fen);
     default:
       throw new Error(`No engine for variant: ${variant}`);
   }

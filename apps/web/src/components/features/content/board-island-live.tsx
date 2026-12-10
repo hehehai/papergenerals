@@ -47,7 +47,9 @@ import { useIllegalText } from "./illegal-text";
  */
 const DESIGNS: Designs = { r: null, b: null };
 const sameFromTo = (a: Move, b: Move) =>
-  sameSquare(a.from, b.from) && sameSquare(a.to, b.to);
+  (a.from === null
+    ? b.from === null && a.drop === b.drop
+    : b.from !== null && sameSquare(a.from, b.from)) && sameSquare(a.to, b.to);
 /** The move a puzzle expects: a promotion only to the piece it names. */
 const isExpected = (expected: Move, move: Move) =>
   sameFromTo(expected, move) &&
@@ -337,7 +339,12 @@ export default function BoardIslandLive({
   };
 
   const current = cache.get(moves, variant, fen).game;
-  const sideName = (s: Side) => c.sides[s][variant].value;
+  const sideName = (s: Side) =>
+    variant === "shogi"
+      ? s === "r"
+        ? "Sente"
+        : "Gote"
+      : c.sides[s][variant].value;
   const illegalText = useIllegalText();
 
   const message =

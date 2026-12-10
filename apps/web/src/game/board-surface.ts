@@ -28,8 +28,9 @@ export interface BoardSurface {
     onLand?: () => void,
     after?: Board
   ): Promise<void>;
+  playDrop?(to: Square, after: Board, onLand?: () => void): Promise<void>;
   setSelection(square: Square | null, targets?: Square[], side?: Side): void;
-  markLastMove(from: Square, to: Square, side: Side): void;
+  markLastMove(from: Square | null, to: Square, side: Side): void;
   clearTrails(): void;
   setCheck(square: Square | null): void;
   setMarks(marks: readonly BoardMark[]): void;

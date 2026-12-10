@@ -259,7 +259,7 @@ describe("xiangqi course: quizzes tell the truth", () => {
     const game = stepGame(V, s);
     for (const to of ["c5", "g5", "c3", "g3", "d2", "f2"])
       expect(whyIllegal(V, game, mv(`e4${to}`)), to).toBe("flying_general");
-    expect(allLegalMoves(game.board, "r").some((m) => m.from[1] === 4)).toBe(
+    expect(allLegalMoves(game.board, "r").some((m) => m.from![1] === 4)).toBe(
       false
     );
     expect(quizRight(s, { choice: 1 })).toBe(true);

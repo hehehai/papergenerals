@@ -61,6 +61,11 @@ const gameWordsContent = {
         en: "Draw: insufficient material",
         ja: "駒不足で引き分け",
       }),
+      impasse: t({
+        zh: "入玉和棋",
+        en: "Draw by impasse",
+        ja: "持将棋で引き分け",
+      }),
       agreement: t({
         zh: "协议和棋",
         en: "Draw by agreement",
@@ -92,6 +97,7 @@ const gameWordsContent = {
     variant: {
       xiangqi: t({ zh: "中国象棋", en: "Xiangqi", ja: "シャンチー" }),
       chess: t({ zh: "国际象棋", en: "Chess", ja: "チェス" }),
+      shogi: t({ zh: "日本将棋", en: "Shogi", ja: "将棋" }),
     },
     /** A longer name for pickers: what the game is. */
     variantHint: {
@@ -104,6 +110,11 @@ const gameWordsContent = {
         zh: "王后车象马兵，8×8 方格",
         en: "Kings, queens and 8×8 squares",
         ja: "キングとクイーン、8×8 マス",
+      }),
+      shogi: t({
+        zh: "吃子可打入，9×9 五边形棋子",
+        en: "Japanese chess with piece drops",
+        ja: "持ち駒を打てる、9×9 の五角形の駒",
       }),
     },
     /** Chess words where xiangqi says 红方 (the `"r"` seat is White in chess). */
@@ -156,6 +167,75 @@ const gameWordsContent = {
         N: t({ zh: "马", en: "Knight", ja: "ナイト" }),
         P: t({ zh: "兵", en: "Pawn", ja: "ポーン" }),
       },
+    },
+    /** Shogi words (the `"r"` seat is Sente / 先手, `"b"` is Gote / 后手). */
+    shogi: {
+      side: {
+        r: t({ zh: "先手", en: "Sente", ja: "先手" }),
+        b: t({ zh: "后手", en: "Gote", ja: "後手" }),
+      },
+      toMove: {
+        r: t({ zh: "先手走棋", en: "Sente to move", ja: "先手の手番" }),
+        b: t({ zh: "后手走棋", en: "Gote to move", ja: "後手の手番" }),
+      },
+      verdict: {
+        r: t({ zh: "先手胜", en: "Sente wins", ja: "先手の勝ち" }),
+        b: t({ zh: "后手胜", en: "Gote wins", ja: "後手の勝ち" }),
+      },
+      sideResigned: {
+        r: t({ zh: "先手认输", en: "Sente resigned", ja: "先手が投了" }),
+        b: t({ zh: "后手认输", en: "Gote resigned", ja: "後手が投了" }),
+      },
+      sideTimeout: {
+        r: t({
+          zh: "先手超时",
+          en: "Sente ran out of time",
+          ja: "先手が時間切れ",
+        }),
+        b: t({
+          zh: "后手超时",
+          en: "Gote ran out of time",
+          ja: "後手が時間切れ",
+        }),
+      },
+      sideLeft: {
+        r: t({
+          zh: "先手离开了对局",
+          en: "Sente left the game",
+          ja: "先手が退出しました",
+        }),
+        b: t({
+          zh: "后手离开了对局",
+          en: "Gote left the game",
+          ja: "後手が退出しました",
+        }),
+      },
+      piece: {
+        K: t({ zh: "玉将", en: "King", ja: "玉将" }),
+        R: t({ zh: "飞车", en: "Rook", ja: "飛車" }),
+        "+R": t({ zh: "龙王", en: "Dragon", ja: "龍王" }),
+        B: t({ zh: "角行", en: "Bishop", ja: "角行" }),
+        "+B": t({ zh: "龙马", en: "Horse", ja: "龍馬" }),
+        G: t({ zh: "金将", en: "Gold", ja: "金将" }),
+        S: t({ zh: "银将", en: "Silver", ja: "銀将" }),
+        "+S": t({ zh: "成银", en: "Promoted Silver", ja: "成銀" }),
+        N: t({ zh: "桂马", en: "Knight", ja: "桂馬" }),
+        "+N": t({ zh: "成桂", en: "Promoted Knight", ja: "成桂" }),
+        L: t({ zh: "香车", en: "Lance", ja: "香車" }),
+        "+L": t({ zh: "成香", en: "Promoted Lance", ja: "成香" }),
+        P: t({ zh: "步兵", en: "Pawn", ja: "歩兵" }),
+        "+P": t({ zh: "成金", en: "Tokin", ja: "と金" }),
+      },
+    },
+    /** Shogi checkmate wording: 将死 (zh) / Checkmate (en) / 詰み (ja). */
+    shogiReason: {
+      checkmate: t({ zh: "将死", en: "Checkmate", ja: "詰み" }),
+      wonCheckmate: t({ zh: "将死对方！", en: "Checkmate!", ja: "詰み！" }),
+      lostCheckmate: t({
+        zh: "被将死",
+        en: "Checkmated",
+        ja: "詰まされました",
+      }),
     },
     /** Chess names for the reasons both games share (将死, 逼和 is a draw). */
     chessReason: {

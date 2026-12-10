@@ -15,7 +15,7 @@ import { type PuzzleFile, readPuzzle } from "../puzzles/types";
 const sameMoves = (a: Move[], b: Move[]) =>
   a.length === b.length &&
   a.every((m) =>
-    b.some((n) => sameSquare(m.from, n.from) && sameSquare(m.to, n.to))
+    b.some((n) => sameSquare(m.from!, n.from!) && sameSquare(m.to, n.to))
   );
 
 export function libraryTests(v: "chess" | "xiangqi", file: PuzzleFile) {

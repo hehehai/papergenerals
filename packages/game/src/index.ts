@@ -14,6 +14,7 @@ export * from "./avatar";
 export * from "./avatar-schema";
 export * from "./emotes";
 export * from "./chess/index";
+export * from "./shogi/index";
 export * from "./tutor";
 export * from "./xiangqi/explain";
 export * from "./xiangqi/import";

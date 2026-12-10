@@ -571,9 +571,13 @@ export class GameRoom extends DurableObject<Env> {
           await this.checkDeadlines();
           return;
         }
-        const move = msg.promotion
-          ? { from: msg.from, to: msg.to, promotion: msg.promotion }
-          : { from: msg.from, to: msg.to };
+        const move = {
+          from: msg.from,
+          to: msg.to,
+          ...(msg.promotion ? { promotion: msg.promotion } : {}),
+          ...(msg.promote ? { promote: true } : {}),
+          ...(msg.drop ? { drop: msg.drop } : {}),
+        };
         const res = this.game.play(move, side);
         if (!res.ok)
           return this.reject(conn, res.error, "这步棋不合规则", identity);

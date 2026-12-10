@@ -68,8 +68,8 @@ const verdictOf = (fen: string): Verdict => {
       : "neither";
 };
 const same = (a: Move, b: Move) =>
-  a.from[0] === b.from[0] &&
-  a.from[1] === b.from[1] &&
+  a.from![0] === b.from![0] &&
+  a.from![1] === b.from![1] &&
   a.to[0] === b.to[0] &&
   a.to[1] === b.to[1] &&
   (a.promotion ?? null) === (b.promotion ?? null);
@@ -305,7 +305,7 @@ describe("/rules/chess/stalemate", () => {
 
   it("the rescue: after Qg5+ White's only move is Kxg5, and that is stalemate", () => {
     const t = STALEMATE.tries.find((x) => x.id === "stalemate-try-rescue")!;
-    expect(legalMoves(t.fen).every((m) => m.from[0] === 0)).toBe(true); // only the queen (a5) moves
+    expect(legalMoves(t.fen).every((m) => m.from![0] === 0)).toBe(true); // only the queen (a5) moves
     const after = play(t.solution, t.fen);
     const replies = legalMoves(after.fen);
     expect(replies).toHaveLength(1);

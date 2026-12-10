@@ -23,7 +23,7 @@ function legal(fen: string, move: Move) {
   return chess
     .moves({ verbose: true })
     .some(
-      (m) => m.from === squareName(move.from) && m.to === squareName(move.to)
+      (m) => m.from === squareName(move.from!) && m.to === squareName(move.to)
     );
 }
 
@@ -159,10 +159,10 @@ describe("whyIllegalChess", () => {
               for (let tx = 0; tx < 8; tx++) {
                 const move: Move = { from: [fx, fy], to: [tx, ty] };
                 const reason = whyIllegalChess(fen, move);
-                const name = squareName(move.from) + squareName(move.to);
+                const name = squareName(move.from!) + squareName(move.to);
                 if ((reason === null) !== legalSet.has(name))
                   throw new Error(
-                    `${fen}: ${squareName(move.from)}${squareName(move.to)} → ${reason}`
+                    `${fen}: ${squareName(move.from!)}${squareName(move.to)} → ${reason}`
                   );
                 checked++;
               }

@@ -225,6 +225,7 @@ export function applyMove(
   board: Board,
   { from, to }: Move
 ): { board: Board; captured: Piece | null } {
+  if (!from) throw new Error("Xiangqi does not support drop moves");
   const next = cloneBoard(board);
   const captured = next[to[1]]![to[0]] ?? null;
   next[to[1]]![to[0]] = next[from[1]]![from[0]] ?? null;
@@ -262,6 +263,7 @@ export function hasAnyLegalMove(board: Board, side: Side): boolean {
 }
 
 export function isLegalMove(board: Board, side: Side, move: Move): boolean {
+  if (!move.from) return false;
   const piece = at(board, move.from);
   if (!piece || piece.side !== side) return false;
   return legalMoves(board, move.from[0], move.from[1]).some((to) =>
@@ -337,6 +339,7 @@ const STRAIGHT: ReadonlySet<PieceType> = new Set<PieceType>([
  * or five 前 / 二 / 三 / 四 / 五.
  */
 export function notation(board: Board, { from, to }: Move): string {
+  if (!from) return "?";
   const piece = at(board, from);
   if (!piece) return "?";
   const red = piece.side === "r";
@@ -380,6 +383,7 @@ export const WXF_LETTERS: Record<XiangqiPieceType, string> = {
  * numbered from the front and the number replaces the letter (25.4 = 中兵五平四).
  */
 export function wxfNotation(board: Board, { from, to }: Move): string {
+  if (!from) return "?";
   const piece = at(board, from);
   if (!piece) return "?";
   const red = piece.side === "r";

@@ -56,7 +56,15 @@ export function PageDecor() {
 /** Rainbow, cloud and the note above the demo board (it names the game). */
 export function BoardDecor({ variant }: { variant: Variant }) {
   const c = useIntlayer("home");
-  const chess = variant === "chess";
+  const noteByVariant: Record<
+    Variant,
+    { rotate: number; tone: "pink" | "yellow" | "green"; text: string }
+  > = {
+    chess: { rotate: 5, tone: "pink", text: c.demoNote.chess.value },
+    xiangqi: { rotate: -7, tone: "yellow", text: c.demoNote.xiangqi.value },
+    shogi: { rotate: -3, tone: "green", text: c.demoNote.shogi.value },
+  };
+  const note = noteByVariant[variant];
   return (
     <>
       <div
@@ -71,13 +79,13 @@ export function BoardDecor({ variant }: { variant: Variant }) {
         className="pg-note-swap absolute -top-5 -left-2 z-20 px-4 py-1 text-[1.6rem] whitespace-nowrap lg:top-[7.2rem] lg:left-[38%]"
         data-variant={variant}
         key={variant}
-        rotate={chess ? 5 : -7}
-        tone={chess ? "pink" : "yellow"}
+        rotate={note.rotate}
+        tone={note.tone}
       >
         {/* drawn by CSS: a decoration, not page text for crawlers */}
         <span
           className="before:content-[attr(data-note)]"
-          data-note={(chess ? c.demoNote.chess : c.demoNote.xiangqi).value}
+          data-note={note.text}
         />
       </StickyNote>
     </>

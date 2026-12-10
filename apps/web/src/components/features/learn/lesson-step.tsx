@@ -88,7 +88,9 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
       data-busy={busy || undefined}
       data-done={finished || undefined}
       data-kind={step.kind}
-      data-moves={JSON.stringify(moves.map((m) => [...m.from, ...m.to]))}
+      data-moves={JSON.stringify(
+        moves.map((m) => (m.from ? [...m.from, ...m.to] : [m.drop, ...m.to]))
+      )}
       data-result={result ?? undefined}
       data-stage={stage}
       data-testid="lesson-card"

@@ -269,6 +269,148 @@ const illegalMove = {
         ja: "この駒を動かすと自分のキングに王手がかかってしまうため、指せません。",
       }),
     },
+    shogi: {
+      out_of_bounds: t({
+        zh: "那个位置超出 9×9 棋盘范围了。",
+        en: "That square is outside the 9×9 board.",
+        ja: "そのマスは 9×9 の将棋盤の外です。",
+      }),
+      no_piece: t({
+        zh: "那里没有棋子。",
+        en: "There's no piece there.",
+        ja: "そこには駒がありません。",
+      }),
+      not_your_piece: t({
+        zh: "那是对方的棋子，要走自己这一方的。",
+        en: "That's your opponent's piece. Move one of your own.",
+        ja: "それは相手の駒です。自分の駒を動かしてください。",
+      }),
+      same_square: t({
+        zh: "棋子要走到别的格子上才行。",
+        en: "The piece has to move to a different square.",
+        ja: "駒は別のマスへ動かす必要があります。",
+      }),
+      own_piece: t({
+        zh: "那里站着自己的棋子，不能吃自己人。",
+        en: "One of your own pieces is there. You can't capture your own team!",
+        ja: "そこには自分の駒があります。味方の駒は取れません。",
+      }),
+      no_hand_piece: t({
+        zh: "你的持驹里没有这个棋子。",
+        en: "You don't have that piece in hand.",
+        ja: "その駒は持ち駒にありません。",
+      }),
+      drop_occupied: t({
+        zh: "打入只能放在空格上，那里已经有棋子了。",
+        en: "You can only drop a piece onto an empty square.",
+        ja: "持ち駒は空いているマスにしか打てません。",
+      }),
+      drop_cannot_promote: t({
+        zh: "打入棋子时不能直接升变。",
+        en: "A dropped piece enters unpromoted.",
+        ja: "持ち駒を打つときに成ることはできません。",
+      }),
+      drop_dead_square: t({
+        zh: "打入到那里以后这枚棋子就无路可走了（死格禁手）。",
+        en: "You can't drop a piece where it would have no legal move left.",
+        ja: "行き所のないマスには駒を打てません。",
+      }),
+      nifu: t({
+        zh: "二步禁手！同一纵列上不能打入第二个未升变的步兵。",
+        en: "Two Pawns (Nifu)! You already have an unpromoted pawn on that file.",
+        ja: "二歩（反則）です！同じ筋に自分の歩を2枚置くことはできません。",
+      }),
+      uchifuzume: t({
+        zh: "打步诘禁手！不能靠直接打入步兵一步将死对方。",
+        en: "Drop Pawn Mate (Uchifuzume)! You can't checkmate immediately by dropping a pawn.",
+        ja: "打ち歩詰め（反則）です！歩を打って即座に詰ますことはできません。",
+      }),
+      cannot_promote: t({
+        zh: "这步棋没有进入或离开敌阵，或者该棋子不能升变。",
+        en: "That piece can't promote on this move.",
+        ja: "この手では成ることができません。",
+      }),
+      must_promote: t({
+        zh: "走到这里后如果不升变就无路可走了，必须升变。",
+        en: "This piece has no moves left unless it promotes here.",
+        ja: "行き所がなくなるため、このマスでは必ず成る必要があります。",
+      }),
+      king_step: t({
+        zh: "玉将一次只能向周围八个方向走一格。",
+        en: "The King moves one square in any direction.",
+        ja: "玉将は周囲の8方向へ1マスだけ動けます。",
+      }),
+      rook_line: t({
+        zh: "飞车只能横着或竖着走直线。",
+        en: "The Rook only moves in straight lines.",
+        ja: "飛車は縦横の直線にしか動けません。",
+      }),
+      rook_blocked: t({
+        zh: "飞车不能跳过别的棋子，路上有子挡着。",
+        en: "The Rook can't jump over pieces. Something's in the way.",
+        ja: "飛車は他の駒を飛び越えられません。途中に駒があります。",
+      }),
+      bishop_diagonal: t({
+        zh: "角行只能斜着走。",
+        en: "The Bishop only moves diagonally.",
+        ja: "角行は斜めにしか動けません。",
+      }),
+      bishop_blocked: t({
+        zh: "角行不能跳过别的棋子，斜线上有子挡着。",
+        en: "The Bishop can't jump over pieces. Something's on that diagonal.",
+        ja: "角行は他の駒を飛び越えられません。斜め線上に駒があります。",
+      }),
+      dragon_step: t({
+        zh: "龙王可以走直线任意格，或斜走一格。",
+        en: "The Dragon moves any distance straight, or one square diagonally.",
+        ja: "龍王は縦横に何マスでも、斜めに1マス動けます。",
+      }),
+      horse_step: t({
+        zh: "龙马可以斜走任意格，或直走一格。",
+        en: "The Horse moves any distance diagonally, or one square straight.",
+        ja: "龍馬は斜めに何マスでも、縦横に1マス動けます。",
+      }),
+      gold_step: t({
+        zh: "金将（及成金/成银/成桂/成香）不能往斜后方走。",
+        en: "Gold (and promoted silver/knight/lance/pawn) can't move diagonally backward.",
+        ja: "金将（および成銀・成桂・成香・と金）は斜め後ろには動けません。",
+      }),
+      silver_step: t({
+        zh: "银将只能往前一格或向四个斜方向走一格。",
+        en: "The Silver moves one square forward or diagonally.",
+        ja: "銀将は前と斜め4方向へ1マスだけ動けます。",
+      }),
+      knight_shape: t({
+        zh: "桂马只能向前跳两格再左或右移一格。",
+        en: "The Knight only jumps two squares forward and one to the side.",
+        ja: "桂馬は2マス前へ進み、左右どちらかに1マス跳ねます。",
+      }),
+      lance_line: t({
+        zh: "香车只能一直向前走，不能后退或横走。",
+        en: "The Lance only moves straight forward.",
+        ja: "香車はまっすぐ前にしか進めません。",
+      }),
+      lance_blocked: t({
+        zh: "香车不能跳过别的棋子，前面有子挡着。",
+        en: "The Lance can't jump over pieces. Something's ahead.",
+        ja: "香車は他の駒を飛び越えられません。前に駒があります。",
+      }),
+      pawn_step: t({
+        zh: "步兵每次只能向前走一格。",
+        en: "The Pawn only moves one square straight forward.",
+        ja: "歩兵は前に1マスだけ進めます。",
+      }),
+      in_check: t({
+        zh: "玉将正被将军！要先应将：走开、挡住，或者吃掉将军的子。",
+        en: "Your King is in check! Move away, block, or capture the checking piece.",
+        ja: "王手がかかっています！逃げる・合駒をする・王手している駒を取るなどして対処してください。",
+      }),
+      self_check: t({
+        zh: "这步棋会让自己的玉将陷入被将军状态，不能走。",
+        en: "That move leaves your own King in check. Not allowed.",
+        ja: "その手を指すと自玉に王手がかかってしまうため、指せません。",
+      }),
+    },
   },
 } satisfies Dictionary;
 

@@ -144,7 +144,13 @@ export class ChessGame implements VariantGame {
   play(move: Move, side: Side): PlayResult {
     if (this.over) return { ok: false, error: "game_over" };
     if (side !== this.turn) return { ok: false, error: "not_your_turn" };
-    if (!onBoard(move.from) || !onBoard(move.to))
+    if (
+      !move.from ||
+      move.drop !== undefined ||
+      move.promote !== undefined ||
+      !onBoard(move.from) ||
+      !onBoard(move.to)
+    )
       return { ok: false, error: "illegal" };
     const piece = at(this.board, move.from);
     if (!piece || piece.side !== side) return { ok: false, error: "illegal" };

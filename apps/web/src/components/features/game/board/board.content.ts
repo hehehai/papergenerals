@@ -49,6 +49,24 @@ const boardContent = {
         ja: "白の先手 →",
       }),
     },
+    /** The same page on a shogi board. */
+    paperShogi: {
+      title: t({
+        zh: "纸上谈兵",
+        en: "Paper Generals",
+        ja: "Paper Generals",
+      }),
+      motto: t({
+        zh: "吃子能打入，进阵可升变",
+        en: "Captured pieces join your hand",
+        ja: "取った駒を打ち、敵陣で成る",
+      }),
+      redFirst: t({
+        zh: "先手先行 →",
+        en: "Sente goes first →",
+        ja: "先手から →",
+      }),
+    },
     nudge: {
       touch: t({
         zh: "两指拖动可以挪棋盘",

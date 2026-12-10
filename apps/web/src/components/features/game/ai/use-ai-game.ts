@@ -98,7 +98,12 @@ export function useAiGame() {
   // `?fen=…&side=…` with `play`: start a game from that position (the
   // content pages' 「从这个局面和电脑接着下」); then the address becomes
   // `?play=<variant>` like any game.
-  const { play, fen: startFen, side: startSide } = aiRoute.useSearch();
+  const {
+    play,
+    variant: queryVariant,
+    fen: startFen,
+    side: startSide,
+  } = aiRoute.useSearch();
   const navigate = useLocalizedNavigate();
   const showGame = useCallback(
     (v: Variant | null) =>
@@ -199,9 +204,11 @@ export function useAiGame() {
       if (before.over) return false;
       const mover = before.turn;
       const stored: Move = {
-        from: [move.from[0], move.from[1]],
+        from: move.from ? [move.from[0], move.from[1]] : null,
         to: [move.to[0], move.to[1]],
         ...(move.promotion && { promotion: move.promotion }),
+        ...(move.promote && { promote: true }),
+        ...(move.drop && { drop: move.drop }),
       };
       const next = [...s.moves, stored];
       // An illegal move is not played: the cache stays at s.moves.
@@ -464,13 +471,19 @@ export function useAiGame() {
       if (cur) {
         engine.cancel();
         leaveGame();
-        setSettings(settingsOf(cur));
+        setSettings(
+          queryVariant
+            ? { ...settingsOf(cur), variant: queryVariant }
+            : settingsOf(cur)
+        );
         gameRef.current = null;
         setGameState(null);
         board.clearPromotion();
         setLastInfo(null);
         setResultPeek(false);
         animating.current = animating.current.then(() => board.syncScene());
+      } else if (queryVariant) {
+        setSettings((s) => ({ ...s, variant: queryVariant }));
       }
       setSetupOpen(true);
       setLoaded(true);

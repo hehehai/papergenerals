@@ -38,6 +38,8 @@ export const STORAGE_KEYS = {
   lastVariant: "pg-last-variant",
   workshopVariant: "pg-workshop-variant",
   roomFilter: "pg-room-filter",
+  /** Shogi piece face style: "kanji" (classic hand-drawn kanji) or "intl" (international movement icons). */
+  shogiFace: "pg-shogi-face",
   /** 专注设置 of rooms (chat panel, new-message notes, bench, sounds): game/focus-prefs.ts. */
   roomFocus: "pg-room-focus",
   /** 贴图表情 used last (the picker's 「常用」, game/emotes/recent.ts). */

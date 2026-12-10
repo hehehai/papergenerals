@@ -138,7 +138,7 @@ function VariantRecord({ variant }: { variant: Variant }) {
     <DoodleCard
       className="px-5 pt-4 pb-4"
       data-variant={variant}
-      rotate={variant === "chess" ? 0.6 : -0.6}
+      rotate={variant === "chess" ? 0.6 : variant === "shogi" ? 0.2 : -0.6}
       tone="white"
     >
       <h3 className="flex items-center gap-2 font-cute text-[1.35rem] text-ink">

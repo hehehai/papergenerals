@@ -74,3 +74,42 @@ describe("boardClick (chess)", () => {
     });
   });
 });
+
+describe("boardClick (shogi)", () => {
+  it("auto-promotes on forced promotion (pawn to last rank)", () => {
+    // Sente pawn on 3b (x=6, y=7) moving to 3a (x=6, y=8) must promote
+    const g = createGame("shogi", "4k4/6P2/9/9/9/9/9/9/4K4 b - 1");
+    expect(boardClick(g, "r", [6, 7], [6, 8])).toEqual({
+      kind: "move",
+      from: [6, 7],
+      to: [6, 8],
+      promote: true,
+    });
+  });
+
+  it("asks for optional promotion when entering promotion zone", () => {
+    // Sente pawn on 5d (x=4, y=5) moving to 5c (x=4, y=6) has optional promotion
+    const g = createGame("shogi", "4k4/9/9/4P4/9/9/9/9/4K4 b - 1");
+    expect(boardClick(g, "r", [4, 5], [4, 6])).toEqual({
+      kind: "promote",
+      from: [4, 5],
+      to: [4, 6],
+    });
+  });
+
+  it("drops a selected hand piece onto a legal empty square and respects nifu", () => {
+    // Sente has a pawn in hand and an unpromoted pawn on file 5 (x=4)
+    const g = createGame("shogi", "4k4/9/9/9/9/9/4P4/9/4K4 b P 1");
+    // Legal drop on file 4 (x=5, y=4)
+    expect(boardClick(g, "r", null, [5, 4], "P")).toEqual({
+      kind: "drop",
+      piece: "P",
+      to: [5, 4],
+    });
+    // Illegal nifu drop on file 5 (x=4, y=4) clears selection
+    expect(boardClick(g, "r", null, [4, 4], "P")).toEqual({
+      kind: "clear",
+      shake: false,
+    });
+  });
+});

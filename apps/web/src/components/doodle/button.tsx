@@ -79,8 +79,8 @@ export function DoodleButton({
       ) : (
         icon && <span className="dd-btn-icon">{icon}</span>
       )}
-      <span className="min-w-0 truncate">{children}</span>
-      {hint && <small className="dd-btn-hint">{hint}</small>}
+      <span className={hint ? "shrink-0" : "min-w-0 truncate"}>{children}</span>
+      {hint && <small className="dd-btn-hint min-w-0 truncate">{hint}</small>}
     </>
   );
 

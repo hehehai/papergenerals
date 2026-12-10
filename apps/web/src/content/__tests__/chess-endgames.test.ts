@@ -51,7 +51,7 @@ function checkMateInOne(p: Puzzle & { san: string }) {
   const wins = winningMoves("chess", p.fen, 1);
   expect(wins, `${p.id}: one answer`).toHaveLength(1);
   expect(
-    sameSquare(wins[0]!.from, p.solution[0]!.from) &&
+    sameSquare(wins[0]!.from!, p.solution[0]!.from!) &&
       sameSquare(wins[0]!.to, p.solution[0]!.to),
     `${p.id}: the answer is the solution`
   ).toBe(true);
@@ -146,7 +146,7 @@ describe("/checkmates/chess/scholars-mate", () => {
       const files = "abcdefgh";
       const name = ([x, y]: readonly number[]) => `${files[x]}${y! + 1}`;
       const legal = legalMoves(p.fen).map(
-        (m) => `${name(m.from)}${name(m.to)}`
+        (m) => `${name(m.from!)}${name(m.to)}`
       );
       const grouped = p.groups.flatMap((gr) => gr.moves);
       expect([...grouped].sort()).toEqual([...legal].sort());

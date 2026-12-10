@@ -10,10 +10,11 @@ import { DoodleBadge, DoodleSegmented, RoughBox } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
 import { ChessGlyphIcon } from "./chess-glyph-icon";
+import { ShogiPieceIcon } from "./shogi-piece-icon";
 
 const XIANGQI_EMBLEM = "帅"; // i18n-keep: the 帅 piece stands for xiangqi in every language
 
-/** Tiny emblem: a 帅 disc for xiangqi, a knight for chess. */
+/** Tiny emblem: a 帅 disc for xiangqi, a knight for chess, a koma for shogi. */
 export function VariantIcon({
   variant,
   className,
@@ -29,6 +30,14 @@ export function VariantIcon({
         type="N"
       />
     );
+  if (variant === "shogi")
+    return (
+      <ShogiPieceIcon
+        className={cn("inline-block size-[1.3em] shrink-0", className)}
+        side="r"
+        type="K"
+      />
+    );
   return (
     <span
       aria-hidden
@@ -42,7 +51,13 @@ export function VariantIcon({
   );
 }
 
-/** 「中国象棋」 / 「国际象棋」 with its emblem (room list, waiting page, records). */
+const BADGE_TONE: Record<Variant, "purple" | "yellow" | "green"> = {
+  chess: "purple",
+  xiangqi: "yellow",
+  shogi: "green",
+};
+
+/** 「中国象棋」 / 「国际象棋」 / 「日本将棋」 with its emblem. */
 export function VariantBadge({
   variant,
   className,
@@ -52,10 +67,7 @@ export function VariantBadge({
 }) {
   const words = useGameWords();
   return (
-    <DoodleBadge
-      className={className}
-      tone={variant === "chess" ? "purple" : "yellow"}
-    >
+    <DoodleBadge className={className} tone={BADGE_TONE[variant]}>
       <VariantIcon variant={variant} />
       {words.variantName(variant)}
     </DoodleBadge>
@@ -96,7 +108,7 @@ export function VariantChips({
   );
 }
 
-/** Two big cards (人机 setup). */
+/** Three big cards (人机 setup). */
 export function VariantCards({
   value,
   onValueChange,
@@ -106,10 +118,15 @@ export function VariantCards({
 }) {
   const words = useGameWords();
   const { variantHint } = useIntlayer("game-words");
+  const hints: Record<Variant, string> = {
+    chess: variantHint.chess.value,
+    xiangqi: variantHint.xiangqi.value,
+    shogi: variantHint.shogi.value,
+  };
   return (
     <div
       aria-label={words.variantName(value)}
-      className="grid grid-cols-2 gap-3 lg:gap-4"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4"
       data-testid="variant-cards"
       role="radiogroup"
     >
@@ -133,14 +150,14 @@ export function VariantCards({
               stroke={on ? "#4a3a80" : "#9a93a0"}
               strokeWidth={on ? 2.4 : 1.5}
             />
-            <VariantIcon className="text-[34px] lg:text-[44px]" variant={v} />
+            <VariantIcon className="text-[32px] lg:text-[40px]" variant={v} />
             <span className="min-w-0">
-              <span className="block font-cute text-[20px] leading-tight text-ink lg:text-[24px]">
+              <span className="block font-cute text-[19px] leading-tight text-ink lg:text-[22px]">
                 {on ? "✓ " : ""}
                 {words.variantName(v)}
               </span>
-              <span className="block font-hand text-[15px] leading-snug text-pencil lg:text-[17px]">
-                {v === "chess" ? variantHint.chess : variantHint.xiangqi}
+              <span className="block font-hand text-[14px] leading-snug text-pencil lg:text-[16px]">
+                {hints[v]}
               </span>
             </span>
           </button>

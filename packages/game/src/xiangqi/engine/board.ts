@@ -168,6 +168,7 @@ export class EnginePosition {
   static fromMoves(moves: readonly Move[], fen?: string): EnginePosition {
     const pos = fen ? EnginePosition.fromFen(fen) : EnginePosition.initial();
     for (const m of moves) {
+      if (!m.from) throw new Error(`Illegal move in history at ply ${pos.ply}`);
       const code = moveOf(sqOf(m.from[0], m.from[1]), sqOf(m.to[0], m.to[1]));
       if (!pos.isLegal(code) || !pos.make(code))
         throw new Error(`Illegal move in history at ply ${pos.ply}`);
@@ -582,6 +583,7 @@ export function toRulesMove(m: number): Move {
 
 /** rules.ts move → engine move code. */
 export function fromRulesMove(m: Move): number {
+  if (!m.from) throw new Error("Xiangqi does not support drop moves");
   return moveOf(sqOf(m.from[0], m.from[1]), sqOf(m.to[0], m.to[1]));
 }
 

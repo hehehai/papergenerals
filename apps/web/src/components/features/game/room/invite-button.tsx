@@ -21,10 +21,18 @@ export function InviteButton({
   const link = useRoomLink(code, watch);
   const [copied, flag] = useFlag();
   const c = useIntlayer("room");
-  const chess = useGameVariant() === "chess";
-  const text = watch
-    ? (chess ? c.share.watchChess : c.share.watch)({ code }).value
-    : (chess ? c.share.inviteChess : c.share.invite)({ code }).value;
+  const variant = useGameVariant();
+  const watchMap = {
+    xiangqi: c.share.watch,
+    chess: c.share.watchChess,
+    shogi: c.share.watchShogi,
+  };
+  const inviteMap = {
+    xiangqi: c.share.invite,
+    chess: c.share.inviteChess,
+    shogi: c.share.inviteShogi,
+  };
+  const text = (watch ? watchMap[variant] : inviteMap[variant])({ code }).value;
   return (
     <DoodleButton
       block={block}
