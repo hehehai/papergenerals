@@ -282,7 +282,7 @@ function loadImage(url: string) {
   });
 }
 
-function assetFromCutout(cutout: PaperCutout): PaperAsset {
+export function assetFromCutout(cutout: PaperCutout): PaperAsset {
   const frontMap = texture(cutout.front);
   const shape = { alphaTest: 0.5, alphaToCoverage: true };
   return {

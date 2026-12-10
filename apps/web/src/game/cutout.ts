@@ -71,26 +71,34 @@ export function cutoutLayers(
     outline,
     seed,
     size,
+    paperColor = PAPER_WHITE,
+    outlineColor = CUT_INK,
+    backColor = PAPER_BACK,
+    edgeColor = PAPER_EDGE,
   }: {
     border: number;
     outline: number;
     seed: number;
     size: number;
+    paperColor?: string;
+    outlineColor?: string;
+    backColor?: string;
+    edgeColor?: string;
   }
 ) {
   const { width: cw, height: ch } = shape;
   const front = cpuCanvas(cw, ch);
   const fctx = front.getContext("2d")!;
-  dilate(fctx, silhouette(shape, CUT_INK), border + outline, seed);
-  dilate(fctx, silhouette(shape, PAPER_WHITE), border, seed);
+  dilate(fctx, silhouette(shape, outlineColor), border + outline, seed);
+  dilate(fctx, silhouette(shape, paperColor), border, seed);
   fctx.drawImage(art, 0, 0);
 
   const back = cpuCanvas(cw, ch);
   const bctx = back.getContext("2d")!;
   bctx.translate(cw, 0);
   bctx.scale(-1, 1);
-  dilate(bctx, silhouette(shape, CUT_INK), border + outline, seed);
-  dilate(bctx, silhouette(shape, PAPER_BACK), border, seed);
+  dilate(bctx, silhouette(shape, outlineColor), border + outline, seed);
+  dilate(bctx, silhouette(shape, backColor), border, seed);
   // faint pencil hatching on the back so it reads as paper
   bctx.setTransform(1, 0, 0, 1, 0, 0);
   bctx.globalCompositeOperation = "source-atop";
@@ -106,7 +114,7 @@ export function cutoutLayers(
   const edge = cpuCanvas(cw, ch);
   dilate(
     edge.getContext("2d")!,
-    silhouette(shape, PAPER_EDGE),
+    silhouette(shape, edgeColor),
     border + outline,
     seed
   );

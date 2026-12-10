@@ -260,7 +260,11 @@ export function AiGameView() {
             >
               {c.top}
               {shogiHands && (
-                <ShogiHandRack hand={shogiHands[top]} side={top} />
+                <ShogiHandRack
+                  classicOnly={classicOnly}
+                  hand={shogiHands[top]}
+                  side={top}
+                />
               )}
               {strip(false)}
               {lastInfo && import.meta.env.DEV && (
@@ -278,6 +282,7 @@ export function AiGameView() {
               </div>
               {shogiHands && (
                 <ShogiHandRack
+                  classicOnly={classicOnly}
                   hand={shogiHands[bottom]}
                   interactive={playing && turn === human}
                   onSelect={board.selectDrop}
@@ -348,7 +353,12 @@ export function AiGameView() {
               </div>
               <HudHeadline className="mt-1" sub={sub} title={headline} />
               {shogiHands && (
-                <ShogiHandRack compact hand={shogiHands[top]} side={top} />
+                <ShogiHandRack
+                  classicOnly={classicOnly}
+                  compact
+                  hand={shogiHands[top]}
+                  side={top}
+                />
               )}
             </div>
             {levelOpen && game && (
@@ -362,6 +372,7 @@ export function AiGameView() {
             >
               {shogiHands && (
                 <ShogiHandRack
+                  classicOnly={classicOnly}
                   compact
                   hand={shogiHands[bottom]}
                   interactive={playing && turn === human}
