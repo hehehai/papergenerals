@@ -108,6 +108,23 @@ export const emptyPieceSet = (): PieceSetDesigns => ({
   anim: { ...DEFAULT_PIECE_ANIM },
 });
 
+const SHOGI_EXTRA_SLOTS = new Set<SetPieceType>(["G", "S", "L"]);
+
+/**
+ * Built-in fallback for Shogi-only slots (G, S, L) on sets saved before
+ * Shogi workshop slots existed: if the set is based on a built-in character
+ * set, inherit that set's art so existing users immediately get standees.
+ */
+function derivedShogiSlot(
+  set: Pick<PieceSetDesigns, "pieces">
+): PieceDesign | null {
+  const builtinOf = (d: PieceDesign | undefined) =>
+    d?.display === "paper" && d.art?.kind === "builtin" ? d.art.id : null;
+  const king = builtinOf(set.pieces.K);
+  if (king) return builtinDesign(king);
+  return null;
+}
+
 /** The design a set gives a board piece (null: the classic disc). */
 export const designOf = (
   set: Pick<PieceSetDesigns, "pieces" | "classicQueen"> | null | undefined,
@@ -115,7 +132,10 @@ export const designOf = (
 ): PieceDesign | null => {
   const slot = setPieceTypeOf(type);
   if (!slot || !set) return null;
-  return set.pieces[slot] || (slot === "Q" ? derivedQueen(set) : null);
+  if (set.pieces[slot]) return set.pieces[slot]!;
+  if (slot === "Q") return derivedQueen(set);
+  if (SHOGI_EXTRA_SLOTS.has(slot)) return derivedShogiSlot(set);
+  return null;
 };
 
 /** True when the design has a hand-drawn figure (not just stickers). */

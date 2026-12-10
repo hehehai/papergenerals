@@ -6,14 +6,17 @@
 import {
   drawingDisplayOf,
   hasDrawing,
+  isPromotedShogiPiece,
   aiArtUrlOf,
   paperArtOf,
   pieceLookOf,
   type PieceDesign,
+  type PieceType,
   type SetPieceType,
   type Side,
   type Sticker,
   stickersOf,
+  type Variant,
 } from "@papergenerals/game";
 import * as THREE from "three";
 import {
@@ -33,6 +36,12 @@ import {
   peekPaperArt,
   sketchPaperArt,
 } from "./paper3d";
+import {
+  buildPromotedCrownBadge,
+  loadShogiStickerAsset,
+  peekShogiStickerAsset,
+  shogiBaseOf,
+} from "./shogi-stickers";
 import { STICKER_SIZE, stickerCanvases, stickerColor } from "./stickers";
 
 const plane = new THREE.PlaneGeometry(1, 1);
@@ -171,6 +180,10 @@ function fillPaper(
 export interface PieceFigureOptions extends FigureOptions {
   /** The piece type (built-in character art is drawn per type). */
   type?: SetPieceType;
+  /** Full board piece type (preserves Shogi promotion prefix like "+P"). */
+  pieceType?: PieceType;
+  /** Game variant (shogi uses its dedicated default sticker standee set). */
+  variant?: Variant;
   /** Called when an async part (the paper standee picture) has been swapped in. */
   onUpdate?: (group: THREE.Group) => void;
 }
@@ -192,8 +205,16 @@ export function buildPieceFigure(
   options: PieceFigureOptions = {}
 ): THREE.Group {
   const height = options.height ?? 1.2;
+  const rawType = options.pieceType ?? options.type;
+  const shogiPromoted =
+    options.variant === "shogi" && !!rawType && isPromotedShogiPiece(rawType);
   const group = new THREE.Group();
   group.name = "piece-figure";
+  /** Attach a static golden crown topper on promoted custom Shogi pieces. */
+  const withPromotedCrown = (g: THREE.Group) => {
+    if (shogiPromoted) g.add(buildPromotedCrownBadge(height));
+    return g;
+  };
   /** The drawing cut out as a paper standee (wire if that ever fails). */
   const buildSketch = (into: THREE.Group) => {
     try {
@@ -205,16 +226,48 @@ export function buildPieceFigure(
       return buildWireFigure(design, side, options);
     }
   };
-  if (pieceLookOf(design) === "sketch") return buildSketch(group);
+  if (pieceLookOf(design) === "sketch")
+    return withPromotedCrown(buildSketch(group));
   const art = paperArtOf(design);
-  if (!art) return buildWireFigure(design, side, options);
+  if (!art) return withPromotedCrown(buildWireFigure(design, side, options));
+  // Default Shogi hand-drawn colored-pencil sticker standee set (replaces forest on Shogi)
+  const useShogiSticker =
+    options.variant === "shogi" &&
+    art.kind === "builtin" &&
+    art.id === "forest" &&
+    !!rawType &&
+    !!shogiBaseOf(rawType);
+  if (useShogiSticker) {
+    // Promoted stickers have extra headroom for the baked-in crown so stand slightly taller
+    const shogiHeight = shogiPromoted ? height * 1.12 : height * 1.0;
+    const ready = peekShogiStickerAsset(rawType, side);
+    if (ready) {
+      fillPaper(group, ready, design, side, shogiHeight);
+      return group;
+    }
+    void loadShogiStickerAsset(rawType, side)
+      .then((asset) => {
+        if (group.userData.disposed) return;
+        fillPaper(group, asset, design, side, shogiHeight);
+        const pid = group.userData.pid;
+        if (pid !== undefined)
+          group.traverse((o) => {
+            o.userData.pid = pid;
+          });
+        options.onUpdate?.(group);
+      })
+      .catch((error: unknown) => {
+        console.warn("[paper] shogi sticker failed to load", error);
+      });
+    return group;
+  }
   // while the picture loads: the drawing in its own style
   const buildFallback = () =>
     !hasDrawing(design) || drawingDisplayOf(design) === "wire"
       ? buildWireFigure(design, side, options)
       : buildSketch(new THREE.Group());
   const builtin = art.kind === "builtin";
-  if (builtin && !options.type) return buildFallback();
+  if (builtin && !options.type) return withPromotedCrown(buildFallback());
   // Built-in characters stand a little taller than a full-canvas drawing.
   const paperHeight = builtin ? height * BUILTIN_SCALE : height;
   const ready = builtin
@@ -222,10 +275,11 @@ export function buildPieceFigure(
     : peekPaperArt(aiArtUrlOf(art, side));
   if (ready) {
     fillPaper(group, ready, design, side, paperHeight);
-    return group;
+    return withPromotedCrown(group);
   }
   const fallback = buildFallback();
   group.add(fallback);
+  if (shogiPromoted) group.add(buildPromotedCrownBadge(height));
   const load = builtin
     ? loadBuiltinPaperArt(art, options.type!, side)
     : loadPaperArt(aiArtUrlOf(art, side));

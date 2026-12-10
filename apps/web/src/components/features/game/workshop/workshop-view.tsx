@@ -114,7 +114,7 @@ export function WorkshopView(props: WorkshopViewProps) {
 
 /** The slot to show when the game changes and the current one is not in it. */
 const firstSlotOf = (variant: Variant): SetPieceType =>
-  variant === "chess" ? "Q" : "N";
+  variant === "chess" ? "Q" : variant === "shogi" ? "K" : "N";
 
 function WorkshopEditor({
   onSaveRemote,
@@ -128,6 +128,7 @@ function WorkshopEditor({
 }) {
   const slots = setPieceTypesOf(variant);
   const chess = variant === "chess";
+  const shogi = variant === "shogi";
   const [mode, setMode] = useState<WorkshopMode>("draw");
   const afterLoad = useAfterLoad();
   const [type, setType] = useState<SetPieceType>("N");
@@ -589,7 +590,7 @@ function WorkshopEditor({
             {label}
           </b>
           <span className="hidden sm:inline">
-            {chess ? c.crumbNoteChess : c.crumbNote}
+            {shogi ? c.crumbNoteShogi : chess ? c.crumbNoteChess : c.crumbNote}
           </span>
         </p>
         <DoodleSegmented
@@ -624,9 +625,16 @@ function WorkshopEditor({
           options={[
             {
               value: "r",
-              label: chess ? c.whiteLook.value : c.redLook.value,
+              label: shogi
+                ? c.senteLook.value
+                : chess
+                  ? c.whiteLook.value
+                  : c.redLook.value,
             },
-            { value: "b", label: c.blackLook.value },
+            {
+              value: "b",
+              label: shogi ? c.goteLook.value : c.blackLook.value,
+            },
           ]}
         />
       </div>
@@ -839,7 +847,11 @@ function WorkshopEditor({
                     : strokes.length
                       ? drawnLabel(current)
                       : c.decor.classic}
-                {chess ? c.decor.sameLookChess : c.decor.sameLook}
+                {shogi
+                  ? c.decor.sameLookShogi
+                  : chess
+                    ? c.decor.sameLookChess
+                    : c.decor.sameLook}
               </span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">

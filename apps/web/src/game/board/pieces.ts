@@ -300,13 +300,14 @@ export class BoardPieces {
       disposeFigure(v.figure);
       v.figure = null;
     }
-    // Phase 1 Shogi uses classic pentagonal wedge pieces without 3D standee figures.
-    if (this.geo().variant === "shogi") return;
+    const variant = this.geo().variant;
     const design = designOf(this.designs[v.side], v.type);
     if (!design) return;
     v.figure = buildPieceFigure(design, v.side, {
       type: setPieceTypeOf(v.type) ?? undefined,
-      height: 1.2,
+      pieceType: v.type,
+      variant,
+      height: variant === "shogi" ? 0.98 : 1.2,
       thickness: 0.026,
       onUpdate: () => {
         this.hooks.changed();

@@ -401,7 +401,7 @@ describe("built-in character art", () => {
   it("FOREST_SET is the default and uses the characters everywhere", () => {
     expect(DEFAULT_SET).toBe(FOREST_SET);
     expect(Object.keys(FOREST_SET.pieces).sort()).toEqual(
-      ["A", "B", "C", "K", "N", "P", "Q", "R"].sort()
+      ["A", "B", "C", "G", "K", "L", "N", "P", "Q", "R", "S"].sort()
     );
     for (const d of Object.values(FOREST_SET.pieces))
       expect(builtinArtOf(d)).toEqual(forest);
@@ -427,10 +427,10 @@ describe("built-in character art", () => {
     }
   });
 
-  it("builds a built-in set from all 8 pieces of one character set", () => {
+  it("builds a built-in set from all 11 pieces of one character set", () => {
     const ocean = builtinSet("ocean");
     expect(Object.keys(ocean.pieces).sort()).toEqual(
-      ["A", "B", "C", "K", "N", "P", "Q", "R"].sort()
+      ["A", "B", "C", "G", "K", "L", "N", "P", "Q", "R", "S"].sort()
     );
     for (const d of Object.values(ocean.pieces))
       expect(builtinArtOf(d)).toEqual({ kind: "builtin", id: "ocean" });
@@ -629,9 +629,26 @@ describe("the queen slot (后, phase ⑥)", () => {
     return { pieces, anim: { ...DEFAULT_PIECE_ANIM } };
   };
 
-  it("has 8 slots; each game uses its own", () => {
-    expect(SET_PIECE_TYPES).toEqual(["K", "A", "B", "N", "R", "C", "P", "Q"]);
+  it("has 11 slots; each game uses its own", () => {
+    expect(SET_PIECE_TYPES).toEqual([
+      "K",
+      "A",
+      "B",
+      "N",
+      "R",
+      "C",
+      "P",
+      "Q",
+      "G",
+      "S",
+      "L",
+    ]);
     expect(setPieceTypeOf("Q")).toBe("Q");
+    expect(setPieceTypeOf("G")).toBe("G");
+    expect(setPieceTypeOf("S")).toBe("S");
+    expect(setPieceTypeOf("L")).toBe("L");
+    expect(setPieceTypeOf("+R")).toBe("R");
+    expect(setPieceTypeOf("+P")).toBe("P");
     expect(setPieceTypesOf("xiangqi")).toEqual([
       "K",
       "A",
@@ -642,6 +659,31 @@ describe("the queen slot (后, phase ⑥)", () => {
       "P",
     ]);
     expect(setPieceTypesOf("chess")).toEqual(["K", "Q", "R", "B", "N", "P"]);
+    expect(setPieceTypesOf("shogi")).toEqual([
+      "K",
+      "R",
+      "B",
+      "G",
+      "S",
+      "N",
+      "L",
+      "P",
+    ]);
+  });
+
+  it("derives G/S/L for built-in sets saved before Shogi slots existed and maps promoted pieces", () => {
+    const {
+      G: _g,
+      S: _s,
+      L: _l,
+      ...legacyPieces
+    } = builtinSet("forest").pieces;
+    const legacy = { pieces: legacyPieces, anim: { ...DEFAULT_PIECE_ANIM } };
+    expect(designOf(legacy, "G")).toEqual(builtinDesign("forest"));
+    expect(designOf(legacy, "S")).toEqual(builtinDesign("forest"));
+    expect(designOf(legacy, "L")).toEqual(builtinDesign("forest"));
+    expect(designOf(FOREST_SET, "+R")).toBe(FOREST_SET.pieces.R);
+    expect(designOf(FOREST_SET, "+P")).toBe(FOREST_SET.pieces.P);
   });
 
   it("built-in sets carry their queen", () => {

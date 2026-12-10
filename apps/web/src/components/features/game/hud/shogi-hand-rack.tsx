@@ -3,6 +3,7 @@ import { useIntlayer } from "react-intlayer";
 import { DoodleCard } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
 import { saveShogiFace } from "@/game/prefs";
+import { shogiStickerUrl } from "@/game/shogi-stickers";
 import { cn } from "@/lib/utils";
 import { ShogiPieceIcon, useShogiFaceStyle } from "../common/shogi-piece-icon";
 import { PAPER_INK } from "./layout";
@@ -17,6 +18,53 @@ const SHOGI_HAND_ORDER: readonly ShogiHandPieceType[] = [
   "P",
 ];
 
+function ShogiHandPieceThumb({
+  type,
+  side,
+  faceStyle,
+  classicOnly,
+  className,
+}: {
+  type: ShogiHandPieceType;
+  side: Side;
+  faceStyle: "kanji" | "intl";
+  classicOnly: boolean;
+  className: string;
+}) {
+  const url = !classicOnly ? shogiStickerUrl(type) : null;
+  if (!url) {
+    return (
+      <ShogiPieceIcon
+        className={className}
+        faceStyle={faceStyle}
+        side={side}
+        type={type}
+      />
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "relative inline-flex items-center justify-center rounded-md border-[1.5px] p-0.5 shadow-2xs",
+        side === "r"
+          ? "border-[#b53824]/75 bg-[#fffaf0]"
+          : "border-[#284785]/75 bg-[#edf4fc]",
+        className
+      )}
+      data-shogi-sticker-thumb={type}
+    >
+      <img
+        alt=""
+        aria-hidden="true"
+        className="size-full object-contain drop-shadow-[0_1px_0.5px_rgba(43,36,32,0.22)]"
+        decoding="async"
+        draggable={false}
+        src={url}
+      />
+    </span>
+  );
+}
+
 export interface ShogiHandRackProps {
   side: Side;
   hand: Readonly<Record<ShogiHandPieceType, number>>;
@@ -27,6 +75,8 @@ export interface ShogiHandRackProps {
   onSelect?: (piece: ShogiHandPieceType) => void;
   /** Show the kanji / international icons toggle button (shown on own rack). */
   showFaceToggle?: boolean;
+  /** Show classic kanji/intl faces instead of mini paper sticker thumbnails. */
+  classicOnly?: boolean;
   compact?: boolean;
   className?: string;
 }
@@ -44,6 +94,7 @@ export function ShogiHandRack({
   selected = null,
   onSelect,
   showFaceToggle = false,
+  classicOnly = false,
   compact = false,
   className,
 }: ShogiHandRackProps) {
@@ -99,7 +150,8 @@ export function ShogiHandRack({
                   title={words.piece(type)}
                   type="button"
                 >
-                  <ShogiPieceIcon
+                  <ShogiHandPieceThumb
+                    classicOnly={classicOnly}
                     className={interactive ? "size-9" : "size-7"}
                     faceStyle={faceStyle}
                     side={side}
@@ -186,7 +238,8 @@ export function ShogiHandRack({
                 title={words.piece(type)}
                 type="button"
               >
-                <ShogiPieceIcon
+                <ShogiHandPieceThumb
+                  classicOnly={classicOnly}
                   className={interactive ? "size-9" : "size-8"}
                   faceStyle={faceStyle}
                   side={side}

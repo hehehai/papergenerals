@@ -32,7 +32,7 @@ export function useSlotName() {
   const variant = useGameVariant();
   return useCallback(
     (t: SetPieceType) =>
-      variant === "chess"
+      variant === "chess" || variant === "shogi"
         ? words.piece(t)
         : words.locale === "zh"
           ? slotShortName(t)

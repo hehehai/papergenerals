@@ -22,7 +22,7 @@ type Text = { value: string };
 type SetText = {
   name: Text;
   hint: Text;
-  characters: Record<SetPieceType, Text>;
+  characters: Partial<Record<SetPieceType, Text>>;
 };
 
 export function usePieceSetText(): PieceSetText {

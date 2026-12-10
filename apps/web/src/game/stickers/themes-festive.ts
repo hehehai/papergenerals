@@ -51,6 +51,9 @@ const SIZE: Record<SetPieceType, number> = {
   C: 0.92,
   P: 0.84,
   Q: 1.04,
+  G: 0.96,
+  S: 0.96,
+  L: 0.92,
 };
 
 /** A prop held beside the body at chest height (`lift` in head widths). */

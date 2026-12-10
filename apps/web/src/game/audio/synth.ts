@@ -325,6 +325,9 @@ const DEFAULT_VOICES: Record<SetPieceType, VoiceFn> = {
   C: cannon,
   P: soldier,
   Q: queen,
+  G: bee,
+  S: queen,
+  L: cannon,
 };
 
 // ---------------------------------------------------------------- shared presets

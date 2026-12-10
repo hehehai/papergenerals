@@ -294,19 +294,19 @@ export function drawShogiPiece(
   ctx.translate(-50, -50);
 
   // 1. Pentagon body with soft paper shadow
-  ctx.beginPath();
+  const pentagon = new Path2D();
   for (let i = 0; i < SHOGI_KOMA_POLY.length; i++) {
     const [px, py] = SHOGI_KOMA_POLY[i]!;
-    if (i === 0) ctx.moveTo(px * 100, py * 100);
-    else ctx.lineTo(px * 100, py * 100);
+    if (i === 0) pentagon.moveTo(px * 100, py * 100);
+    else pentagon.lineTo(px * 100, py * 100);
   }
-  ctx.closePath();
+  pentagon.closePath();
   ctx.fillStyle = promoted ? pal.promotedFill : pal.fill;
-  ctx.fill();
+  ctx.fill(pentagon);
 
   // Warm wood-grain hint lines
   ctx.save();
-  ctx.clip();
+  ctx.clip(pentagon);
   ctx.strokeStyle = pal.border;
   ctx.globalAlpha = 0.08;
   ctx.lineWidth = 1.4;
@@ -318,12 +318,12 @@ export function drawShogiPiece(
   }
   ctx.restore();
 
-  // Outer & inner hand-drawn borders
-  ctx.strokeStyle = pal.border;
-  ctx.lineWidth = promoted ? 4.4 : 3.8;
+  // Outer & inner hand-drawn borders (promoted pieces glow with warm gold rim)
+  ctx.strokeStyle = promoted ? pal.crown : pal.border;
+  ctx.lineWidth = promoted ? 5.2 : 3.8;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  ctx.stroke();
+  ctx.stroke(pentagon);
 
   // Subtle inner rim
   ctx.beginPath();
@@ -334,8 +334,8 @@ export function drawShogiPiece(
   ctx.lineTo(22, 25);
   ctx.closePath();
   ctx.strokeStyle = promoted ? pal.promotedInk : pal.border;
-  ctx.globalAlpha = promoted ? 0.42 : 0.25;
-  ctx.lineWidth = 1.6;
+  ctx.globalAlpha = promoted ? 0.58 : 0.25;
+  ctx.lineWidth = promoted ? 2.1 : 1.6;
   ctx.stroke();
   ctx.globalAlpha = 1;
 

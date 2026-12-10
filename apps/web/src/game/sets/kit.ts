@@ -481,9 +481,11 @@ export interface CharacterAnchors {
  * characters) live in `sets.content.ts` so they are known before the set's
  * chunk loads, in the page's language.
  */
+export type CoreSetPieceType = "K" | "A" | "B" | "N" | "R" | "C" | "P" | "Q";
+
 export interface CharacterSetDef {
   id: BuiltinArtId;
-  bodies: Record<SetPieceType, Body>;
+  bodies: Record<CoreSetPieceType, Body> & Partial<Record<SetPieceType, Body>>;
   /** Custom side palettes (default `PAL`); red vs blue must stay obvious. */
   palette?: (side: Side) => Pal;
   /** Drawing box override (default `DEFAULT_BOX`), e.g. for wide characters. */
