@@ -149,9 +149,21 @@ export function IslandFrame({
 export const ISLAND_BUTTON =
   "dd-focus inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md border-[1.5px] border-[rgb(47_43_58/0.55)] bg-white/80 px-3.5 font-cute text-[1.0625rem] text-ink md:text-[1.125rem] transition-colors hover:bg-[#fff6d6] disabled:cursor-default disabled:opacity-45 disabled:hover:bg-white/80";
 
-/** The side to move in a FEN (both variants write it second: w / r / b). */
-export const fenTurn = (fen: string): Side =>
-  fen.trim().split(/\s+/)[1] === "b" ? "b" : "r";
+/**
+ * The side to move in a FEN / SFEN (written second):
+ * - Chess & Xiangqi: `w` / `r` = `"r"` (White / Red), `b` = `"b"` (Black).
+ * - Shogi SFEN: `b` = `"r"` (Sente / 先手), `w` = `"b"` (Gote / 后手).
+ */
+export const fenTurn = (fen: string, variant?: Variant): Side => {
+  const turn = fen.trim().split(/\s+/)[1];
+  return variant === "shogi"
+    ? turn === "w"
+      ? "b"
+      : "r"
+    : turn === "b"
+      ? "b"
+      : "r";
+};
 
 export interface ReplayControls {
   ply: number;
@@ -306,8 +318,7 @@ function useStartMessage(props: IslandProps): string {
   const c = useIntlayer("content-ui").island;
   if (props.mode.kind === "replay") return c.atStart.value;
   if (props.tapOnly) return c.hintTap.value;
-  const side =
-    c.sides[fenTurn(props.fen)][props.variant as "xiangqi" | "chess"].value;
+  const side = c.sides[fenTurn(props.fen, props.variant)][props.variant].value;
   return `${c.yourMove({ side }).value} ${c.hintTap.value}`;
 }
 
@@ -326,7 +337,7 @@ export function BoardIsland(props: IslandProps) {
             !props.noAi && {
               variant: props.variant,
               fen: props.fen,
-              side: fenTurn(props.fen),
+              side: fenTurn(props.fen, props.variant),
             }
           }
           kind={props.mode.kind}

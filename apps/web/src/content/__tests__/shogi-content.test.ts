@@ -11,6 +11,7 @@ import {
   toUsiMove,
 } from "@papergenerals/game";
 import { describe, expect, it } from "vite-plus/test";
+import { fenTurn } from "@/components/features/content/board-island";
 import { SHOGI_RULE_FIGURES, SHOGI_RULE_PUZZLES } from "../rules/shogi";
 
 describe("Shogi rules figures and puzzles", () => {
@@ -76,5 +77,24 @@ describe("Shogi rules figures and puzzles", () => {
     const res = game.play(unpromoted, game.turn);
     expect(res.ok).toBe(true);
     expect(game.over).toBe(false);
+  });
+
+  it("fenTurn maps Shogi SFEN b->Sente('r') and w->Gote('b') without breaking chess/xiangqi", () => {
+    for (const puzzle of SHOGI_RULE_PUZZLES) {
+      expect(fenTurn(puzzle.fen, "shogi")).toBe("r");
+    }
+    expect(fenTurn("4k4/9/9/9/9/9/9/9/4K4 w - 1", "shogi")).toBe("b");
+    expect(
+      fenTurn(
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "chess"
+      )
+    ).toBe("r");
+    expect(
+      fenTurn(
+        "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+        "chess"
+      )
+    ).toBe("b");
   });
 });
