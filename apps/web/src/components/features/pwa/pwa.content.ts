@@ -155,7 +155,11 @@ const pwaContent = {
         en: "This page needs the internet. But don’t worry — you can still play the computer and take lessons!",
         ja: "このページを開くにはインターネット接続が必要です。AI 対戦やルール学習はオフラインでも遊べます！",
       }),
-      ai: t({ zh: "和电脑下一盘", en: "Play the computer", ja: "AI と対局する" }),
+      ai: t({
+        zh: "和电脑下一盘",
+        en: "Play the computer",
+        ja: "AI と対局する",
+      }),
       learn: t({ zh: "去学下棋", en: "Learn to play", ja: "ルールを学ぶ" }),
       retry: t({ zh: "再试一次", en: "Try again", ja: "もう一度試す" }),
     },

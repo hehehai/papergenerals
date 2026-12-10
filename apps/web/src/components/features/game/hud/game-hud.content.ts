@@ -14,11 +14,19 @@ const gameHudContent = {
     },
     moves: {
       title: t({ zh: "棋谱", en: "Moves", ja: "棋譜" }),
-      empty: t({ zh: "还没有落子", en: "No moves yet", ja: "まだ指し手がありません" }),
+      empty: t({
+        zh: "还没有落子",
+        en: "No moves yet",
+        ja: "まだ指し手がありません",
+      }),
     },
     chat: {
       title: t({ zh: "聊天", en: "Chat", ja: "チャット" }),
-      empty: t({ zh: "打个招呼吧～", en: "Say hi~", ja: "あいさつしてみましょう〜" }),
+      empty: t({
+        zh: "打个招呼吧～",
+        en: "Say hi~",
+        ja: "あいさつしてみましょう〜",
+      }),
       spectatorTag: t({ zh: " · 观战", en: " · watching", ja: " · 観戦" }),
       /** The two channels of a room (docs/方案-观战.md §5.4). */
       tabGame: t({ zh: "对局", en: "Players", ja: "対局" }),
@@ -58,14 +66,26 @@ const gameHudContent = {
         hello: t({ zh: "你好！", en: "Hi!", ja: "こんにちは！" }),
         nice_move: t({ zh: "好棋！", en: "Nice move!", ja: "いい手ですね！" }),
         hurry: t({ zh: "快点吧～", en: "Hurry up~", ja: "そろそろかな〜" }),
-        rematch: t({ zh: "再来一局？", en: "Rematch?", ja: "もう一局どうですか？" }),
+        rematch: t({
+          zh: "再来一局？",
+          en: "Rematch?",
+          ja: "もう一局どうですか？",
+        }),
         haha: t({ zh: "哈哈", en: "Haha", ja: "あはは" }),
       },
     },
     check: t({ zh: "将军!", en: "Check!", ja: "王手！" }),
     checkHint: {
-      line1: t({ zh: "被将军时", en: "When you’re in check,", ja: "王手されたときは" }),
-      line2: t({ zh: "只有能解将的", en: "only moves that", ja: "王手を防げる" }),
+      line1: t({
+        zh: "被将军时",
+        en: "When you’re in check,",
+        ja: "王手されたときは",
+      }),
+      line2: t({
+        zh: "只有能解将的",
+        en: "only moves that",
+        ja: "王手を防げる",
+      }),
       line3: t({
         zh: "走法会亮起哦",
         en: "save your General light up",

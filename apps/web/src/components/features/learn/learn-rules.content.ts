@@ -194,7 +194,11 @@ const learnRulesContent = {
       ja: "図解つきの詳しいルール →",
     }),
     more: {
-      title: t({ zh: "还想多看一点", en: "Want more?", ja: "もっと学びたい方へ" }),
+      title: t({
+        zh: "还想多看一点",
+        en: "Want more?",
+        ja: "もっと学びたい方へ",
+      }),
       checkmates: t({
         zh: "象棋基本杀法：10 招，每招一道题",
         en: "10 basic xiangqi checkmates, each with a puzzle",

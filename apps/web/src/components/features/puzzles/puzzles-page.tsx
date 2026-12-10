@@ -47,12 +47,13 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
   const date = new Intl.DateTimeFormat(
     locale === "zh" ? "zh-CN" : locale === "ja" ? "ja-JP" : "en-US",
     {
-    timeZone: "UTC",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    weekday: "long",
-  }).format(new Date(`${daily.day}T00:00:00Z`));
+      timeZone: "UTC",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+    }
+  ).format(new Date(`${daily.day}T00:00:00Z`));
 
   const toc = [
     { id: "xiangqi", label: c.daily.xiangqi.value },

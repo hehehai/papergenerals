@@ -101,14 +101,11 @@ describe("routeLocale · no prefix (English is the default)", () => {
     ).toBe("/ja/about");
     // Untranslated English article with ja browser or ja cookie → 200 (no redirect loop)
     expect(
-      outcome(
-        req("/history-of-chess", { "accept-language": "ja-JP,ja;q=0.9" })
-      ).status
+      outcome(req("/history-of-chess", { "accept-language": "ja-JP,ja;q=0.9" }))
+        .status
     ).toBe("next");
     expect(
-      outcome(
-        req("/history-of-chess", { cookie: "INTLAYER_LOCALE=ja" })
-      ).status
+      outcome(req("/history-of-chess", { cookie: "INTLAYER_LOCALE=ja" })).status
     ).toBe("next");
     // Direct hit on /ja/<untranslated> → 302 back to English, cookie untouched
     expect(

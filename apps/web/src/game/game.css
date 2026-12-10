@@ -36,8 +36,7 @@
     "Zen Kurenaido", "Zen Kurenaido Ext", "Long Cang Glyphs", cursive;
   --pg-font-brush:
     "Yuji Syuku", "Yuji Syuku Ext", "Ma Shan Zheng Glyphs", serif;
-  --pg-font-cute:
-    "Yomogi", "Yomogi Ext", "ZCOOL KuaiLe Glyphs", sans-serif;
+  --pg-font-cute: "Yomogi", "Yomogi Ext", "ZCOOL KuaiLe Glyphs", sans-serif;
 }
 
 .pg-hand {

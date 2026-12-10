@@ -23,8 +23,9 @@ import { Paragraphs, Rich } from "../content/rich-text";
 import { H3, META, PROSE } from "../content/typography";
 
 /** The printables shown in a language: certificates and cheat sheets in that language only. */
-export function printablesFor(locale: "zh" | "en") {
-  return PRINTABLES.filter((p) => !p.lang || p.lang === locale);
+export function printablesFor(locale: "zh" | "en" | "ja") {
+  const effective = locale === "zh" ? "zh" : "en";
+  return PRINTABLES.filter((p) => !p.lang || p.lang === effective);
 }
 
 /** A printable's words: certificates share theirs across languages. */

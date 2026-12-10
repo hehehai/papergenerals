@@ -50,7 +50,11 @@ const learnContent = {
           ja: "続きから · ステップ {{n}} →",
         })
       ),
-      again: t({ zh: "再学一遍 →", en: "Learn it again →", ja: "もう一度学ぶ →" }),
+      again: t({
+        zh: "再学一遍 →",
+        en: "Learn it again →",
+        ja: "もう一度学ぶ →",
+      }),
       progress: insert(
         t({
           zh: "完成了 {{done}} / {{total}} 步",
@@ -136,7 +140,11 @@ const learnContent = {
       }),
       task: t({ zh: "任务", en: "Your task", ja: "ミッション" }),
       taskDone: t({ zh: "完成！", en: "Done!", ja: "クリア！" }),
-      watchAgain: t({ zh: "▶ 再看一遍", en: "▶ Watch again", ja: "▶ もう一度見る" }),
+      watchAgain: t({
+        zh: "▶ 再看一遍",
+        en: "▶ Watch again",
+        ja: "▶ もう一度見る",
+      }),
       /** The small link under a step to the content pages (step-more.ts). */
       more: {
         rules: t({
@@ -160,7 +168,11 @@ const learnContent = {
           ja: "📖 古譜の名局を見る：『橘中秘』棄馬局（13手で重砲詰め） →",
         }),
       },
-      startOver: t({ zh: "从头再来", en: "Start over", ja: "最初からやり直す" }),
+      startOver: t({
+        zh: "从头再来",
+        en: "Start over",
+        ja: "最初からやり直す",
+      }),
       startOverAsk: t({
         zh: "清空学习进度，从第一步重新开始？",
         en: "Clear your progress and start again from step 1?",

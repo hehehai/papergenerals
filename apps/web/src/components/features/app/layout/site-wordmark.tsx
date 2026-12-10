@@ -15,7 +15,10 @@ export function SiteWordmark({ className }: { className?: string }) {
         className="size-9 shrink-0 -rotate-6 transition-transform group-hover:rotate-6 motion-reduce:transition-none"
       />
       {locale !== "zh" ? (
-        <span className="whitespace-nowrap font-brush text-[1.4rem] leading-none sm:text-[1.625rem]">
+        <span
+          className="whitespace-nowrap font-brush text-[1.25rem] leading-none sm:text-[1.625rem]"
+          style={{ fontFamily: '"Caveat Brush", var(--dd-font-brush)' }}
+        >
           Paper <span className="text-crayon-red">G</span>enerals
         </span>
       ) : (

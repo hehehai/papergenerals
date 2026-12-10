@@ -36,7 +36,7 @@ export async function loadGameFonts(locale: CanvasLocale = "zh", words = "") {
     const ja = CANVAS_FONTS.ja;
     loads.push(
       load(ja.brush, "Paper Generals " + words),
-      load(ja.hand, words || "先手"),
+      load(ja.hand, words || "先手"), // i18n-keep: fallback sample char for JA canvas font preload
       load(ja.cute, "123456789abcdefghz" + words)
     );
   }

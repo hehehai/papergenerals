@@ -105,7 +105,10 @@ export function positionAfter(l: XiangqiLine, ply: number): string {
 const cache = new Map<string, string[]>();
 
 /** What the page writes for each ply of a line: 炮二平五 / C2.5. */
-export function xiangqiLabels(l: XiangqiLine, locale: "zh" | "en"): string[] {
+export function xiangqiLabels(
+  l: XiangqiLine,
+  locale: "zh" | "en" | "ja"
+): string[] {
   const key = `${l.moves}:${locale}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -121,7 +124,7 @@ export function xiangqiLabels(l: XiangqiLine, locale: "zh" | "en"): string[] {
 }
 
 /** A move written in a language from a position (a puzzle's answer). */
-export function moveLabel(fen: string, move: Move, locale: "zh" | "en") {
+export function moveLabel(fen: string, move: Move, locale: "zh" | "en" | "ja") {
   const { board } = boardFromFen(fen);
   return locale === "zh" ? notation(board, move) : wxfNotation(board, move);
 }

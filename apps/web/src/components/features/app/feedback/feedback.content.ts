@@ -16,7 +16,11 @@ const feedbackContent = {
     }),
     pagination: t({ zh: "翻页", en: "Pages", ja: "ページ移動" }),
     total: insert(
-      t({ zh: "共 {{count}} 条", en: "{{count}} in total", ja: "全{{count}}件" })
+      t({
+        zh: "共 {{count}} 条",
+        en: "{{count}} in total",
+        ja: "全{{count}}件",
+      })
     ),
     prev: t({ zh: "← 上一页", en: "← Previous", ja: "← 前へ" }),
     next: t({ zh: "下一页 →", en: "Next →", ja: "次へ →" }),

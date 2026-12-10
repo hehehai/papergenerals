@@ -35,7 +35,9 @@ export function requestLocale(
   const referer = headers.get("referer");
   if (referer) {
     try {
-      const prefix = /^\/(zh|ja|en)(?:\/|$)/.exec(new URL(referer).pathname)?.[1];
+      const prefix = /^\/(zh|ja|en)(?:\/|$)/.exec(
+        new URL(referer).pathname
+      )?.[1];
       if (isSiteLocale(prefix)) return prefix;
     } catch {
       // not a URL

@@ -51,7 +51,7 @@ export function huRonghuaMoves() {
 }
 
 /** Move labels for the interactive replay (Chinese notation for zh, WXF for en). */
-export function huRonghuaLabels(locale: "zh" | "en"): string[] {
+export function huRonghuaLabels(locale: "zh" | "en" | "ja"): string[] {
   const moves = huRonghuaMoves();
   const labels: string[] = [];
   let board = boardFromFen(XIANGQI_START_FEN).board;

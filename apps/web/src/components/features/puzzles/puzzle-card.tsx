@@ -130,7 +130,7 @@ export function PuzzleCard({
                 <p className="mt-1" data-testid="puzzle-answer">
                   {c.answerLabel}
                   {ui.colon}
-                  <strong>{view.answer[locale]}</strong>
+                  <strong>{view.answer[locale === "zh" ? "zh" : "en"]}</strong>
                 </p>
               </details>
             </div>
@@ -141,7 +141,7 @@ export function PuzzleCard({
           mode={{
             kind: "puzzle",
             solution: readPuzzle(variant, view).solution,
-            answer: view.answer[locale],
+            answer: view.answer[locale === "zh" ? "zh" : "en"],
             goal: view.level === 2 ? "material" : "mate",
           }}
           onAnswer={markAnswered}

@@ -44,7 +44,11 @@ const liveGamesContent = {
       ja: "このゲームの公開対局は現在ありません",
     }),
     createRoom: t({ zh: "开个房间", en: "Open a room", ja: "ルームを作る" }),
-    playAi: t({ zh: "和电脑下一盘", en: "Play the computer", ja: "AI対戦をする" }),
+    playAi: t({
+      zh: "和电脑下一盘",
+      en: "Play the computer",
+      ja: "AI対戦をする",
+    }),
     error: t({
       zh: "列表暂时打不开，过一会儿再试试",
       en: "Couldn't load the list — try again in a moment",

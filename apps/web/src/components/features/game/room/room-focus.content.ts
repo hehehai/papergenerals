@@ -105,8 +105,16 @@ const roomFocusContent = {
     },
     next: {
       sit: t({ zh: "坐下来下一盘", en: "Take the seat", ja: "席に着いて対局" }),
-      sitNow: t({ zh: "坐下来下棋", en: "Sit down and play", ja: "対局に参加" }),
-      watch: t({ zh: "继续看下一局", en: "Keep watching", ja: "次の対局も観戦" }),
+      sitNow: t({
+        zh: "坐下来下棋",
+        en: "Sit down and play",
+        ja: "対局に参加",
+      }),
+      watch: t({
+        zh: "继续看下一局",
+        en: "Keep watching",
+        ja: "次の対局も観戦",
+      }),
       waiting: t({
         zh: "等他们开始下一局…会自动接着看",
         en: "Waiting for the next game… you’ll watch it right here",

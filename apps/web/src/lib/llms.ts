@@ -811,7 +811,10 @@ export function llmsFullTxt(): string {
     "Pages:",
     "",
     ...SEO_PAGES.map(
-      (p) => `- ${pageLocales(p).map((l) => url(p.path, l)).join(" · ")}`
+      (p) =>
+        `- ${pageLocales(p)
+          .map((l) => url(p.path, l))
+          .join(" · ")}`
     ),
     "",
     "---",

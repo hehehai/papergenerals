@@ -51,8 +51,7 @@ export function browserLocale(
       };
     })
     .filter(
-      (e) =>
-        e.q > 0 && (e.lang === "zh" || e.lang === "ja" || e.lang === "en")
+      (e) => e.q > 0 && (e.lang === "zh" || e.lang === "ja" || e.lang === "en")
     )
     .sort((a, b) => b.q - a.q || a.index - b.index);
   const top = wanted[0]?.lang;

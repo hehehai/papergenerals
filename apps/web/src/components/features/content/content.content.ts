@@ -192,7 +192,11 @@ const contentUi = {
         ja: "あっと、ステイルメイトです！王手ではないのに相手が動けず引き分けになってしまいます。王手になる手を探しましょう！",
       }),
       /** 「试一试」防守 (/checkmates/chess/scholars-mate): the reader's move holds. */
-      defended: t({ zh: "防住了！", en: "Well defended!", ja: "しっかり守れました！" }),
+      defended: t({
+        zh: "防住了！",
+        en: "Well defended!",
+        ja: "しっかり守れました！",
+      }),
       rightPiece: t({
         zh: "对啦！吃到子了！",
         en: "Yes! You won a piece!",

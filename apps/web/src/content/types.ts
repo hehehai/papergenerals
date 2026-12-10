@@ -57,11 +57,11 @@ export const FIGURE_SIZE: Record<Variant, { width: number; height: number }> = {
 export const figureSrc = (
   id: string,
   variant: "chess" | "xiangqi",
-  locale: "zh" | "en"
+  locale: "zh" | "en" | "ja"
 ) =>
   variant === "chess"
     ? `/images/content/${id}.webp`
-    : `/images/content/${id}-${locale}.webp`;
+    : `/images/content/${id}-${locale === "zh" ? "zh" : "en"}.webp`;
 
 /**
  * What a diagram draws, as one string: its picture is up to date while

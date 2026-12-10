@@ -96,9 +96,7 @@ export function SiteFooter() {
             </FooterColumn>
             <FooterColumn title={c.footer.families.value}>
               <FooterLink to="/xiangqi-for-kids">{c.footer.kids}</FooterLink>
-              <FooterLink to="/chess-for-kids">
-                {c.footer.chessKids}
-              </FooterLink>
+              <FooterLink to="/chess-for-kids">{c.footer.chessKids}</FooterLink>
               <FooterLink to="/for-parents">{c.footer.parents}</FooterLink>
               <FooterLink to="/benefits-of-chess">
                 {c.footer.benefits}

@@ -93,7 +93,11 @@ const roomContent = {
         en: "← Back to lobby",
         ja: "← ロビーへ",
       }),
-      invite: t({ zh: "⇪ 邀请对手", en: "⇪ Invite opponent", ja: "⇪ 相手を招待" }),
+      invite: t({
+        zh: "⇪ 邀请对手",
+        en: "⇪ Invite opponent",
+        ja: "⇪ 相手を招待",
+      }),
       inviteWatch: t({
         zh: "👀 邀请观战",
         en: "👀 Invite to watch",
@@ -121,7 +125,11 @@ const roomContent = {
       ),
       stay: t({ zh: "继续下棋", en: "Keep playing", ja: "対局を続ける" }),
       away: t({ zh: "暂时离开", en: "Step away for now", ja: "一時離席する" }),
-      resign: t({ zh: "认输并离开", en: "Resign and leave", ja: "投了して退出" }),
+      resign: t({
+        zh: "认输并离开",
+        en: "Resign and leave",
+        ja: "投了して退出",
+      }),
       /** Before both moved (G1 phase 3): leaving only calls the game off. */
       textEarly: insert(
         t({
@@ -195,7 +203,11 @@ const roomContent = {
         ja: "この対局は勝率にカウントされません",
       }),
       why: {
-        void: t({ zh: "对局作废", en: "the game is void", ja: "無効試合のため" }),
+        void: t({
+          zh: "对局作废",
+          en: "the game is void",
+          ja: "無効試合のため",
+        }),
         guest: t({
           zh: "和游客的对局单独记",
           en: "games against guests are listed apart",
@@ -540,7 +552,11 @@ const roomContent = {
           ja: "{{name}} さんにもう一局を提案しました。返答待ち…",
         })
       ),
-      waiting: t({ zh: "等对方同意…", en: "Waiting for them…", ja: "相手の返答待ち…" }),
+      waiting: t({
+        zh: "等对方同意…",
+        en: "Waiting for them…",
+        ja: "相手の返答待ち…",
+      }),
       accept: t({
         zh: "对方想再来！接受",
         en: "They want more! Accept",
@@ -667,8 +683,16 @@ const roomContent = {
       }),
     },
     waiting: {
-      back: t({ zh: "← 返回大厅", en: "← Back to lobby", ja: "← ロビーに戻る" }),
-      titleHost: t({ zh: "创建房间", en: "Your room", ja: "ルームを作成しました" }),
+      back: t({
+        zh: "← 返回大厅",
+        en: "← Back to lobby",
+        ja: "← ロビーに戻る",
+      }),
+      titleHost: t({
+        zh: "创建房间",
+        en: "Your room",
+        ja: "ルームを作成しました",
+      }),
       titleGuest: t({
         zh: "等待开局",
         en: "Waiting to start",
@@ -690,22 +714,54 @@ const roomContent = {
         en: "Friends can also type the code on the home page",
         ja: "ホーム画面でルーム番号を入力しても参加できます",
       }),
-      scan1: t({ zh: "手机扫一扫", en: "Scan with a phone", ja: "スマホで読み取ると" }),
+      scan1: t({
+        zh: "手机扫一扫",
+        en: "Scan with a phone",
+        ja: "スマホで読み取ると",
+      }),
       scan2: t({ zh: "直接坐到", en: "to sit right", ja: "そのまま向かいの" }),
-      scan3: t({ zh: "对面的位置 ↙", en: "across from me ↙", ja: "席に着けます ↙" }),
-      noApp: t({ zh: "（不用下载 App）", en: "(no app needed)", ja: "（アプリ不要）" }),
+      scan3: t({
+        zh: "对面的位置 ↙",
+        en: "across from me ↙",
+        ja: "席に着けます ↙",
+      }),
+      noApp: t({
+        zh: "（不用下载 App）",
+        en: "(no app needed)",
+        ja: "（アプリ不要）",
+      }),
       linkLabel: t({ zh: "房间链接", en: "Room link", ja: "ルームのリンク" }),
       copy: t({ zh: "复制", en: "Copy", ja: "コピー" }),
       copied: t({ zh: "已复制 ✓", en: "Copied ✓", ja: "コピー済み ✓" }),
       systemShare: t({ zh: "系统分享", en: "Share", ja: "共有する" }),
       copyLink: t({ zh: "复制链接", en: "Copy link", ja: "リンクをコピー" }),
       saveQr: t({ zh: "保存二维码", en: "Save QR", ja: "QRを保存" }),
-      autoStart1: t({ zh: "对手一进房间，", en: "As soon as your", ja: "相手が入室すると" }),
-      autoStart2: t({ zh: "棋局就自动开始，", en: "opponent arrives, the", ja: "自動で対局スタート！" }),
-      autoStart3: t({ zh: "不用再点开始 ✈", en: "game starts by itself ✈", ja: "開始ボタンは不要です ✈" }),
-      waitingFoe: t({ zh: "等待对手", en: "Waiting for an opponent", ja: "対戦相手を待機中" }),
+      autoStart1: t({
+        zh: "对手一进房间，",
+        en: "As soon as your",
+        ja: "相手が入室すると",
+      }),
+      autoStart2: t({
+        zh: "棋局就自动开始，",
+        en: "opponent arrives, the",
+        ja: "自動で対局スタート！",
+      }),
+      autoStart3: t({
+        zh: "不用再点开始 ✈",
+        en: "game starts by itself ✈",
+        ja: "開始ボタンは不要です ✈",
+      }),
+      waitingFoe: t({
+        zh: "等待对手",
+        en: "Waiting for an opponent",
+        ja: "対戦相手を待機中",
+      }),
       watchers: t({ zh: "观众席", en: "Audience", ja: "観戦席" }),
-      inviteWatch: t({ zh: "邀请观战", en: "Invite to watch", ja: "観戦に招待" }),
+      inviteWatch: t({
+        zh: "邀请观战",
+        en: "Invite to watch",
+        ja: "観戦に招待",
+      }),
       versus: t({ zh: "对", en: "vs", ja: "対" }),
       cancel: t({ zh: "取消房间", en: "Close room", ja: "ルームを閉じる" }),
       lobby: t({ zh: "回大厅", en: "Lobby", ja: "ロビーへ" }),
@@ -756,7 +812,11 @@ const roomContent = {
         ja: "相手の参加を待っています…",
       }),
       empty: insert(
-        t({ zh: "{{side}} · 空位", en: "{{side}} · empty", ja: "{{side}} · 空席" })
+        t({
+          zh: "{{side}} · 空位",
+          en: "{{side}} · empty",
+          ja: "{{side}} · 空席",
+        })
       ),
       linkCopied: t({
         zh: "链接已复制 ✓",
@@ -812,7 +872,11 @@ const roomContent = {
         en: "Nobody else gets in once both seats are taken",
         ja: "2人そろった後は観戦できません",
       }),
-      emotes: t({ zh: "观众贴图", en: "Spectator stickers", ja: "観戦スタンプ" }),
+      emotes: t({
+        zh: "观众贴图",
+        en: "Spectator stickers",
+        ja: "観戦スタンプ",
+      }),
       emotesOn: t({
         zh: "观众可以发贴图",
         en: "Spectators can send stickers",

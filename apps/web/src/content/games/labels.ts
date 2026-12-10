@@ -26,7 +26,10 @@ export const gamePlies = (game: FamousGame) =>
 const cache = new Map<string, string[]>();
 
 /** What the move list shows for every ply, in a language. */
-export function gameLabels(game: FamousGame, locale: "zh" | "en"): string[] {
+export function gameLabels(
+  game: FamousGame,
+  locale: "zh" | "en" | "ja"
+): string[] {
   if (game.variant === "chess") return game.san;
   const key = `${game.slug}:${locale}`;
   const hit = cache.get(key);
@@ -51,7 +54,7 @@ export function gameLabels(game: FamousGame, locale: "zh" | "en"): string[] {
 export function puzzleAnswer(
   game: FamousGame,
   puzzle: GamePuzzle,
-  locale: "zh" | "en"
+  locale: "zh" | "en" | "ja"
 ): { played: string[]; past: string[] } {
   const labels = gameLabels(game, locale);
   const played = labels.slice(puzzle.ply, puzzle.ply + puzzle.solution.length);

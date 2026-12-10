@@ -66,7 +66,11 @@ const faqPageContent = {
             }),
           },
           {
-            question: t({ zh: "要花钱吗？", en: "Is it free?", ja: "無料で使えますか？" }),
+            question: t({
+              zh: "要花钱吗？",
+              en: "Is it free?",
+              ja: "無料で使えますか？",
+            }),
             answer: t({
               zh: "不用花钱。和朋友下棋、人机对战、新手教程、棋子工坊都是免费的。只有「AI 润色」（让 AI 照着你画的线稿重新画一张彩铅插画）需要登录，并且每天有次数限制。",
               en: "Yes. Playing friends, playing the computer, the lessons and the Workshop are all free. Only “AI touch-up” (AI redraws your sketch as a colored-pencil picture) needs an account and has a daily limit.",

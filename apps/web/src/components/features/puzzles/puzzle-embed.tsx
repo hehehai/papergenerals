@@ -105,7 +105,7 @@ export function PuzzleEmbed({
             mode={{
               kind: "puzzle",
               solution: readPuzzle(variant, puzzle).solution,
-              answer: puzzle.answer[locale],
+              answer: puzzle.answer[locale === "zh" ? "zh" : "en"],
               goal: puzzle.level === 2 ? "material" : "mate",
             }}
             newTab

@@ -17,7 +17,7 @@ const SITE_NAME: Record<AppLocale, string> = {
 const DEFAULT_TITLE: Record<AppLocale, string> = {
   zh: `${site.nameZh} · ${site.siteName}`,
   en: `${site.name} · ${site.nameZh}`,
-  ja: `${site.nameJa} · チェス＆シャンチー`,
+  ja: `${site.nameJa} · チェス＆シャンチー`, // i18n-keep: default JA title fallback
 };
 const DEFAULT_DESCRIPTION: Record<AppLocale, string> = {
   zh: site.descriptionZh,
@@ -206,12 +206,12 @@ function hreflangLinks(path: string): LinkTag[] {
  * language, `head` stays synchronous.)
  */
 export function metaOf(dictionary: {
-  meta: { title: string; description?: string; ogAlt?: string };
+  meta: { title?: string; description?: string; ogAlt?: string };
 }) {
   // Plain strings: loader data is serialized into the page.
   const { title, description, ogAlt } = dictionary.meta;
   return {
-    title: String(title),
+    title: title === undefined ? undefined : String(title),
     description: description === undefined ? undefined : String(description),
     ogAlt: ogAlt === undefined ? undefined : String(ogAlt),
   };

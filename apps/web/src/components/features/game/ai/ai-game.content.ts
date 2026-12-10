@@ -184,7 +184,11 @@ const aiGameContent = {
         en: "This game is saved: switch games or leave, and come back to it anytime.",
         ja: "この対局は自動保存されます。別のゲームに切り替えたりページを閉じても、いつでも続きから遊べます。",
       }),
-      restart: t({ zh: "↻ 重新开始", en: "↻ Start over", ja: "↻ 最初からやり直す" }),
+      restart: t({
+        zh: "↻ 重新开始",
+        en: "↻ Start over",
+        ja: "↻ 最初からやり直す",
+      }),
       restartHint: insert(
         t({
           zh: "{{variant}} · 同样的设置马上再来一盘",
@@ -230,13 +234,21 @@ const aiGameContent = {
           ja: "または新しく{{variant}}を始める（途中の対局は上書き）",
         })
       ),
-      more: t({ zh: "⚙ 更多设置…", en: "⚙ More settings…", ja: "⚙ 詳しい設定…" }),
+      more: t({
+        zh: "⚙ 更多设置…",
+        en: "⚙ More settings…",
+        ja: "⚙ 詳しい設定…",
+      }),
       moreHint: t({
         zh: "回到设置页：棋种、难度、执子、计时",
         en: "Back to setup: game, level, side, clock",
         ja: "設定画面に戻る（ゲーム・強さ・手番・持ち時間）",
       }),
-      end: t({ zh: "✕ 结束这一盘", en: "✕ End this game", ja: "✕ この対局を終了" }),
+      end: t({
+        zh: "✕ 结束这一盘",
+        en: "✕ End this game",
+        ja: "✕ この対局を終了",
+      }),
       endHint: t({
         zh: "不下了：这盘不保存，回到设置页",
         en: "Stop here: this game isn’t kept, back to setup",
@@ -313,7 +325,11 @@ const aiGameContent = {
       ),
     },
     setup: {
-      back: t({ zh: "← 返回大厅", en: "← Back to lobby", ja: "← ロビーに戻る" }),
+      back: t({
+        zh: "← 返回大厅",
+        en: "← Back to lobby",
+        ja: "← ロビーに戻る",
+      }),
       title: t({ zh: "人机对战", en: "vs Computer", ja: "AI対戦" }),
       sub: t({
         zh: "和纸上的小电脑杀一盘，随时悔棋、要提示",
@@ -321,7 +337,11 @@ const aiGameContent = {
         ja: "紙の盤面でAIと気軽に対局。待ったやヒントもいつでも使えます",
       }),
       youAs: insert(
-        t({ zh: "你 · {{side}}", en: "You · {{side}}", ja: "あなた · {{side}}" })
+        t({
+          zh: "你 · {{side}}",
+          en: "You · {{side}}",
+          ja: "あなた · {{side}}",
+        })
       ),
       random: t({ zh: "随机", en: "Random", ja: "おまかせ" }),
       computerAs: insert(

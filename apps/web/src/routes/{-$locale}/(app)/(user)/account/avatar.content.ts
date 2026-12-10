@@ -4,7 +4,9 @@ import { type Dictionary, t } from "intlayer";
 const accountAvatarPageContent = {
   key: "account-avatar-page",
   content: {
-    meta: { title: t({ zh: "换头像", en: "Change avatar", ja: "アバター変更" }) },
+    meta: {
+      title: t({ zh: "换头像", en: "Change avatar", ja: "アバター変更" }),
+    },
     eyebrow: t({ zh: "账号", en: "Account", ja: "アカウント" }),
     title: t({ zh: "换头像", en: "Change avatar", ja: "アバター変更" }),
     description: t({

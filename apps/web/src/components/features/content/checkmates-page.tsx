@@ -16,12 +16,12 @@ import { Paragraphs, Rich } from "./rich-text";
 import { H3, PROSE_SM, SUMMARY } from "./typography";
 
 /** The answer of a pattern's puzzle as the page's language writes it. */
-function answerOf(fen: string, locale: "zh" | "en", index: number) {
+function answerOf(fen: string, locale: "zh" | "en" | "ja", index: number) {
   const m = XIANGQI_MATES[index]!;
   const { board } = boardFromFen(fen);
-  return locale === "en"
-    ? wxfNotation(board, m.solution)
-    : notation(board, m.solution);
+  return locale === "zh"
+    ? notation(board, m.solution)
+    : wxfNotation(board, m.solution);
 }
 
 export function CheckmatesXiangqiPage() {

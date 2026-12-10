@@ -13,11 +13,12 @@ import { type IntlayerConfig, Locales } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.CHINESE, Locales.JAPANESE],
+    requiredLocales: [Locales.ENGLISH, Locales.CHINESE],
     defaultLocale: Locales.ENGLISH,
     // Phase 1 ships Japanese for core app UI + selected pages while keeping
-    // untranslated long-form articles EN/ZH only. `scripts/check-i18n.mjs`
-    // enforces 100% EN/ZH coverage across all dictionaries and 100% JA
-    // coverage across all Phase 1 dictionaries.
+    // untranslated long-form articles EN/ZH only. `requiredLocales` keeps
+    // EN/ZH mandatory in TypeScript, and `scripts/check-i18n.mjs` enforces
+    // 100% JA coverage across all 68 Phase 1 dictionaries.
     strictMode: "inclusive",
   },
   routing: {

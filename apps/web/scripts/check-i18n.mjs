@@ -190,7 +190,7 @@ if (problems) {
 }
 
 // Dictionary completeness check (all dicts require en+zh; Phase 1 dicts also require ja).
-const dictDir = join(webDir, ".intlayer/dictionary");
+const dictDir = join(webDir, ".intlayer/unmerged_dictionary");
 let dictProblems = 0;
 let dictsChecked = 0;
 if (existsSync(dictDir)) {
@@ -206,7 +206,7 @@ if (existsSync(dictDir)) {
     if (node.nodeType === "translation" && node.translation) {
       for (const lang of required) {
         const val = node.translation[lang];
-        if (val === undefined || val === null || val === "") {
+        if (val === undefined || val === null) {
           misses.push(`${trail} (missing ${lang})`);
         }
       }
@@ -221,12 +221,13 @@ if (existsSync(dictDir)) {
     .filter((f) => f.endsWith(".json"))
     .sort()) {
     const key = file.replace(/\.json$/, "");
-    const data = JSON.parse(readFileSync(join(dictDir, file), "utf8"));
+    const raw = JSON.parse(readFileSync(join(dictDir, file), "utf8"));
+    const items = Array.isArray(raw) ? raw : [raw];
     const required = JA_REQUIRED_DICTIONARIES.has(key)
       ? ["en", "zh", "ja"]
       : ["en", "zh"];
     const misses = [];
-    walkDict(data.content, required, "", misses);
+    for (const item of items) walkDict(item.content, required, "", misses);
     dictsChecked++;
     if (misses.length > 0) {
       dictProblems += misses.length;

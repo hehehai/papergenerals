@@ -25,7 +25,11 @@ const siteLayoutContent = {
     },
     signIn: t({ zh: "登录", en: "Log in", ja: "ログイン" }),
     signUp: t({ zh: "免费注册", en: "Sign up", ja: "無料登録" }),
-    mainNav: t({ zh: "主导航", en: "Main navigation", ja: "メインナビゲーション" }),
+    mainNav: t({
+      zh: "主导航",
+      en: "Main navigation",
+      ja: "メインナビゲーション",
+    }),
     mobile: {
       open: t({ zh: "打开导航", en: "Open menu", ja: "メニューを開く" }),
       nav: t({ zh: "移动端导航", en: "Menu", ja: "メニュー" }),

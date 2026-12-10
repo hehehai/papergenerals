@@ -35,7 +35,7 @@ const PATH = "/players/xiangqi-masters";
 function formatPuzzleAnswer(
   fen: string,
   solution: (typeof MASTER_PUZZLES)[number]["solution"],
-  locale: "zh" | "en"
+  locale: "zh" | "en" | "ja"
 ): string {
   let board = boardFromFen(fen).board;
   const parts: string[] = [];

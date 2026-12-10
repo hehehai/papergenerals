@@ -49,7 +49,9 @@ const accountOverviewContent = {
       }),
       loading: t({ zh: "读取中…", en: "Loading…", ja: "読み込み中…" }),
       recent: t({ zh: "最近几局", en: "Recent games", ja: "最近の対局" }),
-      vs: insert(t({ zh: "对 {{name}}", en: "vs {{name}}", ja: "対 {{name}}" })),
+      vs: insert(
+        t({ zh: "对 {{name}}", en: "vs {{name}}", ja: "対 {{name}}" })
+      ),
       win: t({ zh: "胜", en: "Won", ja: "勝" }),
       lose: t({ zh: "负", en: "Lost", ja: "敗" }),
       draw: t({ zh: "和", en: "Draw", ja: "分" }),

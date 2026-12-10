@@ -35,7 +35,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
   const c = useIntlayer("site-layout");
   return (
     <header className="sticky top-0 z-40 w-full bg-[rgb(250_246_236/0.9)] pt-[env(safe-area-inset-top)] backdrop-blur-[3px]">
-      <div className="container mx-auto flex min-h-16 max-w-7xl items-center gap-x-3 px-4 sm:gap-x-6 lg:gap-x-10">
+      <div className="container mx-auto flex min-h-16 max-w-7xl items-center gap-x-2 px-3 sm:gap-x-6 sm:px-4 lg:gap-x-10">
         <LocalizedLink
           aria-label={c.siteName.value}
           className="group dd-focus flex min-w-0 shrink-0 items-center"

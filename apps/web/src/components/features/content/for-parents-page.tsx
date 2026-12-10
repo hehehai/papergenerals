@@ -13,8 +13,8 @@ import { CAPTION, H4, PROSE } from "./typography";
 
 /** The room options screenshot (2× pixels). */
 export const ROOM_SHOT = { width: 400, height: 560 };
-export const roomShotSrc = (locale: "zh" | "en") =>
-  `/images/guides/create-room-${locale}.webp`;
+export const roomShotSrc = (locale: "zh" | "en" | "ja") =>
+  `/images/guides/create-room-${locale === "zh" ? "zh" : "en"}.webp`;
 
 export function ForParentsPage() {
   const c = useIntlayer("for-parents-page");

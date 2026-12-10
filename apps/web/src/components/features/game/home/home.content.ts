@@ -52,7 +52,11 @@ const homeContent = {
       en: "Grab a notebook, beat a friend",
       ja: "ノートを開いて、友達と一局指そう",
     }),
-    startPlaying: t({ zh: "开始下棋", en: "Start playing", ja: "対局をはじめる" }),
+    startPlaying: t({
+      zh: "开始下棋",
+      en: "Start playing",
+      ja: "対局をはじめる",
+    }),
     /** 「纸上谈兵是什么？」 (the rest of it: `home-page`). */
     facts: {
       title: t({
@@ -198,7 +202,11 @@ const homeContent = {
         en: "Join with a code",
         ja: "ルーム番号で入る",
       }),
-      hint: t({ zh: "朋友发来的", en: "From a friend", ja: "友達からもらった番号" }),
+      hint: t({
+        zh: "朋友发来的",
+        en: "From a friend",
+        ja: "友達からもらった番号",
+      }),
       title: t({ zh: "加入房间", en: "Join a room", ja: "ルームに入る" }),
       aside: t({
         zh: "链接里 /r/ 后面那几位",
@@ -215,7 +223,11 @@ const homeContent = {
       }),
     },
     player: {
-      changeAvatar: t({ zh: "换头像", en: "Change avatar", ja: "アバター変更" }),
+      changeAvatar: t({
+        zh: "换头像",
+        en: "Change avatar",
+        ja: "アバター変更",
+      }),
       changeAvatarLink: t({
         zh: "换个头像 ✎",
         en: "New avatar ✎",

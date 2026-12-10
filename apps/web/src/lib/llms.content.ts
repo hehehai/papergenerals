@@ -5,7 +5,11 @@ const llmsContent = {
   key: "llms",
   content: {
     colon: t({ zh: "：", en: ": ", ja: "：" }),
-    madeBy: t({ zh: "作者的主页", en: "The author’s page", ja: "制作者ページ" }),
+    madeBy: t({
+      zh: "作者的主页",
+      en: "The author’s page",
+      ja: "制作者ページ",
+    }),
     email: t({
       zh: "联系邮箱（删除数据、安全问题、授权等）",
       en: "Contact email (data deletion, safety, permissions and more)",
@@ -35,16 +39,28 @@ const llmsContent = {
       en: "Frequently asked questions",
       ja: "よくある質問",
     }),
-    pieces: t({ zh: "棋子怎么走", en: "How the pieces move", ja: "駒の動かし方" }),
+    pieces: t({
+      zh: "棋子怎么走",
+      en: "How the pieces move",
+      ja: "駒の動かし方",
+    }),
     win: t({ zh: "怎么算赢", en: "How to win", ja: "勝ち方" }),
-    guides: t({ zh: "规则和杀法", en: "Rules and checkmates", ja: "ルールと詰み" }),
+    guides: t({
+      zh: "规则和杀法",
+      en: "Rules and checkmates",
+      ja: "ルールと詰み",
+    }),
     famous: t({ zh: "名局", en: "Famous games", ja: "名局" }),
     families: t({
       zh: "家长和老师",
       en: "For parents and teachers",
       ja: "保護者・先生の方へ",
     }),
-    files: t({ zh: "可以下载的文件", en: "Files to download", ja: "ダウンロード資料" }),
+    files: t({
+      zh: "可以下载的文件",
+      en: "Files to download",
+      ja: "ダウンロード資料",
+    }),
     articles: t({
       zh: "文章：规则、杀法、名局、家长和老师（全文）",
       en: "Articles: rules, checkmates, famous games, parents and teachers (full text)",
