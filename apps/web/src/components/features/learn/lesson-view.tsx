@@ -61,6 +61,7 @@ export function LessonPage({
   const entry = known ? COURSES[variant] : undefined;
   if (!entry) return <NotAvailable />;
   if (variant === "chess") return <ChessLessons entry={entry} step={step} />;
+  if (variant === "shogi") return <ShogiLessons entry={entry} step={step} />;
   return <XiangqiLessons entry={entry} step={step} />;
 }
 
@@ -80,6 +81,13 @@ function XiangqiLessons({
 /** 国际象棋: its dictionary. */
 function ChessLessons({ entry, step }: { entry: CourseEntry; step?: string }) {
   const raw = useIntlayer("learn-chess");
+  const text = useMemo(() => courseText(raw), [raw]);
+  return <LessonView entry={entry} stepParam={step} text={text} />;
+}
+
+/** 日本将棋: its dictionary. */
+function ShogiLessons({ entry, step }: { entry: CourseEntry; step?: string }) {
+  const raw = useIntlayer("learn-shogi");
   const text = useMemo(() => courseText(raw), [raw]);
   return <LessonView entry={entry} stepParam={step} text={text} />;
 }
@@ -249,22 +257,28 @@ function LessonView({
             >
               {l.openSteps}
             </DoodleButton>
-            <DoodleButton
-              aria-pressed={!prefs.classic}
-              data-testid="lesson-pieces"
-              onClick={() => setPrefs({ ...prefs, classic: !prefs.classic })}
-              size="xs"
-              title={l.pieces.value}
-            >
-              {prefs.classic ? l.piecesClassic : l.piecesFigures}
-            </DoodleButton>
+            {variant !== "shogi" && (
+              <DoodleButton
+                aria-pressed={!prefs.classic}
+                data-testid="lesson-pieces"
+                onClick={() => setPrefs({ ...prefs, classic: !prefs.classic })}
+                size="xs"
+                title={l.pieces.value}
+              >
+                {prefs.classic ? l.piecesClassic : l.piecesFigures}
+              </DoodleButton>
+            )}
           </div>
         </div>
         {(drawerReady || stepsOpen) && (
           <Suspense fallback={null}>
             <LessonStepsDrawer
               description={
-                variant === "chess" ? l.courseName.chess : l.courseName.xiangqi
+                variant === "chess"
+                  ? l.courseName.chess
+                  : variant === "shogi"
+                    ? l.courseName.shogi
+                    : l.courseName.xiangqi
               }
               onOpenChange={setStepsOpen}
               open={stepsOpen}

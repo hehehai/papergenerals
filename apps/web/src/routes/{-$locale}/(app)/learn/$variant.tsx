@@ -27,7 +27,8 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/$variant")({
       });
     const variant = params.variant;
     const c = getIntlayer("learn-page", locale);
-    const page = variant === "chess" ? c.chess : c.xiangqi;
+    const page =
+      variant === "chess" ? c.chess : variant === "shogi" ? c.shogi : c.xiangqi;
     const path = `/learn/${variant}`;
     return {
       ...createPageMeta({
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/{-$locale}/(app)/learn/$variant")({
       }),
       scripts: [
         jsonLdScript([
-          courseSchema(variant === "shogi" ? "chess" : variant, locale, {
+          courseSchema(variant, locale, {
             name: String(page.title),
             description: String(page.description),
           }),

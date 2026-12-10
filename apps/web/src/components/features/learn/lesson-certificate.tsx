@@ -32,7 +32,8 @@ export function LessonCertificate({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [draft, setDraft] = useState(name);
   const shown = draft.trim() || c.defaultName.value;
-  const course = variant === "chess" ? c.chess : c.xiangqi;
+  const course =
+    variant === "chess" ? c.chess : variant === "shogi" ? c.shogi : c.xiangqi;
   const body = course.body({ name: shown }).value;
   const words = {
     title: c.title.value,

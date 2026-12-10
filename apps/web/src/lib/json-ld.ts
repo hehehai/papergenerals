@@ -185,7 +185,7 @@ export interface CourseTexts {
 
 /** A beginner course (/learn, /learn/<game>). */
 export function courseSchema(
-  variant: "xiangqi" | "chess",
+  variant: "xiangqi" | "chess" | "shogi",
   locale: AppLocale,
   t: CourseTexts
 ): Schema {
@@ -198,7 +198,8 @@ export function courseSchema(
     description: t.description,
     url,
     inLanguage: IN_LANGUAGE[locale],
-    availableLanguage: ["zh-CN", "en"],
+    availableLanguage:
+      variant === "shogi" ? ["zh-CN", "en", "ja"] : ["zh-CN", "en"],
     ...(t.teaches && { teaches: t.teaches }),
     educationalLevel: "Beginner",
     isAccessibleForFree: true,

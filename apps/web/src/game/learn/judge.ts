@@ -19,11 +19,17 @@ import type { LessonStep, PracticeGoal, PracticeStep, QuizStep } from "./types";
 // (moved to game/why-illegal.ts: the content pages' puzzles use it too)
 export { whyIllegal };
 
-/** The same squares (a goal's move matches whatever piece a pawn promotes to). */
-const sameFromTo = (a: Move, b: Move) =>
-  (a.from === null
-    ? b.from === null && a.drop === b.drop
-    : b.from !== null && sameSquare(a.from, b.from)) && sameSquare(a.to, b.to);
+/**
+ * The same squares (chess goals match any pawn promotion piece; shogi goals
+ * with an explicit `promote` boolean require matching promotion choice).
+ */
+const sameFromTo = (goalMove: Move, played: Move) =>
+  (goalMove.from === null
+    ? played.from === null && goalMove.drop === played.drop
+    : played.from !== null && sameSquare(goalMove.from, played.from)) &&
+  sameSquare(goalMove.to, played.to) &&
+  (goalMove.promote === undefined ||
+    Boolean(goalMove.promote) === Boolean(played.promote));
 
 /** A step's game after `moves` from its position. */
 export const stepGame = (
@@ -75,9 +81,12 @@ export function judgePractice(
   const illegal = whyIllegal(variant, game, move);
   if (illegal) return { ok: false, reason: illegal };
   const goal = step.stages[stage]!.goal;
-  // A promotion without its piece (the page always asks): a queen.
+  // A chess promotion without its piece (the page always asks): a queen.
   const played: Move =
-    move.from && !move.promotion && game.needsPromotion(move.from, move.to)
+    variant === "chess" &&
+    move.from &&
+    !move.promotion &&
+    game.needsPromotion(move.from, move.to)
       ? { ...move, promotion: "Q" }
       : move;
   const after = gameFromMoves(variant, [...game.moves, played], step.fen);

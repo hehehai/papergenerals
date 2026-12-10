@@ -15,13 +15,19 @@ export function LearnRules() {
   const c = useIntlayer("learn-rules");
   const page = useIntlayer("learn-page");
   const locale = toLocale(useLocale().locale);
-  const course = (variant: "xiangqi" | "chess") => {
-    const meta = variant === "chess" ? page.chess : page.xiangqi;
-    const rules = variant === "chess" ? c.chess : c.xiangqi;
+  const course = (variant: "xiangqi" | "chess" | "shogi") => {
+    const meta =
+      variant === "chess"
+        ? page.chess
+        : variant === "shogi"
+          ? page.shogi
+          : page.xiangqi;
+    const rules =
+      variant === "chess" ? c.chess : variant === "xiangqi" ? c.xiangqi : null;
     return courseSchema(variant, locale, {
       name: meta.title.value,
       description: meta.description.value,
-      teaches: rules.pieces.map((p) => p.name.value),
+      ...(rules ? { teaches: rules.pieces.map((p) => p.name.value) } : {}),
     });
   };
   return (
@@ -31,8 +37,14 @@ export function LearnRules() {
       data-testid="learn-rules"
       id="rules"
     >
-      {/* The two courses (cards above), what they teach from the rules below. */}
-      <JsonLd data={courseListSchema([course("chess"), course("xiangqi")])} />
+      {/* The three courses (cards above), what they teach from the rules below. */}
+      <JsonLd
+        data={courseListSchema([
+          course("chess"),
+          course("xiangqi"),
+          course("shogi"),
+        ])}
+      />
       <h2
         className="font-brush text-[34px] leading-tight text-ink sm:text-[42px]"
         id="learn-rules-title"

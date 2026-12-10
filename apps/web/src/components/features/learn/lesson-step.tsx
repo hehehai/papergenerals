@@ -16,8 +16,12 @@ import { LocalizedLink } from "@/components/i18n/localized-link";
 import type { LessonStep as Step } from "@/game/learn/types";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import { PromotionPicker } from "../game/board/promotion-picker";
+import {
+  PromotionPicker,
+  ShogiPromotionPicker,
+} from "../game/board/promotion-picker";
 import { SoundButton } from "../game/common/sound-settings";
+import { ShogiHandRack } from "../game/hud/shogi-hand-rack";
 import type { LessonContext } from "./lesson-context";
 import { stepMore } from "./step-more";
 import { useGroupNames } from "./lesson-steps";
@@ -54,6 +58,12 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
     thinking,
     promo,
     setPromo,
+    shogiPromo,
+    setShogiPromo,
+    pickShogiPromotion,
+    selectedDrop,
+    selectDrop,
+    shogiHands,
     batch,
     say,
     showHint,
@@ -251,6 +261,8 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
                 <DoodleLoader delay={false} label={l.thinking.value} />
               ) : variant === "chess" ? (
                 l.yourMoveWhite
+              ) : variant === "shogi" ? (
+                l.yourMoveSente
               ) : (
                 l.yourMove
               )}
@@ -398,6 +410,41 @@ export function LessonStep({ ctx, step }: { ctx: LessonContext; step: Step }) {
             onPick={pickPromotion}
             side={game.turn}
           />,
+          ctx.boardEl
+        )}
+      {shogiPromo &&
+        ctx.boardEl &&
+        createPortal(
+          <ShogiPromotionPicker
+            compact={!wide}
+            onCancel={() => setShogiPromo(null)}
+            onPick={pickShogiPromotion}
+            pieceType={shogiPromo.pieceType}
+            side={game.turn}
+          />,
+          ctx.boardEl
+        )}
+      {variant === "shogi" &&
+        shogiHands &&
+        ctx.boardEl &&
+        createPortal(
+          <div className="pointer-events-none absolute inset-x-2 bottom-2 z-20 flex items-end justify-between gap-2">
+            <ShogiHandRack
+              compact={!wide}
+              hand={shogiHands.r}
+              interactive={
+                !busy &&
+                !done &&
+                !result &&
+                step.kind !== "explain" &&
+                step.kind !== "quiz"
+              }
+              onSelect={(piece) => selectDrop(piece)}
+              selected={selectedDrop}
+              showFaceToggle
+              side="r"
+            />
+          </div>,
           ctx.boardEl
         )}
       {certOpen && ctx.progress.graduated && (

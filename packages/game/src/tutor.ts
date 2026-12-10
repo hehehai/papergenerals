@@ -6,6 +6,8 @@
  */
 import type { Move, Square } from "./board";
 import type { VariantGame } from "./game";
+import { ShogiGame } from "./shogi/game";
+import { legalShogiMoves } from "./shogi/rules";
 import { gameFromMoves } from "./variant-rules";
 import type { Variant } from "./variant";
 
@@ -19,8 +21,11 @@ export interface TutorOptions {
   care?: number;
 }
 
-/** Every legal move of the side to move (chess pawns promote to a queen). */
+/** Every legal move of the side to move (chess pawns promote to a queen; shogi includes drops & promotions). */
 export function legalMovesOf(game: VariantGame): Move[] {
+  if (game instanceof ShogiGame) {
+    return legalShogiMoves(game.board, game.hands, game.turn);
+  }
   const out: Move[] = [];
   game.board.forEach((row, y) =>
     row.forEach((p, x) => {
