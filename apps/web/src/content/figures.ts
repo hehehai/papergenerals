@@ -15,6 +15,7 @@ import { FAMOUS_GAMES } from "./games";
 import type { FamousGame } from "./games/types";
 import { OPENING_FIGURES } from "./openings/chess";
 import { CHESS_RULE_FIGURES, XIANGQI_RULE_FIGURES } from "./rules/figures";
+import { SHOGI_RULE_FIGURES } from "./rules/shogi";
 import { TACTICS_FIGURES } from "./tactics/chess";
 import type { Figure } from "./types";
 import { CHESS_KIDS_FIGURES } from "./chess-kids";
@@ -56,6 +57,7 @@ function gameFigures(game: FamousGame): Figure[] {
 export const ALL_FIGURES: Figure[] = [
   ...XIANGQI_RULE_FIGURES,
   ...CHESS_RULE_FIGURES,
+  ...SHOGI_RULE_FIGURES,
   ...XIANGQI_MATES.flatMap((m) => [patternFigure(m), puzzleFigure(m)]),
   ...FAMOUS_GAMES.flatMap(gameFigures),
   // Third batch (2026-11, threads/33): chess checkmates, Scholar's Mate, king and rook.
