@@ -6,6 +6,7 @@ import type { Variant } from "@papergenerals/game";
 import type { Course } from "./types";
 import type { AudioManifest, LessonLocale } from "./voices";
 import { CHESS_COURSE } from "./chess-course";
+import { SHOGI_COURSE } from "./shogi-course";
 import { XIANGQI_COURSE } from "./xiangqi-course";
 
 export interface CourseEntry {
@@ -24,6 +25,11 @@ export const COURSES: Partial<Record<Variant, CourseEntry>> = {
     course: CHESS_COURSE,
     manifest: () =>
       import("./audio/chess.json").then((m) => m.default as AudioManifest),
+  },
+  shogi: {
+    course: SHOGI_COURSE,
+    manifest: () =>
+      import("./audio/shogi.json").then((m) => m.default as AudioManifest),
   },
 };
 

@@ -8,9 +8,11 @@
 import {
   ChessGame,
   type Move,
+  ShogiGame,
   type Variant,
   type VariantGame,
   whyIllegalChess,
+  whyIllegalShogi,
   whyIllegalXiangqi,
 } from "@papergenerals/game";
 
@@ -30,6 +32,10 @@ export function whyIllegal(
       return whyIllegalXiangqi(game.board, game.turn, move);
     case "chess":
       return game instanceof ChessGame ? whyIllegalChess(game.fen, move) : null;
+    case "shogi":
+      return game instanceof ShogiGame
+        ? whyIllegalShogi(game.board, game.hands, game.turn, move)
+        : null;
     default:
       return null;
   }
