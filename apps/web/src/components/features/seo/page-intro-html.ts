@@ -6,7 +6,7 @@
 import { getIntlayer } from "intlayer";
 import { type AppLocale, localizedPath } from "@/lib/i18n";
 
-export type IntroKind = "ai" | "workshop" | "xiangqi" | "chess";
+export type IntroKind = "ai" | "workshop" | "xiangqi" | "chess" | "shogi";
 
 const esc = (s: unknown) =>
   String(s)
@@ -23,7 +23,7 @@ const LINK =
 
 export function introHtml(kind: IntroKind, locale: AppLocale): string {
   const c = getIntlayer("page-intro", locale);
-  const lesson = kind === "xiangqi" || kind === "chess";
+  const lesson = kind === "xiangqi" || kind === "chess" || kind === "shogi";
   const page =
     kind === "ai"
       ? { ...c.ai, list: c.ai.points }

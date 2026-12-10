@@ -528,6 +528,87 @@ const pageIntroContent = {
         },
       ],
     },
+    shogi: {
+      title: t({
+        zh: "日本将棋新手教程",
+        en: "Learn Shogi (Japanese chess)",
+        ja: "日本将棋入門レッスン",
+      }),
+      lead: t({
+        zh: "两位小老师豆豆和米粒，8 步互动课带你轻松入门日本将棋。",
+        en: "Two little teachers, Doudou and Mili, guide you through Shogi in 8 interactive steps.",
+        ja: "2人の小さな先生・ドウドウとミリが、全8ステップの体験レッスンで日本将棋をやさしく教えます。",
+      }),
+      image: {
+        src: t({
+          zh: "/images/intro/ai-zh.jpg",
+          en: "/images/intro/ai-en.jpg",
+          ja: "/images/intro/ai-en.jpg",
+        }),
+        alt: t({
+          zh: "纸上谈兵日本将棋新手教程：9×9 棋盘与互动步骤练习。",
+          en: "Paper Generals Shogi beginner course: 9x9 board with step-by-step interactive practice.",
+          ja: "Paper Generals の日本将棋入門レッスン：9×9の盤面で1ステップずつ練習できます。",
+        }),
+      },
+      outline: [
+        t({
+          zh: "认识棋盘与玉将：9×9 棋盘、先手与后手，以及玉将八方向走法。",
+          en: "Board and King: the 9x9 board, Sente vs Gote, and the King's eight directions.",
+          ja: "盤面と玉将：9×9の盤面、先手・後手の向き、玉将の8方向の動き。",
+        }),
+        t({
+          zh: "八种将棋子：步兵、香车、桂马、金将、银将、飞车与角行上手练习。",
+          en: "All eight pieces: hands-on practice for Pawn, Lance, Knight, Gold, Silver, Rook and Bishop.",
+          ja: "8種類の駒：歩・香・桂・金・銀・飛・角の動きを実際に指して習得。",
+        }),
+        t({
+          zh: "敌阵翻面升变：亲手把步、飞、角走入敌阵，体验成金、龙王与龙马变身。",
+          en: "Promotion in enemy camp: flip Pawn, Rook and Bishop into Tokin, Dragon and Horse.",
+          ja: "敵陣での成り：歩・飛・角を敵陣へ進めて、と金・龍王・龍馬に変身。",
+        }),
+        t({
+          zh: "持驹与打入：吃掉对手棋子收入手牌，再点击手牌打入棋盘空位。",
+          en: "Captures and drops: capture an enemy piece into your hand rack and drop it back on the board.",
+          ja: "持ち駒と打つ：取った相手の駒を持ち駒から盤上の空きマスへ打つ体験。",
+        }),
+        t({
+          zh: "两个禁手与实战 1 手诘：分清二步与打步诘，最后用打入头金完成第一次将死。",
+          en: "Two taboos and mate in 1: master Nifu and Uchifuzume, then deliver a classic Head Gold checkmate.",
+          ja: "2つの反則と1手詰み：二歩・打ち歩詰めを確認し、最後は王道の頭金で1手詰み。",
+        }),
+      ],
+      sections: [
+        {
+          heading: t({
+            zh: "这门日本将棋课教什么",
+            en: "What this Shogi course covers",
+            ja: "この将棋レッスンで学べること",
+          }),
+          paragraphs: [
+            t({
+              zh: "两位小老师豆豆和米粒用 8 节循序渐进的互动课带你从零学会日本将棋：先认识 9×9 棋盘、先手与后手的朝向以及玉将，再依次练习步兵、香车、桂马、金将、银将、飞车和角行，每一关都在真实棋盘上亲手走子。",
+              en: "Doudou and Mili walk you through Shogi from scratch in 8 hands-on lessons: start with the 9x9 board, Sente vs Gote, and the King, then practise Pawn, Lance, Knight, Gold, Silver, Rook and Bishop directly on the board.",
+              ja: "2人の先生と一緒に、全8ステップで日本将棋を基礎から体験します。9×9の盤面と玉将から始まり、歩・香・桂・金・銀・飛・角まで、すべての駒を実際の盤上で動かしながら覚えられます。",
+            }),
+          ],
+        },
+        {
+          heading: t({
+            zh: "升变、持驹打入与头金 1 手诘",
+            en: "Promotion, drops and the Head Gold mate",
+            ja: "成り・持ち駒・頭金1手詰み",
+          }),
+          paragraphs: [
+            t({
+              zh: "学会基本走法后，你会亲手把步、飞、角走入敌阵完成成金、龙王、龙马升变；接着吃掉对手的金将收进手牌（持驹）并打入棋盘；最后通过小测验记住二步和打步诘两个经典禁手，并用经典的「打入头金」完成人生第一次 1 手诘将死。",
+              en: "After the piece moves, you will promote Pawn, Rook and Bishop into Tokin, Dragon and Horse in the enemy camp, capture a Gold into your hand rack and drop it back, quiz yourself on Nifu and Uchifuzume, and finish with a classic Head Gold mate in one.",
+              ja: "基本の動きのあとは、敵陣での成り（と金・龍王・龍馬）や、取った駒を持ち駒から打つルールを体験。二歩と打ち歩詰めのクイズを経て、最後は王道の「頭金」で人生初の1手詰みを決めます。",
+            }),
+          ],
+        },
+      ],
+    },
   },
 } satisfies Dictionary;
 

@@ -52,6 +52,7 @@ const JA_REQUIRED_DICTIONARIES = new Set([
   "workshop",
   "learn-rules",
   "learn",
+  "learn-shogi",
   "puzzle-embed",
   "puzzles-page",
   "pwa",

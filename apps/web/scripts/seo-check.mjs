@@ -88,6 +88,7 @@ const EXPECTED_LD = {
   "/learn": ["ItemList"],
   "/learn/xiangqi": ["Course", "BreadcrumbList"],
   "/learn/chess": ["Course", "BreadcrumbList"],
+  "/learn/shogi": ["Course", "BreadcrumbList"],
   "/printables": ["CollectionPage", "ItemList", "BreadcrumbList"],
   "/games": ["CollectionPage", "ItemList", "BreadcrumbList"],
   "/puzzles": ["LearningResource", "BreadcrumbList"],
@@ -1114,7 +1115,7 @@ const expectedUrls = new Set(
     if (route === "") route = "/";
     if (route === "/$") continue; // the 404 catch-all
     if (route === "/learn/*") {
-      for (const v of ["xiangqi", "chess"])
+      for (const v of ["xiangqi", "chess", "shogi"])
         if (!publicPaths.has(`/learn/${v}`))
           fail("routes", `/learn/${v} not in seo-pages.ts`);
       continue;

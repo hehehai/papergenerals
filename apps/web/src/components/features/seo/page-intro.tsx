@@ -47,11 +47,11 @@ export function WorkshopIntro() {
   return <IntroShell kind="workshop" />;
 }
 
-/** /learn/xiangqi, /learn/chess */
+/** /learn/xiangqi, /learn/chess, /learn/shogi */
 export function LessonIntro() {
   const { variant } = useParams({ strict: false }) as { variant?: string };
   // An unknown game (answered with 404): just the loader, no course summary.
-  if (variant !== "xiangqi" && variant !== "chess")
+  if (variant !== "xiangqi" && variant !== "chess" && variant !== "shogi")
     return (
       <div className="flex min-h-[calc(100svh-4rem)] w-full items-center justify-center">
         <Loader />

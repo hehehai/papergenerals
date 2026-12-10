@@ -6,14 +6,14 @@ const learnPageContent = {
   content: {
     meta: {
       title: t({
-        zh: "学下棋：象棋和国际象棋新手教程",
-        en: "Learn to play chess & xiangqi",
-        ja: "チェス＆シャンチー入門講座",
+        zh: "学下棋：象棋、国际象棋和将棋新手教程",
+        en: "Learn chess, xiangqi & shogi",
+        ja: "将棋・チェス・象棋入門講座",
       }),
       description: t({
-        zh: "新手教程：两位小老师一步一步教你中国象棋和国际象棋，每一步都有配音、练习和小测验，最后和教学电脑下一盘拿毕业证书。",
-        en: "Lessons for beginners: two little teachers show you chess and xiangqi step by step, with voices, practice and quizzes, then a real game for your certificate.",
-        ja: "チェスとシャンチーのルールを学ぶ入門レッスン。2人の小さな先生と一緒に、音声ガイド・練習問題・クイズで基礎を身につけ、最後はAI対戦で修了証をもらえます。",
+        zh: "新手教程：两位小老师一步一步教你中国象棋、国际象棋和日本将棋，每一步都有互动练习和小测验，轻松入门。",
+        en: "Beginner lessons for chess, xiangqi and shogi: two little teachers guide you step by step with interactive practice, quizzes and games.",
+        ja: "チェス・シャンチー・日本将棋のルールを学ぶ入門レッスン。2人の小さな先生とインタラクティブな練習問題で基礎から楽しく学べます。",
       }),
       ogAlt: t({
         zh: "纸上谈兵新手教程：两位小老师豆豆和米粒一步一步教你下棋",
@@ -48,6 +48,18 @@ const learnPageContent = {
         zh: "认识棋盘和六种棋子，学会王车易位、吃过路兵、升变、将军和将死，分清逼和，做一步杀小练习，最后和教学电脑下一盘拿毕业证书。",
         en: "Meet the board and the six pieces, learn castling, en passant, promotion, check, checkmate and stalemate, then win a game for your certificate.",
         ja: "盤面と6種類の駒の動きから、キャスリング・アンパッサン・プロモーション、チェックメイトとステイルメイトまで丁寧に解説。最後は練習用AIに勝って修了証をゲット！",
+      }),
+    },
+    shogi: {
+      title: t({
+        zh: "日本将棋新手教程",
+        en: "Learn Shogi (Japanese chess)",
+        ja: "日本将棋入門レッスン",
+      }),
+      description: t({
+        zh: "认识 9×9 棋盘和八种将棋子，亲手体验敌阵升变（成金、龙王、龙马）、吃子变持驹与打入、二步与打步诘禁手，并完成经典的打入头金 1 手诘。",
+        en: "Learn the 9x9 board and all eight Shogi pieces, practice promotion, captures and drops, master Nifu and Uchifuzume, and solve your first Head Gold mate in one.",
+        ja: "9×9の盤面と8種類の駒の動きから、敵陣での成り（と金・龍王・龍馬）、持ち駒の打ち方、二歩・打ち歩詰めまで体験。最後は王道の頭金1手詰みに挑戦！",
       }),
     },
   },
