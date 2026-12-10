@@ -13,9 +13,10 @@ import {
   cookieLocale,
   DEFAULT_SITE_LOCALE,
   isSiteLocale,
+  type SiteLocale,
 } from "@papergenerals/common/locale";
 
-export type RequestLocale = "zh" | "en";
+export type RequestLocale = SiteLocale;
 
 export const LOCALE_HEADER = "x-pg-locale";
 
@@ -34,7 +35,7 @@ export function requestLocale(
   const referer = headers.get("referer");
   if (referer) {
     try {
-      const prefix = /^\/(zh|en)(?:\/|$)/.exec(new URL(referer).pathname)?.[1];
+      const prefix = /^\/(zh|ja|en)(?:\/|$)/.exec(new URL(referer).pathname)?.[1];
       if (isSiteLocale(prefix)) return prefix;
     } catch {
       // not a URL
@@ -46,6 +47,6 @@ export function requestLocale(
   );
 }
 
-/** A page path in the email's language (`/reset-password` → `/zh/reset-password`). */
+/** A page path in the email's language (`/reset-password` → `/zh/reset-password`, `/ja/reset-password`). */
 export const localizedPagePath = (path: string, locale: RequestLocale) =>
-  locale === "zh" ? `/zh${path}` : path;
+  locale === "en" ? path : `/${locale}${path}`;

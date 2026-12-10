@@ -19,8 +19,8 @@
  * here and in public/<key>.txt — a unit test keeps the two the same.
  */
 import { site } from "@papergenerals/common";
-import { getLocalizedUrl, type Locale, locales } from "intlayer";
-import { SEO_PAGES, type SeoPage } from "@/lib/seo-pages";
+import { getLocalizedUrl, type Locale } from "intlayer";
+import { pageLocales, SEO_PAGES, type SeoPage } from "@/lib/seo-pages";
 
 export const INDEXNOW_KEY = "99a1cf9ca4a422fbbc7379d66fa34978";
 /**
@@ -59,13 +59,13 @@ export const STATUS_MEANING: Record<number, string> = {
   429: "too many requests",
 };
 
-/** Every public page's absolute address (en + zh) with its lastmod. */
+/** Every public page's absolute address (en + zh + ja where live) with its lastmod. */
 export function publicPageUrls(
   pages: readonly SeoPage[] = SEO_PAGES
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const page of pages)
-    for (const locale of locales as Locale[])
+    for (const locale of pageLocales(page) as Locale[])
       out[`${site.url}${getLocalizedUrl(page.path, locale)}`] = page.lastmod;
   return out;
 }

@@ -159,8 +159,8 @@ export function drawXiangqiBoard(
     color: "#8a3b1f",
     rot: 0.03 + turn,
   });
-  const en = locale === "en";
-  if (en)
+  const nonZh = locale !== "zh";
+  if (locale === "en")
     scrawl(ctx, "~ river ~", ox + 4 * px, oy + 4.5 * px, {
       size: px * 0.42,
       font: CANVAS_FONTS.en.hand,
@@ -169,12 +169,18 @@ export function drawXiangqiBoard(
       alpha: 0.85,
     });
   for (let x = 0; x <= 8; x++) {
-    scrawl(ctx, en ? String(9 - x) : CN_FILES[x]!, P(x, 0)[0], B + px * 0.38, {
-      size: px * 0.3,
-      color: INK.r,
-      font: en ? CANVAS_FONTS.en.cute : FONTS.hand,
-      rot: turn,
-    });
+    scrawl(
+      ctx,
+      nonZh ? String(9 - x) : CN_FILES[x]!,
+      P(x, 0)[0],
+      B + px * 0.38,
+      {
+        size: px * 0.3,
+        color: INK.r,
+        font: nonZh ? CANVAS_FONTS[locale].cute : FONTS.hand,
+        rot: turn,
+      }
+    );
     scrawl(ctx, String(x + 1), P(x, 9)[0], T - px * 0.36, {
       size: px * 0.3,
       color: INK.b,
@@ -277,7 +283,7 @@ export function drawChessBoard(
     ],
     { ...line, width: px * 0.02, alpha: 0.55, overshoot: px * 0.1 }
   );
-  const font = locale === "en" ? CANVAS_FONTS.en.cute : FONTS.cute;
+  const font = CANVAS_FONTS[locale].cute;
   const o = px * 0.42;
   const label = (text: string, x: number, y: number, rot: number) =>
     scrawl(ctx, text, x, y, {

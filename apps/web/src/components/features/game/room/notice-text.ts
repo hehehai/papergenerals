@@ -14,7 +14,7 @@ export function useNoticeText() {
       ];
       if (known) return known.value;
       // Unknown code: the server's Chinese message, on Chinese pages only.
-      if (notice.text && locale !== "en") return notice.text;
+      if (notice.text && locale === "zh") return notice.text;
       return notices.unknown.value;
     },
     [notices, locale]

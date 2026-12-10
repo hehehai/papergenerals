@@ -1,6 +1,7 @@
 import { site } from "@papergenerals/common";
-import { defaultLocale, locales } from "intlayer";
+import { defaultLocale } from "intlayer";
 import { type AppLocale, absoluteUrl, OG_LOCALE, toLocale } from "@/lib/i18n";
+import { isJaSupportedPath } from "@/lib/seo-pages";
 
 /**
  * Page meta (title, description, canonical, hreflang, Open Graph / Twitter
@@ -10,20 +11,24 @@ import { type AppLocale, absoluteUrl, OG_LOCALE, toLocale } from "@/lib/i18n";
 const SITE_NAME: Record<AppLocale, string> = {
   zh: site.nameZh,
   en: site.name,
+  ja: site.nameJa,
 };
 /** Title of pages that set none (the home page sets its own). */
 const DEFAULT_TITLE: Record<AppLocale, string> = {
   zh: `${site.nameZh} · ${site.siteName}`,
   en: `${site.name} · ${site.nameZh}`,
+  ja: `${site.nameJa} · チェス＆シャンチー`,
 };
 const DEFAULT_DESCRIPTION: Record<AppLocale, string> = {
   zh: site.descriptionZh,
   en: site.description,
+  ja: site.descriptionJa,
 };
 const SITE_URL = site.url;
 const KEYWORDS: Record<AppLocale, string[]> = {
   zh: site.keywordsZh,
   en: site.keywordsEn,
+  ja: site.keywordsJa,
 };
 
 /**
@@ -109,7 +114,9 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
   const image = ogImageUrl(og, locale);
   const imageAlt = options.ogAlt ?? fullTitle;
   const canonicalUrl = url ? absoluteUrl(url, locale) : undefined;
-  const other: AppLocale = locale === "zh" ? "en" : "zh";
+  const supportedLocales: AppLocale[] =
+    url && !isJaSupportedPath(url) ? ["en", "zh"] : ["en", "zh", "ja"];
+  const alternateLocales = supportedLocales.filter((l) => l !== locale);
 
   const meta: MetaTag[] = [
     { title: fullTitle },
@@ -127,7 +134,10 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
     { property: "og:type", content: type },
     { property: "og:site_name", content: siteName },
     { property: "og:locale", content: OG_LOCALE[locale] },
-    { property: "og:locale:alternate", content: OG_LOCALE[other] },
+    ...alternateLocales.map((alt) => ({
+      property: "og:locale:alternate",
+      content: OG_LOCALE[alt],
+    })),
 
     // Twitter / X card
     { name: "twitter:card", content: "summary_large_image" },
@@ -161,10 +171,13 @@ export function createPageMeta(options: PageMetaOptions = {}): HeadConfig {
   return { meta, links };
 }
 
-/** `<link rel="alternate" hreflang>` for every language + x-default (en, no prefix). */
+/** `<link rel="alternate" hreflang>` for every supported language + x-default (en, no prefix). */
 function hreflangLinks(path: string): LinkTag[] {
+  const langs: AppLocale[] = isJaSupportedPath(path)
+    ? ["en", "zh", "ja"]
+    : ["en", "zh"];
   return [
-    ...(locales as string[]).map((l) => ({
+    ...langs.map((l) => ({
       rel: "alternate",
       hrefLang: l,
       href: absoluteUrl(path, l),

@@ -8,12 +8,19 @@
  * means "the content changed", so don't bump it for code-only changes).
  */
 export interface SeoPage {
-  /** Path without the language prefix (`/learn`, English); Chinese is `/zh` + path. */
+  /** Path without the language prefix (`/learn`, English); Chinese is `/zh` + path, Japanese `/ja` + path. */
   path: string;
   /** Last real change of the page's content (YYYY-MM-DD). */
   lastmod: string;
   changefreq: "daily" | "weekly" | "monthly" | "yearly";
   priority: number;
+  /**
+   * Whether the Japanese (`/ja`) version of this page is live and should be
+   * exposed in sitemap.xml, hreflang, IndexNow and llms.txt. Pages without
+   * `ja: true` stay EN/ZH only so untranslated English articles never appear
+   * under `/ja/...` (avoids Google Duplicate issues).
+   */
+  ja?: boolean;
   /**
    * Content pages (rules, checkmates, famous games; docs/内容页开发.md): an
    * Article with breadcrumbs, a long text, diagrams, links to a lesson and
@@ -31,13 +38,14 @@ export interface SeoPage {
 }
 
 export const SEO_PAGES: SeoPage[] = [
-  { path: "/", lastmod: "2026-11-06", changefreq: "weekly", priority: 1 },
-  { path: "/ai", lastmod: "2026-11-13", changefreq: "monthly", priority: 0.9 },
+  { path: "/", lastmod: "2026-11-06", changefreq: "weekly", priority: 1, ja: true },
+  { path: "/ai", lastmod: "2026-11-13", changefreq: "monthly", priority: 0.9, ja: true },
   {
     path: "/learn",
     lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.9,
+    ja: true,
   },
   {
     path: "/learn/chess",
@@ -56,18 +64,21 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-04",
     changefreq: "monthly",
     priority: 0.8,
+    ja: true,
   },
   {
     path: "/faq",
     lastmod: "2026-11-15",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
   },
   {
     path: "/about",
     lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.6,
+    ja: true,
   },
   // 媒体素材 (docs/SEO.md §15): descriptions, logo, screenshots, how to link.
   {
@@ -344,18 +355,21 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-12",
     changefreq: "daily",
     priority: 0.8,
+    ja: true,
   },
   {
     path: "/privacy",
     lastmod: "2026-11-06",
     changefreq: "yearly",
     priority: 0.3,
+    ja: true,
   },
   {
     path: "/terms",
     lastmod: "2026-11-06",
     changefreq: "yearly",
     priority: 0.3,
+    ja: true,
   },
   // Fourth batch B (threads/50.md): pin, skewer, discovered attack, king and queen.
   {
@@ -490,3 +504,27 @@ export const NOINDEX_PREFIXES = [
   // Widgets for other sites' iframes (lib/embed.ts): noindex, frameable.
   "/embed/",
 ];
+
+const JA_UNSUPPORTED_SEO_PATHS = new Set(
+  SEO_PAGES.filter((p) => !p.ja).map((p) => p.path)
+);
+
+/**
+ * Languages this public page is live in. Every SEO page has `en` and `zh`;
+ * `ja` is included only when `page.ja` is true.
+ */
+export function pageLocales(page: SeoPage): ("en" | "zh" | "ja")[] {
+  return page.ja ? ["en", "zh", "ja"] : ["en", "zh"];
+}
+
+/**
+ * Whether a path without locale prefix (e.g. `/about`, `/r/ABCD`, `/rules/chess`)
+ * has a Japanese version. Untranslated SEO pages return `false` so
+ * `locale-routing.ts` serves English without redirecting into a loop and
+ * redirects direct `/ja/<untranslated>` hits back to English (302).
+ */
+export function isJaSupportedPath(barePath: string): boolean {
+  const normalized =
+    barePath.length > 1 ? barePath.replace(/\/+$/, "") || "/" : barePath;
+  return !JA_UNSUPPORTED_SEO_PATHS.has(normalized);
+}

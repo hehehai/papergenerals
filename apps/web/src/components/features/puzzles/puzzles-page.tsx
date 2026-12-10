@@ -44,7 +44,9 @@ export function PuzzlesPage({ daily }: { daily: DailyPuzzles }) {
     };
   }, [daily.day, router]);
 
-  const date = new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", {
+  const date = new Intl.DateTimeFormat(
+    locale === "zh" ? "zh-CN" : locale === "ja" ? "ja-JP" : "en-US",
+    {
     timeZone: "UTC",
     year: "numeric",
     month: "long",

@@ -13,7 +13,7 @@
  * - search: noindex (meta and X-Robots-Tag), Disallowed in robots.txt.
  */
 /** Only the pages that are widgets (not every address under /embed/, like a 404). */
-export const EMBED_PATH = /^(?:\/zh)?\/embed\/puzzle$/;
+export const EMBED_PATH = /^(?:\/(?:zh|ja))?\/embed\/puzzle$/;
 
 export const isEmbedPath = (path: string) => EMBED_PATH.test(path);
 
@@ -33,7 +33,11 @@ export const EMBED_SIZE: Record<
 };
 
 /** The brand, the only words of the credit link (never keywords). */
-const BRAND = { en: "Paper Generals", zh: "纸上谈兵" } as const; // i18n-keep: the brand
+const BRAND = {
+  en: "Paper Generals",
+  zh: "纸上谈兵",
+  ja: "Paper Generals",
+} as const; // i18n-keep: the brand
 
 /**
  * The iframe code people copy (from /puzzles and /press): the iframe, then a
@@ -42,13 +46,13 @@ const BRAND = { en: "Paper Generals", zh: "纸上谈兵" } as const; // i18n-kee
  */
 export function embedCode(
   variant: EmbedVariant,
-  locale: "en" | "zh",
+  locale: "en" | "zh" | "ja",
   title: string,
   credit: string,
   origin = "https://papergenerals.com"
 ): string {
   const { width, height } = EMBED_SIZE[variant];
-  const prefix = locale === "zh" ? "/zh" : "";
+  const prefix = locale === "en" ? "" : `/${locale}`;
   const path = `${prefix}/embed/puzzle?variant=${variant}`;
   const gap = locale === "zh" ? "" : " ";
   return `<iframe src="${origin}${path}" width="${width}" height="${height}" title="${title}" loading="lazy" style="border:0;max-width:100%"></iframe>

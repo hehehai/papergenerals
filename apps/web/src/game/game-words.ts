@@ -27,7 +27,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 export type Verdict = "win" | "lose" | "draw" | "void" | "r" | "b";
 
 export interface GameWords {
-  locale: "zh" | "en";
+  locale: "zh" | "en" | "ja";
   /** 红方 / Red */
   side: (side: Side) => string;
   /** 红方走棋 / Red to move */
@@ -60,7 +60,8 @@ export function useGameWords(given?: Variant): GameWords {
   const c = useIntlayer("game-words");
   const { locale } = useLocale();
   return useMemo(() => {
-    const en = locale === "en";
+    const appLocale: "zh" | "en" | "ja" =
+      locale === "zh" ? "zh" : locale === "ja" ? "ja" : "en";
     const chess = variant === "chess";
     const sides = chess ? c.chess.side : c.side;
     const side = (s: Side) => (s === "r" ? sides.r.value : sides.b.value);
@@ -134,7 +135,7 @@ export function useGameWords(given?: Variant): GameWords {
       b: sideVerdict.b.value,
     };
     const words: GameWords = {
-      locale: en ? "en" : "zh",
+      locale: appLocale,
       side,
       toMove: (s) => (s === "r" ? toMove.r.value : toMove.b.value),
       tc: (tc) => {
@@ -144,7 +145,7 @@ export function useGameWords(given?: Variant): GameWords {
         return s ? `${m}+${s}` : c.minutes({ m }).value;
       },
       round: (n) => c.round({ n }).value,
-      move: (record) => moveText(variant, record, en ? "en" : "zh"),
+      move: (record) => moveText(variant, record, appLocale),
       piece: (type) => pieces[type] ?? type,
       reason: (reason, verdict) => {
         if (!reason) return c.reason.unknown.value;

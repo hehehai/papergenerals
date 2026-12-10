@@ -8,7 +8,10 @@
 import { gameFromMoves } from "@papergenerals/game";
 import type { DailyPuzzle } from "./types";
 
-export function answerText(p: DailyPuzzle, locale: "zh" | "en"): string {
+export function answerText(
+  p: DailyPuzzle,
+  locale: "zh" | "en" | "ja"
+): string {
   const game = gameFromMoves(p.variant, p.solution, p.fen);
   if (p.variant === "xiangqi")
     return game.moves

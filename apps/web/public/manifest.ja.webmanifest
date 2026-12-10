@@ -1,0 +1,95 @@
+{
+  "id": "/",
+  "name": "Paper Generals",
+  "short_name": "Paper Generals",
+  "description": "ノートに描いた手描き風 3D のチェスとシャンチー（中国将棋）。友達とのルーム対局、AI 対戦、ルール学習、オリジナル駒づくりまでブラウザで無料。オフラインでも AI と対局できます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "/ja",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#f4efe3",
+  "background_color": "#f4efe3",
+  "categories": ["games", "education", "kids"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI と対戦",
+      "short_name": "AI 対戦",
+      "description": "コンピューターと 1 局対局（オフライン対応）",
+      "url": "/ja/ai",
+      "icons": [
+        {
+          "src": "/icons/shortcut-ai.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ルームを作る",
+      "short_name": "ルーム作成",
+      "description": "ルームを開いて友達にリンクを送る",
+      "url": "/ja?create=room",
+      "icons": [
+        {
+          "src": "/icons/shortcut-room.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ルールを学ぶ",
+      "short_name": "学ぶ",
+      "description": "チェスとシャンチーのルールをわかりやすく確認",
+      "url": "/ja/learn",
+      "icons": [
+        {
+          "src": "/icons/shortcut-learn.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "駒アトリエ",
+      "short_name": "駒アトリエ",
+      "description": "自分だけの手描き駒セットを作る",
+      "url": "/ja/workshop",
+      "icons": [
+        {
+          "src": "/icons/shortcut-workshop.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

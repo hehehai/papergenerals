@@ -130,14 +130,14 @@ export function HomeView({
           {/* The brand as drawn, plus a small line saying what the site
               is: the h1 is what search engines read as the page's topic. */}
           <h1 className="text-ink">
-            {locale === "en" ? (
+            {locale === "zh" ? (
+              <span className="block whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] leading-none tracking-[0.04em]">
+                纸上<span className="text-crayon-red">谈</span>兵
+              </span>
+            ) : (
               <span className="block font-brush text-[clamp(3.6rem,16vw,5.6rem)] leading-[0.86]">
                 Paper <br />
                 <span className="text-crayon-red">G</span>enerals
-              </span>
-            ) : (
-              <span className="block whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] leading-none tracking-[0.04em]">
-                纸上<span className="text-crayon-red">谈</span>兵
               </span>
             )}
             <TitleSwoosh />{" "}

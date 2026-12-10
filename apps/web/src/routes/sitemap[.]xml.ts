@@ -1,17 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { defaultLocale, locales } from "intlayer";
+import { defaultLocale } from "intlayer";
 import { absoluteUrl } from "@/lib/i18n";
-import { SEO_PAGES } from "@/lib/seo-pages";
+import { pageLocales, SEO_PAGES } from "@/lib/seo-pages";
 
 /**
- * /sitemap.xml: every public page (lib/seo-pages.ts) in each language — the
- * English address (no prefix) and the Chinese one (/zh) — each listing all
- * languages as hreflang alternates (+ x-default), with its lastmod.
+ * /sitemap.xml: every public page (lib/seo-pages.ts) in each supported
+ * language — English (no prefix), Chinese (/zh), and Japanese (/ja when
+ * `page.ja` is true) — each listing its supported languages as hreflang
+ * alternates (+ x-default), with its lastmod.
  */
 function sitemap(): string {
   const urls = SEO_PAGES.flatMap((page) => {
+    const pageLangs = pageLocales(page);
     const alternates = [
-      ...(locales as string[]).map((l) => [l, absoluteUrl(page.path, l)]),
+      ...pageLangs.map((l) => [l, absoluteUrl(page.path, l)]),
       ["x-default", absoluteUrl(page.path, defaultLocale)],
     ]
       .map(
@@ -19,7 +21,7 @@ function sitemap(): string {
           `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`
       )
       .join("\n");
-    return (locales as string[]).map(
+    return pageLangs.map(
       (locale) => `  <url>
     <loc>${absoluteUrl(page.path, locale)}</loc>
     <lastmod>${page.lastmod}</lastmod>

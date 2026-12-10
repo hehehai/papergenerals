@@ -43,6 +43,7 @@ const NETWORK_ONLY = [
   // The iframe widgets (lib/embed.ts): today's puzzle, never an old copy.
   "/embed/",
   "/zh/embed/",
+  "/ja/embed/",
   "/_serverFn/",
   "/panel/",
   "/media/workshop-source/",
@@ -130,19 +131,22 @@ export function keepPage(pathname: string): boolean {
   return !/\/r\/[^/]+$|\/(verify-email|reset-password)$/.test(pathname);
 }
 
-/** The pages kept for offline use in a language (`/zh` prefix for Chinese). */
-export function offlinePages(pages: string[], locale: "zh" | "en"): string[] {
-  return pages.map((p) =>
-    locale === "zh" ? (p === "/" ? "/zh" : `/zh${p}`) : p
-  );
+/** The pages kept for offline use in a language (`/zh` or `/ja` prefix). */
+export function offlinePages(
+  pages: string[],
+  locale: "zh" | "en" | "ja"
+): string[] {
+  if (locale === "en") return pages;
+  return pages.map((p) => (p === "/" ? `/${locale}` : `/${locale}${p}`));
 }
 
-/** Every precache key of a build (both languages' files included). */
+/** Every precache key of a build (all languages' files included). */
 export function precacheKeys(build: SwBuild): string[] {
   return [
     ...build.precache,
     ...build.locale.zh,
     ...build.locale.en,
+    ...(build.locale.ja ?? []),
     ...Object.entries(build.statics).map(([p, r]) => staticKey(p, r)),
   ];
 }

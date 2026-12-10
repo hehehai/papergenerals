@@ -12,7 +12,11 @@ type Schema = Record<string, unknown>;
 const CONTEXT = "https://schema.org";
 const ORG_ID = `${site.url}/#organization`;
 const PERSON_ID = `${site.url}/#maker`;
-const IN_LANGUAGE: Record<AppLocale, string> = { zh: "zh-CN", en: "en" };
+const IN_LANGUAGE: Record<AppLocale, string> = {
+  zh: "zh-CN",
+  en: "en",
+  ja: "ja",
+};
 const FREE = {
   "@type": "Offer",
   price: "0",
@@ -86,7 +90,7 @@ export function organizationSchema(): Schema {
       "@type": "ContactPoint",
       contactType: "customer support",
       email: site.email,
-      availableLanguage: ["English", "Chinese"],
+      availableLanguage: ["English", "Chinese", "Japanese"],
     },
     founder: personSchema(),
     sameAs: site.officialLinks.map((link) => link.url),
@@ -95,16 +99,35 @@ export function organizationSchema(): Schema {
 
 /** The website in one language (every page, from the root head). */
 export function websiteSchema(locale: AppLocale): Schema {
+  const name =
+    locale === "zh" ? site.nameZh : locale === "ja" ? site.nameJa : site.name;
+  const alternateName =
+    locale === "zh"
+      ? site.name
+      : locale === "ja"
+        ? "ペーパー・ジェネラルズ"
+        : site.nameZh;
+  const description =
+    locale === "zh"
+      ? site.summaryZh
+      : locale === "ja"
+        ? site.summaryJa
+        : site.summary;
+  const disambiguation =
+    locale === "zh"
+      ? site.disambiguationZh
+      : locale === "ja"
+        ? site.disambiguationJa
+        : site.disambiguation;
   return {
     "@context": CONTEXT,
     "@type": "WebSite",
     "@id": websiteId(locale),
-    name: locale === "en" ? site.name : site.nameZh,
-    alternateName: locale === "en" ? site.nameZh : site.name,
+    name,
+    alternateName,
     url: absoluteUrl("/", locale),
-    description: locale === "en" ? site.summary : site.summaryZh,
-    disambiguatingDescription:
-      locale === "en" ? site.disambiguation : site.disambiguationZh,
+    description,
+    disambiguatingDescription: disambiguation,
     inLanguage: IN_LANGUAGE[locale],
     publisher: { "@id": ORG_ID },
   };
@@ -120,16 +143,24 @@ export interface GameTexts {
 
 /** The game itself (home page, about page). */
 export function videoGameSchema(locale: AppLocale, t: GameTexts): Schema {
+  const name =
+    locale === "zh" ? site.nameZh : locale === "ja" ? site.nameJa : site.name;
+  const alternateName =
+    locale === "zh"
+      ? site.name
+      : locale === "ja"
+        ? "ペーパー・ジェネラルズ"
+        : site.nameZh;
   return {
     "@context": CONTEXT,
     "@type": "VideoGame",
     "@id": gameId(locale),
-    name: locale === "en" ? site.name : site.nameZh,
-    alternateName: locale === "en" ? site.nameZh : site.name,
+    name,
+    alternateName,
     url: absoluteUrl("/", locale),
     description: t.description,
     image: image("home", locale),
-    inLanguage: ["zh-CN", "en"],
+    inLanguage: ["zh-CN", "en", "ja"],
     genre: t.genre.split(/,\s*/),
     gamePlatform: ["Web browser", "PWA"],
     applicationCategory: "GameApplication",

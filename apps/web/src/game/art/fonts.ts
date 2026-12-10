@@ -14,8 +14,8 @@ const PRELOAD_GLYPHS = "帅仕相马车炮兵将士象卒楚河漢界纸上谈�
  */
 export async function loadGameFonts(locale: CanvasLocale = "zh", words = "") {
   if (typeof document === "undefined" || !document.fonts) return;
-  const zh = locale !== "en";
-  // Never the "<Face> Ext" fallbacks (see withoutExt); on English pages the
+  const zh = locale === "zh";
+  // Never the "<Face> Ext" fallbacks (see withoutExt); on non-Chinese pages the
   // Chinese faces only for the 汉字 / digits they draw (piece names, the
   // river, file numbers, zzz), so only their small glyph files load.
   const load = (stack: string, text: string) =>
@@ -25,12 +25,19 @@ export async function loadGameFonts(locale: CanvasLocale = "zh", words = "") {
     load(FONTS.hand, CN_FILES + (zh ? words : "")),
     load(FONTS.cute, zh ? "123456789abcdefghz" : "123456789z"),
   ];
-  if (!zh) {
+  if (locale === "en") {
     const en = CANVAS_FONTS.en;
     loads.push(
       load(en.brush, "Paper Generals"),
       load(en.hand, "river Horses Red White moves first " + words),
       load(en.cute, "123456789abcdefghz")
+    );
+  } else if (locale === "ja") {
+    const ja = CANVAS_FONTS.ja;
+    loads.push(
+      load(ja.brush, "Paper Generals " + words),
+      load(ja.hand, words || "先手"),
+      load(ja.cute, "123456789abcdefghz" + words)
     );
   }
   await Promise.all(loads).catch(() => undefined);

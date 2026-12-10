@@ -67,13 +67,13 @@ function AboutComponent() {
           {c.titlePrefix}
           {locale === "en" ? " " : null}
           <Underline color="#e0572e" seed="about-title">
-            {locale === "en" ? (
+            {locale === "zh" ? (
               <>
-                Paper <span className="text-crayon-red">G</span>enerals
+                纸上<span className="text-crayon-red">谈</span>兵
               </>
             ) : (
               <>
-                纸上<span className="text-crayon-red">谈</span>兵
+                Paper <span className="text-crayon-red">G</span>enerals
               </>
             )}
           </Underline>

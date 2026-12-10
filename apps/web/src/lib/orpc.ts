@@ -27,7 +27,10 @@ void allCodesTranslated;
 /** Language of the page being shown (outside React: from `<html lang>`). */
 function pageLocale(): AppLocale {
   if (typeof document === "undefined") return "en";
-  return document.documentElement.lang.startsWith("zh") ? "zh" : "en";
+  const lang = document.documentElement.lang;
+  if (lang.startsWith("zh")) return "zh";
+  if (lang.startsWith("ja")) return "ja";
+  return "en";
 }
 
 const hasCjk = (text: string) => /[\u3400-\u9fff]/.test(text);

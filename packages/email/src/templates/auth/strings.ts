@@ -4,7 +4,7 @@
  */
 import { site } from "@papergenerals/common";
 
-export type EmailLocale = "zh" | "en";
+export type EmailLocale = "zh" | "en" | "ja";
 
 export const EMAIL_TEXT = {
   zh: {
@@ -115,5 +115,64 @@ export const EMAIL_TEXT = {
         "Didn’t ask for a login link? Just ignore this email — nobody can get into your account with it. Worried about your account? See our ",
     },
     previewName: "Player",
+  },
+  ja: {
+    brand: site.nameJa,
+    htmlLang: "ja",
+    helloBefore: "",
+    helloAfter: " さん、こんにちは。",
+    copyLink:
+      "ボタンが開かない場合は、下のリンクをブラウザにコピーして開いてください：",
+    help: "ヘルプページ",
+    helpEnd: "をご覧ください。",
+    signature: `${site.nameJa} · ノートに描いたチェスとシャンチー（中国将棋）`,
+    subjects: {
+      signIn: `${site.nameJa}｜ログイン確認コード`,
+      signUp: `${site.nameJa}へようこそ｜メールアドレスの確認`,
+      verify: `${site.nameJa}｜メールアドレスの確認`,
+      reset: `${site.nameJa}｜パスワードの再設定`,
+      magicLink: `${site.nameJa}｜ログインリンク`,
+    },
+    verification: {
+      title: "メールアドレスの確認",
+      preview: "確認コードをお届けします（有効期限 10 分）",
+      intro:
+        "このメールアドレスを使って Paper Generals でログインまたは新規登録のリクエストがありました。",
+      introLink: "下のボタンを押すと、メールアドレスの確認が完了します。",
+      codeLabel: "✎ 確認コード",
+      codeHint:
+        "この 6 桁の数字を画面に入力してください（有効期限は 10 分間です）",
+      buttonHint: "入力が面倒な場合は、下のボタンからも確認できます：",
+      button: "メールアドレスを確認 →",
+      linkNote:
+        "リンクは 1 回限り有効です。期限が切れた場合はサイトから再送信してください。",
+      footer:
+        "このリクエストに心当たりがない場合は、このメールを無視してください。アカウントにアクセスされることはありません。ご不安な場合は",
+    },
+    reset: {
+      title: "パスワードの再設定",
+      preview: "パスワード再設定コードをお届けします（有効期限 10 分）",
+      intro: "Paper Generals のパスワード再設定リクエストを受け付けました。",
+      codeLabel: "✎ 再設定コード",
+      codeHint:
+        "この 6 桁の数字を画面に入力し、新しいパスワードを設定してください（有効期限 10 分）",
+      buttonHint: "または下のボタンから直接パスワードを再設定できます：",
+      button: "新しいパスワードを設定 →",
+      footer:
+        "パスワード再設定をリクエストしていない場合は、このメールを無視してください。現在のパスワードはそのまま維持されます。ご不安な場合は",
+    },
+    magicLink: {
+      title: "ワンタップでログイン",
+      preview: "ログインリンクをお届けします（有効期限 10 分）",
+      intro:
+        "Paper Generals のログインリンクです。下のボタンを押すとそのまま対局画面へ進めます。",
+      introNew:
+        "初めての方もリンクを開くだけでアカウントが自動作成され、手描きアバターがもらえます。",
+      button: "Paper Generals にログイン →",
+      note: "リンクは 10 分間・1 回限り有効です。",
+      footer:
+        "ログインリンクをリクエストしていない場合は、このメールを無視してください。アカウントにアクセスされることはありません。ご不安な場合は",
+    },
+    previewName: "プレイヤー",
   },
 } as const satisfies Record<EmailLocale, unknown>;

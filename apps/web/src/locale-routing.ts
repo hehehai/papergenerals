@@ -31,7 +31,7 @@
  */
 import { isVariant } from "@papergenerals/game";
 import { isEmbedPath } from "@/lib/embed";
-import { SEO_PAGES } from "@/lib/seo-pages";
+import { isJaSupportedPath, SEO_PAGES } from "@/lib/seo-pages";
 import {
   browserLocale,
   cookieLocale,
@@ -41,8 +41,8 @@ import {
 
 const UNLOCALIZED = /^\/(?:api|panel|media|dev-sw|_[^/]*)(?:\/|$)/;
 const FILE = /\/[^/]*\.[a-z0-9]{1,12}$/i;
-/** The language prefix of a path: `/zh`, `/zh/...`, `/en`, `/en/...`. */
-const PREFIX = /^\/(zh|en)(?=\/|$)/;
+/** The language prefix of a path: `/zh`, `/zh/...`, `/ja`, `/ja/...`, `/en`, `/en/...`. */
+const PREFIX = /^\/(zh|ja|en)(?=\/|$)/;
 
 /** Public pages (sitemap), for the lowercase redirect below. */
 const PUBLIC_PATHS = new Set(SEO_PAGES.map((p) => p.path));
@@ -101,12 +101,12 @@ export function routeLocale(request: Request): LocaleRouting {
   // good; TanStack's own answer would be 307). Here, before the router.
   const bare = path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
 
-  // One address per page: `/Rules/Chess`, `/ZH/learn` → lowercase (301).
+  // One address per page: `/Rules/Chess`, `/ZH/learn`, `/JA/about` → lowercase (301).
   // Only public pages (sitemap): other paths may mean something in capitals
   // (room codes `/r/7K3P`) and are left to the router.
   if (/[A-Z]/.test(bare)) {
     const lower = bare.toLowerCase();
-    const rest = lower.replace(/^\/(?:zh|en)(?=\/|$)/, "") || "/";
+    const rest = lower.replace(/^\/(?:zh|ja|en)(?=\/|$)/, "") || "/";
     if (PUBLIC_PATHS.has(rest))
       return {
         kind: "response",
@@ -146,13 +146,38 @@ export function routeLocale(request: Request): LocaleRouting {
     return { kind: "next", request, headers };
   }
 
-  // No prefix: English unless this visitor wants Chinese.
+  if (prefix === "ja") {
+    const rest = bare.slice(3) || "/";
+    // Untranslated SEO page under `/ja/...`: 302 back to English without
+    // overwriting the visitor's `ja` cookie (so once translated it works
+    // immediately and never creates a redirect loop).
+    if (!isJaSupportedPath(rest)) {
+      return {
+        kind: "response",
+        response: redirect(rest + url.search, 302),
+      };
+    }
+    const headers = new Headers();
+    if (saved !== "ja") headers.append("set-cookie", localeCookie("ja"));
+    return { kind: "next", request, headers };
+  }
+
+  // No prefix: English unless this visitor wants Chinese or Japanese (and
+  // for Japanese, only when this path has a Japanese version).
   const locale = saved ?? browserLocale(request.headers.get("accept-language"));
   if (locale === "zh")
     return {
       kind: "response",
       response: redirect(
         (path === "/" ? "/zh" : `/zh${path}`) + url.search,
+        302
+      ),
+    };
+  if (locale === "ja" && isJaSupportedPath(bare))
+    return {
+      kind: "response",
+      response: redirect(
+        (path === "/" ? "/ja" : `/ja${path}`) + url.search,
         302
       ),
     };
@@ -164,12 +189,13 @@ export function routeLocale(request: Request): LocaleRouting {
 }
 
 /**
- * `/learn/<not a game>` (and `/zh/learn/<…>`): there is no such lesson, so
- * the answer is a 404 status. The page itself is a client-only page (ssr:
- * false), which the router can't answer with a status, so the Worker sets it.
+ * `/learn/<not a game>` (and `/zh/learn/<…>`, `/ja/learn/<…>`): there is no
+ * such lesson, so the answer is a 404 status. The page itself is a client-only
+ * page (ssr: false), which the router can't answer with a status, so the Worker
+ * sets it.
  */
 export function withUnknownLessonStatus(response: Response, path: string) {
-  const m = /^(?:\/zh)?\/learn\/([^/]+)$/.exec(path);
+  const m = /^(?:\/(?:zh|ja))?\/learn\/([^/]+)$/.exec(path);
   if (!m || response.status !== 200) return response;
   let game = m[1];
   try {

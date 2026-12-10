@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { zhCN } from "date-fns/locale";
+import { ja, zhCN } from "date-fns/locale";
 
 interface InitialsOptions {
   maxLength?: number;
@@ -45,9 +45,8 @@ export function formatDateTime(
 ): string {
   const date = toValidDate(value);
   if (!date) return fallback;
-  return locale === "en"
-    ? format(date, "MMM d, yyyy, HH:mm")
-    : format(date, ZH_DATE_TIME, { locale: zhCN });
+  if (locale === "en") return format(date, "MMM d, yyyy, HH:mm");
+  return format(date, ZH_DATE_TIME, { locale: locale === "ja" ? ja : zhCN });
 }
 
 /** e.g. 2026年10月17日 (en: Oct 17, 2026) */
@@ -58,7 +57,6 @@ export function formatDate(
 ): string {
   const date = toValidDate(value);
   if (!date) return fallback;
-  return locale === "en"
-    ? format(date, "MMM d, yyyy")
-    : format(date, ZH_DATE, { locale: zhCN });
+  if (locale === "en") return format(date, "MMM d, yyyy");
+  return format(date, ZH_DATE, { locale: locale === "ja" ? ja : zhCN });
 }

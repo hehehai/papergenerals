@@ -10,8 +10,8 @@ export interface SwBuild {
   version: string;
   /** Hashed files under /assets/ that every visitor gets (JS, CSS, fonts). */
   precache: string[];
-  /** Hashed files only one language needs (its dictionaries, the CJK fonts). */
-  locale: Record<"zh" | "en", string[]>;
+  /** Hashed files only one language needs (its dictionaries, the CJK/JA fonts). */
+  locale: Record<"zh" | "en" | "ja", string[]>;
   /** Files of public/ (fixed names) → content revision. */
   statics: Record<string, string>;
   /** Pages kept for offline use after the first visit (English paths: /zh is added for Chinese). */

@@ -28,7 +28,7 @@ export function offlineHtml({
   words,
 }: {
   css: string[];
-  words: Record<"zh" | "en", OfflineWords>;
+  words: Record<"zh" | "en" | "ja", OfflineWords>;
 }): string {
   const en = words.en;
   return `<!doctype html>
@@ -45,11 +45,12 @@ ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
 (function () {
   var W = ${JSON.stringify(words)};
   var zh = /^\\/zh(\\/|$)/.test(location.pathname);
-  var w = zh ? W.zh : W.en;
-  document.documentElement.lang = zh ? "zh-CN" : "en";
+  var ja = /^\\/ja(\\/|$)/.test(location.pathname);
+  var w = zh ? W.zh : ja ? W.ja : W.en;
+  document.documentElement.lang = zh ? "zh-CN" : ja ? "ja" : "en";
   document.title = w.title + (zh ? " · 纸上谈兵" : " · Paper Generals");
   document.addEventListener("DOMContentLoaded", function () {
-    var p = zh ? "/zh" : "";
+    var p = zh ? "/zh" : ja ? "/ja" : "";
     document.querySelectorAll("[data-w]").forEach(function (el) {
       el.textContent = w[el.getAttribute("data-w")];
     });

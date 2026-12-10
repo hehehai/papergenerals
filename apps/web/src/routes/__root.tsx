@@ -70,7 +70,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         { name: "apple-mobile-web-app-status-bar-style", content: "default" },
         {
           name: "apple-mobile-web-app-title",
-          content: locale === "en" ? "Paper Generals" : "纸上谈兵",
+          content: locale === "zh" ? "纸上谈兵" : "Paper Generals",
         },
         ...defaultMeta.meta,
       ],
@@ -87,7 +87,9 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           href:
             locale === "zh"
               ? "/manifest.zh.webmanifest"
-              : "/manifest.webmanifest",
+              : locale === "ja"
+                ? "/manifest.ja.webmanifest"
+                : "/manifest.webmanifest",
         },
         { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
         {

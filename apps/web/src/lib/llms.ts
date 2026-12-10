@@ -24,7 +24,7 @@ import {
   TACTIC_PUZZLES,
 } from "@/content/tactics/chess";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
-import { SEO_PAGES } from "@/lib/seo-pages";
+import { pageLocales, SEO_PAGES } from "@/lib/seo-pages";
 import { quickText } from "./llms-quick";
 import { thirdBatchCFull, thirdBatchCLinks } from "./llms-third-c";
 import { fourthBatchAFull, fourthBatchALinks } from "./llms-fourth-a";
@@ -112,6 +112,7 @@ const gameWords = (slug: string, locale: AppLocale) => {
 const HEAD = {
   en: getIntlayer("llms", "en"),
   zh: getIntlayer("llms", "zh"),
+  ja: getIntlayer("llms", "ja"),
 };
 
 function texts(locale: AppLocale) {
@@ -256,9 +257,37 @@ function keyFacts(locale: AppLocale): string[] {
 }
 
 /** /llms.txt */
+/** Live Japanese pages only (`SEO_PAGES` with `ja: true`). */
+function jaPageLinks(): string[] {
+  const t = texts("ja");
+  const h = HEAD.ja;
+  const line = (title: unknown, path: string, about: unknown) =>
+    `- [${s(title)}](${url(path, "ja")}): ${s(about)}`;
+  return [
+    `### ${h.play}`,
+    "",
+    line(site.nameJa, "/", t.home.meta.description),
+    line(t.intro.ai.title, "/ai", t.ai.meta.description),
+    line(t.intro.workshop.title, "/workshop", t.workshop.meta.description),
+    "",
+    `### ${h.learn}`,
+    "",
+    line(t.learn.crumbs.learn, "/learn", t.learn.meta.description),
+    line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
+    "",
+    `### ${h.about}`,
+    "",
+    line(t.about.meta.title, "/about", t.about.meta.description),
+    line(t.faq.meta.title, "/faq", t.faq.meta.description),
+    line(t.privacy.meta.title, "/privacy", t.privacy.meta.description),
+    line(t.terms.meta.title, "/terms", t.terms.meta.description),
+  ];
+}
+
 export function llmsTxt(): string {
   const en = texts("en");
   const zh = texts("zh");
+  const ja = texts("ja");
   return [
     `# ${site.name} (${site.nameZh})`,
     "",
@@ -279,6 +308,16 @@ export function llmsTxt(): string {
     ...keyFacts("zh"),
     "",
     ...pageLinks("zh").map((l) => (l.startsWith("## ") ? `#${l}` : l)),
+    "",
+    `## 日本語 · ${site.nameJa}`,
+    "",
+    `> ${s(ja.faq.groups[0]!.items[0]!.answer)}`,
+    "",
+    `${HEAD.ja.facts}${HEAD.ja.colon}`,
+    "",
+    ...keyFacts("ja"),
+    "",
+    ...jaPageLinks(),
     "",
     `## ${HEAD.en.optional}`,
     "",
@@ -771,7 +810,9 @@ export function llmsFullTxt(): string {
     "",
     "Pages:",
     "",
-    ...SEO_PAGES.map((p) => `- ${url(p.path, "en")} · ${url(p.path, "zh")}`),
+    ...SEO_PAGES.map(
+      (p) => `- ${pageLocales(p).map((l) => url(p.path, l)).join(" · ")}`
+    ),
     "",
     "---",
     "",

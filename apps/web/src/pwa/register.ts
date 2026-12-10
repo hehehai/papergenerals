@@ -13,7 +13,7 @@ import { markPageStale, markUpdateWaiting } from "./update";
 /** False in builds made with the emergency switch (PG_SW_KILL=1, plugins/pwa.ts). */
 declare const __PG_SW__: boolean;
 
-type Locale = "zh" | "en";
+type Locale = "zh" | "en" | "ja";
 
 let registration: ServiceWorkerRegistration | null = null;
 let started = false;

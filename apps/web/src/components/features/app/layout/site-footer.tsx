@@ -1,6 +1,6 @@
 import { site } from "@papergenerals/common";
 import { Children } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer, useLocale } from "react-intlayer";
 import {
   Flower,
   Grass,
@@ -9,7 +9,11 @@ import {
   PaperPlane,
   Whale,
 } from "@/components/doodle";
-import { LocalizedLink } from "@/components/i18n/localized-link";
+import {
+  LocalizedLink,
+  type LocalizedTo,
+} from "@/components/i18n/localized-link";
+import { isJaSupportedPath } from "@/lib/seo-pages";
 import { SiteWordmark } from "./site-wordmark";
 
 const linkClassName =
@@ -21,6 +25,25 @@ const linkClassName =
  */
 function thisYear() {
   return new Date().getFullYear();
+}
+
+function FooterLink({
+  to,
+  children,
+}: {
+  to: LocalizedTo;
+  children: React.ReactNode;
+}) {
+  const { locale } = useLocale();
+  const enOnly = locale === "ja" && !isJaSupportedPath(to);
+  return (
+    <LocalizedLink className={linkClassName} to={to}>
+      {children}
+      {enOnly && (
+        <span className="ml-1 font-read text-pencil-muted text-xs">(EN)</span>
+      )}
+    </LocalizedLink>
+  );
 }
 
 /** Torn notebook strip at the bottom of every user page. */
@@ -42,98 +65,60 @@ export function SiteFooter() {
               </p>
             </div>
             <FooterColumn title={c.footer.start.value}>
-              <LocalizedLink className={linkClassName} to="/">
-                {c.nav.play}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/ai">
-                {c.nav.ai}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/learn">
-                {c.nav.learn}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/workshop">
-                {c.nav.workshop}
-              </LocalizedLink>
+              <FooterLink to="/">{c.nav.play}</FooterLink>
+              <FooterLink to="/ai">{c.nav.ai}</FooterLink>
+              <FooterLink to="/learn">{c.nav.learn}</FooterLink>
+              <FooterLink to="/workshop">{c.nav.workshop}</FooterLink>
             </FooterColumn>
             <FooterColumn title={c.footer.learn.value}>
-              <LocalizedLink className={linkClassName} to="/rules/xiangqi">
+              <FooterLink to="/rules/xiangqi">
                 {c.footer.rulesXiangqi}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/rules/chess">
-                {c.footer.rulesChess}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/checkmates/xiangqi">
+              </FooterLink>
+              <FooterLink to="/rules/chess">{c.footer.rulesChess}</FooterLink>
+              <FooterLink to="/checkmates/xiangqi">
                 {c.footer.checkmates}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/checkmates/chess">
+              </FooterLink>
+              <FooterLink to="/checkmates/chess">
                 {c.footer.chessCheckmates}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/tactics/chess">
+              </FooterLink>
+              <FooterLink to="/tactics/chess">
                 {c.footer.chessTactics}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/puzzles">
-                {c.footer.puzzles}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/xiangqi-vs-chess">
-                {c.footer.vs}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/games">
-                {c.footer.games}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/history-of-chess">
+              </FooterLink>
+              <FooterLink to="/puzzles">{c.footer.puzzles}</FooterLink>
+              <FooterLink to="/xiangqi-vs-chess">{c.footer.vs}</FooterLink>
+              <FooterLink to="/games">{c.footer.games}</FooterLink>
+              <FooterLink to="/history-of-chess">
                 {c.footer.historyChess}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/history-of-xiangqi">
+              </FooterLink>
+              <FooterLink to="/history-of-xiangqi">
                 {c.footer.historyXiangqi}
-              </LocalizedLink>
+              </FooterLink>
             </FooterColumn>
             <FooterColumn title={c.footer.families.value}>
-              <LocalizedLink className={linkClassName} to="/xiangqi-for-kids">
-                {c.footer.kids}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/chess-for-kids">
+              <FooterLink to="/xiangqi-for-kids">{c.footer.kids}</FooterLink>
+              <FooterLink to="/chess-for-kids">
                 {c.footer.chessKids}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/for-parents">
-                {c.footer.parents}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/benefits-of-chess">
+              </FooterLink>
+              <FooterLink to="/for-parents">{c.footer.parents}</FooterLink>
+              <FooterLink to="/benefits-of-chess">
                 {c.footer.benefits}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/printables">
-                {c.footer.printables}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/lunar-new-year">
+              </FooterLink>
+              <FooterLink to="/printables">{c.footer.printables}</FooterLink>
+              <FooterLink to="/lunar-new-year">
                 {c.footer.lunarNewYear}
-              </LocalizedLink>
+              </FooterLink>
             </FooterColumn>
             <FooterColumn title={c.footer.about.value}>
-              <LocalizedLink className={linkClassName} to="/about">
-                {c.footer.aboutSite}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/faq">
-                {c.footer.faq}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/press">
-                {c.footer.press}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/pieces">
-                {c.footer.pieces}
-              </LocalizedLink>
+              <FooterLink to="/about">{c.footer.aboutSite}</FooterLink>
+              <FooterLink to="/faq">{c.footer.faq}</FooterLink>
+              <FooterLink to="/press">{c.footer.press}</FooterLink>
+              <FooterLink to="/pieces">{c.footer.pieces}</FooterLink>
               {site.billingEnabled && (
-                <LocalizedLink className={linkClassName} to="/prices">
-                  {c.nav.pricing}
-                </LocalizedLink>
+                <FooterLink to="/prices">{c.nav.pricing}</FooterLink>
               )}
-              <LocalizedLink className={linkClassName} to="/feedback">
-                {c.nav.feedback}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/privacy">
-                {c.footer.privacy}
-              </LocalizedLink>
-              <LocalizedLink className={linkClassName} to="/terms">
-                {c.footer.terms}
-              </LocalizedLink>
+              <FooterLink to="/feedback">{c.nav.feedback}</FooterLink>
+              <FooterLink to="/privacy">{c.footer.privacy}</FooterLink>
+              <FooterLink to="/terms">{c.footer.terms}</FooterLink>
             </FooterColumn>
           </div>
 

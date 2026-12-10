@@ -50,6 +50,11 @@ export const FONTS: Record<
     hand: `"Patrick Hand", "Comic Sans MS", "Chalkboard SE", ${READ}`,
     read: READ,
   },
+  ja: {
+    title: `"Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", ${READ}`,
+    hand: `"Yomogi", "Hiragino Maru Gothic ProN", "Yu Gothic", ${READ}`,
+    read: `"Hiragino Sans", "Yu Gothic", "Noto Sans JP", ${READ}`,
+  },
 };
 
 export type Sticker = "owl" | "horse" | "queen";

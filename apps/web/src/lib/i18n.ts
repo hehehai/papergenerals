@@ -4,7 +4,7 @@ import { defaultLocale, getLocalizedUrl, type Locale, locales } from "intlayer";
 import { useCallback } from "react";
 import { useLocale } from "react-intlayer";
 
-export type AppLocale = "zh" | "en";
+export type AppLocale = "zh" | "en" | "ja";
 
 /** Narrow a route param / string to a supported locale (default: en). */
 export function toLocale(value: string | undefined | null): AppLocale {
@@ -53,10 +53,12 @@ export function absoluteUrl(path: string, locale: Locale | string) {
 export const OG_LOCALE: Record<AppLocale, string> = {
   zh: "zh_CN",
   en: "en_US",
+  ja: "ja_JP",
 };
 
 /** `<html lang>` per language (more specific than the route prefix). */
 export const HTML_LANG: Record<AppLocale, string> = {
   zh: "zh-CN",
   en: "en",
+  ja: "ja",
 };

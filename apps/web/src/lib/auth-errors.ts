@@ -79,7 +79,7 @@ export function useAuthErrors(): AuthErrorMessages {
         }`;
       if (known) return known;
       if (error.status === 429) return codes.TOO_MANY_REQUESTS.value;
-      if (locale !== "en" && error.message && hasCjk(error.message))
+      if (locale === "zh" && error.message && hasCjk(error.message))
         return error.message;
       return fallback;
     };

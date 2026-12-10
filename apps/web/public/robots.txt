@@ -9,9 +9,10 @@ Allow: /
 # addresses answer 301 to the same page without the prefix: not blocked, so
 # crawlers can follow the redirect.)
 
-# Rooms between friends (invite links), English and Chinese
+# Rooms between friends (invite links), English, Chinese and Japanese
 Disallow: /r/
 Disallow: /zh/r/
+Disallow: /ja/r/
 
 # Accounts and sign-in
 Disallow: /signin
@@ -32,13 +33,24 @@ Disallow: /zh/verify-email
 Disallow: /zh/feedback
 Disallow: /zh/account
 Disallow: /zh/prices
+Disallow: /ja/signin
+Disallow: /ja/signup
+Disallow: /ja/login
+Disallow: /ja/forget-password
+Disallow: /ja/reset-password
+Disallow: /ja/verify-email
+Disallow: /ja/feedback
+Disallow: /ja/account
+Disallow: /ja/prices
 
 # The offline page of the installed app, the 404 page, development pages
 Disallow: /offline
 Disallow: /404
 Disallow: /zh/404
+Disallow: /ja/404
 Disallow: /dev
 Disallow: /zh/dev
+Disallow: /ja/dev
 
 # The iframe widgets (/embed/puzzle, /zh/embed/puzzle) are not blocked here:
 # they say noindex themselves (meta + X-Robots-Tag), which a crawler can only

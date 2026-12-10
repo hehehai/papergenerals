@@ -1,13 +1,13 @@
 /**
- * The site's two languages and how a visitor's language is picked when the
+ * The site's languages and how a visitor's language is picked when the
  * address doesn't say (docs/多语言开发.md §1). Shared by the Worker's locale
  * routing (apps/web src/locale-routing.ts) and the account emails
  * (packages/auth locale.ts), so both read a browser the same way.
  *
  * English is the default: it has no prefix (`/learn`), Chinese lives under
- * `/zh/...`.
+ * `/zh/...`, Japanese lives under `/ja/...`.
  */
-export type SiteLocale = "en" | "zh";
+export type SiteLocale = "en" | "zh" | "ja";
 
 export const DEFAULT_SITE_LOCALE: SiteLocale = "en";
 
@@ -15,7 +15,7 @@ export const DEFAULT_SITE_LOCALE: SiteLocale = "en";
 export const LOCALE_COOKIE = "INTLAYER_LOCALE";
 
 export const isSiteLocale = (value: unknown): value is SiteLocale =>
-  value === "en" || value === "zh";
+  value === "en" || value === "zh" || value === "ja";
 
 /** The language stored in the `INTLAYER_LOCALE` cookie, if any. */
 export function cookieLocale(
@@ -28,10 +28,10 @@ export function cookieLocale(
 }
 
 /**
- * The browser's language from `Accept-Language`: Chinese when Chinese (any
- * `zh`, `zh-CN`, `zh-TW`, `zh-Hant`…) is wanted more than English, English
- * otherwise — also when the header names neither or is missing (crawlers).
- * `q` weights are honoured; on a tie the earlier entry wins.
+ * The browser's language from `Accept-Language`: picks whichever of Chinese
+ * (`zh`, `zh-CN`, `zh-TW`…), Japanese (`ja`, `ja-JP`…) and English (`en`…)
+ * has the highest `q` weight, falling back to English when none is listed
+ * or the header is missing (crawlers). On a tie the earlier entry wins.
  */
 export function browserLocale(
   acceptLanguage: string | null | undefined
@@ -50,7 +50,11 @@ export function browserLocale(
         index,
       };
     })
-    .filter((e) => e.q > 0 && (e.lang === "zh" || e.lang === "en"))
+    .filter(
+      (e) =>
+        e.q > 0 && (e.lang === "zh" || e.lang === "ja" || e.lang === "en")
+    )
     .sort((a, b) => b.q - a.q || a.index - b.index);
-  return wanted[0]?.lang === "zh" ? "zh" : "en";
+  const top = wanted[0]?.lang;
+  return top === "zh" || top === "ja" ? top : "en";
 }

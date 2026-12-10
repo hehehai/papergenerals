@@ -19,7 +19,7 @@ const PwaNotices = lazy(() => import("./pwa-notices"));
  * Mounted once on user pages (root layout): starts the service worker after
  * the page has loaded, and shows 「有新版本啦」 / the offline note.
  */
-export function PwaLayer({ locale }: { locale: "zh" | "en" }) {
+export function PwaLayer({ locale }: { locale: "zh" | "en" | "ja" }) {
   useEffect(() => {
     startServiceWorker(locale);
     setServiceWorkerLocale(locale);

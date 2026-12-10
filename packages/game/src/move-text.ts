@@ -15,11 +15,11 @@ import type { Variant } from "./variant";
 import { CHESS_PIECE_SYMBOLS } from "./chess/symbols";
 import { PIECE_NAMES } from "./xiangqi/rules";
 
-export type NotationLocale = "zh" | "en";
+export type NotationLocale = "zh" | "en" | "ja";
 
 /**
  * A move as written on a page in this language: xiangqi 炮二平五 on Chinese
- * pages and WXF (C2.5) on English ones; chess SAN (Nf3, O-O) everywhere.
+ * pages and WXF (C2.5) on English / Japanese ones; chess SAN (Nf3, O-O) everywhere.
  */
 export function moveText(
   variant: Variant,
@@ -27,7 +27,7 @@ export function moveText(
   locale: NotationLocale
 ): string {
   if (variant === "chess") return record.notation;
-  return locale === "en" ? (record.wxf ?? record.notation) : record.notation;
+  return locale === "zh" ? record.notation : (record.wxf ?? record.notation);
 }
 
 /**

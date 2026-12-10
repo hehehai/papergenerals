@@ -1,5 +1,5 @@
 import { formatDistanceToNow } from "date-fns";
-import { zhCN } from "date-fns/locale";
+import { ja, zhCN } from "date-fns/locale";
 import { useHydrated } from "@tanstack/react-router";
 import { useIntlayer, useLocale } from "react-intlayer";
 import {
@@ -198,7 +198,7 @@ function RelativeTime({ value }: { value: Date | string }) {
         ? formatDistanceToNow(date, {
             addSuffix: true,
             // date-fns default locale is English
-            locale: locale === "en" ? undefined : zhCN,
+            locale: locale === "zh" ? zhCN : locale === "ja" ? ja : undefined,
           })
         : " "}
     </time>

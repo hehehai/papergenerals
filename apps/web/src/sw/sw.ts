@@ -285,7 +285,7 @@ async function tutorial(
 
 type Message =
   | { type: "skip-waiting" }
-  | { type: "warm"; locale: "zh" | "en" }
+  | { type: "warm"; locale: "zh" | "en" | "ja" }
   | { type: "version" }
   | { type: "forget-pages" }
   | { type: "clear" };
@@ -298,7 +298,9 @@ sw.addEventListener("message", (event) => {
       void sw.skipWaiting();
       return;
     case "warm":
-      event.waitUntil(warm(msg.locale === "en" ? "en" : "zh"));
+      event.waitUntil(
+        warm(msg.locale === "en" ? "en" : msg.locale === "ja" ? "ja" : "zh")
+      );
       return;
     case "version":
       reply({ id: BUILD.id, version: BUILD.version });
@@ -326,15 +328,19 @@ sw.addEventListener("message", (event) => {
  * After the first visit (and in each new build): the files only this
  * language needs and the pages kept for offline use (人机, 学下棋…).
  */
-async function warm(locale: "zh" | "en") {
+async function warm(locale: "zh" | "en" | "ja") {
   const cache = await caches.open(CACHE.precache);
   const have = new Set((await cache.keys()).map((r) => r.url));
   await inBatches(
-    BUILD.locale[locale].filter((p) => !have.has(ORIGIN + p)),
+    (BUILD.locale[locale] ?? []).filter((p) => !have.has(ORIGIN + p)),
     4,
     (p) => fetchOk(p, "default").then((res) => cache.put(p, res))
   ).catch(() => {});
-  await warmPages(offlinePages(BUILD.pages, locale).map((p) => ORIGIN + p));
+  const pages =
+    locale === "ja"
+      ? BUILD.pages.filter((p) => p === "/" || p === "/ai" || p === "/learn")
+      : BUILD.pages;
+  await warmPages(offlinePages(pages, locale).map((p) => ORIGIN + p));
 }
 
 /** Fetch pages that aren't in this build's page cache yet (best effort). */
@@ -348,10 +354,18 @@ async function warmPages(urls: string[]) {
       // The page's language: /zh pages are Chinese anyway; for the English
       // ones (no prefix) the server would otherwise pick one from the
       // browser's and redirect a Chinese browser (a redirect isn't stored).
-      const zh = /^\/zh(\/|$)/.test(new URL(u).pathname);
+      const pathname = new URL(u).pathname;
+      const zh = /^\/zh(\/|$)/.test(pathname);
+      const ja = /^\/ja(\/|$)/.test(pathname);
       const res = await fetch(u, {
         credentials: "same-origin",
-        headers: { "accept-language": zh ? "zh-CN,zh;q=0.9" : "en" },
+        headers: {
+          "accept-language": zh
+            ? "zh-CN,zh;q=0.9"
+            : ja
+              ? "ja-JP,ja;q=0.9"
+              : "en",
+        },
       });
       if (storable(res, pageKey(new URL(u))))
         await cache.put(pageKey(new URL(u)), res);

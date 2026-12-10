@@ -34,9 +34,9 @@ export function useSlotName() {
     (t: SetPieceType) =>
       variant === "chess"
         ? words.piece(t)
-        : words.locale === "en"
-          ? `${words.piece(t)} (${slotChar(t, "r")})`
-          : slotShortName(t),
+        : words.locale === "zh"
+          ? slotShortName(t)
+          : `${words.piece(t)} (${slotChar(t, "r")})`,
     [words, variant]
   );
 }

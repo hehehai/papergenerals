@@ -1,6 +1,7 @@
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import { getPrefix } from "intlayer";
 import { useLocale } from "react-intlayer";
+import { isJaSupportedPath } from "@/lib/seo-pages";
 import type { FileRouteTypes } from "@/routeTree.gen";
 
 /** The optional locale segment every user route lives under. */
@@ -53,7 +54,14 @@ export function LocalizedLink({
   ...props
 }: LocalizedLinkProps) {
   const { locale } = useLocale();
-  const { localePrefix } = getPrefix(targetLocale ?? locale);
+  const desired = targetLocale ?? locale;
+  const resolved = params
+    ? to.replace(/\$([A-Za-z0-9_]+)/g, (_, k: string) => params[k] ?? `$${k}`)
+    : to;
+  // Never emit internal links to untranslated `/ja/...` pages (avoids 302s).
+  const effective =
+    desired === "ja" && !isJaSupportedPath(resolved) ? "en" : desired;
+  const { localePrefix } = getPrefix(effective);
   return (
     <Link
       {...(props as Omit<LinkComponentProps, "to" | "params" | "search">)}

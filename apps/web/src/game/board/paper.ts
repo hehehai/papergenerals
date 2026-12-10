@@ -150,21 +150,21 @@ export function drawPaper(
     { color: "#8a7a6a", width: 2.2 }
   );
   const fonts = CANVAS_FONTS[locale];
-  const en = locale === "en";
+  const nonZh = locale !== "zh";
   Art.scrawl(ctx, labels.title, W(-8.5), H(-0.6), {
-    size: (en ? 64 : 72) * s,
+    size: (nonZh ? 64 : 72) * s,
     font: fonts.brush,
     color: "#2b2420",
     rot: -0.08,
   });
   Art.scrawl(ctx, labels.motto, W(-8.4), H(0.4), {
-    size: (en ? 50 : 44) * s,
+    size: (nonZh ? 50 : 44) * s,
     font: fonts.hand,
     color: "#9a8a7a",
     rot: -0.05,
   });
   Art.scrawl(ctx, labels.redFirst, W(-7.6), H(7.4), {
-    size: (en ? 62 : 56) * s,
+    size: (nonZh ? 62 : 56) * s,
     font: fonts.hand,
     color: Art.INK.r,
     rot: 0.05,

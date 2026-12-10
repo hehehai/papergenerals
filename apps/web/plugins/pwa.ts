@@ -80,16 +80,19 @@ export function appVersion(): Plugin {
   };
 }
 
-type Words = Record<"zh" | "en", OfflineWords>;
+type Words = Record<"zh" | "en" | "ja", OfflineWords>;
 
-/** The offline page's words in both languages (from the dictionary). */
+/** The offline page's words in all languages (from the dictionary). */
 function offlineWords(): Words {
   const page = pwaContent.content.offlinePage;
-  const pick = (locale: "zh" | "en") =>
+  const pick = (locale: "zh" | "en" | "ja") =>
     Object.fromEntries(
-      Object.entries(page).map(([k, v]) => [k, v.translation[locale]])
+      Object.entries(page).map(([k, v]) => {
+        const t = v.translation as Record<string, string | undefined>;
+        return [k, t[locale] ?? t.en ?? ""];
+      })
     ) as unknown as OfflineWords;
-  return { zh: pick("zh"), en: pick("en") };
+  return { zh: pick("zh"), en: pick("en"), ja: pick("ja") };
 }
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -155,13 +158,13 @@ export function serviceWorker(): Plugin {
         for (const c of chunks.values()) if (c.isEntry) visit(c.fileName);
 
         const precache: string[] = [];
-        const locale: SwBuild["locale"] = { zh: [], en: [] };
+        const locale: SwBuild["locale"] = { zh: [], en: [], ja: [] };
         const url = (f: string) => `/${f}`;
         for (const name of reach) {
           const c = chunks.get(name)!;
-          const lang = /[/\\]\.intlayer[/\\].*[/\\](zh|en)\.[cm]?js/.exec(
+          const lang = /[/\\]\.intlayer[/\\].*[/\\](zh|en|ja)\.[cm]?js/.exec(
             c.facadeModuleId ?? ""
-          )?.[1] as "zh" | "en" | undefined;
+          )?.[1] as "zh" | "en" | "ja" | undefined;
           (lang ? locale[lang] : precache).push(url(name));
         }
         for (const f of files) {
@@ -170,9 +173,11 @@ export function serviceWorker(): Plugin {
           if (!n.startsWith("assets/")) continue;
           // web workers (the engine), stylesheets
           if (/\.(js|css)$/.test(n)) precache.push(url(n));
-          // fonts: the CJK subsets (Chinese pages), the small glyph subsets
-          // and Latin files every page uses; the rest (Ext fallbacks, other
-          // scripts) are cached when a page needs them
+          // fonts: JA subsets for Japanese pages, CJK subsets for Chinese pages,
+          // the small glyph subsets and Latin files every page uses; the rest
+          // (Ext fallbacks, other scripts) are cached when a page needs them
+          else if (/-ja-(core|site)-[\w-]+\.woff2$/.test(n))
+            locale.ja.push(url(n));
           else if (/-(core|site)-[\w-]+\.woff2$/.test(n))
             locale.zh.push(url(n));
           else if (
@@ -218,6 +223,7 @@ export function serviceWorker(): Plugin {
         precache.sort();
         locale.zh.sort();
         locale.en.sort();
+        locale.ja.sort();
         const lists = { precache, locale, statics, pages: OFFLINE_PAGES };
         // The worker's own code counts too (a changed strategy = a new worker).
         const swCode = walk(join(root, "src/sw"))
