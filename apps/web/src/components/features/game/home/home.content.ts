@@ -52,11 +52,12 @@ const homeContent = {
     demoNote: {
       xiangqi: t({ zh: "象棋，来吗？", en: "Xiangqi, ready?" }),
       chess: t({ zh: "国际象棋也行！", en: "Chess? Ready!" }),
+      shogi: t({ zh: "将棋也来一盘！", en: "Shogi? Ready!" }),
     },
     demoSwitch: t({ zh: "演示哪种棋", en: "Game in the demo" }),
     menu: {
       ai: t({ zh: "人机对战", en: "vs Computer" }),
-      aiHint: t({ zh: "国际象棋 / 象棋", en: "Chess or xiangqi" }),
+      aiHint: t({ zh: "国象 / 象棋 / 将棋", en: "Chess, xiangqi or shogi" }),
       workshop: t({ zh: "棋子工坊", en: "Workshop" }),
       workshopHint: t({ zh: "画你的棋子", en: "Draw your pieces" }),
     },
@@ -192,6 +193,8 @@ const homeContent = {
       youPlayRed: t({ zh: "你执红", en: "You play red" }),
       youPlayBlack: t({ zh: "你执黑", en: "You play black" }),
       youPlayWhite: t({ zh: "你执白", en: "You play white" }),
+      youPlaySente: t({ zh: "你执先手", en: "You play sente" }),
+      youPlayGote: t({ zh: "你执后手", en: "You play gote" }),
       all: t({ zh: "全部", en: "All" }),
       filter: t({ zh: "按棋种筛选", en: "Filter by game" }),
       emptyVariant: t({

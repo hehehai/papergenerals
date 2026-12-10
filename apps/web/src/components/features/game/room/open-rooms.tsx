@@ -49,11 +49,15 @@ function OpenRoomRow({ room, busy }: { room: OpenRoom; busy: boolean }) {
           </DoodleBadge>
           {room.openSide && (
             <DoodleBadge tone={room.openSide === "r" ? "red" : "blue"}>
-              {room.openSide === "b"
-                ? c.youPlayBlack
-                : room.variant === "chess"
-                  ? c.youPlayWhite
-                  : c.youPlayRed}
+              {room.variant === "shogi"
+                ? room.openSide === "r"
+                  ? c.youPlaySente
+                  : c.youPlayGote
+                : room.openSide === "b"
+                  ? c.youPlayBlack
+                  : room.variant === "chess"
+                    ? c.youPlayWhite
+                    : c.youPlayRed}
             </DoodleBadge>
           )}
           {room.allowCustomPieces && (

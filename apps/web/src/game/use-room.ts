@@ -20,6 +20,7 @@ import {
   type RoomPollResponse,
   type RoomState,
   type ServerMessage,
+  type ShogiHandPieceType,
   type Side,
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -821,20 +822,28 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
 
   /**
    * Optimistically applies nothing: moves are animated when the server
-   * confirms. `promotion`: chess pawns only.
+   * confirms. Supports chess promotion and Shogi promote / drop moves.
    */
   const move = useCallback(
     (
-      from: [number, number],
+      from: [number, number] | null,
       to: [number, number],
       ply: number,
-      promotion?: PromotionPieceType
+      opts?: {
+        promotion?: PromotionPieceType;
+        promote?: boolean;
+        drop?: ShogiHandPieceType;
+      }
     ) =>
-      send(
-        promotion
-          ? { t: "move", from, to, ply, promotion }
-          : { t: "move", from, to, ply }
-      ),
+      send({
+        t: "move",
+        from,
+        to,
+        ply,
+        ...(opts?.promotion ? { promotion: opts.promotion } : {}),
+        ...(opts?.promote !== undefined ? { promote: opts.promote } : {}),
+        ...(opts?.drop ? { drop: opts.drop } : {}),
+      }),
     [send]
   );
 

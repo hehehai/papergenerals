@@ -30,6 +30,7 @@ import {
 import { useGameWords } from "@/game/game-words";
 import { cn } from "@/lib/utils";
 import { PieceCharacter } from "../common/piece-character";
+import { ShogiPieceIcon } from "../common/shogi-piece-icon";
 import { SoundButton } from "../common/sound-settings";
 import { VariantCards, VariantIcon } from "../common/variant-ui";
 import { roundOf } from "../hud";
@@ -139,7 +140,12 @@ export function SetupPage({
   const { setup: c, computer } = useIntlayer("ai-game");
   const words = useGameWords(variant);
   const levelText = useLevelText();
-  const sides = variant === "chess" ? c.sidesChess : c.sides;
+  const sides =
+    variant === "chess"
+      ? c.sidesChess
+      : variant === "shogi"
+        ? c.sidesShogi
+        : c.sides;
   const sideOptions = [
     { value: "r" as const, label: sides.r.value },
     { value: "b" as const, label: sides.b.value },
@@ -228,6 +234,12 @@ export function SetupPage({
                     type="Q"
                   />
                 </span>
+              ) : mySide && variant === "shogi" ? (
+                <ShogiPieceIcon
+                  className="size-[84px]"
+                  side={mySide}
+                  type="K"
+                />
               ) : mySide ? (
                 <PieceCharacter side={mySide} size={88} type="K" />
               ) : (
@@ -252,21 +264,25 @@ export function SetupPage({
 
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 className="font-hand text-[24px] text-ink-soft">{c.variant}</h2>
-            <LocalizedLink
-              className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
-              data-testid="ai-learn-link"
-              params={{ variant }}
-              to="/learn/$variant"
-            >
-              {c.learnLink}
-            </LocalizedLink>
-            <LocalizedLink
-              className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
-              data-testid="ai-rules-link"
-              to={variant === "chess" ? "/rules/chess" : "/rules/xiangqi"}
-            >
-              {c.rulesLink}
-            </LocalizedLink>
+            {variant !== "shogi" && (
+              <>
+                <LocalizedLink
+                  className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
+                  data-testid="ai-learn-link"
+                  params={{ variant }}
+                  to="/learn/$variant"
+                >
+                  {c.learnLink}
+                </LocalizedLink>
+                <LocalizedLink
+                  className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
+                  data-testid="ai-rules-link"
+                  to={variant === "chess" ? "/rules/chess" : "/rules/xiangqi"}
+                >
+                  {c.rulesLink}
+                </LocalizedLink>
+              </>
+            )}
           </div>
           <div className="mt-2">
             <VariantCards

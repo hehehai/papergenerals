@@ -101,6 +101,10 @@ export function HomeView({
     ...orpc.app.game.me.queryOptions({ input: { variant: "chess" } }),
     enabled: signedIn,
   });
+  const meShogi = useQuery({
+    ...orpc.app.game.me.queryOptions({ input: { variant: "shogi" } }),
+    enabled: signedIn,
+  });
 
   // 「一次只下一盘」 (G1): my game in progress / a result I missed.
   const myGame = useMyGame(signedIn);
@@ -212,8 +216,7 @@ export function HomeView({
                 stats={{
                   xiangqi: meXiangqi.data,
                   chess: meChess.data,
-                  // Compile stub for Shogi — Step 1B will wire Shogi stats query
-                  shogi: undefined,
+                  shogi: meShogi.data,
                 }}
               />
             ) : (

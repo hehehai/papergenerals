@@ -147,8 +147,19 @@ export function Settings({ state }: { state: RoomState }) {
       <SettingRow label={c.side.value}>
         <StaticChips
           options={[
-            { value: "r", label: variant === "chess" ? c.white : c.red },
-            { value: "b", label: c.black },
+            {
+              value: "r",
+              label:
+                variant === "shogi"
+                  ? words.side("r")
+                  : variant === "chess"
+                    ? c.white
+                    : c.red,
+            },
+            {
+              value: "b",
+              label: variant === "shogi" ? words.side("b") : c.black,
+            },
             { value: "random", label: c.random },
           ]}
           value={s.hostSide}

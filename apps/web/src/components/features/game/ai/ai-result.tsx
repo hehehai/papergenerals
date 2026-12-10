@@ -63,7 +63,7 @@ export function AiResult({
   // Lost (or drawn) and not through the course of this game yet: the lessons.
   const variant = variantOf(game);
   const [offerLessons] = useState(
-    () => verdict !== "win" && !hasGraduated(variant)
+    () => variant !== "shogi" && verdict !== "win" && !hasGraduated(variant)
   );
   return (
     <ResultPanel
@@ -104,9 +104,8 @@ export function AiResult({
       }
       lastPiece={lastPiece}
       modeText={
-        (variantOf(game) === "chess"
-          ? `${words.variantName("chess")} · `
-          : "") + c.mode({ level, clock: tc }).value
+        (variant !== "xiangqi" ? `${words.variantName(variant)} · ` : "") +
+        c.mode({ level, clock: tc }).value
       }
       onPeekChange={onPeekChange}
       peek={peek}

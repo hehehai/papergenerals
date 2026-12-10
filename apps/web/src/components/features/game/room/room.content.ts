@@ -338,6 +338,18 @@ const roomContent = {
           en: "Come watch my chess game on Paper Generals · room XQ-{{code}}",
         })
       ),
+      inviteShogi: insert(
+        t({
+          zh: "我在纸上谈兵开了一局日本将棋 XQ-{{code}}，点开就能坐到我对面：",
+          en: "I opened a shogi room XQ-{{code}} on Paper Generals — tap to sit across from me:",
+        })
+      ),
+      watchShogi: insert(
+        t({
+          zh: "来纸上谈兵看我下日本将棋 · 房间 XQ-{{code}}",
+          en: "Come watch my shogi game on Paper Generals · room XQ-{{code}}",
+        })
+      ),
       resultTitle: t({ zh: "纸上谈兵", en: "Paper Generals" }),
       won: insert(
         t({

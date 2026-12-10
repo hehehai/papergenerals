@@ -54,6 +54,7 @@ const gameWordsContent = {
         zh: "子力不足判和",
         en: "Draw: insufficient material",
       }),
+      impasse: t({ zh: "入玉和棋", en: "Draw by impasse" }),
       agreement: t({ zh: "协议和棋", en: "Draw by agreement" }),
       abandon: t({ zh: "对手离开", en: "Opponent left" }),
       aborted: t({
@@ -71,6 +72,7 @@ const gameWordsContent = {
     variant: {
       xiangqi: t({ zh: "中国象棋", en: "Xiangqi" }),
       chess: t({ zh: "国际象棋", en: "Chess" }),
+      shogi: t({ zh: "日本将棋", en: "Shogi" }),
     },
     /** A longer name for pickers: what the game is. */
     variantHint: {
@@ -78,6 +80,10 @@ const gameWordsContent = {
       chess: t({
         zh: "王后车象马兵，8×8 方格",
         en: "Kings, queens and 8×8 squares",
+      }),
+      shogi: t({
+        zh: "吃子可打入，9×9 五边形棋子",
+        en: "Japanese chess with piece drops",
       }),
     },
     /** Chess words where xiangqi says 红方 (the `"r"` seat is White in chess). */
@@ -113,6 +119,49 @@ const gameWordsContent = {
         B: t({ zh: "象", en: "Bishop" }),
         N: t({ zh: "马", en: "Knight" }),
         P: t({ zh: "兵", en: "Pawn" }),
+      },
+    },
+    /** Shogi words (the `"r"` seat is Sente / 先手, `"b"` is Gote / 后手). */
+    shogi: {
+      side: {
+        r: t({ zh: "先手", en: "Sente" }),
+        b: t({ zh: "后手", en: "Gote" }),
+      },
+      toMove: {
+        r: t({ zh: "先手走棋", en: "Sente to move" }),
+        b: t({ zh: "后手走棋", en: "Gote to move" }),
+      },
+      verdict: {
+        r: t({ zh: "先手胜", en: "Sente wins" }),
+        b: t({ zh: "后手胜", en: "Gote wins" }),
+      },
+      sideResigned: {
+        r: t({ zh: "先手认输", en: "Sente resigned" }),
+        b: t({ zh: "后手认输", en: "Gote resigned" }),
+      },
+      sideTimeout: {
+        r: t({ zh: "先手超时", en: "Sente ran out of time" }),
+        b: t({ zh: "后手超时", en: "Gote ran out of time" }),
+      },
+      sideLeft: {
+        r: t({ zh: "先手离开了对局", en: "Sente left the game" }),
+        b: t({ zh: "后手离开了对局", en: "Gote left the game" }),
+      },
+      piece: {
+        K: t({ zh: "玉将", en: "King" }),
+        R: t({ zh: "飞车", en: "Rook" }),
+        "+R": t({ zh: "龙王", en: "Dragon" }),
+        B: t({ zh: "角行", en: "Bishop" }),
+        "+B": t({ zh: "龙马", en: "Horse" }),
+        G: t({ zh: "金将", en: "Gold" }),
+        S: t({ zh: "银将", en: "Silver" }),
+        "+S": t({ zh: "成银", en: "Promoted Silver" }),
+        N: t({ zh: "桂马", en: "Knight" }),
+        "+N": t({ zh: "成桂", en: "Promoted Knight" }),
+        L: t({ zh: "香车", en: "Lance" }),
+        "+L": t({ zh: "成香", en: "Promoted Lance" }),
+        P: t({ zh: "步兵", en: "Pawn" }),
+        "+P": t({ zh: "成金", en: "Tokin" }),
       },
     },
     /** Chess names for the reasons both games share (将死, 逼和 is a draw). */

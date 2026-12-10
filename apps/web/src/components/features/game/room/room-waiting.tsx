@@ -60,11 +60,23 @@ export function RoomWaiting({
   const n = useIntlayer("room-focus").next;
   const canSit = !seated && !!state.vacant?.length && !!onSit;
   const { locale } = useLocale();
-  const chess = variantOf(state.settings) === "chess";
+  const variant = variantOf(state.settings);
+  const chess = variant === "chess";
+  const inviteText =
+    variant === "chess"
+      ? share.inviteChess
+      : variant === "shogi"
+        ? share.inviteShogi
+        : share.invite;
+  const watchText =
+    variant === "chess"
+      ? share.watchChess
+      : variant === "shogi"
+        ? share.watchShogi
+        : share.watch;
   const shareData = {
     title: share.title.value,
-    text: (chess ? share.inviteChess : share.invite)({ code: state.code })
-      .value,
+    text: inviteText({ code: state.code }).value,
     url: link,
   };
   const [copied, flagCopied] = useFlag();
@@ -73,8 +85,7 @@ export function RoomWaiting({
   const inviteWatch = async () => {
     const r = await shareOrCopy({
       title: share.title.value,
-      text: (chess ? share.watchChess : share.watch)({ code: state.code })
-        .value,
+      text: watchText({ code: state.code }).value,
       url: watchLink,
     });
     if (r === "copied") flagWatch();

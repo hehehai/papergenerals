@@ -32,8 +32,14 @@ export const Route = createFileRoute("/{-$locale}/ai")({
   // `?play=chess`.
   validateSearch: (
     s: Record<string, unknown>
-  ): { play?: Variant; fen?: string; side?: Side } => {
-    if (!isVariant(s.play) || !variantInfo(s.play).playable) return {};
+  ): { play?: Variant; variant?: Variant; fen?: string; side?: Side } => {
+    const variant =
+      isVariant(s.variant) && variantInfo(s.variant).playable
+        ? s.variant
+        : undefined;
+    if (!isVariant(s.play) || !variantInfo(s.play).playable) {
+      return variant ? { variant } : {};
+    }
     const fen =
       typeof s.fen === "string" && s.fen.length <= 120 ? s.fen : undefined;
     const side = s.side === "r" || s.side === "b" ? s.side : undefined;

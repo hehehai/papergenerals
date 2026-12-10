@@ -256,6 +256,10 @@ const aiGameContent = {
         r: t({ zh: "执白先手", en: "White, first" }),
         b: t({ zh: "执黑后手", en: "Black, second" }),
       },
+      sidesShogi: {
+        r: t({ zh: "先手（先走）", en: "Sente, first" }),
+        b: t({ zh: "后手（后走）", en: "Gote, second" }),
+      },
       clock: t({ zh: "计时", en: "Clock" }),
       start: t({ zh: "开局！", en: "Let’s play!" }),
       /** 「继续上一盘」 cards (unfinished saved games, one per game). */

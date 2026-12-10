@@ -1,4 +1,9 @@
-import type { Variant } from "@papergenerals/game";
+import {
+  type Variant,
+  VARIANTS,
+  variantInfo,
+  variantOf,
+} from "@papergenerals/game";
 import { type ReactNode, useEffect, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleCard, RoughBox, TONES } from "@/components/doodle";
@@ -9,7 +14,6 @@ import {
   unfinishedAiGames,
 } from "@/game/ai-game";
 import { useGameWords } from "@/game/game-words";
-import { variantOf } from "@papergenerals/game";
 import { cn } from "@/lib/utils";
 import { VariantIcon } from "../common/variant-ui";
 import { roundOf } from "../hud";
@@ -41,17 +45,20 @@ export function NewGamePanel({
   const { newGame: c } = useIntlayer("ai-game");
   const words = useGameWords();
   const variant = variantOf(game);
-  const otherVariant: Variant = variant === "chess" ? "xiangqi" : "chess";
-  const settings = settingsOf(game);
-  // The other game's unfinished save, if any (read once, when opened).
-  const [otherSave] = useState(
-    () => unfinishedAiGames().find((g) => variantOf(g) === otherVariant) ?? null
+  const otherVariants = VARIANTS.filter(
+    (v) => v !== variant && variantInfo(v).playable
   );
+  const settings = settingsOf(game);
+  // Other games' unfinished saves, if any (read once, when opened).
+  const [savedByVariant] = useState(() => {
+    const map = new Map<Variant, AiGameState>();
+    for (const g of unfinishedAiGames()) map.set(variantOf(g), g);
+    return map;
+  });
   const [asking, setAsking] = useState<"restart" | "end" | null>(null);
   // Moves would be lost: ask first.
   const atStake = !over && game.moves.length > 0;
   const name = words.variantName(variant);
-  const otherName = words.variantName(otherVariant);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     window.addEventListener("keydown", onKey);
@@ -126,39 +133,46 @@ export function NewGamePanel({
               tone="yellow"
             />
           )}
-          {otherSave ? (
-            <>
+          {otherVariants.map((otherVariant) => {
+            const otherSave = savedByVariant.get(otherVariant) ?? null;
+            const otherName = words.variantName(otherVariant);
+            return otherSave ? (
+              <div className="grid gap-1" key={otherVariant}>
+                <PanelChoice
+                  choice={`continue-${otherVariant}`}
+                  hint={c.continueOtherHint({
+                    round: words.round(roundOf(otherSave.moves.length)),
+                  })}
+                  icon={<VariantIcon variant={otherVariant} />}
+                  onClick={() => onContinue(otherVariant)}
+                  title={c.continueOther({ variant: otherName })}
+                  tone="purple"
+                />
+                <button
+                  className="-mt-0.5 self-start px-2 text-left font-hand text-[17px] text-pencil underline decoration-dotted underline-offset-4 hover:text-ink"
+                  data-choice={`new-${otherVariant}`}
+                  onClick={() =>
+                    onRestart({ ...settings, variant: otherVariant })
+                  }
+                  type="button"
+                >
+                  {c.newOther({ variant: otherName })}
+                </button>
+              </div>
+            ) : (
               <PanelChoice
-                choice="continue-other"
-                hint={c.continueOtherHint({
-                  round: words.round(roundOf(otherSave.moves.length)),
-                })}
+                choice={`switch-${otherVariant}`}
+                hint={c.switchHint}
                 icon={<VariantIcon variant={otherVariant} />}
-                onClick={() => onContinue(otherVariant)}
-                title={c.continueOther({ variant: otherName })}
-                tone="purple"
-              />
-              <button
-                className="-mt-0.5 self-start px-2 text-left font-hand text-[17px] text-pencil underline decoration-dotted underline-offset-4 hover:text-ink"
-                data-choice="new-other"
+                key={otherVariant}
                 onClick={() =>
                   onRestart({ ...settings, variant: otherVariant })
                 }
-                type="button"
-              >
-                {c.newOther({ variant: otherName })}
-              </button>
-            </>
-          ) : (
-            <PanelChoice
-              choice="switch"
-              hint={c.switchHint}
-              icon={<VariantIcon variant={otherVariant} />}
-              onClick={() => onRestart({ ...settings, variant: otherVariant })}
-              title={c.switchTo({ variant: otherName })}
-              tone="purple"
-            />
-          )}
+                title={c.switchTo({ variant: otherName })}
+                tone="purple"
+              />
+            );
+          })}
           <PanelChoice
             choice="setup"
             hint={c.moreHint}
