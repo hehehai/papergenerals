@@ -372,9 +372,9 @@ const shogiVsChessPage = {
           ja: "- **「砲」のユニークな攻め方や家族対局が好きなら：**[シャンチー入門](/learn/xiangqi)から試してみましょう。",
         }),
         t({
-          zh: "- **已经会一点棋、想体验「吃子反用」和绝地翻盘：**立刻来试试[日本将棋规则指南](/rules/shogi)，再打开[将棋人机对战](/ai?variant=shogi)（记得可以一键切换国际走法图标！）。",
-          en: "- **Curious about piece drops, promotions, and zero-draw drama?** Read our [shogi rules guide](/rules/shogi) and play a free game against the [shogi AI](/ai?variant=shogi) (with optional movement-dot icons!).",
-          ja: "- **持ち駒の大逆転や「成り」を楽しみたいなら：**[将棋のルール初心者入門](/rules/shogi)を読んで、さっそく[AIと将棋対局](/ai?variant=shogi)に挑戦してみましょう（動きが見えるアイコン表示にも切り替えられます）。",
+          zh: "- **已经会一点棋、想体验「吃子反用」和绝地翻盘：**立刻来试试[日本将棋入门课](/learn/shogi)和[日本将棋规则指南](/rules/shogi)，再打开[将棋人机对战](/ai?variant=shogi)（记得可以一键切换国际走法图标！）。",
+          en: "- **Curious about piece drops, promotions, and zero-draw drama?** Start our interactive [shogi lessons](/learn/shogi), read the [shogi rules guide](/rules/shogi), and play a free game against the [shogi AI](/ai?variant=shogi) (with optional movement-dot icons!).",
+          ja: "- **持ち駒の大逆転や「成り」を楽しみたいなら：**[将棋入門レッスン](/learn/shogi)や[将棋のルール初心者入門](/rules/shogi)で基本を覚えて、さっそく[AIと将棋対局](/ai?variant=shogi)に挑戦してみましょう（動きが見えるアイコン表示にも切り替えられます）。",
         }),
         t({
           zh: "纸上谈兵已经把**国际象棋、中国象棋和日本将棋**全都放进了同一个免费的[人机对战页](/ai)和[学下棋总览](/learn)里，免注册、无广告，想换哪一种棋，点一下就能玩。",

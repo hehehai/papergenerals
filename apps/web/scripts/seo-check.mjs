@@ -513,8 +513,16 @@ async function checkArticle(where, page, locale, doc, ld) {
     const p = h.replace(SITE, "").split(/[?#]/)[0];
     return p.replace(/^\/(?:zh|ja)(?=\/|$)/, "") || "/";
   });
-  if (!paths.some((p) => p === "/learn/xiangqi" || p === "/learn/chess"))
-    fail(where, "no link to a lesson (/learn/xiangqi or /learn/chess)");
+  if (
+    !paths.some(
+      (p) =>
+        p === "/learn/xiangqi" || p === "/learn/chess" || p === "/learn/shogi"
+    )
+  )
+    fail(
+      where,
+      "no link to a lesson (/learn/xiangqi, /learn/chess or /learn/shogi)"
+    );
   if (!paths.includes("/ai")) fail(where, "no link to /ai");
   if (page.article.plies !== undefined && doc.plies !== page.article.plies)
     fail(

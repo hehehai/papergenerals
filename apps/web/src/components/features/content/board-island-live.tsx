@@ -473,6 +473,7 @@ export default function BoardIslandLive({
           {variant === "shogi" && current instanceof ShogiGame && (
             <div className="mb-2">
               <ShogiHandRack
+                classicOnly={kind === "2d"}
                 compact
                 hand={current.hands[solver]}
                 interactive={

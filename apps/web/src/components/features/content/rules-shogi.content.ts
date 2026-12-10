@@ -576,9 +576,9 @@ const rulesShogiPage = {
       }),
       paragraphs: [
         t({
-          zh: "现在就去[和电脑下一盘日本将棋](/ai?variant=shogi)——免费、免注册，有四档难度，还能随时切换汉字和国际走法图标；也可以打开房间邀请朋友一起对弈。",
-          en: "Ready for your first game? [Play shogi against the computer](/ai?variant=shogi) for free — four difficulty levels, no account needed, and one-tap switching between kanji and icon pieces.",
-          ja: "さっそく[AIと将棋を対局](/ai?variant=shogi)してみましょう！登録不要・無料で4段階の難易度から選べ、漢字とアイコン表示の切り替えにも対応しています。",
+          zh: "现在就去[8 节日本将棋互动入门课](/learn/shogi)一步步上手，或直接[和电脑下一盘日本将棋](/ai?variant=shogi)——免费、免注册，有四档难度，还能随时切换汉字和国际走法图标；也可以打开房间邀请朋友一起对弈。",
+          en: "Ready to practice? Try our interactive [8-lesson shogi course](/learn/shogi), or [play shogi against the computer](/ai?variant=shogi) for free — four difficulty levels, no account needed, and one-tap switching between kanji and icon pieces.",
+          ja: "まずは[8回完結の将棋入門レッスン](/learn/shogi)で手を動かしながら覚えるのもおすすめです。さっそく[AIと将棋を対局](/ai?variant=shogi)してみましょう！登録不要・無料で4段階の難易度から選べ、漢字とアイコン表示の切り替えにも対応しています。",
         }),
         t({
           zh: "如果你还会下国际象棋或中国象棋，推荐读一读[世界三大象棋对比：将棋 vs 国际象棋 vs 中国象棋](/shogi-vs-chess)；想系统学另外两种棋，也可以逛逛[国际象棋入门课](/learn/chess)和[中国象棋入门课](/learn/xiangqi)。",
