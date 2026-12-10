@@ -41,6 +41,11 @@ const learnContent = {
         en: "From the six pieces to castling, en passant and promotion, then a real game for your certificate.",
         ja: "6種類の駒の動きから、キャスリング・アンパッサン・プロモーションまで学習。最後は練習用AIに勝って修了証をもらえます。",
       }),
+      shogiBlurb: t({
+        zh: "认识 9×9 棋盘和八种将棋子，亲手体验敌阵升变、吃子变手牌打入、二步与打步诘，最后用头金一步将死！",
+        en: "Learn the 9x9 board and eight Shogi pieces, try promotion, captures and drops, master Nifu and Uchifuzume, and deliver your first Head Gold mate!",
+        ja: "9×9の盤面と8種類の駒、敵陣での成り、持ち駒の打ち方、二歩・打ち歩詰めまで体験。最後は王道の「頭金」で1手詰みに挑戦！",
+      }),
       soon: t({ zh: "即将上线", en: "Coming soon", ja: "近日公開" }),
       start: t({ zh: "开始学 →", en: "Start →", ja: "はじめる →" }),
       resume: insert(
@@ -93,6 +98,11 @@ const learnContent = {
           zh: "国际象棋新手课",
           en: "Chess for beginners",
           ja: "チェス入門レッスン",
+        }),
+        shogi: t({
+          zh: "日本将棋新手课",
+          en: "Shogi for beginners",
+          ja: "将棋入門レッスン",
         }),
       },
       stepOf: insert(
@@ -195,6 +205,11 @@ const learnContent = {
         en: "Your move (White)",
         ja: "あなたの手番（白）",
       }),
+      yourMoveSente: t({
+        zh: "轮到你走（先手）",
+        en: "Your move (Sente)",
+        ja: "あなたの手番（先手）",
+      }),
       won: t({ zh: "你赢了！", en: "You won!", ja: "あなたの勝ちです！" }),
       lost: t({ zh: "这盘没赢", en: "Not this time", ja: "今回は負けました" }),
       certificate: t({
@@ -255,6 +270,20 @@ const learnContent = {
             zh: "{{name}} 同学：\n学会了六种棋子的走法和王车易位、吃过路兵、升变，\n懂得将军、将死和逼和，还在毕业实战里赢了教学电脑。\n特发此证，继续加油！",
             en: "This certifies that {{name}}\nlearned the six pieces and their special moves,\ncheck, checkmate and stalemate,\nand beat the teaching computer in the graduation game.\nWell done, keep playing!",
             ja: "{{name}} 殿\n6種類の駒の動きとキャスリング・アンパッサン・プロモーション、\nチェックメイトとステイルメイトを習得し、卒業対局で練習用AIに見事勝利したことを証明します。\nおめでとうございます！これからも楽しんでください。",
+          })
+        ),
+      },
+      shogi: {
+        subtitle: t({
+          zh: "纸上谈兵 · 日本将棋新手课",
+          en: "Paper Generals · Shogi for beginners",
+          ja: "Paper Generals · 将棋入門レッスン",
+        }),
+        body: insert(
+          t({
+            zh: "{{name}} 同学：\n学会了日本将棋八种棋子的走法、敌阵升变与持驹打入，\n懂得二步和打步诘，还用头金完成了第一次将死。\n特发此证，继续加油！",
+            en: "This certifies that {{name}}\nlearned all eight Shogi pieces, promotion, captures and drops,\nNifu and Uchifuzume, and delivered a Head Gold checkmate.\nWell done, keep playing!",
+            ja: "{{name}} 殿\n将棋の8種類の駒の動きと成り・持ち駒の打ち方、\n二歩・打ち歩詰めを習得し、見事「頭金」で詰みを決めました。\nおめでとうございます！これからも楽しんでください。",
           })
         ),
       },

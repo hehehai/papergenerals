@@ -10,7 +10,10 @@ import {
   type Board,
   type Move,
   type Piece,
+  type PieceType,
   type PromotionPieceType,
+  ShogiGame,
+  type ShogiHandPieceType,
   type Side,
   type Square,
   tutorMove,
@@ -69,6 +72,20 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
   const [thinking, setThinking] = useState(false);
   /** A pawn move to the last rank waiting for its piece (升变选子). */
   const [promo, setPromo] = useState<Move | null>(null);
+  /** A Shogi move into/out of enemy camp waiting for promote / keep choice. */
+  const [shogiPromo, setShogiPromo] = useState<{
+    from: Square;
+    to: Square;
+    pieceType: PieceType;
+  } | null>(null);
+  /** A Shogi hand piece selected to drop onto the board. */
+  const [selectedDrop, setSelectedDropState] =
+    useState<ShogiHandPieceType | null>(null);
+  const selectedDropRef = useRef<ShogiHandPieceType | null>(null);
+  const setSelectedDrop = useCallback((piece: ShogiHandPieceType | null) => {
+    selectedDropRef.current = piece;
+    setSelectedDropState(piece);
+  }, []);
   /** The lines last spoken (not counting feedback): 「再听一遍」 replays them. */
   const [batch, setBatch] = useState<Line[]>(t.say);
   const [reset, setReset] = useState(0);
@@ -107,15 +124,16 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
       scene.clearTrails();
       scene.setSelection(null);
       selected.current = null;
+      setSelectedDrop(null);
       const last = g.moves[g.moves.length - 1];
-      if (last && last.from)
+      if (last)
         scene.markLastMove(
           last.from,
           last.to,
           at(g.board, last.to)?.side ?? "r"
         );
     },
-    [scene, startGame]
+    [scene, startGame, setSelectedDrop]
   );
   useEffect(() => {
     syncBoard(gameRef.current);
@@ -168,7 +186,7 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     if (!scene) return;
     const victim = at(before.board, move.to);
     const after =
-      variant === "chess"
+      variant === "chess" || variant === "shogi"
         ? stepGame(variant, step, [...before.moves, move]).board
         : undefined;
     const captures =
@@ -183,6 +201,14 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
         () => playCue(captures ? "capture" : "land"),
         after
       );
+    } else if (after) {
+      if (scene.playDrop) {
+        await scene.playDrop(move.to, after, () => playCue("land"));
+      } else {
+        scene.setPosition(after, lostOf(startGame.board, after));
+        scene.markLastMove(null, move.to, before.turn);
+        playCue("land");
+      }
     }
   };
 
@@ -323,6 +349,8 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     setHint(null);
     setFeedback(null);
     setPromo(null);
+    setShogiPromo(null);
+    setSelectedDrop(null);
     gameRef.current = stepGame(variant, step, next);
     setReset((n) => n + 1);
   };
@@ -338,6 +366,8 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     setPicked(null);
     setWrongPicks([]);
     setPromo(null);
+    setShogiPromo(null);
+    setSelectedDrop(null);
     if (step.kind !== "explain") {
       setDone(false);
       setExtra([]);
@@ -443,7 +473,7 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
       if (!alive.current) return;
       const victim = at(g.board, m.to);
       const after =
-        variant === "chess"
+        variant === "chess" || variant === "shogi"
           ? stepGame(variant, step, [...played, m]).board
           : undefined;
       if (m.from) {
@@ -453,6 +483,14 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
           () => playCue(victim ? "capture" : "land"),
           after
         );
+      } else if (after) {
+        if (scene.playDrop) {
+          await scene.playDrop(m.to, after, () => playCue("land"));
+        } else {
+          scene.setPosition(after, lostOf(startGame.board, after));
+          scene.markLastMove(null, m.to, g.turn);
+          playCue("land");
+        }
       }
       played.push(m);
       g = stepGame(variant, step, played);
@@ -489,6 +527,22 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     step,
   ]);
 
+  const selectDrop = (piece: ShogiHandPieceType | null) => {
+    if (busy) return;
+    if (step.kind === "explain" || step.kind === "quiz") return;
+    if ((step.kind === "practice" && done) || result) return;
+    if (!piece || piece === selectedDropRef.current) {
+      setSelectedDrop(null);
+      scene?.setSelection(null);
+      return;
+    }
+    selected.current = null;
+    setSelectedDrop(piece);
+    const targets = game.legalDropTargets?.(piece) ?? [];
+    scene?.setSelection(null, targets, game.turn);
+    playCue("select");
+  };
+
   // ------------------------------------------------------------ board clicks
   const onClick = (sq: Square) => {
     if (busy) return;
@@ -499,6 +553,13 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     if (step.kind === "explain") return;
     if ((step.kind === "practice" && done) || result) return;
     const g = game;
+    const dropPiece = selectedDropRef.current;
+    if (dropPiece) {
+      setSelectedDrop(null);
+      scene?.setSelection(null);
+      play({ from: null, drop: dropPiece, to: sq });
+      return;
+    }
     const piece: Piece | null = at(g.board, sq);
     const from = selected.current;
     if (piece && piece.side === g.turn) {
@@ -516,8 +577,21 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
       selected.current = null;
       scene?.setSelection(null);
       const move = { from, to: sq };
-      // A pawn reaching the last rank: pick its piece first.
-      if (g.needsPromotion(from, sq)) {
+      if (variant === "shogi") {
+        const mode = g.promotionModeAt?.(from, sq);
+        if (mode === "forced") {
+          play({ ...move, promote: true });
+          return;
+        }
+        if (mode === "optional") {
+          const pieceType = at(g.board, from)?.type;
+          if (pieceType) {
+            setShogiPromo({ from, to: sq, pieceType });
+            return;
+          }
+        }
+      } else if (g.needsPromotion(from, sq)) {
+        // A chess pawn reaching the last rank: pick its piece first.
         setPromo(move);
         return;
       }
@@ -532,6 +606,16 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     const move = promo;
     setPromo(null);
     if (move) play({ ...move, promotion: type });
+  };
+  const pickShogiPromotion = (promote: boolean) => {
+    const p = shogiPromo;
+    setShogiPromo(null);
+    if (p)
+      play({
+        from: p.from,
+        to: p.to,
+        ...(promote ? { promote: true } : {}),
+      });
   };
   const clickRef = useRef(onClick);
   clickRef.current = onClick;
@@ -558,6 +642,12 @@ export function useLessonStep(ctx: LessonContext, step: Step) {
     thinking,
     promo,
     setPromo,
+    shogiPromo,
+    setShogiPromo,
+    pickShogiPromotion,
+    selectedDrop,
+    selectDrop,
+    shogiHands: game instanceof ShogiGame ? game.hands : null,
     batch,
     say,
     showHint,

@@ -46,7 +46,7 @@ export function LearnChooser() {
           </p>
         </div>
       </div>
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
         {VARIANTS.map((v) => (
           <CourseCard key={v} variant={v} />
         ))}
@@ -113,7 +113,11 @@ function CourseCard({ variant }: { variant: Variant }) {
         )}
       </div>
       <p className="font-read text-[18px] leading-[1.75] text-ink-soft sm:text-[19px]">
-        {variant === "chess" ? c.chessBlurb : c.xiangqiBlurb}
+        {variant === "chess"
+          ? c.chessBlurb
+          : variant === "shogi"
+            ? c.shogiBlurb
+            : c.xiangqiBlurb}
       </p>
       {entry && (
         <>

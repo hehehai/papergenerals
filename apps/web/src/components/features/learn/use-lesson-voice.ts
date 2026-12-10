@@ -71,6 +71,7 @@ export function useLessonVoice(entry: CourseEntry, autoplay: boolean) {
         key: l.key,
         src: lineUrl(m, variant, lessonLocale, l.key),
       }));
+      if (items.every((item) => !item.src)) return;
       void narrator.play(items).then((r) => {
         if (r === "blocked") setNeedsTap(true);
         else setNeedsTap(false);
@@ -90,18 +91,21 @@ export function useLessonVoice(entry: CourseEntry, autoplay: boolean) {
     (lines: Line[]) => {
       narrator.stop();
       if (!autoplay || muted || !lines.length) return;
+      const m = manifestRef.current;
+      if (m && lines.every((l) => !lineUrl(m, variant, lessonLocale, l.key)))
+        return;
       // Before any click the browser refuses to play: offer the button.
       const active =
         typeof navigator !== "undefined" &&
         (navigator as { userActivation?: { hasBeenActive: boolean } })
           .userActivation?.hasBeenActive;
       if (active === false) {
-        setNeedsTap(true);
+        if (m) setNeedsTap(true);
         return;
       }
       speak(lines);
     },
-    [narrator, autoplay, muted, speak]
+    [narrator, autoplay, muted, speak, variant, lessonLocale]
   );
   const stopSpeech = useCallback(() => narrator.stop(), [narrator]);
 
