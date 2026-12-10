@@ -90,6 +90,8 @@ const JA_REQUIRED_DICTIONARIES = new Set([
   "verify-email-page",
   "ai-page",
   "room-page",
+  "rules-shogi-page",
+  "shogi-vs-chess-page",
 ]);
 
 /**

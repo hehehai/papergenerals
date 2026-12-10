@@ -75,6 +75,10 @@ export function SiteFooter() {
                 {c.footer.rulesXiangqi}
               </FooterLink>
               <FooterLink to="/rules/chess">{c.footer.rulesChess}</FooterLink>
+              <FooterLink to="/rules/shogi">{c.footer.rulesShogi}</FooterLink>
+              <FooterLink to="/shogi-vs-chess">
+                {c.footer.shogiVsChess}
+              </FooterLink>
               <FooterLink to="/checkmates/xiangqi">
                 {c.footer.checkmates}
               </FooterLink>

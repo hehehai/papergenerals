@@ -1175,6 +1175,36 @@
     "height": 600,
     "hash": "6880c16be73b0fa4"
   },
+  "shogi-drop-nifu": {
+    "variant": "shogi",
+    "width": 600,
+    "height": 600,
+    "hash": "06a43af16e2db184"
+  },
+  "shogi-promotion-zone": {
+    "variant": "shogi",
+    "width": 600,
+    "height": 600,
+    "hash": "f979c0476c9bf1e1"
+  },
+  "shogi-puzzle-atamakin": {
+    "variant": "shogi",
+    "width": 600,
+    "height": 600,
+    "hash": "e3b2c1eaacc8f21e"
+  },
+  "shogi-puzzle-dragon": {
+    "variant": "shogi",
+    "width": 600,
+    "height": 600,
+    "hash": "5ab21d56da000f91"
+  },
+  "shogi-start": {
+    "variant": "shogi",
+    "width": 600,
+    "height": 600,
+    "hash": "53cb3bb8356df1e0"
+  },
   "shuang-che-cuo": {
     "variant": "xiangqi",
     "width": 550,

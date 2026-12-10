@@ -31,7 +31,7 @@ describe("illegal moves on the content pages' boards", () => {
       const game = createGame(variant, fen);
       if (game.over) continue;
       const files = variant === "chess" ? 8 : 9;
-      const ranks = variant === "chess" ? 8 : 10;
+      const ranks = variant === "chess" ? 8 : variant === "shogi" ? 9 : 10;
       for (let y = 0; y < ranks; y++)
         for (let x = 0; x < files; x++) {
           if (game.board[y]![x]?.side !== game.turn) continue;

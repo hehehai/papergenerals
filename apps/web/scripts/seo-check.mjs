@@ -506,12 +506,12 @@ async function checkArticle(where, page, locale, doc, ld) {
   for (const t of ["Article", "BreadcrumbList"])
     if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
   const length = [...doc.text].length;
-  if (length < (locale === "zh" ? 1200 : 5000))
+  if (length < (locale === "zh" ? 1200 : locale === "ja" ? 1800 : 5000))
     fail(where, `article text only ${length} characters`);
   await checkPictures(where, doc);
   const paths = doc.hrefs.map((h) => {
     const p = h.replace(SITE, "").split(/[?#]/)[0];
-    return p.replace(/^\/zh(?=\/|$)/, "") || "/";
+    return p.replace(/^\/(?:zh|ja)(?=\/|$)/, "") || "/";
   });
   if (!paths.some((p) => p === "/learn/xiangqi" || p === "/learn/chess"))
     fail(where, "no link to a lesson (/learn/xiangqi or /learn/chess)");

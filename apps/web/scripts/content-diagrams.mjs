@@ -85,11 +85,15 @@ for (const locale of ["en", "zh"]) {
     );
     if (!url?.startsWith("data:image/webp"))
       throw new Error(`${id}: no picture`);
-    // Chess boards are the same in both languages: one picture.
-    if (spec.variant === "chess" && locale === "zh") continue;
+    // Chess and Shogi boards are the same across languages: one picture.
+    if (
+      (spec.variant === "chess" || spec.variant === "shogi") &&
+      locale === "zh"
+    )
+      continue;
     const buf = Buffer.from(url.split(",")[1], "base64");
     const name =
-      spec.variant === "chess" ? `${id}.webp` : `${id}-${locale}.webp`;
+      spec.variant === "xiangqi" ? `${id}-${locale}.webp` : `${id}.webp`;
     const file = path.join(outDir, name);
     fs.writeFileSync(file, buf);
     total += buf.length;

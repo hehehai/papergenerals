@@ -265,24 +265,28 @@ export function SetupPage({
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 className="font-hand text-[24px] text-ink-soft">{c.variant}</h2>
             {variant !== "shogi" && (
-              <>
-                <LocalizedLink
-                  className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
-                  data-testid="ai-learn-link"
-                  params={{ variant }}
-                  to="/learn/$variant"
-                >
-                  {c.learnLink}
-                </LocalizedLink>
-                <LocalizedLink
-                  className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
-                  data-testid="ai-rules-link"
-                  to={variant === "chess" ? "/rules/chess" : "/rules/xiangqi"}
-                >
-                  {c.rulesLink}
-                </LocalizedLink>
-              </>
+              <LocalizedLink
+                className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
+                data-testid="ai-learn-link"
+                params={{ variant }}
+                to="/learn/$variant"
+              >
+                {c.learnLink}
+              </LocalizedLink>
             )}
+            <LocalizedLink
+              className="dd-focus font-hand text-[19px] text-crayon-blue underline decoration-dashed underline-offset-4 hover:text-ink"
+              data-testid="ai-rules-link"
+              to={
+                variant === "chess"
+                  ? "/rules/chess"
+                  : variant === "shogi"
+                    ? "/rules/shogi"
+                    : "/rules/xiangqi"
+              }
+            >
+              {c.rulesLink}
+            </LocalizedLink>
           </div>
           <div className="mt-2">
             <VariantCards

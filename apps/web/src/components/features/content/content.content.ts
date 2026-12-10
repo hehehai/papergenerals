@@ -242,10 +242,12 @@ const contentUi = {
         r: {
           xiangqi: t({ zh: "红方", en: "Red", ja: "赤" }),
           chess: t({ zh: "白方", en: "White", ja: "白" }),
+          shogi: t({ zh: "先手", en: "Sente", ja: "先手" }),
         },
         b: {
           xiangqi: t({ zh: "黑方", en: "Black", ja: "黒" }),
           chess: t({ zh: "黑方", en: "Black", ja: "黒" }),
+          shogi: t({ zh: "后手", en: "Gote", ja: "後手" }),
         },
       },
     },
