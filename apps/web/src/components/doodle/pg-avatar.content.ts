@@ -4,7 +4,13 @@ import { type Dictionary, insert, t } from "intlayer";
 const pgAvatarContent = {
   key: "pg-avatar",
   content: {
-    of: insert(t({ zh: "{{name}}的头像", en: "{{name}}’s avatar" })),
+    of: insert(
+      t({
+        zh: "{{name}}的头像",
+        en: "{{name}}’s avatar",
+        ja: "{{name}}のアバター",
+      })
+    ),
   },
 } satisfies Dictionary;
 

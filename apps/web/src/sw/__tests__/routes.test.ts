@@ -17,7 +17,7 @@ const build: SwBuild = {
   id: "b1",
   version: "abc1234 · 2026-10-20",
   precache: ["/assets/index-AAA.js", "/assets/index-BBB.css"],
-  locale: { zh: ["/assets/zh-CCC.js"], en: ["/assets/en-DDD.js"] },
+  locale: { zh: ["/assets/zh-CCC.js"], en: ["/assets/en-DDD.js"], ja: [] },
   statics: { "/audio/win.mp3": "r1", "/offline": "r2" },
   pages: ["/", "/ai", "/learn"],
 };

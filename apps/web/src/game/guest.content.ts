@@ -28,6 +28,16 @@ const guestContent = {
         "PaperClip",
         "Sharpener",
       ],
+      ja: [
+        "紙ひこうき",
+        "えんぴつ",
+        "けしゴム",
+        "インクびん",
+        "クレヨン",
+        "ふせん",
+        "クリップ",
+        "えんぴつ削り",
+      ],
     }),
   },
 } satisfies Dictionary;

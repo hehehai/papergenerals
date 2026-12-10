@@ -4,7 +4,7 @@ import { type Dictionary, t } from "intlayer";
 const lastUpdatedContent = {
   key: "last-updated",
   content: {
-    label: t({ zh: "最后更新：", en: "Last updated: " }),
+    label: t({ zh: "最后更新：", en: "Last updated: ", ja: "最終更新：" }),
   },
 } satisfies Dictionary;
 
