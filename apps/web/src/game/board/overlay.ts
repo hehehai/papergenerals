@@ -168,9 +168,14 @@ export class BoardOverlay {
 
   // ---------------------------------------------------------------- selection
 
-  /** Circles on the targets of a selected piece (red where it captures). */
-  drawTargets(board: Board, square: Square, targets: Square[], side: Side) {
-    Art.setSeed(square[0] * 10 + square[1] + 7);
+  /** Circles on the targets of a selected piece or Shogi hand drop (red where it captures). */
+  drawTargets(
+    board: Board,
+    square: Square | null,
+    targets: Square[],
+    side: Side
+  ) {
+    Art.setSeed(square ? square[0] * 10 + square[1] + 7 : 41);
     for (const [x, y] of targets) {
       const [cx, cy] = this.point(x, y);
       if (board[y]![x])
@@ -285,6 +290,18 @@ export class BoardOverlay {
     };
     if (initial) reveal(initial);
     return reveal;
+  }
+
+  /** Mark a Shogi drop landing square on the trail layer. */
+  drawDropMark(to: Square, side: Side) {
+    const color = Art.sideColor(side);
+    const [bx, by] = this.point(to[0], to[1]);
+    Art.pencilCircle(this.trailCtx, bx, by, 44, {
+      color,
+      width: 4,
+      alpha: 0.8,
+    });
+    this.compose();
   }
 
   /** The capturer's ink scribbled over a captured piece's square. */

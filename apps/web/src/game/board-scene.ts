@@ -432,7 +432,11 @@ export class BoardScene implements BoardSurface {
     this.flip = flip;
     this.world.rotation.y = this.flip;
     // The board's words are written for the side at the bottom.
-    if (turned && this.geo.variant === "xiangqi") this.redrawPaper();
+    if (
+      turned &&
+      (this.geo.variant === "xiangqi" || this.geo.variant === "shogi")
+    )
+      this.redrawPaper();
     // New side, fresh view (the player's nudge stays: it is screen-relative).
     this.cam.reframe(true);
   }
@@ -489,18 +493,21 @@ export class BoardScene implements BoardSurface {
         v.sleeping = false;
         v.liftTarget = 0;
       }
-    for (const side of ["r", "b"] as const)
-      this.lost[side].forEach((id, i) => {
-        const v = this.pieces.get(id);
-        if (!v) return;
-        seen.add(id);
-        v.root.position.copy(this.geo.trayPos(side, i));
-        v.root.rotation.set(0, 0, 0);
-        v.lift.scale.set(1, 1, 1);
-        v.lift.rotation.set(0, 0, 0);
-        v.lift.visible = true;
-        v.sleeping = true;
-      });
+    // Shogi keeps captured pieces in the DOM hand rack (驹台), not beside the 3D board.
+    if (this.geo.variant !== "shogi") {
+      for (const side of ["r", "b"] as const)
+        this.lost[side].forEach((id, i) => {
+          const v = this.pieces.get(id);
+          if (!v) return;
+          seen.add(id);
+          v.root.position.copy(this.geo.trayPos(side, i));
+          v.root.rotation.set(0, 0, 0);
+          v.lift.scale.set(1, 1, 1);
+          v.lift.rotation.set(0, 0, 0);
+          v.lift.visible = true;
+          v.sleeping = true;
+        });
+    }
     for (const [id, v] of this.pieces.entries())
       if (!seen.has(id)) this.pieces.delete(v);
   }
@@ -516,19 +523,22 @@ export class BoardScene implements BoardSurface {
     side: Side = "r"
   ) {
     for (const v of this.pieces.values()) v.liftTarget = 0;
-    this.targets = square ? targets : [];
+    this.targets = square || targets.length ? targets : [];
     this.overlay.clearTargets();
-    if (square && this.board) {
-      const p = this.board[square[1]]![square[0]];
-      if (p) this.pieces.get(p.id)!.liftTarget = 0.35;
+    if (this.board && (square || targets.length)) {
+      if (square) {
+        const p = this.board[square[1]]![square[0]];
+        if (p) this.pieces.get(p.id)!.liftTarget = 0.35;
+      }
       this.overlay.drawTargets(this.board, square, targets, side);
     }
     this.overlay.compose();
   }
 
   /** Mark the last move without animation (after a resync). */
-  markLastMove(from: Square, to: Square, side: Side) {
-    this.overlay.drawTrail(from, to, side, 1);
+  markLastMove(from: Square | null, to: Square, side: Side) {
+    if (from) this.overlay.drawTrail(from, to, side, 1);
+    else this.overlay.drawDropMark(to, side);
     this.overlay.compose();
   }
 
@@ -631,6 +641,42 @@ export class BoardScene implements BoardSurface {
     if (promoteTo) await this.promote(v, to, promoteTo);
   }
 
+  /** Animate a Shogi drop from the player's hand onto `to`, then settle to 0 FPS. */
+  async playDrop(to: Square, after: Board, onLand?: () => void): Promise<void> {
+    if (this.disposed) return;
+    const piece = after[to[1]]?.[to[0]];
+    if (!piece) return;
+    this.board = cloneBoard(after);
+    this.targets = [];
+    this.overlay.clearTargets();
+    this.overlay.fadeTrails();
+    const v = this.pieces.ensure(piece.id, piece.side, piece.type);
+    const dest = this.geo.toWorld(to[0], to[1]);
+    const start = dest.clone();
+    // Approach slightly from the dropping side's edge and settle gently downwards
+    start.z += piece.side === "r" ? 0.65 : -0.65;
+    start.y = 0.85;
+    v.root.position.copy(start);
+    v.root.rotation.set(0, 0, 0);
+    v.lift.visible = true;
+    v.sleeping = false;
+    v.liftTarget = 0;
+
+    await this.tween(260, (t) => {
+      const e = ease(t);
+      v.root.position.lerpVectors(start, dest, e);
+      v.lift.scale.set(0.92 + 0.08 * e, 0.92 + 0.08 * e, 0.92 + 0.08 * e);
+    });
+    this.overlay.drawDropMark(to, piece.side);
+    onLand?.();
+    await this.tween(180, (t) => {
+      const s = Math.sin(t * Math.PI) * (1 - t);
+      v.lift.scale.set(1 + s * 0.18, 1 - s * 0.25, 1 + s * 0.18);
+    });
+    v.root.position.copy(dest);
+    v.lift.scale.set(1, 1, 1);
+  }
+
   /** Promotion: the pawn jumps, spins and comes down as its new piece, with sparkles. */
   private async promote(v: PieceView, at: Square, type: PieceType) {
     const epoch = this.epoch;
@@ -689,7 +735,7 @@ export class BoardScene implements BoardSurface {
 
   // ------------------------------------------------------------ internals
 
-  /** Send a captured piece to its owner's tray with the capturer's effect. */
+  /** Send a captured piece to its owner's tray (or remove into Shogi hand rack). */
   private captureOut(
     id: number,
     owner: Side,
@@ -699,6 +745,18 @@ export class BoardScene implements BoardSurface {
   ) {
     const v = this.pieces.get(id);
     if (!v) return;
+    if (this.geo.variant === "shogi") {
+      const epoch = this.epoch;
+      void this.tween(240, (t) => {
+        if (this.epoch !== epoch) return;
+        const s = Math.max(0.01, 1 - ease(t));
+        v.root.position.y = ease(t) * 0.6;
+        v.lift.scale.set(s, s, s);
+      }).then(() => {
+        if (!this.disposed && this.pieces.get(id) === v) this.pieces.delete(v);
+      });
+      return;
+    }
     const epoch = this.epoch;
     void playCaptureFx(kind, {
       host: { tween: (d, fn) => this.tween(d, fn), layer: this.world },

@@ -296,3 +296,154 @@ export function drawChessBoard(
     label(String(i + 1), ox + 8 * px + o, ry, Math.PI);
   }
 }
+
+const SHOGI_RANKS_ZH = [...CN_FILES].reverse();
+const SHOGI_RANKS_EN = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+
+/**
+ * The shogi board: 9 × 9 squares centred on (cx, cy), `px` pixels per square.
+ * Warm hinoki-paper wash, crisp hand-drawn grid, 4 traditional star points
+ * (hoshi), and 9…1 / 一…九 (or a…i in English) coordinates upright for `facing`.
+ */
+export function drawShogiBoard(
+  ctx: Ctx,
+  cx: number,
+  cy: number,
+  px: number,
+  locale: CanvasLocale = "zh",
+  facing: "r" | "b" = "r"
+) {
+  const ox = cx - 4.5 * px;
+  const oy = cy - 4.5 * px;
+  const w = 9 * px;
+  const turn = facing === "b" ? Math.PI : 0;
+
+  // Warm notebook wood-paper tint inside the 9×9 board
+  ctx.save();
+  ctx.fillStyle = "rgba(232, 206, 158, 0.28)";
+  ctx.fillRect(ox, oy, w, w);
+  ctx.restore();
+
+  // Subtle warm pencil hatching across the promotion zones (top 3 & bottom 3 rows)
+  const promoTint = (topRow: number, color: string) => {
+    const y0 = oy + topRow * px;
+    hatch(
+      ctx,
+      (c) => c.rect(ox, y0, w, 3 * px),
+      [ox, y0, ox + w, y0 + 3 * px],
+      {
+        color,
+        spacing: px * 0.24,
+        angle: -0.6,
+        width: px * 0.015,
+        alpha: 0.07,
+      }
+    );
+  };
+  promoTint(0, INK.r);
+  promoTint(6, INK.b);
+
+  const line: PencilOptions = {
+    color: "#4a4038",
+    width: px * 0.028,
+    amp: px * 0.01,
+  };
+  for (let i = 1; i < 9; i++) {
+    pencil(
+      ctx,
+      [
+        [ox, oy + i * px],
+        [ox + w, oy + i * px],
+      ],
+      { ...line, overshoot: px * 0.04 }
+    );
+    pencil(
+      ctx,
+      [
+        [ox + i * px, oy],
+        [ox + i * px, oy + w],
+      ],
+      { ...line, overshoot: px * 0.04 }
+    );
+  }
+
+  // Double hand-drawn outer border
+  pencil(
+    ctx,
+    [
+      [ox, oy],
+      [ox + w, oy],
+      [ox + w, oy + w],
+      [ox, oy + w],
+      [ox, oy],
+    ],
+    { ...line, width: px * 0.055, overshoot: px * 0.14 }
+  );
+  const m = px * 0.12;
+  pencil(
+    ctx,
+    [
+      [ox - m, oy - m],
+      [ox + w + m, oy - m],
+      [ox + w + m, oy + w + m],
+      [ox - m, oy + w + m],
+      [ox - m, oy - m],
+    ],
+    { ...line, width: px * 0.02, alpha: 0.55, overshoot: px * 0.1 }
+  );
+
+  // 4 traditional star points (hoshi) at intersections (3,3), (3,6), (6,3), (6,6)
+  ctx.save();
+  ctx.fillStyle = "#3f362f";
+  const r = Math.max(2, px * 0.07);
+  for (const gx of [3, 6]) {
+    for (const gy of [3, 6]) {
+      ctx.beginPath();
+      ctx.arc(ox + gx * px, oy + gy * px, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Coordinates: files 9..1 along top (and bottom when Gote faces), ranks 一..九 / a..i along right (and left when Gote faces)
+  const en = locale === "en";
+  const fileFont = en ? CANVAS_FONTS.en.cute : FONTS.cute;
+  const rankFont = en ? CANVAS_FONTS.en.cute : FONTS.hand;
+  const ranks = en ? SHOGI_RANKS_EN : SHOGI_RANKS_ZH;
+  const off = px * 0.42;
+  for (let i = 0; i < 9; i++) {
+    const fileLabel = String(9 - i);
+    const fx = ox + (i + 0.5) * px;
+    if (facing === "r") {
+      scrawl(ctx, fileLabel, fx, oy - off, {
+        size: px * 0.28,
+        color: "#6b5f55",
+        font: fileFont,
+        rot: turn,
+      });
+    } else {
+      scrawl(ctx, fileLabel, fx, oy + w + off, {
+        size: px * 0.28,
+        color: "#6b5f55",
+        font: fileFont,
+        rot: turn,
+      });
+    }
+    const ry = oy + (i + 0.5) * px;
+    if (facing === "r") {
+      scrawl(ctx, ranks[i]!, ox + w + off, ry, {
+        size: px * 0.28,
+        color: "#6b5f55",
+        font: rankFont,
+        rot: turn,
+      });
+    } else {
+      scrawl(ctx, ranks[i]!, ox - off, ry, {
+        size: px * 0.28,
+        color: "#6b5f55",
+        font: rankFont,
+        rot: turn,
+      });
+    }
+  }
+}

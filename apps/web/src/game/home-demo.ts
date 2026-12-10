@@ -57,6 +57,42 @@ const XIANGQI_MOVES: [Square, Square][] = [
 /** 国际象棋, Italian Game: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.O-O Nf6 5.d3 O-O. */
 const CHESS_MOVES = "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 e8g8";
 
+/** 日本将棋, Yagura opening: ☗7六歩 ☖3四歩 ☗2六歩 ☖8四歩 ☗2五歩 ☖8五歩 ☗7八金 ☖3二金. */
+const SHOGI_MOVES: [Square, Square][] = [
+  [
+    [2, 2],
+    [2, 3],
+  ],
+  [
+    [6, 6],
+    [6, 5],
+  ],
+  [
+    [7, 2],
+    [7, 3],
+  ],
+  [
+    [1, 6],
+    [1, 5],
+  ],
+  [
+    [7, 3],
+    [7, 4],
+  ],
+  [
+    [1, 5],
+    [1, 4],
+  ],
+  [
+    [3, 0],
+    [2, 1],
+  ],
+  [
+    [5, 8],
+    [6, 7],
+  ],
+];
+
 const sq = (s: string): Square => [s.charCodeAt(0) - 97, s.charCodeAt(1) - 49];
 
 interface DemoGame {
@@ -64,12 +100,21 @@ interface DemoGame {
   moves: { from: Square; to: Square; after?: Board }[];
 }
 
-/** The start position and every move (chess: with the board after it). */
+/** The start position and every move (chess/shogi: with the board after it). */
 function demoGame(variant: Variant): DemoGame {
   const game = createGame(variant);
   const start = game.board;
-  if (variant !== "chess")
+  if (variant === "xiangqi")
     return { start, moves: XIANGQI_MOVES.map(([from, to]) => ({ from, to })) };
+  if (variant === "shogi") {
+    const moves = SHOGI_MOVES.map(([from, to]) => {
+      const m: Move = { from, to };
+      if (!game.play(m, game.turn).ok)
+        throw new Error(`shogi demo move ${from}->${to}`);
+      return { from, to, after: game.board };
+    });
+    return { start, moves };
+  }
   const moves = CHESS_MOVES.split(" ").map((u) => {
     const from = sq(u.slice(0, 2));
     const to = sq(u.slice(2, 4));
@@ -226,7 +271,14 @@ export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
       if (wanted) {
         variant = wanted;
         wanted = null;
-      } else if (opts.auto) variant = variant === "chess" ? "xiangqi" : "chess";
+      } else if (opts.auto) {
+        variant =
+          variant === "chess"
+            ? "xiangqi"
+            : variant === "xiangqi"
+              ? "shogi"
+              : "chess";
+      }
     }
   };
 

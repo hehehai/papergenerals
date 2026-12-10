@@ -11,6 +11,7 @@ import {
   type Move,
   type PieceType,
   type PromotionPieceType,
+  type ShogiHandPieceType,
   type Side,
   type SoundPresetId,
   sameSquare,
@@ -56,11 +57,13 @@ export interface GameBoardOptions {
   refused?: (from: Square, to: Square) => void;
 }
 
-/** A pawn move to the last rank waiting for its piece (chess). */
+/** A move waiting for promotion choice (chess pawn or shogi optional promotion). */
 export interface PendingPromotion {
   from: Square;
   to: Square;
   ply: number;
+  /** Moving piece type (used by Shogi's promote/unpromote picker). */
+  pieceType?: PieceType;
 }
 
 /** The sounds a game board plays (the audio engine; tests pass their own). */
@@ -80,6 +83,7 @@ export type GameBoardScene = Pick<
   | "markLastMove"
   | "setSelection"
   | "playMove"
+  | "playDrop"
   | "shake"
 >;
 
@@ -91,12 +95,15 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
     current: Promise.resolve(),
   };
   private selected: Square | null = null;
+  private selectedDrop: ShogiHandPieceType | null = null;
 
   constructor(
     private options: GameBoardOptions,
-    /** The pawn waiting for its piece changed (null: none). */
+    /** The pawn/piece waiting for promotion choice changed (null: none). */
     private onPromotion: (p: PendingPromotion | null) => void,
-    private sounds: GameBoardSounds = { playCue, moveSounds }
+    private sounds: GameBoardSounds = { playCue, moveSounds },
+    /** The selected Shogi hand piece changed (null: none). */
+    private onDropChange?: (piece: ShogiHandPieceType | null) => void
   ) {}
 
   /** The page re-rendered: its latest position / player / play callbacks. */
@@ -131,30 +138,35 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
     scene.setCheck(checkSquare(game));
     const last = pos.moves[pos.moves.length - 1];
     // (the side that moved last: the one not to move now)
-    if (last && last.from)
+    if (last)
       scene.markLastMove(last.from, last.to, game.turn === "r" ? "b" : "r");
     scene.setSelection(null);
     this.selected = null;
+    this.setSelectedDrop(null);
   }
 
   /** Snap once the running animations are over (the selection goes now). */
   resync() {
     this.selected = null;
+    this.setSelectedDrop(null);
     this.animating.current = this.animating.current.then(() => this.sync());
   }
 
   /**
    * Animate `move` (after the running ones) with its sounds; `after` is the
-   * game with the move played. What it needs is read now: chess boards are
-   * replaced, not mutated, so they can be kept until the animation runs.
+   * game with the move played. What it needs is read now: chess/shogi boards
+   * are replaced, not mutated, so they can be kept until the animation runs.
    */
   animateMove(move: Move, after: VariantGame | null) {
     this.selected = null;
+    this.setSelectedDrop(null);
     const scene = this.sceneRef.current;
     const piece = after ? movingPieceOf(after) : null;
-    // Chess: the board after the move (castling rook, en passant,
-    // promotion) and the king to ring.
-    const board = after?.variant === "chess" ? after.board : undefined;
+    // Chess & Shogi: pass the board after the move (castling, en passant, promotion).
+    const board =
+      after?.variant === "chess" || after?.variant === "shogi"
+        ? after.board
+        : undefined;
     const check = after ? checkSquare(after) : null;
     const { voiceOf } = this.options;
     const { moveSounds: sounds } = this.sounds;
@@ -165,17 +177,55 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
       if (move.from) {
         await scene.playMove(move.from, move.to, land ?? undefined, board);
       } else if (after) {
-        scene.setPosition(after.board, { r: [], b: [] });
-        land?.();
+        if (scene.playDrop) {
+          await scene.playDrop(move.to, after.board, land ?? undefined);
+        } else {
+          scene.setPosition(after.board, { r: [], b: [] });
+          scene.markLastMove(null, move.to, after.turn === "r" ? "b" : "r");
+          land?.();
+        }
       }
       scene.setCheck(check);
     });
   }
 
+  private setSelectedDrop(piece: ShogiHandPieceType | null) {
+    if (this.selectedDrop === piece) return;
+    this.selectedDrop = piece;
+    this.onDropChange?.(piece);
+  }
+
   /** Show `square` selected with its targets (null: nothing selected). */
   select(square: Square | null, targets: Square[] = [], side: Side = "r") {
     this.selected = square;
+    this.setSelectedDrop(null);
     this.sceneRef.current?.setSelection(square, targets, side);
+  }
+
+  /** Select a Shogi hand piece to drop (clicking it again or passing null clears it). */
+  selectDrop(piece: ShogiHandPieceType | null) {
+    const scene = this.sceneRef.current;
+    if (!piece || piece === this.selectedDrop) {
+      this.select(null);
+      return;
+    }
+    const p = this.options.player();
+    if (!p || !scene) return;
+    const { game } = this.options.cache.get(p.moves, p.variant, p.fen);
+    if (game.turn !== p.side) {
+      this.sounds.playCue("invalid");
+      return;
+    }
+    const targets = game.legalDropTargets?.(piece) ?? [];
+    if (!targets.length) {
+      this.sounds.playCue("invalid");
+      this.select(null);
+      return;
+    }
+    this.selected = null;
+    this.setSelectedDrop(piece);
+    scene.setSelection(null, targets, p.side);
+    this.sounds.playCue("select");
   }
 
   /** A click on a board square. */
@@ -184,7 +234,13 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
     const p = this.options.player();
     if (!p || !scene) return;
     const { game } = this.options.cache.get(p.moves, p.variant, p.fen);
-    const click = boardClick(game, p.side, this.selected, square);
+    const click = boardClick(
+      game,
+      p.side,
+      this.selected,
+      square,
+      this.selectedDrop
+    );
     const refuse = () => {
       scene.shake(square);
       this.sounds.playCue("invalid");
@@ -193,16 +249,42 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
       case "wait":
         if (click.shake) refuse();
         return;
-      case "promote":
-        this.onPromotion({
-          from: click.from,
-          to: click.to,
-          ply: p.moves.length,
-        });
+      case "promote": {
+        const pieceType =
+          game.variant === "shogi"
+            ? game.board[click.from[1]]?.[click.from[0]]?.type
+            : undefined;
+        this.onPromotion(
+          pieceType
+            ? {
+                from: click.from,
+                to: click.to,
+                ply: p.moves.length,
+                pieceType,
+              }
+            : {
+                from: click.from,
+                to: click.to,
+                ply: p.moves.length,
+              }
+        );
         return;
+      }
       case "move":
         this.select(null);
-        this.options.play({ from: click.from, to: click.to }, p.moves.length);
+        this.options.play(
+          click.promote
+            ? { from: click.from, to: click.to, promote: true }
+            : { from: click.from, to: click.to },
+          p.moves.length
+        );
+        return;
+      case "drop":
+        this.select(null);
+        this.options.play(
+          { from: null, drop: click.piece, to: click.to },
+          p.moves.length
+        );
         return;
       case "select":
         this.select(click.square, click.targets, p.side);
@@ -225,6 +307,19 @@ export class GameBoard<S extends GameBoardScene = BoardSurface> {
     if (!p || p.moves.length !== pending.ply) return;
     this.options.play(
       { from: pending.from, to: pending.to, promotion: type },
+      pending.ply
+    );
+  }
+
+  /** The Shogi promotion picker answered `pending` (null: cancelled). */
+  promoteShogi(pending: PendingPromotion | null, promote: boolean | null) {
+    this.onPromotion(null);
+    if (this.sceneRef.current) this.select(null);
+    if (!pending || promote === null) return;
+    const p = this.options.player();
+    if (!p || p.moves.length !== pending.ply) return;
+    this.options.play(
+      { from: pending.from, to: pending.to, promote },
       pending.ply
     );
   }

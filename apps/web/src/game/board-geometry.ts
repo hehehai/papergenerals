@@ -189,11 +189,71 @@ const CHESS_GEOMETRY: BoardGeometry = (() => {
   };
 })();
 
+/**
+ * 日本将棋: 9 × 9 squares, pieces in the middle of the squares (file 9..1 left
+ * to right, rank 一..九 top to bottom; y = 0 is Sente's back rank at +z).
+ */
+const SHOGI_GEOMETRY: BoardGeometry = (() => {
+  const { files, ranks, placement } = variantInfo("shogi");
+  return {
+    variant: "shogi",
+    files,
+    ranks,
+    placement,
+    toWorld: (x, y) => new THREE.Vector3(x - 4, 0, 4 - y),
+    squareAt: (wx, wz) => {
+      const x = Math.floor(wx + 4.5);
+      const y = Math.floor(4.5 - wz);
+      if (x < 0 || x > files - 1 || y < 0 || y > ranks - 1) return null;
+      return [x, y];
+    },
+    bounds: { halfW: 5.25, halfD: 5.25 },
+    backing: [-5.25, -5.25, 10.5, 10.5],
+    draw: (ctx, ox, oy, px, locale, facing) =>
+      Art.drawShogiBoard(ctx, ox, oy, px, locale, facing),
+    overlay: { w: 11, h: 11 },
+    trayPos: (side, i) => {
+      const col = Math.floor(i / 9);
+      const row = i % 9;
+      return side === "r"
+        ? new THREE.Vector3(-6.0 - col * 0.9, 0, 3.8 - row * 0.9)
+        : new THREE.Vector3(6.0 + col * 0.9, 0, -3.8 + row * 0.9);
+    },
+    frame: {
+      board: v3([
+        [-5.25, 0, -5.25],
+        [5.25, 0, -5.25],
+        [-5.25, 0, 5.25],
+        [5.25, 0, 5.25],
+        [-4, 0.9, -4],
+        [4, 0.9, -4],
+        [0, 0.9, -4],
+        [-4, 0.9, 4],
+        [4, 0.9, 4],
+      ]),
+      demo: v3([
+        [-4.7, 0, -4.4],
+        [4.7, 0, -4.4],
+        [-4.7, 0, 4.7],
+        [4.7, 0, 4.7],
+        [-4, 0.9, -4],
+        [4, 0.9, -4],
+        [0, 0.9, -4],
+      ]),
+      trays: v3([
+        [-5.3, 0, 4.4],
+        [-5.3, 0, -4.4],
+        [5.3, 0, -4.4],
+        [5.3, 0, 4.4],
+      ]),
+    },
+  };
+})();
+
 const GEOMETRY: Record<Variant, BoardGeometry> = {
   xiangqi: XIANGQI_GEOMETRY,
   chess: CHESS_GEOMETRY,
-  // Compile stub for Shogi — Step 1B will implement 9×9 Shogi 3D geometry
-  shogi: CHESS_GEOMETRY,
+  shogi: SHOGI_GEOMETRY,
 };
 
 /** The board geometry of a variant. */

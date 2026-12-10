@@ -29,11 +29,15 @@ function fakeScene(variant: Variant = "xiangqi") {
     clearTrails: () => log.push("clearTrails"),
     setCheck: (sq) => log.push(`check ${sq ? sq.join(",") : "-"}`),
     markLastMove: (a, b, side) =>
-      log.push(`last ${a.join(",")}>${b.join(",")} ${side}`),
+      log.push(`last ${a ? a.join(",") : "*"}>${b.join(",")} ${side}`),
     setSelection: (sq: Square | null, targets: Square[] = []) =>
       log.push(`select ${sq ? sq.join(",") : "-"} ${targets.length}`),
     playMove: async (a, b, onLand, after) => {
       log.push(`play ${a.join(",")}>${b.join(",")}${after ? " after" : ""}`);
+      onLand?.();
+    },
+    playDrop: async (to, _after, onLand) => {
+      log.push(`drop *>${to.join(",")}`);
       onLand?.();
     },
     shake: (sq) => log.push(`shake ${sq.join(",")}`),
