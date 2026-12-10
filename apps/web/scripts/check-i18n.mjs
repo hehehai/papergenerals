@@ -11,11 +11,84 @@
  * line that must keep Chinese for another reason (board decoration, date
  * pattern) ends with an `// i18n-keep: <why>` comment.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../src/", import.meta.url));
+const webDir = fileURLToPath(new URL("../", import.meta.url));
+
+/** Dictionaries that must have 100% complete Japanese (`ja`) translations (Phase 1). */
+const JA_REQUIRED_DICTIONARIES = new Set([
+  "pg-avatar",
+  "account-sidebar",
+  "auth",
+  "turnstile",
+  "avatar-editor",
+  "feedback",
+  "not-found-page",
+  "site-layout",
+  "legal",
+  "account-profile",
+  "content-ui",
+  "illegal-move",
+  "ai-game",
+  "board",
+  "flat-board",
+  "promotion-picker",
+  "board-quality",
+  "sound-settings",
+  "emote-picker",
+  "home",
+  "my-game",
+  "game-hud",
+  "result-panel",
+  "live-games",
+  "room-focus",
+  "room",
+  "ai-polish",
+  "workshop-images",
+  "workshop",
+  "learn-rules",
+  "learn",
+  "puzzle-embed",
+  "puzzles-page",
+  "pwa",
+  "page-intro",
+  "locale-switcher",
+  "last-updated",
+  "ui-common",
+  "avatar-elements",
+  "emotes",
+  "game-words",
+  "guest-names",
+  "piece-sets",
+  "stickers",
+  "auth-errors",
+  "app-errors",
+  "llms",
+  "validation",
+  "account-avatar-page",
+  "account-overview-page",
+  "account-profile-page",
+  "account-settings-page",
+  "feedback-page",
+  "about-page",
+  "billing-meta",
+  "faq-page",
+  "home-page",
+  "learn-page",
+  "privacy-page",
+  "terms-page",
+  "workshop-page",
+  "forget-password-page",
+  "reset-password-page",
+  "signin-page",
+  "signup-page",
+  "verify-email-page",
+  "ai-page",
+  "room-page",
+]);
 
 /**
  * Every file under src/ must be free of Chinese text outside dictionaries,
@@ -57,8 +130,18 @@ const EXCLUDED = {
   "pwa/__tests__": "unit tests",
 };
 
-/** Chinese that stays on purpose (the 纸上谈兵 wordmark, language names…). */
-const ALLOWED = new Set(["纸上谈兵", "纸上", "谈", "兵", "中文", "中", "封禁"]);
+/** Chinese / Japanese that stays on purpose (the 纸上谈兵 wordmark, language names…). */
+const ALLOWED = new Set([
+  "纸上谈兵",
+  "纸上",
+  "谈",
+  "兵",
+  "中文",
+  "中",
+  "日本語",
+  "日",
+  "封禁",
+]);
 
 /** A line ending in this comment may keep Chinese (say why after it). */
 const KEEP = "i18n-keep";
@@ -105,6 +188,62 @@ if (problems) {
   console.log(`\n${problems} line(s) with Chinese text outside dictionaries.`);
   process.exit(1);
 }
+
+// Dictionary completeness check (all dicts require en+zh; Phase 1 dicts also require ja).
+const dictDir = join(webDir, ".intlayer/dictionary");
+let dictProblems = 0;
+let dictsChecked = 0;
+if (existsSync(dictDir)) {
+  const missingByDict = [];
+  const walkDict = (node, required, trail, misses) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      node.forEach((item, idx) =>
+        walkDict(item, required, `${trail}[${idx}]`, misses)
+      );
+      return;
+    }
+    if (node.nodeType === "translation" && node.translation) {
+      for (const lang of required) {
+        const val = node.translation[lang];
+        if (val === undefined || val === null || val === "") {
+          misses.push(`${trail} (missing ${lang})`);
+        }
+      }
+      return;
+    }
+    for (const [k, v] of Object.entries(node)) {
+      walkDict(v, required, trail ? `${trail}.${k}` : k, misses);
+    }
+  };
+
+  for (const file of readdirSync(dictDir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
+    const key = file.replace(/\.json$/, "");
+    const data = JSON.parse(readFileSync(join(dictDir, file), "utf8"));
+    const required = JA_REQUIRED_DICTIONARIES.has(key)
+      ? ["en", "zh", "ja"]
+      : ["en", "zh"];
+    const misses = [];
+    walkDict(data.content, required, "", misses);
+    dictsChecked++;
+    if (misses.length > 0) {
+      dictProblems += misses.length;
+      missingByDict.push({ key, misses });
+    }
+  }
+  for (const { key, misses } of missingByDict) {
+    console.log(
+      `dictionary "${key}": ${misses.length} missing translation(s): ${misses.slice(0, 5).join(", ")}${misses.length > 5 ? "…" : ""}`
+    );
+  }
+  if (dictProblems) {
+    console.log(`\n${dictProblems} missing translation(s) in dictionaries.`);
+    process.exit(1);
+  }
+}
+
 console.log(
-  `check-i18n: ok (${all.length} files checked, ${Object.keys(EXCLUDED).length} paths excluded)`
+  `check-i18n: ok (${all.length} files checked, ${Object.keys(EXCLUDED).length} paths excluded, ${dictsChecked} dictionaries verified, ${JA_REQUIRED_DICTIONARIES.size} JA Phase 1 complete)`
 );

@@ -12,10 +12,13 @@ const out = fileURLToPath(
 );
 mkdirSync(out, { recursive: true });
 const PAGES = ["home", "learn", "ai", "workshop", "room"];
+const onlyLang = process.argv.includes("--lang")
+  ? [process.argv[process.argv.indexOf("--lang") + 1]]
+  : ["zh", "en", "ja"];
 const b = await launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 for (const page of PAGES)
-  for (const lang of ["zh", "en"]) {
+  for (const lang of onlyLang) {
     await p.goto(`file://${dir}og-pages.html?page=${page}&lang=${lang}`);
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(1500);

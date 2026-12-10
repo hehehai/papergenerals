@@ -40,8 +40,8 @@ function outcome(r: Request) {
 }
 
 describe("routeLocale · no prefix (English is the default)", () => {
-  it("serves English to a browser that doesn't ask for Chinese", () => {
-    for (const accept of [EN_BROWSER, "fr-FR,fr;q=0.9", "ja", "*", ""]) {
+  it("serves English to a browser that doesn't ask for Chinese or Japanese", () => {
+    for (const accept of [EN_BROWSER, "fr-FR,fr;q=0.9", "de", "*", ""]) {
       const o = outcome(req("/learn", { "accept-language": accept }));
       expect([accept, o]).toEqual([
         accept,
@@ -77,12 +77,56 @@ describe("routeLocale · no prefix (English is the default)", () => {
     ).toBe("/zh/ai?play=chess&x=%E4%B8%AD");
     // Chinese wanted more than English, whatever comes first
     expect(
-      outcome(req("/", { "accept-language": "ja,zh;q=0.8,en;q=0.5" })).location
+      outcome(req("/", { "accept-language": "fr,zh;q=0.8,en;q=0.5" })).location
     ).toBe("/zh");
     expect(
       outcome(req("/", { "accept-language": "en;q=0.5,zh-Hans;q=0.9" }))
         .location
     ).toBe("/zh");
+  });
+
+  it("sends a Japanese browser to /ja for supported paths, and avoids loops on untranslated articles", () => {
+    // JA-supported page → 302 /ja/...
+    expect(
+      outcome(req("/", { "accept-language": "ja-JP,ja;q=0.9,en;q=0.8" }))
+    ).toEqual({
+      status: 302,
+      location: "/ja",
+      cookie: null,
+      cache: "private, no-cache",
+    });
+    expect(
+      outcome(req("/about", { "accept-language": "ja,zh;q=0.8,en;q=0.5" }))
+        .location
+    ).toBe("/ja/about");
+    // Untranslated English article with ja browser or ja cookie → 200 (no redirect loop)
+    expect(
+      outcome(
+        req("/history-of-chess", { "accept-language": "ja-JP,ja;q=0.9" })
+      ).status
+    ).toBe("next");
+    expect(
+      outcome(
+        req("/history-of-chess", { cookie: "INTLAYER_LOCALE=ja" })
+      ).status
+    ).toBe("next");
+    // Direct hit on /ja/<untranslated> → 302 back to English, cookie untouched
+    expect(
+      outcome(
+        req("/ja/history-of-chess?ref=1", { cookie: "INTLAYER_LOCALE=ja" })
+      )
+    ).toEqual({
+      status: 302,
+      location: "/history-of-chess?ref=1",
+      cookie: null,
+      cache: "private, no-cache",
+    });
+    // Direct hit on /ja/about → 200 and sets cookie
+    const about = outcome(req("/ja/about", { "accept-language": EN_BROWSER }));
+    expect(about).toMatchObject({ status: "next", path: "/ja/about" });
+    expect(about.cookie).toMatch(
+      /^INTLAYER_LOCALE=ja; Path=\/; Max-Age=31536000; SameSite=Lax$/
+    );
   });
 
   it("follows the cookie before the browser", () => {

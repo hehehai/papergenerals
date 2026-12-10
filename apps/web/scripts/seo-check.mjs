@@ -60,16 +60,20 @@ const BASE = arg("--base", "http://localhost:3044").replace(/\/$/, "");
 const JSON_OUT = args.includes("--json");
 
 // The registry of public pages (TypeScript without imports: Node strips the types).
-const { SEO_PAGES, NOINDEX_PREFIXES } = await import(
+const { SEO_PAGES, NOINDEX_PREFIXES, pageLocales } = await import(
   path.join(webDir, "src/lib/seo-pages.ts")
 );
 const SITE = "https://papergenerals.com";
-const LOCALES = ["en", "zh"];
+const LOCALES = ["en", "zh", "ja"];
 /** The default language: no prefix, and the hreflang x-default. */
 const DEFAULT_LOCALE = "en";
-const HTML_LANG = { zh: "zh-CN", en: "en" };
-const OG_LOCALE = { zh: "zh_CN", en: "en_US" };
-const ACCEPT = { en: "en-US,en;q=0.9", zh: "zh-CN,zh;q=0.9" };
+const HTML_LANG = { zh: "zh-CN", en: "en", ja: "ja" };
+const OG_LOCALE = { zh: "zh_CN", en: "en_US", ja: "ja_JP" };
+const ACCEPT = {
+  en: "en-US,en;q=0.9",
+  zh: "zh-CN,zh;q=0.9",
+  ja: "ja-JP,ja;q=0.9",
+};
 const localized = (p, locale) =>
   locale === DEFAULT_LOCALE ? p : p === "/" ? `/${locale}` : `/${locale}${p}`;
 const absolute = (p, locale) => SITE + localized(p, locale);
@@ -646,7 +650,8 @@ const rows = [];
 const titles = new Map();
 const descriptions = new Map();
 for (const page of SEO_PAGES)
-  for (const locale of LOCALES) {
+  for (const locale of pageLocales(page)) {
+    const pageLangs = pageLocales(page);
     const url = localized(page.path, locale);
     const where = url;
     const { res, body } = await get(BASE + url, {
@@ -666,9 +671,9 @@ for (const page of SEO_PAGES)
     if (!title) fail(where, "no <title>");
     else {
       const len = [...title].length;
-      // With the brand suffix: Google shows about 60 characters / 30 汉字
+      // With the brand suffix: Google shows about 60 characters / 30 CJK chars
       // (docs/SEO.md §2); a little over is fine, more gets rewritten.
-      if (locale === "zh" ? len > 32 : len > 65)
+      if (locale === "zh" || locale === "ja" ? len > 32 : len > 65)
         warn(where, `title is long (${len}): ${title}`);
       if (titles.has(title)) fail(where, `same title as ${titles.get(title)}`);
       titles.set(title, where);
@@ -677,9 +682,15 @@ for (const page of SEO_PAGES)
     else {
       const len = [...description].length;
       // Google cuts descriptions at about 155–160 characters (docs/SEO.md §2).
-      if (locale === "en" && len > 160)
+      if ((locale === "en" || locale === "ja") && len > 160)
         fail(where, `description is ${len} characters (max 160)`);
-      else if (locale === "zh" ? len < 30 || len > 80 : len < 70)
+      else if (
+        locale === "zh"
+          ? len < 30 || len > 80
+          : locale === "ja"
+            ? len < 40 || len > 110
+            : len < 70
+      )
         warn(where, `description length ${len}`);
       if (descriptions.has(description))
         fail(where, `same description as ${descriptions.get(description)}`);
@@ -692,9 +703,11 @@ for (const page of SEO_PAGES)
         .filter((l) => l.rel === "alternate" && l.hreflang)
         .map((l) => [l.hreflang, l.href])
     );
-    for (const l of LOCALES)
+    for (const l of pageLangs)
       if (alternates[l] !== absolute(page.path, l))
         fail(where, `hreflang ${l} = ${alternates[l]}`);
+    if (!page.ja && alternates.ja)
+      fail(where, `unexpected hreflang ja on non-JA page: ${alternates.ja}`);
     if (alternates["x-default"] !== absolute(page.path, DEFAULT_LOCALE))
       fail(where, `hreflang x-default = ${alternates["x-default"]}`);
     const robots = metaOf(doc, "robots") ?? "";
@@ -740,8 +753,9 @@ for (const page of SEO_PAGES)
       previous = h.level;
     }
     const textLength = [...doc.text].length;
-    // (Chinese says the same in about half the characters)
-    if (textLength < (locale === "zh" ? 180 : 350))
+    // (Chinese says the same in about half the characters; Japanese between zh & en)
+    const minText = locale === "zh" ? 180 : locale === "ja" ? 240 : 350;
+    if (textLength < minText)
       fail(where, `only ${textLength} characters of server-rendered text`);
     for (const img of doc.imgs)
       if (img.alt === undefined)
@@ -756,7 +770,7 @@ for (const page of SEO_PAGES)
           h
             .replace(SITE, "")
             .split(/[?#]/)[0]
-            .replace(/^\/zh(?=\/|$)/, "") || "/"
+            .replace(/^\/(?:zh|ja)(?=\/|$)/, "") || "/"
       );
       for (const p of [
         "/rules/xiangqi",
@@ -813,9 +827,11 @@ for (const page of SEO_PAGES)
   // one address per page: a trailing slash is a permanent redirect (not 307)
   await expect("redirects", "/learn/", {}, 301, "/learn");
   await expect("redirects", "/zh/", {}, 301, "/zh");
+  await expect("redirects", "/ja/", {}, 301, "/ja");
   // capitals: public pages 301 to lowercase (room codes keep theirs)
   await expect("redirects", "/Rules/Chess", {}, 301, "/rules/chess");
   await expect("redirects", "/ZH/learn", {}, 301, "/zh/learn");
+  await expect("redirects", "/JA/about", {}, 301, "/ja/about");
   await expect("redirects", "/en/r/7K3P?watch=1", {}, 301, "/r/7K3P?watch=1");
   await expect(
     "redirects",
@@ -823,6 +839,36 @@ for (const page of SEO_PAGES)
     { "accept-language": ACCEPT.zh },
     302,
     "/zh/r/7K3P?watch=1"
+  );
+  // Japanese redirects & anti-loop guards:
+  // 1) ja-JP on a JA-supported page → 302 /ja/...
+  await expect(
+    "redirects",
+    "/about",
+    { "accept-language": ACCEPT.ja },
+    302,
+    "/ja/about"
+  );
+  // 2) ja-JP or ja cookie on an untranslated EN article → 200 (no redirect loop!)
+  await expect(
+    "redirects",
+    "/history-of-chess",
+    { "accept-language": ACCEPT.ja },
+    200
+  );
+  await expect(
+    "redirects",
+    "/history-of-chess",
+    { cookie: "INTLAYER_LOCALE=ja" },
+    200
+  );
+  // 3) direct /ja/<untranslated> → 302 back to English without overwriting cookie
+  await expect(
+    "redirects",
+    "/ja/history-of-chess",
+    { cookie: "INTLAYER_LOCALE=ja" },
+    302,
+    "/history-of-chess"
   );
   // the language picked in the header wins over the browser's
   await expect(
@@ -860,6 +906,7 @@ for (const [url, locale, variant] of [
   ["/embed/puzzle?variant=xiangqi", "en", "xiangqi"],
   ["/zh/embed/puzzle?variant=xiangqi", "zh", "xiangqi"],
   ["/zh/embed/puzzle", "zh", "chess"],
+  ["/ja/embed/puzzle?variant=chess", "ja", "chess"],
 ]) {
   // a browser of the other language: still no redirect
   const { res, body } = await get(BASE + url, {
@@ -1004,7 +1051,7 @@ for (const url of ["/learn/foo", "/zh/learn/foo"]) {
 
 // ------------------------------------------------------------- sitemap
 const expectedUrls = new Set(
-  SEO_PAGES.flatMap((p) => LOCALES.map((l) => absolute(p.path, l)))
+  SEO_PAGES.flatMap((p) => pageLocales(p).map((l) => absolute(p.path, l)))
 );
 {
   const { res, body } = await get(`${BASE}/sitemap.xml`);
@@ -1024,16 +1071,20 @@ const expectedUrls = new Set(
         fail("/sitemap.xml", `${loc} without lastmod`);
       const alts = [...e.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
       const page = SEO_PAGES.find((p) =>
-        LOCALES.some((l) => absolute(p.path, l) === loc)
+        pageLocales(p).some((l) => absolute(p.path, l) === loc)
       );
-      if (page)
-        for (const l of [...LOCALES, "x-default"]) {
+      if (page) {
+        const expectedLangs = [...pageLocales(page), "x-default"];
+        for (const l of expectedLangs) {
           const href = alts.find((a) => a[1] === l)?.[2];
           if (
             href !== absolute(page.path, l === "x-default" ? DEFAULT_LOCALE : l)
           )
             fail("/sitemap.xml", `${loc}: hreflang ${l} = ${href}`);
         }
+        if (!page.ja && alts.some((a) => a[1] === "ja"))
+          fail("/sitemap.xml", `${loc}: unexpected hreflang ja`);
+      }
     }
     for (const u of expectedUrls)
       if (!locs.has(u)) fail("/sitemap.xml", `missing ${u}`);
@@ -1109,7 +1160,7 @@ const expectedUrls = new Set(
       return hit ? hit.allow : true;
     };
     for (const page of SEO_PAGES)
-      for (const l of LOCALES)
+      for (const l of pageLocales(page))
         if (!allowed(localized(page.path, l)))
           fail(
             "/robots.txt",
@@ -1117,11 +1168,11 @@ const expectedUrls = new Set(
           );
     for (const p of NOINDEX_PREFIXES.filter((p) => p !== "/embed/"))
       for (const l of p === "/offline" ? [DEFAULT_LOCALE] : LOCALES)
-        // one offline page for both
+        // one offline page for all
         if (allowed(localized(p, l)))
           fail("/robots.txt", `doesn't disallow ${localized(p, l)}`);
     // The iframe widgets are noindex by meta / header: crawlers must be let in.
-    for (const p of ["/embed/puzzle", "/zh/embed/puzzle"])
+    for (const p of ["/embed/puzzle", "/zh/embed/puzzle", "/ja/embed/puzzle"])
       if (!allowed(p))
         fail("/robots.txt", `blocks ${p} (its noindex can't be read)`);
     // Old English addresses must stay crawlable: they 301 to the new ones.
@@ -1158,7 +1209,7 @@ const expectedUrls = new Set(
   }
   const bingbot =
     "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36";
-  for (const p of ["/", "/zh"]) {
+  for (const p of ["/", "/zh", "/ja"]) {
     const { res } = await get(BASE + p, { headers: { "user-agent": bingbot } });
     if (res.status !== 200) fail(p, `bingbot gets ${res.status}`);
   }

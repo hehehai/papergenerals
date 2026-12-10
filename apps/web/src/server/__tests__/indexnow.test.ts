@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { SEO_PAGES } from "@/lib/seo-pages";
+import { pageLocales, SEO_PAGES } from "@/lib/seo-pages";
 import {
   ATTEMPT_KEY,
   INDEXNOW_ENDPOINT,
@@ -68,9 +68,12 @@ const env = (bucket: IndexNowBucket, served?: string) => ({
 describe("publicPageUrls", () => {
   it("lists every public page in both languages, absolute, with lastmod", () => {
     const urls = publicPageUrls();
-    expect(Object.keys(urls)).toHaveLength(SEO_PAGES.length * 2);
+    const expected = SEO_PAGES.reduce((n, p) => n + pageLocales(p).length, 0);
+    expect(Object.keys(urls)).toHaveLength(expected);
     expect(urls["https://papergenerals.com/"]).toBe(SEO_PAGES[0].lastmod);
     expect(urls["https://papergenerals.com/zh"]).toBe(SEO_PAGES[0].lastmod);
+    expect(urls["https://papergenerals.com/ja"]).toBe(SEO_PAGES[0].lastmod);
+    expect(urls["https://papergenerals.com/ja/history-of-chess"]).toBeUndefined();
     expect(urls["https://papergenerals.com/zh/rules/xiangqi"]).toBeDefined();
     expect(urls["https://papergenerals.com/rules/xiangqi"]).toBeDefined();
     for (const url of Object.keys(urls))

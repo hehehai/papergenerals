@@ -51,7 +51,11 @@ describe("requestLocale (email language)", () => {
     expect(
       requestLocale(h({ "accept-language": "zh-CN,zh;q=0.9,en;q=0.8" }))
     ).toBe("zh");
-    expect(requestLocale(h({ "accept-language": "ja,fr;q=0.8" }))).toBe("en");
+    expect(requestLocale(h({ "accept-language": "ja,fr;q=0.8" }))).toBe("ja");
+    expect(requestLocale(h({ "accept-language": "de,fr;q=0.8" }))).toBe("en");
+    expect(
+      requestLocale(h({ referer: "https://papergenerals.com/ja/signup" }))
+    ).toBe("ja");
   });
 
   it("is English when nothing says otherwise", () => {
@@ -73,6 +77,9 @@ describe("requestLocale (email language)", () => {
   it("puts links in the email's language", () => {
     expect(localizedPagePath("/reset-password", "zh")).toBe(
       "/zh/reset-password"
+    );
+    expect(localizedPagePath("/reset-password", "ja")).toBe(
+      "/ja/reset-password"
     );
     expect(localizedPagePath("/reset-password", "en")).toBe("/reset-password");
   });
