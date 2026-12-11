@@ -263,6 +263,8 @@ function keyFacts(locale: AppLocale): string[] {
 /** Live Japanese pages only (`SEO_PAGES` with `ja: true`). */
 function jaPageLinks(): string[] {
   const t = texts("ja");
+  const chessKids = getIntlayer("chess-for-kids-page", "ja");
+  const benefits = getIntlayer("benefits-of-chess-page", "ja");
   const h = HEAD.ja;
   const line = (title: unknown, path: string, about: unknown) =>
     `- [${s(title)}](${url(path, "ja")}): ${s(about)}`;
@@ -279,6 +281,15 @@ function jaPageLinks(): string[] {
     line(t.learn.shogi.title, "/learn/shogi", t.learn.shogi.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
     ...shogiGuidesLinks("ja"),
+    "",
+    `### ${h.families}`,
+    "",
+    line(t.kids.title, "/xiangqi-for-kids", t.kids.meta.description),
+    line(chessKids.title, "/chess-for-kids", chessKids.meta.description),
+    line(t.parents.title, "/for-parents", t.parents.meta.description),
+    line(benefits.title, "/benefits-of-chess", benefits.meta.description),
+    line(t.printables.title, "/printables", t.printables.meta.description),
+    line(t.lunar.title, "/lunar-new-year", t.lunar.meta.description),
     "",
     `### ${h.about}`,
     "",

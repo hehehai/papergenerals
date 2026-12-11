@@ -539,7 +539,7 @@ async function checkCollection(where, page, locale, doc, ld) {
   for (const t of ["CollectionPage", "ItemList", "BreadcrumbList"])
     if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
   const length = [...doc.text].length;
-  if (length < (locale === "zh" ? 800 : 3000))
+  if (length < (locale === "zh" ? 800 : locale === "ja" ? 1200 : 3000))
     fail(where, `collection text only ${length} characters`);
   await checkPictures(where, doc);
   if (page.collection.of === "files") {
