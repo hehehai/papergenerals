@@ -6,6 +6,7 @@
 import { site } from "@papergenerals/common";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { OG_SIZE, type OgImage, ogImageUrl } from "@/lib/seo";
+import { isJaSupportedPath } from "@/lib/seo-pages";
 
 type Schema = Record<string, unknown>;
 
@@ -451,7 +452,10 @@ export function articleListSchema(
         return {
           "@type": "ListItem",
           position: index + 1,
-          url: absoluteUrl(item.path, locale),
+          url: absoluteUrl(
+            item.path,
+            locale === "ja" && !isJaSupportedPath(item.path) ? "en" : locale
+          ),
           name: item.name,
         };
       }),
