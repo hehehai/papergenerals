@@ -110,7 +110,10 @@ export function BoardView({
     aria: c.ariaBoard.value,
     aria2d: flat.aria.value,
   });
+  paperRef.current.locale = canvasLocale;
   paperRef.current.labels = labels;
+  paperRef.current.aria = c.ariaBoard.value;
+  paperRef.current.aria2d = flat.aria.value;
 
   useEffect(() => {
     let cancelled = false;

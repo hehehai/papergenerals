@@ -3,7 +3,7 @@
  * themselves (game/home-demo.ts), the page turning over between them; the
  * chips below switch the game. Paused while off screen or hidden.
  */
-import { DEFAULT_VARIANT, type Variant } from "@papergenerals/game";
+import { type Variant } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleCard, Flower, Grass, Whale } from "@/components/doodle";
@@ -16,16 +16,35 @@ import { usePaperLabels } from "../board/paper-labels";
 import { VariantChips } from "../common/variant-ui";
 import { BoardDecor } from "./home-decor";
 
+/** Representative demo game per site language: EN → chess, ZH → xiangqi, JA → shogi. */
+export function defaultDemoVariant(locale: string | undefined): Variant {
+  if (locale === "zh") return "xiangqi";
+  if (locale === "ja") return "shogi";
+  return "chess";
+}
+
 export function DemoBoard() {
   const c = useIntlayer("home");
   const { locale } = useLocale();
+  const defaultVariant = defaultDemoVariant(locale);
   const labels = usePaperLabels();
   const labelsRef = useRef(labels);
   useEffect(() => {
     labelsRef.current = labels;
   }, [labels]);
-  // Chess first (the site's default game), then they take turns.
-  const [demoVariant, setDemoVariant] = useState<Variant>(DEFAULT_VARIANT);
+  // Representative game for the current language first, then they take turns.
+  // Track which language-default the user's current selection belongs to so
+  // switching locale resets cleanly without calling setState inside an effect.
+  const [selection, setSelection] = useState<{
+    base: Variant;
+    variant: Variant;
+  }>({ base: defaultVariant, variant: defaultVariant });
+  const demoVariant =
+    selection.base === defaultVariant ? selection.variant : defaultVariant;
+  const setDemoVariant = useCallback(
+    (variant: Variant) => setSelection({ base: defaultVariant, variant }),
+    [defaultVariant]
+  );
   const demoSectionRef = useRef<HTMLElement>(null);
   const coverRef = useRef<HTMLCanvasElement>(null);
   const demo = useRef<HomeDemo | null>(null);
@@ -57,7 +76,7 @@ export function DemoBoard() {
         exposeTestHook("__pgHomeDemo", demo.current);
       })();
     },
-    [locale]
+    [locale, setDemoVariant]
   );
   useEffect(() => {
     alive.current = true;
@@ -113,6 +132,7 @@ export function DemoBoard() {
             onReady={onReady}
             onSquareClick={() => undefined}
             orientation="r"
+            variant={defaultVariant}
           />
           {/* the page that turns over when the demo changes games */}
           <canvas
