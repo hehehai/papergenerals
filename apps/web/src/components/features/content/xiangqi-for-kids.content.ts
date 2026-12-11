@@ -294,7 +294,11 @@ const xiangqiForKidsPage = {
       ],
     },
     next: {
-      heading: t({ zh: "学会以后", en: "After the basics", ja: "基本を覚えたら" }),
+      heading: t({
+        zh: "学会以后",
+        en: "After the basics",
+        ja: "基本を覚えたら",
+      }),
       paragraphs: [
         t({
           zh: "学会了象棋，再学国际象棋会快很多：很多棋子是「亲戚」。[中国象棋和国际象棋有什么区别](/xiangqi-vs-chess)用一张表讲清楚了，国际象棋的规则在[这里](/rules/chess)，带孩子学国际象棋看[少儿国际象棋入门](/chess-for-kids)。",

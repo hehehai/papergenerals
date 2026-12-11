@@ -102,7 +102,11 @@ const forParentsPage = {
       },
       {
         id: "screens",
-        heading: t({ zh: "屏幕时间", en: "Screen time", ja: "スクリーンタイム" }),
+        heading: t({
+          zh: "屏幕时间",
+          en: "Screen time",
+          ja: "スクリーンタイム",
+        }),
         paragraphs: [
           t({
             zh: "世界卫生组织（WHO）2019 年针对 **5 岁以下**儿童的指南：1 岁以下不建议看屏幕，1 岁不建议久坐看屏幕；2 到 4 岁，久坐看屏幕的时间每天不超过 1 小时，越少越好。这份指南不管 5 岁以上的孩子（[原文](https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more)）。",

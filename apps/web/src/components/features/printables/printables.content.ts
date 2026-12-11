@@ -28,7 +28,11 @@ const printablesPage = {
       }),
     },
     crumb: t({ zh: "打印资料", en: "Printables", ja: "プリント教材" }),
-    title: t({ zh: "免费打印资料", en: "Free Printables", ja: "無料プリント教材（PDF）" }),
+    title: t({
+      zh: "免费打印资料",
+      en: "Free Printables",
+      ja: "無料プリント教材（PDF）",
+    }),
     lead: t({
       zh: "PDF 免费下载打印（台湾、香港称列印），剪一剪就能下：中国象棋和国际象棋的**纸棋盘和棋子**、春节版纸象棋、**涂色页**、**空白棋子模板**和可以写名字的**证书**。全部免费，A4 和 Letter（美国信纸）两种尺寸，适合在家和中文学校、课堂里用。",
       en: "Print, cut and play: **paper boards and pieces** for xiangqi (Chinese chess) and chess, a Lunar New Year set, **coloring pages**, **blank piece templates** and **certificates** with a space for a name. All free, in A4 and US Letter, for home and the classroom.",
@@ -44,22 +48,38 @@ const printablesPage = {
       coloring: t({ zh: "涂色页", en: "Coloring pages", ja: "ぬりえ" }),
       template: t({ zh: "空白模板", en: "Templates", ja: "白紙テンプレート" }),
       certificate: t({ zh: "证书", en: "Certificates", ja: "表彰状" }),
-      reference: t({ zh: "一页纸速查表", en: "Cheat sheets", ja: "1枚ルール早見表" }),
+      reference: t({
+        zh: "一页纸速查表",
+        en: "Cheat sheets",
+        ja: "1枚ルール早見表",
+      }),
     },
     moreAbout: t({
       zh: "怎么用、印了什么：看[速查表介绍页](/printables/chess-cheat-sheet)。",
       en: "What's on them and how to use them: see the [cheat sheet page](/printables/chess-cheat-sheet).",
       ja: "内容と使い方の詳しくは[ルール早見表ガイド](/printables/chess-cheat-sheet)をご覧ください。",
     }),
-    download: t({ zh: "下载 PDF", en: "Download PDF", ja: "PDFをダウンロード" }),
+    download: t({
+      zh: "下载 PDF",
+      en: "Download PDF",
+      ja: "PDFをダウンロード",
+    }),
     a4: t({ zh: "A4", en: "A4", ja: "A4" }),
     letter: t({ zh: "Letter（美国信纸）", en: "US Letter", ja: "US Letter" }),
     pages: insert(t({ zh: "{{n}} 页", en: "{{n}} pages", ja: "{{n}} ページ" })),
     onePage: t({ zh: "1 页", en: "1 page", ja: "1 ページ" }),
     size: insert(t({ zh: "{{kb}} KB", en: "{{kb}} KB", ja: "{{kb}} KB" })),
-    otherLanguage: t({ zh: "English version", en: "中文版", ja: "中国語版PDF" }),
+    otherLanguage: t({
+      zh: "English version",
+      en: "中文版",
+      ja: "中国語版PDF",
+    }),
     preview: insert(
-      t({ zh: "预览：{{name}}", en: "Preview: {{name}}", ja: "プレビュー：{{name}}" })
+      t({
+        zh: "预览：{{name}}",
+        en: "Preview: {{name}}",
+        ja: "プレビュー：{{name}}",
+      })
     ),
     items: {
       "xiangqi-print-and-play": {
