@@ -85,16 +85,15 @@
 /*
  * Japanese pages (<html lang="ja">): Japanese handwriting faces (OFL-1.1),
  * strictly isolated from EN/ZH so non-JA pages download 0 bytes.
- * brush → Yuji Syuku · hand → Zen Kurenaido · cute → Yomogi · read → native JP sans.
+ * brush → Mochiy Pop One · hand → Klee One (600) · cute → Zen Maru Gothic (500) · read → native JP sans.
  */
 :root:lang(ja) {
   --dd-font-brush:
-    "Yuji Syuku", "Yuji Syuku Ext", "Ma Shan Zheng Glyphs", serif;
-  --dd-font-hand:
-    "Zen Kurenaido", "Zen Kurenaido Ext", "Long Cang Glyphs", cursive;
+    "Mochiy Pop One", "Mochiy Pop One Ext", "Ma Shan Zheng Glyphs", sans-serif;
+  --dd-font-hand: "Klee One", "Klee One Ext", "Long Cang Glyphs", cursive;
   --dd-font-cute:
-    "Yomogi", "Yomogi Ext", "ZCOOL KuaiLe Glyphs", "Google Sans Flex",
-    sans-serif;
+    "Zen Maru Gothic", "Zen Maru Gothic Ext", "ZCOOL KuaiLe Glyphs",
+    "Google Sans Flex", sans-serif;
   --dd-font-read:
     "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Google Sans Flex", system-ui,
     sans-serif;

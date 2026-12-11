@@ -85,25 +85,25 @@ importers:
       '@fontsource/google-sans-flex':
         specifier: ^5.3.2
         version: 5.3.2
+      '@fontsource/klee-one':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@fontsource/long-cang':
         specifier: ^5.3.0
         version: 5.3.0
       '@fontsource/ma-shan-zheng':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/mochiy-pop-one':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/patrick-hand':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/yomogi':
-        specifier: ^5.3.2
-        version: 5.3.2
-      '@fontsource/yuji-syuku':
-        specifier: ^5.3.2
-        version: 5.3.2
       '@fontsource/zcool-kuaile':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/zen-kurenaido':
+      '@fontsource/zen-maru-gothic':
         specifier: ^5.3.2
         version: 5.3.2
       '@hugeicons/core-free-icons':
@@ -1392,26 +1392,26 @@ packages:
   '@fontsource/google-sans-flex@5.3.2':
     resolution: {integrity: sha512-CpxNZIJgYXkIANJ8QBgJZktMA/OWkJ06A54y21lvlamOrpdbruUdJuOIw8UzGRppbJBki4ZMC0a+HukdiL49Uw==}
 
+  '@fontsource/klee-one@5.3.2':
+    resolution: {integrity: sha512-YdLqyxH9u84kdFD4juuz3LlHCFIKGjPkLPOYID2+emWkMPCjIueTC1xDlB+aSUAS34Ecj5Pb4udYNaJ8M61suA==}
+
   '@fontsource/long-cang@5.3.0':
     resolution: {integrity: sha512-lCcBJb+LWZpYCVtGvQRiZPy5/EaGPuYLycpJXUIOz28EYGGqhTVWBRqY6ucaW8l1F8gvfjutY1PoAPUrFiP0wg==}
 
   '@fontsource/ma-shan-zheng@5.3.1':
     resolution: {integrity: sha512-cGGn7Yje2RSduXVxEk+rCfNZyD/T/7FMGj03LNPiK8TRL9Sing0tq1zJF3n+W29szPqgb2RNs5oIvmm+ikeI+Q==}
 
+  '@fontsource/mochiy-pop-one@5.3.1':
+    resolution: {integrity: sha512-Rk+4eb+NXAsP4RGpL+3nfAedQvLfZWB/XfGcp8T5ZCGFwN26EiVybfGBLGeLG3t5ZEINyZq+dB+5IB10oF7fEQ==}
+
   '@fontsource/patrick-hand@5.3.0':
     resolution: {integrity: sha512-V8C38IlIFfdWg0Xtri3F7sLCVpm069rUwn6w4n+oyn38gt7H4arOJmuReg3tAw1Q6jHqZp89wTnAAJagq4Atxw==}
-
-  '@fontsource/yomogi@5.3.2':
-    resolution: {integrity: sha512-ftf1IOaXf5ctOHagv9kcsfs9TJFxAbgiFGGDFG3JZ6Z0SkgxFZ1Ae/IZah0T4sKzw9E7juPDrq5WabvewkvvwQ==}
-
-  '@fontsource/yuji-syuku@5.3.2':
-    resolution: {integrity: sha512-ohrKEU5iy9F3hYWtqEpdaE/xy9u9qjrcz9RUz5ZKrbhN/iabQAdTPeQfUTYEa5CHk49PaUZcWGDKRdftwAQ2uA==}
 
   '@fontsource/zcool-kuaile@5.3.0':
     resolution: {integrity: sha512-jn4vpQ6QSVEckUn7uk5a9XcZMxEksTRqljmeE1VKRGMjGd6VoXdMyLGSdnTXSVwZLCCEHaIcm/2cdQuwvasJ9w==}
 
-  '@fontsource/zen-kurenaido@5.3.2':
-    resolution: {integrity: sha512-ZHWil4YpKh6XZMBb77Eu0kDR/Q7r2C7hJRkmHrUXkiqhLEHaffBpuUyoYGCNC+sIKVS7B5g/tXbx4Q+I0l0vqg==}
+  '@fontsource/zen-maru-gothic@5.3.2':
+    resolution: {integrity: sha512-BNKQgqMbC8MMmmCOM1yNXteK4LgMVrA8XE1I201ZS2lTrkmcJT7AsyyM5/rNkCLGYphxlMS2uaVBtpP4m4Od7g==}
 
   '@hono/node-server@2.1.5':
     resolution: {integrity: sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q==}
@@ -7127,19 +7127,19 @@ snapshots:
 
   '@fontsource/google-sans-flex@5.3.2': {}
 
+  '@fontsource/klee-one@5.3.2': {}
+
   '@fontsource/long-cang@5.3.0': {}
 
   '@fontsource/ma-shan-zheng@5.3.1': {}
 
+  '@fontsource/mochiy-pop-one@5.3.1': {}
+
   '@fontsource/patrick-hand@5.3.0': {}
-
-  '@fontsource/yomogi@5.3.2': {}
-
-  '@fontsource/yuji-syuku@5.3.2': {}
 
   '@fontsource/zcool-kuaile@5.3.0': {}
 
-  '@fontsource/zen-kurenaido@5.3.2': {}
+  '@fontsource/zen-maru-gothic@5.3.2': {}
 
   '@hono/node-server@2.1.5(hono@4.13.13)':
     dependencies:
@@ -8917,6 +8917,7 @@ snapshots:
     optionalDependencies:
       msw: 2.12.4(@types/node@26.6.5)(typescript@7.0.2)
       vite: 8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.8.2)
+    optional: true
 
   '@vitest/pretty-format@5.0.3':
     dependencies:
@@ -8939,7 +8940,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.0.3(@types/node@26.6.5)(@vitest/browser-preview@5.0.3)(@vitest/ui@5.0.3(vitest@5.0.3))(jsdom@30.1.2(@noble/hashes@2.4.0))(msw@2.12.4(@types/node@26.6.5)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.8.2))
+      vitest: 5.0.3(@types/node@26.6.5)(@vitest/browser-preview@5.0.3)(@vitest/ui@5.0.3(vitest@5.0.3))(@voidzero-dev/vite-plus-core@1.1.0(@types/node@26.6.5)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.8.2))(jsdom@30.1.2(@noble/hashes@2.4.0))(msw@2.12.4(@types/node@26.6.5)(typescript@7.0.2))
 
   '@vitest/utils@5.0.3':
     dependencies:
@@ -11670,6 +11671,7 @@ snapshots:
       jsdom: 30.1.2(@noble/hashes@2.4.0)
     transitivePeerDependencies:
       - msw
+    optional: true
 
   w3c-xmlserializer@6.0.0:
     dependencies:

@@ -22,9 +22,9 @@ export const CANVAS_FONTS: Record<CanvasLocale, Record<FontRole, string>> = {
     cute: '"Patrick Hand", "ZCOOL KuaiLe Glyphs", "ZCOOL KuaiLe Ext"',
   },
   ja: {
-    brush: '"Yuji Syuku", "Yuji Syuku Ext", "Ma Shan Zheng Glyphs"',
-    hand: '"Zen Kurenaido", "Zen Kurenaido Ext", "Long Cang Glyphs"',
-    cute: '"Yomogi", "Yomogi Ext", "ZCOOL KuaiLe Glyphs"',
+    brush: '"Mochiy Pop One", "Mochiy Pop One Ext", "Ma Shan Zheng Glyphs"',
+    hand: '"Klee One", "Klee One Ext", "Long Cang Glyphs"',
+    cute: '"Zen Maru Gothic", "Zen Maru Gothic Ext", "ZCOOL KuaiLe Glyphs"',
   },
 };
 

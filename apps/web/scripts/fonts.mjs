@@ -66,25 +66,28 @@ const FONTS = [
 
 const JA_FONTS = [
   {
-    family: "Yuji Syuku",
-    file: "yuji-syuku",
-    fontsource: "@fontsource/yuji-syuku",
-    url: "https://raw.githubusercontent.com/google/fonts/807bf6c8eb6a18198f7944895bb8ec114ba5f381/ofl/yujisyuku/YujiSyuku-Regular.ttf",
-    sha256: "82728ebafc8c97391e2dab633414a806f344b8e4e2227d307179f07b548fca61",
+    family: "Mochiy Pop One",
+    file: "mochiy-pop-one",
+    fontsource: "@fontsource/mochiy-pop-one",
+    css: "index.css",
+    url: "https://raw.githubusercontent.com/google/fonts/63082b6587710953689e74734d9af6ea1ca649b8/ofl/mochiypopone/MochiyPopOne-Regular.ttf",
+    sha256: "9e009430e1316c271a5f34759c6b65fc343c4e806f193042528887e7235a92c6",
   },
   {
-    family: "Zen Kurenaido",
-    file: "zen-kurenaido",
-    fontsource: "@fontsource/zen-kurenaido",
-    url: "https://raw.githubusercontent.com/google/fonts/301365039c8637f7a5420e65bac7f57a54421b04/ofl/zenkurenaido/ZenKurenaido-Regular.ttf",
-    sha256: "58b8d930d9fc10c8a5810c085bae378dacb98d0779073ee6d53d919f19ee6a4f",
+    family: "Klee One",
+    file: "klee-one",
+    fontsource: "@fontsource/klee-one",
+    css: "600.css",
+    url: "https://raw.githubusercontent.com/google/fonts/a881eac792f94326957e5796541b99ac9e434a52/ofl/kleeone/KleeOne-SemiBold.ttf",
+    sha256: "b031ec426c23ca1143ef1f7d58bee7a79efe119ed654152f121c922202b303fd",
   },
   {
-    family: "Yomogi",
-    file: "yomogi",
-    fontsource: "@fontsource/yomogi",
-    url: "https://raw.githubusercontent.com/google/fonts/8de12991cb22b33603aa3131bb2c124131b5b236/ofl/yomogi/Yomogi-Regular.ttf",
-    sha256: "ec280f473a03187292905618f24fdb08a6dcbf8620b52637e3b589fe745259b9",
+    family: "Zen Maru Gothic",
+    file: "zen-maru-gothic",
+    fontsource: "@fontsource/zen-maru-gothic",
+    css: "500.css",
+    url: "https://raw.githubusercontent.com/google/fonts/ef3b6f8df2d299a7a82c68cd8743c8f9c11e1c8f/ofl/zenmarugothic/ZenMaruGothic-Medium.ttf",
+    sha256: "3cfdb98a13571ede17fcc769f5093a97c38b80a7b9b2ab754a26b4d822092b3b",
   },
 ];
 
@@ -319,7 +322,7 @@ function cmapOf(buf) {
  */
 function extCss(font, has, subset) {
   const dir = path.join(web, "node_modules", font.fontsource);
-  const css = fs.readFileSync(path.join(dir, "index.css"), "utf8");
+  const css = fs.readFileSync(path.join(dir, font.css ?? "index.css"), "utf8");
   const rel = path
     .relative(outDir, path.join(dir, "files"))
     .split(path.sep)

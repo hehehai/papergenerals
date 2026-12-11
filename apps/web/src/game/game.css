@@ -32,11 +32,11 @@
 
 /* Japanese pages: same swap as the doodle fonts (doodle.css). */
 :root:lang(ja) {
-  --pg-font-hand:
-    "Zen Kurenaido", "Zen Kurenaido Ext", "Long Cang Glyphs", cursive;
+  --pg-font-hand: "Klee One", "Klee One Ext", "Long Cang Glyphs", cursive;
   --pg-font-brush:
-    "Yuji Syuku", "Yuji Syuku Ext", "Ma Shan Zheng Glyphs", serif;
-  --pg-font-cute: "Yomogi", "Yomogi Ext", "ZCOOL KuaiLe Glyphs", sans-serif;
+    "Mochiy Pop One", "Mochiy Pop One Ext", "Ma Shan Zheng Glyphs", sans-serif;
+  --pg-font-cute:
+    "Zen Maru Gothic", "Zen Maru Gothic Ext", "ZCOOL KuaiLe Glyphs", sans-serif;
 }
 
 .pg-hand {
