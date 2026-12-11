@@ -119,6 +119,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.8,
+    ja: true,
     article: { published: "2026-11-04" },
   },
   {
@@ -126,6 +127,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.8,
+    ja: true,
     article: { published: "2026-11-04" },
   },
   {
@@ -133,6 +135,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-23",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-04" },
   },
   {
@@ -140,6 +143,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-18",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-04" },
   },
   {
@@ -248,6 +252,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-17",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-14" },
   },
   {
@@ -270,6 +275,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-14" },
   },
   {

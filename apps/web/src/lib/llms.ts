@@ -279,6 +279,24 @@ function jaPageLinks(): string[] {
     line(t.learn.shogi.title, "/learn/shogi", t.learn.shogi.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
     ...shogiGuidesLinks("ja"),
+    line(
+      t.rulesXiangqi.title,
+      "/rules/xiangqi",
+      t.rulesXiangqi.meta.description
+    ),
+    line(t.rulesChess.title, "/rules/chess", t.rulesChess.meta.description),
+    line(
+      t.checkmates.title,
+      "/checkmates/xiangqi",
+      t.checkmates.meta.description
+    ),
+    line(
+      t.chessMates.title,
+      "/checkmates/chess",
+      t.chessMates.meta.description
+    ),
+    line(t.tactics.title, "/tactics/chess", t.tactics.meta.description),
+    line(t.vs.title, "/xiangqi-vs-chess", t.vs.meta.description),
     "",
     `### ${h.about}`,
     "",
