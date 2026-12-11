@@ -22,29 +22,29 @@ const learnContent = {
       subtitle: t({
         zh: "两位小老师豆豆和米粒，一步一步教你认识棋子、学会规则，最后赢下一盘！",
         en: "Two little teachers, Doudou and Mili, show you every piece and every rule, step by step, until you win a real game!",
-        ja: "2人の小さな先生・ドウドウとミリが、駒の動きからルールまで1歩ずつ教えてくれます。最後は実戦で勝利を目指しましょう！",
+        ja: "小さな先生ドウドウとミリが、駒の動きから実戦まで1歩ずつ教えます。",
       }),
       steps: insert(
         t({
           zh: "{{count}} 步 · 有讲解、有练习，每一步都有配音",
           en: "{{count}} steps · explanations, practice and voices for every step",
-          ja: "全{{count}}ステップ · 解説・練習・音声ガイド付き",
+          ja: "全{{count}}ステップ · 解説・練習・音声付き",
         })
       ),
       xiangqiBlurb: t({
         zh: "从认识棋盘、楚河汉界，到马走日、炮翻山，最后和教学电脑下一盘拿毕业证书。",
         en: "From the board and the river to the horse’s jump and the cannon’s leap, then a real game for your certificate.",
-        ja: "盤面や楚河漢界から、馬や砲の動きまで丁寧に学習。最後は練習用AIに勝って修了証をもらえます。",
+        ja: "盤面と河から馬・砲の動きまで学び、AIに勝って修了証をゲット。",
       }),
       chessBlurb: t({
         zh: "从六种棋子走起，学会王车易位、吃过路兵和升变，最后和教学电脑下一盘拿毕业证书。",
         en: "From the six pieces to castling, en passant and promotion, then a real game for your certificate.",
-        ja: "6種類の駒の動きから、キャスリング・アンパッサン・プロモーションまで学習。最後は練習用AIに勝って修了証をもらえます。",
+        ja: "6種の駒からキャスリングや昇格まで学び、AIに勝って修了証をゲット。",
       }),
       shogiBlurb: t({
         zh: "认识 9×9 棋盘和八种将棋子，亲手体验敌阵升变、吃子变手牌打入、二步与打步诘，最后用头金一步将死！",
         en: "Learn the 9x9 board and eight Shogi pieces, try promotion, captures and drops, master Nifu and Uchifuzume, and deliver your first Head Gold mate!",
-        ja: "9×9の盤面と8種類の駒、敵陣での成り、持ち駒の打ち方、二歩・打ち歩詰めまで体験。最後は王道の「頭金」で1手詰みに挑戦！",
+        ja: "9×9盤と8種の駒・成り・持ち駒を体験。最後は「頭金」で1手詰みに挑戦！",
       }),
       soon: t({ zh: "即将上线", en: "Coming soon", ja: "近日公開" }),
       start: t({ zh: "开始学 →", en: "Start →", ja: "はじめる →" }),

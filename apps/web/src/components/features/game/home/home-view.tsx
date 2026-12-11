@@ -140,7 +140,7 @@ export function HomeView({
                 纸上<span className="text-crayon-red">谈</span>兵
               </span>
             ) : locale === "ja" ? (
-              <span className="block whitespace-nowrap font-brush text-[clamp(2.45rem,11.5vw,3.9rem)] leading-[1.15] tracking-[0.02em]">
+              <span className="block whitespace-nowrap font-brush text-[clamp(2.2rem,10vw,3.45rem)] leading-[1.15] tracking-[0.02em]">
                 {site.nameJa.slice(0, 4)}
                 <span className="text-crayon-red">
                   {site.nameJa.slice(4, 5)}

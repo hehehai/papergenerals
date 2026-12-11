@@ -11,7 +11,7 @@ const siteLayoutContent = {
     description: t({
       zh: "画在笔记本上的中国象棋和国际象棋——亲手画棋子，发个链接就能和朋友对弈。",
       en: "Chinese chess and chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
-      ja: "ノートに描いた手描き風の将棋・チェス・シャンチー。駒を自分で描いて、リンクひとつで友達と対局できます。",
+      ja: "ノートに描いた将棋・チェス・シャンチー。駒を描いて友達と対局！",
     }),
     nav: {
       play: t({ zh: "对局", en: "Play", ja: "対局" }),
@@ -60,7 +60,7 @@ const siteLayoutContent = {
       aboutSite: t({
         zh: "关于纸上谈兵",
         en: "About Paper Generals",
-        ja: "紙の上の将軍について",
+        ja: "このサイトについて",
       }),
       faq: t({ zh: "常见问题", en: "FAQ", ja: "よくある質問" }),
       learn: t({ zh: "学下棋", en: "Learn", ja: "学ぶ" }),
@@ -92,7 +92,7 @@ const siteLayoutContent = {
       chessCheckmates: t({
         zh: "国际象棋杀法",
         en: "Chess checkmates",
-        ja: "チェスのチェックメイト",
+        ja: "チェスの詰み筋",
       }),
       chessTactics: t({
         zh: "国际象棋战术",
@@ -107,7 +107,7 @@ const siteLayoutContent = {
       vs: t({
         zh: "象棋和国际象棋的区别",
         en: "Xiangqi vs chess",
-        ja: "シャンチーとチェスの違い",
+        ja: "シャンチーとチェス",
       }),
       games: t({ zh: "名局", en: "Famous games", ja: "名局選" }),
       historyChess: t({
@@ -123,27 +123,27 @@ const siteLayoutContent = {
       families: t({
         zh: "家长与老师",
         en: "Parents & teachers",
-        ja: "保護者・先生の方へ",
+        ja: "保護者・先生へ",
       }),
       kids: t({
         zh: "少儿象棋入门",
         en: "Xiangqi for kids",
-        ja: "子ども向けシャンチー入門",
+        ja: "子ども向けシャンチー",
       }),
       chessKids: t({
         zh: "少儿国际象棋入门",
         en: "Chess for kids",
-        ja: "子ども向けチェス入門",
+        ja: "子ども向けチェス",
       }),
       parents: t({
         zh: "家长指南与安全",
         en: "Parents' guide & safety",
-        ja: "保護者ガイドと安全性",
+        ja: "保護者ガイド・安全性",
       }),
       benefits: t({
         zh: "下棋对孩子的好处",
         en: "Benefits of chess",
-        ja: "チェスが子どもに良い理由",
+        ja: "子どもに良い理由",
       }),
       printables: t({
         zh: "免费打印资料",

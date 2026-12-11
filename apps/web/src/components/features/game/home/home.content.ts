@@ -45,12 +45,12 @@ const homeContent = {
     headline: t({
       zh: "免费在线下中国象棋、国际象棋和日本将棋",
       en: "Play chess, xiangqi & shogi online, free",
-      ja: "無料で遊べる手描き将棋・チェス・シャンチー（Paper Generals / ペーパー・ジェネラルズ）",
+      ja: "無料で遊べる手描き将棋・チェス・シャンチー",
     }),
     tagline: t({
       zh: "在笔记本上，和朋友杀一盘",
       en: "Grab a notebook, beat a friend",
-      ja: "ノートを開いて、友達と一局指そう",
+      ja: "ノートを開いて、友達と一局！",
     }),
     startPlaying: t({
       zh: "开始下棋",
@@ -284,12 +284,12 @@ const homeContent = {
       title: t({
         zh: "登录 / 注册",
         en: "Log in / Sign up",
-        ja: "ログイン / 無料登録",
+        ja: "ログイン・無料登録",
       }),
       description: t({
         zh: "登录后，你的战绩和亲手画的棋子都会保存下来。",
         en: "Log in and your game record and hand-drawn pieces are saved.",
-        ja: "ログインすると、対局の戦績や自分で描いた駒セットが保存されます。",
+        ja: "対局の戦績や手描き駒を保存できます。",
       }),
       email: t({
         zh: "邮箱登录",

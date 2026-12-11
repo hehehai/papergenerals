@@ -34,12 +34,12 @@ const rulesShogiPage = {
     title: t({
       zh: "日本将棋怎么玩：规则、升变与打入新手全指南",
       en: "How to Play Shogi: A Beginner's Guide to Rules, Drops & Promotion",
-      ja: "将棋のルール初心者入門：駒の動き・成り・持ち駒の覚え方",
+      ja: "将棋のルール入門：駒の動き・成り・持ち駒",
     }),
     lead: t({
       zh: "**一句话先记住：**日本将棋和国际象棋、中国象棋最大的不同只有一条——**你吃掉对方的棋子，不会离开棋盘，而是变成你的「持驹」，以后可以随时重新「打入」棋盘替你作战！**谁先把对方的玉将（王将）将死，谁就获胜。下面用图和两道可以亲手试一试的小题，带你从零学会日本将棋。",
       en: "**Remember one big idea first:** the biggest difference between shogi and chess or xiangqi is that **captured pieces never leave the game — they join your hand and can be dropped back onto the board to fight for you!** Whoever checkmates the enemy king first wins. Below, clear diagrams and two interactive puzzles walk kids, parents, and beginners through every rule.",
-      ja: "**最初にいちばん大事なポイント：**将棋がチェスやシャンチーと大きく違うのは、**取った相手の駒を「持ち駒」にして、あとから自分の駒として盤上に「打つ」ことができる**点です！先に相手の玉将（王将）を詰ませた方が勝ちになります。図解と2問の「試してみよう」詰み問題で、初心者でもゼロから覚えられます。",
+      ja: "**いちばんの特徴：**将棋は**取った相手の駒を「持ち駒」として盤上に「打つ」ことができる**ゲームです。相手の玉将を詰ませた方が勝ち。図解と2問の「試してみよう」詰み問題でゼロから覚えましょう。",
     }),
     illustrations: {
       komaOrigami: t({

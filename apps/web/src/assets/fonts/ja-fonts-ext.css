@@ -742,7 +742,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/mochiy-pop-one/files/mochiy-pop-one-95-400-normal.woff2) format("woff2");
-  unicode-range: U+4e4b,U+516d,U+51c4,U+52c9,U+5360,U+5442,U+5915,U+59eb,U+5a9b,U+5c3b,U+6012,U+62b1,U+6577,U+65ec,U+7372,U+76ae,U+8caf,U+8f38,U+8f9e,U+8feb,U+9063,U+90f5,U+ff27,U+ff2a,U+ff36,U+ff3b,U+ff3d;
+  unicode-range: U+4e4b,U+516d,U+51c4,U+52c9,U+5360,U+5442,U+5915,U+59eb,U+5a9b,U+5c3b,U+6012,U+62b1,U+6577,U+65ec,U+6cb9,U+7372,U+76ae,U+8caf,U+8f38,U+8f9e,U+8feb,U+9063,U+90f5,U+ff27,U+ff2a,U+ff36,U+ff3b,U+ff3d;
 }
 @font-face {
   font-family: "Mochiy Pop One Ext";
@@ -1710,7 +1710,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/klee-one/files/klee-one-95-600-normal.woff2) format("woff2");
-  unicode-range: U+25b2,U+4e4b,U+516d,U+51c4,U+52c9,U+5360,U+5442,U+5915,U+59eb,U+5a9b,U+5c3b,U+6012,U+62b1,U+6577,U+65ec,U+7372,U+76ae,U+8caf,U+8f38,U+8f9e,U+8feb,U+9063,U+90f5,U+ff27,U+ff2a,U+ff36,U+ff3b,U+ff3d,U+ffe5;
+  unicode-range: U+25b2,U+4e4b,U+516d,U+51c4,U+52c9,U+5360,U+5442,U+5915,U+59eb,U+5a9b,U+5c3b,U+6012,U+62b1,U+6577,U+65ec,U+6cb9,U+7372,U+76ae,U+8caf,U+8f38,U+8f9e,U+8feb,U+9063,U+90f5,U+ff27,U+ff2a,U+ff36,U+ff3b,U+ff3d,U+ffe5;
 }
 @font-face {
   font-family: "Klee One Ext";
@@ -2678,7 +2678,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../../node_modules/@fontsource/zen-maru-gothic/files/zen-maru-gothic-95-500-normal.woff2) format("woff2");
-  unicode-range: U+25b2,U+4e4b,U+516d,U+51c4,U+52c9,U+5360,U+5442,U+5915,U+59eb,U+5a9b,U+5c3b,U+6012,U+62b1,U+6577,U+65ec,U+7372,U+76ae,U+8caf,U+8f38,U+8f9e,U+8feb,U+9063,U+90f5,U+ff27,U+ff2a,U+ff36,U+ff3b,U+ff3d,U+ffe5;
+  unicode-range: U+25b2,U+4e4b,U+516d,U+51c4,U+52c9,U+5360,U+5442,U+5915,U+59eb,U+5a9b,U+5c3b,U+6012,U+62b1,U+6577,U+65ec,U+6cb9,U+7372,U+76ae,U+8caf,U+8f38,U+8f9e,U+8feb,U+9063,U+90f5,U+ff27,U+ff2a,U+ff36,U+ff3b,U+ff3d,U+ffe5;
 }
 @font-face {
   font-family: "Zen Maru Gothic Ext";

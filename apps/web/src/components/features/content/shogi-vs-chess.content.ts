@@ -34,12 +34,12 @@ const shogiVsChessPage = {
     title: t({
       zh: "世界三大象棋对比：日本将棋 vs 国际象棋 vs 中国象棋",
       en: "Shogi vs Chess vs Xiangqi: How the World's Three Great Chess Games Compare",
-      ja: "将棋・チェス・シャンチーの違い徹底比較：世界三大将棋のルールと特徴",
+      ja: "将棋・チェス・シャンチーの違いを徹底比較",
     }),
     lead: t({
       zh: "**一句话看懂区别：**日本将棋、国际象棋和中国象棋的目标都一样——把对方的「王（玉将 / 帅将）」将死——但下起来的味道截然不同。**国际象棋**节奏紧凑、棋子威力大；**中国象棋**有楚河汉界和会「隔山打牛」的炮；**日本将棋**最神奇——**吃掉对方的棋子可以随时重新打回棋盘，越到残局越热闹！**下面一张总表和五个最有趣的差异，带你一次全看明白。",
       en: "**The short answer:** shogi, chess, and xiangqi all share the same goal — checkmate the enemy king — yet each feels like a world of its own. **Chess** is fast and punchy with a mighty Queen; **xiangqi** has a river, a palace, and leaping Cannons; and **shogi** has the wild twist that **captured pieces switch sides and drop back onto the board**, making endgames busier than ever! Below is a side-by-side table plus the five biggest differences.",
-      ja: "**一言でわかる違い：**将棋・チェス・シャンチー（中国象棋）は、どれも「相手の王（玉・帥）を詰ませる」同じ目的のゲームですが、遊び心地はまったく別物です。**チェス**は強力なクイーンによるスピード感、**シャンチー**は盤を分ける「河」と駒を飛び越える「砲」、そして**将棋**は**取った駒を自分の駒として盤に戻せる「持ち駒」ルール**が最大の魅力です。まずは一覧表で比べてみましょう。",
+      ja: "**一言でわかる違い：**3つとも相手の王を詰ませるゲームですが、**チェス**は強力なクイーン、**シャンチー**は河と「砲」、**将棋**は**取った駒を再利用できる「持ち駒」**が最大の魅力です。まずは一覧表で比べてみましょう。",
     }),
     illustrations: {
       trio: t({

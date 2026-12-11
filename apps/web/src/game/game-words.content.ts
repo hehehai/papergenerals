@@ -104,17 +104,17 @@ const gameWordsContent = {
       xiangqi: t({
         zh: "楚河汉界，帅仕相马车炮兵",
         en: "Chinese chess",
-        ja: "シャンチー（中国将棋）",
+        ja: "中国将棋 · 河と砲の対局",
       }),
       chess: t({
         zh: "王后车象马兵，8×8 方格",
         en: "Kings, queens and 8×8 squares",
-        ja: "キングとクイーン、8×8 マス",
+        ja: "8×8盤 · 王とクイーン",
       }),
       shogi: t({
         zh: "吃子可打入，9×9 五边形棋子",
         en: "Japanese chess with piece drops",
-        ja: "持ち駒を打てる、9×9 の五角形の駒",
+        ja: "9×9盤 · 持ち駒を打てる",
       }),
     },
     /** Chess words where xiangqi says 红方 (the `"r"` seat is White in chess). */

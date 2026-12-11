@@ -11,7 +11,7 @@ const aiGameContent = {
         blurb: t({
           zh: "刚学会走棋，常常看漏",
           en: "Just learned the moves, misses a lot",
-          ja: "ルールを覚えたて。うっかりも多いです",
+          ja: "覚えたて。うっかりも多め",
         }),
       },
       normal: {
@@ -19,7 +19,7 @@ const aiGameContent = {
         blurb: t({
           zh: "想四步，偶尔犯迷糊",
           en: "Thinks four moves ahead, sometimes gets muddled",
-          ja: "4手先まで読みますが、たまに迷います",
+          ja: "4手先を読む、ほどよい相手",
         }),
       },
       expert: {
@@ -27,7 +27,7 @@ const aiGameContent = {
         blurb: t({
           zh: "深思两秒，招招算计",
           en: "Thinks hard for two seconds, every move counts",
-          ja: "2秒じっくり考えて手堅く指してきます",
+          ja: "2秒考える手堅い指し手",
         }),
       },
       master: {
@@ -35,7 +35,7 @@ const aiGameContent = {
         blurb: t({
           zh: "每步想五秒，小心了",
           en: "Five seconds a move — watch out!",
-          ja: "1手5秒の本気モード。油断禁物です！",
+          ja: "1手5秒の本気モード！",
         }),
       },
     },
@@ -334,7 +334,7 @@ const aiGameContent = {
       sub: t({
         zh: "和纸上的小电脑杀一盘，随时悔棋、要提示",
         en: "Play the little paper computer — take moves back and ask for hints anytime",
-        ja: "紙の盤面でAIと気軽に対局。待ったやヒントもいつでも使えます",
+        ja: "手描き盤でAIと対局。待った・ヒントもOK",
       }),
       youAs: insert(
         t({
