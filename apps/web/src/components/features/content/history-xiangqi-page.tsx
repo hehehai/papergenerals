@@ -74,9 +74,9 @@ export function HistoryXiangqiPage() {
   const mate = historyXiangqiMate();
   const board = boardFromFen(mate.fen).board;
   const answer =
-    locale === "en"
-      ? wxfNotation(board, mate.solution)
-      : notation(board, mate.solution);
+    locale === "zh"
+      ? notation(board, mate.solution)
+      : wxfNotation(board, mate.solution);
   const figure = `${mate.id}-try`;
   const p = c.puzzle;
   const toc = [
