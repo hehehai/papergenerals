@@ -43,8 +43,8 @@ const homeContent = {
     },
     /** Under the brand, inside the h1: what the site is, in search words. */
     headline: t({
-      zh: "免费在线下中国象棋和国际象棋",
-      en: "Play chess & xiangqi online, free",
+      zh: "免费在线下中国象棋、国际象棋和日本将棋",
+      en: "Play chess, xiangqi & shogi online, free",
       ja: "無料で遊べる手描き将棋・チェス・シャンチー（Paper Generals / ペーパー・ジェネラルズ）",
     }),
     tagline: t({
@@ -76,6 +76,8 @@ const homeContent = {
       }),
     },
     demo: t({ zh: "对局演示", en: "Demo game", ja: "対局デモ" }),
+    /** Short label for Shogi in the home demo board's single-row chip bar. */
+    demoShogiShort: t({ zh: "将棋", en: "Shogi", ja: "将棋" }),
     /** The note above the demo board, per game on it. */
     demoNote: {
       xiangqi: t({
@@ -292,7 +294,7 @@ const homeContent = {
       email: t({
         zh: "邮箱登录",
         en: "Log in with email",
-        ja: "メールでログイン",
+        ja: "メールログイン",
       }),
       google: t({ zh: "Google 登录", en: "Google", ja: "Google" }),
       github: t({ zh: "GitHub 登录", en: "GitHub", ja: "GitHub" }),

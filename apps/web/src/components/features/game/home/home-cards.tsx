@@ -308,6 +308,7 @@ export function LoginCard({
         <DoodleButton
           align="start"
           block
+          className="px-4 text-[1.05rem] sm:text-[1.12rem]"
           icon={<MailIcon />}
           render={<LocalizedLink to="/signin" />}
           seed="login-mail"

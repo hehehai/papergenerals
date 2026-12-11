@@ -141,9 +141,11 @@ export function DemoBoard() {
             hidden
             ref={coverRef}
           />
-          <div className="absolute inset-x-0 bottom-1.5 z-10 flex justify-center">
+          <div className="absolute inset-x-0 bottom-1.5 z-10 flex justify-center px-1">
             <VariantChips
               aria-label={c.demoSwitch.value}
+              className="flex-nowrap gap-1 [&_button]:px-2 [&_button]:py-1 [&_button]:text-[0.84rem] sm:gap-1.5 sm:[&_button]:px-2.5 sm:[&_button]:text-[0.9rem]"
+              labels={{ shogi: c.demoShogiShort.value }}
               onValueChange={(v) => demo.current?.show(v)}
               value={demoVariant}
             />

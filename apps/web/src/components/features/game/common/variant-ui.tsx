@@ -74,14 +74,18 @@ export function VariantBadge({
   );
 }
 
-/** Chip row (创建房间 popover). */
+/** Chip row (创建房间 popover / home demo board). */
 export function VariantChips({
   value,
   onValueChange,
+  className,
+  labels,
   ...aria
 }: {
   value: Variant;
   onValueChange: (v: Variant) => void;
+  className?: string;
+  labels?: Partial<Record<Variant, string>>;
   "aria-labelledby"?: string;
   "aria-label"?: string;
 }) {
@@ -89,14 +93,17 @@ export function VariantChips({
   return (
     <DoodleSegmented
       {...aria}
-      className="gap-1.5"
+      className={cn("gap-1.5", className)}
       onValueChange={onValueChange}
       options={VARIANTS.filter((v) => variantInfo(v).playable).map((v) => ({
         value: v,
         label: (
-          <span className="inline-flex items-center gap-1" data-variant={v}>
+          <span
+            className="inline-flex items-center gap-1 whitespace-nowrap"
+            data-variant={v}
+          >
             <VariantIcon variant={v} />
-            {words.variantName(v)}
+            {labels?.[v] ?? words.variantName(v)}
           </span>
         ),
       }))}
