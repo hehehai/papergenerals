@@ -49,8 +49,16 @@ const piecesPage = {
     toc: {
       pieces: t({ zh: "棋子", en: "The pieces", ja: "収録されている駒" }),
       files: t({ zh: "文件", en: "The files", ja: "ファイル仕様" }),
-      credit: t({ zh: "许可和署名", en: "License and credit", ja: "ライセンスとクレジット表記" }),
-      notCovered: t({ zh: "不在许可里的", en: "What isn’t covered", ja: "ライセンス対象外のもの" }),
+      credit: t({
+        zh: "许可和署名",
+        en: "License and credit",
+        ja: "ライセンスとクレジット表記",
+      }),
+      notCovered: t({
+        zh: "不在许可里的",
+        en: "What isn’t covered",
+        ja: "ライセンス対象外のもの",
+      }),
     },
     groups: {
       chess: t({
@@ -79,7 +87,11 @@ const piecesPage = {
       en: "Forest Friends pieces in the starting positions of chess and xiangqi: Owl King, Peacock Queen, Wooden Cart, Little Elephant, Pony, Acorn Soldier, Bee Guard and Little Cannon",
       ja: "「森のなかま」セットのチェスとシャンチー初期配置：フクロウ王、クジャク女王、木馬車、子ゾウ、子ウマ、ドングリ兵、ミツバチ衛兵、ちび大砲",
     }),
-    covered: t({ zh: "揭棋暗子", en: "Face-down Jieqi token", ja: "掲棋の裏面駒" }),
+    covered: t({
+      zh: "揭棋暗子",
+      en: "Face-down Jieqi token",
+      ja: "掲棋の裏面駒",
+    }),
     /** Alt text of a piece: its character's name and the file. */
     pieceAlt: insert(
       t({

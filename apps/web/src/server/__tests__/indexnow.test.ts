@@ -74,8 +74,9 @@ describe("publicPageUrls", () => {
     expect(urls["https://papergenerals.com/zh"]).toBe(SEO_PAGES[0].lastmod);
     expect(urls["https://papergenerals.com/ja"]).toBe(SEO_PAGES[0].lastmod);
     expect(
-      urls["https://papergenerals.com/ja/history-of-chess"]
+      urls["https://papergenerals.com/ja/players/paul-morphy"]
     ).toBeUndefined();
+    expect(urls["https://papergenerals.com/ja/history-of-chess"]).toBeDefined();
     expect(urls["https://papergenerals.com/zh/rules/xiangqi"]).toBeDefined();
     expect(urls["https://papergenerals.com/rules/xiangqi"]).toBeDefined();
     for (const url of Object.keys(urls))

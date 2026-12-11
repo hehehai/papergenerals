@@ -38,16 +38,32 @@ const pressPage = {
     toc: {
       facts: t({ zh: "一眼看懂", en: "At a glance", ja: "基本情報" }),
       about: t({ zh: "简介", en: "Descriptions", ja: "紹介文" }),
-      logos: t({ zh: "logo 和分享图", en: "Logo and share image", ja: "ロゴとシェア画像" }),
+      logos: t({
+        zh: "logo 和分享图",
+        en: "Logo and share image",
+        ja: "ロゴとシェア画像",
+      }),
       shots: t({ zh: "截图", en: "Screenshots", ja: "スクリーンショット" }),
-      maker: t({ zh: "作者和联系方式", en: "Maker and contact", ja: "制作者と連絡先" }),
-      link: t({ zh: "怎么链接我们", en: "How to link to us", ja: "リンクの貼り方" }),
+      maker: t({
+        zh: "作者和联系方式",
+        en: "Maker and contact",
+        ja: "制作者と連絡先",
+      }),
+      link: t({
+        zh: "怎么链接我们",
+        en: "How to link to us",
+        ja: "リンクの貼り方",
+      }),
       embed: t({
         zh: "把每日一题放到你的网站",
         en: "Put the daily puzzle on your site",
         ja: "毎日パズルをサイトに埋め込む",
       }),
-      use: t({ zh: "使用说明", en: "Using these files", ja: "利用ガイドライン" }),
+      use: t({
+        zh: "使用说明",
+        en: "Using these files",
+        ja: "利用ガイドライン",
+      }),
     },
     zip: {
       label: t({
@@ -222,7 +238,11 @@ const pressPage = {
         en: "The logo is a hand-drawn paper piece with the character 兵 (“soldier”). The PNGs have a transparent background; the SVG scales to any size. There are also versions with the name next to it, in dark lettering and in light lettering for dark backgrounds.",
         ja: "ロゴは手描きの「兵」の紙駒マークです。透過PNGはどんな背景色にも馴染み、SVGは自由に拡大できます。ロゴタイプ付きの横版（濃色文字／暗背景用の淡色文字）も用意しています。",
       }),
-      mark: t({ zh: "logo（兵）", en: "Logo mark (兵)", ja: "ロゴマーク（兵）" }),
+      mark: t({
+        zh: "logo（兵）",
+        en: "Logo mark (兵)",
+        ja: "ロゴマーク（兵）",
+      }),
       wordmarkEn: t({
         zh: "横版 · 英文名",
         en: "With the name · English",

@@ -497,7 +497,11 @@ const historyXiangqiPage = {
       ],
     },
     fun: {
-      heading: t({ zh: "几个有趣的小知识", en: "Fun facts", ja: "シャンチーの豆知識" }),
+      heading: t({
+        zh: "几个有趣的小知识",
+        en: "Fun facts",
+        ja: "シャンチーの豆知識",
+      }),
       items: [
         {
           id: "red-first",
@@ -706,7 +710,11 @@ const historyXiangqiPage = {
         },
         {
           id: "scholars",
-          title: t({ zh: "棋史学者", en: "Chess historians", ja: "棋史研究者" }),
+          title: t({
+            zh: "棋史学者",
+            en: "Chess historians",
+            ja: "棋史研究者",
+          }),
           items: [
             t({
               zh: "H. J. R. Murray（默里），A History of Chess（《国际象棋史》），牛津大学出版社，1913 年，第七章「中国、朝鲜和日本的象棋」（第 126 页：那时棋盘中间的河一般空着不写字）：[互联网档案馆全文](https://archive.org/details/AHistoryOfChessHJRMurray)",

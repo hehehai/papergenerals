@@ -92,6 +92,11 @@ const JA_REQUIRED_DICTIONARIES = new Set([
   "room-page",
   "rules-shogi-page",
   "shogi-vs-chess-page",
+  "games-page",
+  "history-chess-page",
+  "history-xiangqi-page",
+  "press-page",
+  "pieces-page",
 ]);
 
 /**

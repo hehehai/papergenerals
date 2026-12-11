@@ -60,11 +60,7 @@ export function PressPage() {
     ] as const
   ).map((id) => ({ id, label: c.toc[id].value }));
   const home =
-    locale === "zh"
-      ? `${SITE}/zh`
-      : locale === "ja"
-        ? `${SITE}/ja`
-        : SITE;
+    locale === "zh" ? `${SITE}/zh` : locale === "ja" ? `${SITE}/ja` : SITE;
   const siteName =
     locale === "zh" ? site.nameZh : locale === "ja" ? site.nameJa : site.name;
 

@@ -39,7 +39,11 @@ const gamesPage = {
     }),
     groups: {
       beginner: {
-        heading: t({ zh: "初学可看", en: "Good first games", ja: "初心者におすすめ" }),
+        heading: t({
+          zh: "初学可看",
+          en: "Good first games",
+          ja: "初心者におすすめ",
+        }),
         intro: t({
           zh: "短，杀法清楚。会走棋子就能看懂。",
           en: "Short, with a clear finish. If you know how the pieces move, you can follow them.",
@@ -47,7 +51,11 @@ const gamesPage = {
         }),
       },
       harder: {
-        heading: t({ zh: "稍难一点", en: "A little harder", ja: "少しステップアップ" }),
+        heading: t({
+          zh: "稍难一点",
+          en: "A little harder",
+          ja: "少しステップアップ",
+        }),
         intro: t({
           zh: "长一些，中间有不少复杂的地方。页面只细讲最精彩的几段，其余的看回放就好。",
           en: "Longer games with some tricky middles. The pages explain only the best parts in detail; for the rest, just watch the replay.",
@@ -71,7 +79,11 @@ const gamesPage = {
     ),
     items: {
       "opera-game": {
-        title: t({ zh: "歌剧院对局", en: "The Opera Game", ja: "オペラ・ゲーム" }),
+        title: t({
+          zh: "歌剧院对局",
+          en: "The Opera Game",
+          ja: "オペラ・ゲーム",
+        }),
         year: t({ zh: "1858", en: "1858", ja: "1858年" }),
         line: t({
           zh: "莫菲在歌剧院的包厢里，快速出子、弃后，17 步将死对手。最适合当第一盘名局。",
@@ -80,7 +92,11 @@ const gamesPage = {
         }),
       },
       "game-of-the-century": {
-        title: t({ zh: "世纪之局", en: "The Game of the Century", ja: "世紀の一局" }),
+        title: t({
+          zh: "世纪之局",
+          en: "The Game of the Century",
+          ja: "世紀の一局",
+        }),
         year: t({ zh: "1956", en: "1956", ja: "1956年" }),
         line: t({
           zh: "13 岁的费舍尔不救自己的后，用车、象、马一路将军，把白王将死。",
@@ -89,7 +105,11 @@ const gamesPage = {
         }),
       },
       "immortal-game": {
-        title: t({ zh: "不朽之局", en: "The Immortal Game", ja: "不朽のゲーム" }),
+        title: t({
+          zh: "不朽之局",
+          en: "The Immortal Game",
+          ja: "不朽のゲーム",
+        }),
         year: t({ zh: "1851", en: "1851", ja: "1851年" }),
         line: t({
           zh: "安德森送掉一个象、两个车和后，只用三个小子就将死了对方。",
@@ -99,7 +119,11 @@ const gamesPage = {
       },
       "legal-trap": {
         title: t({ zh: "勒加尔陷阱", en: "Légal's Trap", ja: "レガルの罠" }),
-        year: t({ zh: "1750（传说）", en: "1750 (legend)", ja: "1750年（伝承）" }),
+        year: t({
+          zh: "1750（传说）",
+          en: "1750 (legend)",
+          ja: "1750年（伝承）",
+        }),
         line: t({
           zh: "传说中的对局：让车的勒加尔故意送后，只用一个象和两个马 7 步将死。贪吃的代价。",
           en: "A legendary game: giving rook odds, Legall offers his queen and mates in 7 moves with a bishop and two knights.",
@@ -164,7 +188,11 @@ const gamesPage = {
           en: "The Horse Sacrifice",
           ja: "『橘中秘』棄馬局",
         }),
-        year: t({ zh: "1632（古谱）", en: "1632 (old book)", ja: "1632年（古譜）" }),
+        year: t({
+          zh: "1632（古谱）",
+          en: "1632 (old book)",
+          ja: "1632年（古譜）",
+        }),
         line: t({
           zh: "将近四百年前的一本象棋书，第一局：红方故意送马，13 个回合用两个炮将死。吃马已经不太好，真正要命的是后面那一步。",
           en: "The first line of a nearly 400-year-old xiangqi book: Red gives away a horse and mates with two cannons in 13 moves — taking the horse is risky, but the losing mistake comes one move later.",
@@ -240,7 +268,11 @@ const gamesPage = {
       },
       {
         id: "notation",
-        heading: t({ zh: "棋谱怎么读", en: "Reading the moves", ja: "棋譜の読み方" }),
+        heading: t({
+          zh: "棋谱怎么读",
+          en: "Reading the moves",
+          ja: "棋譜の読み方",
+        }),
         paragraphs: [
           t({
             zh: "国际象棋的棋谱用字母和格子名写，比如 **Nf3** 是「马走到 f3」，**Rd8#** 是「车走到 d8，将死」。[国际象棋规则](/rules/chess)里讲了每个子怎么走。",
@@ -273,7 +305,11 @@ const gamesPage = {
     ],
     more: {
       heading: t({ zh: "更多名局", en: "More famous games", ja: "ほかの名局" }),
-      all: t({ zh: "看全部名局 →", en: "All famous games →", ja: "名局一覧を見る →" }),
+      all: t({
+        zh: "看全部名局 →",
+        en: "All famous games →",
+        ja: "名局一覧を見る →",
+      }),
     },
   },
 } satisfies Dictionary;

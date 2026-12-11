@@ -148,7 +148,11 @@ const historyChessPage = {
         },
         alfonso: {
           when: t({ zh: "1283 年", en: "1283", ja: "1283年" }),
-          title: t({ zh: "《游戏之书》", en: "The Book of Games", ja: "『ゲームの書』" }),
+          title: t({
+            zh: "《游戏之书》",
+            en: "The Book of Games",
+            ja: "『ゲームの書』",
+          }),
           text: t({
             zh: "西班牙国王阿方索十世让人编的书，有 100 多道棋题。",
             en: "King Alfonso X of Castile's book, with over 100 chess puzzles.",
@@ -166,7 +170,11 @@ const historyChessPage = {
             en: "About 1475–1500",
             ja: "約1475〜1500年",
           }),
-          title: t({ zh: "「疯狂的后」", en: "The “mad queen”", ja: "「狂気のクイーン」" }),
+          title: t({
+            zh: "「疯狂的后」",
+            en: "The “mad queen”",
+            ja: "「狂気のクイーン」",
+          }),
           text: t({
             zh: "后和象换上新走法，棋一下子变快了。",
             en: "The queen and bishop get new moves, and chess speeds up.",
@@ -257,7 +265,11 @@ const historyChessPage = {
             en: "The first women's world champion",
             ja: "初代女子世界王者",
           }),
-          text: t({ zh: "维拉·门奇克。", en: "Vera Menchik.", ja: "ヴェラ・メンチク。" }),
+          text: t({
+            zh: "维拉·门奇克。",
+            en: "Vera Menchik.",
+            ja: "ヴェラ・メンチク。",
+          }),
           alt: t({
             zh: "彩色铅笔画：一个戴着 1920 年代小圆帽的王后棋子，笑着举起一只金奖杯，旁边是一张棋盘。",
             en: "Coloured-pencil drawing: a smiling queen piece in a little 1920s hat holds up a gold trophy next to a chessboard.",
@@ -284,7 +296,11 @@ const historyChessPage = {
         },
         "xie-jun": {
           when: t({ zh: "1991 年", en: "1991", ja: "1991年" }),
-          title: t({ zh: "谢军夺冠", en: "Xie Jun wins", ja: "謝軍が女子世界王者に" }),
+          title: t({
+            zh: "谢军夺冠",
+            en: "Xie Jun wins",
+            ja: "謝軍が女子世界王者に",
+          }),
           text: t({
             zh: "第一位来自中国、也是第一位来自亚洲的女子世界冠军。",
             en: "The first women's world champion from China, and from Asia.",
@@ -352,7 +368,11 @@ const historyChessPage = {
         },
         gukesh: {
           when: t({ zh: "2024 年", en: "2024", ja: "2024年" }),
-          title: t({ zh: "18 岁的世界冠军", en: "A champion at 18", ja: "18歳の世界王者" }),
+          title: t({
+            zh: "18 岁的世界冠军",
+            en: "A champion at 18",
+            ja: "18歳の世界王者",
+          }),
           text: t({
             zh: "印度的古克什成为历史上最年轻的世界冠军。",
             en: "Gukesh D of India becomes the youngest world champion ever.",
@@ -873,7 +893,11 @@ const historyChessPage = {
       }),
     },
     next: {
-      heading: t({ zh: "接下来", en: "What to read next", ja: "次に読むおすすめ" }),
+      heading: t({
+        zh: "接下来",
+        en: "What to read next",
+        ja: "次に読むおすすめ",
+      }),
       paragraphs: [
         t({
           zh: "想自己下一盘？先看[国际象棋规则](/rules/chess)，或者跟着[国际象棋入门课](/learn/chess)一步一步学，再[和电脑下一盘](/ai)。给孩子的入门顺序在[少儿国际象棋入门](/chess-for-kids)。",

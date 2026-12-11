@@ -539,7 +539,7 @@ async function checkCollection(where, page, locale, doc, ld) {
   for (const t of ["CollectionPage", "ItemList", "BreadcrumbList"])
     if (!ld.includes(t)) fail(where, `missing JSON-LD ${t}`);
   const length = [...doc.text].length;
-  if (length < (locale === "zh" ? 800 : 3000))
+  if (length < (locale === "zh" ? 800 : locale === "ja" ? 1100 : 3000))
     fail(where, `collection text only ${length} characters`);
   await checkPictures(where, doc);
   if (page.collection.of === "files") {
@@ -554,7 +554,7 @@ async function checkCollection(where, page, locale, doc, ld) {
       h
         .replace(SITE, "")
         .split(/[?#]/)[0]
-        .replace(/^\/zh(?=\/)/, "")
+        .replace(/^\/(?:zh|ja)(?=\/)/, "")
     )
   );
   for (const g of games)
@@ -861,23 +861,23 @@ for (const page of SEO_PAGES)
   // 2) ja-JP or ja cookie on an untranslated EN article → 200 (no redirect loop!)
   await expect(
     "redirects",
-    "/history-of-chess",
+    "/players/paul-morphy",
     { "accept-language": ACCEPT.ja },
     200
   );
   await expect(
     "redirects",
-    "/history-of-chess",
+    "/players/paul-morphy",
     { cookie: "INTLAYER_LOCALE=ja" },
     200
   );
   // 3) direct /ja/<untranslated> → 302 back to English without overwriting cookie
   await expect(
     "redirects",
-    "/ja/history-of-chess",
+    "/ja/players/paul-morphy",
     { cookie: "INTLAYER_LOCALE=ja" },
     302,
-    "/history-of-chess"
+    "/players/paul-morphy"
   );
   // the language picked in the header wins over the browser's
   await expect(
