@@ -103,6 +103,12 @@ const JA_REQUIRED_DICTIONARIES = new Set([
   "history-xiangqi-page",
   "press-page",
   "pieces-page",
+  "xiangqi-for-kids-page",
+  "chess-for-kids-page",
+  "for-parents-page",
+  "benefits-of-chess-page",
+  "printables-page",
+  "lunar-new-year-page",
 ]);
 
 /**

@@ -24,9 +24,9 @@ export function XiangqiForKidsPage() {
   const mate = XIANGQI_MATES.find((m) => m.id === KIDS_PUZZLE)!;
   const { board } = boardFromFen(mate.fen);
   const answer =
-    locale === "en"
-      ? wxfNotation(board, mate.solution)
-      : notation(board, mate.solution);
+    locale === "zh"
+      ? notation(board, mate.solution)
+      : wxfNotation(board, mate.solution);
   const toc = [
     { id: "age", label: c.age.heading.value },
     { id: "order", label: c.order.heading.value },

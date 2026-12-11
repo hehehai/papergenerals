@@ -223,30 +223,34 @@ export const SEO_PAGES: SeoPage[] = [
   // Second batch (2026-11): children, parents, printables, Lunar New Year.
   {
     path: "/xiangqi-for-kids",
-    lastmod: "2026-11-23",
+    lastmod: "2026-12-11",
     changefreq: "monthly",
     priority: 0.8,
+    ja: true,
     article: { published: "2026-11-06" },
   },
   {
     path: "/for-parents",
-    lastmod: "2026-11-17",
+    lastmod: "2026-12-11",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-06" },
   },
   {
     path: "/printables",
-    lastmod: "2026-12-01",
+    lastmod: "2026-12-11",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     collection: { published: "2026-11-06", of: "files" },
   },
   {
     path: "/lunar-new-year",
-    lastmod: "2026-11-18",
+    lastmod: "2026-12-11",
     changefreq: "yearly",
     priority: 0.6,
+    ja: true,
     article: { published: "2026-11-06" },
   },
   // Third batch (2026-11, threads/33): chess checkmates and endgames.
@@ -312,9 +316,10 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/chess-for-kids",
-    lastmod: "2026-12-01",
+    lastmod: "2026-12-11",
     changefreq: "monthly",
     priority: 0.8,
+    ja: true,
     article: { published: "2026-11-14" },
   },
   {
@@ -364,9 +369,10 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     path: "/benefits-of-chess",
-    lastmod: "2026-12-01",
+    lastmod: "2026-12-11",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-17" },
   },
   // History of xiangqi (threads/58.md).
