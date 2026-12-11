@@ -300,27 +300,27 @@ const aiGameContent = {
       shareTitle: t({
         zh: "纸上谈兵 · 人机对战",
         en: "Paper Generals · vs Computer",
-        ja: "Paper Generals · AI対戦",
+        ja: "紙の上の将軍 · AI対戦",
       }),
       shareWin: insert(
         t({
           zh: "我在纸上谈兵赢了「{{level}}」电脑！你也来试试：",
           en: "I beat the {{level}} computer on Paper Generals! Your turn:",
-          ja: "Paper Generalsで「{{level}}」AIに勝ちました！あなたも挑戦してみて：",
+          ja: "紙の上の将軍で「{{level}}」AIに勝ちました！あなたも挑戦してみて：",
         })
       ),
       shareDraw: insert(
         t({
           zh: "我和纸上谈兵的「{{level}}」电脑下成了和棋，你也来试试：",
           en: "I drew with the {{level}} computer on Paper Generals. Can you beat it?",
-          ja: "Paper Generalsの「{{level}}」AIと引き分けました！あなたも挑戦してみて：",
+          ja: "紙の上の将軍の「{{level}}」AIと引き分けました！あなたも挑戦してみて：",
         })
       ),
       shareLose: insert(
         t({
           zh: "纸上谈兵的「{{level}}」电脑有点厉害，你也来试试：",
           en: "The {{level}} computer on Paper Generals is tough. Give it a go:",
-          ja: "Paper Generalsの「{{level}}」AIは手強い！あなたも挑戦してみて：",
+          ja: "紙の上の将軍の「{{level}}」AIは手強い！あなたも挑戦してみて：",
         })
       ),
     },

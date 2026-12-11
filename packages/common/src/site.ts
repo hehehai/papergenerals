@@ -2,14 +2,14 @@ export const site = {
   url: "https://papergenerals.com",
   name: "Paper Generals",
   nameZh: "纸上谈兵",
-  nameJa: "Paper Generals",
+  nameJa: "紙の上の将軍",
   siteName: "Paper Generals",
   description:
     "Chess and xiangqi (Chinese chess) on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
   descriptionZh:
     "画在笔记本上的中国象棋和国际象棋，免费、打开浏览器就能玩：和电脑练、发个链接约朋友对弈、跟小老师一步一步学规则、亲手画棋子。",
   descriptionJa:
-    "ノートに描いた手描き風のチェスとシャンチー（中国将棋）。ブラウザで無料：AI対戦、友達との対局、ルール学習、オリジナル駒づくりまで楽しめます。",
+    "ノートに描いた手描き風の将棋・チェス・シャンチー（中国将棋）。ブラウザで無料：AI対戦、友達との対局、ルール学習、オリジナル駒づくりまで楽しめます。",
   /**
    * One sentence: what the site is (Organization / WebSite `description` in
    * the structured data). Brand name + "chess and xiangqi" together, so
@@ -21,7 +21,7 @@ export const site = {
   summaryZh:
     "纸上谈兵（Paper Generals）是一个免费的下棋、学棋网站，可以下国际象棋和中国象棋，做给小朋友和家人。",
   summaryJa:
-    "Paper Generals（ペーパー・ジェネラルズ）は、子どもと家族向けに作られた無料のチェス・シャンチー（中国将棋）対局・学習サイトです。",
+    "紙の上の将軍（Paper Generals / ペーパー・ジェネラルズ）は、子どもと家族向けに作られた無料の将棋・チェス・シャンチー対局・学習サイトです。",
   /**
    * `disambiguatingDescription` (structured data): a mobile game with the
    * same English name (Paper Generals: Drawn to War, Google Play and the App
@@ -33,7 +33,7 @@ export const site = {
   disambiguationZh:
     "免费的国际象棋和中国象棋网站，可以在网页上下棋、学棋。和手机游戏 Paper Generals: Drawn to War 没有关系。",
   disambiguationJa:
-    "ブラウザで無料でチェスやシャンチー（中国将棋）を遊んで学べるウェブサイトです。モバイルゲーム『Paper Generals: Drawn to War』とは無関係です。",
+    "ブラウザで無料で将棋・チェス・シャンチーを遊んで学べるウェブサイトです。モバイルゲーム『Paper Generals: Drawn to War』とは無関係です。",
   /**
    * The site's own accounts elsewhere (Organization `sameAs`). The maker's
    * personal pages are `authorLinks` (they belong to the Person).
@@ -66,13 +66,15 @@ export const site = {
     "Chinese chess",
   ],
   keywordsJa: [
+    "紙の上の将軍",
     "Paper Generals",
+    "将棋",
+    "無料将棋",
     "チェス",
     "無料チェス",
-    "オンラインチェス",
     "シャンチー",
     "中国将棋",
-    "子ども チェス",
+    "子ども 将棋",
     "手描き 駒",
   ],
   author: "Paper Generals",

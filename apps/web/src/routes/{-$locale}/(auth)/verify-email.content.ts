@@ -8,7 +8,7 @@ const content = {
       description: t({
         zh: "验证你的纸上谈兵账号邮箱。",
         en: "Verify the email of your Paper Generals account.",
-        ja: "Paper Generalsアカウントのメールアドレスを確認します。確認が完了するとすべての機能をご利用いただけます。",
+        ja: "紙の上の将軍アカウントのメールアドレスを確認します。確認が完了するとすべての機能をご利用いただけます。",
       }),
     },
   },

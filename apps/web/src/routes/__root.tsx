@@ -1,3 +1,4 @@
+import { site } from "@papergenerals/common";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
@@ -70,7 +71,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         { name: "apple-mobile-web-app-status-bar-style", content: "default" },
         {
           name: "apple-mobile-web-app-title",
-          content: locale === "zh" ? "纸上谈兵" : "Paper Generals",
+          content:
+            locale === "zh"
+              ? site.nameZh
+              : locale === "ja"
+                ? site.nameJa
+                : site.name,
         },
         ...defaultMeta.meta,
       ],

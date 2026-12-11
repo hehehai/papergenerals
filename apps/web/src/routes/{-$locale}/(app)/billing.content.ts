@@ -13,7 +13,7 @@ const billingMetaContent = {
       description: t({
         zh: "纸上谈兵会员方案：免费和朋友对弈，升级解锁更多自定义棋子。",
         en: "Paper Generals plans: play friends for free, upgrade for more custom pieces.",
-        ja: "Paper Generals の料金プラン。友達との対局は無料、アップグレードでオリジナル駒の上限を拡張できます。",
+        ja: "紙の上の将軍の料金プラン。友達との対局は無料、アップグレードでオリジナル駒の上限を拡張できます。",
       }),
     },
     subscription: {

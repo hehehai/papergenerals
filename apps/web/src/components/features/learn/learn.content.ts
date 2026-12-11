@@ -249,7 +249,7 @@ const learnContent = {
         subtitle: t({
           zh: "纸上谈兵 · 中国象棋新手课",
           en: "Paper Generals · Xiangqi for beginners",
-          ja: "Paper Generals · シャンチー入門レッスン",
+          ja: "紙の上の将軍 · シャンチー入門レッスン",
         }),
         body: insert(
           t({
@@ -263,7 +263,7 @@ const learnContent = {
         subtitle: t({
           zh: "纸上谈兵 · 国际象棋新手课",
           en: "Paper Generals · Chess for beginners",
-          ja: "Paper Generals · チェス入門レッスン",
+          ja: "紙の上の将軍 · チェス入門レッスン",
         }),
         body: insert(
           t({
@@ -277,7 +277,7 @@ const learnContent = {
         subtitle: t({
           zh: "纸上谈兵 · 日本将棋新手课",
           en: "Paper Generals · Shogi for beginners",
-          ja: "Paper Generals · 将棋入門レッスン",
+          ja: "紙の上の将軍 · 将棋入門レッスン",
         }),
         body: insert(
           t({

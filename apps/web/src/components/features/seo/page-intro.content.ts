@@ -548,7 +548,7 @@ const pageIntroContent = {
         alt: t({
           zh: "纸上谈兵日本将棋新手教程：9×9 棋盘与互动步骤练习。",
           en: "Paper Generals Shogi beginner course: 9x9 board with step-by-step interactive practice.",
-          ja: "Paper Generals の日本将棋入門レッスン：9×9の盤面で1ステップずつ練習できます。",
+          ja: "紙の上の将軍の日本将棋入門レッスン：9×9の盤面で1ステップずつ練習できます。",
         }),
       },
       outline: [

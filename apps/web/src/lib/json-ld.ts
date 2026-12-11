@@ -75,7 +75,7 @@ export function organizationSchema(): Schema {
     "@type": "Organization",
     "@id": ORG_ID,
     name: site.siteName,
-    alternateName: site.nameZh,
+    alternateName: [site.nameZh, site.nameJa],
     url: site.url,
     description: site.summary,
     disambiguatingDescription: site.disambiguation,
@@ -105,7 +105,7 @@ export function websiteSchema(locale: AppLocale): Schema {
     locale === "zh"
       ? site.name
       : locale === "ja"
-        ? "ペーパー・ジェネラルズ"
+        ? "Paper Generals / ペーパー・ジェネラルズ"
         : site.nameZh;
   const description =
     locale === "zh"
@@ -149,7 +149,7 @@ export function videoGameSchema(locale: AppLocale, t: GameTexts): Schema {
     locale === "zh"
       ? site.name
       : locale === "ja"
-        ? "ペーパー・ジェネラルズ"
+        ? "Paper Generals / ペーパー・ジェネラルズ"
         : site.nameZh;
   return {
     "@context": CONTEXT,

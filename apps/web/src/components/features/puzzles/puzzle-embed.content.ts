@@ -100,7 +100,7 @@ const puzzleEmbed = {
     credit: t({
       zh: "每日一题 · 纸上谈兵",
       en: "Daily puzzle by Paper Generals",
-      ja: "毎日パズル · Paper Generals",
+      ja: "毎日パズル · 紙の上の将軍",
     }),
   },
 } satisfies Dictionary;

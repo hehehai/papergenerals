@@ -18,7 +18,7 @@ const learnPageContent = {
       ogAlt: t({
         zh: "纸上谈兵新手教程：两位小老师豆豆和米粒一步一步教你下棋",
         en: "Paper Generals lessons: little teachers Doudou and Mili show you how to play",
-        ja: "Paper Generals の入門レッスン：小さな先生ドウドウとミリが1歩ずつ教えます",
+        ja: "紙の上の将軍の入門レッスン：小さな先生ドウドウとミリが1歩ずつ教えます",
       }),
     },
     /** Breadcrumbs (structured data of /learn/<game>). */

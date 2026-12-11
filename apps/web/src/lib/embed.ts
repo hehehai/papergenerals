@@ -18,6 +18,8 @@ export const EMBED_PATH = /^(?:\/(?:zh|ja))?\/embed\/puzzle$/;
 export const isEmbedPath = (path: string) => EMBED_PATH.test(path);
 
 /** The puzzle widget's variants (`?variant=`; chess by default). */
+import { site } from "@papergenerals/common";
+
 export type EmbedVariant = "chess" | "xiangqi";
 
 export const embedVariant = (v: unknown): EmbedVariant =>
@@ -34,10 +36,10 @@ export const EMBED_SIZE: Record<
 
 /** The brand, the only words of the credit link (never keywords). */
 const BRAND = {
-  en: "Paper Generals",
-  zh: "纸上谈兵",
-  ja: "Paper Generals",
-} as const; // i18n-keep: the brand
+  en: site.name,
+  zh: site.nameZh,
+  ja: site.nameJa,
+} as const;
 
 /**
  * The iframe code people copy (from /puzzles and /press): the iframe, then a

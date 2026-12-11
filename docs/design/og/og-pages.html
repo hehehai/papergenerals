@@ -8,7 +8,7 @@
   <head>
     <meta charset="utf-8" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Caveat+Brush&family=Caveat:wght@500&family=Long+Cang&family=Patrick+Hand&family=ZCOOL+KuaiLe&family=Yuji+Syuku&family=Zen+Kurenaido&family=Yomogi&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Caveat+Brush&family=Caveat:wght@500&family=Long+Cang&family=Patrick+Hand&family=ZCOOL+KuaiLe&family=Mochiy+Pop+One&family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -68,13 +68,13 @@
         letter-spacing: 0;
       }
       .ja .title {
-        font-family: "Yuji Syuku";
-        font-size: 74px;
-        letter-spacing: 0;
+        font-family: "Mochiy Pop One";
+        font-size: 68px;
+        letter-spacing: 1px;
       }
-      .ja .title.brand-en {
-        font-family: "Caveat Brush";
-        font-size: 86px;
+      .ja .sub {
+        font-family: "Mochiy Pop One", "Caveat Brush", sans-serif;
+        font-size: 36px;
       }
       .title b,
       .sub b {
@@ -122,8 +122,9 @@
         font-size: 31px;
       }
       .ja .chip {
-        font-family: "Yomogi";
-        font-size: 27px;
+        font-family: "Zen Maru Gothic";
+        font-weight: 700;
+        font-size: 26px;
       }
       .chip.a {
         color: #8f3a20;
@@ -167,8 +168,14 @@
         font-size: 36px;
       }
       .ja .tag {
-        font-family: "Zen Kurenaido";
-        font-size: 32px;
+        font-family: "Klee One";
+        font-weight: 600;
+        font-size: 30px;
+      }
+      .ja .small {
+        font-family: "Zen Maru Gothic";
+        font-weight: 500;
+        font-size: 21px;
       }
       .small {
         margin-top: 6px;
@@ -261,8 +268,9 @@
         font-size: 34px;
       }
       .ja .bubble {
-        font-family: "Zen Kurenaido";
-        font-size: 30px;
+        font-family: "Klee One";
+        font-weight: 600;
+        font-size: 28px;
       }
     </style>
   </head>
@@ -308,6 +316,7 @@
       const KN = '<span class="disc knight">♞</span>';
       const BRAND_ZH = "纸上<b>谈</b>兵";
       const BRAND_EN = "Paper <b>G</b>enerals";
+      const BRAND_JA = "紙の上の<b>将</b>軍";
 
       // Left side: title, small line under it, two chips, a tagline.
       const TEXT = {
@@ -327,9 +336,9 @@
             "Free · in your browser · English / 中文",
           ],
           ja: [
-            BRAND_EN,
-            "ペーパー・ジェネラルズ",
-            [KN + "チェス", XQ + "シャンチー（中国将棋）"],
+            BRAND_JA,
+            "Paper <b>G</b>enerals",
+            [KN + "将棋・チェス", XQ + "シャンチー（中国将棋）"],
             "駒を描いて、リンクひとつで友達と対局",
             "無料 · ブラウザですぐ遊べる · 日本語 / EN / 中文",
           ],
@@ -351,10 +360,10 @@
           ],
           ja: [
             "ルールを学ぶ",
-            "Paper Generals · 初心者ガイド",
-            [KN + "チェスの基本ルール", XQ + "シャンチーの基本ルール"],
+            "紙の上の将軍 · 初心者ガイド",
+            [KN + "将棋・チェス入門", XQ + "シャンチー入門"],
             "初めてでもやさしく覚えられる",
-            "駒の動き一覧 · 今日の詰み問題 · 無料",
+            "駒の動き一覧 · 実践レッスン · 無料",
           ],
         },
         ai: {
@@ -377,13 +386,13 @@
           ],
           ja: [
             "AI と対戦",
-            "Paper Generals",
+            "紙の上の将軍",
             [
               KN + "4 段階の強さ：入門 → マスター",
               XQ + "待った · ヒント · オフライン対応",
             ],
             "ノートの上の AI と気軽に一局",
-            "チェス / シャンチー · 無料",
+            "将棋 / チェス / シャンチー · 無料",
           ],
         },
         workshop: {
@@ -406,13 +415,13 @@
           ],
           ja: [
             "駒アトリエ",
-            "Paper Generals",
+            "紙の上の将軍",
             [
               KN + "自分だけの手描き駒を作成",
               XQ + "スタンプ · 効果音 · AI 色鉛筆仕上げ",
             ],
             "描いた駒がそのまま 3D 盤面に立つ",
-            "チェス＆シャンチー共通 · 無料",
+            "将棋・チェス・シャンチー対応 · 無料",
           ],
         },
         room: {
@@ -432,10 +441,10 @@
           ],
           ja: [
             "一局指そう！",
-            "対局ルーム招待 · Paper Generals",
+            "対局ルーム招待 · 紙の上の将軍",
             [KN + "リンクを開くだけですぐ対局", XQ + "アプリ不要・登録不要"],
             "友達が向かいの席を用意して待っています",
-            "チェス / シャンチー",
+            "将棋 / チェス / シャンチー",
           ],
         },
       };

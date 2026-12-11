@@ -14,14 +14,14 @@ const termsPageContent = {
       description: t({
         zh: "使用纸上谈兵的规则：免费、按现状提供；账号怎么用；聊天和画棋子要友善；你画的棋子归你；AI 润色的次数限制；违反规则会怎样处理。",
         en: "The rules for using Paper Generals: free and provided as is, your account, being kind in chat, your drawings stay yours, AI touch-up limits and bans.",
-        ja: "Paper Generals の利用規約。無料での提供条件、アカウント管理、チャットや手描き駒のマナー、作品の権利、AI仕上げの利用上限、規約違反時の対応について定めています。",
+        ja: "紙の上の将軍の利用規約。無料での提供条件、アカウント管理、チャットや手描き駒のマナー、作品の権利、AI仕上げの利用上限、規約違反時の対応について定めています。",
       }),
     },
     title: t({ zh: "服务条款", en: "Terms of service", ja: "利用規約" }),
     lead: t({
       zh: "欢迎来到纸上谈兵（Paper Generals）。这些条款说明使用 papergenerals.com 的规则；使用网站就表示你同意它们。小朋友请和爸爸妈妈一起读一读。",
       en: "Welcome to Paper Generals (纸上谈兵). These terms are the rules for using papergenerals.com; by using the site you agree to them. Kids, please read them with a parent.",
-      ja: "Paper Generals へようこそ。本規約は papergenerals.com をご利用いただく際のルールを定めるものです。当サイトをご利用いただくことで、本規約に同意したものとみなします。お子さまは保護者の方と一緒にご確認ください。",
+      ja: "紙の上の将軍へようこそ。本規約は papergenerals.com をご利用いただく際のルールを定めるものです。当サイトをご利用いただくことで、本規約に同意したものとみなします。お子さまは保護者の方と一緒にご確認ください。",
     }),
     sections: [
       {
@@ -34,7 +34,7 @@ const termsPageContent = {
           t({
             zh: "纸上谈兵免费提供：和朋友或电脑下中国象棋、国际象棋，新手教程，以及棋子工坊。网站按现状提供，功能可能会调整、暂停或停止，偶尔也可能打不开，我们不保证一直可用。",
             en: "Paper Generals offers, for free: chess and xiangqi against friends or the computer, beginner lessons and the Piece Workshop. The site is provided as it is; features may change, pause or stop, and it may sometimes be unavailable. We don’t promise it will always be there.",
-            ja: "Paper Generals は、友だちやAIとのチェス・シャンチー対局、入門レッスン、駒アトリエを無料で提供しています。当サイトは現状のまま提供され、予告なく機能の変更・一時停止・終了を行う場合があり、常時の稼働を保証するものではありません。",
+            ja: "紙の上の将軍は、友だちやAIとのチェス・シャンチー対局、入門レッスン、駒アトリエを無料で提供しています。当サイトは現状のまま提供され、予告なく機能の変更・一時停止・終了を行う場合があり、常時の稼働を保証するものではありません。",
           }),
         ],
       },

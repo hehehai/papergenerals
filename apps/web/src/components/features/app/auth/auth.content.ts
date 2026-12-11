@@ -231,7 +231,7 @@ const authContent = {
       done: t({
         zh: "注册成功，欢迎加入纸上谈兵！",
         en: "You’re in — welcome to Paper Generals!",
-        ja: "登録が完了しました。Paper Generalsへようこそ！",
+        ja: "登録が完了しました。紙の上の将軍へようこそ！",
       }),
       failed: t({
         zh: "注册失败，请稍后再试",

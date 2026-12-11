@@ -17,19 +17,19 @@ const faqPageContent = {
       description: t({
         zh: "纸上谈兵常见问题：要不要钱、要不要下载、怎么和朋友下、电脑有多厉害、怎么学规则、能不能装到手机、没网能不能玩、适不适合小朋友。",
         en: "Is Paper Generals free? Do I need to download it? How to play a friend or the computer, learn the rules, play offline, and is it good for kids?",
-        ja: "Paper Generals のよくある質問。料金や登録の要否、友だちやAIとの対局方法、ルールの学び方、オフライン対応、お子さま向けの安全性までまとめてご案内します。",
+        ja: "紙の上の将軍のよくある質問。料金や登録の要否、友だちやAIとの対局方法、ルールの学び方、オフライン対応、お子さま向けの安全性までまとめてご案内します。",
       }),
       ogAlt: t({
         zh: "纸上谈兵：画在笔记本上的中国象棋和国际象棋",
         en: "Paper Generals: chess and xiangqi drawn on notebook paper",
-        ja: "Paper Generals：ノート用紙に描かれたチェスとシャンチー",
+        ja: "紙の上の将軍：ノート用紙に描かれたチェスとシャンチー",
       }),
     },
     title: t({ zh: "常见问题", en: "Questions & answers", ja: "よくある質問" }),
     subtitle: t({
       zh: "关于纸上谈兵，大家最常问的这些。没找到答案？写张小纸条问我们。",
       en: "What people ask most about Paper Generals. Didn’t find yours? Pass us a note.",
-      ja: "Paper Generals についてよく寄せられる質問をまとめました。解決しない場合はメモからお気軽にお尋ねください。",
+      ja: "紙の上の将軍についてよく寄せられる質問をまとめました。解決しない場合はメモからお気軽にお尋ねください。",
     }),
     home: t({ zh: "首页", en: "Home", ja: "ホーム" }),
     groups: [
@@ -37,19 +37,19 @@ const faqPageContent = {
         title: t({
           zh: "纸上谈兵是什么",
           en: "About the site",
-          ja: "Paper Generals について",
+          ja: "紙の上の将軍について",
         }),
         items: [
           {
             question: t({
               zh: "纸上谈兵是什么？",
               en: "What is Paper Generals?",
-              ja: "Paper Generals とはどんなサイトですか？",
+              ja: "紙の上の将軍とはどんなサイトですか？",
             }),
             answer: t({
               zh: "纸上谈兵（英文名 Paper Generals）是一个免费的下棋网站，画面像画在笔记本纸上：可以下中国象棋和国际象棋，和朋友对弈、和电脑练习、跟着新手教程学规则，还能亲手画自己的棋子。网站有中文和英文两种语言。",
               en: "Paper Generals (纸上谈兵 in Chinese) is a free website for playing chess and xiangqi (Chinese chess), drawn as if on notebook paper. You can play a friend, practice against the computer, learn the rules with beginner lessons and draw your own pieces. The site is in English and Chinese.",
-              ja: "Paper Generals は、ノート用紙に手描きしたような温かいデザインで、チェスとシャンチー（中国将棋）を楽しめる無料サイトです。友だちとの対局、AI対戦、初心者向けレッスン、オリジナル駒の作成に対応しています。",
+              ja: "紙の上の将軍は、ノート用紙に手描きしたような温かいデザインで、チェスとシャンチー（中国将棋）を楽しめる無料サイトです。友だちとの対局、AI対戦、初心者向けレッスン、オリジナル駒の作成に対応しています。",
             }),
             more: "/about",
           },

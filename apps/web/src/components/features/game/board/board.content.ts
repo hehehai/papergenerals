@@ -18,7 +18,7 @@ const boardContent = {
       title: t({
         zh: "纸上谈兵",
         en: "Paper Generals",
-        ja: "Paper Generals",
+        ja: "紙の上の将軍",
       }),
       motto: t({
         zh: "马走日，象走田",
@@ -36,7 +36,7 @@ const boardContent = {
       title: t({
         zh: "纸上谈兵",
         en: "Paper Generals",
-        ja: "Paper Generals",
+        ja: "紙の上の将軍",
       }),
       motto: t({
         zh: "马走日，象走斜",
@@ -54,7 +54,7 @@ const boardContent = {
       title: t({
         zh: "纸上谈兵",
         en: "Paper Generals",
-        ja: "Paper Generals",
+        ja: "紙の上の将軍",
       }),
       motto: t({
         zh: "吃子能打入，进阵可升变",

@@ -15,24 +15,24 @@ const homePageContent = {
       title: t({
         zh: "纸上谈兵 · 手绘中国象棋和国际象棋，免费在线玩",
         en: "Paper Generals · Hand-drawn chess & xiangqi, free online",
-        ja: "Paper Generals · 無料チェス＆シャンチー",
+        ja: "紙の上の将軍 · 無料の手描き将棋・チェス・シャンチー",
       }),
       description: t({
         zh: "画在笔记本上的中国象棋和国际象棋，免费、打开浏览器就能玩：和电脑练、发个链接约朋友对弈、跟小老师一步一步学规则、亲手画棋子。",
         en: "Chess and xiangqi (Chinese chess) on notebook paper. Free in your browser: play the computer or a friend, learn step by step, draw your own pieces.",
-        ja: "ノートに描いた手描き風のチェスとシャンチー（中国将棋）。ブラウザで無料：AI対戦、友達との対局、ルール学習、オリジナル駒づくりまで楽しめます。",
+        ja: "ノートに描いた手描き風の将棋・チェス・シャンチー（中国将棋）。ブラウザで無料：AI対戦、友達との対局、ルール学習、オリジナル駒づくりまで楽しめます。",
       }),
       ogAlt: t({
         zh: "纸上谈兵：笔记本纸上的中国象棋和国际象棋棋盘，旁边贴着手绘的棋子小人",
         en: "Paper Generals: chess and xiangqi boards on notebook paper, with hand-drawn piece characters",
-        ja: "Paper Generals：ノート用紙の上に描かれたチェスとシャンチーの盤面と手描きの駒キャラクター",
+        ja: "紙の上の将軍：ノート用紙の上に描かれた将棋・チェス・シャンチーの盤面と手描きの駒キャラクター",
       }),
     },
     facts: {
       intro: t({
         zh: "一个画在笔记本纸上的下棋网站：中国象棋和国际象棋都能下，棋子是彩色铅笔涂出来的小人。",
         en: "A place to play chess and xiangqi (Chinese chess), drawn on notebook paper, with little colored-pencil characters as pieces.",
-        ja: "Paper Generals（ペーパー・ジェネラルズ）は、ノート用紙の上に描かれたチェスとシャンチー（中国将棋）の無料対局サイトです。色鉛筆で描いたような小さなキャラクター駒で楽しく遊べます。",
+        ja: "紙の上の将軍（Paper Generals / ペーパー・ジェネラルズ）は、ノート用紙の上に描かれた将棋・チェス・シャンチー（中国将棋）の無料対局サイトです。色鉛筆で描いたような小さなキャラクター駒で楽しく遊べます。",
       }),
       items: [
         {

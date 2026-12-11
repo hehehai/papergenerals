@@ -12,7 +12,7 @@ const content = {
       description: t({
         zh: "为你的纸上谈兵账号设置新密码。",
         en: "Choose a new password for your Paper Generals account.",
-        ja: "Paper Generalsアカウントの新しいパスワードを設定します。設定完了後すぐにログインして対局できます。",
+        ja: "紙の上の将軍アカウントの新しいパスワードを設定します。設定完了後すぐにログインして対局できます。",
       }),
     },
   },

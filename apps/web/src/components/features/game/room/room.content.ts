@@ -476,78 +476,78 @@ const roomContent = {
       title: t({
         zh: "来纸上谈兵杀一盘",
         en: "Play me on Paper Generals",
-        ja: "Paper Generalsで対局しよう",
+        ja: "紙の上の将軍で対局しよう",
       }),
       watch: insert(
         t({
           zh: "来纸上谈兵看我下棋 · 房间 XQ-{{code}}",
           en: "Come watch my game on Paper Generals · room XQ-{{code}}",
-          ja: "Paper Generalsで対局を観戦しよう · ルーム XQ-{{code}}",
+          ja: "紙の上の将軍で対局を観戦しよう · ルーム XQ-{{code}}",
         })
       ),
       invite: insert(
         t({
           zh: "我在纸上谈兵开了房间 XQ-{{code}}，点开就能坐到我对面：",
           en: "I opened room XQ-{{code}} on Paper Generals — tap to sit across from me:",
-          ja: "Paper Generalsでルーム XQ-{{code}} を作りました！リンクを開いて対局しましょう：",
+          ja: "紙の上の将軍でルーム XQ-{{code}} を作りました！リンクを開いて対局しましょう：",
         })
       ),
       inviteChess: insert(
         t({
           zh: "我在纸上谈兵开了一局国际象棋 XQ-{{code}}，点开就能坐到我对面：",
           en: "I opened a chess room XQ-{{code}} on Paper Generals — tap to sit across from me:",
-          ja: "Paper Generalsでチェスのルーム XQ-{{code}} を作りました！リンクを開いて対局しましょう：",
+          ja: "紙の上の将軍でチェスのルーム XQ-{{code}} を作りました！リンクを開いて対局しましょう：",
         })
       ),
       watchChess: insert(
         t({
           zh: "来纸上谈兵看我下国际象棋 · 房间 XQ-{{code}}",
           en: "Come watch my chess game on Paper Generals · room XQ-{{code}}",
-          ja: "Paper Generalsでチェス対局を観戦しよう · ルーム XQ-{{code}}",
+          ja: "紙の上の将軍でチェス対局を観戦しよう · ルーム XQ-{{code}}",
         })
       ),
       inviteShogi: insert(
         t({
           zh: "我在纸上谈兵开了一局日本将棋 XQ-{{code}}，点开就能坐到我对面：",
           en: "I opened a shogi room XQ-{{code}} on Paper Generals — tap to sit across from me:",
-          ja: "Paper Generalsで将棋のルーム XQ-{{code}} を作りました！リンクを開いて対局しましょう：",
+          ja: "紙の上の将軍で将棋のルーム XQ-{{code}} を作りました！リンクを開いて対局しましょう：",
         })
       ),
       watchShogi: insert(
         t({
           zh: "来纸上谈兵看我下日本将棋 · 房间 XQ-{{code}}",
           en: "Come watch my shogi game on Paper Generals · room XQ-{{code}}",
-          ja: "Paper Generalsで将棋対局を観戦しよう · ルーム XQ-{{code}}",
+          ja: "紙の上の将軍で将棋対局を観戦しよう · ルーム XQ-{{code}}",
         })
       ),
       resultTitle: t({
         zh: "纸上谈兵",
         en: "Paper Generals",
-        ja: "Paper Generals",
+        ja: "紙の上の将軍",
       }),
       won: insert(
         t({
           zh: "我在纸上谈兵赢了 {{name}} 一局！",
           en: "I just beat {{name}} on Paper Generals!",
-          ja: "Paper Generalsで {{name}} さんに勝ちました！",
+          ja: "紙の上の将軍で {{name}} さんに勝ちました！",
         })
       ),
       lost: insert(
         t({
           zh: "我在纸上谈兵和 {{name}} 杀了一盘，下次一定赢回来！",
           en: "I played {{name}} on Paper Generals — I’ll win the next one!",
-          ja: "Paper Generalsで {{name}} さんと対局しました！次は勝ちます！",
+          ja: "紙の上の将軍で {{name}} さんと対局しました！次は勝ちます！",
         })
       ),
       drew: t({
         zh: "我在纸上谈兵下了一盘和棋～",
         en: "I played a draw on Paper Generals~",
-        ja: "Paper Generalsで引き分けました〜",
+        ja: "紙の上の将軍で引き分けました〜",
       }),
       watched: t({
         zh: "来纸上谈兵看这盘棋～",
         en: "Check out this game on Paper Generals~",
-        ja: "Paper Generalsのこの対局を見てみて〜",
+        ja: "紙の上の将軍のこの対局を見てみて〜",
       }),
     },
     result: {
@@ -801,14 +801,14 @@ const roomContent = {
         t({
           zh: "纸上谈兵 · XQ-{{code}}",
           en: "Paper Generals · XQ-{{code}}",
-          ja: "Paper Generals · XQ-{{code}}",
+          ja: "紙の上の将軍 · XQ-{{code}}",
         })
       ),
       qrCaptionChess: insert(
         t({
           zh: "纸上谈兵 · 国际象棋 · XQ-{{code}}",
           en: "Paper Generals · Chess · XQ-{{code}}",
-          ja: "Paper Generals · チェス · XQ-{{code}}",
+          ja: "紙の上の将軍 · チェス · XQ-{{code}}",
         })
       ),
       qrFile: insert(

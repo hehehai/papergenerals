@@ -19,7 +19,7 @@ const privacyPageContent = {
       description: t({
         zh: "纸上谈兵的隐私政策：收集哪些信息（账号邮箱、对局记录、画的棋子、访问统计）、存在哪里、怎么保护小朋友，以及怎么删除账号和联系我们。",
         en: "What Paper Generals keeps (account email, games, your drawings, analytics), where it is stored, how kids are protected and how to delete your account.",
-        ja: "Paper Generals のプライバシーポリシー。収集する情報（メールアドレス・対局記録・手描き駒・アクセス解析）、保存先、お子さまの保護、アカウント削除とお問い合わせ方法をご案内します。",
+        ja: "紙の上の将軍のプライバシーポリシー。収集する情報（メールアドレス・対局記録・手描き駒・アクセス解析）、保存先、お子さまの保護、アカウント削除とお問い合わせ方法をご案内します。",
       }),
     },
     title: t({
@@ -30,7 +30,7 @@ const privacyPageContent = {
     lead: t({
       zh: "纸上谈兵（英文名 Paper Generals）是由 hehehai 制作的免费中国象棋和国际象棋网站。这一页用简单的话说明：网站会记下你的哪些信息、为什么、存在哪里，以及怎么删除。这里写的都是网站现在真实的做法；做法变了，这一页也会跟着改。",
       en: "Paper Generals (纸上谈兵 in Chinese) is a free chess and xiangqi website made by hehehai. This page explains in plain words what the site keeps about you, why, where it is stored and how to delete it. It describes what the site really does today; when that changes, this page changes too.",
-      ja: "Paper Generals（運営・制作：hehehai）は、無料で遊べるチェスおよびシャンチー（中国将棋）のWebサイトです。このページでは、当サイトがどのような情報を取得し、何のためにどこへ保存し、どのように削除できるかを分かりやすく説明します。記載内容は現在の実際の仕様に基づいており、仕様の変更に合わせて随時更新します。",
+      ja: "紙の上の将軍（運営・制作：hehehai）は、無料で遊べるチェスおよびシャンチー（中国将棋）のWebサイトです。このページでは、当サイトがどのような情報を取得し、何のためにどこへ保存し、どのように削除できるかを分かりやすく説明します。記載内容は現在の実際の仕様に基づいており、仕様の変更に合わせて随時更新します。",
     }),
     sections: [
       {
@@ -188,7 +188,7 @@ const privacyPageContent = {
           t({
             zh: "纸上谈兵是给小朋友和家长做的。小朋友不注册也能下棋、学棋、画棋子；和电脑下棋不用联网，也不用和别人聊天。如果你不满 13 岁（或者你所在地区规定的年龄），注册账号前请先问爸爸妈妈或监护人。房间里有聊天（会过滤脏话和联系方式），建议小朋友和认识的人一起下。",
             en: "Paper Generals is made for kids and families. Kids can play, learn and draw without an account, and playing the computer needs no internet and no chat. If you are under 13 (or under the age your country requires), please ask a parent or guardian before creating an account. Rooms have chat (rude words and contact details are filtered), so we suggest kids play with people they know.",
-            ja: "Paper Generals はお子さまとご家族に向けて作られています。登録なしでも対局・学習・駒づくりができ、AI対戦はオフライン・チャットなしで利用できます。13歳未満（またはお住まいの地域の規定年齢未満）のお子さまは、アカウントを作成する前に必ず保護者の方の同意を得てください。ルームにはチャット機能（不適切語・連絡先フィルター付き）があるため、お子さまは身近な方と対局することをおすすめします。",
+            ja: "紙の上の将軍はお子さまとご家族に向けて作られています。登録なしでも対局・学習・駒づくりができ、AI対戦はオフライン・チャットなしで利用できます。13歳未満（またはお住まいの地域の規定年齢未満）のお子さまは、アカウントを作成する前に必ず保護者の方の同意を得てください。ルームにはチャット機能（不適切語・連絡先フィルター付き）があるため、お子さまは身近な方と対局することをおすすめします。",
           }),
           t({
             zh: "家长如果发现孩子在这里留下了个人信息，写信到 york@papergenerals.com 告诉我们，我们会删除。",

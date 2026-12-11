@@ -45,7 +45,7 @@ const homeContent = {
     headline: t({
       zh: "免费在线下中国象棋和国际象棋",
       en: "Play chess & xiangqi online, free",
-      ja: "無料で遊べる手描きチェス＆シャンチー（ペーパー・ジェネラルズ）",
+      ja: "無料で遊べる手描き将棋・チェス・シャンチー（Paper Generals / ペーパー・ジェネラルズ）",
     }),
     tagline: t({
       zh: "在笔记本上，和朋友杀一盘",
@@ -62,7 +62,7 @@ const homeContent = {
       title: t({
         zh: "纸上谈兵是什么？",
         en: "What is Paper Generals?",
-        ja: "Paper Generals とは？",
+        ja: "紙の上の将軍とは？",
       }),
       faq: t({
         zh: "常见问题 →",
@@ -72,7 +72,7 @@ const homeContent = {
       about: t({
         zh: "关于纸上谈兵",
         en: "About Paper Generals",
-        ja: "Paper Generals について",
+        ja: "紙の上の将軍について",
       }),
     },
     demo: t({ zh: "对局演示", en: "Demo game", ja: "対局デモ" }),

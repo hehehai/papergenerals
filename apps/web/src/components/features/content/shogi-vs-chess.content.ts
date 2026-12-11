@@ -379,7 +379,7 @@ const shogiVsChessPage = {
         t({
           zh: "纸上谈兵已经把**国际象棋、中国象棋和日本将棋**全都放进了同一个免费的[人机对战页](/ai)和[学下棋总览](/learn)里，免注册、无广告，想换哪一种棋，点一下就能玩。",
           en: "Paper Generals brings **chess, xiangqi, and shogi** together in one free, ad-free [Play vs AI](/ai) page and [Learn hub](/learn) — switch games anytime with a single click.",
-          ja: "Paper Generals では**将棋・チェス・シャンチー**の3つすべてを、登録不要・無料の[AI対局](/ai)と[ルールを学ぶ](/learn)ページでいつでも切り替えて遊べます。",
+          ja: "紙の上の将軍では**将棋・チェス・シャンチー**の3つすべてを、登録不要・無料の[AI対局](/ai)と[ルールを学ぶ](/learn)ページでいつでも切り替えて遊べます。",
         }),
       ],
     },
@@ -441,7 +441,7 @@ const shogiVsChessPage = {
         a: t({
           zh: "可以！在纸上谈兵的[人机对战](/ai)和联机房间里，国际象棋、中国象棋和日本将棋全部免费开放，打开浏览器就能直接和电脑或朋友对弈。",
           en: "Yes! Paper Generals lets you play chess, xiangqi, and shogi for free right in your browser — against our [computer opponent](/ai) or with a friend via a room link.",
-          ja: "はい！Paper Generals の[AI対局](/ai)や友達との対局ルームでは、将棋・チェス・シャンチーの3種類すべてを登録不要・無料で遊べます。",
+          ja: "はい！紙の上の将軍の[AI対局](/ai)や友達との対局ルームでは、将棋・チェス・シャンチーの3種類すべてを登録不要・無料で遊べます。",
         }),
       },
     ],

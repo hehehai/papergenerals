@@ -7,11 +7,11 @@ import { type Dictionary, insert, t } from "intlayer";
 const siteLayoutContent = {
   key: "site-layout",
   content: {
-    siteName: t({ zh: "纸上谈兵", en: "Paper Generals", ja: "Paper Generals" }),
+    siteName: t({ zh: "纸上谈兵", en: "Paper Generals", ja: "紙の上の将軍" }),
     description: t({
       zh: "画在笔记本上的中国象棋和国际象棋——亲手画棋子，发个链接就能和朋友对弈。",
       en: "Chinese chess and chess, doodled on notebook paper — draw your own pieces and play friends with a link.",
-      ja: "ノートに描いた手描き風のチェスとシャンチー（中国将棋）。駒を自分で描いて、リンクひとつで友達と対局できます。",
+      ja: "ノートに描いた手描き風の将棋・チェス・シャンチー。駒を自分で描いて、リンクひとつで友達と対局できます。",
     }),
     nav: {
       play: t({ zh: "对局", en: "Play", ja: "対局" }),
@@ -60,7 +60,7 @@ const siteLayoutContent = {
       aboutSite: t({
         zh: "关于纸上谈兵",
         en: "About Paper Generals",
-        ja: "Paper Generals について",
+        ja: "紙の上の将軍について",
       }),
       faq: t({ zh: "常见问题", en: "FAQ", ja: "よくある質問" }),
       learn: t({ zh: "学下棋", en: "Learn", ja: "学ぶ" }),

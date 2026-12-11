@@ -88,7 +88,7 @@ const rulesShogiPage = {
       intro: t({
         zh: "日本将棋一共有 **8 种基础棋子**。除了**玉将**和**金将**不能升变外，其余 6 种棋子都有**升变面**（翻面后通常用朱红色字体标示）。在纸上谈兵的对局棋盘里，你还可以在**传统汉字**和**国际走法图标**之间一键切换，刚学的新手不用背汉字也能直接上手。",
         en: "Shogi has **8 basic piece types**. Every piece except the **King** and **Gold General** has a **promoted side** with stronger moves. On Paper Generals, you can switch the board between **traditional kanji** and **international movement-dot icons** at any time, so beginners can play right away without memorizing characters first.",
-        ja: "将棋の基本の駒は**8種類**です。**玉将**と**金将**以外の6種類は、裏返して強くなる**成り（昇格）**があります。Paper Generals の対局盤では**漢字表記**と**動きの方向がわかるアイコン表記**をワンタップで切り替えられるため、初心者でも迷わず指せます。",
+        ja: "将棋の基本の駒は**8種類**です。**玉将**と**金将**以外の6種類は、裏返して強くなる**成り（昇格）**があります。紙の上の将軍の対局盤では**漢字表記**と**動きの方向がわかるアイコン表記**をワンタップで切り替えられるため、初心者でも迷わず指せます。",
       }),
       caption: t({
         zh: "日本将棋 8 种基础棋子：中/日/英名称、开局数量、基础走法，以及升变后的名称与走法变化。",
@@ -411,7 +411,7 @@ const rulesShogiPage = {
         title: t({
           zh: "纸上谈兵里的将棋规则判定",
           en: "How Paper Generals judges shogi",
-          ja: "Paper Generals での将棋ルール判定",
+          ja: "紙の上の将軍での将棋ルール判定",
         }),
         items: [
           t({

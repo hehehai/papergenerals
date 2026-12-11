@@ -12,24 +12,24 @@ const aboutPageContent = {
       description: t({
         zh: "纸上谈兵（Paper Generals）是什么：免费的手绘中国象棋和国际象棋网站，可以约朋友对弈、和电脑练习、跟新手教程学规则、亲手画棋子，能装到桌面、离线玩。",
         en: "What Paper Generals (纸上谈兵) is and who makes it: a free, hand-drawn chess and xiangqi site. Play friends or the computer, learn, draw your pieces.",
-        ja: "Paper Generals（ペーパー・ジェネラルズ）は無料の手描き風チェス＆シャンチーサイトです。友だち対局・AI対戦・入門レッスン・駒アトリエに対応し、オフラインでも遊べます。",
+        ja: "紙の上の将軍（Paper Generals / ペーパー・ジェネラルズ）は無料の手描き風将棋・チェス・シャンチーサイトです。友だち対局・AI対戦・入門レッスン・駒アトリエに対応し、オフラインでも遊べます。",
       }),
       ogAlt: t({
         zh: "纸上谈兵：笔记本纸上的中国象棋和国际象棋棋盘，旁边贴着手绘的棋子小人",
         en: "Paper Generals: chess and xiangqi boards on notebook paper, with hand-drawn piece characters",
-        ja: "Paper Generals：ノート用紙の上に描かれたチェスとシャンチーの盤面と手描きキャラクター駒",
+        ja: "紙の上の将軍：ノート用紙の上に描かれた将棋・チェス・シャンチーの盤面と手描きキャラクター駒",
       }),
     },
     titlePrefix: t({ zh: "关于", en: "About", ja: "について" }),
     subtitle: t({
       zh: "Paper Generals · 画在笔记本上的中国象棋和国际象棋",
       en: "纸上谈兵 · Chinese chess and chess drawn on notebook paper",
-      ja: "ペーパー・ジェネラルズ · ノートに描いたチェスとシャンチー",
+      ja: "Paper Generals / ペーパー・ジェネラルズ · ノートに描いた将棋・チェス・シャンチー",
     }),
     intro: t({
       zh: "纸上谈兵（英文名 Paper Generals）是一个免费的国际象棋和中国象棋网站，打开网页就能下棋、学棋，首先是做给小朋友和家人的。整个画面画在笔记本纸上：棋盘是铅笔描的格子，棋子是彩色铅笔涂出来的小人——你也可以亲手画一套自己的棋子，然后发一个链接，约朋友来下一盘。",
       en: "Paper Generals (纸上谈兵 in Chinese) is a free website for playing and learning chess and xiangqi (Chinese chess), made for kids and families first. Everything is drawn on a page of a notebook: the board is a grid traced in pencil and the pieces are little colored-pencil characters — you can even draw a whole set yourself, then send a friend a link and play a game.",
-      ja: "Paper Generals（ペーパー・ジェネラルズ）は、ブラウザですぐに遊んで学べる無料のチェス＆シャンチー（中国将棋）サイトです。まずお子さまやご家族が気軽に楽しめるように作りました。ノート用紙に鉛筆で引いた盤面と色鉛筆風のキャラクター駒が特徴で、自分でオリジナルの駒を描いて、リンクひとつで友だちと対局することもできます。",
+      ja: "紙の上の将軍（Paper Generals / ペーパー・ジェネラルズ）は、ブラウザですぐに遊んで学べる無料の将棋・チェス・シャンチー（中国将棋）サイトです。まずお子さまやご家族が気軽に楽しめるように作りました。ノート用紙に鉛筆で引いた盤面と色鉛筆風のキャラクター駒が特徴で、自分でオリジナルの駒を描いて、リンクひとつで友だちと対局することもできます。",
     }),
     howTitle: t({ zh: "怎么玩", en: "How to play", ja: "遊び方" }),
     how: {
@@ -82,7 +82,7 @@ const aboutPageContent = {
           value: t({
             zh: "纸上谈兵，英文名 Paper Generals",
             en: "Paper Generals (纸上谈兵 in Chinese)",
-            ja: "Paper Generals（ペーパー・ジェネラルズ）",
+            ja: "紙の上の将軍（Paper Generals / ペーパー・ジェネラルズ）",
           }),
         },
         {
@@ -90,7 +90,7 @@ const aboutPageContent = {
           value: t({
             zh: "中国象棋、国际象棋",
             en: "Chess and xiangqi (Chinese chess)",
-            ja: "チェス・シャンチー（中国将棋）",
+            ja: "将棋・チェス・シャンチー（中国将棋）",
           }),
         },
         {
@@ -183,7 +183,7 @@ const aboutPageContent = {
       who: t({
         zh: "纸上谈兵由独立开发者 hehehai 制作和维护，2026 年 10 月 20 日上线。在 GitHub（hehehai）和 X（@York_981）上可以找到作者，也可以在那里公开留言；想私下联系，写信到 york@papergenerals.com。",
         en: "Paper Generals is made and run by hehehai, an independent developer, and went online on October 20, 2026. You can find the maker on GitHub (hehehai) and X (@York_981), and say hello there in public; to write privately, email york@papergenerals.com.",
-        ja: "Paper Generals は個人開発者の hehehai が制作・運営しており、2026年10月20日に公開しました。GitHub（hehehai）や X（@York_981）でも公開メッセージを歓迎しています。個別のご連絡は york@papergenerals.com までメールでお送りください。",
+        ja: "紙の上の将軍は個人開発者の hehehai が制作・運営しており、2026年10月20日に公開しました。GitHub（hehehai）や X（@York_981）でも公開メッセージを歓迎しています。個別のご連絡は york@papergenerals.com までメールでお送りください。",
       }),
       why: t({
         zh: "为什么做：想法很简单，把中国象棋和国际象棋画在笔记本纸上，让学棋、下棋像和朋友在纸上涂涂画画一样轻松。它首先是做给小朋友和家长的，也欢迎想轻松下一盘的大人；所以免费、不用下载，不注册也能玩。发一个房间链接就能约人来下，爷爷奶奶和孙子孙女不在一个城市，也能下一盘。",

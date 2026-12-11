@@ -17,7 +17,7 @@ const pwaContent = {
       text: t({
         zh: "刷新一下，就是最新的纸上谈兵。",
         en: "Refresh to get the newest Paper Generals.",
-        ja: "再読み込みすると最新の Paper Generals に更新されます。",
+        ja: "再読み込みすると最新の 紙の上の将軍に更新されます。",
       }),
       refresh: t({ zh: "刷新一下", en: "Refresh", ja: "再読み込み" }),
       later: t({ zh: "等会儿", en: "Later", ja: "あとで" }),

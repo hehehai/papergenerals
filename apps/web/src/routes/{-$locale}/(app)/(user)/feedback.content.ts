@@ -12,7 +12,7 @@ const feedbackPageContent = {
       description: t({
         zh: "查看和管理你提交过的反馈。",
         en: "See and manage the feedback you’ve sent.",
-        ja: "Paper Generalsへ送信したフィードバックの確認や編集、返信内容のチェックができます。",
+        ja: "紙の上の将軍へ送信したフィードバックの確認や編集、返信内容のチェックができます。",
       }),
     },
     eyebrow: t({ zh: "意见反馈", en: "Feedback", ja: "フィードバック" }),

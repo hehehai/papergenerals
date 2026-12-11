@@ -17,7 +17,7 @@ const SITE_NAME: Record<AppLocale, string> = {
 const DEFAULT_TITLE: Record<AppLocale, string> = {
   zh: `${site.nameZh} · ${site.siteName}`,
   en: `${site.name} · ${site.nameZh}`,
-  ja: `${site.nameJa} · チェス＆シャンチー`, // i18n-keep: default JA title fallback
+  ja: `${site.nameJa} · 将棋・チェス・シャンチー`, // i18n-keep: default JA title fallback
 };
 const DEFAULT_DESCRIPTION: Record<AppLocale, string> = {
   zh: site.descriptionZh,

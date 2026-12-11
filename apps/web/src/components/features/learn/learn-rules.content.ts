@@ -120,7 +120,7 @@ const learnRulesContent = {
       board: t({
         zh: "棋盘是 8×8 共 64 个格子，棋子走在格子里。白方先走，双方轮流各走一步。（纸上谈兵里白方用朱红色画。）",
         en: "The board has 64 squares, 8 by 8, and the pieces stand on the squares. White moves first, then the players take turns. (On Paper Generals, White is drawn in vermilion.)",
-        ja: "8×8の64マスからなる盤面のマスの中に駒を置きます。白が先手で、交互に1手ずつ指します。（Paper Generals では白陣営を朱色で描いています。）",
+        ja: "8×8の64マスからなる盤面のマスの中に駒を置きます。白が先手で、交互に1手ずつ指します。（紙の上の将軍では白陣営を朱色で描いています。）",
       }),
       pieces: [
         {

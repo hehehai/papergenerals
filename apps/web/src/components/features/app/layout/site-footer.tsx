@@ -49,6 +49,7 @@ function FooterLink({
 /** Torn notebook strip at the bottom of every user page. */
 export function SiteFooter() {
   const c = useIntlayer("site-layout");
+  const { locale } = useLocale();
   const currentYear = thisYear();
   return (
     <footer className="relative drop-shadow-[0_-3px_4px_rgb(80_60_30/0.1)]">
@@ -127,7 +128,8 @@ export function SiteFooter() {
           <div className="relative mt-10 flex flex-wrap items-end justify-between gap-x-5 gap-y-2 border-[rgb(47_43_58/0.25)] border-t-[1.5px] border-dashed pt-5 text-pencil-muted text-sm">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-cute">
               <span>
-                © {currentYear} {site.nameZh} · {site.name}
+                © {currentYear} {locale === "ja" ? site.nameJa : site.nameZh} ·{" "}
+                {site.name}
               </span>
               <span aria-hidden="true">·</span>
               <AuthorLinks label={c.footer.madeBy.value} />

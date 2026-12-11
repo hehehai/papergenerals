@@ -8,7 +8,7 @@ const content = {
       description: t({
         zh: "注册纸上谈兵账号，和朋友下中国象棋和国际象棋，画一套属于自己的棋子。",
         en: "Create a Paper Generals account to play Chinese chess and chess with friends and draw your own set of pieces.",
-        ja: "Paper Generalsに無料登録して、友達とチェスやシャンチーを対局し、自分だけの手描き駒セットを作りましょう。",
+        ja: "紙の上の将軍に無料登録して、友達とチェスやシャンチーを対局し、自分だけの手描き駒セットを作りましょう。",
       }),
     },
   },

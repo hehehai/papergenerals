@@ -12,7 +12,7 @@ const content = {
       description: t({
         zh: "重置你的纸上谈兵账号密码。",
         en: "Reset the password of your Paper Generals account.",
-        ja: "Paper Generalsアカウントのパスワードを忘れた場合、登録メールアドレスから再設定手続きを行えます。",
+        ja: "紙の上の将軍アカウントのパスワードを忘れた場合、登録メールアドレスから再設定手続きを行えます。",
       }),
     },
   },

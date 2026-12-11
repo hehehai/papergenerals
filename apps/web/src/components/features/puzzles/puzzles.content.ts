@@ -18,7 +18,7 @@ const puzzlesPage = {
       ogAlt: t({
         zh: "纸上谈兵的每日一题：象棋和国际象棋",
         en: "Paper Generals daily puzzles: xiangqi and chess",
-        ja: "Paper Generals の毎日パズル：チェスとシャンチー",
+        ja: "紙の上の将軍の毎日パズル：チェスとシャンチー",
       }),
     },
     title: t({ zh: "每日一题", en: "Daily puzzles", ja: "今日の詰み問題" }),
@@ -191,7 +191,7 @@ const puzzlesPage = {
       xiangqi: t({
         zh: "题目由纸上谈兵的规则引擎摆出并检查。",
         en: "Set up and checked by Paper Generals' own rules engine.",
-        ja: "Paper Generals 独自のルールエンジンで作成・検証しています。",
+        ja: "紙の上の将軍独自のルールエンジンで作成・検証しています。",
       }),
     },
     toc: {
@@ -227,12 +227,12 @@ const puzzlesPage = {
         chess: t({
           zh: "每日国际象棋题 · 纸上谈兵",
           en: "Daily chess puzzle · Paper Generals",
-          ja: "今日のチェス問題 · Paper Generals",
+          ja: "今日のチェス問題 · 紙の上の将軍",
         }),
         xiangqi: t({
           zh: "每日象棋题 · 纸上谈兵",
           en: "Daily xiangqi puzzle · Paper Generals",
-          ja: "今日のシャンチー問題 · Paper Generals",
+          ja: "今日のシャンチー問題 · 紙の上の将軍",
         }),
       },
       // The credit line under the iframe: these words, then the brand as

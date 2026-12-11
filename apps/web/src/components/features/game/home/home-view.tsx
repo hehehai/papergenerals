@@ -3,6 +3,7 @@
  * player's or guest's card, the demo board, the login card for guests and
  * the public rooms (waiting for an opponent / 正在对局).
  */
+import { site } from "@papergenerals/common";
 import { useQuery } from "@tanstack/react-query";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleButton, PaperPage, Pencil } from "@/components/doodle";
@@ -137,6 +138,14 @@ export function HomeView({
             {locale === "zh" ? (
               <span className="block whitespace-nowrap font-brush text-[clamp(4.25rem,19vw,6.75rem)] leading-none tracking-[0.04em]">
                 纸上<span className="text-crayon-red">谈</span>兵
+              </span>
+            ) : locale === "ja" ? (
+              <span className="block whitespace-nowrap font-brush text-[clamp(2.45rem,11.5vw,3.9rem)] leading-[1.15] tracking-[0.02em]">
+                {site.nameJa.slice(0, 4)}
+                <span className="text-crayon-red">
+                  {site.nameJa.slice(4, 5)}
+                </span>
+                {site.nameJa.slice(5)}
               </span>
             ) : (
               <span className="block font-brush text-[clamp(3.6rem,16vw,5.6rem)] leading-[0.86]">
