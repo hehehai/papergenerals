@@ -98,6 +98,11 @@ const JA_REQUIRED_DICTIONARIES = new Set([
   "checkmates-chess-page",
   "tactics-chess-page",
   "xiangqi-vs-chess-page",
+  "games-page",
+  "history-chess-page",
+  "history-xiangqi-page",
+  "press-page",
+  "pieces-page",
 ]);
 
 /**

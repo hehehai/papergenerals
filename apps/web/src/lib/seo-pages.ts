@@ -105,6 +105,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-12",
     changefreq: "monthly",
     priority: 0.4,
+    ja: true,
   },
   // 开放的森林套装 (CC BY 4.0; docs/套装与贴纸开发.md): free SVG pieces.
   {
@@ -112,6 +113,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-11-13",
     changefreq: "monthly",
     priority: 0.5,
+    ja: true,
   },
   // Content pages (docs/内容页开发.md).
   {
@@ -151,6 +153,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     collection: { published: "2026-11-06", of: "games" },
   },
   {
@@ -372,6 +375,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-18" },
   },
   // 每日一题 (docs/内容页开发.md §10): new puzzles every day.
@@ -431,6 +435,7 @@ export const SEO_PAGES: SeoPage[] = [
     lastmod: "2026-12-01",
     changefreq: "monthly",
     priority: 0.7,
+    ja: true,
     article: { published: "2026-11-18" },
   },
   // Fifth batch (threads/62.md): chess strategy for beginners.

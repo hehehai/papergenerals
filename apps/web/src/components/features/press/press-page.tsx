@@ -59,7 +59,10 @@ export function PressPage() {
       "use",
     ] as const
   ).map((id) => ({ id, label: c.toc[id].value }));
-  const home = locale === "zh" ? `${SITE}/zh` : SITE;
+  const home =
+    locale === "zh" ? `${SITE}/zh` : locale === "ja" ? `${SITE}/ja` : SITE;
+  const siteName =
+    locale === "zh" ? site.nameZh : locale === "ja" ? site.nameJa : site.name;
 
   const shot = (name: ShotName, phone: boolean) => (
     <figure className="flex flex-col" key={name}>
@@ -102,7 +105,7 @@ export function PressPage() {
       description={c.meta.description.value}
       figures={[]}
       images={[
-        `${DIR}/og-${locale}.jpg`,
+        `${DIR}/og-${locale === "zh" ? "zh" : "en"}.jpg`,
         ...DESKTOP_SHOTS.map((n) => `${DIR}/screenshots/${n}.jpg`),
       ]}
       kind="page"
@@ -146,10 +149,12 @@ export function PressPage() {
 
       <ArticleSection heading={c.toc.about} id="about">
         <p className={`mt-4 ${PROSE}`}>{c.about.intro}</p>
-        {/* Chinese page: the Chinese descriptions first. */}
+        {/* Chinese/Japanese pages: show localized descriptions first. */}
         {(locale === "zh"
           ? (["zhShort", "zhLong", "en50", "en150", "en300"] as const)
-          : (["en50", "en150", "en300"] as const)
+          : locale === "ja"
+            ? (["jaShort", "jaLong", "en50", "en150", "en300"] as const)
+            : (["en50", "en150", "en300"] as const)
         ).map((k) => (
           <CopyBlock
             key={k}
@@ -305,11 +310,16 @@ export function PressPage() {
         <p className={`mt-4 ${PROSE}`}>
           {c.link.textLabel}
           {ui.colon}
-          <strong className="font-semibold text-ink">
-            {locale === "zh" ? site.nameZh : site.name}
-          </strong>{" "}
-          → <span className="break-all">{home}</span>
+          <strong className="font-semibold text-ink">{siteName}</strong> →{" "}
+          <span className="break-all">{home}</span>
         </p>
+        {locale === "ja" && (
+          <CopyBlock
+            label={c.link.htmlJa.value}
+            testId="press-link-ja"
+            text={`<a href="${SITE}/ja">${site.nameJa}</a>`}
+          />
+        )}
         <CopyBlock
           label={c.link.htmlEn.value}
           testId="press-link-en"
@@ -323,7 +333,7 @@ export function PressPage() {
         <CopyBlock
           label={c.link.htmlLong.value}
           testId="press-link-long"
-          text={`<a href="${home}">${locale === "zh" ? site.nameZh : site.name}</a> – ${c.link.tagline.value}`}
+          text={`<a href="${home}">${siteName}</a> – ${c.link.tagline.value}`}
         />
       </ArticleSection>
 
