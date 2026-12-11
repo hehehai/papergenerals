@@ -32,9 +32,9 @@ export function BenefitsOfChessPage() {
   const xq = benefitsXiangqiMate();
   const xqBoard = boardFromFen(xq.fen).board;
   const xqAnswer =
-    locale === "en"
-      ? wxfNotation(xqBoard, xq.solution)
-      : notation(xqBoard, xq.solution);
+    locale === "zh"
+      ? notation(xqBoard, xq.solution)
+      : wxfNotation(xqBoard, xq.solution);
   const p = c.puzzles;
   const puzzles = [
     {
