@@ -35,7 +35,7 @@ export function useLocalizedNavigate() {
         to: toLocaleRoute(to),
         params: {
           ...params,
-          locale: getPrefix(locale).localePrefix,
+          locale: getPrefix(locale).localePrefix || undefined,
         } as never,
       }),
     [navigate, locale]

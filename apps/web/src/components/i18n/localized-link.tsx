@@ -42,6 +42,28 @@ export const toLocaleRoute = (to: LocalizedTo) =>
     : `/${LOCALE_ROUTE}${to}`) as LinkComponentProps["to"];
 
 /**
+ * Resolve the `{-$locale}` route param for a target path:
+ * - Untranslated `/ja/...` pages fall back to English (no prefix → `undefined`)
+ *   so client-side navigation never emits 302s or `""` params.
+ * - Default-locale (`en`) prefix `""` is normalized to `undefined` so TanStack
+ *   Router matches the optional `{-$locale}` segment instead of hitting 404.
+ */
+export function resolveLocalizedParam(
+  to: LocalizedTo,
+  desiredLocale: string,
+  params?: Record<string, string>
+): string | undefined {
+  const resolved = params
+    ? to.replace(/\$([A-Za-z0-9_]+)/g, (_, k: string) => params[k] ?? `$${k}`)
+    : to;
+  const effective =
+    desiredLocale === "ja" && !isJaSupportedPath(resolved)
+      ? "en"
+      : desiredLocale;
+  return getPrefix(effective).localePrefix || undefined;
+}
+
+/**
  * `<Link>` that keeps the current language: `/about` becomes `/zh/about` on
  * Chinese pages and stays `/about` on English ones. Use it (and
  * `useLocalizedNavigate`) for every link to a user page.
@@ -54,18 +76,11 @@ export function LocalizedLink({
   ...props
 }: LocalizedLinkProps) {
   const { locale } = useLocale();
-  const desired = targetLocale ?? locale;
-  const resolved = params
-    ? to.replace(/\$([A-Za-z0-9_]+)/g, (_, k: string) => params[k] ?? `$${k}`)
-    : to;
-  // Never emit internal links to untranslated `/ja/...` pages (avoids 302s).
-  const effective =
-    desired === "ja" && !isJaSupportedPath(resolved) ? "en" : desired;
-  const { localePrefix } = getPrefix(effective);
+  const localeParam = resolveLocalizedParam(to, targetLocale ?? locale, params);
   return (
     <Link
       {...(props as Omit<LinkComponentProps, "to" | "params" | "search">)}
-      params={{ ...params, locale: localePrefix } as never}
+      params={{ ...params, locale: localeParam } as never}
       search={search as never}
       to={toLocaleRoute(to)}
     />

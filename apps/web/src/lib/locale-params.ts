@@ -17,8 +17,12 @@ import { locales } from "intlayer";
  */
 export const localeParams = {
   parse: ({ locale }: { locale?: string }) =>
-    (locale === undefined || (locales as string[]).includes(locale)
-      ? { locale }
-      : false) as { locale?: string },
-  stringify: ({ locale }: { locale?: string }) => ({ locale }),
+    (!locale
+      ? { locale: undefined }
+      : (locales as string[]).includes(locale)
+        ? { locale }
+        : false) as { locale?: string },
+  stringify: ({ locale }: { locale?: string }) => ({
+    locale: locale || undefined,
+  }),
 };
