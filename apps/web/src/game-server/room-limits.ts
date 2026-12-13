@@ -65,22 +65,14 @@ export class ConnectionLimiter {
   private rejects: number[] = [];
 
   constructor(now = Date.now()) {
+    const bucket = (kind: MessageKind) => {
+      const { capacity, perSecond } = MESSAGE_LIMITS[kind];
+      return new TokenBucket(capacity, perSecond, now);
+    };
     this.buckets = {
-      chat: new TokenBucket(
-        MESSAGE_LIMITS.chat.capacity,
-        MESSAGE_LIMITS.chat.perSecond,
-        now
-      ),
-      emote: new TokenBucket(
-        MESSAGE_LIMITS.emote.capacity,
-        MESSAGE_LIMITS.emote.perSecond,
-        now
-      ),
-      other: new TokenBucket(
-        MESSAGE_LIMITS.other.capacity,
-        MESSAGE_LIMITS.other.perSecond,
-        now
-      ),
+      chat: bucket("chat"),
+      emote: bucket("emote"),
+      other: bucket("other"),
     };
   }
 

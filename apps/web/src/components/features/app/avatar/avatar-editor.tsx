@@ -112,7 +112,7 @@ export function AvatarEditor({ saved, onSave, saving }: AvatarEditorProps) {
   const dirty = serializeAvatar(draft) !== savedKey;
   const cat =
     STICKER_CATEGORIES.find((c) => c.id === tab) ?? STICKER_CATEGORIES[0];
-  // the tab on screen and the placed stickers first, then the rest
+  // Only the current tab and placed stickers need thumbnails.
   const thumbOf = useStickerThumbs(
     [...stickerIdsOf(cat), ...draft.stickers.map((s) => s.id)],
     mounted && previewDrawn

@@ -15,12 +15,11 @@ import {
   viewport,
   ZERO_INSETS,
 } from "../view-framing";
+import { ease } from "./move-diff";
 import { computeHome, type Home, loadNudge, saveNudge } from "./framing";
 
 /** Vertical field of view (degrees) of the area the board is framed in. */
 const FOV = 34;
-
-const ease = (t: number) => t * t * (3 - 2 * t);
 
 export class BoardCamera {
   readonly camera: THREE.PerspectiveCamera;

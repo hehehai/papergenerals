@@ -2,7 +2,7 @@
  * What is drawn on the paper over the board: move trails (dotted ink, the
  * scribble of a capture, eraser crumbs, promotion stars), the selected
  * piece's targets, the check ring, lesson marks — each on its own 2D layer,
- * composed into one boiling texture on a plane just above the paper — and
+ * composed into one texture on a plane just above the paper — and
  * the lesson's pulsing targets on a plane of their own (its opacity
  * breathes).
  */
@@ -10,134 +10,81 @@ import type { Board, Side, Square } from "@papergenerals/game";
 import * as THREE from "three";
 import * as Art from "../art";
 import type { BoardGeometry } from "../board-geometry";
-import { wipe } from "../canvas";
+import { makeCanvas, wipe } from "../canvas";
 import { canvasTexture } from "./boil";
+import { drawCheck, drawTargets, OV_PX, pulseAlpha, trailPath } from "./ink";
+import { InkLayer } from "./ink-layer";
 import { type BoardMark, drawMarks } from "./marks";
 
-/** Overlay canvas px per world unit. */
-const OV_PX = 96;
+type Plane = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
 export class BoardOverlay {
-  private ovCanvas: HTMLCanvasElement;
-  private ovCtx: CanvasRenderingContext2D;
-  private ovTex: THREE.CanvasTexture;
-  /** The plane the overlay canvas is shown on (sized to the variant's board). */
-  private ovMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private trailCanvas: HTMLCanvasElement;
-  private trailCtx: CanvasRenderingContext2D;
-  private hintCanvas: HTMLCanvasElement;
-  private hintCtx: CanvasRenderingContext2D;
-  /** Chess: the ring around a king in check. */
-  private checkCanvas: HTMLCanvasElement;
-  private checkCtx: CanvasRenderingContext2D;
-  /** Lesson marks (rings, arrows, zones). */
-  private markCanvas: HTMLCanvasElement;
-  private markCtx: CanvasRenderingContext2D;
-  /** Pulsing lesson targets: their own plane, its opacity breathes. */
-  private pulseCanvas: HTMLCanvasElement;
-  private pulseCtx: CanvasRenderingContext2D;
-  private pulseTex: THREE.CanvasTexture;
-  private pulseMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private _pulsing = false;
-  private anisotropy: number;
+  private canvas = makeCanvas(1, 1);
+  private trail = new InkLayer(this.canvas);
+  private hint = new InkLayer(this.canvas);
+  private check = new InkLayer(this.canvas);
+  private marks = new InkLayer(this.canvas);
+  private pulse = new InkLayer(this.canvas);
+  private overlay: Plane;
+  private glow: Plane;
+  private dirty = false;
 
   constructor(
     world: THREE.Group,
     private geo: BoardGeometry,
-    /** Something was drawn: the scene must redraw. */
     private changed: () => void,
-    maxAnisotropy = 4
+    private anisotropy = 4
   ) {
-    this.anisotropy = Math.min(4, maxAnisotropy);
-    const ov = geo.overlay;
-    const mk = () => document.createElement("canvas");
-    this.ovCanvas = mk();
-    this.trailCanvas = mk();
-    this.hintCanvas = mk();
-    this.checkCanvas = mk();
-    this.checkCtx = this.checkCanvas.getContext("2d")!;
-    this.markCanvas = mk();
-    this.markCtx = this.markCanvas.getContext("2d")!;
-    this.pulseCanvas = mk();
-    this.pulseCtx = this.pulseCanvas.getContext("2d")!;
-    this.ovCtx = this.ovCanvas.getContext("2d")!;
-    this.trailCtx = this.trailCanvas.getContext("2d")!;
-    this.hintCtx = this.hintCanvas.getContext("2d")!;
-    this.sizeCanvases();
-    this.ovTex = canvasTexture(this.ovCanvas, this.anisotropy);
-    this.ovMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(ov.w, ov.h),
-      new THREE.MeshBasicMaterial({
-        map: this.ovTex,
-        transparent: true,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
-      })
-    );
-    this.ovMesh.rotation.x = -Math.PI / 2;
-    this.ovMesh.position.y = 0.008;
-    this.ovMesh.renderOrder = 3;
-    world.add(this.ovMesh);
-    this.pulseTex = canvasTexture(this.pulseCanvas, this.anisotropy);
-    this.pulseMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(ov.w, ov.h),
-      new THREE.MeshBasicMaterial({
-        map: this.pulseTex,
-        transparent: true,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
-      })
-    );
-    this.pulseMesh.rotation.x = -Math.PI / 2;
-    this.pulseMesh.position.y = 0.006;
-    this.pulseMesh.renderOrder = 2;
-    this.pulseMesh.visible = false;
-    world.add(this.pulseMesh);
+    this.anisotropy = Math.min(4, anisotropy);
+    const plane = (y: number, order: number) => {
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(),
+        new THREE.MeshBasicMaterial({
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = y;
+      mesh.renderOrder = order;
+      world.add(mesh);
+      return mesh;
+    };
+    this.overlay = plane(0.008, 3);
+    this.glow = plane(0.006, 2);
+    this.setGeometry(geo);
   }
 
-  /** Lesson targets are pulsing (the scene keeps drawing a little faster). */
   get pulsing() {
-    return this._pulsing;
+    return this.pulse.active;
   }
 
-  /** Another variant's board: resize the layers (cleared) and planes. */
+  /** A new texture per size (WebGL textures cannot be resized after upload). */
   setGeometry(geo: BoardGeometry) {
     this.geo = geo;
-    const ov = geo.overlay;
-    this.sizeCanvases();
-    this.ovTex.dispose();
-    this.ovTex = canvasTexture(this.ovCanvas, this.anisotropy);
-    this.ovMesh.material.map = this.ovTex;
-    this.ovMesh.geometry.dispose();
-    this.ovMesh.geometry = new THREE.PlaneGeometry(ov.w, ov.h);
-    this.pulseTex.dispose();
-    this.pulseTex = canvasTexture(this.pulseCanvas, this.anisotropy);
-    this.pulseMesh.material.map = this.pulseTex;
-    this.pulseMesh.geometry.dispose();
-    this.pulseMesh.geometry = new THREE.PlaneGeometry(ov.w, ov.h);
-    this.pulseMesh.visible = false;
-    this._pulsing = false;
-    this.compose();
-  }
-
-  /** Size the layers to the board (this clears them). */
-  private sizeCanvases() {
-    const { w, h } = this.geo.overlay;
-    for (const c of [
-      this.ovCanvas,
-      this.trailCanvas,
-      this.hintCanvas,
-      this.checkCanvas,
-      this.markCanvas,
-      this.pulseCanvas,
-    ]) {
-      c.width = w * OV_PX;
-      c.height = h * OV_PX;
-    }
+    const { w, h } = geo.overlay;
+    this.canvas.width = w * OV_PX;
+    this.canvas.height = h * OV_PX;
+    for (const layer of [
+      this.trail,
+      this.hint,
+      this.check,
+      this.marks,
+      this.pulse,
+    ])
+      layer.clear();
+    const reset = (mesh: Plane, c: HTMLCanvasElement) => {
+      mesh.scale.set(w, h, 1);
+      mesh.material.map?.dispose();
+      mesh.material.map = canvasTexture(c, this.anisotropy);
+    };
+    reset(this.overlay, this.canvas);
+    reset(this.glow, this.pulse.canvas);
+    this.glow.visible = false;
+    this.dirty = false;
   }
 
   /** Overlay canvas px of a square (the overlay is centred on the board). */
@@ -147,102 +94,74 @@ export class BoardOverlay {
     return [(w.x + ov.w / 2) * OV_PX, (w.z + ov.h / 2) * OV_PX];
   };
 
-  /** Put the layers together into the shown texture. */
-  compose() {
+  /** Coalesce selection, resync and simultaneous trails before the next draw. */
+  private invalidate() {
+    if (this.dirty) return;
+    this.dirty = true;
     this.changed();
-    wipe(this.ovCtx);
-    this.ovCtx.drawImage(this.markCanvas, 0, 0);
-    this.ovCtx.drawImage(this.trailCanvas, 0, 0);
-    this.ovCtx.drawImage(this.checkCanvas, 0, 0);
-    this.ovCtx.drawImage(this.hintCanvas, 0, 0);
-    this.ovTex.needsUpdate = true;
   }
 
-  /** Each frame: the pulsing targets breathe gently (time in s). */
+  flush() {
+    if (!this.dirty) return;
+    this.dirty = false;
+    const ctx = this.canvas.getContext("2d")!;
+    wipe(ctx);
+    this.marks.paint(ctx);
+    this.trail.paint(ctx);
+    this.check.paint(ctx);
+    this.hint.paint(ctx);
+    this.overlay.material.map!.needsUpdate = true;
+  }
+
   breathe(t: number, reducedMotion = false) {
-    if (!this._pulsing) return;
-    this.pulseMesh.material.opacity = reducedMotion
-      ? 0.9
-      : 0.72 + 0.28 * Math.sin(t * 1.3) ** 2;
+    if (this.pulsing) this.glow.material.opacity = pulseAlpha(t, reducedMotion);
   }
 
-  // ---------------------------------------------------------------- selection
-
-  /** Circles on the targets of a selected piece or Shogi hand drop (red where it captures). */
   drawTargets(
     board: Board,
     square: Square | null,
     targets: Square[],
     side: Side
   ) {
-    Art.setSeed(square ? square[0] * 10 + square[1] + 7 : 41);
-    for (const [x, y] of targets) {
-      const [cx, cy] = this.point(x, y);
-      if (board[y]![x])
-        Art.pencilCircle(this.hintCtx, cx, cy, 52, {
-          color: "#e03131",
-          width: 5,
-          alpha: 0.9,
-        });
-      else
-        Art.pencilCircle(this.hintCtx, cx, cy, 16, {
-          color: Art.sideColor(side),
-          width: 4,
-          alpha: 0.7,
-        });
-    }
+    if (!targets.length) return;
+    drawTargets(this.hint.draw(), this.point, board, square, targets, side);
+    this.invalidate();
   }
 
-  /** Remove the target circles (not composed: call compose()). */
   clearTargets() {
-    wipe(this.hintCtx);
+    if (this.hint.clear()) this.invalidate();
   }
 
-  /** Chess: ring the king in check (red pencil), or clear it with null. */
   setCheck(square: Square | null) {
-    wipe(this.checkCtx);
-    if (square) {
-      const [cx, cy] = this.point(square[0], square[1]);
-      Art.setSeed(square[0] * 13 + square[1] * 7 + 3);
-      Art.pencilCircle(this.checkCtx, cx, cy, 50, {
-        color: "#e03131",
-        width: 6,
-        alpha: 0.85,
-      });
-      Art.pencilCircle(this.checkCtx, cx, cy, 43, {
-        color: "#e03131",
-        width: 3,
-        alpha: 0.5,
-      });
-    }
-    this.compose();
+    if (!this.check.clear() && !square) return;
+    if (square) drawCheck(this.check.draw(), this.point, square);
+    this.invalidate();
   }
 
-  /** Lesson marks; replaces the previous ones ([] clears them). */
   setMarks(marks: readonly BoardMark[]) {
-    wipe(this.markCtx);
-    wipe(this.pulseCtx);
-    const pulse = drawMarks(this.markCtx, this.pulseCtx, marks, this.point);
-    this._pulsing = pulse;
-    this.pulseMesh.visible = pulse;
-    this.pulseTex.needsUpdate = true;
-    this.compose();
+    if (!marks.length && !this.marks.active && !this.pulsing) return;
+    this.marks.clear();
+    this.pulse.clear();
+    drawMarks(this.marks, this.pulse, marks, this.point);
+    this.glow.visible = this.pulsing;
+    if (this.pulsing) this.glow.material.map!.needsUpdate = true;
+    this.invalidate();
   }
 
   // ---------------------------------------------------------------- trails
 
   clearTrails() {
-    wipe(this.trailCtx);
-    this.compose();
+    if (this.trail.clear()) this.invalidate();
   }
 
   /** Older trails fade when a new move is drawn. */
   fadeTrails() {
-    const ctx = this.trailCtx;
+    if (!this.trail.active) return;
+    const ctx = this.trail.draw();
     ctx.save();
     ctx.globalCompositeOperation = "destination-out";
     ctx.fillStyle = "rgba(0,0,0,0.55)";
-    ctx.fillRect(0, 0, this.trailCanvas.width, this.trailCanvas.height);
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.restore();
   }
 
@@ -251,42 +170,28 @@ export class BoardOverlay {
     const color = Art.sideColor(side);
     const [ax, ay] = this.point(from[0], from[1]);
     const [bx, by] = this.point(to[0], to[1]);
-    const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const nx = -(by - ay);
-    const ny = bx - ax;
-    const nl = Math.hypot(nx, ny) || 1;
-    const bend = (Math.random() > 0.5 ? 1 : -1) * Math.min(28, dist * 9);
-    const qx = (ax + bx) / 2 + (nx / nl) * bend;
-    const qy = (ay + by) / 2 + (ny / nl) * bend;
-    const curve = (t: number) => [
-      (1 - t) ** 2 * ax + 2 * (1 - t) * t * qx + t * t * bx,
-      (1 - t) ** 2 * ay + 2 * (1 - t) * t * qy + t * t * by,
-    ];
-    Art.pencilCircle(this.trailCtx, ax, ay, 30, {
+    const path = trailPath([ax, ay], [bx, by], true);
+    Art.pencilCircle(this.trail.draw(), ax, ay, 30, {
       color,
       width: 3,
       alpha: 0.7,
     });
-    const dots = Math.max(3, Math.round(dist * 4.2));
+    this.invalidate();
     let drawn = 0;
     const reveal = (t: number) => {
-      const want = Math.floor(t * dots);
+      const want = Math.floor(t * path.count);
+      if (want <= drawn) return;
+      const ctx = this.trail.draw();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.85;
       for (; drawn < want; drawn++) {
-        const [px, py] = curve((drawn + 0.5) / dots);
-        this.trailCtx.fillStyle = color;
-        this.trailCtx.globalAlpha = 0.85;
-        this.trailCtx.beginPath();
-        this.trailCtx.arc(
-          px! + (Math.random() - 0.5) * 3,
-          py! + (Math.random() - 0.5) * 3,
-          5 + Math.random() * 2.5,
-          0,
-          6.3
-        );
-        this.trailCtx.fill();
-        this.trailCtx.globalAlpha = 1;
+        const { x, y, r } = path.dot(drawn);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 6.3);
+        ctx.fill();
       }
-      this.compose();
+      ctx.globalAlpha = 1;
+      this.invalidate();
     };
     if (initial) reveal(initial);
     return reveal;
@@ -296,12 +201,12 @@ export class BoardOverlay {
   drawDropMark(to: Square, side: Side) {
     const color = Art.sideColor(side);
     const [bx, by] = this.point(to[0], to[1]);
-    Art.pencilCircle(this.trailCtx, bx, by, 44, {
+    Art.pencilCircle(this.trail.draw(), bx, by, 44, {
       color,
       width: 4,
       alpha: 0.8,
     });
-    this.compose();
+    this.invalidate();
   }
 
   /** The capturer's ink scribbled over a captured piece's square. */
@@ -313,19 +218,19 @@ export class BoardOverlay {
         cx - 34 + (i % 2) * 68 + (Math.random() - 0.5) * 10,
         cy - 30 + i * 4.6,
       ]);
-    Art.pencil(this.trailCtx, pts, {
+    Art.pencil(this.trail.draw(), pts, {
       color: Art.sideColor(side),
       width: 4,
       alpha: 0.55,
       amp: 2,
     });
-    this.compose();
+    this.invalidate();
   }
 
   /** Pencil-dust crumbs left on the paper after the eraser. */
   eraserCrumbs([x, y]: Square) {
     const [cx, cy] = this.point(x, y);
-    const ctx = this.trailCtx;
+    const ctx = this.trail.draw();
     for (let i = 0; i < 9; i++) {
       const a = Math.random() * Math.PI * 2;
       const r = 26 + Math.random() * 30;
@@ -347,7 +252,7 @@ export class BoardOverlay {
         }
       );
     }
-    this.compose();
+    this.invalidate();
   }
 
   /** Promotion: little stars around the square. */
@@ -357,18 +262,18 @@ export class BoardOverlay {
       const ang = (i / 9) * Math.PI * 2 + Math.random() * 0.4;
       const r = 58 + Math.random() * 34;
       Art.doodleStar(
-        this.trailCtx,
+        this.trail.draw(),
         cx + Math.cos(ang) * r,
         cy + Math.sin(ang) * r,
         12 + Math.random() * 9,
         i % 2 ? "#e8a400" : Art.sideColor(side)
       );
     }
-    this.compose();
+    this.invalidate();
   }
 
   dispose() {
-    this.ovTex.dispose();
-    this.pulseTex.dispose();
+    this.overlay.material.map?.dispose();
+    this.glow.material.map?.dispose();
   }
 }

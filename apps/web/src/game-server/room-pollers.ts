@@ -77,9 +77,10 @@ export class RoomPollers {
 
   /** The oldest lastSeen (null: no pollers), for the room alarm. */
   oldest(): number | null {
-    return this.map.size
-      ? Math.min(...[...this.map.values()].map((p) => p.lastSeen))
-      : null;
+    if (!this.map.size) return null;
+    let oldest = Infinity;
+    for (const p of this.map.values()) oldest = Math.min(oldest, p.lastSeen);
+    return oldest;
   }
 
   /** Forget (and return) the pollers that stopped polling. */

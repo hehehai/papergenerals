@@ -1,4 +1,8 @@
-import type { ShogiHandPieceType, Side } from "@papergenerals/game";
+import {
+  SHOGI_HAND_PIECE_TYPES,
+  type ShogiHandPieceType,
+  type Side,
+} from "@papergenerals/game";
 import { useIntlayer } from "react-intlayer";
 import { DoodleCard } from "@/components/doodle";
 import { useGameWords } from "@/game/game-words";
@@ -7,16 +11,6 @@ import { shogiStickerUrl } from "@/game/shogi-stickers";
 import { cn } from "@/lib/utils";
 import { ShogiPieceIcon, useShogiFaceStyle } from "../common/shogi-piece-icon";
 import { PAPER_INK } from "./layout";
-
-const SHOGI_HAND_ORDER: readonly ShogiHandPieceType[] = [
-  "R",
-  "B",
-  "G",
-  "S",
-  "N",
-  "L",
-  "P",
-];
 
 function ShogiHandPieceThumb({
   type,
@@ -102,12 +96,81 @@ export function ShogiHandRack({
   const words = useGameWords();
   const faceStyle = useShogiFaceStyle();
 
-  const items = SHOGI_HAND_ORDER.filter((type) => (hand[type] ?? 0) > 0);
-  const toggleFace = () =>
-    saveShogiFace(faceStyle === "kanji" ? "intl" : "kanji");
+  const items = SHOGI_HAND_PIECE_TYPES.filter((type) => hand[type] > 0);
 
   // On compact mobile screens, collapse empty opponent rack (and empty own rack without face toggle)
   if (compact && items.length === 0 && !showFaceToggle) return null;
+
+  const faceToggle = showFaceToggle && (
+    <button
+      className={cn(
+        "rounded-md border border-pencil/30 bg-white/80 font-cute text-ink hover:bg-amber-50",
+        compact
+          ? "ml-auto shrink-0 px-2 py-1 text-[12px]"
+          : "px-1.5 py-0.5 text-[11px]"
+      )}
+      data-testid="shogi-face-toggle"
+      onClick={() => saveShogiFace(faceStyle === "kanji" ? "intl" : "kanji")}
+      title={c.faceToggleTitle.value}
+      type="button"
+    >
+      {faceStyle === "kanji" ? c.faceIntl : c.faceKanji}
+    </button>
+  );
+  const pieces = items.map((type) => {
+    const count = hand[type];
+    const isSelected = interactive && selected === type;
+    const label = words.piece(type);
+    return (
+      <button
+        aria-label={`${label} ×${count}`}
+        aria-pressed={interactive ? isSelected : undefined}
+        className={cn(
+          "relative inline-flex items-center justify-center transition-transform",
+          compact
+            ? "shrink-0 rounded-md"
+            : "rounded-lg border border-transparent p-0.5",
+          interactive ? "cursor-pointer active:scale-95" : "cursor-default",
+          compact
+            ? interactive
+              ? "h-11 min-w-11"
+              : "size-8"
+            : interactive
+              ? "size-11 hover:-translate-y-0.5 hover:border-pencil/30"
+              : "size-9",
+          isSelected && "-translate-y-1 bg-amber-100/90",
+          isSelected && (compact ? "ring-2 ring-amber-600" : "border-amber-600")
+        )}
+        data-hand-piece={type}
+        disabled={!interactive}
+        key={type}
+        onClick={() => interactive && onSelect?.(type)}
+        title={label}
+        type="button"
+      >
+        <ShogiHandPieceThumb
+          classicOnly={classicOnly}
+          className={interactive ? "size-9" : compact ? "size-7" : "size-8"}
+          faceStyle={faceStyle}
+          side={side}
+          type={type}
+        />
+        {count > 1 && (
+          <span
+            className={cn(
+              "pointer-events-none absolute grid place-items-center rounded-full px-1 font-cute text-[11px] leading-4 text-white shadow-xs",
+              compact
+                ? "-top-0.5 -right-0.5 min-w-4"
+                : "-top-1 -right-1 min-w-4.5"
+            )}
+            style={{ backgroundColor: PAPER_INK[side] }}
+          >
+            ×{count}
+          </span>
+        )}
+      </button>
+    );
+  });
 
   if (compact) {
     return (
@@ -127,60 +190,9 @@ export function ShogiHandRack({
             {c.empty}
           </span>
         ) : (
-          <div className="flex items-center gap-1">
-            {items.map((type) => {
-              const count = hand[type] ?? 0;
-              const isSelected = interactive && selected === type;
-              return (
-                <button
-                  aria-label={`${words.piece(type)} ×${count}`}
-                  aria-pressed={interactive ? isSelected : undefined}
-                  className={cn(
-                    "relative inline-flex shrink-0 items-center justify-center rounded-md transition-transform",
-                    interactive
-                      ? "h-11 min-w-11 cursor-pointer active:scale-95"
-                      : "size-8 cursor-default",
-                    isSelected &&
-                      "-translate-y-1 bg-amber-100/90 ring-2 ring-amber-600"
-                  )}
-                  data-hand-piece={type}
-                  disabled={!interactive}
-                  key={type}
-                  onClick={() => interactive && onSelect?.(type)}
-                  title={words.piece(type)}
-                  type="button"
-                >
-                  <ShogiHandPieceThumb
-                    classicOnly={classicOnly}
-                    className={interactive ? "size-9" : "size-7"}
-                    faceStyle={faceStyle}
-                    side={side}
-                    type={type}
-                  />
-                  {count > 1 && (
-                    <span
-                      className="pointer-events-none absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full px-1 font-cute text-[11px] leading-4 text-white shadow-xs"
-                      style={{ backgroundColor: PAPER_INK[side] }}
-                    >
-                      ×{count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <div className="flex items-center gap-1">{pieces}</div>
         )}
-        {showFaceToggle && (
-          <button
-            className="ml-auto shrink-0 rounded-md border border-pencil/30 bg-white/80 px-2 py-1 font-cute text-[12px] text-ink hover:bg-amber-50"
-            data-testid="shogi-face-toggle"
-            onClick={toggleFace}
-            title={c.faceToggleTitle.value}
-            type="button"
-          >
-            {faceStyle === "kanji" ? c.faceIntl : c.faceKanji}
-          </button>
-        )}
+        {faceToggle}
       </div>
     );
   }
@@ -200,63 +212,12 @@ export function ShogiHandRack({
             <span className="ml-1.5 text-amber-700">· {c.dropHint}</span>
           ) : null}
         </span>
-        {showFaceToggle && (
-          <button
-            className="rounded-md border border-pencil/30 bg-[#fffdf6] px-1.5 py-0.5 font-cute text-[12px] text-ink transition-colors hover:bg-amber-50"
-            data-testid="shogi-face-toggle"
-            onClick={toggleFace}
-            title={c.faceToggleTitle.value}
-            type="button"
-          >
-            {faceStyle === "kanji" ? c.faceIntl : c.faceKanji}
-          </button>
-        )}
+        {faceToggle}
       </div>
       {items.length === 0 ? (
         <div className="py-1 font-cute text-[13px] text-faint">{c.empty}</div>
       ) : (
-        <div className="flex flex-wrap gap-1.5">
-          {items.map((type) => {
-            const count = hand[type] ?? 0;
-            const isSelected = interactive && selected === type;
-            return (
-              <button
-                aria-label={`${words.piece(type)} ×${count}`}
-                aria-pressed={interactive ? isSelected : undefined}
-                className={cn(
-                  "relative inline-flex items-center justify-center rounded-lg border border-transparent p-0.5 transition-transform",
-                  interactive
-                    ? "size-11 cursor-pointer hover:-translate-y-0.5 hover:border-pencil/30 active:scale-95"
-                    : "size-9 cursor-default",
-                  isSelected &&
-                    "-translate-y-1 border-amber-600 bg-amber-100/80 shadow-xs"
-                )}
-                data-hand-piece={type}
-                disabled={!interactive}
-                key={type}
-                onClick={() => interactive && onSelect?.(type)}
-                title={words.piece(type)}
-                type="button"
-              >
-                <ShogiHandPieceThumb
-                  classicOnly={classicOnly}
-                  className={interactive ? "size-9" : "size-8"}
-                  faceStyle={faceStyle}
-                  side={side}
-                  type={type}
-                />
-                {count > 1 && (
-                  <span
-                    className="pointer-events-none absolute -top-1 -right-1 grid min-w-4.5 place-items-center rounded-full px-1 font-cute text-[11px] leading-4 text-white shadow-xs"
-                    style={{ backgroundColor: PAPER_INK[side] }}
-                  >
-                    ×{count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <div className="flex flex-wrap gap-1.5">{pieces}</div>
       )}
     </DoodleCard>
   );

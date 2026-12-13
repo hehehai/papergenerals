@@ -8,15 +8,12 @@
  * Its parts: the stored record and its rules (room-data.ts), who may come
  * in — watch links, the spectator cap, kicks, cool-downs (room-access.ts),
  * the per-connection limits (room-limits.ts), the polling clients
- * (room-pollers.ts), the D1 writes (room-records.ts), the 「每人最多 3 个
+ * (room-pollers.ts), presence, views and broadcasts (room-audience.ts),
+ * the D1 writes (room-records.ts), the 「每人最多 3 个
  * 房间」 records (presence.ts → PlayerRooms).
  */
 import {
-  type AudienceMember,
-  boardText,
   EMOTE_FALLBACK,
-  type EmoteId,
-  type EmoteReaction,
   avatarOf,
   publicPieceSet,
   type ChatLine,
@@ -29,10 +26,7 @@ import {
   finalOutcome,
   gameFromMoves,
   isVoidReason,
-  sameNetwork,
   type GameResult,
-  lastMoveText,
-  type PlayerInfo,
   QUICK_CHAT_FALLBACK,
   ROOM_POLL_TIMEOUT_MS,
   ROOM_PING,
@@ -41,13 +35,11 @@ import {
   type RoomErrorCode,
   type RoomPollResponse,
   type RoomSettings,
-  type RoomState,
   roomSettingsSchema,
   type ServerMessage,
   type Side,
   normalizeRoomSettings,
   other,
-  SPECTATOR_LIMIT,
   type Variant,
   type VariantGame,
 } from "@papergenerals/game";
@@ -64,7 +56,6 @@ import {
 import {
   LIVE_POSITION_GAP_MS,
   liveRow,
-  type LiveView,
   planLive,
   removed,
   written,
@@ -85,7 +76,14 @@ import {
   kickRefusal,
   liveBans,
 } from "./room-access";
-import { newKeySalt, personKey } from "./person-key";
+import { newKeySalt } from "./person-key";
+import {
+  type Attachment,
+  RoomAudience,
+  chatFor,
+  keyOf,
+  send,
+} from "./room-audience";
 import {
   ConnectionLimiter,
   KICKS_PER_MINUTE,
@@ -104,7 +102,6 @@ import {
 import {
   appendChat,
   awayInfo,
-  chatVisible,
   deadlineOutcome,
   endableBy,
   flaggedSide,
@@ -120,60 +117,26 @@ import {
   sitDown,
   startGame,
   startRematch,
-  vacantSeats,
 } from "./room-data";
-
-interface Attachment {
-  identity: Identity;
-  /** Since 观战 W1 (sockets accepted before have neither). */
-  ip?: string;
-  /** Connection id (its rate limits). */
-  cid?: string;
-  /** The browser (identity.ts `deviceToken`; since G1 phase 3). */
-  device?: string;
-}
-
-/** A person here now: their identity and the IPs of their connections. */
-interface Visitor {
-  identity: Identity;
-  ips: string[];
-}
 
 /** Where a reply goes: a WebSocket, or the body of an HTTP (polling) response. */
 interface Conn {
   send(msg: ServerMessage): void;
 }
 
+export { EMOTE_FLUSH_MS } from "./room-audience";
 export const ROOM_HEADER = "x-pg-room";
-/** Bench reactions are merged this long, then sent together. */
-export const EMOTE_FLUSH_MS = 1000;
-/** Polling clients get the reactions of this long (they poll every ~5 s). */
-const RECENT_EMOTES_MS = 6000;
 
 export class GameRoom extends DurableObject<Env> {
   private data: RoomData | null = null;
   private game: VariantGame = createGame();
   /** Polling clients (compatibility mode). */
   private pollers: RoomPollers;
+  private audience: RoomAudience;
   /** Per-connection message limits (socket cid / `poll:<id>`); reset by hibernation. */
   private limiters = new Map<string, ConnectionLimiter>();
   /** The host's 「请出房间」 a minute. */
   private kicks = new SlidingWindow(KICKS_PER_MINUTE, 60_000);
-  /** Bench reactions waiting for the next merged broadcast, and the recent ones (pollers). */
-  private pendingEmotes = new Map<string, EmoteReaction>();
-  private emoteTimer: ReturnType<typeof setTimeout> | null = null;
-  /** When the last merged broadcast went out (0: not since waking up). */
-  private lastEmoteFlush = 0;
-  private recentEmotes: (EmoteReaction & { at: number })[] = [];
-  /**
-   * People here who play a game in another room (id → its code; G1): they
-   * can't take a seat here. Learnt when they come in (PlayerRooms), or
-   * when a game could not start because of it; lost on hibernation (the
-   * next visit asks again).
-   */
-  private elsewhere = new Map<string, string>();
-  /** Pollers' browsers (id → device token; sockets keep theirs in the attachment). */
-  private pollDevices = new Map<string, string>();
   /** The pending alarm as last set by us (null after it fired / on wake-up). */
   private alarmAt: number | null = null;
   /** Since this instance woke up (dev diagnostics, see debugInfo). */
@@ -184,6 +147,7 @@ export class GameRoom extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.pollers = new RoomPollers(ctx.storage);
+    this.audience = new RoomAudience(ctx, this.pollers);
     // Keep-alive pings are answered by the runtime without waking the room.
     ctx.setWebSocketAutoResponse(
       new WebSocketRequestResponsePair(ROOM_PING, ROOM_PONG)
@@ -252,7 +216,7 @@ export class GameRoom extends DurableObject<Env> {
       code: d.code,
       status: d.status,
       settings: d.settings,
-      players: this.playerInfos(),
+      players: this.audience.playerInfos(d),
     };
   }
 
@@ -261,13 +225,13 @@ export class GameRoom extends DurableObject<Env> {
    * in progress here?
    */
   async seatedInGame(id: string) {
-    return this.data?.status === "playing" && !!this.sideOf(id);
+    return this.data?.status === "playing" && !!sideOf(this.data, id);
   }
 
   /** The home page's 「你还有一局在下」 (G1): my game here, or null. No ids. */
   async gameFor(id: string): Promise<CurrentGame | null> {
     const d = this.data;
-    const side = this.sideOf(id);
+    const side = sideOf(this.data, id);
     if (!d || d.status !== "playing" || !side) return null;
     const foe = d.seats[other(side)];
     const away = awayInfo(d);
@@ -298,21 +262,20 @@ export class GameRoom extends DurableObject<Env> {
     const ip = request.headers.get(IP_HEADER) ?? "";
     const device = request.headers.get(DEVICE_HEADER) ?? "";
     const url = new URL(request.url);
-    const { pathname } = url;
+    const actionName = url.pathname.slice(url.pathname.lastIndexOf("/") + 1);
     // 观战链接 /r/CODE?watch=1: never take a seat.
     const watch = url.searchParams.get("watch") === "1";
-    const websocket = request.headers.get("Upgrade") === "websocket";
-    const action = websocket
-      ? "ws"
-      : pathname.endsWith("/state") && request.method === "GET"
-        ? "state"
-        : pathname.endsWith("/send") && request.method === "POST"
-          ? "send"
-          : pathname.endsWith("/leave") && request.method === "POST"
-            ? "leave"
-            : pathname.endsWith("/resign") && request.method === "POST"
-              ? "resign"
-              : null;
+    const action =
+      request.headers.get("Upgrade") === "websocket"
+        ? "ws"
+        : request.method === "GET" && actionName === "state"
+          ? "state"
+          : request.method === "POST" &&
+              (actionName === "send" ||
+                actionName === "leave" ||
+                actionName === "resign")
+            ? actionName
+            : null;
     if (!action) return new Response("Expected websocket", { status: 426 });
     if (action === "leave") return this.leaveFromElsewhere(identity, ip, code);
     if (action === "resign") return this.resignFromElsewhere(identity, code);
@@ -353,12 +316,15 @@ export class GameRoom extends DurableObject<Env> {
     // Back after a deadline passed while the other one was away too (G1).
     if (this.data.status === "playing") await this.checkDeadlines();
     await this.save();
-    this.send(server, { t: "state", state: this.stateFor(identity) });
+    send(server, {
+      t: "state",
+      state: this.audience.stateFor(this.data, this.game, identity.id),
+    });
     if (back && this.data.status === "playing")
-      this.send(server, { t: "welcome_back" });
-    const log = this.chatFor(identity.id);
-    if (log.length) this.send(server, { t: "chat_log", lines: log });
-    this.announce(seated, server);
+      send(server, { t: "welcome_back" });
+    const log = chatFor(this.data, identity.id);
+    if (log.length) send(server, { t: "chat_log", lines: log });
+    this.audience.announce(this.data, this.game, seated, server);
     if (this.data.status === "playing") await this.scheduleAlarm();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -368,7 +334,7 @@ export class GameRoom extends DurableObject<Env> {
     // Normally auto-answered (see constructor); never treat it as a message.
     if (raw === ROOM_PING) return void ws.send(ROOM_PONG);
     const att = ws.deserializeAttachment() as Attachment;
-    const conn: Conn = { send: (m) => this.send(ws, m) };
+    const conn: Conn = { send: (m) => send(ws, m) };
     const text = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
     const msg = await this.checkMessage(
       conn,
@@ -396,21 +362,16 @@ export class GameRoom extends DurableObject<Env> {
       limiter = new ConnectionLimiter(now);
       this.limiters.set(limiterKey, limiter);
     }
-    const msg =
-      text.length > MAX_MESSAGE_BYTES
-        ? null
-        : parseClientMessage(this.variant, text);
-    let refusal: [RoomErrorCode, string] | null = null;
-    if (!msg) refusal = ["bad_message", "无法识别的消息"];
-    else if (!limiter.allow(messageKind(msg), now))
-      refusal =
-        messageKind(msg) === "chat"
-          ? ["rate_limited", "说话太快啦，歇一会儿再发吧"]
-          : messageKind(msg) === "emote"
-            ? ["emote_too_fast", "贴图发得太快啦，3 秒一个"]
-            : ["too_fast", "操作太快啦，慢一点"];
-    if (!refusal) return msg;
-    conn.send({ t: "error", code: refusal[0], message: refusal[1] });
+    const msg = parseClientMessage(this.variant, text);
+    if (msg) {
+      const kind = messageKind(msg);
+      if (limiter.allow(kind, now)) return msg;
+      if (kind === "chat")
+        this.reject(conn, "rate_limited", "说话太快啦，歇一会儿再发吧");
+      else if (kind === "emote")
+        this.reject(conn, "emote_too_fast", "贴图发得太快啦，3 秒一个");
+      else this.reject(conn, "too_fast", "操作太快啦，慢一点");
+    } else this.reject(conn, "bad_message", "无法识别的消息");
     if (limiter.refused(now)) await this.coolDown(identity);
     return null;
   }
@@ -419,7 +380,7 @@ export class GameRoom extends DurableObject<Env> {
   private async coolDown(identity: Identity) {
     const d = this.data;
     if (!d) return;
-    const ban = cooldownBan(identity.id, this.ipsOf(identity.id));
+    const ban = cooldownBan(identity.id, this.audience.ipsOf(identity.id));
     d.bans = [...liveBans(d), ban];
     await this.save();
     await this.dismiss(identity, { code: "cooldown", until: ban.until! });
@@ -442,7 +403,10 @@ export class GameRoom extends DurableObject<Env> {
     const messages: ServerMessage[] = [];
     const now = Date.now();
     const known = this.pollers.get(identity.id);
-    if (known && pollTooSoon(known.lastPoll, !!this.sideOf(identity.id), now))
+    if (
+      known &&
+      pollTooSoon(known.lastPoll, !!sideOf(this.data, identity.id), now)
+    )
       return Response.json(
         { error: "刷新太快啦", code: "poll_too_fast" },
         { status: 429, headers: { "cache-control": "no-store" } }
@@ -451,7 +415,7 @@ export class GameRoom extends DurableObject<Env> {
       const admission = await this.admitVisitor(identity, ip, watch);
       if (!admission.ok) return deniedJson(admission.denied);
     }
-    if (device) this.pollDevices.set(identity.id, device);
+    if (device) this.audience.pollDevices.set(identity.id, device);
     const prev = this.pollers.seen(identity, now, ip);
     if (!prev) {
       const back = this.awayNow(identity.id);
@@ -461,7 +425,7 @@ export class GameRoom extends DurableObject<Env> {
         messages.push({ t: "welcome_back" });
       await this.save();
       await this.pollers.save();
-      this.announce(seated);
+      this.audience.announce(this.data!, this.game, seated);
       await this.scheduleAlarm(); // starts the poller sweep
     } else if (now - prev.lastSeen >= POLL_PERSIST_GAP_MS) {
       // Slow polling (hidden tab / ended game): the object may hibernate
@@ -510,13 +474,10 @@ export class GameRoom extends DurableObject<Env> {
     messages: ServerMessage[],
     status = 200
   ): Response {
-    const now = Date.now();
-    const emotes = this.recentEmotes.filter(
-      (r) => now - r.at < RECENT_EMOTES_MS
-    );
+    const emotes = this.audience.recentReactions();
     const body: RoomPollResponse = {
-      state: this.stateFor(identity),
-      chat: this.chatFor(identity.id),
+      state: this.audience.stateFor(this.data!, this.game, identity.id),
+      chat: chatFor(this.data!, identity.id),
       messages,
       ...(emotes.length ? { emotes } : {}),
     };
@@ -558,7 +519,7 @@ export class GameRoom extends DurableObject<Env> {
     }
     const d = this.data;
     if (!d) return;
-    const side = this.sideOf(identity.id);
+    const side = sideOf(this.data, identity.id);
 
     switch (msg.t) {
       case "move": {
@@ -589,7 +550,7 @@ export class GameRoom extends DurableObject<Env> {
           d.clocks[side] += d.settings.timeControl.incrementMs;
           d.clocks.since = now;
         }
-        this.broadcast({
+        this.audience.broadcast({
           t: "moved",
           move: res.record,
           ply: this.game.moves.length,
@@ -626,7 +587,7 @@ export class GameRoom extends DurableObject<Env> {
         if (!side || d.status !== "playing" || d.drawOffer) return;
         d.drawOffer = side;
         await this.save();
-        this.broadcast({ t: "draw_offer", from: side });
+        this.audience.broadcast({ t: "draw_offer", from: side });
         return;
       case "draw_answer":
         if (!side || d.status !== "playing" || d.drawOffer !== other(side))
@@ -635,7 +596,7 @@ export class GameRoom extends DurableObject<Env> {
         else {
           d.drawOffer = null;
           await this.save();
-          this.broadcast({ t: "draw_declined", by: side });
+          this.audience.broadcast({ t: "draw_declined", by: side });
         }
         return;
       case "rematch": {
@@ -649,45 +610,28 @@ export class GameRoom extends DurableObject<Env> {
           (await this.claimSeats(true)) &&
           d.status === "ended"
         )
-          this.startRematch();
+          this.startRound(true);
         await this.save();
-        this.broadcastState();
+        this.audience.broadcastState(d, this.game);
         return;
       }
-      case "emote": {
-        if (!side && d.settings.allowEmotes === false)
-          return this.reject(conn, "not_allowed", "这个房间观众不能发贴图");
-        if (msg.chat) {
-          // a sticker line in my channel (`text`: its name, older clients)
-          const line: ChatLine = {
-            from: side,
-            name: identity.name,
-            ...(side ? {} : { channel: "audience" as const }),
-            key: this.keyOf(identity.id),
-            text: `[${EMOTE_FALLBACK[msg.id]}]`,
-            emote: msg.id,
-            at: Date.now(),
-          };
-          d.chat = appendChat(d.chat, line);
-          await this.save();
-          this.broadcastChat(line);
-          return;
-        }
-        // a reaction over my avatar on the bench: spectators only
-        if (side) return this.reject(conn, "not_allowed", "棋手在聊天里发贴图");
-        this.queueReaction(this.keyOf(identity.id), msg.id);
-        return;
-      }
+      case "emote":
       case "chat":
       case "quick": {
-        // (Rate: the connection's chat bucket, see checkMessage.)
-        // Quick phrases travel as ids (each client shows its own language);
-        // `text` keeps the Chinese for clients from before. Players speak in
-        // 「对局」, spectators in 「观众席」. Free text goes through the word
-        // filter (chat-filter.ts): words masked, ads not sent at all.
+        // Stickers and quick phrases keep their Chinese text for older clients.
         let text: string;
         let masked = false;
-        if (msg.t === "quick") text = QUICK_CHAT_FALLBACK[msg.id];
+        if (msg.t === "emote") {
+          if (!side && d.settings.allowEmotes === false)
+            return this.reject(conn, "not_allowed", "这个房间观众不能发贴图");
+          if (!msg.chat) {
+            // A reaction over my avatar on the bench: spectators only.
+            if (side)
+              return this.reject(conn, "not_allowed", "棋手在聊天里发贴图");
+            return this.audience.queueReaction(keyOf(d, identity.id), msg.id);
+          }
+          text = `[${EMOTE_FALLBACK[msg.id]}]`;
+        } else if (msg.t === "quick") text = QUICK_CHAT_FALLBACK[msg.id];
         else {
           const checked = await filterChat(this.env.DB, msg.text);
           if (!checked.ok)
@@ -703,15 +647,16 @@ export class GameRoom extends DurableObject<Env> {
           from: side,
           name: identity.name,
           ...(side ? {} : { channel: "audience" as const }),
-          key: this.keyOf(identity.id),
+          key: keyOf(d, identity.id),
           text,
           ...(msg.t === "quick" ? { quick: msg.id } : {}),
+          ...(msg.t === "emote" ? { emote: msg.id } : {}),
           ...(masked ? { masked: true as const } : {}),
           at: Date.now(),
         };
         d.chat = appendChat(d.chat, line);
         await this.save();
-        this.broadcastChat(line);
+        this.audience.broadcastChat(d, line);
         return;
       }
       case "sit": {
@@ -723,21 +668,21 @@ export class GameRoom extends DurableObject<Env> {
             "你还有一局没下完，下完再来坐吧",
             identity
           );
-        const free = this.vacant();
+        const free = this.audience.vacant(d);
         if (!free.length)
           return this.reject(conn, "not_allowed", "现在没有空座");
         if (d.status === "waiting") {
           if (await this.seat(identity)) {
             await this.save();
-            this.broadcastState();
+            this.audience.broadcastState(d, this.game);
             if (this.data!.status === "playing") await this.scheduleAlarm();
           }
           return;
         }
         sitDown(d, free[0]!, { ...identity, avatar: avatarOf(identity) });
-        this.notePlayers();
+        this.audience.notePlayers(d);
         await this.save();
-        this.broadcastState();
+        this.audience.broadcastState(d, this.game);
         return;
       }
       case "kick":
@@ -748,19 +693,23 @@ export class GameRoom extends DurableObject<Env> {
           return this.reject(conn, "custom_disabled", "这个房间只允许经典棋子");
         d.designs[side] = publicPieceSet(msg.designs);
         await this.save();
-        this.broadcast({ t: "designs", side, designs: d.designs[side] });
+        this.audience.broadcast({
+          t: "designs",
+          side,
+          designs: d.designs[side],
+        });
         return;
     }
   }
 
   async webSocketClose(ws: WebSocket) {
-    const { cid } = ws.deserializeAttachment() as Attachment;
+    const { identity, cid } = ws.deserializeAttachment() as Attachment;
     if (cid) this.limiters.delete(cid);
-    await this.onLeave(ws);
+    await this.onGone(identity, ws);
   }
 
   async webSocketError(ws: WebSocket) {
-    await this.onLeave(ws);
+    await this.webSocketClose(ws);
   }
 
   /**
@@ -807,11 +756,11 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data!;
     // Never trust what is stored or forwarded: re-validate the avatar.
     const seat: Seat = { ...identity, avatar: avatarOf(identity) };
-    const existing = this.sideOf(identity.id);
+    const existing = sideOf(this.data, identity.id);
     if (existing) {
       d.awayDeadline[existing] = null;
       if (d.leftAt) delete d.leftAt[existing];
-      this.notePlayers();
+      this.audience.notePlayers(d);
       // Rejoining after changing the nickname / avatar: show the new ones.
       const old = d.seats[existing]!;
       if (
@@ -829,14 +778,14 @@ export class GameRoom extends DurableObject<Env> {
     const side = seatFor(d, identity.id);
     if (!side) return false;
     d.seats[side] = seat;
-    this.notePlayers();
+    this.audience.notePlayers(d);
     if (
       d.seats.r &&
       d.seats.b &&
       (await this.claimSeats()) &&
       d.status === "waiting"
     ) {
-      this.startGame();
+      this.startRound();
       // No longer one of the host's waiting rooms.
       if (d.hostId) await stopHosting(this.env, d.hostId, d.code);
     }
@@ -848,10 +797,10 @@ export class GameRoom extends DurableObject<Env> {
    * — the game there may be over by now (「认输那一盘，来这里」).
    */
   private async busyElsewhere(id: string): Promise<boolean> {
-    if (!this.elsewhere.has(id)) return false;
+    if (!this.audience.elsewhere.has(id)) return false;
     const code = await gameElsewhere(this.env, id, this.data!.code);
-    if (code) this.elsewhere.set(id, code);
-    else this.elsewhere.delete(id);
+    if (code) this.audience.elsewhere.set(id, code);
+    else this.audience.elsewhere.delete(id);
     return !!code;
   }
 
@@ -871,7 +820,7 @@ export class GameRoom extends DurableObject<Env> {
       seats.map(({ seat }) => claimGame(this.env, seat.id, d.code))
     );
     if (results.every((r) => r.ok)) {
-      for (const { seat } of seats) this.elsewhere.delete(seat.id);
+      for (const { seat } of seats) this.audience.elsewhere.delete(seat.id);
       return true;
     }
     for (const [i, { side, seat }] of seats.entries()) {
@@ -880,7 +829,7 @@ export class GameRoom extends DurableObject<Env> {
         await releaseGame(this.env, seat.id, d.code, null);
         continue;
       }
-      this.elsewhere.set(seat.id, r.code);
+      this.audience.elsewhere.set(seat.id, r.code);
       if (rematch) d.rematch[side] = false;
       else d.seats[side] = null;
     }
@@ -903,9 +852,9 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data!;
     const who = { id: identity.id, guest: identity.guest, ip };
     const check = () =>
-      admit(d, who, { watch, spectators: this.spectatorIds() });
+      admit(d, who, { watch, spectators: this.audience.spectators(d) });
     const first = check();
-    if (!first.ok || this.isHere(identity.id)) return first;
+    if (!first.ok || this.audience.isHere(identity.id)) return first;
     const listed = await enterRoom(
       this.env,
       d.code,
@@ -927,8 +876,8 @@ export class GameRoom extends DurableObject<Env> {
       };
     d.present = { ...d.present, [identity.id]: ip };
     if (listed.playing && listed.playing !== d.code)
-      this.elsewhere.set(identity.id, listed.playing);
-    else this.elsewhere.delete(identity.id);
+      this.audience.elsewhere.set(identity.id, listed.playing);
+    else this.audience.elsewhere.delete(identity.id);
     const again = check();
     if (!again.ok) await this.unlist(identity.id);
     return again;
@@ -947,7 +896,9 @@ export class GameRoom extends DurableObject<Env> {
   private async reconcilePresence() {
     const d = this.data;
     if (!d?.present) return;
-    const gone = Object.keys(d.present).filter((id) => !this.isHere(id));
+    const gone = Object.keys(d.present).filter(
+      (id) => !this.audience.isHere(id)
+    );
     if (!gone.length) return;
     for (const id of gone) await this.unlist(id);
     await this.save();
@@ -973,17 +924,20 @@ export class GameRoom extends DurableObject<Env> {
   /** The host's 「请出房间」: only the host, only spectators, 10 a minute. */
   private async kick(conn: Conn, identity: Identity, key: string) {
     const d = this.data!;
-    const target = [...this.visitors().values()].find(
-      (v) => this.keyOf(v.identity.id) === key
+    const target = [...this.audience.visitors().values()].find(
+      (v) => keyOf(d, v.id) === key
     );
     if (!target) return; // already gone
-    if (kickRefusal(d, identity.id, target.identity.id))
+    if (kickRefusal(d, identity.id, target.id))
       return this.reject(conn, "not_allowed", "只有房主能请观众离开");
     if (!this.kicks.allow())
       return this.reject(conn, "too_fast", "操作太快啦，慢一点");
-    d.bans = [...liveBans(d), kickBan(d, target.identity.id, target.ips)];
+    d.bans = [
+      ...liveBans(d),
+      kickBan(d, target.id, this.audience.ipsOf(target.id)),
+    ];
     await this.save();
-    await this.dismiss(target.identity, { code: "kicked" });
+    await this.dismiss(target, { code: "kicked" });
   }
 
   /**
@@ -1011,7 +965,7 @@ export class GameRoom extends DurableObject<Env> {
     code: string
   ): Promise<Response> {
     const d = this.data;
-    const side = this.sideOf(identity.id);
+    const side = sideOf(this.data, identity.id);
     if (d && side && d.status === "playing")
       await this.end(other(side), "resign");
     // Not (or no longer) their game here: clear a stale entry anyway.
@@ -1019,29 +973,13 @@ export class GameRoom extends DurableObject<Env> {
     return new Response(null, { status: 204 });
   }
 
-  private startGame() {
+  private startRound(rematch = false) {
     const d = this.data!;
     this.game = createGame(d.settings.variant);
-    startGame(d);
-    this.notePlayers();
-  }
-
-  private startRematch() {
-    const d = this.data!;
-    this.game = createGame(d.settings.variant);
-    startRematch(d);
-    this.notePlayers();
-    // Re-attach sockets' sides happens implicitly via sideOf(identity.id).
-    void this.scheduleAlarm();
-  }
-
-  private sideOf(id: string): Side | null {
-    return sideOf(this.data, id);
-  }
-
-  private async onLeave(ws: WebSocket) {
-    const { identity } = ws.deserializeAttachment() as Attachment;
-    await this.onGone(identity, ws);
+    if (rematch) startRematch(d);
+    else startGame(d);
+    this.audience.notePlayers(d);
+    if (rematch) void this.scheduleAlarm();
   }
 
   /**
@@ -1051,8 +989,8 @@ export class GameRoom extends DurableObject<Env> {
   private async onGone(identity: Identity, ws?: WebSocket, at = Date.now()) {
     const d = this.data;
     if (!d) return;
-    if (this.isHere(identity.id, ws)) return;
-    const side = this.sideOf(identity.id);
+    if (this.audience.isHere(identity.id, ws)) return;
+    const side = sideOf(this.data, identity.id);
     let seatsChanged = false;
     if (side && d.status === "playing") {
       markAway(d, side, Math.min(at, Date.now()));
@@ -1073,7 +1011,8 @@ export class GameRoom extends DurableObject<Env> {
     if (side || listed) await this.save();
     // (A spectator count changed: 「正在对局」 too.)
     else if (await this.syncLive()) await this.ctx.storage.put("room", d);
-    this.announce(seatsChanged, ws);
+    if (this.data)
+      this.audience.announce(this.data, this.game, seatsChanged, ws);
   }
 
   // ------------------------------------------------------------ clocks & deadlines
@@ -1159,15 +1098,9 @@ export class GameRoom extends DurableObject<Env> {
     }
     await this.save();
     await this.releasePlayers(result, reason, now);
-    this.broadcast({ t: "ended", result, reason });
-    this.broadcastState();
-    // The 「观众席」 they did not get while playing.
-    if (d.chat.some((l) => l.channel === "audience"))
-      for (const ws of this.ctx.getWebSockets()) {
-        const { identity } = ws.deserializeAttachment() as Attachment;
-        if (this.sideOf(identity.id))
-          this.send(ws, { t: "chat_log", lines: this.chatFor(identity.id) });
-      }
+    this.audience.broadcast({ t: "ended", result, reason });
+    this.audience.broadcastState(d, this.game);
+    this.audience.revealChat(d);
     await this.scheduleAlarm();
   }
 
@@ -1186,7 +1119,7 @@ export class GameRoom extends DurableObject<Env> {
         const seat = d.seats[side];
         if (!seat) return undefined;
         const foe = d.seats[other(side)];
-        const last: FinishedGame | null = this.isHere(seat.id)
+        const last: FinishedGame | null = this.audience.isHere(seat.id)
           ? null
           : {
               code: d.code,
@@ -1222,313 +1155,14 @@ export class GameRoom extends DurableObject<Env> {
     if (!due.length || Math.max(...due) <= (d.vacancyToldAt ?? 0)) return;
     d.vacancyToldAt = now;
     await this.save();
-    this.broadcastState();
-  }
-
-  /**
-   * Bench reactions go out merged (「👏×5」), at most one broadcast per
-   * EMOTE_FLUSH_MS however many come in. The first one after a quiet
-   * EMOTE_FLUSH_MS goes out at once; later ones wait for the end of that
-   * second. (A pending timer keeps the room from hibernating — billed
-   * duration — so a lone reaction does not start one.)
-   */
-  private queueReaction(key: string, id: EmoteId) {
-    const k = `${key}|${id}`;
-    const item = this.pendingEmotes.get(k);
-    if (item) item.n++;
-    else this.pendingEmotes.set(k, { key, id, n: 1 });
-    if (this.emoteTimer) return;
-    const wait = this.lastEmoteFlush + EMOTE_FLUSH_MS - Date.now();
-    if (wait <= 0) return this.flushReactions();
-    this.emoteTimer = setTimeout(() => this.flushReactions(), wait);
-  }
-
-  private flushReactions() {
-    if (this.emoteTimer) clearTimeout(this.emoteTimer);
-    this.emoteTimer = null;
-    const items = [...this.pendingEmotes.values()];
-    this.pendingEmotes.clear();
-    if (!items.length) return;
-    const at = Date.now();
-    this.lastEmoteFlush = at;
-    this.recentEmotes = [
-      ...this.recentEmotes.filter((r) => at - r.at < RECENT_EMOTES_MS),
-      ...items.map((r) => ({ ...r, at })),
-    ];
-    this.broadcast({ t: "emotes", items });
+    this.audience.broadcastState(d, this.game);
   }
 
   /** A seated player away from the live game (coming back now: 欢迎回来). */
   private awayNow(id: string) {
     const d = this.data;
-    const side = this.sideOf(id);
+    const side = sideOf(this.data, id);
     return !!d && !!side && d.status === "playing" && !!d.awayDeadline[side];
-  }
-
-  /**
-   * 防刷胜率 (G1 phase 3): remember each seated player's browser, and
-   * whether the two are on the same network during the game (only that
-   * conclusion; `present` has the addresses anyway). Called when people
-   * sit down, come back, and when a game starts. No storage write of its
-   * own (the callers save).
-   */
-  private notePlayers() {
-    const d = this.data!;
-    for (const side of ["r", "b"] as const) {
-      const seat = d.seats[side];
-      const device = seat ? this.deviceOf(seat.id) : "";
-      if (device) d.devices = { ...d.devices, [side]: device };
-      else if (!seat && d.devices?.[side]) {
-        const { [side]: _gone, ...rest } = d.devices;
-        d.devices = rest;
-      }
-    }
-    const { r, b } = d.seats;
-    if (
-      d.status === "playing" &&
-      r &&
-      b &&
-      sameNetwork(d.present?.[r.id], d.present?.[b.id])
-    )
-      d.sameNet = true;
-  }
-
-  /** The browser of a person here now ("" unknown). */
-  private deviceOf(id: string): string {
-    for (const ws of this.ctx.getWebSockets(id)) {
-      const { device } = ws.deserializeAttachment() as Attachment;
-      if (device) return device;
-    }
-    return this.pollDevices.get(id) ?? "";
-  }
-
-  /** `you.elsewhere`: playing in another room, can't sit here (G1). */
-  private elsewhereField(id: string): { elsewhere?: string } {
-    const code = this.elsewhere.get(id);
-    return code && !this.sideOf(id) ? { elsewhere: code } : {};
-  }
-
-  /** `away` of the state, only when someone is (older clients ignore it). */
-  private awayField(): Pick<RoomState, "away"> {
-    const away = awayInfo(this.data!);
-    return Object.keys(away).length ? { away } : {};
-  }
-
-  /** Seats a spectator may take now (RoomState.vacant). */
-  private vacant() {
-    return this.data ? vacantSeats(this.data, (id) => this.isHere(id)) : [];
-  }
-
-  /** The chat this person may see (the 「观众席」 is hidden from players mid-game). */
-  private chatFor(id: string): ChatLine[] {
-    const d = this.data!;
-    const seated = !!this.sideOf(id);
-    return d.chat.filter((l) => chatVisible(l, seated, d.status));
-  }
-
-  /** A new chat line to everyone who may see it. */
-  private broadcastChat(line: ChatLine) {
-    const d = this.data!;
-    if (chatVisible(line, true, d.status))
-      return this.broadcast({ t: "chat", line });
-    const text = JSON.stringify({ t: "chat", line } satisfies ServerMessage);
-    for (const ws of this.ctx.getWebSockets()) {
-      if (ws.readyState !== WebSocket.OPEN) continue;
-      const { identity } = ws.deserializeAttachment() as Attachment;
-      if (this.sideOf(identity.id)) continue;
-      try {
-        ws.send(text);
-      } catch {
-        // ignore
-      }
-    }
-  }
-
-  // ------------------------------------------------------------ messaging
-
-  private playerInfos(): Record<Side, PlayerInfo | null> {
-    const d = this.data!;
-    const connected = (id: string) =>
-      this.pollers.active(id) ||
-      this.ctx.getWebSockets(id).some((s) => s.readyState === WebSocket.OPEN);
-    const info = (s: Seat | null): PlayerInfo | null =>
-      s && {
-        // Never the raw id (see personKey).
-        id: this.keyOf(s.id),
-        name: s.name,
-        image: s.image,
-        avatar: avatarOf(s),
-        guest: s.guest,
-        connected: connected(s.id),
-      };
-    return { r: info(d.seats.r), b: info(d.seats.b) };
-  }
-
-  /**
-   * Everyone here now (open sockets + active pollers), one entry per person,
-   * in the order they came (sockets first).
-   */
-  private visitors(): Map<string, Visitor> {
-    const map = new Map<string, Visitor>();
-    const add = (identity: Identity, ip: string | undefined) => {
-      const v = map.get(identity.id) ?? { identity, ips: [] };
-      if (ip && !v.ips.includes(ip)) v.ips.push(ip);
-      map.set(identity.id, v);
-    };
-    for (const s of this.ctx.getWebSockets())
-      if (s.readyState === WebSocket.OPEN) {
-        const att = s.deserializeAttachment() as Attachment;
-        add(att.identity, att.ip);
-      }
-    for (const p of this.pollers.activeOnes()) add(p.identity, p.ip);
-    return map;
-  }
-
-  /** Connected here now (another open socket than `except`, or polling). */
-  private isHere(id: string, except?: WebSocket) {
-    return (
-      this.pollers.active(id) ||
-      this.ctx
-        .getWebSockets(id)
-        .some((s) => s !== except && s.readyState === WebSocket.OPEN)
-    );
-  }
-
-  /** The IPs a person is connected from (for bans). */
-  private ipsOf(id: string) {
-    return this.visitors().get(id)?.ips ?? [];
-  }
-
-  /** A person's key in this room (sent to clients instead of their id). */
-  private keyOf(id: string) {
-    const d = this.data!;
-    return personKey(d.keySalt ?? d.code, id);
-  }
-
-  /** Spectators: people here without a seat. */
-  private spectators(): Visitor[] {
-    const d = this.data!;
-    const seated = new Set([d.seats.r?.id, d.seats.b?.id]);
-    return [...this.visitors().values()].filter(
-      (v) => !seated.has(v.identity.id)
-    );
-  }
-
-  private spectatorIds() {
-    return new Set(this.spectators().map((v) => v.identity.id));
-  }
-
-  /** The bench (观众席): the first SPECTATOR_LIMIT spectators. */
-  private audience(list = this.spectators()): AudienceMember[] {
-    return list.slice(0, SPECTATOR_LIMIT).map(({ identity }) => ({
-      key: this.keyOf(identity.id),
-      name: identity.name,
-      avatar: avatarOf(identity),
-      guest: identity.guest,
-    }));
-  }
-
-  /** `vacant` of the state, only when there is one (older clients ignore it). */
-  private vacantField(): Pick<RoomState, "vacant"> {
-    const vacant = this.vacant();
-    return vacant.length ? { vacant } : {};
-  }
-
-  /** The state without `you` (computed once per broadcast). */
-  private sharedState(): Omit<RoomState, "you"> {
-    const d = this.data!;
-    const spectators = this.spectators();
-    return {
-      code: d.code,
-      settings: d.settings,
-      status: d.status,
-      players: this.playerInfos(),
-      spectators: spectators.length,
-      audience: this.audience(spectators),
-      ...this.awayField(),
-      ...(d.status === "playing"
-        ? { turnSince: d.turnSince ?? d.startedAt ?? Date.now() }
-        : {}),
-      ...this.vacantField(),
-      moves: this.game.moves,
-      clocks: d.clocks,
-      result: d.result,
-      reason: d.reason,
-      designs: d.designs,
-      drawOffer: d.drawOffer,
-      rematch: d.rematch,
-      round: d.round,
-      serverTime: Date.now(),
-    };
-  }
-
-  private stateFor(identity: Identity, shared = this.sharedState()): RoomState {
-    const d = this.data!;
-    const side = this.sideOf(identity.id);
-    return {
-      ...shared,
-      // 「计不计入胜率」: to the two players only (G1 phase 3).
-      ...(side && d.status === "ended" && d.counted
-        ? { counted: d.counted }
-        : {}),
-      you: {
-        side: this.sideOf(identity.id),
-        id: this.keyOf(identity.id),
-        host: identity.id === d.hostId,
-        key: this.keyOf(identity.id),
-        ...this.elsewhereField(identity.id),
-      },
-    };
-  }
-
-  private send(ws: WebSocket, msg: ServerMessage) {
-    try {
-      ws.send(JSON.stringify(msg));
-    } catch {
-      // socket already closed
-    }
-  }
-
-  private broadcast(msg: ServerMessage, except?: WebSocket) {
-    const text = JSON.stringify(msg);
-    for (const ws of this.ctx.getWebSockets())
-      if (ws !== except && ws.readyState === WebSocket.OPEN)
-        try {
-          ws.send(text);
-        } catch {
-          // ignore
-        }
-  }
-
-  private broadcastState(except?: WebSocket) {
-    const shared = this.sharedState();
-    for (const ws of this.ctx.getWebSockets()) {
-      if (ws === except || ws.readyState !== WebSocket.OPEN) continue;
-      const { identity } = ws.deserializeAttachment() as Attachment;
-      this.send(ws, { t: "state", state: this.stateFor(identity, shared) });
-    }
-  }
-
-  /**
-   * Someone came or went. Seats changed (someone sat down / got up, the
-   * game started): the full state to everyone. Otherwise only who is here —
-   * players' connection, spectator count and bench — one small message.
-   * (Pollers see either on their next poll.)
-   */
-  private announce(seatsChanged: boolean, except?: WebSocket) {
-    if (!this.data) return;
-    if (seatsChanged) return this.broadcastState(except);
-    const spectators = this.spectators();
-    this.broadcast(
-      {
-        t: "presence",
-        players: this.playerInfos(),
-        spectators: spectators.length,
-        audience: this.audience(spectators),
-        away: awayInfo(this.data),
-      },
-      except
-    );
   }
 
   private reject(
@@ -1539,7 +1173,11 @@ export class GameRoom extends DurableObject<Env> {
   ) {
     conn.send({ t: "error", code, message });
     // Resync the client so it can recover from optimistic updates.
-    if (identity) conn.send({ t: "state", state: this.stateFor(identity) });
+    if (identity)
+      conn.send({
+        t: "state",
+        state: this.audience.stateFor(this.data!, this.game, identity.id),
+      });
   }
 
   private async save() {
@@ -1556,20 +1194,6 @@ export class GameRoom extends DurableObject<Env> {
     await this.ctx.storage.put("room", this.data);
   }
 
-  /** What 「正在对局」 shows of this room now (live-games.ts). */
-  private liveView(): LiveView {
-    const last = this.game.moves.at(-1);
-    return {
-      board: boardText(this.game.board),
-      lastMove: last ? lastMoveText(last.from, last.to) : "",
-      ply: this.game.moves.length,
-      turn: this.game.turn,
-      spectators: this.spectators().length,
-      vacant: this.vacant().length,
-      someoneHere: this.visitors().size > 0,
-    };
-  }
-
   /**
    * Keep the room's 「正在对局」 row (D1 `live_games`) in step, throttled
    * (live-games.ts `planLive`: listing / removal now, key moments every 5 s,
@@ -1581,7 +1205,9 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     if (!d) return false;
     const now = Date.now();
-    const row = forceRemove ? null : liveRow(d, this.liveView(), now);
+    const row = forceRemove
+      ? null
+      : liveRow(d, () => this.audience.liveView(d, this.game), now);
     const plan = planLive(d.live, row, now);
     const before = d.live?.due;
     try {
@@ -1619,6 +1245,7 @@ function parseClientMessage(
   variant: Variant,
   raw: string
 ): ClientMessage | null {
+  if (raw.length > MAX_MESSAGE_BYTES) return null;
   try {
     const parsed = clientMessageSchemaFor(variant).safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : null;

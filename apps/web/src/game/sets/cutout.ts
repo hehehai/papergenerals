@@ -149,24 +149,53 @@ function opaqueBox(c: HTMLCanvasElement) {
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
 
+function paddedBox(c: HTMLCanvasElement, pad: number) {
+  const b = opaqueBox(c);
+  return {
+    x: Math.max(0, b.x - pad),
+    y: Math.max(0, b.y - pad),
+    w: Math.min(c.width, b.w + 2 * pad),
+    h: Math.min(c.height, b.h + 2 * pad),
+  };
+}
+
 function crop(
   src: HTMLCanvasElement,
   b: ReturnType<typeof opaqueBox>,
-  cpu = false
+  tint?: string
 ) {
-  const c = makeCanvas(b.w, b.h, { cpu });
-  c.getContext("2d")!.drawImage(src, -b.x, -b.y);
+  const c = makeCanvas(b.w, b.h);
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(src, -b.x, -b.y);
+  if (tint) {
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, b.w, b.h);
+  }
   return c;
 }
 
-function tinted(src: HTMLCanvasElement, color: string) {
-  const c = makeCanvas(src.width, src.height);
-  const ctx = c.getContext("2d")!;
-  ctx.drawImage(src, 0, 0);
-  ctx.globalCompositeOperation = "source-in";
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, c.width, c.height);
-  return c;
+/** The destination clips all three layers to the same box. No intermediate
+ * crops; CPU canvases throughout for thumbnails, just the scan for 3D. */
+function renderFront(
+  def: CharacterSetDef,
+  type: SetPieceType,
+  side: Side,
+  cpu: boolean,
+  scale = PX
+) {
+  const draw = (mode: "art" | "sil", grow = 0, color = "#000", scan = cpu) =>
+    render(def, type, side, mode, grow, color, scan, scale);
+  const outer = draw("sil", 2 * (BORDER + OUTLINE), CUT_INK, true);
+  const inner = draw("sil", 2 * BORDER, PAPER_WHITE);
+  const art = draw("art");
+  const b = paddedBox(outer, 2);
+  const front = makeCanvas(b.w, b.h, { cpu });
+  const ctx = front.getContext("2d")!;
+  ctx.drawImage(outer, -b.x, -b.y);
+  ctx.drawImage(inner, -b.x, -b.y);
+  ctx.drawImage(art, -b.x, -b.y);
+  return { front, b, outer, inner, art };
 }
 
 export interface CharacterCutout extends PaperCutout {
@@ -191,42 +220,14 @@ export function characterCutout(
   const hit = cache.get(key);
   if (hit) return hit;
   const box = def.box ?? DEFAULT_BOX;
-  const outer = render(
-    def,
-    type,
-    side,
-    "sil",
-    2 * (BORDER + OUTLINE),
-    CUT_INK,
-    true
-  );
-  const inner = render(def, type, side, "sil", 2 * BORDER, PAPER_WHITE);
-  const art = render(def, type, side, "art");
-  const pad = 2;
-  const b0 = opaqueBox(outer);
-  const b = {
-    x: Math.max(0, b0.x - pad),
-    y: Math.max(0, b0.y - pad),
-    w: Math.min(outer.width, b0.w + 2 * pad),
-    h: Math.min(outer.height, b0.h + 2 * pad),
-  };
-  const o = crop(outer, b);
-  const i = crop(inner, b);
-  const a = crop(art, b);
-  const { width: w, height: h } = o;
-
-  const front = makeCanvas(w, h);
-  const fctx = front.getContext("2d")!;
-  fctx.drawImage(o, 0, 0);
-  fctx.drawImage(i, 0, 0);
-  fctx.drawImage(a, 0, 0);
-
+  const { front, b, outer, inner, art } = renderFront(def, type, side, false);
+  const { w, h } = b;
   const back = makeCanvas(w, h);
   const bctx = back.getContext("2d")!;
   bctx.translate(w, 0);
   bctx.scale(-1, 1);
-  bctx.drawImage(o, 0, 0);
-  bctx.drawImage(tinted(i, PAPER_BACK), 0, 0);
+  bctx.drawImage(outer, -b.x, -b.y);
+  bctx.drawImage(crop(inner, b, PAPER_BACK), 0, 0);
   bctx.setTransform(1, 0, 0, 1, 0, 0);
   bctx.globalCompositeOperation = "source-atop";
   bctx.strokeStyle = "rgba(140,120,90,0.14)";
@@ -238,7 +239,7 @@ export function characterCutout(
     bctx.stroke();
   }
 
-  const edge = tinted(o, PAPER_EDGE);
+  const edge = crop(outer, b, PAPER_EDGE);
 
   // box px → mockup units → drawing-canvas coords (y up)
   const ux = (px: number) => box.x0 + px / PX;
@@ -249,7 +250,7 @@ export function characterCutout(
     y0: FEET - uy(b.y + b.h) * UNIT,
     y1: FEET - uy(b.y) * UNIT,
   };
-  const out: CharacterCutout = { front, back, edge, region, art: a };
+  const out: CharacterCutout = { front, back, edge, region, art: crop(art, b) };
   cache.set(key, out);
   return out;
 }
@@ -270,23 +271,7 @@ function characterPicture(
     PX,
     (4 * px) / Math.max(box.x1 - box.x0, box.y1 - box.y0)
   );
-  const draw = (mode: "art" | "sil", grow = 0, color = "#000") =>
-    render(def, type, side, mode, grow, color, true, scale);
-  const outer = draw("sil", 2 * (BORDER + OUTLINE), CUT_INK);
-  const inner = draw("sil", 2 * BORDER, PAPER_WHITE);
-  const art = draw("art");
-  const pad = 2;
-  const b0 = opaqueBox(outer);
-  const b = {
-    x: Math.max(0, b0.x - pad),
-    y: Math.max(0, b0.y - pad),
-    w: Math.min(outer.width, b0.w + 2 * pad),
-    h: Math.min(outer.height, b0.h + 2 * pad),
-  };
-  const front = crop(outer, b, true);
-  const fctx = front.getContext("2d")!;
-  fctx.drawImage(crop(inner, b, true), 0, 0);
-  fctx.drawImage(crop(art, b, true), 0, 0);
+  const { front } = renderFront(def, type, side, true, scale);
   const k = Math.min(1, px / Math.max(front.width, front.height));
   if (k === 1) return front;
   const out = cpuCanvas(front.width * k, front.height * k);
@@ -338,14 +323,7 @@ export function characterLineArt(
   const box = def.box ?? DEFAULT_BOX;
   const scale = px / Math.max(box.x1 - box.x0, box.y1 - box.y0);
   const lines = render(def, type, side, "line", 0, "#000", true, scale);
-  const b0 = opaqueBox(lines);
-  const pad = Math.round(scale * 2);
-  const b = {
-    x: Math.max(0, b0.x - pad),
-    y: Math.max(0, b0.y - pad),
-    w: Math.min(lines.width, b0.w + 2 * pad),
-    h: Math.min(lines.height, b0.h + 2 * pad),
-  };
+  const b = paddedBox(lines, Math.round(scale * 2));
   const out = makeCanvas(b.w, b.h, { cpu: true });
   const ctx = out.getContext("2d")!;
   ctx.fillStyle = "#ffffff";

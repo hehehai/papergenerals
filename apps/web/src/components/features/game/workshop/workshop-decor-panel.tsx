@@ -30,6 +30,7 @@ import {
   stickerCategoryOf,
   stickerIdsOf,
 } from "@/game/stickers";
+import { useStickerThumbs } from "@/game/stickers/use-sticker-thumbs";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { seasonalThemes, withSeasonalFirst } from "@/game/stickers/holidays";
 import { DECOR_THEMES, type DecorTheme } from "@/game/stickers/themes";
@@ -61,8 +62,6 @@ export interface DecorControlsProps {
   stickers: Sticker[];
   armed: StickerId | null;
   onArm: (id: StickerId | null) => void;
-  /** Palette thumbnail of a sticker, null while it is being drawn. */
-  thumbOf: (id: StickerId) => string | null;
   selected: Sticker | null;
   onPatch: (patch: Partial<Sticker>) => void;
   onRemove: () => void;
@@ -84,7 +83,6 @@ export function DecorControls({
   stickers,
   armed,
   onArm,
-  thumbOf,
   selected: sel,
   onPatch,
   onRemove,
@@ -124,6 +122,8 @@ export function DecorControls({
   }
   const cat =
     STICKER_CATEGORIES.find((c) => c.id === tab) ?? STICKER_CATEGORIES[0];
+  const ids = stickerIdsOf(cat);
+  const thumbOf = useStickerThumbs(ids);
   // 应节: a holiday near today puts its theme first, with a badge (the
   // workshop renders on the client only, so `new Date()` is the device's).
   const [seasonal] = useState(() => seasonalThemes());
@@ -220,7 +220,8 @@ export function DecorControls({
           role="tabpanel"
           aria-label={text.category(cat.id)}
         >
-          {stickerIdsOf(cat).map((id) => {
+          {ids.map((id) => {
+            const thumb = thumbOf(id);
             const on = armed === id;
             return (
               <button
@@ -239,9 +240,9 @@ export function DecorControls({
                   stroke={on ? "#e0572e" : "#4a4558"}
                   strokeWidth={on ? 2.4 : 1.3}
                 />
-                {thumbOf(id) && (
+                {thumb && (
                   <img
-                    src={thumbOf(id)!}
+                    src={thumb}
                     alt=""
                     className="size-full object-contain"
                     draggable={false}

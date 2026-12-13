@@ -8,7 +8,6 @@ import {
   aiArtOf,
   BUILTIN_SETS,
   type BuiltinArtId,
-  type BuiltinSetId,
   builtinArtOf,
   drawingDisplayOf,
   paperArtOf,
@@ -40,7 +39,6 @@ import {
   SET_CATEGORIES,
 } from "@/game/sets";
 import { usePieceSetText } from "@/game/sets/set-text";
-import { cn } from "@/lib/utils";
 import { PieceCharacter } from "../common/piece-character";
 import { SlotMark } from "../common/slot-mark";
 
@@ -76,14 +74,6 @@ function useStarterSets() {
               ),
       })),
     [names, c]
-  );
-}
-
-/** Which built-in set the designs are exactly (pieces only), if any. */
-function builtinSetIdOf(designs: PieceSetDesigns): BuiltinSetId | null {
-  const key = JSON.stringify(designs.pieces);
-  return (
-    BUILTIN_SETS.find((s) => JSON.stringify(s.set.pieces) === key)?.id ?? null
   );
 }
 
@@ -212,7 +202,17 @@ export function SetGallery({
    */
   onPick: (pieces: PieceSetDesigns["pieces"], sounds?: PieceSounds) => void;
 }) {
-  const current = builtinSetIdOf(designs);
+  // Build the comparison keys once per gallery, not on each sticker drag.
+  const [setKeys] = useState(
+    () =>
+      new Map(
+        BUILTIN_SETS.map(({ id, set }) => [JSON.stringify(set.pieces), id])
+      )
+  );
+  const current = useMemo(
+    () => setKeys.get(JSON.stringify(designs.pieces)) ?? null,
+    [setKeys, designs.pieces]
+  );
   const { gallery: c } = useIntlayer("workshop");
   const names = usePieceSetText();
   const starters = useStarterSets();
@@ -407,9 +407,7 @@ function CharacterPicker({
             data-set={id}
             title={`${names.setName(id)} · ${name}`}
             onClick={() => onPick(id)}
-            className={cn(
-              "dd-focus relative isolate flex min-w-0 flex-col items-center px-1 pt-1 pb-0.5 transition-transform hover:-rotate-2"
-            )}
+            className="dd-focus relative isolate flex min-w-0 flex-col items-center px-1 pt-1 pb-0.5 transition-transform hover:-rotate-2"
           >
             <RoughBox
               bg={on ? "#fde6d4" : "#fffdf6"}
