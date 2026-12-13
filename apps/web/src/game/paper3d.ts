@@ -13,12 +13,9 @@ import type {
 import * as THREE from "three";
 import { cpuCanvas } from "./canvas";
 import { CUT_INK, PAPER_BACK, type PaperCutout } from "./cutout";
-import {
-  loadPaperCutout,
-  onCutoutEvicted,
-  peekPaperCutout,
-  WORK,
-} from "./paper-cutout";
+import { ArtCache } from "./art-cache";
+import { FigureCache } from "./figure-cache";
+import { WORK } from "./paper-cutout";
 import { characterCutout } from "./sets/cutout";
 import { getLoadedSet, loadSet } from "./sets";
 import { sketchCutout, sketchKey } from "./sketch-cutout";
@@ -35,8 +32,7 @@ const MAX_W = 1.35;
 
 export type { PaperCutout };
 
-export interface PaperAsset {
-  cutout: PaperCutout;
+interface PaperAsset {
   front: THREE.MeshBasicMaterial;
   back: THREE.MeshBasicMaterial;
   edge: THREE.MeshBasicMaterial;
@@ -50,11 +46,10 @@ function texture(c: HTMLCanvasElement) {
   return t;
 }
 
-export function assetFromCutout(cutout: PaperCutout): PaperAsset {
+function assetFromCutout(cutout: PaperCutout): PaperAsset {
   const frontMap = texture(cutout.front);
   const shape = { alphaTest: 0.5, alphaToCoverage: true };
   return {
-    cutout,
     front: new THREE.MeshBasicMaterial({ map: frontMap, ...shape }),
     back: new THREE.MeshBasicMaterial({
       map: texture(cutout.back),
@@ -73,95 +68,36 @@ export function assetFromCutout(cutout: PaperCutout): PaperAsset {
   };
 }
 
-const builtins = new Map<string, PaperAsset>();
-
-/**
- * A built-in character (森林套装, 海洋派对…) as a paper standee asset: drawn
- * on the client, synchronously, once per art id + piece type + side; the 32
- * pieces of a game share 14 of them. Null while the set's chunk is not
- * loaded yet (see `ensureSetsLoaded` / `loadBuiltinPaperArt`).
- */
+/** The 2D and 3D views share the same cache of full-resolution canvases. */
 export function builtinPaperArt(
   art: BuiltinPieceArt,
   type: SetPieceType,
   side: Side
-): PaperAsset | null {
-  const key = `${art.id}|${type}|${side}`;
-  let asset = builtins.get(key);
-  if (!asset) {
-    const def = getLoadedSet(art.id);
-    if (!def) return null;
-    asset = assetFromCutout(characterCutout(def, type, side));
-    builtins.set(key, asset);
-  }
-  return asset;
+): PaperCutout | null {
+  const def = getLoadedSet(art.id);
+  return def ? characterCutout(def, type, side) : null;
 }
 
-/** Load the character's set chunk, then build its standee asset. */
 export async function loadBuiltinPaperArt(
   art: BuiltinPieceArt,
   type: SetPieceType,
   side: Side
-): Promise<PaperAsset> {
-  await loadSet(art.id);
-  return builtinPaperArt(art, type, side)!;
+) {
+  return characterCutout(await loadSet(art.id), type, side);
 }
 
-const sketches = new Map<string, PaperAsset>();
-/** Drawings change all the time in the workshop: keep the last few only. */
-const SKETCH_CACHE = 32;
+const sketches = new ArtCache<PaperCutout>(32);
 
-function disposeAsset(a: PaperAsset) {
-  for (const m of [a.front, a.back, a.edge, a.depth]) {
-    m.map?.dispose();
-    m.dispose();
-  }
-}
-
-/** Is a drawing's standee asset ready (no cut-out work to do)? */
 export const hasSketchPaperArt = (strokes: Stroke[], side: Side) =>
   sketches.has(sketchKey(strokes, side));
 
-/**
- * A drawing as a paper standee asset (纸片, `display: "sketch"`): cut out
- * synchronously on the client, cached per strokes + side (the least recently
- * used ones are disposed once there are many — three.js re-uploads a
- * disposed texture if it is still shown somewhere).
- */
-export function sketchPaperArt(strokes: Stroke[], side: Side): PaperAsset {
+export function sketchPaperArt(strokes: Stroke[], side: Side) {
   const key = sketchKey(strokes, side);
-  let asset = sketches.get(key);
-  if (asset) sketches.delete(key);
-  else asset = assetFromCutout(sketchCutout(strokes, side));
-  sketches.set(key, asset);
-  if (sketches.size > SKETCH_CACHE) {
-    const [oldKey, old] = sketches.entries().next().value!;
-    sketches.delete(oldKey);
-    disposeAsset(old);
-  }
-  return asset;
-}
-
-// Shogi and URL art share their cutouts with the 2D views. Only create
-// GPU resources when the renderer needs them, once per cached cutout.
-const assets = new WeakMap<PaperCutout, PaperAsset>();
-export function cachedPaperAsset(cutout: PaperCutout) {
-  const hit = assets.get(cutout);
+  const hit = sketches.get(key);
   if (hit) return hit;
-  const asset = assetFromCutout(cutout);
-  assets.set(cutout, asset);
-  onCutoutEvicted.set(cutout, () => disposeAsset(asset));
-  return asset;
-}
-
-/** Already processed art (no flash of the fallback when rebuilding). */
-export function peekPaperArt(url: string) {
-  const cutout = peekPaperCutout(url);
-  return cutout && cachedPaperAsset(cutout);
-}
-
-export function loadPaperArt(url: string): Promise<PaperAsset> {
-  return loadPaperCutout(url).then(cachedPaperAsset);
+  const cutout = sketchCutout(strokes, side);
+  sketches.set(key, cutout);
+  return cutout;
 }
 
 // ---------------------------------------------------------------- 3D standee
@@ -171,11 +107,11 @@ export function loadPaperArt(url: string): Promise<PaperAsset> {
  * coordinates, since the picture was made from the drawing) map onto the
  * standee: world = ((x - cx) * k, (y - minY) * k). Stickers use it too.
  */
-export function paperFrame(asset: PaperAsset, height = MAX_H) {
-  const { x0, x1, y0, y1 } = asset.cutout.region;
+export function paperFrame(cutout: PaperCutout, height = MAX_H) {
+  const { x0, x1, y0, y1 } = cutout.region;
   const w = x1 - x0;
   const h = y1 - y0;
-  const fixed = asset.cutout.scale;
+  const fixed = cutout.scale;
   if (fixed) {
     // sized by the cut-out itself (drawings), still within the limits
     const k = Math.min(fixed, MAX_H / h, MAX_W / w) * (height / MAX_H);
@@ -188,16 +124,39 @@ export function paperFrame(asset: PaperAsset, height = MAX_H) {
   return { cx: (x0 + x1) / 2, minY: y0 + 2 / WORK, k };
 }
 
-const unitPlane = new THREE.PlaneGeometry(1, 1);
-unitPlane.translate(0, 0.5, 0);
-unitPlane.userData.shared = true;
+export class PaperResources {
+  readonly unitPlane = new THREE.PlaneGeometry(1, 1);
+  readonly edgeLayers = paperEdgeGeometry(CARD_THICKNESS);
+  readonly cards: FigureCache<PaperCutout, PaperAsset>;
+  private stand?: THREE.MeshBasicMaterial;
 
-const edgeLayers = paperEdgeGeometry(CARD_THICKNESS);
-edgeLayers.userData.shared = true;
+  constructor(limit: number) {
+    this.unitPlane.translate(0, 0.5, 0);
+    this.unitPlane.userData.shared = this.edgeLayers.userData.shared = true;
+    this.cards = new FigureCache(limit, assetFromCutout, (a) => {
+      // The depth material borrows the front map.
+      for (const m of [a.front, a.back, a.edge]) {
+        m.map?.dispose();
+        m.dispose();
+      }
+      a.depth.dispose();
+    });
+  }
 
-let standMaterial: THREE.MeshBasicMaterial | null = null;
-function standMat() {
-  if (standMaterial) return standMaterial;
+  standMat() {
+    return (this.stand ??= makeStandMaterial());
+  }
+
+  dispose() {
+    this.cards.dispose();
+    this.unitPlane.dispose();
+    this.edgeLayers.dispose();
+    this.stand?.map?.dispose();
+    this.stand?.dispose();
+  }
+}
+
+function makeStandMaterial() {
   const c = cpuCanvas(64, 128);
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = CUT_INK;
@@ -216,12 +175,11 @@ function standMat() {
   ctx.lineTo(7, 122);
   ctx.closePath();
   ctx.fill();
-  standMaterial = new THREE.MeshBasicMaterial({
+  return new THREE.MeshBasicMaterial({
     map: texture(c),
     side: THREE.DoubleSide,
     alphaTest: 0.5,
   });
-  return standMaterial;
 }
 
 const eyeLocal = new THREE.Vector3();
@@ -229,14 +187,17 @@ const inverseWorld = new THREE.Matrix4();
 
 /** The paper card standing at the origin, its bottom on y = 0, facing +z. */
 export function buildPaperStandee(
-  asset: PaperAsset,
+  assets: PaperResources,
+  cutout: PaperCutout,
   height = MAX_H,
   eye?: THREE.Vector3
 ) {
   const group = new THREE.Group();
   group.name = "paper";
-  const { x0, x1, y0, y1 } = asset.cutout.region;
-  const { cx, minY, k } = paperFrame(asset, height);
+  const asset = assets.cards.borrow(cutout, group);
+  const { unitPlane, edgeLayers } = assets;
+  const { x0, x1, y0, y1 } = cutout.region;
+  const { cx, minY, k } = paperFrame(cutout, height);
   const w = (x1 - x0) * k;
   const h = (y1 - y0) * k;
   const card = new THREE.Group();
@@ -273,7 +234,7 @@ export function buildPaperStandee(
   // (its foot on the disc, leaning forward until its top meets the card)
   const sh = Math.min(0.45, h * 0.42);
   const lean = 0.38;
-  const stand = new THREE.Mesh(unitPlane, standMat());
+  const stand = new THREE.Mesh(unitPlane, assets.standMat());
   stand.scale.set(Math.min(0.32, w * 0.4), sh, 1);
   stand.rotation.x = lean;
   stand.position.set(0, 0, -t / 2 - sh * Math.sin(lean));

@@ -275,5 +275,14 @@ export class BoardOverlay {
   dispose() {
     this.overlay.material.map?.dispose();
     this.glow.material.map?.dispose();
+    this.canvas.width = 0;
+    for (const layer of [
+      this.trail,
+      this.hint,
+      this.check,
+      this.marks,
+      this.pulse,
+    ])
+      layer.canvas.width = 0;
   }
 }

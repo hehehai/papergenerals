@@ -12,6 +12,7 @@
  */
 import { type Side, type Sticker, type StickerId } from "@papergenerals/game";
 import { setSeed, sideColor } from "../art";
+import { ArtCache } from "../art-cache";
 import { cpuCanvas } from "../canvas";
 import accessory from "./cat-accessory";
 import face from "./cat-face";
@@ -121,7 +122,7 @@ export interface StickerCanvases {
   back: HTMLCanvasElement;
 }
 
-const cache = new Map<string, StickerCanvases>();
+const cache = new ArtCache<StickerCanvases>(32);
 
 export function stickerCanvases(id: StickerId, color: string): StickerCanvases {
   const key = `${id}|${color}`;

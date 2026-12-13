@@ -14,27 +14,25 @@ import {
   type PieceType,
   type SetPieceType,
   type Side,
-  type Sticker,
   stickersOf,
   type Variant,
 } from "@papergenerals/game";
 import * as THREE from "three";
 import {
+  WireResources,
   buildFigure,
   disposeFigure,
   figureFrame,
   type FigureOptions,
 } from "./figure3d";
 import {
-  cachedPaperAsset,
+  PaperResources,
   buildPaperStandee,
   builtinPaperArt,
   loadBuiltinPaperArt,
   CARD_THICKNESS,
-  loadPaperArt,
-  type PaperAsset,
+  type PaperCutout,
   paperFrame,
-  peekPaperArt,
   sketchPaperArt,
 } from "./paper3d";
 import {
@@ -43,17 +41,54 @@ import {
   promotedCrownLayers,
   shogiBaseOf,
 } from "./shogi-stickers";
-import { STICKER_SIZE, stickerCanvases, stickerColor } from "./stickers";
-
-const plane = new THREE.PlaneGeometry(1, 1);
-plane.userData.shared = true;
+import { FigureCache } from "./figure-cache";
+import { loadPaperCutout, peekPaperCutout } from "./paper-cutout";
+import {
+  STICKER_SIZE,
+  stickerCanvases,
+  stickerColor,
+  type StickerCanvases,
+} from "./stickers";
 
 interface StickerMaterials {
   front: THREE.MeshBasicMaterial;
   back: THREE.MeshBasicMaterial;
   depth: THREE.MeshDepthMaterial;
 }
-const materials = new Map<string, StickerMaterials>();
+
+/** One renderer owns one set of reusable GPU resources. A board keeps enough
+ * cards warm for all three opening positions; the workshop only shows one. */
+export class PieceResources extends WireResources {
+  readonly plane = new THREE.PlaneGeometry(1, 1);
+  readonly paper: PaperResources;
+  readonly stickers: FigureCache<StickerCanvases, StickerMaterials>;
+  crown?: Pick<StickerMaterials, "front" | "back">;
+
+  constructor(preview = false) {
+    super();
+    this.plane.userData.shared = true;
+    this.paper = new PaperResources(preview ? 8 : 40);
+    this.stickers = new FigureCache(preview ? 8 : 32, stickerMaterials, (m) => {
+      disposeFaces(m);
+      m.depth.dispose();
+    });
+  }
+
+  override dispose() {
+    super.dispose();
+    this.plane.dispose();
+    this.paper.dispose();
+    this.stickers.dispose();
+    if (this.crown) disposeFaces(this.crown);
+  }
+}
+
+function disposeFaces(m: Pick<StickerMaterials, "front" | "back">) {
+  for (const face of [m.front, m.back]) {
+    face.map?.dispose();
+    face.dispose();
+  }
+}
 
 function texture(canvas: HTMLCanvasElement) {
   const t = new THREE.CanvasTexture(canvas);
@@ -62,12 +97,11 @@ function texture(canvas: HTMLCanvasElement) {
   return t;
 }
 
-let crown: Pick<StickerMaterials, "front" | "back"> | undefined;
 /** Static golden topper for promoted custom Shogi pieces. */
-function buildPromotedCrownBadge(height: number) {
-  if (!crown) {
+function buildPromotedCrownBadge(assets: PieceResources, height: number) {
+  if (!assets.crown) {
     const { front, back } = promotedCrownLayers();
-    crown = {
+    assets.crown = {
       front: new THREE.MeshBasicMaterial({
         map: texture(front),
         alphaTest: 0.4,
@@ -75,6 +109,7 @@ function buildPromotedCrownBadge(height: number) {
       back: new THREE.MeshBasicMaterial({ map: texture(back), alphaTest: 0.4 }),
     };
   }
+  const { crown, plane } = assets;
   const g = new THREE.Group();
   g.name = "shogi-promoted-crown";
   const front = new THREE.Mesh(plane, crown.front);
@@ -88,25 +123,17 @@ function buildPromotedCrownBadge(height: number) {
   return g;
 }
 
-function stickerMaterials(s: Sticker, side: Side): StickerMaterials {
-  const color = stickerColor(s, side);
-  const key = `${s.id}|${color}`;
-  let m = materials.get(key);
-  if (!m) {
-    const { front, back } = stickerCanvases(s.id, color);
-    const frontMap = texture(front);
-    m = {
-      front: new THREE.MeshBasicMaterial({ map: frontMap, alphaTest: 0.5 }),
-      back: new THREE.MeshBasicMaterial({ map: texture(back), alphaTest: 0.5 }),
-      depth: new THREE.MeshDepthMaterial({
-        depthPacking: THREE.RGBADepthPacking,
-        map: frontMap,
-        alphaTest: 0.5,
-      }),
-    };
-    materials.set(key, m);
-  }
-  return m;
+function stickerMaterials({ front, back }: StickerCanvases): StickerMaterials {
+  const frontMap = texture(front);
+  return {
+    front: new THREE.MeshBasicMaterial({ map: frontMap, alphaTest: 0.5 }),
+    back: new THREE.MeshBasicMaterial({ map: texture(back), alphaTest: 0.5 }),
+    depth: new THREE.MeshDepthMaterial({
+      depthPacking: THREE.RGBADepthPacking,
+      map: frontMap,
+      alphaTest: 0.5,
+    }),
+  };
 }
 
 /** World thickness of a sticker (gap between its front and back faces). */
@@ -121,6 +148,7 @@ export interface StickerFrame {
 }
 
 export function buildStickers(
+  assets: PieceResources,
   design: PieceDesign,
   side: Side,
   height = 1.2,
@@ -139,8 +167,12 @@ export function buildStickers(
   // from the board camera, so they are drawn a bit larger.
   const boost = !frame && !hasDrawing(design) ? 1.6 : 1;
   stickers.forEach((s, i) => {
-    const m = stickerMaterials(s, side);
     const g = new THREE.Group();
+    const m = assets.stickers.borrow(
+      stickerCanvases(s.id, stickerColor(s, side)),
+      g
+    );
+    const { plane } = assets;
     const front = new THREE.Mesh(plane, m.front);
     front.castShadow = true;
     front.customDepthMaterial = m.depth;
@@ -162,15 +194,16 @@ export function buildStickers(
 }
 
 function buildWireFigure(
+  assets: PieceResources,
   design: PieceDesign,
   side: Side,
   options: FigureOptions
 ): THREE.Group {
   const group = hasDrawing(design)
-    ? buildFigure(design, side, options)
+    ? buildFigure(assets, design, side, options)
     : new THREE.Group();
   if (stickersOf(design).length)
-    group.add(buildStickers(design, side, options.height ?? 1.2));
+    group.add(buildStickers(assets, design, side, options.height ?? 1.2));
   return group;
 }
 
@@ -183,8 +216,9 @@ const STANDEE_BACK = 0.17;
 const BUILTIN_SCALE = 1.1;
 
 function fillPaper(
+  assets: PieceResources,
   group: THREE.Group,
-  asset: PaperAsset,
+  asset: PaperCutout,
   design: PieceDesign,
   side: Side,
   height: number,
@@ -192,11 +226,11 @@ function fillPaper(
 ) {
   const card = new THREE.Group();
   card.position.z = (-STANDEE_BACK * height) / 1.2;
-  card.add(buildPaperStandee(asset, height, eye));
+  card.add(buildPaperStandee(assets.paper, asset, height, eye));
   if (stickersOf(design).length) {
     const f = paperFrame(asset, height);
     card.add(
-      buildStickers(design, side, height, {
+      buildStickers(assets, design, side, height, {
         ...f,
         z0: (CARD_THICKNESS * height) / 1.2 / 2 + 0.006,
       })
@@ -230,6 +264,7 @@ export interface PieceFigureOptions extends FigureOptions {
  * inherit the group's `userData.pid` (board picking).
  */
 export function buildPieceFigure(
+  assets: PieceResources,
   design: PieceDesign,
   side: Side,
   options: PieceFigureOptions = {}
@@ -242,27 +277,28 @@ export function buildPieceFigure(
   group.name = "piece-figure";
   /** Attach a static golden crown topper on promoted custom Shogi pieces. */
   const withPromotedCrown = (g: THREE.Group) => {
-    if (shogiPromoted) g.add(buildPromotedCrownBadge(height));
+    if (shogiPromoted) g.add(buildPromotedCrownBadge(assets, height));
     return g;
   };
   /** The drawing cut out as a paper standee (wire if that ever fails). */
   const buildSketch = (into: THREE.Group) => {
     try {
       const asset = sketchPaperArt(design.strokes, side);
-      fillPaper(into, asset, design, side, height, eye);
+      fillPaper(assets, into, asset, design, side, height, eye);
       return into;
     } catch (error) {
       console.warn("[paper] drawing cut-out failed, showing wire", error);
-      return buildWireFigure(design, side, options);
+      return buildWireFigure(assets, design, side, options);
     }
   };
   if (pieceLookOf(design) === "sketch")
     return withPromotedCrown(buildSketch(group));
   const art = paperArtOf(design);
-  if (!art) return withPromotedCrown(buildWireFigure(design, side, options));
+  if (!art)
+    return withPromotedCrown(buildWireFigure(assets, design, side, options));
   // A late picture still belongs to this group only if it wasn't disposed.
   const fillWhenReady = (
-    load: Promise<PaperAsset>,
+    load: Promise<PaperCutout>,
     paperHeight: number,
     fallback?: THREE.Group
   ) => {
@@ -273,7 +309,7 @@ export function buildPieceFigure(
           group.remove(fallback);
           disposeFigure(fallback);
         }
-        fillPaper(group, asset, design, side, paperHeight, eye);
+        fillPaper(assets, group, asset, design, side, paperHeight, eye);
         const pid = group.userData.pid;
         if (pid !== undefined)
           group.traverse((o) => {
@@ -300,19 +336,14 @@ export function buildPieceFigure(
   ) {
     const shogiHeight = shogiPromoted ? height * 1.12 : height;
     const ready = peekShogiStickerCutout(rawType, side);
-    if (ready)
-      fillPaper(group, cachedPaperAsset(ready), design, side, shogiHeight, eye);
-    else
-      fillWhenReady(
-        loadShogiStickerCutout(rawType, side).then(cachedPaperAsset),
-        shogiHeight
-      );
+    if (ready) fillPaper(assets, group, ready, design, side, shogiHeight, eye);
+    else fillWhenReady(loadShogiStickerCutout(rawType, side), shogiHeight);
     return group;
   }
   // while the picture loads: the drawing in its own style
   const buildFallback = () =>
     !hasDrawing(design) || drawingDisplayOf(design) === "wire"
-      ? buildWireFigure(design, side, options)
+      ? buildWireFigure(assets, design, side, options)
       : buildSketch(new THREE.Group());
   const builtin = art.kind === "builtin";
   if (builtin && !options.type) return withPromotedCrown(buildFallback());
@@ -320,17 +351,17 @@ export function buildPieceFigure(
   const paperHeight = builtin ? height * BUILTIN_SCALE : height;
   const ready = builtin
     ? builtinPaperArt(art, options.type!, side)
-    : peekPaperArt(aiArtUrlOf(art, side));
+    : peekPaperCutout(aiArtUrlOf(art, side));
   if (ready) {
-    fillPaper(group, ready, design, side, paperHeight, eye);
+    fillPaper(assets, group, ready, design, side, paperHeight, eye);
     return withPromotedCrown(group);
   }
   const fallback = buildFallback();
   group.add(fallback);
-  if (shogiPromoted) group.add(buildPromotedCrownBadge(height));
+  if (shogiPromoted) group.add(buildPromotedCrownBadge(assets, height));
   const load = builtin
     ? loadBuiltinPaperArt(art, options.type!, side)
-    : loadPaperArt(aiArtUrlOf(art, side));
+    : loadPaperCutout(aiArtUrlOf(art, side));
   fillWhenReady(load, paperHeight, fallback);
   return group;
 }

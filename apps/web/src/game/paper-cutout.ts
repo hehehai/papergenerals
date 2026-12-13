@@ -5,6 +5,7 @@ import {
   type SetPieceType,
   type Side,
 } from "@papergenerals/game";
+import { ArtCache } from "./art-cache";
 import { cpuCanvas } from "./canvas";
 import {
   cutoutLayers,
@@ -239,11 +240,9 @@ function loadImage(url: string) {
   });
 }
 
-// One URL cache for both renderers. The 3D side can release its materials
-// on eviction, even when the next load comes from a 2D-only view.
-const cutouts = new Map<string, PaperCutout>();
+// One URL cache shared with the workshop. Three owns its GPU pool separately.
+const cutouts = new ArtCache<PaperCutout>(48);
 const pending = new Map<string, Promise<PaperCutout>>();
-export const onCutoutEvicted = new WeakMap<PaperCutout, () => void>();
 
 export function peekPaperCutout(url: string) {
   return cutouts.get(url) ?? null;
@@ -260,11 +259,6 @@ export function loadPaperCutout(url: string): Promise<PaperCutout> {
       .then((img) => {
         const cutout = makeCutout(img, custom);
         cutouts.set(url, cutout);
-        if (cutouts.size > 48) {
-          const [oldKey, old] = cutouts.entries().next().value!;
-          cutouts.delete(oldKey);
-          onCutoutEvicted.get(old)?.();
-        }
         return cutout;
       })
       .finally(() => pending.delete(url));

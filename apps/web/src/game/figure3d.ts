@@ -2,12 +2,11 @@
 import type { PieceDesign, Side } from "@papergenerals/game";
 import * as THREE from "three";
 import { sideColor } from "./art";
+import { releaseArt } from "./figure-cache";
 import { CLASSIC_DISC_TOP } from "./draw-strokes";
 
-let toonGradient: THREE.DataTexture | null = null;
 function gradientMap() {
-  if (toonGradient) return toonGradient;
-  toonGradient = new THREE.DataTexture(
+  const toonGradient = new THREE.DataTexture(
     new Uint8Array([90, 170, 255]),
     3,
     1,
@@ -19,20 +18,39 @@ function gradientMap() {
   return toonGradient;
 }
 
-const toonCache = new Map<string, THREE.MeshToonMaterial>();
-function toonMaterial(color: string) {
-  let m = toonCache.get(color);
-  if (!m) {
-    m = new THREE.MeshToonMaterial({ color, gradientMap: gradientMap() });
-    toonCache.set(color, m);
-  }
-  return m;
+export function inkOutline() {
+  const material = new THREE.MeshBasicMaterial({
+    color: 0x2b2420,
+    side: THREE.BackSide,
+  });
+  material.userData.shared = true;
+  return material;
 }
-export const inkOutlineMaterial = new THREE.MeshBasicMaterial({
-  color: 0x2b2420,
-  side: THREE.BackSide,
-});
-inkOutlineMaterial.userData.shared = true;
+
+export class WireResources {
+  readonly outline = inkOutline();
+  private gradient?: THREE.DataTexture;
+  private colors = new Map<string, THREE.MeshToonMaterial>();
+
+  toon(color: string) {
+    let m = this.colors.get(color);
+    if (!m) {
+      m = new THREE.MeshToonMaterial({
+        color,
+        gradientMap: (this.gradient ??= gradientMap()),
+      });
+      this.colors.set(color, m);
+    }
+    return m;
+  }
+
+  dispose() {
+    this.outline.dispose();
+    this.gradient?.dispose();
+    for (const material of this.colors.values()) material.dispose();
+    this.colors.clear();
+  }
+}
 
 export interface FigureOptions {
   /** World height that the full drawing canvas (0..1) maps to. */
@@ -66,6 +84,7 @@ export function figureFrame(design: Pick<PieceDesign, "strokes">) {
 }
 
 export function buildFigure(
+  assets: WireResources,
   design: PieceDesign,
   side: Side,
   { height = 1.2, thickness = 0.026, depth = 0.16 }: FigureOptions = {}
@@ -102,22 +121,22 @@ export function buildFigure(
     const color = s.color === "auto" ? sideColor(side) : s.color;
     const tube = new THREE.Mesh(
       new THREE.TubeGeometry(curve, segs, r, 7, closed),
-      toonMaterial(color)
+      assets.toon(color)
     );
     const outline = new THREE.Mesh(
       new THREE.TubeGeometry(curve, segs, r * 1.75, 6, closed),
-      inkOutlineMaterial
+      assets.outline
     );
     group.add(outline, tube);
     if (!closed)
       for (const p of [clean[0]!, clean[clean.length - 1]!]) {
         const cap = new THREE.Mesh(
           new THREE.SphereGeometry(r * 1.4, 8, 6),
-          inkOutlineMaterial
+          assets.outline
         );
         const capIn = new THREE.Mesh(
           new THREE.SphereGeometry(r, 8, 6),
-          toonMaterial(color)
+          assets.toon(color)
         );
         cap.position.copy(p);
         capIn.position.copy(p);
@@ -134,6 +153,7 @@ export function disposeFigure(group: THREE.Object3D) {
   // Async builders (paper standees) check this before filling the group in.
   group.userData.disposed = true;
   group.traverse((o) => {
+    releaseArt(o);
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh && !mesh.geometry.userData.shared) mesh.geometry.dispose();
   });

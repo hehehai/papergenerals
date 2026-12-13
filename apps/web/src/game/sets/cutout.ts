@@ -13,6 +13,7 @@
  */
 import type { SetPieceType, Side } from "@papergenerals/game";
 import rough from "roughjs";
+import { ArtCache } from "../art-cache";
 import { cpuCanvas, makeCanvas } from "../canvas";
 import {
   CUT_INK,
@@ -203,7 +204,7 @@ export interface CharacterCutout extends PaperCutout {
   art: HTMLCanvasElement;
 }
 
-const cache = new Map<string, CharacterCutout>();
+const cache = new ArtCache<CharacterCutout>(32);
 
 /**
  * A set's character as a paper cut-out: `front` (art + white border + ink
