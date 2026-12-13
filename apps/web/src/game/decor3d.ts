@@ -26,20 +26,22 @@ import {
   type FigureOptions,
 } from "./figure3d";
 import {
+  assetFromCutout,
   buildPaperStandee,
   builtinPaperArt,
   loadBuiltinPaperArt,
   CARD_THICKNESS,
   loadPaperArt,
   type PaperAsset,
+  type PaperCutout,
   paperFrame,
   peekPaperArt,
   sketchPaperArt,
 } from "./paper3d";
 import {
-  buildPromotedCrownBadge,
-  loadShogiStickerAsset,
-  peekShogiStickerAsset,
+  loadShogiStickerCutout,
+  peekShogiStickerCutout,
+  promotedCrownLayers,
   shogiBaseOf,
 } from "./shogi-stickers";
 import { STICKER_SIZE, stickerCanvases, stickerColor } from "./stickers";
@@ -59,6 +61,43 @@ function texture(canvas: HTMLCanvasElement) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
+}
+
+// The 2D cache shares each cutout by type (including promotion) and side.
+const shogiAssets = new WeakMap<PaperCutout, PaperAsset>();
+function shogiAsset(cutout: PaperCutout) {
+  let asset = shogiAssets.get(cutout);
+  if (!asset) {
+    asset = assetFromCutout(cutout);
+    shogiAssets.set(cutout, asset);
+  }
+  return asset;
+}
+
+let crown: Pick<StickerMaterials, "front" | "back"> | undefined;
+/** Static golden topper for promoted custom Shogi pieces. */
+function buildPromotedCrownBadge(height: number) {
+  if (!crown) {
+    const { front, back } = promotedCrownLayers();
+    crown = {
+      front: new THREE.MeshBasicMaterial({
+        map: texture(front),
+        alphaTest: 0.4,
+      }),
+      back: new THREE.MeshBasicMaterial({ map: texture(back), alphaTest: 0.4 }),
+    };
+  }
+  const g = new THREE.Group();
+  g.name = "shogi-promoted-crown";
+  const front = new THREE.Mesh(plane, crown.front);
+  const back = new THREE.Mesh(plane, crown.back);
+  back.rotation.y = Math.PI;
+  back.position.z = -0.012;
+  g.add(front, back);
+  const s = 0.56 * (height / 1.2);
+  g.scale.set(s, s * 0.72, 1);
+  g.position.set(0, height * 1.06, -0.14 * (height / 1.2));
+  return g;
 }
 
 function stickerMaterials(s: Sticker, side: Side): StickerMaterials {
@@ -230,25 +269,20 @@ export function buildPieceFigure(
     return withPromotedCrown(buildSketch(group));
   const art = paperArtOf(design);
   if (!art) return withPromotedCrown(buildWireFigure(design, side, options));
-  // Default Shogi hand-drawn colored-pencil sticker standee set (replaces forest on Shogi)
-  const useShogiSticker =
-    options.variant === "shogi" &&
-    art.kind === "builtin" &&
-    art.id === "forest" &&
-    !!rawType &&
-    !!shogiBaseOf(rawType);
-  if (useShogiSticker) {
-    // Promoted stickers have extra headroom for the baked-in crown so stand slightly taller
-    const shogiHeight = shogiPromoted ? height * 1.12 : height * 1.0;
-    const ready = peekShogiStickerAsset(rawType, side);
-    if (ready) {
-      fillPaper(group, ready, design, side, shogiHeight);
-      return group;
-    }
-    void loadShogiStickerAsset(rawType, side)
+  // A late picture still belongs to this group only if it wasn't disposed.
+  const fillWhenReady = (
+    load: Promise<PaperAsset>,
+    paperHeight: number,
+    fallback?: THREE.Group
+  ) => {
+    load
       .then((asset) => {
         if (group.userData.disposed) return;
-        fillPaper(group, asset, design, side, shogiHeight);
+        if (fallback) {
+          group.remove(fallback);
+          disposeFigure(fallback);
+        }
+        fillPaper(group, asset, design, side, paperHeight);
         const pid = group.userData.pid;
         if (pid !== undefined)
           group.traverse((o) => {
@@ -257,8 +291,30 @@ export function buildPieceFigure(
         options.onUpdate?.(group);
       })
       .catch((error: unknown) => {
-        console.warn("[paper] shogi sticker failed to load", error);
+        console.warn(
+          fallback
+            ? "[paper] art failed to load, keeping the drawing"
+            : "[paper] shogi sticker failed to load",
+          error
+        );
       });
+  };
+  // The default Shogi stickers replace forest. Their crown is baked in.
+  if (
+    options.variant === "shogi" &&
+    art.kind === "builtin" &&
+    art.id === "forest" &&
+    rawType &&
+    shogiBaseOf(rawType)
+  ) {
+    const shogiHeight = shogiPromoted ? height * 1.12 : height;
+    const ready = peekShogiStickerCutout(rawType, side);
+    if (ready) fillPaper(group, shogiAsset(ready), design, side, shogiHeight);
+    else
+      fillWhenReady(
+        loadShogiStickerCutout(rawType, side).then(shogiAsset),
+        shogiHeight
+      );
     return group;
   }
   // while the picture loads: the drawing in its own style
@@ -283,21 +339,6 @@ export function buildPieceFigure(
   const load = builtin
     ? loadBuiltinPaperArt(art, options.type!, side)
     : loadPaperArt(aiArtUrlOf(art, side));
-  load
-    .then((asset) => {
-      if (group.userData.disposed) return;
-      group.remove(fallback);
-      disposeFigure(fallback);
-      fillPaper(group, asset, design, side, paperHeight);
-      const pid = group.userData.pid;
-      if (pid !== undefined)
-        group.traverse((o) => {
-          o.userData.pid = pid;
-        });
-      options.onUpdate?.(group);
-    })
-    .catch((error: unknown) => {
-      console.warn("[paper] art failed to load, keeping the drawing", error);
-    });
+  fillWhenReady(load, paperHeight, fallback);
   return group;
 }
