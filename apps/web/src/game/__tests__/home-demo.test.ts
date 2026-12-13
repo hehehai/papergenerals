@@ -1,9 +1,15 @@
 import { createGame, VARIANTS } from "@papergenerals/game";
 import { describe, expect, it } from "vite-plus/test";
+import jaChars from "@/assets/fonts/ja-chars.json";
+import { CN_FILES } from "../art/fonts";
 import { moveChanges } from "../board/move-diff";
 import { demoFrame, demoGame } from "../home-demo";
 
 describe("home demo animation", () => {
+  it("covers every shogi rank before the Japanese board is drawn", () => {
+    for (const rank of CN_FILES) expect(jaChars.core).toContain(rank);
+  });
+
   for (const variant of VARIANTS) {
     it(`${variant}: every frame matches legal play, including piece ids`, () => {
       const game = createGame(variant);
