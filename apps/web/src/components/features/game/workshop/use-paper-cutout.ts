@@ -42,16 +42,9 @@ export function usePaperCutout(
       ? import("@/game/shogi-stickers").then(({ loadShogiStickerCutout }) =>
           loadShogiStickerCutout(type, side)
         )
-      : art.kind === "builtin"
-        ? Promise.all([
-            import("@/game/sets"),
-            import("@/game/sets/cutout"),
-          ]).then(async ([{ loadSet }, { characterCutout }]) =>
-            characterCutout(await loadSet(art.id), type, side)
-          )
-        : import("@/game/paper-cutout").then(({ loadPaperCutout }) =>
-            loadPaperCutout(key)
-          );
+      : import("@/game/paper-cutout").then(({ loadArtCutout }) =>
+          loadArtCutout(art, type, side)
+        );
     void load
       .then((cutout) => live && setCut({ key, cutout }))
       .catch(() => undefined);
