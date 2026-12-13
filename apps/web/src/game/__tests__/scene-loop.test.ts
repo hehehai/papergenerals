@@ -47,9 +47,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function loop(update: (now: number) => number | void) {
+async function loop(
+  update: (now: number) => number | void,
+  onPause?: () => void
+) {
   const { SceneLoop } = await import("../scene-loop");
-  const l = new SceneLoop({} as HTMLElement, update);
+  const l = new SceneLoop({} as HTMLElement, update, onPause);
   observe!([{ isIntersecting: true }]);
   return l;
 }
@@ -86,14 +89,17 @@ describe("SceneLoop", () => {
 
   it("stops offscreen and when the tab is hidden", async () => {
     const update = vi.fn(() => 0);
-    const l = await loop(update);
+    const pause = vi.fn();
+    const l = await loop(update, pause);
     observe!([{ isIntersecting: false }]);
+    expect(pause).toHaveBeenCalledTimes(1);
     let n = update.mock.calls.length;
     vi.advanceTimersByTime(500);
     expect(update.mock.calls.length).toBe(n);
     observe!([{ isIntersecting: true }]);
     doc.hidden = true;
     for (const fn of doc.listeners) fn();
+    expect(pause).toHaveBeenCalledTimes(2);
     n = update.mock.calls.length;
     vi.advanceTimersByTime(500);
     expect(update.mock.calls.length).toBe(n);
