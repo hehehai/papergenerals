@@ -24,17 +24,18 @@ import {
   o,
   Page,
   PENCIL,
-  pageMm,
+  pageSize,
   pieceFont,
   reseed,
   Rough,
   Text,
-  U,
+  Brand,
+  SITE,
+  type Game,
   xqChar,
   ZH,
-} from "./print-sheets";
+} from "./print-svg";
 
-type Game = "chess" | "xiangqi";
 type Lang = "zh" | "en";
 
 const SHEETS = ["chess", "xiangqi"].flatMap((g) =>
@@ -75,9 +76,6 @@ export async function loadCheatFonts() {
   await document.fonts.ready;
 }
 
-// (not print-sheets' SITE: that module imports this one, so its
-// constants aren't there yet while this file's top level runs)
-const SITE = "papergenerals.com";
 const BLUE = "#2f5bd3";
 const ORANGE = "#e07a00";
 const SQUARE_DARK = "#e4ded3";
@@ -874,9 +872,7 @@ function sizes(game: Game, lang: Lang, k: number) {
 
 export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
   const [, game, lang] = sheet.split("-") as [string, Game, Lang];
-  const { w, h } = pageMm(paper);
-  const W = w * U;
-  const H = h * U;
+  const { W, H } = pageSize(paper);
   const words = WORDS[game];
   const rows = game === "chess" ? CHESS_ROWS : XIANGQI_ROWS;
   const rules = game === "chess" ? CHESS_RULES : XIANGQI_RULES;
@@ -948,19 +944,7 @@ export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
     >
       {words.sub[lang]}
     </Text>,
-    <Text
-      anchor="end"
-      fill="#6b625a"
-      key="brand"
-      size={40}
-      x={W - M}
-      y={M + 30}
-    >
-      纸上谈兵 · Paper Generals
-    </Text>,
-    <Text anchor="end" fill="#8a8290" key="site" size={34} x={W - M} y={M + 80}>
-      {SITE}
-    </Text>,
+    <Brand key="brand" W={W} />,
     <Text
       anchor="start"
       font={title}

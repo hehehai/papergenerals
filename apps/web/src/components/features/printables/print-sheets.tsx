@@ -13,65 +13,42 @@ import {
   builtinDesign,
   type BuiltinArtId,
   type ChessPieceType,
-  PIECE_NAMES,
   type SetPieceType,
   type Side,
   type StickerId,
 } from "@papergenerals/game";
 import { getIntlayer } from "intlayer";
-import rough from "roughjs";
-import type { Drawable, Options } from "roughjs/bin/core";
+import type { Drawable } from "roughjs/bin/core";
 import { type ReactNode, useEffect, useState } from "react";
-import { chessGlyphSvgPaths, glyphHollow } from "@/game/chess-glyphs";
 import { drawCutout } from "@/game/cutout";
 import { loadSet } from "@/game/sets";
 import { characterCutout, characterLineArt } from "@/game/sets/cutout";
 import { drawStickers, STICKER_INFO, stickerCanvases } from "@/game/stickers";
 import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
 import { loadExtFonts } from "@/lib/ext-fonts";
-import { type Paper, PAPER_MM } from "@/content/printables";
+import type { Paper } from "@/content/printables";
 import { CERT_H, CERT_W, drawCertificate } from "../learn/certificate-art";
-
-/** SVG units per millimetre (rough.js wobbles a couple of units). */
-export const U = 10;
-export const SITE = "papergenerals.com";
-export const gen = rough.generator();
-
-export const INK = { r: "#b02a10", b: "#24308a" } as const;
-export const PENCIL = "#3a3530";
-export const FAINT = "#b9b2bd";
-export const GREY_FILL = "#bdb5a8";
-
-/**
- * Faces: English handwriting first, then the Chinese face (the site's
- * subset, then the full "Ext" fallback): one stack prints both languages.
- * (The canvases' English stacks only carry the tiny "Glyphs" subsets.)
- */
-/**
- * "PG Print *": the whole Chinese fonts (one file each, no unicode-range)
- * when scripts/printables.mjs provides them (`window.__pgPrintFonts`):
- * Chromium's printing sometimes falls back to a system face for the site's
- * split subsets. Without them (opening /dev/print by hand) the site's faces.
- * None of the three faces has 漢: the river says 楚河 汉界.
- */
-export const EN = {
-  brush:
-    '"Caveat Brush", "PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
-  // 中文 in 站酷快乐体: 龙藏体 writes 时 装 黑 in traditional / Japanese forms
-  hand: '"Caveat", "PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
-};
-export const ZH = {
-  brush:
-    '"PG Print brush", "PG Print hand", "Ma Shan Zheng", "Ma Shan Zheng Ext", "Long Cang", "Long Cang Ext"',
-  hand: '"PG Print cute", "ZCOOL KuaiLe", "ZCOOL KuaiLe Ext"',
-};
-
-/**
- * The face of a piece's 汉字: the brush, except Black's 士 — in 马善政 its
- * upright is so short that children read 土 or 上.
- */
-export const pieceFont = (type: SetPieceType, side: Side) =>
-  type === "A" && side === "b" ? ZH.hand : ZH.brush;
+import {
+  ChessGlyph,
+  EN,
+  FAINT,
+  Footer,
+  type Game,
+  gen,
+  Header,
+  INK,
+  M,
+  o,
+  Page,
+  pageSize,
+  pieceFont,
+  reseed,
+  Rough,
+  SITE,
+  Text,
+  xqChar,
+  ZH,
+} from "./print-svg";
 
 declare global {
   interface Window {
@@ -91,160 +68,6 @@ async function loadPrintFonts() {
   );
 }
 
-// ---------------------------------------------------------------- drawing kit
-
-export function Rough({ d }: { d: Drawable[] }) {
-  return (
-    <>
-      {d.flatMap((drawable, i) =>
-        gen
-          .toPaths(drawable)
-          .map((p, j) => (
-            <path
-              d={p.d}
-              fill={p.fill ?? "none"}
-              key={`${i}-${j}`}
-              stroke={p.stroke}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={p.strokeWidth}
-            />
-          ))
-      )}
-    </>
-  );
-}
-
-/** rough.js seeds: each sheet starts its own run, so pages come out the same every time. */
-const pencil = { seed: 1 };
-export const reseed = (n: number) => {
-  pencil.seed = n;
-};
-export const o = (opts: Options = {}): Options => ({
-  roughness: 0.9,
-  bowing: 0.6,
-  stroke: PENCIL,
-  strokeWidth: 4,
-  seed: pencil.seed++,
-  ...opts,
-});
-
-export function Text({
-  x,
-  y,
-  size,
-  font = EN.hand,
-  fill = PENCIL,
-  anchor = "middle",
-  children,
-  weight,
-}: {
-  x: number;
-  y: number;
-  size: number;
-  font?: string;
-  fill?: string;
-  anchor?: "start" | "middle" | "end";
-  children: ReactNode;
-  weight?: number;
-}) {
-  return (
-    <text
-      dominantBaseline="central"
-      fill={fill}
-      fontFamily={font}
-      fontSize={size}
-      fontWeight={weight}
-      textAnchor={anchor}
-      x={x}
-      y={y}
-    >
-      {children}
-    </text>
-  );
-}
-
-/** One printed page: an SVG the size of the paper (units: 0.1 mm). */
-export function Page({
-  paper,
-  landscape = false,
-  children,
-}: {
-  paper: Paper;
-  landscape?: boolean;
-  children: ReactNode;
-}) {
-  const { w, h } = pageMm(paper, landscape);
-  return (
-    <section
-      className="pg-print-page"
-      style={{ width: `${w}mm`, height: `${h}mm` }}
-    >
-      <svg
-        height={`${h}mm`}
-        viewBox={`0 0 ${w * U} ${h * U}`}
-        width={`${w}mm`}
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {children}
-      </svg>
-    </section>
-  );
-}
-
-export const pageMm = (paper: Paper, landscape = false) => {
-  const { w, h } = PAPER_MM[paper];
-  return landscape ? { w: h, h: w } : { w, h };
-};
-
-/** Margin (units) around everything printed. */
-export const M = 110;
-
-/** Title row: a big bilingual title, the site at the right. */
-function Header({ W, title, sub }: { W: number; title: string; sub?: string }) {
-  return (
-    <>
-      <Text anchor="start" font={EN.brush} size={78} x={M} y={M + 40}>
-        {title}
-      </Text>
-      {sub && (
-        <Text anchor="start" fill="#6b625a" size={44} x={M} y={M + 110}>
-          {sub}
-        </Text>
-      )}
-      <Text anchor="end" fill="#6b625a" size={40} x={W - M} y={M + 30}>
-        纸上谈兵 · Paper Generals
-      </Text>
-      <Text anchor="end" fill="#8a8290" size={34} x={W - M} y={M + 80}>
-        {SITE}
-      </Text>
-    </>
-  );
-}
-
-/** Bottom lines: what to do with the page (each line zh then en). */
-function Footer({ W, H, lines }: { W: number; H: number; lines: string[] }) {
-  return (
-    <>
-      {lines.map((line, i) => (
-        <Text
-          anchor="start"
-          fill="#4f4857"
-          key={i}
-          size={36}
-          x={M}
-          y={H - M - (lines.length - 1 - i) * 50}
-        >
-          {line}
-        </Text>
-      ))}
-      <Text anchor="end" fill="#8a8290" size={30} x={W - M} y={H - M + 52}>
-        {`Free to print and copy at home and at school · ${SITE}`}
-      </Text>
-    </>
-  );
-}
-
 // ---------------------------------------------------------------- boards
 
 const HEADER_H = 170;
@@ -252,20 +75,17 @@ const FOOTER_H = 200;
 
 /** Distance between two lines of the xiangqi board (units) on a paper. */
 function xiangqiStep(paper: Paper) {
-  const { w, h } = pageMm(paper);
+  const { W, H } = pageSize(paper);
   return Math.floor(
-    Math.min(
-      (w * U - 2 * M) / 9.4,
-      (h * U - 2 * M - HEADER_H - FOOTER_H) / 10.4
-    )
+    Math.min((W - 2 * M) / 9.4, (H - 2 * M - HEADER_H - FOOTER_H) / 10.4)
   );
 }
 
 /** Size of a chess square (units) on a paper. */
 function chessStep(paper: Paper) {
-  const { w, h } = pageMm(paper);
+  const { W, H } = pageSize(paper);
   return Math.floor(
-    Math.min((w * U - 2 * M) / 8.9, (h * U - 2 * M - HEADER_H - FOOTER_H) / 8.9)
+    Math.min((W - 2 * M) / 8.9, (H - 2 * M - HEADER_H - FOOTER_H) / 8.9)
   );
 }
 
@@ -284,9 +104,6 @@ const XQ_START: [SetPieceType, Side, number, number][] = (() => {
   return out;
 })();
 
-export const xqChar = (t: SetPieceType, side: Side) =>
-  t === "Q" ? "后" : ((PIECE_NAMES[side] as Record<string, string>)[t] ?? t);
-
 function XiangqiBoard({
   paper,
   festive = false,
@@ -294,9 +111,7 @@ function XiangqiBoard({
   paper: Paper;
   festive?: boolean;
 }) {
-  const { w, h } = pageMm(paper);
-  const W = w * U;
-  const H = h * U;
+  const { W, H } = pageSize(paper);
   const s = xiangqiStep(paper);
   const x0 = (W - 8 * s) / 2;
   const top = M + HEADER_H;
@@ -458,53 +273,8 @@ function XiangqiBoard({
 
 const CHESS_BACK: ChessPieceType[] = ["R", "N", "B", "Q", "K", "B", "N", "R"];
 
-export function ChessGlyph({
-  type,
-  side,
-  x,
-  y,
-  size,
-  faint = false,
-}: {
-  type: ChessPieceType;
-  side: Side;
-  x: number;
-  y: number;
-  size: number;
-  faint?: boolean;
-}) {
-  const { fill, lines, dots } = chessGlyphSvgPaths(type);
-  const hollow = glyphHollow(side);
-  const ink = faint ? FAINT : INK[side];
-  const inner = hollow ? ink : "#ffffff";
-  const k = size / 100;
-  return (
-    <g transform={`translate(${x - size / 2} ${y - size / 2}) scale(${k})`}>
-      <path
-        d={fill}
-        fill={hollow ? "#ffffff" : faint ? "#b3abb6" : ink}
-        stroke={ink}
-        strokeLinejoin="round"
-        strokeWidth={4.5}
-      />
-      {lines && (
-        <path
-          d={lines}
-          fill="none"
-          stroke={inner}
-          strokeLinecap="round"
-          strokeWidth={3.5}
-        />
-      )}
-      {dots && <path d={dots} fill={inner} />}
-    </g>
-  );
-}
-
 function ChessBoard({ paper }: { paper: Paper }) {
-  const { w, h } = pageMm(paper);
-  const W = w * U;
-  const H = h * U;
+  const { W, H } = pageSize(paper);
   const q = chessStep(paper);
   const x0 = (W - 8 * q) / 2;
   const y0 = M + HEADER_H + 0.4 * q;
@@ -521,7 +291,7 @@ function ChessBoard({ paper }: { paper: Paper }) {
             q,
             o({
               stroke: "none",
-              fill: GREY_FILL,
+              fill: "#bdb5a8",
               fillStyle: "hachure",
               hachureGap: 0.075 * q,
               fillWeight: 2.2,
@@ -604,7 +374,7 @@ function ChessBoard({ paper }: { paper: Paper }) {
 type Disc = { type: SetPieceType; side: Side };
 
 /** The 16 pieces of a side, in setting-up order. */
-function pieceList(game: "xiangqi" | "chess", side: Side): Disc[] {
+function pieceList(game: Game, side: Side): Disc[] {
   const types: SetPieceType[] =
     game === "xiangqi"
       ? [
@@ -649,10 +419,7 @@ function pieceList(game: "xiangqi" | "chess", side: Side): Disc[] {
 /** Pictures of the pieces (data URLs), keyed `type|side`. */
 type Pictures = Record<string, string>;
 
-const MOVES: Record<
-  "xiangqi" | "chess",
-  { type: SetPieceType; zh: string; en: string }[]
-> = {
+const MOVES: Record<Game, { type: SetPieceType; zh: string; en: string }[]> = {
   xiangqi: [
     {
       type: "K",
@@ -731,7 +498,7 @@ function MoveNotes({
   y,
   width,
 }: {
-  game: "xiangqi" | "chess";
+  game: Game;
   x: number;
   y: number;
   width: number;
@@ -817,7 +584,7 @@ function PieceSheet({
   notes = true,
 }: {
   paper: Paper;
-  game: "xiangqi" | "chess";
+  game: Game;
   title: string;
   sub: string;
   render: (disc: Disc, cx: number, cy: number, d: number) => ReactNode;
@@ -825,9 +592,7 @@ function PieceSheet({
   /** How each piece moves, under the discs (when it fits). */
   notes?: boolean;
 }) {
-  const { w, h } = pageMm(paper);
-  const W = w * U;
-  const H = h * U;
+  const { W, H } = pageSize(paper);
   const step = game === "xiangqi" ? xiangqiStep(paper) : chessStep(paper);
   const dia = Math.round((game === "xiangqi" ? 0.88 : 0.84) * step);
   const gap = Math.round(0.16 * step);
@@ -963,7 +728,7 @@ function ClassicChessDisc(
 
 function PictureDisc(
   pictures: Pictures,
-  game: "xiangqi" | "chess",
+  game: Game,
   { type, side }: Disc,
   cx: number,
   cy: number,
@@ -1116,15 +881,13 @@ function ColoringSheet({
   pictures,
 }: {
   paper: Paper;
-  game: "xiangqi" | "chess";
+  game: Game;
   set: BuiltinArtId;
   types: readonly SetPieceType[];
   title: string;
   pictures: Pictures;
 }) {
-  const { w, h } = pageMm(paper);
-  const W = w * U;
-  const H = h * U;
+  const { W, H } = pageSize(paper);
   const zh = getIntlayer("piece-sets", "zh").sets[set];
   const en = getIntlayer("piece-sets", "en").sets[set];
   const cells = [...types, null];
@@ -1239,7 +1002,7 @@ const CHESS_ZH: Record<ChessPieceType, string> = {
 };
 
 function BlankDisc(
-  game: "xiangqi" | "chess",
+  game: Game,
   { type, side }: Disc,
   cx: number,
   cy: number,
@@ -1265,9 +1028,7 @@ function BlankDisc(
 }
 
 function BigBlankSheet({ paper }: { paper: Paper }) {
-  const { w, h } = pageMm(paper);
-  const W = w * U;
-  const H = h * U;
+  const { W, H } = pageSize(paper);
   const cols = 2;
   const rows = 3;
   const top = M + HEADER_H + 30;
@@ -1347,10 +1108,7 @@ const CERT_WORDS = {
   },
 } as const;
 
-async function certificatePicture(
-  game: "xiangqi" | "chess",
-  lang: "zh" | "en"
-) {
+async function certificatePicture(game: Game, lang: "zh" | "en") {
   const words = CERT_WORDS[lang];
   const canvas = document.createElement("canvas");
   await drawCertificate(
@@ -1376,9 +1134,7 @@ function CertificateSheet({
   paper: Paper;
   picture?: string;
 }) {
-  const { w, h } = pageMm(paper, true);
-  const W = w * U;
-  const H = h * U;
+  const { W, H } = pageSize(paper, true);
   const m = 80;
   const k = Math.min((W - 2 * m) / CERT_W, (H - 2 * m) / CERT_H);
   const iw = CERT_W * k;
@@ -1432,8 +1188,7 @@ async function picturesFor(
 }
 
 /**
- * Sheets drawn elsewhere (the cheat sheets, cheat-sheets.tsx: they use
- * this file's drawing kit, so this file can't import them): the dev page
+ * Sheets drawn elsewhere (the cheat sheets, cheat-sheets.tsx): the dev page
  * passes them in.
  */
 export interface ExtraSheets {
