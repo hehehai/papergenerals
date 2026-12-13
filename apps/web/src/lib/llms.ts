@@ -13,23 +13,16 @@ import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { site } from "@papergenerals/common";
 import { pageLocales, SEO_PAGES } from "@/lib/seo-pages";
 import { gamePath } from "@/content/games";
-import {
-  chessProdigiesLinks,
-  chessProdigiesFull,
-} from "./llms-chess-prodigies";
 import { historyChessLinks, historyChessFull } from "./llms-history-chess";
 import {
   historyXiangqiLinks,
   historyXiangqiFull,
 } from "./llms-history-xiangqi";
 import { italianGameLinks, italianGameFull } from "./llms-italian-game";
-import { juditPolgarLinks, juditPolgarFull } from "./llms-judit-polgar";
-import { mikhailTalLinks, mikhailTalFull } from "./llms-mikhail-tal";
 import {
   openingsXiangqiLinks,
   openingsXiangqiFull,
 } from "./llms-openings-xiangqi";
-import { paulMorphyLinks, paulMorphyFull } from "./llms-paul-morphy";
 import {
   playersXiangqiLinks,
   playersXiangqiFull,
@@ -37,6 +30,16 @@ import {
 import { shogiGuidesLinks, shogiGuidesFull } from "./llms-shogi";
 import { strategyLinks, strategyFull } from "./llms-strategy";
 import { wcc2026Links, wcc2026Full } from "./llms-wcc-2026";
+import {
+  chessProdigiesLinks,
+  chessProdigiesFull,
+  juditPolgarLinks,
+  juditPolgarFull,
+  paulMorphyLinks,
+  paulMorphyFull,
+  mikhailTalLinks,
+  mikhailTalFull,
+} from "./llms-players-chess";
 import { articles } from "./llms-articles";
 import { families } from "./llms-families";
 import { famousGames, HEAD, type Texts, texts } from "./llms-words";
