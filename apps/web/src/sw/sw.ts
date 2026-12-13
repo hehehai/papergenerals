@@ -13,6 +13,7 @@
 import { type SwBuild, CACHE, OFFLINE_URL } from "./build-info";
 import { rangeResponse } from "./range";
 import {
+  hashedKeys,
   installKeys,
   keepPage,
   offlinePages,
@@ -59,11 +60,7 @@ interface SwScope {
 }
 const sw = self as unknown as SwScope;
 const ORIGIN = sw.location.origin;
-const PRECACHED = new Set([
-  ...BUILD.precache,
-  ...BUILD.locale.zh,
-  ...BUILD.locale.en,
-]);
+const PRECACHED = new Set(hashedKeys(BUILD));
 
 /** Most entries kept in the runtime caches (oldest dropped first). */
 const LIMITS = { [CACHE.assets]: 600, [CACHE.media]: 400, pages: 40 };
