@@ -8,7 +8,7 @@
  *                        纸上谈兵, 中文, the board's 楚河 漢界 / file numbers);
  *                        English pages use it as "<Face> Glyphs"
  *   <font>-core.woff2    the rest of what the home page and the frame around
- *                        every page say (CORE_DICTIONARIES) + ASCII
+ *                        every page say (CORE_FIELDS) + ASCII
  *   <font>-site.woff2    every other character of the Chinese pages (all
  *                        dictionaries + code marked i18n-keep)
  *
@@ -104,18 +104,26 @@ const ASCII = Array.from({ length: 95 }, (_, i) =>
 // ---------------------------------------------------------------- the text
 
 /**
- * Dictionaries of the Chinese home page and the frame around every page
- * (header, footer, board, game words): their characters are the core tier.
- * Text added to them later is still drawn (from the site file) until the
- * fonts are regenerated.
+ * Handwriting on the home page, including text that appears after hydration
+ * (the random guest name and the PWA install link). Keep the three demo
+ * boards' labels here, but not e.g. every game result or media upload dialog.
+ * Every dictionary is still scanned for the site tier.
  */
-const CORE_DICTIONARIES = [
+const CORE_FIELDS = new Set([
   "home",
   "site-layout",
-  "board",
-  "game-words",
-  "ui-common",
-];
+  "guest-names",
+  "pwa.install.button",
+  "pwa.install.buttonPhone",
+  "pwa.install.hint",
+  "board.paper",
+  "board.paperChess",
+  "board.paperShogi",
+  "game-words.variant",
+  "ui-common.close",
+  "ui-common.loading",
+  "ui-common.pageLoading",
+]);
 
 function dictionaries() {
   const dir = path.join(web, ".intlayer/dictionary");
@@ -127,37 +135,38 @@ function dictionaries() {
   const ja = new Set();
   const jaCore = new Set();
   /** Characters of a dictionary node into strict per-language buckets. */
-  const walk = (node, lang, out) => {
+  const walk = (node, lang, field) => {
+    const onHome = CORE_FIELDS.has(field);
     if (typeof node === "string") {
       if (lang === "ja") {
-        for (const ch of node.match(JA_CHARS) ?? []) out.ja.add(ch);
+        for (const ch of node.match(JA_CHARS) ?? []) {
+          ja.add(ch);
+          if (onHome) jaCore.add(ch);
+        }
       } else {
         for (const ch of node.match(CJK) ?? []) {
-          if (lang === "zh" || lang === null) out.zh.add(ch);
-          if (lang === "en" || lang === null) out.en.add(ch);
+          if (lang === "zh" || lang === null) {
+            zh.add(ch);
+            if (onHome) core.add(ch);
+          }
+          if (lang === "en" || lang === null) en.add(ch);
         }
       }
-    } else if (Array.isArray(node)) node.forEach((n) => walk(n, lang, out));
+    } else if (Array.isArray(node)) node.forEach((n) => walk(n, lang, field));
     else if (node && typeof node === "object") {
       if (node.nodeType === "translation" && node.translation) {
-        for (const [l, v] of Object.entries(node.translation)) walk(v, l, out);
-      } else for (const v of Object.values(node)) walk(v, lang, out);
+        for (const [l, v] of Object.entries(node.translation))
+          walk(v, l, field);
+      } else {
+        for (const [key, v] of Object.entries(node)) {
+          walk(v, lang, onHome ? field : `${field}.${key}`);
+        }
+      }
     }
   };
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
-    const one = { zh: new Set(), en, ja: new Set() };
-    walk(
-      JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).content,
-      null,
-      one
-    );
-    const key = f.replace(/\.json$/, "");
-    for (const ch of one.zh) zh.add(ch);
-    for (const ch of one.ja) ja.add(ch);
-    if (CORE_DICTIONARIES.includes(key)) {
-      for (const ch of one.zh) core.add(ch);
-      for (const ch of one.ja) jaCore.add(ch);
-    }
+    const { content } = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+    walk(content, null, path.basename(f, ".json"));
   }
   return { zh, en, core, ja, jaCore };
 }
@@ -214,7 +223,7 @@ function charSets() {
     ...EXTRA,
     ...ASCII,
   ]);
-  const jaSite = new Set([...ja]);
+  const jaSite = new Set(ja);
   for (const ch of jaCore) jaSite.delete(ch);
   const sort = (s) =>
     [...s].sort((a, b) => a.codePointAt(0) - b.codePointAt(0)).join("");
