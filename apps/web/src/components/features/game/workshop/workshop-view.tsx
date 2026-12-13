@@ -35,12 +35,8 @@ import {
   askConfirm,
   DoodleButton,
   DoodleCard,
-  DoodleSegmented,
-  DoodleTab,
   DoodleTabs,
-  DoodleTabsList,
   DoodleTabsPanel,
-  StarGarland,
   StickyNote,
 } from "@/components/doodle";
 import { loadGameFonts, sideColor } from "@/game/art";
@@ -51,7 +47,6 @@ import { usePieceSetText } from "@/game/sets/set-text";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { applyTheme, type DecorTheme } from "@/game/stickers/themes";
 import { SlotMark } from "../common/slot-mark";
-import { VariantChips } from "../common/variant-ui";
 import { AiPolishPanel } from "./ai-polish-panel";
 import { CANVAS_BG, CANVAS_PX, drawWorkshopCanvas } from "./draw-canvas";
 import { useDrawnLabel, useSlotName } from "./piece-labels";
@@ -68,9 +63,8 @@ import { usePiecePreview } from "./use-piece-preview";
 import { useSetEditor } from "./use-set-editor";
 import { useUnsavedGuard } from "./use-unsaved-guard";
 import { DecorControls } from "./workshop-decor-panel";
-import { isUploadQuotaError } from "@/lib/app-error";
 import { WorkshopImages } from "./workshop-images";
-import { WorkshopSaveNote } from "./workshop-save-note";
+import { WorkshopHeader } from "./workshop-header";
 import { SetCard } from "./workshop-set-card";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
@@ -125,7 +119,6 @@ function WorkshopEditor({
   variant: Variant;
   onVariant: (v: Variant) => void;
 }) {
-  const slots = setPieceTypesOf(variant);
   const chess = variant === "chess";
   const shogi = variant === "shogi";
   const [mode, setMode] = useState<WorkshopMode>("draw");
@@ -177,16 +170,16 @@ function WorkshopEditor({
     },
   });
   const { designs, current } = editor;
+  /** While an image is edited the rest of the workshop waits. */
+  const busy = () => {
+    if (!imageEditing) return false;
+    setWarning(imageText.finishEditing.value);
+    return true;
+  };
   // Unsaved changes: leaving asks first (G1 §7).
   useUnsavedGuard({
     dirty: editor.dirty,
-    save: async () => {
-      if (imageEditing) {
-        setWarning(imageText.finishEditing.value);
-        return false;
-      }
-      return editor.save();
-    },
+    save: async () => !busy() && editor.save(),
   });
 
   // A piece the other game does not have (仕 / 炮 / 后): show one it has.
@@ -289,12 +282,6 @@ function WorkshopEditor({
     <div ref={preview.slot} className="absolute inset-0" />
   );
 
-  /** While an image is edited the rest of the workshop waits. */
-  const busy = () => {
-    if (!imageEditing) return false;
-    setWarning(imageText.finishEditing.value);
-    return true;
-  };
   const undo = () => {
     if (!imageEditing) editor.undo();
   };
@@ -315,23 +302,23 @@ function WorkshopEditor({
   };
 
   const pickSource = (t: SetPieceType, src: PieceSourcePick) => {
+    const d = designs.pieces[t] ?? null;
+    if (src === "builtin") {
+      // The piece's own (hidden) character, else the set's main one.
+      pickCharacter(
+        t,
+        d?.art?.kind === "builtin" ? d.art.id : mainSetIdOf(designs)
+      );
+      return;
+    }
     if (busy()) return;
     setType(t);
-    const d = designs.pieces[t] ?? null;
-    if (
-      d?.collage &&
-      (src === "wire" || src === "sketch" || src === "drawing")
-    ) {
+    if (d?.collage && src !== "paper") {
       setWarning(imageText.paperOnly.value);
       return;
     }
-    const ai = aiArtOf(d);
-    if (src === "builtin") {
-      // the piece's own (hidden) character, else the set's main one
-      const id = d?.art?.kind === "builtin" ? d.art.id : mainSetIdOf(designs);
-      pickCharacter(t, id);
-    } else if (src === "paper") {
-      const art = ai ?? editor.stashedAi(t);
+    if (src === "paper") {
+      const art = aiArtOf(d) ?? editor.stashedAi(t);
       if (!art) return;
       editor.stashDrawing(t);
       editor.update({ art, display: "paper" }, t);
@@ -397,6 +384,12 @@ function WorkshopEditor({
     setSelected(null);
   };
 
+  // Drawing (including a sample) switches a character back to its drawing.
+  const draw = (next: Stroke[]) =>
+    editor.editStrokes(
+      next,
+      builtin ? { display: editor.drawingStyle(type) } : undefined
+    );
   const gestures = useCanvasGestures({
     canvasRef,
     mode,
@@ -419,14 +412,7 @@ function WorkshopEditor({
     patchSelected,
     removeSelected,
     redraw,
-    // Drawing on a piece that shows its character switches it to the drawing.
-    onStroke: (next) =>
-      editor.editStrokes(
-        next,
-        builtinArtOf(current)
-          ? { display: editor.drawingStyle(type) }
-          : undefined
-      ),
+    onStroke: draw,
     warn: (what) =>
       setWarning(
         what === "maxStrokes"
@@ -449,24 +435,6 @@ function WorkshopEditor({
   };
 
   const label = pieceLabel(type);
-  const saveStatus =
-    editor.saving === "saving"
-      ? c.save.saving
-      : editor.saving === "saved"
-        ? signedIn
-          ? c.save.savedAccount
-          : c.save.savedLocal
-        : editor.saving === "local"
-          ? signedIn
-            ? c.save.savedOffline
-            : c.save.savedLocal
-          : editor.saving === "error"
-            ? isUploadQuotaError(editor.saveError)
-              ? c.save.quotaShort
-              : c.save.failed
-            : editor.dirty
-              ? c.save.dirty
-              : "";
   const sideColorCss = sideColor(side);
   const canvasCursor =
     mode === "draw"
@@ -518,130 +486,24 @@ function WorkshopEditor({
     <DoodleTabs
       value={mode}
       onValueChange={(v) => {
-        if (imageEditing) {
-          setWarning(imageText.finishEditing.value);
-          return;
-        }
-        setMode(v as WorkshopMode);
+        if (!busy()) setMode(v as WorkshopMode);
       }}
       className="relative mx-auto max-w-[1400px] px-4 pt-4 pb-10 md:px-8"
     >
-      {/* ------------------------------------------------ header */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h1 className="font-brush text-5xl leading-none">{c.title}</h1>
-        <DoodleTabsList aria-label={c.modes.value}>
-          <DoodleTab value="draw">{c.modeDraw}</DoodleTab>
-          <DoodleTab value="decorate">{c.modeDecorate}</DoodleTab>
-        </DoodleTabsList>
-        <div
-          className="flex flex-wrap items-center gap-x-2 gap-y-1"
-          data-testid="workshop-variant"
-        >
-          <span className="font-hand text-xl text-ink-soft">
-            {c.variant.label}
-          </span>
-          <VariantChips
-            aria-label={c.variant.aria.value}
-            value={variant}
-            onValueChange={(v) => {
-              if (imageEditing) {
-                setWarning(imageText.finishEditing.value);
-                return;
-              }
-              onVariant(v);
-            }}
-          />
-          <span
-            className="hidden font-hand text-base text-faint xl:inline"
-            title={c.variant.shared.value}
-          >
-            {c.variant.sharedShort}
-          </span>
-        </div>
-        {mode === "decorate" && (
-          <StarGarland className="pointer-events-none hidden w-[380px] xl:block" />
-        )}
-        <div className="ml-auto flex items-center gap-3">
-          <span
-            className="font-hand text-xl text-pencil"
-            aria-live="polite"
-            data-testid="save-status"
-          >
-            {saveStatus}
-          </span>
-          <DoodleButton
-            size="sm"
-            tone="green"
-            loading={editor.saving === "saving"}
-            disabled={imageEditing}
-            onClick={save}
-          >
-            {c.save.button}
-          </DoodleButton>
-        </div>
-        {editor.saving === "error" && (
-          <div className="basis-full">
-            <WorkshopSaveNote error={editor.saveError} />
-          </div>
-        )}
-      </div>
-
-      {/* breadcrumb + shared piece / side choice */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <p className="font-hand text-[22px] text-pencil" data-testid="crumb">
-          {c.crumb}{" "}
-          <b className="font-normal" style={{ color: sideColorCss }}>
-            {label}
-          </b>
-          <span className="hidden sm:inline">
-            {shogi ? c.crumbNoteShogi : chess ? c.crumbNoteChess : c.crumbNote}
-          </span>
-        </p>
-        <DoodleSegmented
-          aria-label={c.pickPiece.value}
-          variant="circle"
-          tone={side === "r" ? "red" : "blue"}
-          outlined={false}
-          size="sm"
-          value={type}
-          onValueChange={selectType}
-          className="gap-0.5"
-          options={slots.map((t) => ({
-            value: t,
-            label: (
-              <span
-                className="inline-flex text-2xl leading-none"
-                title={pieceLabel(t)}
-                data-piece-chip={t}
-              >
-                <SlotMark type={t} side={side} />
-              </span>
-            ),
-          }))}
-        />
-        <DoodleSegmented
-          aria-label={c.previewSide.value}
-          size="sm"
-          tone={side === "r" ? "red" : "blue"}
-          value={side}
-          onValueChange={setSide}
-          className="ml-auto"
-          options={[
-            {
-              value: "r",
-              label: shogi
-                ? c.senteLook.value
-                : chess
-                  ? c.whiteLook.value
-                  : c.redLook.value,
-            },
-            {
-              value: "b",
-              label: shogi ? c.goteLook.value : c.blackLook.value,
-            },
-          ]}
-        />
-      </div>
+      <WorkshopHeader
+        mode={mode}
+        type={type}
+        side={side}
+        editor={editor}
+        signedIn={signedIn}
+        imageEditing={imageEditing}
+        onVariant={(v) => {
+          if (!busy()) onVariant(v);
+        }}
+        onType={selectType}
+        onSide={setSide}
+        onSave={save}
+      />
 
       {/* ------------------------------------------------ 绘制 */}
       <DoodleTabsPanel value="draw" className="mt-4">
@@ -700,13 +562,7 @@ function WorkshopEditor({
             onGhost={setGhost}
             onSample={
               SAMPLE_SET.pieces[type]
-                ? () =>
-                    editor.editStrokes(
-                      SAMPLE_SET.pieces[type]!.strokes,
-                      builtinArtOf(current)
-                        ? { display: editor.drawingStyle(type) }
-                        : undefined
-                    )
+                ? () => draw(SAMPLE_SET.pieces[type]!.strokes)
                 : null
             }
             warning={warningLine}
@@ -816,20 +672,14 @@ function WorkshopEditor({
             hasAiStash={(t) => !!editor.stashedAi(t)}
             onSelect={selectType}
             onDraw={(t) => {
-              if (imageEditing) {
-                setWarning(imageText.finishEditing.value);
-                return;
-              }
+              if (busy()) return;
               setType(t);
               setMode("draw");
             }}
             onPickSource={pickSource}
             onPickCharacter={pickCharacter}
             onPickSet={(pieces, sounds) => {
-              if (imageEditing) {
-                setWarning(imageText.finishEditing.value);
-                return;
-              }
+              if (busy()) return;
               // a character set brings its suggested voices (or none)
               editor.pickSet(pieces, sounds);
             }}
