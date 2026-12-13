@@ -272,7 +272,8 @@ export class BoardScene implements BoardSurface {
         changed: () => this.invalidate(),
         newMaterials: () => this.shaderEpoch++,
       },
-      maxAnisotropy
+      maxAnisotropy,
+      this.cam.camera.position
     );
     this.pieces.idleCap = this.quality.idleFps;
 

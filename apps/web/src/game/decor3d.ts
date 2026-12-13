@@ -187,11 +187,12 @@ function fillPaper(
   asset: PaperAsset,
   design: PieceDesign,
   side: Side,
-  height: number
+  height: number,
+  eye?: THREE.Vector3
 ) {
   const card = new THREE.Group();
   card.position.z = (-STANDEE_BACK * height) / 1.2;
-  card.add(buildPaperStandee(asset, height));
+  card.add(buildPaperStandee(asset, height, eye));
   if (stickersOf(design).length) {
     const f = paperFrame(asset, height);
     card.add(
@@ -205,6 +206,8 @@ function fillPaper(
 }
 
 export interface PieceFigureOptions extends FigureOptions {
+  /** Live world position of the board's perspective camera. */
+  eye?: THREE.Vector3;
   /** The piece type (built-in character art is drawn per type). */
   type?: SetPieceType;
   /** Full board piece type (preserves Shogi promotion prefix like "+P"). */
@@ -231,7 +234,7 @@ export function buildPieceFigure(
   side: Side,
   options: PieceFigureOptions = {}
 ): THREE.Group {
-  const height = options.height ?? 1.2;
+  const { height = 1.2, eye } = options;
   const rawType = options.pieceType ?? options.type;
   const shogiPromoted =
     options.variant === "shogi" && !!rawType && isPromotedShogiPiece(rawType);
@@ -246,7 +249,7 @@ export function buildPieceFigure(
   const buildSketch = (into: THREE.Group) => {
     try {
       const asset = sketchPaperArt(design.strokes, side);
-      fillPaper(into, asset, design, side, height);
+      fillPaper(into, asset, design, side, height, eye);
       return into;
     } catch (error) {
       console.warn("[paper] drawing cut-out failed, showing wire", error);
@@ -270,7 +273,7 @@ export function buildPieceFigure(
           group.remove(fallback);
           disposeFigure(fallback);
         }
-        fillPaper(group, asset, design, side, paperHeight);
+        fillPaper(group, asset, design, side, paperHeight, eye);
         const pid = group.userData.pid;
         if (pid !== undefined)
           group.traverse((o) => {
@@ -298,7 +301,7 @@ export function buildPieceFigure(
     const shogiHeight = shogiPromoted ? height * 1.12 : height;
     const ready = peekShogiStickerCutout(rawType, side);
     if (ready)
-      fillPaper(group, cachedPaperAsset(ready), design, side, shogiHeight);
+      fillPaper(group, cachedPaperAsset(ready), design, side, shogiHeight, eye);
     else
       fillWhenReady(
         loadShogiStickerCutout(rawType, side).then(cachedPaperAsset),
@@ -319,7 +322,7 @@ export function buildPieceFigure(
     ? builtinPaperArt(art, options.type!, side)
     : peekPaperArt(aiArtUrlOf(art, side));
   if (ready) {
-    fillPaper(group, ready, design, side, paperHeight);
+    fillPaper(group, ready, design, side, paperHeight, eye);
     return withPromotedCrown(group);
   }
   const fallback = buildFallback();

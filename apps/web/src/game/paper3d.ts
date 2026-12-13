@@ -224,8 +224,15 @@ function standMat() {
   return standMaterial;
 }
 
+const eyeLocal = new THREE.Vector3();
+const inverseWorld = new THREE.Matrix4();
+
 /** The paper card standing at the origin, its bottom on y = 0, facing +z. */
-export function buildPaperStandee(asset: PaperAsset, height = MAX_H) {
+export function buildPaperStandee(
+  asset: PaperAsset,
+  height = MAX_H,
+  eye?: THREE.Vector3
+) {
   const group = new THREE.Group();
   group.name = "paper";
   const { x0, x1, y0, y1 } = asset.cutout.region;
@@ -243,6 +250,18 @@ export function buildPaperStandee(asset: PaperAsset, height = MAX_H) {
   const back = new THREE.Mesh(unitPlane, asset.back);
   back.rotation.y = Math.PI;
   back.position.z = -t / 2;
+  // The back is a single-sided XY plane and casts no shadow. Skip the
+  // draw (and first texture upload) when the perspective eye is behind it.
+  // Use its current transform even mid-spin; leave grazing angles to GL.
+  if (eye) {
+    back.intersectsFrustum = (frustum) => {
+      inverseWorld.copy(back.matrixWorld).invert();
+      return (
+        eyeLocal.copy(eye).applyMatrix4(inverseWorld).z >= -1e-4 &&
+        frustum.intersectsObject(back)
+      );
+    };
+  }
   card.add(front, back);
   // a few silhouette layers in between read as the card's cut edge
   const edge = new THREE.Mesh(edgeLayers, asset.edge);
