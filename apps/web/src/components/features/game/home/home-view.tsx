@@ -85,15 +85,22 @@ function RoomMenu({
   create?: boolean;
   autoOpen?: boolean;
 }) {
-  const [requested, setRequested] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready">("idle");
   const Trigger = create ? CreateRoomMenuButton : JoinRoomMenuButton;
   const Popover = create ? CreateRoomButton : JoinRoomButton;
-  if (!requested && !autoOpen) {
+  if (status !== "ready" && !autoOpen) {
     return (
       <Trigger
         aria-expanded={false}
         aria-haspopup="dialog"
-        onClick={() => setRequested(true)}
+        loading={status === "loading"}
+        onClick={async () => {
+          // Give feedback now, but mount only once ready: suspending on the
+          // click adds React’s ~300 ms fallback delay even on a fast network.
+          setStatus("loading");
+          await Popover.preload();
+          setStatus("ready");
+        }}
         onFocus={Popover.preload}
         onPointerEnter={Popover.preload}
       />
