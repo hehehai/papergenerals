@@ -25,7 +25,6 @@ import {
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection } from "./article-layout";
 import {
-  CELL,
   IllustratedIntro,
   PlayerCard,
   PlayerNote,
@@ -36,7 +35,7 @@ import {
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { Paragraphs, Rich } from "./rich-text";
-import { H4, PROSE_SM } from "./typography";
+import { PlayerTable } from "./player-table";
 
 const PATH = "/players/mikhail-tal";
 
@@ -80,62 +79,16 @@ export function MikhailTalPage() {
           src="/images/content/player-tal-hat.webp"
           items={c.story.paragraphs}
         />
-        <div className="content-wide mt-6">
-          <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
-            <thead className="max-sm:sr-only">
-              <tr className={H4}>
-                <th
-                  className="w-[16%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.year}
-                </th>
-                <th
-                  className="w-[30%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.event}
-                </th>
-                <th
-                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.note}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="max-sm:block">
-              {TAL_MILESTONE_IDS.map((id) => {
-                const row = c.story.rows[id]!;
-                return (
-                  <tr
-                    className="border-[rgb(47_43_58/0.16)] border-b max-sm:block max-sm:py-3"
-                    key={id}
-                  >
-                    <td
-                      className={CELL}
-                      data-label={c.story.columns.year.value}
-                    >
-                      <strong>{row.year.value}</strong>
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.story.columns.event.value}
-                    >
-                      {row.event.value}
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.story.columns.note.value}
-                    >
-                      <Rich text={row.note.value} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <PlayerTable
+          words={c.story}
+          ids={TAL_MILESTONE_IDS}
+          rowClassName="border-[rgb(47_43_58/0.16)] border-b max-sm:block max-sm:py-3"
+          columns={[
+            { key: "year", width: "w-[16%]", format: "strong" },
+            { key: "event", width: "w-[30%]" },
+            { key: "note", format: "rich" },
+          ]}
+        />
         <PlayerNote
           title={c.story.quoteTitle.value}
           items={c.story.quoteNote}
@@ -148,62 +101,16 @@ export function MikhailTalPage() {
           src="/images/content/player-tal-forest.webp"
           items={c.sacrifices.paragraphs}
         />
-        <div className="content-wide mt-6">
-          <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
-            <thead className="max-sm:sr-only">
-              <tr className={H4}>
-                <th
-                  className="w-[18%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.sacrifices.columns.aspect}
-                </th>
-                <th
-                  className="w-[41%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.sacrifices.columns.tactical}
-                </th>
-                <th
-                  className="w-[41%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.sacrifices.columns.real}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="max-sm:block">
-              {SACRIFICE_ROW_IDS.map((id) => {
-                const row = c.sacrifices.rows[id]!;
-                return (
-                  <tr
-                    className="border-[rgb(47_43_58/0.16)] border-b max-sm:block max-sm:py-3"
-                    key={id}
-                  >
-                    <td
-                      className={CELL}
-                      data-label={c.sacrifices.columns.aspect.value}
-                    >
-                      <strong>{row.aspect.value}</strong>
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.sacrifices.columns.tactical.value}
-                    >
-                      <Rich text={row.tactical.value} />
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.sacrifices.columns.real.value}
-                    >
-                      <Rich text={row.real.value} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <PlayerTable
+          words={c.sacrifices}
+          ids={SACRIFICE_ROW_IDS}
+          rowClassName="border-[rgb(47_43_58/0.16)] border-b max-sm:block max-sm:py-3"
+          columns={[
+            { key: "aspect", width: "w-[18%]", format: "strong" },
+            { key: "tactical", width: "w-[41%]", format: "rich" },
+            { key: "real", width: "w-[41%]", format: "rich" },
+          ]}
+        />
         <ContentFigure
           alt={c.sacrifices.figureAlt.value}
           caption={c.sacrifices.figureCaption.value}

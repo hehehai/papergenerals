@@ -22,7 +22,6 @@ import {
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
 import {
-  CELL,
   IllustratedIntro,
   PlayerCard,
   PlayerNote,
@@ -33,7 +32,7 @@ import {
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { Paragraphs, Rich } from "./rich-text";
-import { H4, PROSE_SM } from "./typography";
+import { PlayerTable } from "./player-table";
 
 const PATH = "/players/paul-morphy";
 
@@ -76,62 +75,20 @@ export function PaulMorphyPage() {
           src="/images/content/player-morphy-ship.webp"
           items={c.story.paragraphs}
         />
-        <div className="content-wide mt-6">
-          <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
-            <thead className="max-sm:sr-only">
-              <tr className={H4}>
-                <th
-                  className="w-[14%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.year}
-                </th>
-                <th
-                  className="w-[26%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.event}
-                </th>
-                <th
-                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.detail}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="max-sm:block">
-              {MORPHY_TIMELINE_IDS.map((id) => {
-                const row = c.story.rows[id]!;
-                return (
-                  <tr
-                    className="border-[rgb(47_43_58/0.15)] border-b last:border-b-0 max-sm:mb-4 max-sm:block max-sm:rounded-2xl max-sm:border-2 max-sm:border-[rgb(47_43_58/0.2)] max-sm:border-dashed max-sm:p-4"
-                    key={id}
-                  >
-                    <td
-                      className={`${CELL} font-cute text-crayon-red`}
-                      data-label={c.story.columns.year.value}
-                    >
-                      {row.year.value}
-                    </td>
-                    <td
-                      className={`${CELL} font-medium`}
-                      data-label={c.story.columns.event.value}
-                    >
-                      {row.event.value}
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.story.columns.detail.value}
-                    >
-                      <Rich text={row.detail.value} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <PlayerTable
+          words={c.story}
+          ids={MORPHY_TIMELINE_IDS}
+          rowClassName="border-[rgb(47_43_58/0.15)] border-b last:border-b-0 max-sm:mb-4 max-sm:block max-sm:rounded-2xl max-sm:border-2 max-sm:border-[rgb(47_43_58/0.2)] max-sm:border-dashed max-sm:p-4"
+          columns={[
+            {
+              key: "year",
+              width: "w-[14%]",
+              className: "font-cute text-crayon-red",
+            },
+            { key: "event", width: "w-[26%]", className: "font-medium" },
+            { key: "detail", format: "rich" },
+          ]}
+        />
         <PlayerNote
           title={c.story.laterTitle.value}
           items={c.story.laterNote}

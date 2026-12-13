@@ -56,9 +56,6 @@ export function PlayerNote({
   );
 }
 
-export const CELL =
-  "px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1 max-sm:before:mr-2 max-sm:before:font-cute max-sm:before:text-crayon-red max-sm:before:content-[attr(data-label)]";
-
 const CARD_TONE = {
   yellow: "border-crayon-yellow-line bg-crayon-yellow-light/45",
   blue: "border-crayon-blue-line bg-crayon-blue-light/45",

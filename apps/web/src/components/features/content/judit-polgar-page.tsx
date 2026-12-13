@@ -24,7 +24,6 @@ import {
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection } from "./article-layout";
 import {
-  CELL,
   IllustratedIntro,
   PlayerCard,
   PlayerNote,
@@ -34,7 +33,7 @@ import {
 } from "./player-sections";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { Paragraphs, Rich } from "./rich-text";
-import { H4, PROSE_SM } from "./typography";
+import { PlayerTable } from "./player-table";
 
 const PATH = "/players/judit-polgar";
 
@@ -111,76 +110,21 @@ export function JuditPolgarPage() {
           src="/images/content/player-polgar-crowns.webp"
           items={[c.champions.intro]}
         />
-        {/* Phones: each row becomes a card with column labels via data-label. */}
-        <div className="content-wide mt-6">
-          <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
-            <thead className="max-sm:sr-only">
-              <tr className={H4}>
-                <th
-                  className="w-[24%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.champions.columns.name}
-                </th>
-                <th
-                  className="w-[22%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.champions.columns.years}
-                </th>
-                <th
-                  className="w-[14%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.champions.columns.titles}
-                </th>
-                <th
-                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.champions.columns.highlight}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="max-sm:block">
-              {CHAMPION_IDS.map((id) => {
-                const row = c.champions.rows[id]!;
-                return (
-                  <tr
-                    className="border-[rgb(47_43_58/0.16)] border-b max-sm:mb-3 max-sm:block max-sm:rounded-2xl max-sm:border max-sm:bg-white/70 max-sm:p-3"
-                    key={id}
-                  >
-                    <th
-                      className={`${CELL} text-left font-bold`}
-                      data-label={c.champions.columns.name.value}
-                      scope="row"
-                    >
-                      {row.name.value}
-                    </th>
-                    <td
-                      className={CELL}
-                      data-label={c.champions.columns.years.value}
-                    >
-                      {row.years.value}
-                    </td>
-                    <td
-                      className={`${CELL} font-cute text-crayon-red`}
-                      data-label={c.champions.columns.titles.value}
-                    >
-                      {row.titles.value}
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.champions.columns.highlight.value}
-                    >
-                      <Rich text={row.highlight.value} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <PlayerTable
+          words={c.champions}
+          ids={CHAMPION_IDS}
+          rowClassName="border-[rgb(47_43_58/0.16)] border-b max-sm:mb-3 max-sm:block max-sm:rounded-2xl max-sm:border max-sm:bg-white/70 max-sm:p-3"
+          columns={[
+            { key: "name", width: "w-[24%]", header: "name" },
+            { key: "years", width: "w-[22%]" },
+            {
+              key: "titles",
+              width: "w-[14%]",
+              className: "font-cute text-crayon-red",
+            },
+            { key: "highlight", format: "rich" },
+          ]}
+        />
         <PlayerNote
           title={c.champions.noteTitle.value}
           items={c.champions.note}

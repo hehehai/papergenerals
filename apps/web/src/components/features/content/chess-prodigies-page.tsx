@@ -22,7 +22,6 @@ import {
 import { gameThing } from "@/lib/json-ld";
 import { ArticleLayout, ArticleSection } from "./article-layout";
 import {
-  CELL,
   PlayerCard,
   PlayerNote,
   PlayerReplay,
@@ -31,7 +30,7 @@ import {
 } from "./player-sections";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { Paragraphs, Rich } from "./rich-text";
-import { H4, PROSE_SM } from "./typography";
+import { PlayerTable } from "./player-table";
 
 const PATH = "/players/chess-prodigies";
 
@@ -73,75 +72,21 @@ export function ChessProdigiesPage() {
 
       <ArticleSection heading={c.records.heading} id="records">
         <Paragraphs items={[c.records.intro]} />
-        {/* Phones: each row becomes a card with column labels via data-label. */}
-        <div className="content-wide mt-6">
-          <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
-            <thead className="max-sm:sr-only">
-              <tr className={H4}>
-                <th
-                  className="w-[10%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.records.columns.year}
-                </th>
-                <th
-                  className="w-[26%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.records.columns.player}
-                </th>
-                <th
-                  className="w-[24%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.records.columns.age}
-                </th>
-                <th
-                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.records.columns.note}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="max-sm:block">
-              {GM_RECORD_IDS.map((id) => {
-                const row = c.records.rows[id]!;
-                return (
-                  <tr
-                    className="border-[rgb(47_43_58/0.2)] border-b border-dashed align-top max-sm:block max-sm:py-3"
-                    key={id}
-                  >
-                    <th
-                      className="px-3 py-3 text-left font-cute text-[1.15rem] text-crayon-red max-sm:block max-sm:px-0 max-sm:py-0.5 md:text-[1.25rem]"
-                      scope="row"
-                    >
-                      {row.year.value}
-                    </th>
-                    <td
-                      className={`${CELL} font-medium text-ink`}
-                      data-label={c.records.columns.player.value}
-                    >
-                      {row.player.value}
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.records.columns.age.value}
-                    >
-                      {row.age.value}
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.records.columns.note.value}
-                    >
-                      {row.note.value}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <PlayerTable
+          words={c.records}
+          ids={GM_RECORD_IDS}
+          rowClassName="border-[rgb(47_43_58/0.2)] border-b border-dashed align-top max-sm:block max-sm:py-3"
+          columns={[
+            { key: "year", width: "w-[10%]", header: "year" },
+            {
+              key: "player",
+              width: "w-[26%]",
+              className: "font-medium text-ink",
+            },
+            { key: "age", width: "w-[24%]" },
+            { key: "note" },
+          ]}
+        />
         <PlayerNote title={c.records.afterTitle} items={c.records.afterNote} />
       </ArticleSection>
 
