@@ -5,9 +5,7 @@
  * play on against the computer, 快问快答. Data:
  * src/content/endgames/king-and-queen.ts.
  */
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
-import { LocalizedLink } from "@/components/i18n/localized-link";
 import {
   KQK_FIGURES,
   KQK_LINE,
@@ -16,39 +14,12 @@ import {
   kqkLineMoves,
 } from "@/content/endgames/king-and-queen";
 import { gameThing } from "@/lib/json-ld";
-import { cn } from "@/lib/utils";
-import { aiLinkRel, aiSearch } from "./ai-link";
 import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
-import { BoardIsland, ISLAND_BUTTON } from "./board-island";
-import { ContentFigure } from "./content-figure";
+import { EndgameSections, endgameBlocks } from "./endgame-sections";
+import { BoardIsland } from "./board-island";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { Paragraphs } from "./rich-text";
-import { CAPTION, H3, H4, PROSE_SM, SUMMARY } from "./typography";
-
-type FigureKey = keyof typeof KQK_FIGURES;
-type PuzzleKey = keyof typeof KQK_PUZZLES;
-
-/** What each section shows, and after how many of its paragraphs. */
-type Item =
-  | { after: number; figures: FigureKey[] }
-  | { after: number; puzzles: PuzzleKey[] }
-  | { after: number; replay: true }
-  | { after: number; practice: true };
-const PLACES: Record<string, Item[]> = {
-  knight: [{ after: 1, figures: ["knight"] }],
-  follow: [{ after: 1, figures: ["push"] }],
-  hold: [{ after: 1, figures: ["hold"] }],
-  mate: [
-    { after: 2, figures: ["mateNext", "mateEdge"] },
-    { after: 2, puzzles: ["next"] },
-  ],
-  replay: [{ after: 1, replay: true }],
-  stalemate: [
-    { after: 1, figures: ["stalemateCorner", "stalemateEdge"] },
-    { after: 3, puzzles: ["edge", "corner"] },
-  ],
-  practice: [{ after: 1, practice: true }],
-};
+import { H3 } from "./typography";
 
 export function KingAndQueenPage() {
   const c = useIntlayer("king-and-queen-page");
@@ -59,52 +30,12 @@ export function KingAndQueenPage() {
     { id: "next", label: c.next.heading.value },
   ];
 
-  const figure = (key: FigureKey) => {
-    const words = c.figures[key];
-    return (
-      <ContentFigure
-        alt={words.alt.value}
-        caption={words.caption}
-        id={KQK_FIGURES[key].id}
-        key={key}
-      />
-    );
-  };
-
-  const puzzle = (key: PuzzleKey) => {
-    const p = KQK_PUZZLES[key];
-    const words = c.puzzles[key];
-    return (
-      <div id={p.id} key={key}>
-        <h3 className={`mt-10 ${H3}`}>{words.title}</h3>
-        <BoardIsland
-          alt={words.alt.value}
-          caption={
-            <details className={`mt-1 ${PROSE_SM}`}>
-              <summary className={SUMMARY}>
-                {c.hintLabel} / {c.answerLabel}
-              </summary>
-              <p className="mt-1">
-                {c.hintLabel}
-                {ui.colon}
-                {words.hint}
-              </p>
-              <p>
-                {c.answerLabel}
-                {ui.colon}
-                <strong>{p.san}</strong>
-              </p>
-            </details>
-          }
-          fen={p.fen}
-          figure={p.id}
-          mode={{ kind: "puzzle", solution: p.solution, answer: p.san }}
-          variant="chess"
-        />
-      </div>
-    );
-  };
-
+  const { figures, puzzle, practice } = endgameBlocks(
+    ui,
+    c,
+    KQK_FIGURES,
+    KQK_PUZZLES
+  );
   const replay = () => (
     <div key="replay">
       <h3 className={`mt-10 ${H3}`}>{c.replay.title}</h3>
@@ -122,36 +53,6 @@ export function KingAndQueenPage() {
     </div>
   );
 
-  const practice = () =>
-    KQK_PRACTICE.map((p) => {
-      const words = c.practice[p.id];
-      return (
-        <div className="mx-auto mt-10 max-w-[600px]" key={p.id}>
-          <h3 className={H4}>{words.title}</h3>
-          <p className={`mt-1 ${PROSE_SM}`}>{words.text}</p>
-          <ContentFigure
-            alt={c.practice.alt.value}
-            className="mt-4"
-            id={p.figure.id}
-          />
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-            <span className={CAPTION}>
-              {c.practice.fastest({ n: String(p.mateIn) })}
-            </span>
-            <LocalizedLink
-              className={cn(ISLAND_BUTTON, "text-crayon-blue")}
-              data-testid="practice-ai"
-              rel={aiLinkRel()}
-              search={aiSearch("chess", p.figure.fen, "r")}
-              to="/ai"
-            >
-              {ui.island.continueAi}
-            </LocalizedLink>
-          </div>
-        </div>
-      );
-    });
-
   return (
     <ArticleLayout
       byline="tablebase"
@@ -161,40 +62,31 @@ export function KingAndQueenPage() {
       path="/endgames/chess/king-and-queen"
       toc={toc}
     >
-      {c.sections.map((s) => {
-        const id = String(s.id);
-        const items = PLACES[id] ?? [];
-        let shown = 0;
-        const out = items.map((item, i) => {
-          const before = s.paragraphs.slice(shown, item.after);
-          shown = Math.max(shown, item.after);
-          let body: ReactNode = null;
-          if ("figures" in item)
-            body =
-              item.figures.length > 1 ? (
-                <div className="content-wide mt-2 grid gap-x-8 sm:grid-cols-2">
-                  {item.figures.map(figure)}
-                </div>
-              ) : (
-                item.figures.map(figure)
-              );
-          else if ("puzzles" in item) body = item.puzzles.map(puzzle);
-          else if ("replay" in item) body = replay();
-          else body = practice();
-          return (
-            <div key={i}>
-              <Paragraphs items={before} />
-              {body}
-            </div>
-          );
-        });
-        return (
-          <ArticleSection heading={s.heading} id={id} key={id}>
-            {out}
-            <Paragraphs items={s.paragraphs.slice(shown)} />
-          </ArticleSection>
-        );
-      })}
+      <EndgameSections
+        sections={c.sections}
+        places={{
+          knight: [{ after: 1, body: figures("knight") }],
+          follow: [{ after: 1, body: figures("push") }],
+          hold: [{ after: 1, body: figures("hold") }],
+          mate: [
+            { after: 2, body: figures("mateNext", "mateEdge") },
+            { after: 2, body: puzzle("next", true) },
+          ],
+          replay: [{ after: 1, body: replay() }],
+          stalemate: [
+            { after: 1, body: figures("stalemateCorner", "stalemateEdge") },
+            { after: 3, body: [puzzle("edge", true), puzzle("corner", true)] },
+          ],
+          practice: [
+            {
+              after: 1,
+              body: KQK_PRACTICE.map((p) =>
+                practice(p, c.practice[p.id], c.practice.alt.value)
+              ),
+            },
+          ],
+        }}
+      />
       <QuickAnswers items={c.quick} />
       <ArticleSection heading={c.next.heading} id="next">
         <Paragraphs items={c.next.paragraphs} />
