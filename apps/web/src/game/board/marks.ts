@@ -5,6 +5,7 @@
 import type { Square } from "@papergenerals/game";
 import * as Art from "../art";
 import type { PointOf } from "./ink";
+import type { InkLayer } from "./ink-layer";
 
 /** Pencil colours of lesson marks. */
 export type BoardMarkColor = "red" | "blue" | "green" | "orange" | "pencil";
@@ -38,50 +39,54 @@ const MARK_COLORS: Record<BoardMarkColor, string> = {
 };
 
 /**
- * Draw `marks`: glowing targets on `pulseCtx` (its own plane, it breathes),
- * the rest on `markCtx`. Returns whether anything pulses.
+ * Draw `marks`: glowing targets on `glow` (its own plane, it breathes),
+ * the rest on `ink`.
  */
 export function drawMarks(
-  markCtx: CanvasRenderingContext2D,
-  pulseCtx: CanvasRenderingContext2D,
+  ink: InkLayer,
+  glow: InkLayer,
   marks: readonly BoardMark[],
-  point: PointOf
-): boolean {
+  point: PointOf,
+  scale = 1
+) {
+  if (!marks.length) return;
   // Overlay px between two neighbouring squares.
   const [ax0, ay0] = point(0, 0);
   const [ax1, ay1] = point(1, 0);
   const cell = Math.hypot(ax1 - ax0, ay1 - ay0);
-  let pulse = false;
   Art.setSeed(marks.length * 97 + 13);
   for (const m of marks) {
     const color = MARK_COLORS[("color" in m && m.color) || "orange"];
+    if (m.kind === "glow") {
+      if (!m.at.length) continue;
+      const pulseCtx = glow.draw(scale);
+      for (const [x, y] of m.at) {
+        const [cx, cy] = point(x, y);
+        const g = pulseCtx.createRadialGradient(
+          cx,
+          cy,
+          cell * 0.05,
+          cx,
+          cy,
+          cell * 0.48
+        );
+        g.addColorStop(0, "rgba(255,212,59,0.95)");
+        g.addColorStop(0.6, "rgba(255,192,40,0.55)");
+        g.addColorStop(1, "rgba(255,192,40,0)");
+        pulseCtx.fillStyle = g;
+        pulseCtx.beginPath();
+        pulseCtx.arc(cx, cy, cell * 0.48, 0, Math.PI * 2);
+        pulseCtx.fill();
+        Art.pencilCircle(pulseCtx, cx, cy, cell * 0.36, {
+          color: "#f08c00",
+          width: 5,
+          alpha: 0.95,
+        });
+      }
+      continue;
+    }
+    const markCtx = ink.draw(scale);
     switch (m.kind) {
-      case "glow":
-        for (const [x, y] of m.at) {
-          const [cx, cy] = point(x, y);
-          const g = pulseCtx.createRadialGradient(
-            cx,
-            cy,
-            cell * 0.05,
-            cx,
-            cy,
-            cell * 0.48
-          );
-          g.addColorStop(0, "rgba(255,212,59,0.95)");
-          g.addColorStop(0.6, "rgba(255,192,40,0.55)");
-          g.addColorStop(1, "rgba(255,192,40,0)");
-          pulseCtx.fillStyle = g;
-          pulseCtx.beginPath();
-          pulseCtx.arc(cx, cy, cell * 0.48, 0, Math.PI * 2);
-          pulseCtx.fill();
-          Art.pencilCircle(pulseCtx, cx, cy, cell * 0.36, {
-            color: "#f08c00",
-            width: 5,
-            alpha: 0.95,
-          });
-          pulse = true;
-        }
-        break;
       case "ring":
         for (const [x, y] of m.at) {
           const [cx, cy] = point(x, y);
@@ -154,7 +159,6 @@ export function drawMarks(
       }
     }
   }
-  return pulse;
 }
 
 /** A pencil arrow between two squares (bent through `via`). */

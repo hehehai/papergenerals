@@ -10,7 +10,7 @@
  * (frame-policy.ts).
  *
  * Anything that changes what is on screen must call `invalidate()` (or go
- * through `tween()`, the overlay's `compose()` or a piece change): an idle
+ * through `tween()`, the overlay's `invalidate()` or a piece change): an idle
  * board sleeps until the next jitter of its lines (≤ 125 ms).
  */
 import {
@@ -403,6 +403,7 @@ export class BoardScene implements BoardSurface {
   snapshot(): HTMLCanvasElement {
     const src = this.renderer.domElement;
     // Render now: the drawing buffer is only readable in the same task.
+    this.overlay.flush();
     this.renderer.render(this.scene, this.cam.camera);
     const c = document.createElement("canvas");
     c.width = src.width;
@@ -520,14 +521,13 @@ export class BoardScene implements BoardSurface {
       }
       this.overlay.drawTargets(this.board, square, targets, side);
     }
-    this.overlay.compose();
+    this.invalidate();
   }
 
   /** Mark the last move without animation (after a resync). */
   markLastMove(from: Square | null, to: Square, side: Side) {
     if (from) this.overlay.drawTrail(from, to, side, 1);
     else this.overlay.drawDropMark(to, side);
-    this.overlay.compose();
   }
 
   /**
@@ -876,6 +876,7 @@ export class BoardScene implements BoardSurface {
       this.renderer.shadowMap.needsUpdate = true;
     this.dirty = false;
     this.lastRender = now;
+    this.overlay.flush();
     this.renderer.render(this.scene, this.cam.camera);
     if (probing) this.probeLeft--;
     this.meterFrame(now, active);

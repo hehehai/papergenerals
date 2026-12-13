@@ -33,11 +33,12 @@ import {
   pulseAlpha,
   trailPath,
 } from "./board/ink";
+import { InkLayer } from "./board/ink-layer";
 import { type BoardMark, drawMarks } from "./board/marks";
 import { moveChanges } from "./board/move-diff";
 import type { Designs, PaperLabels } from "./board-scene";
 import type { BoardSurface } from "./board-surface";
-import { makeCanvas, wipe } from "./canvas";
+import { makeCanvas } from "./canvas";
 import type { CanvasLocale } from "./canvas-fonts";
 import { loadShogiFace, onShogiFaceChange, type ShogiFaceStyle } from "./prefs";
 import { SceneLoop } from "./scene-loop";
@@ -142,7 +143,7 @@ export class FlatBoard implements BoardSurface {
   private flip: boolean;
   private insets: SafeInsets;
   private locale: CanvasLocale;
-  private canvas: HTMLCanvasElement;
+  private canvas = document.createElement("canvas");
   private ctx: CanvasRenderingContext2D;
   /** The page and the board (drawn once per size / variant / side). */
   private page: HTMLCanvasElement;
@@ -153,11 +154,10 @@ export class FlatBoard implements BoardSurface {
    */
   private back: HTMLCanvasElement;
   private backDirty = true;
-  private marksLayer: HTMLCanvasElement;
-  private pulseLayer: HTMLCanvasElement;
+  private marksLayer = new InkLayer(this.canvas);
+  private pulseLayer = new InkLayer(this.canvas);
   /** Crosses go over the pieces (a disc would hide the 「蹩马腿」 cross). */
-  private crossLayer: HTMLCanvasElement;
-  private hasCrosses = false;
+  private crossLayer = new InkLayer(this.canvas);
   private sprites = new Map<string, HTMLCanvasElement>();
   private spriteSize = 0;
   /** CSS size, backing ratio, board step (CSS px) and centre. */
@@ -174,7 +174,6 @@ export class FlatBoard implements BoardSurface {
   private targets: Square[] = [];
   private check: Square | null = null;
   private marks: readonly BoardMark[] = [];
-  private pulsing = false;
   private trails: Trail[] = [];
   private dropMark: { to: Square; side: Side } | null = null;
   private moving: Moving[] = [];
@@ -218,13 +217,9 @@ export class FlatBoard implements BoardSurface {
       this.sprites.clear();
       this.invalidate();
     });
-    this.canvas = document.createElement("canvas");
     this.ctx = this.canvas.getContext("2d")!;
     this.page = makeCanvas(1, 1);
     this.back = makeCanvas(1, 1);
-    this.marksLayer = makeCanvas(1, 1);
-    this.pulseLayer = makeCanvas(1, 1);
-    this.crossLayer = makeCanvas(1, 1);
     const el = this.canvas;
     el.style.display = "block";
     el.style.width = "100%";
@@ -627,34 +622,21 @@ export class FlatBoard implements BoardSurface {
    * overlay scale (OV_PX per step) and scaled to this board.
    */
   private drawMarkLayers() {
-    const W = Math.round(this.w * this.dpr);
-    const H = Math.round(this.h * this.dpr);
-    const k = (this.cell * this.dpr) / OV_PX;
-    this.pulsing = false;
-    this.hasCrosses = false;
-    for (const c of [this.marksLayer, this.pulseLayer, this.crossLayer]) {
-      if (c.width !== W || c.height !== H) {
-        c.width = W || 1;
-        c.height = H || 1;
-      } else wipe(c.getContext("2d")!);
-    }
+    this.marksLayer.clear();
+    this.pulseLayer.clear();
+    this.crossLayer.clear();
     if (!this.marks.length || !this.cell) return;
-    const mctx = this.marksLayer.getContext("2d")!;
-    const pctx = this.pulseLayer.getContext("2d")!;
-    const xctx = this.crossLayer.getContext("2d")!;
-    for (const c of [mctx, pctx, xctx]) c.setTransform(k, 0, 0, k, 0, 0);
+    const k = (this.cell * this.dpr) / OV_PX;
+    // Keep the two seed sequences separate: crosses are drawn above pieces.
     const crosses = this.marks.filter((m) => m.kind === "cross");
-    this.pulsing = drawMarks(
-      mctx,
-      pctx,
+    drawMarks(
+      this.marksLayer,
+      this.pulseLayer,
       this.marks.filter((m) => m.kind !== "cross"),
-      this.overlayPoint
+      this.overlayPoint,
+      k
     );
-    if (crosses.length) {
-      this.hasCrosses = true;
-      drawMarks(xctx, xctx, crosses, this.overlayPoint);
-    }
-    for (const c of [mctx, pctx, xctx]) c.setTransform(1, 0, 0, 1, 0, 0);
+    drawMarks(this.crossLayer, this.pulseLayer, crosses, this.overlayPoint, k);
   }
 
   /** A piece's disc / koma with a soft shadow (cached per piece kind and size). */
@@ -765,7 +747,7 @@ export class FlatBoard implements BoardSurface {
     if (this.disposed) return 0;
     const animating = this.tweens.size > 0;
     this.tweens.advance(now);
-    const breathing = this.pulsing && !this.reducedMotion;
+    const breathing = this.pulseLayer.active && !this.reducedMotion;
     if (animating || this.dirty || breathing) this.render(now);
     if (this.tweens.size > 0) return 0;
     // Pulsing lesson targets breathe slowly (~12fps); static under reduced-motion.
@@ -779,17 +761,17 @@ export class FlatBoard implements BoardSurface {
     const { ctx, dpr } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.back, 0, 0);
-    if (this.pulsing) {
+    if (this.pulseLayer.active) {
       ctx.globalAlpha = pulseAlpha(now / 1000, this.reducedMotion);
-      ctx.drawImage(this.pulseLayer, 0, 0);
+      this.pulseLayer.paint(ctx);
       ctx.globalAlpha = 1;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawTrails(ctx, true);
     this.drawPieces();
-    if (this.hasCrosses) {
+    if (this.crossLayer.active) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(this.crossLayer, 0, 0);
+      this.crossLayer.paint(ctx);
     }
     if (!this.rendered) {
       this.rendered = true;
@@ -809,7 +791,7 @@ export class FlatBoard implements BoardSurface {
     const ctx = c.getContext("2d")!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.page, 0, 0);
-    if (this.marks.length) ctx.drawImage(this.marksLayer, 0, 0);
+    this.marksLayer.paint(ctx);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.drawTrails(ctx, false);
     this.drawHints(ctx);
