@@ -5,7 +5,6 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
-import tsconfigPaths from "vite-tsconfig-paths";
 import { buildAssetsList } from "./plugins/build-assets";
 import { pressZip } from "./plugins/press-zip";
 import { appVersion, serviceWorker } from "./plugins/pwa";
@@ -14,6 +13,7 @@ const PURE_BARRELS =
   /[\\/]src[\\/](components[\\/]doodle|components[\\/]features[\\/]game[\\/]hud|components[\\/]shared[\\/]data-table|game[\\/]art|game[\\/]audio)[\\/]index\.ts$/;
 
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   optimizeDeps: {
     holdUntilCrawlEnd: false,
   },
@@ -69,7 +69,6 @@ export default defineConfig({
     },
   },
   plugins: [
-    tsconfigPaths(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
     // Builds the *.content.ts dictionaries, aliases them per environment and
