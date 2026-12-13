@@ -16,7 +16,13 @@ import {
   ZH,
 } from "./print-svg";
 
-type Disc = { type: SetPieceType; side: Side };
+type Disc = {
+  type: SetPieceType;
+  side: Side;
+  cx: number;
+  cy: number;
+  dia: number;
+};
 export type MoveRow = {
   type: SetPieceType;
   count: number;
@@ -133,13 +139,7 @@ function DiscRing({
   return <Rough d={d} />;
 }
 
-export function ClassicDisc(
-  game: Game,
-  { type, side }: Disc,
-  cx: number,
-  cy: number,
-  dia: number
-) {
+export function ClassicDisc(game: Game, { type, side, cx, cy, dia }: Disc) {
   return (
     <>
       <circle cx={cx} cy={cy} fill="#ffffff" r={dia / 2} />
@@ -187,10 +187,7 @@ export function ClassicDisc(
 export function PictureDisc(
   href: string | undefined,
   game: Game,
-  { type, side }: Disc,
-  cx: number,
-  cy: number,
-  dia: number
+  { type, side, cx, cy, dia }: Disc
 ) {
   const id = `clip-${Math.round(cx)}-${Math.round(cy)}`;
   const br = dia * 0.17;
@@ -248,13 +245,7 @@ export function PictureDisc(
   );
 }
 
-export function BlankDisc(
-  label: string,
-  side: Side,
-  cx: number,
-  cy: number,
-  dia: number
-) {
+export function BlankDisc(label: string, { side, cx, cy, dia }: Disc) {
   return (
     <>
       <DiscRing cx={cx} cy={cy} dashed dia={dia} side={side} />

@@ -277,21 +277,14 @@ function PieceSheet({
     types.forEach((type, i) => {
       const cx = gx + (i % cols) * (dia + gap) + dia / 2;
       const cy = y + Math.floor(i / cols) * (dia + gap) + dia / 2;
-      const disc = { type, side };
+      const disc = { type, side, cx, cy, dia };
       blocks.push(
         <g key={`${side}-${i}`}>
           {blank
-            ? BlankDisc(pieceLabel(game, type, side), side, cx, cy, dia)
+            ? BlankDisc(pieceLabel(game, type, side), disc)
             : pictures
-              ? PictureDisc(
-                  pictures[`${type}|${side}`],
-                  game,
-                  disc,
-                  cx,
-                  cy,
-                  dia
-                )
-              : ClassicDisc(game, disc, cx, cy, dia)}
+              ? PictureDisc(pictures[`${type}|${side}`], game, disc)
+              : ClassicDisc(game, disc)}
         </g>
       );
     });
@@ -571,18 +564,11 @@ const CERT_WORDS = {
 } as const;
 
 async function certificatePicture(game: Game, lang: "zh" | "en") {
-  const words = CERT_WORDS[lang];
+  const { xiangqi, chess, ...words } = CERT_WORDS[lang];
   const canvas = document.createElement("canvas");
   await drawCertificate(
     canvas,
-    {
-      title: words.title,
-      subtitle: words[game].subtitle,
-      body: words[game].body,
-      teachers: words.teachers,
-      date: words.date,
-      stamp: words.stamp,
-    },
+    { ...words, ...(game === "xiangqi" ? xiangqi : chess) },
     lang,
     { scale: 2, print: true }
   );
@@ -689,23 +675,21 @@ function Sheet({
     case "chess-classic":
       return <PieceSheet game="chess" paper={paper} />;
     case "xiangqi-forest":
+    case "chess-forest": {
+      const xiangqi = sheet === "xiangqi-forest";
       return (
         <PieceSheet
-          game="xiangqi"
+          game={xiangqi ? "xiangqi" : "chess"}
           paper={paper}
           pictures={pictures}
-          sub="森林套装：小圆圈里的字告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
+          sub={
+            xiangqi
+              ? "森林套装：小圆圈里的字告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
+              : "森林套装：小圆圈里的图告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
+          }
         />
       );
-    case "chess-forest":
-      return (
-        <PieceSheet
-          game="chess"
-          paper={paper}
-          pictures={pictures}
-          sub="森林套装：小圆圈里的图告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
-        />
-      );
+    }
     case "xiangqi-heroes-festive":
       return (
         <PieceSheet
@@ -717,23 +701,17 @@ function Sheet({
         />
       );
     case "coloring-heroes":
+    case "coloring-dinos": {
+      const heroes = sheet === "coloring-heroes";
       return (
         <ColoringSheet
-          game="xiangqi"
+          game={heroes ? "xiangqi" : "chess"}
           paper={paper}
           pictures={pictures}
-          set="heroes"
+          set={heroes ? "heroes" : "dinos"}
         />
       );
-    case "coloring-dinos":
-      return (
-        <ColoringSheet
-          game="chess"
-          paper={paper}
-          pictures={pictures}
-          set="dinos"
-        />
-      );
+    }
     case "blank-xiangqi":
     case "blank-chess": {
       const xiangqi = sheet === "blank-xiangqi";
@@ -800,35 +778,43 @@ export function PrintSheets({
     return () => {
       live = false;
     };
-  }, [sheets, lang]);
+  }, [sheets, lang, extra]);
   useEffect(() => {
     if (!pictures) return;
     let live = true;
     void (async () => {
-      // every face the text uses, for exactly its characters
-      const loads: Promise<unknown>[] = [];
-      // (one family at a time: load() with a whole stack may stop at the
-      // first family that covers some of the text)
-      document.querySelectorAll(".pg-print-page text").forEach((el) => {
+      // Ask each family for all of its characters at once. A full font stack
+      // can stop at the first family covering only part of the text.
+      const samples = new Map<string, string>();
+      for (const el of document.querySelectorAll(".pg-print-page text")) {
         const stack = el.getAttribute("font-family");
         const text = el.textContent;
-        if (stack && text)
-          for (const family of stack.split(","))
-            loads.push(
-              document.fonts.load(`40px ${family.trim()}`, text).catch(() => [])
-            );
-      });
-      await Promise.all(loads);
-      await document.fonts.ready;
-      // the pictures decoded
+        if (!stack || !text) continue;
+        for (const family of stack.split(",").map((name) => name.trim())) {
+          samples.set(family, (samples.get(family) ?? "") + text);
+        }
+      }
       await Promise.all(
-        [...document.querySelectorAll(".pg-print-page image")].map(
-          (img) =>
+        Array.from(samples, ([family, text]) =>
+          document.fonts.load(`40px ${family}`, text).catch(() => [])
+        )
+      );
+      await document.fonts.ready;
+      // Repeated pieces use the same data URL. Decode each picture once.
+      const urls = new Set(
+        Array.from(
+          document.querySelectorAll(".pg-print-page image"),
+          (img) => img.getAttribute("href") ?? ""
+        )
+      );
+      await Promise.all(
+        Array.from(
+          urls,
+          (url) =>
             new Promise<void>((resolve) => {
-              const i = new Image();
-              i.onload = () => resolve();
-              i.onerror = () => resolve();
-              i.src = img.getAttribute("href") ?? "";
+              const image = new Image();
+              image.onload = image.onerror = () => resolve();
+              image.src = url;
             })
         )
       );
