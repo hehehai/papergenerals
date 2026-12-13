@@ -27,10 +27,8 @@ import {
   type Stroke,
   type Variant,
 } from "@papergenerals/game";
-import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
-import { orpc } from "@/lib/orpc";
 import {
   askConfirm,
   DoodleButton,
@@ -47,7 +45,7 @@ import { usePieceSetText } from "@/game/sets/set-text";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { applyTheme, type DecorTheme } from "@/game/stickers/themes";
 import { SlotMark } from "../common/slot-mark";
-import { AiPolishPanel } from "./ai-polish-panel";
+import { useWorkshopActions } from "./use-workshop-actions";
 import { CANVAS_BG, CANVAS_PX, drawWorkshopCanvas } from "./draw-canvas";
 import { useDrawnLabel, useSlotName } from "./piece-labels";
 import {
@@ -133,13 +131,6 @@ function WorkshopEditor({
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageEditing, setImageEditing] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
-  const [aiOpen, setAiOpen] = useState(false);
-  // Today's AI touch-ups left, on the button (signed in only). Same query as
-  // the panel's, so a polish there updates the button too.
-  const aiQuota = useQuery({
-    ...orpc.app.ai.quota.queryOptions(),
-    enabled: signedIn,
-  });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Each tab has its own canvas; the old tab's may unmount after the new one
   // mounted, so only forget the element that is going away.
@@ -149,7 +140,6 @@ function WorkshopEditor({
       if (canvasRef.current === el) canvasRef.current = null;
     };
   }, []);
-  const aiBox = useRef<HTMLDivElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const c = useIntlayer("workshop");
   const imageText = useIntlayer("workshop-images");
@@ -425,15 +415,7 @@ function WorkshopEditor({
       ),
   });
 
-  const openAi = () => {
-    setAiOpen((o) => !o);
-    // Small screens: the panel sits under the preview, bring it into view.
-    if (!aiOpen && window.matchMedia("(max-width: 1023px)").matches)
-      requestAnimationFrame(() =>
-        aiBox.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
-      );
-  };
-
+  const actions = useWorkshopActions({ editor, signedIn, type, side, save });
   const label = pieceLabel(type);
   const sideColorCss = sideColor(side);
   const canvasCursor =
@@ -599,64 +581,7 @@ function WorkshopEditor({
             />
           </div>
 
-          {/* actions */}
-          <div className="flex flex-wrap gap-3 lg:col-start-3 lg:row-start-2 lg:items-start">
-            <DoodleButton
-              tone="purple"
-              className="flex-1"
-              onClick={openAi}
-              aria-expanded={aiOpen}
-              data-testid="ai-open"
-            >
-              {aiOpen ? c.ai.close : c.ai.open}
-              {signedIn && aiQuota.data && (
-                <span
-                  className="ml-2 inline-block -rotate-2 rounded-full border-[1.5px] border-current bg-white/75 px-2.5 py-0.5 text-[0.95em] leading-none whitespace-nowrap tabular-nums"
-                  data-testid="ai-open-quota"
-                >
-                  {c.ai.left({ remaining: aiQuota.data.remaining })}
-                </span>
-              )}
-            </DoodleButton>
-            <DoodleButton tone="green" className="flex-1" onClick={save}>
-              {c.save.toMyPieces}
-            </DoodleButton>
-          </div>
-
-          {/* AI polish sheet: under the buttons on small screens, over the
-              preview card on large ones (same grid cell, no height of its own) */}
-          <div
-            ref={aiBox}
-            hidden={!aiOpen}
-            className="scroll-mt-20 lg:relative lg:z-20 lg:col-start-3 lg:row-start-1"
-          >
-            <div className="lg:absolute lg:inset-0">
-              <AiPolishPanel
-                signedIn={signedIn}
-                type={type}
-                side={side}
-                design={current}
-                onClose={() => setAiOpen(false)}
-                onUse={(t, r) => {
-                  editor.stashDrawing(t);
-                  editor.update(
-                    {
-                      art: {
-                        kind: "paper",
-                        url: r.url,
-                        ...(r.urlB ? { urlB: r.urlB } : {}),
-                        aiId: r.id,
-                      },
-                      display: "paper",
-                    },
-                    t
-                  );
-                  setAiOpen(false);
-                }}
-                onRemoveArt={() => editor.update({ art: null })}
-              />
-            </div>
-          </div>
+          {actions}
         </div>
       </DoodleTabsPanel>
 

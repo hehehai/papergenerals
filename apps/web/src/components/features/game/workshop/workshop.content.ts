@@ -339,6 +339,11 @@ const workshopContent = {
         en: "Hide AI touch-up",
         ja: "AI仕上げを閉じる",
       }),
+      loadFailed: t({
+        zh: "无法打开 AI 润色，请重试。",
+        en: "Couldn’t open AI touch-up. Try again?",
+        ja: "AI仕上げを開けませんでした。もう一度お試しください。",
+      }),
       /** On the button, signed in: today's touch-ups left. */
       left: insert(
         t({
