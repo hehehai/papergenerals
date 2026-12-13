@@ -7,6 +7,7 @@ import type {
   CustomPieceArt,
 } from "@papergenerals/game";
 import { cpuCanvas } from "./canvas";
+import { drawCutout } from "./cutout";
 import { drawStrokes } from "./draw-strokes";
 import {
   canvasBlob,
@@ -130,21 +131,8 @@ export async function prepareCollage(
     ctx = baseCanvas.getContext("2d")!;
   const base = design.collage.base;
   if (base) {
-    const paper = await import("./paper3d");
-    const asset =
-      base.kind === "builtin"
-        ? await paper.loadBuiltinPaperArt(base, type, side)
-        : await paper.loadPaperArt(
-            side === "b" ? (base.urlB ?? base.url) : base.url
-          );
-    const { front, region: r } = asset.cutout;
-    ctx.drawImage(
-      front,
-      r.x0 * size,
-      (1 - r.y1) * size,
-      (r.x1 - r.x0) * size,
-      (r.y1 - r.y0) * size
-    );
+    const { loadArtCutout } = await import("./paper-cutout");
+    drawCutout(ctx, await loadArtCutout(base, type, side), size);
   }
   return {
     base: baseCanvas,

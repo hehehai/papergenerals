@@ -26,14 +26,13 @@ import {
   type FigureOptions,
 } from "./figure3d";
 import {
-  assetFromCutout,
+  cachedPaperAsset,
   buildPaperStandee,
   builtinPaperArt,
   loadBuiltinPaperArt,
   CARD_THICKNESS,
   loadPaperArt,
   type PaperAsset,
-  type PaperCutout,
   paperFrame,
   peekPaperArt,
   sketchPaperArt,
@@ -61,17 +60,6 @@ function texture(canvas: HTMLCanvasElement) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
-}
-
-// The 2D cache shares each cutout by type (including promotion) and side.
-const shogiAssets = new WeakMap<PaperCutout, PaperAsset>();
-function shogiAsset(cutout: PaperCutout) {
-  let asset = shogiAssets.get(cutout);
-  if (!asset) {
-    asset = assetFromCutout(cutout);
-    shogiAssets.set(cutout, asset);
-  }
-  return asset;
 }
 
 let crown: Pick<StickerMaterials, "front" | "back"> | undefined;
@@ -309,10 +297,11 @@ export function buildPieceFigure(
   ) {
     const shogiHeight = shogiPromoted ? height * 1.12 : height;
     const ready = peekShogiStickerCutout(rawType, side);
-    if (ready) fillPaper(group, shogiAsset(ready), design, side, shogiHeight);
+    if (ready)
+      fillPaper(group, cachedPaperAsset(ready), design, side, shogiHeight);
     else
       fillWhenReady(
-        loadShogiStickerCutout(rawType, side).then(shogiAsset),
+        loadShogiStickerCutout(rawType, side).then(cachedPaperAsset),
         shogiHeight
       );
     return group;
