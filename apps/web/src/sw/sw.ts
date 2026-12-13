@@ -172,7 +172,9 @@ async function page(
     // (before handing the body to the page: the copy must be taken first)
     if (storable(res, key))
       tasks.push(
-        cache.put(key, res.clone()).then(() => trim(PAGES, LIMITS.pages))
+        cache
+          .put(key, res.clone())
+          .then(() => scheduleTrim(PAGES, LIMITS.pages))
       );
     return res;
   })();
@@ -220,6 +222,9 @@ async function fromPrecache(
   key: string,
   tasks: Promise<unknown>[]
 ): Promise<Response> {
+  // A lazy image may scroll into view while this article is warming.
+  if (isArticleImage(key))
+    await pending.get(new URL(req.url).pathname)?.catch(() => {});
   const hit = await caches.match(key, { cacheName: CACHE.precache });
   if (hit) return hit;
   try {
@@ -261,7 +266,7 @@ async function cacheFirst(
       caches
         .open(name)
         .then((c) => c.put(req.url, copy))
-        .then(() => trim(name, LIMITS[name]))
+        .then(() => scheduleTrim(name, LIMITS[name]))
     );
   }
   return res;
@@ -412,7 +417,7 @@ async function warmPages(urls: string[]) {
       }
     })
   ).catch(() => {});
-  if (added) await trim(PAGES, LIMITS.pages);
+  if (added) await scheduleTrim(PAGES, LIMITS.pages);
 }
 
 /** Concurrent tabs and activation can ask for the same work; allow later retries. */
@@ -472,6 +477,22 @@ async function inBatches<T>(
   };
   await Promise.all(Array.from({ length: Math.min(size, items.length) }, lane));
   if (failed) throw failed;
+}
+
+/** Coalesce a burst of writes into one scan. Writes during the scan schedule
+ * the next one; each event waits for the scan that covers its own write. */
+const scheduled = new Map<string, Promise<void>>();
+function scheduleTrim(name: string, max: number) {
+  const busy = scheduled.get(name);
+  if (busy) return busy;
+  const task = new Promise<void>((resolve) => setTimeout(resolve, 100)).then(
+    () => {
+      scheduled.delete(name);
+      return trim(name, max);
+    }
+  );
+  scheduled.set(name, task);
+  return task;
 }
 
 /** Drop the oldest entries (keys come in insertion order) above `max`. */
