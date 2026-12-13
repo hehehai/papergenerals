@@ -13,13 +13,16 @@
 import { type SwBuild, CACHE, OFFLINE_URL } from "./build-info";
 import { rangeResponse } from "./range";
 import {
+  articleImages,
   hashedKeys,
   installKeys,
+  isArticleImage,
   keepPage,
   offlinePages,
   pageKey,
   routeRequest,
   staleKeys,
+  staticKey,
 } from "./routes";
 
 declare const __PG_BUILD__: SwBuild;
@@ -200,6 +203,7 @@ function storable(res: Response, key: string): boolean {
     res.ok &&
     res.type === "basic" &&
     !res.redirected &&
+    !/private|no-store/i.test(res.headers.get("cache-control") ?? "") &&
     (res.headers.get("content-type") ?? "").includes("text/html") &&
     keepPage(new URL(key).pathname)
   );
@@ -208,7 +212,7 @@ function storable(res: Response, key: string): boolean {
 async function matchStatic(path: string): Promise<Response | undefined> {
   const rev = BUILD.statics[path];
   if (!rev) return undefined;
-  return caches.match(`${path}?__pg=${rev}`, { cacheName: CACHE.precache });
+  return caches.match(staticKey(path, rev), { cacheName: CACHE.precache });
 }
 
 async function fromPrecache(
@@ -219,8 +223,16 @@ async function fromPrecache(
   const hit = await caches.match(key, { cacheName: CACHE.precache });
   if (hit) return hit;
   try {
-    const res = await fetch(req);
-    if (res.ok && res.type === "basic" && res.status === 200) {
+    const image = isArticleImage(key);
+    const res = image
+      ? await fetchImage(new URL(req.url).pathname)
+      : await fetch(req);
+    if (
+      res.type === "basic" &&
+      res.status === 200 &&
+      !res.redirected &&
+      (!image || isImage(res))
+    ) {
       const copy = res.clone();
       tasks.push(caches.open(CACHE.precache).then((c) => c.put(key, copy)));
     }
@@ -283,6 +295,7 @@ async function tutorial(
 type Message =
   | { type: "skip-waiting" }
   | { type: "warm"; locale: "zh" | "en" | "ja" }
+  | { type: "article"; path: string; images: unknown }
   | { type: "version" }
   | { type: "forget-pages" }
   | { type: "clear" };
@@ -294,11 +307,25 @@ sw.addEventListener("message", (event) => {
     case "skip-waiting":
       void sw.skipWaiting();
       return;
-    case "warm":
-      event.waitUntil(
-        warm(msg.locale === "en" ? "en" : msg.locale === "ja" ? "ja" : "zh")
-      );
+    case "warm": {
+      const locale =
+        msg.locale === "en" ? "en" : msg.locale === "ja" ? "ja" : "zh";
+      event.waitUntil(once(locale, () => warm(locale)));
       return;
+    }
+    case "article": {
+      const images = articleImages(BUILD, msg.path, msg.images);
+      if (images.length)
+        event.waitUntil(
+          Promise.all([
+            warmPages([ORIGIN + msg.path]),
+            inBatches(images, 3, (path) =>
+              once(path, () => warmImage(path))
+            ).catch(() => {}),
+          ])
+        );
+      return;
+    }
     case "version":
       reply({ id: BUILD.id, version: BUILD.version });
       return;
@@ -340,34 +367,62 @@ async function warm(locale: "zh" | "en" | "ja") {
   await warmPages(offlinePages(pages, locale).map((p) => ORIGIN + p));
 }
 
-/** Fetch pages that aren't in this build's page cache yet (best effort). */
+// Revalidate fixed names: a previous revision may still be in the HTTP cache.
+const fetchImage = (path: string) =>
+  fetch(path, { cache: "no-cache", credentials: "omit", redirect: "error" });
+
+const isImage = (res: Response) =>
+  res.headers.get("content-type")?.startsWith("image/") &&
+  !/private|no-store/i.test(res.headers.get("cache-control") ?? "");
+
+async function warmImage(path: string) {
+  if (await matchStatic(path)) return;
+  const res = await fetchImage(path);
+  if (res.status === 200 && isImage(res)) {
+    const cache = await caches.open(CACHE.precache);
+    await cache.put(staticKey(path, BUILD.statics[path]!), res);
+  }
+}
+
+/** Missing pages only, including direct first loads before SW control and SPA visits. */
 async function warmPages(urls: string[]) {
   const cache = await caches.open(PAGES);
-  const have = new Set((await cache.keys()).map((r) => r.url));
-  await inBatches(
-    urls.filter((u) => !have.has(pageKey(new URL(u)))),
-    2,
-    async (u) => {
-      // The page's language: /zh pages are Chinese anyway; for the English
-      // ones (no prefix) the server would otherwise pick one from the
-      // browser's and redirect a Chinese browser (a redirect isn't stored).
-      const pathname = new URL(u).pathname;
-      const zh = /^\/zh(\/|$)/.test(pathname);
-      const ja = /^\/ja(\/|$)/.test(pathname);
-      const res = await fetch(u, {
-        credentials: "same-origin",
+  let added = false;
+  await inBatches(urls, 2, (url) =>
+    once(url, async () => {
+      const key = pageKey(new URL(url));
+      if (await cache.match(key)) return;
+      const pathname = new URL(key).pathname;
+      // Anonymous HTML; the URL, not a session or a language cookie, picks the language.
+      const res = await fetch(key, {
+        credentials: "omit",
+        redirect: "error",
         headers: {
-          "accept-language": zh
+          "accept-language": /^\/zh(\/|$)/.test(pathname)
             ? "zh-CN,zh;q=0.9"
-            : ja
+            : /^\/ja(\/|$)/.test(pathname)
               ? "ja-JP,ja;q=0.9"
               : "en",
         },
       });
-      if (storable(res, pageKey(new URL(u))))
-        await cache.put(pageKey(new URL(u)), res);
-    }
+      // Don't overwrite a navigation that finished while we were fetching.
+      if (storable(res, key) && !(await cache.match(key))) {
+        await cache.put(key, res);
+        added = true;
+      }
+    })
   ).catch(() => {});
+  if (added) await trim(PAGES, LIMITS.pages);
+}
+
+/** Concurrent tabs and activation can ask for the same work; allow later retries. */
+const pending = new Map<string, Promise<void>>();
+function once(key: string, work: () => Promise<void>): Promise<void> {
+  const busy = pending.get(key);
+  if (busy) return busy;
+  const task = work().finally(() => pending.delete(key));
+  pending.set(key, task);
+  return task;
 }
 
 async function forgetPages() {

@@ -30,6 +30,7 @@ import {
 import { join, relative } from "node:path";
 import { build, type Plugin } from "vite";
 import pwaContent from "../src/components/features/pwa/pwa.content";
+import { pageLocales, SEO_PAGES } from "../src/lib/seo-pages";
 import type { SwBuild } from "../src/sw/build-info";
 import { isArticleImage } from "../src/sw/routes";
 import { type OfflineWords, offlineHtml } from "./offline-page";
@@ -225,7 +226,17 @@ export function serviceWorker(): Plugin {
         locale.zh.sort();
         locale.en.sort();
         locale.ja.sort();
-        const lists = { precache, locale, statics, pages: OFFLINE_PAGES };
+        // Only these public HTML pages can be requested by an article message.
+        const articles = SEO_PAGES.filter((p) => p.article).flatMap((p) =>
+          pageLocales(p).map((l) => (l === "en" ? p.path : `/${l}${p.path}`))
+        );
+        const lists = {
+          precache,
+          locale,
+          statics,
+          pages: OFFLINE_PAGES,
+          articles,
+        };
         // The worker's own code counts too (a changed strategy = a new worker).
         const swCode = walk(join(root, "src/sw"))
           .filter((f) => !f.includes("__tests__"))

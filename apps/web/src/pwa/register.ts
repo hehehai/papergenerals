@@ -106,6 +106,21 @@ function warm(reg: ServiceWorkerRegistration | undefined, locale: Locale) {
   reg?.active?.postMessage({ type: "warm", locale });
 }
 
+/** On mount (including SPA visits), before live boards replace the diagrams.
+ * First install only happens after load: include already loaded and lazy images. */
+export function warmArticle() {
+  if (!supported() || import.meta.env.DEV || !__PG_SW__) return;
+  const path = window.location.pathname;
+  const images = Array.from(
+    document.querySelectorAll('article img[src^="/images/content/"]'),
+    (img) => img.getAttribute("src")
+  );
+  if (!images.length) return;
+  void navigator.serviceWorker.ready
+    ?.then((r) => r.active?.postMessage({ type: "article", path, images }))
+    .catch(() => {});
+}
+
 /** The page's language changed (中文 ↔ English): keep that one offline too. */
 export function setServiceWorkerLocale(locale: Locale): void {
   if (locale === currentLocale) return;

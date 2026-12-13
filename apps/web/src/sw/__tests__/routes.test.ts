@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { SwBuild } from "../build-info";
 import { parseRange, rangeResponse } from "../range";
 import {
+  articleImages,
   hashedKeys,
   installKeys,
   keepPage,
@@ -28,6 +29,7 @@ const build: SwBuild = {
     "/offline": "r2",
     "/images/content/chess.webp": "r3",
   },
+  articles: ["/rules/chess", "/ja/rules/chess"],
   pages: ["/", "/ai", "/learn"],
 };
 const precached = new Set(hashedKeys(build));
@@ -215,6 +217,31 @@ describe("cache keys", () => {
     expect(
       staleKeys([O + key, O + "/assets/ja-EEE.js", ...obsolete], build, O)
     ).toEqual(obsolete);
+  });
+
+  it("limits article warmup to known pictures and exact public paths", () => {
+    const img = "/images/content/chess.webp";
+    for (const path of [
+      "/api/x",
+      "/account",
+      "/r/game",
+      "/rules/chess?token=a",
+      "https://other.com/rules/chess",
+    ])
+      expect(articleImages(build, path, [img])).toEqual([]);
+    expect(articleImages(build, "/rules/chess", null)).toEqual([]);
+    expect(
+      articleImages(build, "/ja/rules/chess", [
+        img,
+        img,
+        img + "?v=1",
+        "/images/content/missing.webp",
+        "/audio/win.mp3",
+        null,
+        O + img,
+        "/api/x",
+      ])
+    ).toEqual([img]);
   });
 
   it("staleKeys: what a new build no longer lists", () => {
