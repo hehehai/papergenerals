@@ -50,8 +50,6 @@ import { loadWorkshopVariant, saveWorkshopVariant } from "@/game/prefs";
 import { usePieceSetText } from "@/game/sets/set-text";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { applyTheme, type DecorTheme } from "@/game/stickers/themes";
-import { useStickerThumbs } from "@/game/stickers/use-sticker-thumbs";
-import { useAfterLoad } from "@/hooks/use-after-load";
 import { SlotMark } from "../common/slot-mark";
 import { VariantChips } from "../common/variant-ui";
 import { AiPolishPanel } from "./ai-polish-panel";
@@ -130,7 +128,6 @@ function WorkshopEditor({
   const chess = variant === "chess";
   const shogi = variant === "shogi";
   const [mode, setMode] = useState<WorkshopMode>("draw");
-  const afterLoad = useAfterLoad();
   const [type, setType] = useState<SetPieceType>("N");
   const [side, setSide] = useState<Side>("r");
   const [color, setColor] = useState<Stroke["color"]>("auto");
@@ -438,12 +435,6 @@ function WorkshopEditor({
       );
   };
 
-  // Palette thumbnails: drawn a few at a time once the page is up (or the
-  // decorate tab opens), the placed stickers first.
-  const thumbOf = useStickerThumbs(
-    stickers.map((s) => s.id),
-    afterLoad || mode === "decorate"
-  );
   const label = pieceLabel(type);
   const saveStatus =
     editor.saving === "saving"
@@ -891,7 +882,6 @@ function WorkshopEditor({
                 setArmed(id);
                 setSelectedImage(null);
               }}
-              thumbOf={thumbOf}
               selected={sel}
               onPatch={patchSelected}
               onRemove={removeSelected}

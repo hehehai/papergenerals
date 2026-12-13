@@ -127,6 +127,12 @@ export function stickerCanvases(id: StickerId, color: string): StickerCanvases {
   const key = `${id}|${color}`;
   const hit = cache.get(key);
   if (hit) return hit;
+  const out = renderSticker(id, color);
+  cache.set(key, out);
+  return out;
+}
+
+function renderSticker(id: StickerId, color: string): StickerCanvases {
   const seed = [...id].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 7) % 1e5;
   const art = blank();
   const actx = art.getContext("2d")!;
@@ -144,23 +150,20 @@ export function stickerCanvases(id: StickerId, color: string): StickerCanvases {
   fctx.drawImage(art, 0, 0);
 
   // The back is only needed by 3D standees: drawn on first use.
-  let back: HTMLCanvasElement | null = null;
-  const out: StickerCanvases = {
+  return {
     front,
     get back() {
-      if (!back) {
-        back = blank();
-        const bctx = back.getContext("2d")!;
-        bctx.translate(STICKER_PX, 0);
-        bctx.scale(-1, 1);
-        dilate(bctx, ink, 12, seed);
-        dilate(bctx, silhouette(art, "#f1ead9"), 9.5, seed);
-      }
+      const back = blank();
+      const bctx = back.getContext("2d")!;
+      bctx.translate(STICKER_PX, 0);
+      bctx.scale(-1, 1);
+      dilate(bctx, ink, 12, seed);
+      dilate(bctx, silhouette(art, "#f1ead9"), 9.5, seed);
+      // Replace the getter so the two working canvases can be collected.
+      Object.defineProperty(this, "back", { value: back });
       return back;
     },
   };
-  cache.set(key, out);
-  return out;
 }
 
 /** Thumbnail data URLs for the palette (own colour), drawn so far. */
@@ -173,7 +176,10 @@ const THUMB_PX = 128;
 export function stickerThumb(id: StickerId) {
   let u = thumbUrls.get(id);
   if (!u) {
-    const front = stickerCanvases(id, STICKER_INFO[id].color).front;
+    // Reuse a placed sticker, but browsing a tab shouldn't pin 256px
+    // textures and their working canvases for every thumbnail.
+    const { color } = STICKER_INFO[id];
+    const { front } = cache.get(`${id}|${color}`) ?? renderSticker(id, color);
     const c = cpuCanvas(THUMB_PX, THUMB_PX);
     const ctx = c.getContext("2d")!;
     ctx.imageSmoothingQuality = "high";
