@@ -61,14 +61,14 @@ interface StickerMaterials {
 export class PieceResources extends WireResources {
   readonly plane = new THREE.PlaneGeometry(1, 1);
   readonly paper: PaperResources;
-  readonly stickers: FigureCache<StickerCanvases, StickerMaterials>;
+  readonly stickers: FigureCache<string, StickerMaterials>;
   crown?: Pick<StickerMaterials, "front" | "back">;
 
   constructor(preview = false) {
     super();
     this.plane.userData.shared = true;
     this.paper = new PaperResources(preview ? 8 : 40);
-    this.stickers = new FigureCache(preview ? 8 : 32, stickerMaterials, (m) => {
+    this.stickers = new FigureCache(preview ? 8 : 32, (m) => {
       disposeFaces(m);
       m.depth.dispose();
     });
@@ -168,9 +168,10 @@ export function buildStickers(
   const boost = !frame && !hasDrawing(design) ? 1.6 : 1;
   stickers.forEach((s, i) => {
     const g = new THREE.Group();
-    const m = assets.stickers.borrow(
-      stickerCanvases(s.id, stickerColor(s, side)),
-      g
+    // A pinned GPU texture can outlive its source's CPU cache entry.
+    const color = stickerColor(s, side);
+    const m = assets.stickers.borrow(`${s.id}|${color}`, g, () =>
+      stickerMaterials(stickerCanvases(s.id, color))
     );
     const { plane } = assets;
     const front = new THREE.Mesh(plane, m.front);
