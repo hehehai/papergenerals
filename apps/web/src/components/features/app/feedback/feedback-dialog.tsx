@@ -9,27 +9,14 @@ import {
   PencilError,
 } from "@/components/features/common/form/paper-field";
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { client, orpc } from "@/lib/orpc";
-import { feedbackDialog } from "@/stores/handlers";
 
-export function FeedbackDialog() {
-  return (
-    <Dialog handle={feedbackDialog}>
-      <DialogContent className="sm:max-w-md">
-        <FeedbackDialogContent />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function FeedbackDialogContent() {
+export default function FeedbackDialog({ close }: { close: () => void }) {
   const c = useIntlayer("feedback");
   const { form: f, errors: e } = c;
   const queryClient = useQueryClient();
@@ -50,7 +37,7 @@ function FeedbackDialogContent() {
         queryKey: orpc.app.feedback.list.key(),
       });
       resetForm();
-      feedbackDialog.close();
+      close();
     },
   });
 
