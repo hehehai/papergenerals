@@ -17,10 +17,10 @@ import type { Figure } from "@/content/types";
 import { gameThing } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
 import { aiLinkRel, aiSearch } from "./ai-link";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { BoardIsland, ISLAND_BUTTON } from "./board-island";
 import { ContentFigure } from "./content-figure";
-import { Paragraphs, Rich } from "./rich-text";
+import { Paragraphs } from "./rich-text";
 import { CAPTION, H3, H4, PROSE_SM, SUMMARY } from "./typography";
 
 type FigureKey = keyof typeof KRK_FIGURES;
@@ -151,15 +151,9 @@ export function KingAndRookPage() {
     <ArticleLayout
       byline="tablebase"
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={Object.values(KRK_FIGURES).map((f) => f.id)}
-      lead={<Rich text={c.lead.value} />}
       path="/endgames/chess/king-and-rook"
-      title={c.title.value}
       toc={toc}
     >
       {c.sections.map((s) => {

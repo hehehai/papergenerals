@@ -8,7 +8,7 @@
 import { useIntlayer } from "react-intlayer";
 import { SHOGI_VS_SOURCES } from "@/content/rules/shogi";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
@@ -42,16 +42,10 @@ export function ShogiVsChessPage() {
     <ArticleLayout
       about={[gameThing("shogi"), gameThing("chess"), gameThing("xiangqi")]}
       byline="history"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[...FIGURES]}
       images={PAGE_IMAGES}
-      lead={<Rich text={c.lead.value} />}
       path="/shogi-vs-chess"
-      title={c.title.value}
       toc={toc}
     >
       <div className="content-wide mt-8 grid gap-6 sm:grid-cols-3">

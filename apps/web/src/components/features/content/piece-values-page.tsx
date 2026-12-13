@@ -16,7 +16,12 @@ import {
 } from "@/content/piece-values";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { ChessIcon, XiangqiIcon } from "./piece-icons";
@@ -140,19 +145,13 @@ export function PieceValuesPage() {
     <ArticleLayout
       byline="engines"
       about={[gameThing("chess"), gameThing("xiangqi")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[
         "chess-queen",
         ...TRADE_QUESTIONS.map((q) => q.id),
         ...TRADE_PUZZLES.map((p) => p.id),
       ]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.chess.heading} id="chess">

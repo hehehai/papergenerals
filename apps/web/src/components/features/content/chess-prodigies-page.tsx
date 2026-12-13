@@ -20,7 +20,7 @@ import {
   PRODIGY_SOURCES,
 } from "@/content/players/chess-prodigies";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import {
   PlayerCard,
   PlayerNote,
@@ -29,7 +29,7 @@ import {
   PlayerSources,
 } from "./player-sections";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { Paragraphs, Rich } from "./rich-text";
+import { Paragraphs } from "./rich-text";
 import { PlayerTable } from "./player-table";
 
 const PATH = "/players/chess-prodigies";
@@ -55,15 +55,9 @@ export function ChessProdigiesPage() {
     <ArticleLayout
       about={[gameThing("chess")]}
       byline="historyStockfish"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[CARLSEN_NG6_FIGURE.id, ...PRODIGY_PUZZLES.map((p) => p.figure)]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.whatIsGm.heading} id="what-is-gm">

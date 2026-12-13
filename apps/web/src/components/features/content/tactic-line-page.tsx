@@ -10,10 +10,10 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 import { LINE_PAGES, type LinePageId } from "@/content/tactics/lines";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { Paragraphs, Rich } from "./rich-text";
+import { Paragraphs } from "./rich-text";
 import { PuzzleBoard } from "./tactics-page";
 
 type Words = ReturnType<typeof useIntlayer<"tactics-pin-page">>;
@@ -39,16 +39,12 @@ function TacticLinePage({ id, c }: { id: LinePageId; c: Words }) {
     <ArticleLayout
       byline="stockfish"
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-        { name: ui.crumbs.tactics.value, path: "/tactics/chess" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c, {
+        name: ui.crumbs.tactics.value,
+        path: "/tactics/chess",
+      })}
       figures={page.figures.map((f) => f.figure.id)}
-      lead={<Rich text={c.lead.value} />}
       path={page.path}
-      title={c.title.value}
       toc={toc}
     >
       {c.sections.map((s) => {

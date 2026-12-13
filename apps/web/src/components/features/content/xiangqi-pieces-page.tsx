@@ -29,12 +29,12 @@ import {
 } from "@/content/xiangqi-pieces";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { XiangqiIcon } from "./piece-icons";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
+import { LINK_CLASS, Paragraphs } from "./rich-text";
 import { CAPTION, H3, H4, PROSE, PROSE_SM, SUMMARY } from "./typography";
 
 const PATH = "/rules/xiangqi/pieces";
@@ -110,16 +110,9 @@ export function XiangqiPiecesPage() {
     <ArticleLayout
       about={[gameThing("xiangqi")]}
       byline="pikafishOnly"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-        { name: c.crumb.value, path: "/rules/xiangqi" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c, { name: c.crumb.value, path: "/rules/xiangqi" })}
       figures={[BOARD_FIGURE.id, PIECES_PUZZLE.id]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={n.heading} id="names">

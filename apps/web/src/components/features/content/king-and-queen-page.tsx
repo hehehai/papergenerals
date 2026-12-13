@@ -18,11 +18,11 @@ import {
 import { gameThing } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
 import { aiLinkRel, aiSearch } from "./ai-link";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { BoardIsland, ISLAND_BUTTON } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { Paragraphs, Rich } from "./rich-text";
+import { Paragraphs } from "./rich-text";
 import { CAPTION, H3, H4, PROSE_SM, SUMMARY } from "./typography";
 
 type FigureKey = keyof typeof KQK_FIGURES;
@@ -156,15 +156,9 @@ export function KingAndQueenPage() {
     <ArticleLayout
       byline="tablebase"
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={Object.values(KQK_FIGURES).map((f) => f.id)}
-      lead={<Rich text={c.lead.value} />}
       path="/endgames/chess/king-and-queen"
-      title={c.title.value}
       toc={toc}
     >
       {c.sections.map((s) => {

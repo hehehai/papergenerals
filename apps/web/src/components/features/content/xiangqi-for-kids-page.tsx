@@ -10,7 +10,12 @@ import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
 import { KIDS_PUZZLE } from "@/content/kids";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
@@ -39,15 +44,9 @@ export function XiangqiForKidsPage() {
   return (
     <ArticleLayout
       about={[gameThing("xiangqi")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={["xiangqi-start", `${KIDS_PUZZLE}-try`]}
-      lead={<Rich text={c.lead.value} />}
       path="/xiangqi-for-kids"
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.age.heading} id="age">

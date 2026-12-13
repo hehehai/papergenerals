@@ -23,7 +23,7 @@ import {
   talSmyslovMoves,
 } from "@/content/players/mikhail-tal";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import {
   IllustratedIntro,
   PlayerCard,
@@ -34,7 +34,7 @@ import {
 } from "./player-sections";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { Paragraphs, Rich } from "./rich-text";
+import { Paragraphs } from "./rich-text";
 import { PlayerTable } from "./player-table";
 
 const PATH = "/players/mikhail-tal";
@@ -58,19 +58,13 @@ export function MikhailTalPage() {
     <ArticleLayout
       about={[gameThing("chess")]}
       byline="historyStockfish"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[
         BOTVINNIK_TAL_NF4_FIGURE.id,
         TAL_SMYSLOV_QXF7_FIGURE.id,
         ...TAL_PUZZLES.map((p) => p.figure),
       ]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.story.heading} id="who-was-tal">

@@ -18,7 +18,12 @@ import {
   WCC2026_SOURCES,
 } from "@/content/players/wcc-2026";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { ChessIcon } from "./piece-icons";
@@ -198,15 +203,9 @@ export function Wcc2026Page() {
         },
       ]}
       byline="historyStockfish"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[GAME6_SACRIFICE_FIGURE.id, GAME6_PUZZLE.figure]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <NoteBox title={c.statusBox.title}>

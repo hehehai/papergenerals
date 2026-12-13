@@ -18,7 +18,12 @@ import {
 } from "@/content/history-chess";
 import { CHESS_START_FEN as START_FEN } from "@/content/checkmates/scholars-mate";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { ChessIcon } from "./piece-icons";
@@ -122,15 +127,9 @@ export function HistoryChessPage() {
     <ArticleLayout
       about={[gameThing("chess")]}
       byline="history"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[...THEN_AND_NOW.map((f) => f.id), LOVE_PUZZLE.figure]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.timeline.heading} id="timeline">

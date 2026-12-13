@@ -20,7 +20,12 @@ import {
   paulsenMorphyMoves,
 } from "@/content/players/paul-morphy";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import {
   IllustratedIntro,
   PlayerCard,
@@ -54,19 +59,13 @@ export function PaulMorphyPage() {
     <ArticleLayout
       about={[gameThing("chess")]}
       byline="historyStockfish"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[
         ...OPENING_PRINCIPLES.map((p) => p.figure),
         PAULSEN_QXF3_FIGURE.id,
         ...MORPHY_PUZZLES.map((p) => p.figure),
       ]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.story.heading} id="who-was-morphy">

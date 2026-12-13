@@ -13,7 +13,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { historyXiangqiMate, TIMELINE } from "@/content/history-xiangqi";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { XiangqiIcon } from "./piece-icons";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
@@ -99,15 +99,9 @@ export function HistoryXiangqiPage() {
     <ArticleLayout
       about={[gameThing("xiangqi")]}
       byline="history"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[figure]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.timeline.heading} id="timeline">
