@@ -1,6 +1,6 @@
-import { canAbort, type Side, other, variantOf } from "@papergenerals/game";
+import { canAbort, type Side, other } from "@papergenerals/game";
 import { LocalizedLink } from "@/components/i18n/localized-link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import {
   askConfirm,
@@ -8,24 +8,15 @@ import {
   DoodleLoader,
   PageLoader,
 } from "@/components/doodle";
-import {
-  playCue,
-  resultCue,
-  useCueOnChange,
-  useGameAudio,
-  useVoicePreset,
-} from "@/game/audio";
-import type { Designs } from "@/game/board-scene";
+import { audio, useCueOnChange } from "@/game/audio";
 import { GameVariantProvider } from "@/game/game-variant";
 import { useGameWords } from "@/game/game-words";
-import { ReplayCache } from "@/game/replay-cache";
 import { useMyDesigns } from "@/game/use-my-designs";
 import { remainingMs, useRoom } from "@/game/use-room";
 import { formatClock } from "@/game/clock";
 import { guardsLeaving } from "@/game/leave-rules";
 import { boardInset } from "../board/board-insets";
 import { BoardView } from "../board/board-view";
-import { useGameBoard } from "../board/use-game-board";
 import { ConnectionModeBadge } from "./connection-badge";
 import {
   capturesBy,
@@ -64,7 +55,6 @@ import { RoomDenied } from "./room-denied";
 import { RoomResult } from "./room-result";
 import { RoomWaiting } from "./room-waiting";
 import { SoundButton } from "../common/sound-settings";
-import { exposeTestHook } from "@/lib/test-hooks";
 import { resolveFocus } from "@/game/focus-prefs";
 import { useClassicOnly } from "@/game/game-prefs";
 import { cn } from "@/lib/utils";
@@ -75,7 +65,7 @@ import { useTimeLeft } from "../hud/use-countdown";
 import { useFocusPrefs } from "./use-focus-prefs";
 import { useRoomChat } from "./use-room-chat";
 import { EmoteButton } from "../emotes/emote-button";
-import { audio } from "@/game/audio";
+import { useRoomBoard } from "./use-room-board";
 
 /**
  * A room (/r/$code): waiting for the opponent, the game, the result.
@@ -94,8 +84,19 @@ export function RoomView({
   const [classicOnly, setClassicOnly] = useClassicOnly();
   const [toast, showToast] = useToast();
   const c = useIntlayer("room");
-  // 棋种 of the room (rooms from before variants: xiangqi).
-  const variant = variantOf(state?.settings);
+  const c2 = useIntlayer("room-focus");
+  const {
+    board,
+    variant,
+    turn,
+    records,
+    shogiHands,
+    canReplay,
+    view,
+    viewPly,
+    behind,
+  } = useRoomBoard(room, classicOnly);
+  const { sceneRef, promo } = board;
   const words = useGameWords(variant);
   const noticeText = useNoticeText();
 
@@ -103,187 +104,45 @@ export function RoomView({
   // Spectators may turn the board around (default: the side moving first below).
   const [flipped, setFlipped] = useState(false);
   const orientation: Side = mySide ?? (flipped ? "b" : "r");
-  // Incremental: one new move plays one move, not the whole game.
-  const cache = useMemo(() => new ReplayCache(), []);
-  const replayed = useMemo(
-    () => cache.get(state?.moves ?? [], variant),
-    [cache, state?.moves, variant]
-  );
-  const turn = replayed.game.turn;
-  const stateRef = useRef(state);
-  stateRef.current = state;
-  const c2 = useIntlayer("room-focus");
 
-  // ------------------------------------------------------------ 回看棋步
-  // Spectators (and players once the game is over) look back at an earlier
-  // move on this page only; new moves wait behind 「回到最新」.
-  const canReplay = !!state && (!state.you.side || state.status !== "playing");
-  const [viewPly, setViewPly] = useState<number | null>(null);
-  const [behind, setBehind] = useState(false);
-  const viewRef = useRef(viewPly);
-  viewRef.current = viewPly;
-
-  const designs: Designs = useMemo(() => {
-    if (!state || classicOnly || !state.settings.allowCustomPieces)
-      return { r: null, b: null };
-    return state.designs;
-  }, [classicOnly, state]);
-
-  // ------------------------------------------------------------ board
-  useGameAudio(state?.status === "playing");
-  const voiceOf = useVoicePreset(designs, mySide);
-  const board = useGameBoard({
-    cache,
-    designs,
-    position: () => {
-      const s = stateRef.current;
-      if (!s) return null;
-      const view = viewRef.current;
-      return {
-        moves: view === null ? s.moves : s.moves.slice(0, view),
-        variant: variantOf(s.settings),
-      };
-    },
-    player: () => {
-      const s = stateRef.current;
-      if (!s || s.status !== "playing" || !s.you.side) return null;
-      return {
-        moves: s.moves,
-        variant: variantOf(s.settings),
-        side: s.you.side,
-      };
-    },
-    play: (m, ply) => {
-      room.move(
-        m.from ? [m.from[0], m.from[1]] : null,
-        [m.to[0], m.to[1]],
-        ply,
-        {
-          promotion: m.promotion,
-          promote: m.promote,
-          drop: m.drop,
-        }
-      );
-    },
-    voiceOf,
-  });
-  const { sceneRef, animating, promo } = board;
-
-  useEffect(
-    () =>
-      room.subscribe((e) => {
-        if (e.type === "resync") {
-          board.resync();
-        } else if (e.type === "moved") {
-          // Looking back: the board stays, 「回到最新」 says there is more.
-          if (viewRef.current !== null) {
-            setBehind(true);
-            return;
-          }
-          board.clearPromotion();
-          const s = room.getState();
-          const after = s
-            ? cache.get(s.moves.slice(0, e.ply), variantOf(s.settings)).game
-            : null;
-          board.animateMove(e.move, after);
-        } else if (e.type === "ended") {
-          const s = room.getState();
-          if (s?.result) {
-            const cue = resultCue(s.result, s.you.side);
-            animating.current = animating.current.then(() => playCue(cue));
-          }
-        }
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [room.subscribe, cache]
-  );
-
-  useEffect(() => {
+  const notify = useEffectEvent(() => {
     if (room.notice)
       showToast(
         noticeText(room.notice),
         room.notice.code === "welcome_back" ? 3500 : undefined
       );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [room.notice]);
-
-  // Test hook (dev only): click a board square without raycasting.
-  useEffect(
-    () =>
-      exposeTestHook("__pg", {
-        click: board.onSquareClick,
-        state: () => stateRef.current,
-        scene: () => sceneRef.current,
-      }),
-    [board.onSquareClick, sceneRef]
-  );
-
-  const records = replayed.game.moves;
-  /** Look at the position after `ply` (null / the last one: live). */
-  const view = (ply: number | null) => {
-    const live = ply === null || ply >= records.length;
-    const prev = viewRef.current ?? records.length;
-    const next = live ? null : Math.max(0, ply);
-    viewRef.current = next;
-    setViewPly(next);
-    if (live) setBehind(false);
-    const to = next ?? records.length;
-    const s = stateRef.current;
-    if (s && to === prev + 1 && records[prev]) {
-      const after = cache.get(s.moves.slice(0, to), variantOf(s.settings)).game;
-      board.animateMove(records[prev], after);
-    } else board.resync();
-  };
-  const viewRound = state?.round;
-  useEffect(() => {
-    if (viewRef.current === null) return;
-    viewRef.current = null;
-    setViewPly(null);
-    setBehind(false);
-    board.resync();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewRound, canReplay]);
-  useEffect(() => {
-    if (!canReplay) return;
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (el?.closest("input, textarea, [contenteditable]")) return;
-      const at = viewRef.current ?? records.length;
-      if (e.key === "ArrowLeft" && at > 0) view(at - 1);
-      else if (e.key === "ArrowRight" && viewRef.current !== null) view(at + 1);
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   });
+  useEffect(() => notify(), [room.notice]);
+
   const last = records[records.length - 1];
   const playing = state?.status === "playing";
   const online = useOnline();
+  const seatedInGame = playing && !!mySide;
   // Players aren't interrupted by 「有新版本啦」 (spectators may see it).
-  useHoldUpdates(!!playing && !!mySide);
+  useHoldUpdates(seatedInGame);
   // Seated in a game: the home page asks about it later (G1 phase 2).
-  const seatedInGame = !!playing && !!mySide;
   useEffect(() => {
     if (seatedInGame) markRoomGame();
   }, [seatedInGame]);
   // Playing in another room (G1 phase 2): 「你还有一局没下完」 until dismissed.
   const elsewhere = state?.you.elsewhere ?? null;
   const [watchHere, setWatchHere] = useState<string | null>(null);
+  const early = !!state && canAbort(state.moves.length);
   // Leaving mid-game asks first (G1): 继续下棋 / 暂时离开 / 认输并离开.
   useLeaveGuard({
     active: guardsLeaving(state),
-    early: !!state && canAbort(state.moves.length),
+    early,
     resignAndWait: room.resignAndWait,
   });
   const inCheck = !!(playing && last?.check);
   const checkHint = useFirstCheckHint(inCheck && turn === mySide);
-  const [resultPeek, setResultPeek] = useState(false);
+  const [peekRound, setPeekRound] = useState<number | null>(null);
+  const resultPeek = peekRound === state?.round;
   const wide = useWideLayout();
   const [prefs, updatePrefs] = useFocusPrefs();
   const focus = resolveFocus(prefs, {
     player: !!mySide,
-    live: state?.status === "playing",
+    live: playing,
   });
   const chatState = useRoomChat({
     lines: room.chat,
@@ -301,11 +160,10 @@ export function RoomView({
     reactionSeq.current = lastReaction.seq;
     if (focus.emotes) audio.emote(lastReaction.id);
   }, [lastReaction, focus.emotes]);
-  const round = state?.round;
-  useEffect(() => setResultPeek(false), [round]);
 
   // `undefined` until the room is loaded: no sounds for what was already there.
-  const foe = state && mySide ? state.players[other(mySide)] : null;
+  const foeSide = mySide ? other(mySide) : null;
+  const foe = state && foeSide ? state.players[foeSide] : null;
   useCueOnChange(state ? (foe?.id ?? null) : undefined, "join");
   if (room.denied)
     return <RoomDenied denied={room.denied} onRetry={room.retry} />;
@@ -336,7 +194,7 @@ export function RoomView({
   const top: Side = other(orientation);
   const bottom: Side = orientation;
   const caps = capturesBy(records);
-  const offline = room.status !== "open";
+  const connected = room.status === "open";
   const tc = words.tc(state.settings.timeControl);
 
   const headline =
@@ -349,13 +207,28 @@ export function RoomView({
           : words.toMove(turn);
   const variantTag =
     variant !== "xiangqi" ? `${words.variantName(variant)} · ` : "";
-  const shogiHands =
-    variant === "shogi"
-      ? (viewPly === null
-          ? replayed.game
-          : cache.get((state.moves ?? []).slice(0, viewPly), variant).game
-        ).hands
-      : undefined;
+  const topRack = shogiHands && (
+    <ShogiHandRack
+      classicOnly={classicOnly}
+      compact={!wide}
+      hand={shogiHands[top]}
+      side={top}
+    />
+  );
+  const bottomRack = shogiHands && (
+    <ShogiHandRack
+      classicOnly={classicOnly}
+      compact={!wide}
+      hand={shogiHands[bottom]}
+      interactive={
+        playing && mySide === bottom && turn === mySide && viewPly === null
+      }
+      onSelect={board.selectDrop}
+      selected={board.selectedDrop}
+      showFaceToggle
+      side={bottom}
+    />
+  );
   const sub = (
     <>
       {variantTag}
@@ -366,15 +239,17 @@ export function RoomView({
   );
 
   const awayOf = (side: Side) => (playing ? state.away?.[side] : undefined);
-  const foeSide = mySide ? other(mySide) : null;
   const foeAway = foeSide ? awayOf(foeSide) : undefined;
-  const playerProps = (side: Side, compact = false) => {
+  const foeNotePosition = wide
+    ? "top-[30%] left-[calc(50%+190px)]"
+    : "top-[30%] left-1/2 -translate-x-1/2";
+  const playerProps = (side: Side) => {
     const p = state.players[side];
     const active = playing && turn === side;
     const away = awayOf(side);
     return {
       side,
-      compact,
+      compact: !wide,
       name: p?.name ?? c.player.empty.value,
       avatar: p?.avatar ?? null,
       avatarSeed: p?.id ?? null,
@@ -388,7 +263,7 @@ export function RoomView({
       active,
       captured: caps[side],
       status:
-        mySide === side && offline ? (
+        mySide === side && !connected ? (
           <DoodleLoader
             delay={false}
             label={c.player.reconnecting.value}
@@ -409,8 +284,8 @@ export function RoomView({
   };
 
   const drawPending = !!state.drawOffer && state.drawOffer === mySide;
-  const early = canAbort(state.moves.length);
-  const actions = (size: "xs" | "sm") =>
+  const size = wide ? "sm" : "xs";
+  const actions =
     playing && mySide ? (
       <>
         <DoodleButton
@@ -420,52 +295,33 @@ export function RoomView({
         >
           {drawPending ? c.actions.drawOffered : c.actions.offerDraw}
         </DoodleButton>
-        {early ? (
-          // Before both moved: 「取消对局」 (void, G1 phase 3).
-          <DoodleButton
-            data-testid="abort-game"
-            onClick={async () => {
-              const ok = await askConfirm({
-                title: c.abort.title.value,
-                description: c.abort.text.value,
-                confirmText: c.abort.yes.value,
-                cancelText: c.abort.no.value,
-                tone: "danger",
-              });
-              if (ok) room.send({ t: "resign" });
-            }}
-            size={size}
-            tone="red"
-          >
-            {c.abort.button}
-          </DoodleButton>
-        ) : (
-          <DoodleButton
-            onClick={async () => {
-              const ok = await askConfirm({
-                title: c.actions.confirmResign.title.value,
-                description: c.actions.confirmResign.text.value,
-                confirmText: c.actions.resign.value,
-                cancelText: c.actions.confirmResign.no.value,
-                tone: "danger",
-              });
-              if (ok) room.send({ t: "resign" });
-            }}
-            size={size}
-            tone="red"
-          >
-            {c.actions.resign}
-          </DoodleButton>
-        )}
+        {/* Before both moved, resigning cancels the game instead. */}
+        <DoodleButton
+          data-testid={early ? "abort-game" : undefined}
+          onClick={async () => {
+            const prompt = early ? c.abort : c.actions.confirmResign;
+            const ok = await askConfirm({
+              title: prompt.title.value,
+              description: prompt.text.value,
+              confirmText: early ? c.abort.yes.value : c.actions.resign.value,
+              cancelText: prompt.no.value,
+              tone: "danger",
+            });
+            if (ok) room.send({ t: "resign" });
+          }}
+          size={size}
+          tone="red"
+        >
+          {early ? c.abort.button : c.actions.resign}
+        </DoodleButton>
       </>
     ) : null;
 
   const spectating = !mySide;
   const allowSpectators = state.settings.allowSpectators !== false;
   const bench = state.spectators > 0 && focus.bench;
-  const focusButton = (block = false) => (
+  const focusButton = (
     <FocusButton
-      block={block}
       focus={focus}
       onChange={updatePrefs}
       emotes
@@ -478,7 +334,7 @@ export function RoomView({
   // can stick one in their chat channel.
   const allowEmotes = state.settings.allowEmotes !== false;
   const benchReact =
-    !mySide && allowEmotes && room.status === "open" ? (
+    !mySide && allowEmotes && connected ? (
       <EmoteButton
         label="👏"
         onSend={(id) => room.sendEmote(id)}
@@ -491,32 +347,40 @@ export function RoomView({
     react: benchReact,
     state,
   };
-  const tools = (size: "xs" | "sm", block = false) => (
+  const tools = (
     <>
+      <DoodleButton
+        block={!wide}
+        render={<LocalizedLink to="/" />}
+        size="xs"
+        tone={wide ? "ghost" : "plain"}
+      >
+        {wide ? c.actions.lobby : c.actions.backToLobby}
+      </DoodleButton>
       {allowSpectators && (
-        <InviteButton block={block} code={state.code} size={size} watch />
+        <InviteButton block={!wide} code={state.code} size="xs" watch />
       )}
       {spectating && (
         <DoodleButton
-          block={block}
+          block={!wide}
           data-testid="flip-board"
           onClick={() => setFlipped((v) => !v)}
-          size={size}
+          size="xs"
         >
           {c.actions.flip}
         </DoodleButton>
       )}
       <DoodleButton
-        block={block}
+        block={!wide}
         onClick={() => sceneRef.current?.resetView()}
-        size={size}
+        size="xs"
       >
         {c.actions.view}
       </DoodleButton>
       <DoodleButton
-        block={block}
+        block={!wide}
         onClick={() => setClassicOnly((v) => !v)}
-        size={size}
+        size="xs"
         tone={classicOnly ? "green" : "plain"}
       >
         {classicOnly ? c.actions.classicOn : c.actions.classicOff}
@@ -529,13 +393,13 @@ export function RoomView({
       ? c2.hints.playersOnly
       : chatState.tab === "audience" && mySide
         ? c2.hints.audienceOnly
-        : chatState.tab === "audience" && state.status === "playing"
+        : chatState.tab === "audience" && playing
           ? c2.hints.hidden
           : undefined;
-  const chat = (bare = false) => (
+  const chat = (
     <ChatPanel
-      bare={bare}
-      canChat={room.status === "open"}
+      bare={!wide}
+      canChat={connected}
       channels={{
         tabs: chatState.tabs,
         tab: chatState.tab,
@@ -544,19 +408,17 @@ export function RoomView({
         canSpeak: chatState.canSpeak,
         hint: chatHint,
       }}
-      className={bare ? "flex-1" : "max-h-[600px] min-h-0 flex-1"}
+      className={wide ? "max-h-[600px] min-h-0 flex-1" : "flex-1"}
       focusAt={chatState.focusAt}
       isMine={chatState.isMine}
       lines={chatState.lines}
       mySide={mySide}
-      onFold={bare ? undefined : () => chatState.setOpen(false)}
+      onFold={wide ? () => chatState.setOpen(false) : undefined}
       onQuick={(id) => room.send({ t: "quick", id })}
       onSend={(text) => room.send({ t: "chat", text })}
       speakerOf={chatState.speakerOf}
       emoteButton={
-        chatState.canSpeak &&
-        room.status === "open" &&
-        (mySide || allowEmotes) ? (
+        chatState.canSpeak && connected && (mySide || allowEmotes) ? (
           <EmoteButton onSend={(id) => room.sendEmote(id, true)} />
         ) : undefined
       }
@@ -564,11 +426,12 @@ export function RoomView({
       hidden={chatState.hidden}
     />
   );
-  const strip = (props: { className: string; title?: boolean }) => (
+  const strip = (
     <MoveStrip
-      {...props}
+      className={wide ? "max-h-[480px] min-h-[120px] flex-1" : "flex-1"}
+      title={wide}
       onPick={canReplay ? view : undefined}
-      ongoing={!!playing}
+      ongoing={playing}
       records={records}
       viewPly={viewPly}
     />
@@ -582,8 +445,7 @@ export function RoomView({
     />
   );
 
-  const showHud =
-    state.status === "playing" || (state.status === "ended" && resultPeek);
+  const showHud = playing || (state.status === "ended" && resultPeek);
 
   return (
     <GameVariantProvider value={variant}>
@@ -592,7 +454,7 @@ export function RoomView({
           className="absolute inset-0"
           game
           variant={variant}
-          hint={showHud && playing}
+          hint={playing}
           onReady={board.onReady}
           onSquareClick={board.onSquareClick}
           orientation={orientation}
@@ -610,33 +472,12 @@ export function RoomView({
               {...boardInset("left")}
             >
               <PlayerHud {...playerProps(top)} />
-              {shogiHands && (
-                <ShogiHandRack
-                  classicOnly={classicOnly}
-                  hand={shogiHands[top]}
-                  side={top}
-                />
-              )}
-              {strip({ className: "max-h-[480px] min-h-[120px] flex-1" })}
+              {topRack}
+              {strip}
               <div className="pointer-events-auto flex gap-2 pl-1">
-                {actions("sm")}
+                {actions}
               </div>
-              {shogiHands && (
-                <ShogiHandRack
-                  classicOnly={classicOnly}
-                  hand={shogiHands[bottom]}
-                  interactive={
-                    playing &&
-                    mySide === bottom &&
-                    turn === mySide &&
-                    viewPly === null
-                  }
-                  onSelect={board.selectDrop}
-                  selected={board.selectedDrop}
-                  showFaceToggle
-                  side={bottom}
-                />
-              )}
+              {bottomRack}
               <PlayerHud className="mt-auto" {...playerProps(bottom)} />
             </div>
             {bench && (
@@ -660,19 +501,12 @@ export function RoomView({
               {...(chatState.open ? boardInset("right") : {})}
             >
               <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
-                <DoodleButton
-                  render={<LocalizedLink to="/" />}
-                  size="xs"
-                  tone="ghost"
-                >
-                  {c.actions.lobby}
-                </DoodleButton>
-                {tools("xs")}
+                {tools}
                 <SoundButton />
-                {focusButton()}
+                {focusButton}
               </div>
               {chatState.open ? (
-                chat()
+                chat
               ) : (
                 <div
                   className="flex flex-1 items-center"
@@ -695,34 +529,15 @@ export function RoomView({
               {...boardInset("top")}
             >
               <div className="flex items-start gap-2">
-                <PlayerHud
-                  className="min-w-0 flex-1"
-                  {...playerProps(top, true)}
-                />
+                <PlayerHud className="min-w-0 flex-1" {...playerProps(top)} />
                 <div className="flex flex-col gap-1.5 pt-1">
                   <SoundButton />
-                  {focusButton()}
-                  <MoreMenu>
-                    <DoodleButton
-                      block
-                      render={<LocalizedLink to="/" />}
-                      size="xs"
-                    >
-                      {c.actions.backToLobby}
-                    </DoodleButton>
-                    {tools("xs", true)}
-                  </MoreMenu>
+                  {focusButton}
+                  <MoreMenu>{tools}</MoreMenu>
                 </div>
               </div>
               <HudHeadline className="mt-1" sub={sub} title={headline} />
-              {shogiHands && (
-                <ShogiHandRack
-                  classicOnly={classicOnly}
-                  compact
-                  hand={shogiHands[top]}
-                  side={top}
-                />
-              )}
+              {topRack}
               {replayBar && (
                 <div className="flex justify-center">{replayBar}</div>
               )}
@@ -733,31 +548,15 @@ export function RoomView({
               {...boardInset("bottom")}
             >
               {bench && <AudienceBench layout="row" {...benchProps} />}
-              {shogiHands && (
-                <ShogiHandRack
-                  classicOnly={classicOnly}
-                  compact
-                  hand={shogiHands[bottom]}
-                  interactive={
-                    playing &&
-                    mySide === bottom &&
-                    turn === mySide &&
-                    viewPly === null
-                  }
-                  onSelect={board.selectDrop}
-                  selected={board.selectedDrop}
-                  showFaceToggle
-                  side={bottom}
-                />
-              )}
-              <PlayerHud {...playerProps(bottom, true)} />
+              {bottomRack}
+              <PlayerHud {...playerProps(bottom)} />
               <MobileDock
-                actions={actions("xs")}
-                chat={chat(true)}
+                actions={actions}
+                chat={chat}
                 chatBadge={
                   <ChatTabBadge chat={chatState} notify={focus.notify} />
                 }
-                moves={strip({ className: "flex-1", title: false })}
+                moves={strip}
                 onTabChange={(t) => {
                   chatState.setOpen(t === "chat");
                   setMovesOpen(t === "moves");
@@ -777,34 +576,27 @@ export function RoomView({
               />
             )}
             {checkHint && <CheckHintNote compact={!wide} />}
-            {playing && foeSide && foeAway && room.status === "open" && (
+            {foeAway && connected && (
               <AwayNote
                 away={foeAway}
-                className={
-                  wide
-                    ? "top-[30%] left-[calc(50%+190px)]"
-                    : "top-[30%] left-1/2 -translate-x-1/2"
-                }
-                name={state.players[foeSide]?.name ?? ""}
+                className={foeNotePosition}
+                name={foe?.name ?? ""}
                 offset={room.clockOffset}
                 onEnd={room.endGame}
               />
             )}
             {playing &&
               mySide &&
-              foeSide &&
               !state.settings.timeControl &&
               state.turnSince !== undefined &&
               !foeAway &&
               !state.away?.[mySide] &&
-              room.status === "open" && (
+              connected && (
                 <StallNote
                   className={
                     turn === mySide
                       ? "top-[13%] left-1/2 -translate-x-1/2"
-                      : wide
-                        ? "top-[30%] left-[calc(50%+190px)]"
-                        : "top-[30%] left-1/2 -translate-x-1/2"
+                      : foeNotePosition
                   }
                   key={state.turnSince}
                   mine={turn === mySide}
@@ -814,7 +606,7 @@ export function RoomView({
                   turnSince={state.turnSince}
                 />
               )}
-            {playing && mySide && state.drawOffer === other(mySide) && (
+            {playing && mySide && state.drawOffer === foeSide && (
               <DrawOfferNote
                 className="top-[24%] left-1/2 -translate-x-1/2 lg:top-[30%] lg:left-[calc(50%-250px)] lg:translate-x-0"
                 onAnswer={(accept) => room.send({ t: "draw_answer", accept })}
@@ -848,7 +640,7 @@ export function RoomView({
         )}
         {state.status === "ended" && (
           <RoomResult
-            onPeekChange={setResultPeek}
+            onPeekChange={(peek) => setPeekRound(peek ? state.round : null)}
             onRematch={() => room.send({ t: "rematch" })}
             onSit={room.sit}
             peek={resultPeek}
