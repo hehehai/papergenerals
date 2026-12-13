@@ -24,8 +24,8 @@ export function defaultDemoVariant(locale: string | undefined): Variant {
   return "chess";
 }
 
-// Overlap with the 3D chunk and fonts. Let the first frame include the whole
-// set, but don't hold up the board indefinitely on a slow or broken worker.
+// Overlap with the 3D chunk, fonts and shader compilation. A slow or broken
+// worker must not keep the loading indicator up indefinitely.
 function preloadShogiStickers() {
   return import("@/game/shogi-stickers")
     .then(async ({ shogiStickerUrl, warmShogiSticker }) => {
@@ -40,9 +40,12 @@ function preloadShogiStickers() {
       const budget = new Promise<void>((resolve) => {
         timer = setTimeout(resolve, 2500);
       });
-      await Promise.race([Promise.allSettled(jobs), budget]).finally(() =>
-        clearTimeout(timer)
+      // A late sticker invalidates the scene for the next display frame.
+      // Give that redraw a turn within the same budget, without polling.
+      const painted = Promise.allSettled(jobs).then(
+        () => new Promise<number>((resolve) => requestAnimationFrame(resolve))
       );
+      await Promise.race([painted, budget]).finally(() => clearTimeout(timer));
     })
     .catch(() => undefined);
 }

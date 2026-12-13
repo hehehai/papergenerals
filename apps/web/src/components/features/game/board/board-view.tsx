@@ -128,6 +128,7 @@ export function BoardView({
         labels.title + labels.motto + labels.redFirst
       );
       let scene: BoardScene | FlatBoard;
+      let art: Promise<void> | undefined;
       if (kind === "2d") {
         const { FlatBoard } = await loadFlatBoard(fonts);
         const container = containerRef.current;
@@ -135,13 +136,8 @@ export function BoardView({
         scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
         const loading = withWebgl(() => {
-          const art = onLoad3d?.();
-          return loadBoardScene(fonts).then(async (module) => {
-            // Never construct a live scene while its initial art is pending:
-            // the empty board could resolve firstFrame before ready() runs.
-            if (art) await art;
-            return module;
-          });
+          art = onLoad3d?.();
+          return loadBoardScene(fonts);
         });
         if (!loading) {
           reportNo3d("no-webgl");
@@ -173,8 +169,9 @@ export function BoardView({
       }
       sceneRef.current = scene;
       cleanup = ready(scene);
-      // Keep the loader until the shaders have compiled and the board is drawn.
-      await scene.firstFrame;
+      // Compile the real position while its art loads. Only the loading
+      // indicator needs to wait for both, not the scene or ready().
+      await Promise.all([scene.firstFrame, art]);
       if (!cancelled) setStatus("ready");
     };
     void mount().catch((error) => {
