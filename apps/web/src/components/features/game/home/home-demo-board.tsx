@@ -24,13 +24,13 @@ export function defaultDemoVariant(locale: string | undefined): Variant {
   return "chess";
 }
 
-// Just warm the browser's image cache. The renderer owns decoding, cutouts
-// and error handling. Its shogi-stickers module is part of the same download.
+// Overlap the sticker worker with the 3D chunk and shader compilation.
 function preloadShogiStickers() {
   void import("@/game/shogi-stickers")
-    .then(({ shogiStickerUrl }) => {
+    .then(({ shogiStickerUrl, warmShogiSticker }) => {
       for (const type of ["K", ...SHOGI_HAND_PIECE_TYPES] as const) {
-        preload(shogiStickerUrl(type)!, { as: "image" });
+        if (!warmShogiSticker(type))
+          preload(shogiStickerUrl(type)!, { as: "image" });
       }
     })
     .catch(() => undefined);
