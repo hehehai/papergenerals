@@ -13,7 +13,7 @@
  * graph from the entry, without /panel and the dev pages), the web workers,
  * the font files pages ask for (the CJK subsets go to Chinese visitors only,
  * see `locale`), and the public/ files with fixed names (sounds, icons,
- * cursors, manifests). The rest of /assets is cached the first time it is
+ * cursors, manifests). Article images are revisioned too, but cached on read. The rest of /assets is cached the first time it is
  * used (e.g. the sticker sheets, emotes-0/1/2.webp). A hand-written worker instead of vite-plugin-pwa / Workbox: pages are
  * rendered by the Worker per language (no index.html to fall back to), the
  * build runs in Vite's environments (client + ssr) with the Cloudflare plugin,
@@ -30,7 +30,9 @@ import {
 import { join, relative } from "node:path";
 import { build, type Plugin } from "vite";
 import pwaContent from "../src/components/features/pwa/pwa.content";
+import { pageLocales, SEO_PAGES } from "../src/lib/seo-pages";
 import type { SwBuild } from "../src/sw/build-info";
+import { isArticleImage } from "../src/sw/routes";
 import { type OfflineWords, offlineHtml } from "./offline-page";
 import { buildVersion } from "./version";
 
@@ -224,7 +226,17 @@ export function serviceWorker(): Plugin {
         locale.zh.sort();
         locale.en.sort();
         locale.ja.sort();
-        const lists = { precache, locale, statics, pages: OFFLINE_PAGES };
+        // Only these public HTML pages can be requested by an article message.
+        const articles = SEO_PAGES.filter((p) => p.article).flatMap((p) =>
+          pageLocales(p).map((l) => (l === "en" ? p.path : `/${l}${p.path}`))
+        );
+        const lists = {
+          precache,
+          locale,
+          statics,
+          pages: OFFLINE_PAGES,
+          articles,
+        };
         // The worker's own code counts too (a changed strategy = a new worker).
         const swCode = walk(join(root, "src/sw"))
           .filter((f) => !f.includes("__tests__"))
@@ -266,8 +278,10 @@ export function serviceWorker(): Plugin {
                 : 0)
             );
           }, 0);
+        const paths = Object.keys(statics);
+        const deferred = paths.filter(isArticleImage).length;
         this.info?.(
-          `sw.js ${info.id}: precache ${precache.length} files (${Math.round(size(precache) / 1024)} KB raw), zh +${locale.zh.length} (${Math.round(size(locale.zh) / 1024)} KB), en +${locale.en.length} (${Math.round(size(locale.en) / 1024)} KB), ${Object.keys(statics).length} public files`
+          `sw.js ${info.id}: precache ${precache.length} files (${Math.round(size(precache) / 1024)} KB raw), zh +${locale.zh.length} (${Math.round(size(locale.zh) / 1024)} KB), en +${locale.en.length} (${Math.round(size(locale.en) / 1024)} KB), ja +${locale.ja.length} (${Math.round(size(locale.ja) / 1024)} KB), ${paths.length - deferred} public files (+${deferred} article images on demand)`
         );
       },
     },

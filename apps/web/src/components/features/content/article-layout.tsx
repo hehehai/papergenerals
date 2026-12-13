@@ -6,7 +6,7 @@
  * are rendered with it (same words as the page).
  */
 import { site } from "@papergenerals/common";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Underline } from "@/components/doodle";
 import {
@@ -19,6 +19,7 @@ import { figureSrc } from "@/content/types";
 import { absoluteUrl, toLocale } from "@/lib/i18n";
 import { articleSchema, breadcrumbSchema } from "@/lib/json-ld";
 import { SEO_PAGES } from "@/lib/seo-pages";
+import { warmArticle } from "@/pwa/register";
 import { figureVariant } from "./content-figure";
 import { LINK_CLASS, Rich } from "./rich-text";
 import { H3, LEAD, META, PROSE_SM } from "./typography";
@@ -114,6 +115,9 @@ export function ArticleLayout({
   const c = useIntlayer("content-ui");
   const locale = toLocale(useLocale().locale);
   const page = SEO_PAGES.find((p) => p.path === path);
+  useEffect(() => {
+    if (page?.article) warmArticle();
+  }, [page, locale]);
   const pictures = [
     ...figures.map((id) => figureSrc(id, figureVariant(id), locale)),
     ...images,

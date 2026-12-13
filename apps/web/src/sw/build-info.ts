@@ -16,6 +16,8 @@ export interface SwBuild {
   statics: Record<string, string>;
   /** Pages kept for offline use after the first visit (English paths: /zh is added for Chinese). */
   pages: string[];
+  /** Public article paths by language; allowed, not fetched at install. */
+  articles: string[];
 }
 
 /** Cache names. Pages are per build: their HTML points at that build's files. */
