@@ -163,6 +163,7 @@ function attrsOf(raw) {
 function parse(html) {
   const doc = {
     lang: null,
+    dir: null,
     titles: [],
     metas: [],
     links: [],
@@ -196,7 +197,10 @@ function parse(html) {
     const tag = m[2].toLowerCase();
     if (!closing) {
       const a = attrsOf(m[3]);
-      if (tag === "html") doc.lang = a.lang ?? null;
+      if (tag === "html") {
+        doc.lang = a.lang ?? null;
+        doc.dir = a.dir ?? null;
+      }
       if (tag === "head") inHead = true;
       if (tag === "meta") doc.metas.push(a);
       if (tag === "link") doc.links.push(a);
@@ -932,8 +936,10 @@ for (const [url, locale, variant] of [
   if (!/noindex/.test(h.get("x-robots-tag") ?? ""))
     fail(url, "no X-Robots-Tag: noindex");
   if (h.get("set-cookie")) fail(url, `sets a cookie: ${h.get("set-cookie")}`);
-  if (!body.includes(`<html dir="ltr" lang="${HTML_LANG[locale]}"`))
-    fail(url, "wrong <html lang>");
+  const doc = parse(body);
+  if (doc.dir !== "ltr") fail(url, `wrong <html dir="${doc.dir}">`);
+  if (doc.lang !== HTML_LANG[locale])
+    fail(url, `wrong <html lang="${doc.lang}">`);
   if (!new RegExp(`data-island="embed-${variant}"`).test(body))
     fail(url, `no ${variant} board`);
   const credit = body.match(/<a [^>]*data-testid="embed-credit"[^>]*>/)?.[0];
