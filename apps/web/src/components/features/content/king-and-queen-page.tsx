@@ -17,7 +17,7 @@ import {
 } from "@/content/endgames/king-and-queen";
 import { gameThing } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
-import { aiSearch } from "./ai-link";
+import { aiLinkRel, aiSearch } from "./ai-link";
 import { ArticleLayout, ArticleSection } from "./article-layout";
 import { BoardIsland, ISLAND_BUTTON } from "./board-island";
 import { ContentFigure } from "./content-figure";
@@ -141,6 +141,7 @@ export function KingAndQueenPage() {
             <LocalizedLink
               className={cn(ISLAND_BUTTON, "text-crayon-blue")}
               data-testid="practice-ai"
+              rel={aiLinkRel()}
               search={aiSearch("chess", p.figure.fen, "r")}
               to="/ai"
             >

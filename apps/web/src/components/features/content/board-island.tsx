@@ -16,7 +16,7 @@ import { WidgetBoundary } from "@/components/shared/widget-boundary";
 import { useAfterLoad } from "@/hooks/use-after-load";
 import { useInView } from "@/hooks/use-in-view";
 import { cn } from "@/lib/utils";
-import { aiSearch } from "./ai-link";
+import { aiLinkRel, aiSearch } from "./ai-link";
 import { FigureImage, figureSize } from "./content-figure";
 import { CAPTION } from "./typography";
 
@@ -300,9 +300,10 @@ export function IslandControls({
             <LocalizedLink
               className={cn(ISLAND_BUTTON, "text-crayon-blue")}
               data-testid="island-ai"
+              rel={aiLinkRel(newTab)}
               search={aiSearch(ai.variant, ai.fen, ai.side)}
               to="/ai"
-              {...(newTab && { target: "_blank", rel: "noopener" })}
+              {...(newTab && { target: "_blank" })}
             >
               {c.continueAi}
             </LocalizedLink>
