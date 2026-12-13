@@ -36,7 +36,7 @@ interface BoardViewProps {
   variant?: Variant;
   orientation: Side;
   /** Start fetching art specific to this 3D scene alongside its code. */
-  onLoad3d?: () => void;
+  onLoad3d?: () => Promise<void>;
   /** Optional cleanup runs before this particular scene is disposed. */
   onReady: (scene: BoardSurface) => void | (() => void);
   onSquareClick: (square: Square) => void;
@@ -135,8 +135,13 @@ export function BoardView({
         scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
         const loading = withWebgl(() => {
-          onLoad3d?.();
-          return loadBoardScene(fonts);
+          const art = onLoad3d?.();
+          return loadBoardScene(fonts).then(async (module) => {
+            // Never construct a live scene while its initial art is pending:
+            // the empty board could resolve firstFrame before ready() runs.
+            if (art) await art;
+            return module;
+          });
         });
         if (!loading) {
           reportNo3d("no-webgl");

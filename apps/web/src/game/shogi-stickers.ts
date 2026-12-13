@@ -88,7 +88,13 @@ export async function loadShogiStickerCutout(
   const waiting = pending.get(key);
   if (waiting) return waiting;
   const build = async () => {
-    if (!isPromotedShogiPiece(type) && canRasterize()) {
+    const promoted = isPromotedShogiPiece(type);
+    if (promoted) {
+      // A normal piece already loading in the worker will also supply the
+      // original WebP for the crown. Never wait on another promotion.
+      const normal = pending.get(`${base}|r`) ?? pending.get(`${base}|b`);
+      if (normal) await normal;
+    } else if (!imgCache.has(base) && !imgPending.has(base) && canRasterize()) {
       const result = await rasterSticker(base, side, shogiStickerUrl(base)!);
       if (result) {
         if (result.source) imgCache.set(base, result.source);
@@ -97,7 +103,7 @@ export async function loadShogiStickerCutout(
       }
     }
     const img = imgCache.get(base) ?? (await loadStickerImage(base));
-    if (isPromotedShogiPiece(type)) return peekShogiStickerCutout(type, side)!;
+    if (promoted) return peekShogiStickerCutout(type, side)!;
     const cutout = drawShogiSticker(cpuCanvas, img, base, side, false);
     cutoutCache.set(key, cutout);
     return cutout;
@@ -109,9 +115,9 @@ export async function loadShogiStickerCutout(
 
 /** Called only after the home board has selected 3D and passed its GL probe. */
 export function warmShogiSticker(type: ShogiBasePieceType) {
-  if (!canRasterize()) return false;
-  for (const side of ["r", "b"] as const) {
-    void loadShogiStickerCutout(type, side).catch(() => undefined);
-  }
-  return true;
+  if (!canRasterize()) return;
+  return Promise.all([
+    loadShogiStickerCutout(type, "r"),
+    loadShogiStickerCutout(type, "b"),
+  ]);
 }
