@@ -48,22 +48,37 @@ export function useCountdown({
 
 /**
  * Milliseconds left until the server time `at` (server time = device time +
- * `offset`), re-rendering once per second; null without `at`. Never below 0.
+ * `offset`). A visible clock ticks every second; a hidden reminder only
+ * needs to know when time runs out.
  */
-export function useTimeLeft(at: number | null | undefined, offset: number) {
+export function useTimeLeft(
+  at: number | null | undefined,
+  offset: number,
+  mode: "second" | "expiry" = "second"
+) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (at == null) return;
     let timer: ReturnType<typeof setTimeout>;
     const schedule = () => {
+      clearTimeout(timer);
       const t = Date.now();
       setNow(t);
       const left = at - (t + offset);
       if (left <= 0) return;
-      timer = setTimeout(schedule, msToNextSecond(left));
+      timer = setTimeout(
+        schedule,
+        mode === "expiry" ? left : msToNextSecond(left)
+      );
     };
     schedule();
-    return () => clearTimeout(timer);
-  }, [at, offset]);
+    if (mode === "expiry")
+      document.addEventListener("visibilitychange", schedule);
+    return () => {
+      clearTimeout(timer);
+      if (mode === "expiry")
+        document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [at, offset, mode]);
   return at == null ? null : Math.max(0, at - (now + offset));
 }
