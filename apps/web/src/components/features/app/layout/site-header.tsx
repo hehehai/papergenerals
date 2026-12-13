@@ -4,12 +4,12 @@ import { DoodleButton, DoodleDivider } from "@/components/doodle";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { LazySlot } from "@/components/shared/widget-boundary";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { SiteHeaderUserPlaceholder } from "./site-header-user-button";
 import { SiteMobileNavButton, SiteNav } from "./site-nav";
 import { SiteWordmark } from "./site-wordmark";
 
-// Keep the signed-in profile live. The mobile sheet, on the other hand,
-// is optional even on small screens; its trigger works without the chunk.
+// Keep the signed-in profile live; load the sheet only below lg.
 const SiteHeaderUser = lazy(() =>
   import("./site-header-user").then((m) => ({ default: m.SiteHeaderUser }))
 );
@@ -83,17 +83,20 @@ export function SiteHeader({ user }: SiteHeaderProps) {
 }
 
 function MobileMenu({ user }: { user: boolean }) {
-  const [requested, setRequested] = useState(false);
+  const wide = useMediaQuery("(min-width: 64rem)", true);
+  const [open, setOpen] = useState(false);
   const button = (
     <SiteMobileNavButton
       aria-expanded={false}
       aria-haspopup="dialog"
-      onClick={() => setRequested(true)}
+      onClick={() => setOpen(true)}
     />
   );
+  // Preserve a click during hydration or while the sheet is loading.
+  if (wide) return button;
   return (
     <LazySlot fallback={button} name="mobile menu">
-      {requested ? <SiteMobileNav user={user} /> : button}
+      <SiteMobileNav onOpenChange={setOpen} open={open} user={user} />
     </LazySlot>
   );
 }

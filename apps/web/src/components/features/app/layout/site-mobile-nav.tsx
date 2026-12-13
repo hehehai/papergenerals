@@ -1,5 +1,4 @@
 import { site } from "@papergenerals/common";
-import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import {
   DoodleButton,
@@ -23,14 +22,20 @@ import { type NavHref, SiteMobileNavButton, useMainLinks } from "./site-nav";
 import { SiteWordmark } from "./site-wordmark";
 
 /** Mobile: a notebook page slides in from the right. */
-export function SiteMobileNav({ user }: { user: boolean }) {
+export function SiteMobileNav({
+  user,
+  open,
+  onOpenChange,
+}: {
+  user: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const c = useIntlayer("site-layout");
   const mainLinks = useMainLinks();
-  // Mount on the first activation, then let SheetTrigger handle reopens.
-  const [open, setOpen] = useState(true);
-  const close = () => setOpen(false);
+  const close = () => onOpenChange(false);
   return (
-    <Sheet onOpenChange={setOpen} open={open}>
+    <Sheet onOpenChange={onOpenChange} open={open}>
       <SheetTrigger render={<SiteMobileNavButton />} />
       <SheetContent
         className="w-[min(21rem,88vw)] gap-0 overflow-hidden p-0 lg:hidden"

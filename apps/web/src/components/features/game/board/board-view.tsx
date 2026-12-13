@@ -115,23 +115,24 @@ export function BoardView({
         return;
       }
       const { locale, labels } = sceneOptions();
-      const [renderer] = await Promise.all([
-        kind === "2d"
-          ? import("@/game/flat-board")
-          : import("@/game/board-scene"),
-        loadGameFonts(locale, labels.title + labels.motto + labels.redFirst),
-      ]);
-      const container = containerRef.current;
-      if (cancelled || !container) return;
-      const options = sceneOptions();
+      const fonts = loadGameFonts(
+        locale,
+        labels.title + labels.motto + labels.redFirst
+      );
       let scene: BoardScene | FlatBoard;
-      if ("FlatBoard" in renderer) {
-        scene = new renderer.FlatBoard(container, { ...options, game });
+      if (kind === "2d") {
+        const { FlatBoard } = await loadFlatBoard(fonts);
+        const container = containerRef.current;
+        if (cancelled || !container) return;
+        scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
+        const { BoardScene } = await loadBoardScene(fonts);
+        const container = containerRef.current;
+        if (cancelled || !container) return;
         const { tier, reducedMotion } = getQuality();
         try {
-          scene = new renderer.BoardScene(container, {
-            ...options,
+          scene = new BoardScene(container, {
+            ...sceneOptions(),
             nudge: game,
             quality: qualityProfile(
               tier === "2d" ? "low" : tier,
@@ -251,4 +252,16 @@ export function BoardView({
       )}
     </div>
   );
+}
+
+// Keep these imports in separate loaders: Vite can merge their preload lists
+// in a conditional expression, downloading three.js even for the flat board.
+async function loadFlatBoard(fonts: Promise<void>) {
+  const [renderer] = await Promise.all([import("@/game/flat-board"), fonts]);
+  return renderer;
+}
+
+async function loadBoardScene(fonts: Promise<void>) {
+  const [renderer] = await Promise.all([import("@/game/board-scene"), fonts]);
+  return renderer;
 }
