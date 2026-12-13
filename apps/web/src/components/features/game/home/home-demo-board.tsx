@@ -9,7 +9,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleCard, Flower, Grass, Whale } from "@/components/doodle";
 import type { BoardSurface } from "@/game/board-surface";
 import { toCanvasLocale } from "@/game/canvas-fonts";
-import type { HomeDemo } from "@/game/home-demo";
+import { type HomeDemo, startHomeDemo } from "@/game/home-demo";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { BoardView } from "../board/board-view";
 import { usePaperLabels } from "../board/paper-labels";
@@ -49,39 +49,33 @@ export function DemoBoard() {
   const coverRef = useRef<HTMLCanvasElement>(null);
   const demo = useRef<HomeDemo | null>(null);
   const demoPaused = useRef(false);
-  const alive = useRef(true);
   const onReady = useCallback(
     (scene: BoardSurface) => {
-      void (async () => {
-        const { startHomeDemo } = await import("@/game/home-demo");
-        if (!alive.current || !coverRef.current) return;
-        // Reduced motion: no page turning and no switching by itself (the
-        // chips still switch the game).
-        const still = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
-        demo.current?.stop();
-        // Room for the chips at the bottom of the card.
-        scene.setSafeInsets({ left: 0, right: 0, top: 0, bottom: 40 });
-        demo.current = startHomeDemo({
-          scene,
-          cover: coverRef.current,
-          labels: labelsRef.current,
-          locale: toCanvasLocale(locale),
-          auto: !still,
-          animate: !still,
-          onVariant: setDemoVariant,
-        });
-        demo.current.setPaused(demoPaused.current);
-        exposeTestHook("__pgHomeDemo", demo.current);
-      })();
+      if (!coverRef.current) return;
+      // Reduced motion: no page turning and no switching by itself (the
+      // chips still switch the game).
+      const still = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      demo.current?.stop();
+      // Room for the chips at the bottom of the card.
+      scene.setSafeInsets({ left: 0, right: 0, top: 0, bottom: 40 });
+      demo.current = startHomeDemo({
+        scene,
+        cover: coverRef.current,
+        labels: labelsRef.current,
+        locale: toCanvasLocale(locale),
+        auto: !still,
+        animate: !still,
+        onVariant: setDemoVariant,
+      });
+      demo.current.setPaused(demoPaused.current);
+      exposeTestHook("__pgHomeDemo", demo.current);
     },
     [locale, setDemoVariant]
   );
   useEffect(() => {
-    alive.current = true;
     return () => {
-      alive.current = false;
       demo.current?.stop();
       demo.current = null;
     };
