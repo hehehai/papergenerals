@@ -23,7 +23,6 @@ import { loadSet } from "@/game/sets";
 import { characterCutout, characterLineArt } from "@/game/sets/cutout";
 import { drawStickers } from "@/game/stickers";
 import { applyTheme, DECOR_THEMES } from "@/game/stickers/themes";
-import { loadExtFonts } from "@/lib/ext-fonts";
 import type { Paper } from "@/content/printables";
 import { CERT_H, CERT_W, drawCertificate } from "../learn/certificate-art";
 import {
@@ -46,6 +45,7 @@ import {
   Text,
   xqChar,
 } from "./print-svg";
+import { preparePrintFonts, waitForPrintResources } from "./print-resources";
 import { ChessGrid, XiangqiGrid } from "./print-boards";
 import {
   BlankDisc,
@@ -56,29 +56,33 @@ import {
   PictureDisc,
 } from "./print-discs";
 
-declare global {
-  interface Window {
-    /** Font file URLs by role (scripts/printables.mjs). */
-    __pgPrintFonts?: Partial<Record<"brush" | "hand" | "cute", string>>;
-  }
-}
+const BOARD_TITLES = {
+  xiangqi: "中国象棋 · Xiangqi",
+  chess: "国际象棋 · Chess",
+};
 
-/** Add the whole fonts the script provides (see EN / ZH). */
-async function loadPrintFonts() {
-  const files = window.__pgPrintFonts ?? {};
-  await Promise.all(
-    Object.entries(files).map(async ([role, url]) => {
-      const face = new FontFace(`PG Print ${role}`, `url(${url})`);
-      document.fonts.add(await face.load());
-    })
-  );
-}
+const BOARD_TIPS: Record<Game, string[]> = {
+  xiangqi: [
+    "红方先走，轮流走一步。把对方的将（帅）将死或者困毙就赢了。",
+    "淡淡的圆圈是开局时棋子站的地方。规则：papergenerals.com/zh/rules/xiangqi",
+    "Red moves first, then take turns. Trap the other General to win.",
+    `The faint circles show where each piece starts. Rules: ${SITE}/rules/xiangqi`,
+  ],
+  chess: [
+    "白方先走，轮流走一步。把对方的王将死就赢了。右下角是白格。",
+    "规则：papergenerals.com/zh/rules/chess",
+    "White moves first, then take turns. Checkmate the other king to win.",
+    `A light square goes in the right-hand corner. Rules: ${SITE}/rules/chess`,
+  ],
+};
 
-function XiangqiBoard({
+function BoardSheet({
   paper,
+  game,
   festive = false,
 }: {
   paper: Paper;
+  game: Game;
   festive?: boolean;
 }) {
   const { W, H } = pageSize(paper);
@@ -91,45 +95,16 @@ function XiangqiBoard({
             : "打印、剪下，就能下 · Print, cut out and play"
         }
         title={
-          festive ? "新春象棋 · Xiangqi for the New Year" : "中国象棋 · Xiangqi"
+          festive ? "新春象棋 · Xiangqi for the New Year" : BOARD_TITLES[game]
         }
         W={W}
       />
-      <XiangqiGrid festive={festive} W={W} H={H} />
-      <Footer
-        H={H}
-        lines={[
-          "红方先走，轮流走一步。把对方的将（帅）将死或者困毙就赢了。",
-          "淡淡的圆圈是开局时棋子站的地方。规则：papergenerals.com/zh/rules/xiangqi",
-          "Red moves first, then take turns. Trap the other General to win.",
-          `The faint circles show where each piece starts. Rules: ${SITE}/rules/xiangqi`,
-        ]}
-        W={W}
-      />
-    </Page>
-  );
-}
-
-function ChessBoard({ paper }: { paper: Paper }) {
-  const { W, H } = pageSize(paper);
-  return (
-    <Page paper={paper}>
-      <Header
-        sub="打印、剪下，就能下 · Print, cut out and play"
-        title="国际象棋 · Chess"
-        W={W}
-      />
-      <ChessGrid W={W} H={H} />
-      <Footer
-        H={H}
-        lines={[
-          "白方先走，轮流走一步。把对方的王将死就赢了。右下角是白格。",
-          "规则：papergenerals.com/zh/rules/chess",
-          "White moves first, then take turns. Checkmate the other king to win.",
-          `A light square goes in the right-hand corner. Rules: ${SITE}/rules/chess`,
-        ]}
-        W={W}
-      />
+      {game === "xiangqi" ? (
+        <XiangqiGrid festive={festive} W={W} H={H} />
+      ) : (
+        <ChessGrid W={W} H={H} />
+      )}
+      <Footer H={H} lines={BOARD_TIPS[game]} W={W} />
     </Page>
   );
 }
@@ -532,46 +507,35 @@ function BigBlankSheet({ paper }: { paper: Paper }) {
 
 // ---------------------------------------------------------------- certificates
 
-const CERT_WORDS = {
-  zh: {
-    title: "棋艺小证书",
-    xiangqi: {
-      subtitle: "纸上谈兵 · 中国象棋",
-      body: "________________ 同学：\n学会了中国象棋七种棋子的走法，\n懂得将军和将死，还和家人、同学下了一盘棋。\n特发此证，继续加油！",
-    },
-    chess: {
-      subtitle: "纸上谈兵 · 国际象棋",
-      body: "________________ 同学：\n学会了国际象棋六种棋子的走法，\n懂得将军和将死，还和家人、同学下了一盘棋。\n特发此证，继续加油！",
-    },
-    teachers: "老师 / 家长：______________",
-    date: "日期：____________",
-    stamp: "真棒",
-  },
-  en: {
+function certificateWords(game: Game, lang: "zh" | "en") {
+  const xiangqi = game === "xiangqi";
+  if (lang === "zh") {
+    const name = xiangqi ? "中国象棋" : "国际象棋";
+    return {
+      title: "棋艺小证书",
+      teachers: "老师 / 家长：______________",
+      date: "日期：____________",
+      stamp: "真棒",
+      subtitle: `纸上谈兵 · ${name}`,
+      body: `________________ 同学：\n学会了${name}${xiangqi ? "七" : "六"}种棋子的走法，\n懂得将军和将死，还和家人、同学下了一盘棋。\n特发此证，继续加油！`,
+    };
+  }
+  return {
     title: "Certificate",
-    xiangqi: {
-      subtitle: "Paper Generals · Xiangqi (Chinese chess)",
-      body: "This certifies that ________________\nknows how all seven pieces move,\nhow to give check and checkmate,\nand played a game with family or friends.\nWell done, keep playing!",
-    },
-    chess: {
-      subtitle: "Paper Generals · Chess",
-      body: "This certifies that ________________\nknows how all six pieces move,\nhow to give check and checkmate,\nand played a game with family or friends.\nWell done, keep playing!",
-    },
     teachers: "Teacher / parent: ______________",
     date: "Date: ____________",
     stamp: "GREAT!",
-  },
-} as const;
+    subtitle: `Paper Generals · ${xiangqi ? "Xiangqi (Chinese chess)" : "Chess"}`,
+    body: `This certifies that ________________\nknows how all ${xiangqi ? "seven" : "six"} pieces move,\nhow to give check and checkmate,\nand played a game with family or friends.\nWell done, keep playing!`,
+  };
+}
 
 async function certificatePicture(game: Game, lang: "zh" | "en") {
-  const { xiangqi, chess, ...words } = CERT_WORDS[lang];
   const canvas = document.createElement("canvas");
-  await drawCertificate(
-    canvas,
-    { ...words, ...(game === "xiangqi" ? xiangqi : chess) },
-    lang,
-    { scale: 2, print: true }
-  );
+  await drawCertificate(canvas, certificateWords(game, lang), lang, {
+    scale: 2,
+    print: true,
+  });
   return canvas.toDataURL("image/jpeg", 0.86);
 }
 
@@ -665,11 +629,11 @@ function Sheet({
 }) {
   switch (sheet) {
     case "xiangqi-board":
-      return <XiangqiBoard paper={paper} />;
+      return <BoardSheet game="xiangqi" paper={paper} />;
     case "xiangqi-board-festive":
-      return <XiangqiBoard festive paper={paper} />;
+      return <BoardSheet festive game="xiangqi" paper={paper} />;
     case "chess-board":
-      return <ChessBoard paper={paper} />;
+      return <BoardSheet game="chess" paper={paper} />;
     case "xiangqi-classic":
       return <PieceSheet game="xiangqi" paper={paper} />;
     case "chess-classic":
@@ -682,11 +646,7 @@ function Sheet({
           game={xiangqi ? "xiangqi" : "chess"}
           paper={paper}
           pictures={pictures}
-          sub={
-            xiangqi
-              ? "森林套装：小圆圈里的字告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
-              : "森林套装：小圆圈里的图告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
-          }
+          sub={`森林套装：小圆圈里的${xiangqi ? "字" : "图"}告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is`}
         />
       );
     }
@@ -767,7 +727,7 @@ export function PrintSheets({
     let live = true;
     window.__pgPrint = { ready: false, pages: sheets.length };
     void (async () => {
-      await Promise.all([loadExtFonts(), loadPrintFonts()]);
+      await preparePrintFonts();
       const all: Pictures = {};
       for (const sheet of sheets) {
         Object.assign(all, await picturesFor(sheet, lang));
@@ -782,44 +742,9 @@ export function PrintSheets({
   useEffect(() => {
     if (!pictures) return;
     let live = true;
-    void (async () => {
-      // Ask each family for all of its characters at once. A full font stack
-      // can stop at the first family covering only part of the text.
-      const samples = new Map<string, string>();
-      for (const el of document.querySelectorAll(".pg-print-page text")) {
-        const stack = el.getAttribute("font-family");
-        const text = el.textContent;
-        if (!stack || !text) continue;
-        for (const family of stack.split(",").map((name) => name.trim())) {
-          samples.set(family, (samples.get(family) ?? "") + text);
-        }
-      }
-      await Promise.all(
-        Array.from(samples, ([family, text]) =>
-          document.fonts.load(`40px ${family}`, text).catch(() => [])
-        )
-      );
-      await document.fonts.ready;
-      // Repeated pieces use the same data URL. Decode each picture once.
-      const urls = new Set(
-        Array.from(
-          document.querySelectorAll(".pg-print-page image"),
-          (img) => img.getAttribute("href") ?? ""
-        )
-      );
-      await Promise.all(
-        Array.from(
-          urls,
-          (url) =>
-            new Promise<void>((resolve) => {
-              const image = new Image();
-              image.onload = image.onerror = () => resolve();
-              image.src = url;
-            })
-        )
-      );
+    void waitForPrintResources().then(() => {
       if (live) window.__pgPrint = { ready: true, pages: sheets.length };
-    })();
+    });
     return () => {
       live = false;
     };
