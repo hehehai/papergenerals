@@ -40,14 +40,15 @@ import { makeCanvas } from "./canvas";
 import type { CanvasLocale } from "./canvas-fonts";
 import { loadShogiFace, onShogiFaceChange, type ShogiFaceStyle } from "./prefs";
 import { SceneLoop } from "./scene-loop";
-import { flatSprite } from "./board/flat-sprite";
-import { TweenQueue } from "./tween-queue";
+import { flatSprite, type Moving, paintPieces } from "./board/flat-sprite";
 import {
-  type SafeInsets,
-  sameInsets,
-  viewport,
-  ZERO_INSETS,
-} from "./view-framing";
+  drawFlatPage,
+  fitFlatPage,
+  LAYOUTS,
+  type Layout,
+} from "./board/flat-page";
+import { TweenQueue } from "./tween-queue";
+import { type SafeInsets, sameInsets, ZERO_INSETS } from "./view-framing";
 
 export interface FlatBoardOptions {
   variant?: Variant;
@@ -60,50 +61,6 @@ export interface FlatBoardOptions {
   labels?: PaperLabels;
   ariaLabel?: string;
 }
-
-/** A variant's board in grid units (one step = 1): extent with labels, centre. */
-interface Layout {
-  files: number;
-  ranks: number;
-  /** Half size of the board with its margin and labels. */
-  halfW: number;
-  halfD: number;
-  /** Grid point of the board's centre. */
-  cx: number;
-  cy: number;
-  /** Clicks land on the nearest point within this (grid units). */
-  reach: number;
-}
-
-const LAYOUTS: Record<Variant, Layout> = {
-  xiangqi: {
-    files: 9,
-    ranks: 10,
-    halfW: 4.7,
-    halfD: 5.5,
-    cx: 4,
-    cy: 4.5,
-    reach: 0.48,
-  },
-  chess: {
-    files: 8,
-    ranks: 8,
-    halfW: 4.75,
-    halfD: 4.75,
-    cx: 3.5,
-    cy: 3.5,
-    reach: 0.5,
-  },
-  shogi: {
-    files: 9,
-    ranks: 9,
-    halfW: 5.2,
-    halfD: 5.2,
-    cx: 4,
-    cy: 4,
-    reach: 0.5,
-  },
-};
 
 /** Disc size (board steps). */
 const DISC = 0.86;
@@ -122,15 +79,6 @@ interface Trail {
   seed: number;
   /** Being drawn now (on every frame, not in the cached background). */
   live: boolean;
-}
-
-interface Moving {
-  piece: Piece;
-  from: Square;
-  to: Square;
-  /** Progress 0…1 (eased), hop height (grid units). */
-  t: number;
-  hop: number;
 }
 
 export class FlatBoard implements BoardSurface {
@@ -214,7 +162,7 @@ export class FlatBoard implements BoardSurface {
       if (this.disposed || style === this.shogiFaceStyle) return;
       this.shogiFaceStyle = style;
       if (this._variant !== "shogi") return;
-      this.sprites.clear();
+      this.clearSprites();
       this.invalidate();
     });
     this.ctx = this.canvas.getContext("2d")!;
@@ -273,7 +221,7 @@ export class FlatBoard implements BoardSurface {
     this.dropMark = null;
     this.moving = [];
     this.fading = null;
-    this.sprites.clear();
+    this.clearSprites();
     this.relayout();
   }
 
@@ -433,7 +381,7 @@ export class FlatBoard implements BoardSurface {
     const flip = side === "b";
     if (flip === this.flip) return;
     this.flip = flip;
-    if (this._variant === "shogi") this.sprites.clear();
+    if (this._variant === "shogi") this.clearSprites();
     this.relayout();
   }
 
@@ -464,6 +412,11 @@ export class FlatBoard implements BoardSurface {
     return { pieces, sprites: this.sprites.size, trails: this.trails.length };
   }
 
+  private clearSprites() {
+    for (const sprite of this.sprites.values()) sprite.width = 0;
+    this.sprites.clear();
+  }
+
   dispose() {
     this.disposed = true;
     this.epoch++;
@@ -477,7 +430,7 @@ export class FlatBoard implements BoardSurface {
     this.canvas.removeEventListener("keydown", this.onKey);
     this.canvas.removeEventListener("blur", this.onBlur);
     this.canvas.remove();
-    this.sprites.clear();
+    this.clearSprites();
     // Queued page transitions may still hold the board; release full-size stores now.
     for (const c of [
       this.canvas,
@@ -538,97 +491,28 @@ export class FlatBoard implements BoardSurface {
   /** Size, centre and step of the board in the free area; redraw the layers. */
   private relayout() {
     if (!this.w || !this.h) return;
-    const vp = viewport(this.w, this.h, this.insets);
-    const L = this.layout;
-    const pad = 0.35;
-    this.cell = Math.max(
-      8,
-      Math.min(vp.w / (2 * L.halfW + pad), vp.h / (2 * L.halfD + pad))
-    );
-    this.ox = this.w / 2 - vp.shiftX;
-    this.oy = this.h / 2 - vp.shiftY;
+    const page = fitFlatPage(this.w, this.h, this.insets, this.layout);
+    this.cell = page.cell;
+    this.ox = page.ox;
+    this.oy = page.oy;
     const size = Math.round(this.cell * DISC * this.dpr);
     if (size !== this.spriteSize) {
       this.spriteSize = size;
-      this.sprites.clear();
+      this.clearSprites();
     }
-    this.drawPage();
+    drawFlatPage(
+      this.page,
+      this.variant,
+      this.locale,
+      this.flip,
+      this.dpr,
+      page
+    );
     this.drawMarkLayers();
     this.inkChanged();
   }
 
   // ------------------------------------------------------------ layers
-
-  /** The notebook page with the board on it (one image per size). */
-  private drawPage() {
-    const { w, h, dpr, cell } = this;
-    const c = this.page;
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
-    const ctx = c.getContext("2d")!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    Art.paperGrain(ctx, w, h);
-    Art.setSeed(11);
-    // Ruled lines every half step and the red margin, like the 3D page.
-    const step = cell * 0.5;
-    for (let y = (this.oy % step) + step * 0.25; y < h; y += step)
-      Art.pencil(
-        ctx,
-        [
-          [0, y],
-          [w, y],
-        ],
-        { color: "#8fb3d9", width: 1, alpha: 0.3, passes: 1, amp: 0.4 }
-      );
-    const L = this.layout;
-    const marginX = this.ox - (L.halfW + 0.9) * cell;
-    if (marginX > 6)
-      Art.pencil(
-        ctx,
-        [
-          [marginX, 0],
-          [marginX, h],
-        ],
-        { color: "#e8838a", width: 1.5, alpha: 0.4, passes: 1, amp: 0.4 }
-      );
-    ctx.save();
-    if (this.flip) {
-      // The page turns round for the second player, as in 3D.
-      ctx.translate(this.ox * 2, this.oy * 2);
-      ctx.rotate(Math.PI);
-    }
-    ctx.fillStyle = "rgba(255,253,246,0.75)";
-    ctx.fillRect(
-      this.ox - L.halfW * cell,
-      this.oy - (L.halfD - 0.1) * cell,
-      2 * L.halfW * cell,
-      2 * (L.halfD - 0.1) * cell
-    );
-    Art.setSeed(
-      this._variant === "chess" ? 811 : this._variant === "shogi" ? 733 : 977
-    );
-    if (this._variant === "chess")
-      Art.drawChessBoard(ctx, this.ox, this.oy, cell, this.locale);
-    else if (this._variant === "shogi")
-      Art.drawShogiBoard(
-        ctx,
-        this.ox,
-        this.oy,
-        cell,
-        this.locale,
-        this.flip ? "b" : "r"
-      );
-    else
-      Art.drawXiangqiBoard(
-        ctx,
-        this.ox - L.cx * cell,
-        this.oy - (L.ranks - 1 - L.cy) * cell,
-        cell,
-        this.locale,
-        this.flip ? "b" : "r"
-      );
-    ctx.restore();
-  }
 
   /**
    * Lesson marks, drawn by the 3D board's own code (board/marks.ts) at its
@@ -705,7 +589,20 @@ export class FlatBoard implements BoardSurface {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawTrails(ctx, true);
-    this.drawPieces();
+    if (this.board)
+      paintPieces(
+        this.ctx,
+        this.board,
+        this.flip,
+        {
+          selected: this.selected,
+          popping: this.popping,
+          shaking: this.shaking,
+          moving: this.moving,
+          fading: this.fading,
+        },
+        this.drawPiece
+      );
     if (this.crossLayer.active) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       this.crossLayer.paint(ctx);
@@ -812,71 +709,13 @@ export class FlatBoard implements BoardSurface {
     return [px * s, py * s];
   };
 
-  /** Rows already have the right depth order. Only sort pieces in the air
-   * (selection, mover and castling rook), not the whole board each frame. */
-  private drawPieces() {
-    const { board, flip, selected, popping, shaking, moving, fading } = this;
-    if (!board) return;
-    const lifted: {
-      piece: Piece;
-      x: number;
-      y: number;
-      lift: number;
-      scale: number;
-    }[] = [];
-    const step = flip ? 1 : -1;
-    for (let y = flip ? 0 : board.length - 1; board[y]; y += step) {
-      const row = board[y]!;
-      for (let x = 0; x < row.length; x++) {
-        const piece = row[x];
-        if (
-          !piece ||
-          (moving.length && moving.some((m) => m.piece.id === piece.id))
-        )
-          continue;
-        const dx =
-          shaking && shaking.square[0] === x && shaking.square[1] === y
-            ? shaking.dx * -step
-            : 0;
-        const pop =
-          popping && popping.square[0] === x && popping.square[1] === y
-            ? popping.s
-            : 0;
-        if (selected && selected[0] === x && selected[1] === y)
-          lifted.push({ piece, x: x + dx, y, lift: 0.12, scale: 1.06 + pop });
-        else this.drawPiece(piece, x + dx, y, 0, 1 + pop);
-      }
-      if (fading && fading.at[1] === y) {
-        this.ctx.globalAlpha = 1 - fading.t;
-        this.drawPiece(fading.piece, fading.at[0], y, 0, 1 - 0.35 * fading.t);
-        this.ctx.globalAlpha = 1;
-      }
-      // Before take-off a delayed rook is still level with the row.
-      for (const m of moving)
-        if (!m.hop && m.from[1] === y)
-          this.drawPiece(m.piece, m.from[0], y, 0, 1);
-    }
-    for (const m of moving)
-      if (m.hop)
-        lifted.push({
-          piece: m.piece,
-          x: m.from[0] + (m.to[0] - m.from[0]) * m.t,
-          y: m.from[1] + (m.to[1] - m.from[1]) * m.t,
-          lift: m.hop,
-          scale: 1 + m.hop * 0.25,
-        });
-    if (lifted.length > 1)
-      lifted.sort((a, b) => a.lift - b.lift || step * (a.y - b.y));
-    for (const m of lifted) this.drawPiece(m.piece, m.x, m.y, m.lift, m.scale);
-  }
-
-  private drawPiece(
+  private drawPiece = (
     piece: Piece,
     x: number,
     y: number,
     lift: number,
     scale: number
-  ) {
+  ) => {
     const key = piece.side + piece.type;
     let img = this.sprites.get(key);
     if (!img) {
@@ -898,7 +737,7 @@ export class FlatBoard implements BoardSurface {
       size,
       size
     );
-  }
+  };
 
   private drawCursor(ctx: CanvasRenderingContext2D) {
     if (!this.cursor) return;
