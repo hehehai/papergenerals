@@ -40,7 +40,6 @@
     "@fontsource/zen-maru-gothic": "^5.3.2",
     "@hugeicons/core-free-icons": "^4.3.5",
     "@hugeicons/react": "^1.1.10",
-    "@intlayer/config": "9.7.0",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
