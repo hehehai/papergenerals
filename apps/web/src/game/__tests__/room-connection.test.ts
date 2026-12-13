@@ -14,6 +14,7 @@ class Socket {
   readyState = 0;
   send = vi.fn();
   close = vi.fn();
+  onopen?: () => void;
   onmessage?: (event: { data: string }) => void;
   onclose?: (event: { code: number }) => void;
   constructor(readonly url: string) {
@@ -136,3 +137,37 @@ it.each([200, 409])(
     room.close();
   }
 );
+
+it("waits for a reconnect before forwarding the queued second action", async () => {
+  rememberPolling();
+  const room = connectRoom("ABCD", false, events);
+  await vi.advanceTimersByTimeAsync(15_000);
+  let finish!: (response: Response) => void;
+  request.mockClear().mockImplementationOnce(
+    () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      })
+  );
+  room.send({ t: "sit" });
+  room.send({ t: "rematch" });
+  await vi.advanceTimersByTimeAsync(0);
+  const probe = sockets[0];
+  probe.readyState = Socket.OPEN;
+  probe.onmessage!({
+    data: JSON.stringify({ t: "state", state: { serverTime: 3 } }),
+  });
+  probe.readyState = 3;
+  probe.onclose!({ code: 1006 });
+  finish(poll(2));
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(request).toHaveBeenCalledOnce();
+  const next = sockets[1];
+  next.readyState = Socket.OPEN;
+  next.onopen!();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(next.send).toHaveBeenCalledExactlyOnceWith(
+    JSON.stringify({ t: "rematch" })
+  );
+  room.close();
+});
