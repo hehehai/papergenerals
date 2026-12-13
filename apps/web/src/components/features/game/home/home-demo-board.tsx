@@ -69,10 +69,9 @@ export function DemoBoard() {
       const still = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      demo.current?.stop();
       // Room for the chips at the bottom of the card.
       scene.setSafeInsets({ left: 0, right: 0, top: 0, bottom: 40 });
-      demo.current = startHomeDemo({
+      const active = startHomeDemo({
         scene,
         cover: coverRef.current,
         labels: labelsRef.current,
@@ -81,17 +80,16 @@ export function DemoBoard() {
         animate: !still,
         onVariant: setDemoVariant,
       });
-      demo.current.setPaused(demoPaused.current);
-      exposeTestHook("__pgHomeDemo", demo.current);
+      demo.current = active;
+      active.setPaused(demoPaused.current);
+      exposeTestHook("__pgHomeDemo", active);
+      return () => {
+        active.stop();
+        if (demo.current === active) demo.current = null;
+      };
     },
     [locale, setDemoVariant]
   );
-  useEffect(() => {
-    return () => {
-      demo.current?.stop();
-      demo.current = null;
-    };
-  }, []);
   useEffect(() => {
     // The grid section can still be visible long after the board scrolls out.
     const board = coverRef.current?.parentElement;
