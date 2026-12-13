@@ -8,7 +8,7 @@ import { OptionsPopover } from "./match-options";
 import { JoinRoomMenuButton } from "./room-menu-buttons";
 
 /** Home page 「输入房间号加入」: menu button + a small popover with the code input. */
-export function JoinRoomButton() {
+export function JoinRoomButton({ autoOpen = false }: { autoOpen?: boolean }) {
   const { join: t } = useIntlayer("home");
   const navigate = useLocalizedNavigate();
   const [code, setCode] = useState("");
@@ -24,7 +24,7 @@ export function JoinRoomButton() {
   };
 
   return (
-    <Popover>
+    <Popover defaultOpen={autoOpen}>
       <PopoverTrigger render={<JoinRoomMenuButton />} />
       <OptionsPopover
         aside={t.aside}
