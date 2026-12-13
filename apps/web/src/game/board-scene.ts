@@ -300,7 +300,6 @@ export class BoardScene implements BoardSurface {
       paper: this.paper.mesh,
       pieces: this.pieces,
       geo: () => this.geo,
-      board: () => this.board,
       targets: () => this.targets,
       resetView: canNudge ? () => this.resetView() : undefined,
       onSquare: (sq) => this.onSquareClick?.(sq),
@@ -485,13 +484,7 @@ export class BoardScene implements BoardSurface {
         if (!p) continue;
         seen.add(p.id);
         const v = this.pieces.ensure(p.id, p.side, p.type);
-        v.root.position.copy(this.geo.toWorld(x, y));
-        v.root.rotation.set(0, 0, 0);
-        v.lift.scale.set(1, 1, 1);
-        v.lift.rotation.set(0, 0, 0);
-        v.lift.visible = true;
-        v.sleeping = false;
-        v.liftTarget = 0;
+        this.pieces.place(v, this.geo.toWorld(x, y), [x, y]);
       }
     // Shogi keeps captured pieces in the DOM hand rack (驹台), not beside the 3D board.
     if (this.geo.variant !== "shogi") {
@@ -500,12 +493,7 @@ export class BoardScene implements BoardSurface {
           const v = this.pieces.get(id);
           if (!v) return;
           seen.add(id);
-          v.root.position.copy(this.geo.trayPos(side, i));
-          v.root.rotation.set(0, 0, 0);
-          v.lift.scale.set(1, 1, 1);
-          v.lift.rotation.set(0, 0, 0);
-          v.lift.visible = true;
-          v.sleeping = true;
+          this.pieces.place(v, this.geo.trayPos(side, i), null);
         });
     }
     for (const [id, v] of this.pieces.entries())
@@ -579,8 +567,13 @@ export class BoardScene implements BoardSurface {
     if (!change) return;
     const { piece, captured, companions, promoteTo } = change;
     this.board = change.board;
-    if (captured) this.lost[captured.side].push(captured.id);
+    if (captured) {
+      this.lost[captured.side].push(captured.id);
+      const victim = this.pieces.get(captured.id);
+      if (victim) victim.square = null;
+    }
     const v = this.pieces.get(piece.id)!;
+    v.square = to;
     v.liftTarget = 0;
     this.targets = [];
     this.overlay.clearTargets();
@@ -595,12 +588,16 @@ export class BoardScene implements BoardSurface {
     this.overlay.fadeTrails();
     Art.setSeed(Math.floor(Math.random() * 1e6));
     const drawUpTo = this.overlay.drawTrail(from, to, piece.side, 0);
-    const others = companions.map((m) => ({
-      v: this.pieces.get(m.id),
-      a: this.geo.toWorld(m.from[0], m.from[1]),
-      b: this.geo.toWorld(m.to[0], m.to[1]),
-      reveal: this.overlay.drawTrail(m.from, m.to, piece.side, 0),
-    }));
+    const others = companions.map((m) => {
+      const v = this.pieces.get(m.id);
+      if (v) v.square = m.to;
+      return {
+        v,
+        a: this.geo.toWorld(m.from[0], m.from[1]),
+        b: this.geo.toWorld(m.to[0], m.to[1]),
+        reveal: this.overlay.drawTrail(m.from, m.to, piece.side, 0),
+      };
+    });
     let flown = false;
     const fly = () => {
       flown = true;
@@ -656,11 +653,7 @@ export class BoardScene implements BoardSurface {
     // Approach slightly from the dropping side's edge and settle gently downwards
     start.z += piece.side === "r" ? 0.65 : -0.65;
     start.y = 0.85;
-    v.root.position.copy(start);
-    v.root.rotation.set(0, 0, 0);
-    v.lift.visible = true;
-    v.sleeping = false;
-    v.liftTarget = 0;
+    this.pieces.place(v, start, to);
 
     await this.tween(260, (t) => {
       const e = ease(t);

@@ -4,7 +4,7 @@
  * tall figure in front — and a double click on the paper around the board
  * resets the view. Drags belong to the camera (OrbitControls).
  */
-import { type Board, sameSquare, type Square } from "@papergenerals/game";
+import { sameSquare, type Square } from "@papergenerals/game";
 import * as THREE from "three";
 import type { BoardGeometry } from "../board-geometry";
 import type { BoardPieces } from "./pieces";
@@ -16,8 +16,6 @@ export interface BoardInputHost {
   paper: THREE.Mesh;
   pieces: BoardPieces;
   geo: () => BoardGeometry;
-  /** The position on the board (null before the first one). */
-  board: () => Board | null;
   /** Legal targets of the selected piece (clicks prefer them). */
   targets: () => readonly Square[];
   /** Double click on the paper: back to the framed view (game screens). */
@@ -99,13 +97,15 @@ export class BoardInput {
   /** Is this screen point on the board (grid + labels) or on a piece? */
   private onBoard(clientX: number, clientY: number) {
     this.ray.setFromCamera(this.ndc(clientX, clientY), this.h.camera);
-    if (this.ray.intersectObjects(this.h.pieces.hitTargets(true), true).length)
-      return true;
     const hp = this.ray.intersectObject(this.h.paper)[0];
-    if (!hp) return false;
-    const lp = this.h.world.worldToLocal(hp.point.clone());
-    const { halfW, halfD } = this.h.geo().bounds;
-    return Math.abs(lp.x) <= halfW && Math.abs(lp.z) <= halfD;
+    if (hp) {
+      const lp = this.h.world.worldToLocal(hp.point);
+      const { halfW, halfD } = this.h.geo().bounds;
+      if (Math.abs(lp.x) <= halfW && Math.abs(lp.z) <= halfD) return true;
+    }
+    return (
+      this.ray.intersectObjects(this.h.pieces.hitTargets(true), true).length > 0
+    );
   }
 
   /** The square under a screen point (client px), or null. */
@@ -114,19 +114,10 @@ export class BoardInput {
     const hits = this.ray
       .intersectObjects(this.h.pieces.hitTargets(false), true)
       .filter((h) => h.object.userData.pid !== undefined);
-    const geo = this.h.geo();
-    const squareOfId = (id: number): Square | null => {
-      const board = this.h.board();
-      if (!board) return null;
-      const { files, ranks } = geo;
-      for (let y = 0; y < ranks; y++)
-        for (let x = 0; x < files; x++)
-          if (board[y]![x]?.id === id) return [x, y];
-      return null;
-    };
+    const squareOfId = (id: number) => this.h.pieces.get(id)?.square ?? null;
     const hp = this.ray.intersectObject(this.h.paper)[0];
-    const lp = hp ? this.h.world.worldToLocal(hp.point.clone()) : null;
-    const paperSquare = lp ? geo.squareAt(lp.x, lp.z) : null;
+    const lp = hp ? this.h.world.worldToLocal(hp.point) : null;
+    const paperSquare = lp ? this.h.geo().squareAt(lp.x, lp.z) : null;
     // A piece is selected: a standing figure in front may hide the square
     // the player means (a capture on the far rank). Anything under the
     // pointer that is a legal target wins.

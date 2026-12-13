@@ -8,21 +8,9 @@ import {
   cloneBoard,
   type Piece,
   type PieceType,
-  sameSquare,
   type Side,
   type Square,
 } from "@papergenerals/game";
-
-/** Where every piece of a board stands, by id. */
-function squaresOf(board: Board) {
-  const out = new Map<number, { piece: Piece; square: Square }>();
-  board.forEach((row, y) =>
-    row.forEach((p, x) => {
-      if (p) out.set(p.id, { piece: p, square: [x, y] });
-    })
-  );
-  return out;
-}
 
 export interface MoveChanges {
   /** The piece that moves (on `from`). */
@@ -55,16 +43,25 @@ export function moveChanges(
   let promoteTo: PieceType | null = null;
   let next: Board;
   if (after) {
-    const before = squaresOf(board);
-    const now = squaresOf(after);
-    for (const [id, b] of before) {
-      const a = now.get(id);
-      if (!a) captured = { id, side: b.piece.side, at: b.square };
-      else if (id !== piece.id && !sameSquare(a.square, b.square))
-        companions.push({ id, from: b.square, to: a.square });
-      else if (id === piece.id && a.piece.type !== piece.type)
-        promoteTo = a.piece.type;
-    }
+    // Index only changed destinations (normally just one, two for castling).
+    // Unchanged pieces need neither a square tuple nor a map entry.
+    const destinations = new Map<number, Square>();
+    after.forEach((row, y) =>
+      row.forEach((p, x) => {
+        if (!p) return;
+        if (p.id === piece.id && p.type !== piece.type) promoteTo = p.type;
+        if (p.id !== board[y]?.[x]?.id) destinations.set(p.id, [x, y]);
+      })
+    );
+    board.forEach((row, y) =>
+      row.forEach((p, x) => {
+        if (!p || p.id === after[y]?.[x]?.id) return;
+        const dest = destinations.get(p.id);
+        if (!dest) captured = { id: p.id, side: p.side, at: [x, y] };
+        else if (p.id !== piece.id)
+          companions.push({ id: p.id, from: [x, y], to: dest });
+      })
+    );
     next = cloneBoard(after);
   } else {
     next = cloneBoard(board);

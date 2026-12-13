@@ -15,6 +15,7 @@ import {
   pieceLabel,
   setPieceTypeOf,
   type Side,
+  type Square,
 } from "@papergenerals/game";
 import * as THREE from "three";
 import * as Art from "../art";
@@ -47,6 +48,8 @@ export interface PieceView {
   phase: number;
   liftTarget: number;
   sleeping: boolean;
+  /** Logical square (already the destination during a hop), null off the board. */
+  square: Square | null;
 }
 
 /**
@@ -258,10 +261,23 @@ export class BoardPieces {
       phase: Math.random() * 6.28,
       liftTarget: 0,
       sleeping: false,
+      square: null,
     };
     this.views.set(id, v);
     this.refreshFigure(v);
     return v;
+  }
+
+  /** Snap to the board or tray, cancelling any transient pose. */
+  place(v: PieceView, position: THREE.Vector3, square: Square | null) {
+    v.square = square;
+    v.root.position.copy(position);
+    v.root.rotation.set(0, 0, 0);
+    v.lift.scale.setScalar(1);
+    v.lift.rotation.set(0, 0, 0);
+    v.lift.visible = true;
+    v.sleeping = !square;
+    v.liftTarget = 0;
   }
 
   /** Take a piece off the scene and free what is its own. */
