@@ -26,7 +26,8 @@ import { SiteWordmark } from "./site-wordmark";
 export function SiteMobileNav({ user }: { user: boolean }) {
   const c = useIntlayer("site-layout");
   const mainLinks = useMainLinks();
-  const [open, setOpen] = useState(false);
+  // Mount on the first activation, then let SheetTrigger handle reopens.
+  const [open, setOpen] = useState(true);
   const close = () => setOpen(false);
   return (
     <Sheet onOpenChange={setOpen} open={open}>

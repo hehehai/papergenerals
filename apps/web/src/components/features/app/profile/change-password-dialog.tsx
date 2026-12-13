@@ -7,8 +7,6 @@ import { z } from "zod";
 import { DoodleButton, DoodleInput, DoodleToggle } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -17,7 +15,6 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { orpc } from "@/lib/orpc";
-import { changePasswordDialog } from "@/stores/handlers";
 
 const makeChangePasswordSchema = (m: {
   currentRequired: string;
@@ -36,17 +33,7 @@ const makeChangePasswordSchema = (m: {
       path: ["confirmPassword"],
     });
 
-export function ChangePasswordDialog() {
-  return (
-    <Dialog handle={changePasswordDialog}>
-      <DialogContent className="sm:max-w-md">
-        <ChangePasswordContent />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function ChangePasswordContent() {
+export default function ChangePasswordDialog({ close }: { close: () => void }) {
   const { password: c, cancel } = useIntlayer("account-profile");
   const { authError, thrownError } = useAuthErrors();
   const changePasswordSchema = useMemo(
@@ -90,7 +77,7 @@ function ChangePasswordContent() {
         queryClient.invalidateQueries({
           queryKey: orpc.app.user.getSessions.key(),
         });
-        changePasswordDialog.close();
+        close();
       } catch (err) {
         toast.error(thrownError(err, c.changeFailed.value));
       } finally {
@@ -100,7 +87,7 @@ function ChangePasswordContent() {
   });
 
   const handleClose = () => {
-    changePasswordDialog.close();
+    close();
     form.reset();
     setRevokeOtherSessions(true);
   };

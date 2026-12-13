@@ -7,15 +7,12 @@ import { z } from "zod";
 import { DoodleButton, DoodleInput } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
-import { setPasswordDialog } from "@/stores/handlers";
 
 const makeSetPasswordSchema = (m: {
   tooShort: string;
@@ -32,17 +29,7 @@ const makeSetPasswordSchema = (m: {
       path: ["confirmPassword"],
     });
 
-export function SetPasswordDialog() {
-  return (
-    <Dialog handle={setPasswordDialog}>
-      <DialogContent className="sm:max-w-md">
-        <SetPasswordContent />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function SetPasswordContent() {
+export default function SetPasswordDialog({ close }: { close: () => void }) {
   const { password: c, cancel } = useIntlayer("account-profile");
   const setPasswordSchema = useMemo(
     () =>
@@ -63,7 +50,7 @@ function SetPasswordContent() {
       queryClient.invalidateQueries({
         queryKey: orpc.app.user.getProfile.key(),
       });
-      setPasswordDialog.close();
+      close();
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, c.setFailed.value));
@@ -86,7 +73,7 @@ function SetPasswordContent() {
   });
 
   const handleClose = () => {
-    setPasswordDialog.close();
+    close();
     form.reset();
   };
 
