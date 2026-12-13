@@ -166,6 +166,19 @@ export function pageSize(paper: Paper, landscape = false) {
 
 /** Margin (units) around everything printed. */
 export const M = 110;
+export const HEADER_H = 170;
+const FOOTER_H = 200;
+
+/** The cut-out pieces must fit the matching board on the same paper. */
+export function boardStep(game: Game, W: number, H: number) {
+  const width = W - 2 * M;
+  const height = H - 2 * M - HEADER_H - FOOTER_H;
+  return Math.floor(
+    game === "xiangqi"
+      ? Math.min(width / 9.4, height / 10.4)
+      : Math.min(width / 8.9, height / 8.9)
+  );
+}
 
 export function Brand({ W }: { W: number }) {
   return (
