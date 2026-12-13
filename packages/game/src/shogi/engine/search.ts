@@ -12,6 +12,7 @@ import {
   type SearchLimits as ShogiSearchLimits,
   mulberry32,
   now,
+  pickMove,
 } from "../../engine/search";
 import { MAX_SHOGI_MOVES, type ShogiEnginePosition } from "./board";
 import {
@@ -329,24 +330,7 @@ export class ShogiSearcher {
     let legalCount = 0;
 
     for (let i = base; i < end; i++) {
-      // Selection sort: pick highest-scored move remaining
-      let bestIdx = i;
-      let bestOrd = this.order[i]!;
-      for (let j = i + 1; j < end; j++) {
-        if (this.order[j]! > bestOrd) {
-          bestOrd = this.order[j]!;
-          bestIdx = j;
-        }
-      }
-      if (bestIdx !== i) {
-        const tmpM = this.moves[i]!;
-        this.moves[i] = this.moves[bestIdx]!;
-        this.moves[bestIdx] = tmpM;
-        this.order[bestIdx] = this.order[i]!;
-        this.order[i] = bestOrd;
-      }
-
-      const m = this.moves[i]!;
+      const m = pickMove(this.moves, this.order, i, end);
       const isCapture = !isDropCode(m) && pos.board[moveTo(m)] !== EMPTY;
       const isPromo = isPromoCode(m);
 
@@ -458,23 +442,7 @@ export class ShogiSearcher {
     }
 
     for (let i = base; i < end; i++) {
-      let bestIdx = i;
-      let bestOrd = this.order[i]!;
-      for (let j = i + 1; j < end; j++) {
-        if (this.order[j]! > bestOrd) {
-          bestOrd = this.order[j]!;
-          bestIdx = j;
-        }
-      }
-      if (bestIdx !== i) {
-        const tmpM = this.moves[i]!;
-        this.moves[i] = this.moves[bestIdx]!;
-        this.moves[bestIdx] = tmpM;
-        this.order[bestIdx] = this.order[i]!;
-        this.order[i] = bestOrd;
-      }
-
-      const m = this.moves[i]!;
+      const m = pickMove(this.moves, this.order, i, end);
       if (!pos.makeMove(m)) continue;
       const score = -this.quiesce(-beta, -alpha, ply + 1);
       pos.unmakeMove();

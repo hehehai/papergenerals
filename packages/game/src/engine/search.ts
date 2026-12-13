@@ -43,3 +43,29 @@ export function mulberry32(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** Swap the best remaining move into slot i. Strict comparison preserves tie order. */
+export function pickMove(
+  moves: Int32Array,
+  order: Int32Array,
+  i: number,
+  end: number
+): number {
+  let bestIdx = i;
+  let bestOrd = order[i]!;
+  for (let j = i + 1; j < end; j++) {
+    if (order[j]! > bestOrd) {
+      bestOrd = order[j]!;
+      bestIdx = j;
+    }
+  }
+  if (bestIdx !== i) {
+    const tmpM = moves[i]!;
+    moves[i] = moves[bestIdx]!;
+    moves[bestIdx] = tmpM;
+    order[bestIdx] = order[i]!;
+    order[i] = bestOrd;
+  }
+
+  return moves[i]!;
+}
