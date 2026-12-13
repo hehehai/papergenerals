@@ -136,8 +136,11 @@ export function RoomView({
   });
   const inCheck = !!(playing && last?.check);
   const checkHint = useFirstCheckHint(inCheck && turn === mySide);
-  const [peekRound, setPeekRound] = useState<number | null>(null);
-  const resultPeek = peekRound === state?.round;
+  const [peekedGame, setPeekedGame] = useState<string | null>(null);
+  const gameKey = `${code}:${state?.round}`;
+  const resultPeek = peekedGame === gameKey;
+  // Forget the previous result even if this room or round number comes back.
+  if (peekedGame !== null && !resultPeek) setPeekedGame(null);
   const wide = useWideLayout();
   const [prefs, updatePrefs] = useFocusPrefs();
   const focus = resolveFocus(prefs, {
@@ -640,7 +643,7 @@ export function RoomView({
         )}
         {state.status === "ended" && (
           <RoomResult
-            onPeekChange={(peek) => setPeekRound(peek ? state.round : null)}
+            onPeekChange={(peek) => setPeekedGame(peek ? gameKey : null)}
             onRematch={() => room.send({ t: "rematch" })}
             onSit={room.sit}
             peek={resultPeek}
