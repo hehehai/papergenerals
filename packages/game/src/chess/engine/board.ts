@@ -8,6 +8,7 @@
  * pseudo-legal; `make()` refuses (and undoes) one that leaves the mover's
  * king in check.
  */
+import { prng32 } from "../../engine/random";
 import type { Move, PromotionPieceType, Side } from "../../board";
 import {
   BISHOP,
@@ -15,16 +16,11 @@ import {
   BLACK,
   BQ,
   CASTLE_MASK,
-  DIAG,
   EMPTY,
   fileOf,
   fromOf,
   KING,
-  KING_STEPS,
   KNIGHT,
-  KNIGHT_STEPS,
-  moveOf,
-  ORTHO,
   PAWN,
   promoOf,
   QUEEN,
@@ -43,17 +39,9 @@ import {
   WQ,
 } from "./constants";
 import { evaluatePosition, PIECE_PHASE, PST_EG, PST_MG } from "./eval";
+import { attacked, generateMoves } from "./moves";
 
 // ---------------------------------------------------------------- zobrist
-function prng32(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return (t ^ (t >>> 14)) | 0;
-  };
-}
 const ZOB_LO = new Int32Array(16 * 128);
 const ZOB_HI = new Int32Array(16 * 128);
 const ZOB_CASTLE_LO = new Int32Array(16);
@@ -295,59 +283,7 @@ export class ChessEnginePosition {
 
   /** Is `sq` attacked by side `by` (0 White / 1 Black)? */
   attacked(sq: number, by: number): boolean {
-    const b = this.board;
-    const c = by ? BLACK : WHITE;
-    // Pawns: a White pawn on s attacks s + 15 and s + 17.
-    const pawn = c | PAWN;
-    if (by === 0) {
-      if (
-        (((sq - 15) & 0x88) === 0 && b[sq - 15] === pawn) ||
-        (((sq - 17) & 0x88) === 0 && b[sq - 17] === pawn)
-      )
-        return true;
-    } else if (
-      (((sq + 15) & 0x88) === 0 && b[sq + 15] === pawn) ||
-      (((sq + 17) & 0x88) === 0 && b[sq + 17] === pawn)
-    )
-      return true;
-    const knight = c | KNIGHT;
-    for (let i = 0; i < 8; i++) {
-      const t = sq + KNIGHT_STEPS[i]!;
-      if ((t & 0x88) === 0 && b[t] === knight) return true;
-    }
-    const king = c | KING;
-    for (let i = 0; i < 8; i++) {
-      const t = sq + KING_STEPS[i]!;
-      if ((t & 0x88) === 0 && b[t] === king) return true;
-    }
-    const queen = c | QUEEN;
-    const bishop = c | BISHOP;
-    for (let i = 0; i < 4; i++) {
-      const d = DIAG[i]!;
-      let t = sq + d;
-      while ((t & 0x88) === 0) {
-        const p = b[t]!;
-        if (p) {
-          if (p === bishop || p === queen) return true;
-          break;
-        }
-        t += d;
-      }
-    }
-    const rook = c | ROOK;
-    for (let i = 0; i < 4; i++) {
-      const d = ORTHO[i]!;
-      let t = sq + d;
-      while ((t & 0x88) === 0) {
-        const p = b[t]!;
-        if (p) {
-          if (p === rook || p === queen) return true;
-          break;
-        }
-        t += d;
-      }
-    }
-    return false;
+    return attacked(this.board, sq, by);
   }
 
   /** Is side `s` (0 / 1) in check? */
@@ -363,115 +299,7 @@ export class ChessEnginePosition {
    * promotions. Returns the number of moves written at `start`.
    */
   generate(out: Int32Array, start: number, capturesOnly: boolean): number {
-    const b = this.board;
-    const me = this.side ? BLACK : WHITE;
-    let n = start;
-    for (let s = 0; s < 120; s++) {
-      if (s & 0x88) {
-        s += 7;
-        continue;
-      }
-      const p = b[s]!;
-      if (p === EMPTY || (p & 8) !== me) continue;
-      const type = p & 7;
-      if (type === PAWN) {
-        const dir = me ? -16 : 16;
-        const promoRank = me ? 0 : 7;
-        const t = s + dir;
-        if (b[t] === EMPTY) {
-          if (rankOf(t) === promoRank) {
-            out[n++] = moveOf(s, t, QUEEN);
-            if (!capturesOnly) {
-              out[n++] = moveOf(s, t, ROOK);
-              out[n++] = moveOf(s, t, BISHOP);
-              out[n++] = moveOf(s, t, KNIGHT);
-            }
-          } else if (!capturesOnly) {
-            out[n++] = moveOf(s, t);
-            const t2 = t + dir;
-            if (rankOf(s) === (me ? 6 : 1) && b[t2] === EMPTY)
-              out[n++] = moveOf(s, t2, 0, SPECIAL_DOUBLE);
-          }
-        }
-        for (let side = -1; side <= 1; side += 2) {
-          const c = t + side;
-          if (c & 0x88) continue;
-          const q = b[c]!;
-          if (q !== EMPTY && (q & 8) !== me) {
-            if (rankOf(c) === promoRank) {
-              out[n++] = moveOf(s, c, QUEEN);
-              if (!capturesOnly) {
-                out[n++] = moveOf(s, c, ROOK);
-                out[n++] = moveOf(s, c, BISHOP);
-                out[n++] = moveOf(s, c, KNIGHT);
-              }
-            } else out[n++] = moveOf(s, c);
-          } else if (c === this.ep) out[n++] = moveOf(s, c, 0, SPECIAL_EP);
-        }
-        continue;
-      }
-      if (type === KNIGHT || type === KING) {
-        const steps = type === KNIGHT ? KNIGHT_STEPS : KING_STEPS;
-        for (let i = 0; i < 8; i++) {
-          const t = s + steps[i]!;
-          if (t & 0x88) continue;
-          const q = b[t]!;
-          if (q === EMPTY) {
-            if (!capturesOnly) out[n++] = moveOf(s, t);
-          } else if ((q & 8) !== me) out[n++] = moveOf(s, t);
-        }
-        if (type === KING && !capturesOnly) n = this.castles(out, n, s);
-        continue;
-      }
-      // Sliders.
-      const dirs = type === BISHOP ? DIAG : type === ROOK ? ORTHO : KING_STEPS;
-      for (let i = 0; i < dirs.length; i++) {
-        const d = dirs[i]!;
-        let t = s + d;
-        while ((t & 0x88) === 0) {
-          const q = b[t]!;
-          if (q === EMPTY) {
-            if (!capturesOnly) out[n++] = moveOf(s, t);
-          } else {
-            if ((q & 8) !== me) out[n++] = moveOf(s, t);
-            break;
-          }
-          t += d;
-        }
-      }
-    }
-    return n - start;
-  }
-
-  /** Castling moves of the king on `s` (the king's target is checked by make()). */
-  private castles(out: Int32Array, n: number, s: number): number {
-    const b = this.board;
-    const white = this.side === 0;
-    const rights = this.castling & (white ? WK | WQ : BK | BQ);
-    if (!rights) return n;
-    const home = white ? 4 : 116;
-    if (s !== home) return n;
-    const them = this.side ^ 1;
-    if (this.attacked(s, them)) return n;
-    const rook = (white ? WHITE : BLACK) | ROOK;
-    if (
-      rights & (white ? WK : BK) &&
-      b[s + 1] === EMPTY &&
-      b[s + 2] === EMPTY &&
-      b[s + 3] === rook &&
-      !this.attacked(s + 1, them)
-    )
-      out[n++] = moveOf(s, s + 2, 0, SPECIAL_CASTLE);
-    if (
-      rights & (white ? WQ : BQ) &&
-      b[s - 1] === EMPTY &&
-      b[s - 2] === EMPTY &&
-      b[s - 3] === EMPTY &&
-      b[s - 4] === rook &&
-      !this.attacked(s - 1, them)
-    )
-      out[n++] = moveOf(s, s - 2, 0, SPECIAL_CASTLE);
-    return n;
+    return generateMoves(this, out, start, capturesOnly);
   }
 
   /** Is this move pseudo-legal for the side to move (e.g. a TT move)? */
@@ -492,7 +320,7 @@ export class ChessEnginePosition {
 
   /** All legal moves for the side to move. */
   legalMoves(): number[] {
-    const buf = new Int32Array(MAX_MOVES);
+    const buf = scratch;
     const n = this.generate(buf, 0, false);
     const out: number[] = [];
     for (let i = 0; i < n; i++)
@@ -509,9 +337,18 @@ export class ChessEnginePosition {
     const from = sqOf(m.from[0], m.from[1]);
     const to = sqOf(m.to[0], m.to[1]);
     const promo = m.promotion ? PROMO_TYPES[m.promotion] : 0;
-    for (const code of this.legalMoves())
-      if (fromOf(code) === from && toOf(code) === to && promoOf(code) === promo)
+    // History replay and book parsing need one move. Check self-check only
+    // on the matching code, retaining its castling / EP / double-push flags.
+    const n = this.generate(scratch, 0, false);
+    for (let i = 0; i < n; i++) {
+      const code = scratch[i]!;
+      if (fromOf(code) !== from || toOf(code) !== to || promoOf(code) !== promo)
+        continue;
+      if (this.make(code)) {
+        this.unmake();
         return code;
+      }
+    }
     return 0;
   }
 

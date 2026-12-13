@@ -325,7 +325,13 @@ export abstract class PvsSearcher<P extends Position> {
       if (nullOk && depth >= 3 && staticEval >= beta && this.canPass(pos)) {
         const r = depth >= 6 ? 3 : 2;
         pos.makeNull();
-        const s = -this.negamax(depth - 1 - r, -beta, -beta + 1, ply + 1, false);
+        const s = -this.negamax(
+          depth - 1 - r,
+          -beta,
+          -beta + 1,
+          ply + 1,
+          false
+        );
         pos.unmakeNull();
         if (this.stopped) return 0;
         if (s >= beta) return s >= MATE_BOUND ? beta : s;
