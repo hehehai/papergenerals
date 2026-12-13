@@ -1,9 +1,10 @@
 /**
- * This build's version, injected at build time (vite.config.ts → define,
- * from plugins/version.ts): `<git short hash> · <commit date>`, "dev" in
- * development. Shown on the about page.
+ * Read this document's build once, even if a newer worker takes over the tab.
+ * Inlining the label in the client entry would rehash its import graph on
+ * every deploy, even when none of the JS changed.
  */
 declare const __APP_VERSION__: string;
 
-export const APP_VERSION: string =
-  typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev";
+export const APP_VERSION: string = import.meta.env.SSR
+  ? __APP_VERSION__
+  : document.documentElement.dataset.pgVersion!;
