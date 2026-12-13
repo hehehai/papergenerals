@@ -11,7 +11,6 @@
  * data: src/content/players/mikhail-tal.ts.
  */
 import { useIntlayer } from "react-intlayer";
-import { CHESS_START_FEN as START_FEN } from "@/content/checkmates/scholars-mate";
 import {
   BOTVINNIK_TAL_NF4_FIGURE,
   SACRIFICE_ROW_IDS,
@@ -21,72 +20,29 @@ import {
   TAL_SMYSLOV_GAME,
   TAL_SMYSLOV_QXF7_FIGURE,
   TAL_SOURCES,
-  type TalPitfallCard,
   talSmyslovMoves,
 } from "@/content/players/mikhail-tal";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
-import { BoardIsland } from "./board-island";
+import { ArticleLayout, ArticleSection } from "./article-layout";
+import {
+  CELL,
+  IllustratedIntro,
+  PlayerCard,
+  PlayerNote,
+  PlayerReplay,
+  PlayerPuzzles,
+  PlayerSources,
+} from "./player-sections";
 import { ContentFigure } from "./content-figure";
-import { ChessIcon } from "./piece-icons";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
-import { CAPTION, H3, H4, PROSE_SM, SUMMARY } from "./typography";
+import { Paragraphs, Rich } from "./rich-text";
+import { H4, PROSE_SM } from "./typography";
 
 const PATH = "/players/mikhail-tal";
-
-const CELL =
-  "px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1 max-sm:before:mr-2 max-sm:before:font-cute max-sm:before:text-crayon-red max-sm:before:content-[attr(data-label)]";
-
-const CARD_TONE: Record<TalPitfallCard["tone"], string> = {
-  red: "border-crayon-red/40 bg-crayon-red/8",
-  blue: "border-crayon-blue-line bg-crayon-blue-light/45",
-};
-
-const BADGE_TONE: Record<TalPitfallCard["tone"], string> = {
-  red: "border-crayon-red/50 bg-crayon-red/12",
-  blue: "border-crayon-blue-line bg-crayon-blue-light",
-};
 
 export function MikhailTalPage() {
   const c = useIntlayer("mikhail-tal-page");
   const ui = useIntlayer("content-ui");
-
-  const milestoneRows = c.story.rows as unknown as Record<
-    string,
-    {
-      year: { value: string };
-      event: { value: string };
-      note: { value: string };
-    }
-  >;
-  const sacrificeRows = c.sacrifices.rows as unknown as Record<
-    string,
-    {
-      aspect: { value: string };
-      tactical: { value: string };
-      real: { value: string };
-    }
-  >;
-  const puzzleWords = c.tryIt.puzzles as unknown as Record<
-    string,
-    {
-      title: { value: string };
-      prompt: { value: string };
-      intro: { value: string };
-      alt: { value: string };
-      hint: { value: string };
-      answer: { value: string };
-    }
-  >;
-  const pitfallItems = c.pitfalls.items as unknown as Record<
-    string,
-    {
-      title: { value: string };
-      badge: { value: string };
-      text: { value: string };
-    }
-  >;
 
   const toc = [
     { id: "who-was-tal", label: c.story.heading.value },
@@ -119,18 +75,11 @@ export function MikhailTalPage() {
       toc={toc}
     >
       <ArticleSection heading={c.story.heading} id="who-was-tal">
-        <div className="flow-root">
-          <img
-            alt={c.art.hat.value}
-            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
-            decoding="async"
-            height={352}
-            loading="lazy"
-            src="/images/content/player-tal-hat.webp"
-            width={352}
-          />
-          <Paragraphs items={c.story.paragraphs} />
-        </div>
+        <IllustratedIntro
+          alt={c.art.hat.value}
+          src="/images/content/player-tal-hat.webp"
+          items={c.story.paragraphs}
+        />
         <div className="content-wide mt-6">
           <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
             <thead className="max-sm:sr-only">
@@ -157,7 +106,7 @@ export function MikhailTalPage() {
             </thead>
             <tbody className="max-sm:block">
               {TAL_MILESTONE_IDS.map((id) => {
-                const row = milestoneRows[id]!;
+                const row = c.story.rows[id]!;
                 return (
                   <tr
                     className="border-[rgb(47_43_58/0.16)] border-b max-sm:block max-sm:py-3"
@@ -187,28 +136,18 @@ export function MikhailTalPage() {
             </tbody>
           </table>
         </div>
-        <NoteBox title={c.story.quoteTitle.value}>
-          {c.story.quoteNote.map((p, i) => (
-            <p className="mt-2" key={i}>
-              <Rich text={p.value} />
-            </p>
-          ))}
-        </NoteBox>
+        <PlayerNote
+          title={c.story.quoteTitle.value}
+          items={c.story.quoteNote}
+        />
       </ArticleSection>
 
       <ArticleSection heading={c.sacrifices.heading} id="why-sacrifices">
-        <div className="flow-root">
-          <img
-            alt={c.art.forest.value}
-            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
-            decoding="async"
-            height={352}
-            loading="lazy"
-            src="/images/content/player-tal-forest.webp"
-            width={352}
-          />
-          <Paragraphs items={c.sacrifices.paragraphs} />
-        </div>
+        <IllustratedIntro
+          alt={c.art.forest.value}
+          src="/images/content/player-tal-forest.webp"
+          items={c.sacrifices.paragraphs}
+        />
         <div className="content-wide mt-6">
           <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
             <thead className="max-sm:sr-only">
@@ -235,7 +174,7 @@ export function MikhailTalPage() {
             </thead>
             <tbody className="max-sm:block">
               {SACRIFICE_ROW_IDS.map((id) => {
-                const row = sacrificeRows[id]!;
+                const row = c.sacrifices.rows[id]!;
                 return (
                   <tr
                     className="border-[rgb(47_43_58/0.16)] border-b max-sm:block max-sm:py-3"
@@ -275,112 +214,33 @@ export function MikhailTalPage() {
 
       <ArticleSection heading={c.game.heading} id="famous-game">
         <Paragraphs items={c.game.paragraphs} />
-        <ContentFigure
-          alt={c.game.figureAlt.value}
-          caption={c.game.figureCaption.value}
-          id={TAL_SMYSLOV_QXF7_FIGURE.id}
-        />
-        <BoardIsland
-          alt={c.game.replayAlt.value}
-          caption={<p className={`mt-1 ${CAPTION}`}>{c.game.replayCaption}</p>}
-          fen={START_FEN}
-          figure="chess-start"
-          mode={{
-            kind: "replay",
-            moves: talSmyslovMoves(),
-            labels: TAL_SMYSLOV_GAME.san,
-          }}
-          variant="chess"
+        <PlayerReplay
+          words={c.game}
+          figure={TAL_SMYSLOV_QXF7_FIGURE.id}
+          moves={talSmyslovMoves()}
+          labels={TAL_SMYSLOV_GAME.san}
         />
         <Paragraphs items={[c.game.after]} />
       </ArticleSection>
 
-      <ArticleSection heading={c.tryIt.heading} id="try-it">
-        <Paragraphs items={[c.tryIt.intro]} />
-        {TAL_PUZZLES.map((puzzle) => {
-          const w = puzzleWords[puzzle.id]!;
-          return (
-            <div className="mt-8" id={puzzle.id} key={puzzle.id}>
-              <h3 className={H3}>{w.title.value}</h3>
-              <p className="mt-1 font-cute text-[1.15rem] text-crayon-red">
-                {w.prompt.value}
-              </p>
-              <Paragraphs items={[w.intro]} />
-              <BoardIsland
-                alt={w.alt.value}
-                caption={
-                  <details className={`mt-1 ${PROSE_SM}`}>
-                    <summary className={SUMMARY}>
-                      {c.tryIt.hintLabel} / {c.tryIt.answerLabel}
-                    </summary>
-                    <p className="mt-1">
-                      {c.tryIt.hintLabel}
-                      {ui.colon}
-                      {w.hint.value}
-                    </p>
-                    <p className="mt-1">
-                      {c.tryIt.answerLabel}
-                      {ui.colon}
-                      <Rich text={w.answer.value} />
-                    </p>
-                  </details>
-                }
-                fen={puzzle.fen}
-                figure={puzzle.figure}
-                mode={{
-                  kind: "puzzle",
-                  solution: puzzle.solution,
-                  answer: puzzle.san,
-                  ...(puzzle.goal ? { goal: puzzle.goal } : {}),
-                }}
-                variant="chess"
-              />
-            </div>
-          );
-        })}
-      </ArticleSection>
+      <PlayerPuzzles words={c.tryIt} puzzles={TAL_PUZZLES} />
 
       <ArticleSection heading={c.pitfalls.heading} id="pitfalls">
-        <div className="flow-root">
-          <img
-            alt={c.art.scale.value}
-            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
-            decoding="async"
-            height={352}
-            loading="lazy"
-            src="/images/content/player-tal-scale.webp"
-            width={352}
-          />
-          <Paragraphs items={[c.pitfalls.intro]} />
-        </div>
+        <IllustratedIntro
+          alt={c.art.scale.value}
+          src="/images/content/player-tal-scale.webp"
+          items={[c.pitfalls.intro]}
+        />
         <div className="content-wide mt-6 grid gap-5 sm:grid-cols-2">
           {TAL_PITFALL_CARDS.map((card) => {
-            const item = pitfallItems[card.id]!;
+            const item = c.pitfalls.items[card.id]!;
             return (
-              <div
-                className={`rounded-2xl border-2 border-dashed p-5 ${CARD_TONE[card.tone]}`}
+              <PlayerCard
                 key={card.id}
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`flex size-11 shrink-0 items-center justify-center rounded-full border-2 ${BADGE_TONE[card.tone]}`}
-                  >
-                    <span className="scale-90">
-                      <ChessIcon type={card.piece} />
-                    </span>
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className={`${H4} leading-snug`}>{item.title.value}</h3>
-                    <p className="mt-0.5 font-cute text-[1rem] text-crayon-red md:text-[1.1rem]">
-                      {item.badge.value}
-                    </p>
-                  </div>
-                </div>
-                <p className={`mt-3 ${PROSE_SM}`}>
-                  <Rich text={item.text.value} />
-                </p>
-              </div>
+                card={card}
+                title={item.title.value}
+                words={item}
+              />
             );
           })}
         </div>
@@ -388,23 +248,7 @@ export function MikhailTalPage() {
 
       <QuickAnswers items={c.quick} />
 
-      <ArticleSection heading={c.sources.heading} id="sources">
-        <Paragraphs items={[c.sources.intro]} />
-        <ol className={`mt-4 list-decimal space-y-3 pl-6 ${PROSE_SM}`}>
-          {TAL_SOURCES.map((s) => (
-            <li key={s.url} lang="en">
-              <a
-                className={`${LINK_CLASS} [overflow-wrap:anywhere]`}
-                href={s.url}
-                rel="noopener"
-                target="_blank"
-              >
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </ArticleSection>
+      <PlayerSources words={c.sources} sources={TAL_SOURCES} />
 
       <ArticleSection heading={c.next.heading} id="next">
         <Paragraphs items={c.next.paragraphs} />
