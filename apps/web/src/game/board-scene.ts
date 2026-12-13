@@ -250,6 +250,7 @@ export class BoardScene implements BoardSurface {
    * camera re-frames. Follow with setPosition() for the new board.
    */
   setVariant(variant: Variant, labels: PaperLabels = this.labels) {
+    if (this.disposed) return;
     if (variant === this.geo.variant && labels === this.labels) return;
     this.geo = boardGeometry(variant);
     this.labels = labels;
@@ -368,11 +369,13 @@ export class BoardScene implements BoardSurface {
   }
 
   setDesigns(designs: Designs) {
+    if (this.disposed) return;
     this.pieces.setDesigns(designs);
   }
 
   /** Snap to a position. `lost` lists captured piece ids per owner side, in capture order. */
   setPosition(board: Board, lost: Record<Side, number[]>) {
+    if (this.disposed) return;
     // A board of another variant (the page switched games and this scene
     // is about to be replaced): ignore it.
     if (board.length !== this.geo.ranks || board[0]?.length !== this.geo.files)
@@ -627,6 +630,7 @@ export class BoardScene implements BoardSurface {
   }
 
   dispose() {
+    if (this.disposed) return;
     this.disposed = true;
     this.epoch++;
     this.cam.controls.removeEventListener("start", this.loop.wake);
@@ -641,6 +645,7 @@ export class BoardScene implements BoardSurface {
     this.overlay.dispose();
     this.paper.texture.dispose();
     this.paper.canvas.width = 0;
+    this.paper.canvas.height = 0;
     this.graphics.dispose();
   }
 
