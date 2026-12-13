@@ -29,7 +29,6 @@ import { CERT_H, CERT_W, drawCertificate } from "../learn/certificate-art";
 import {
   boardStep,
   HEADER_H,
-  ChessGlyph,
   EN,
   FAINT,
   Footer,
@@ -41,15 +40,21 @@ import {
   o,
   Page,
   pageSize,
-  pieceFont,
   reseed,
   Rough,
   SITE,
   Text,
   xqChar,
-  ZH,
 } from "./print-svg";
 import { ChessGrid, XiangqiGrid } from "./print-boards";
+import {
+  BlankDisc,
+  ClassicDisc,
+  MoveNotes,
+  NOTE_ROW_H,
+  type MoveRow,
+  PictureDisc,
+} from "./print-discs";
 
 declare global {
   interface Window {
@@ -131,88 +136,51 @@ function ChessBoard({ paper }: { paper: Paper }) {
 
 // ---------------------------------------------------------------- pieces
 
-type Disc = { type: SetPieceType; side: Side };
-
-/** The 16 pieces of a side, in setting-up order. */
-function pieceList(game: Game, side: Side): Disc[] {
-  const types: SetPieceType[] =
-    game === "xiangqi"
-      ? [
-          "K",
-          "A",
-          "A",
-          "B",
-          "B",
-          "N",
-          "N",
-          "R",
-          "R",
-          "C",
-          "C",
-          "P",
-          "P",
-          "P",
-          "P",
-          "P",
-        ]
-      : [
-          "K",
-          "Q",
-          "R",
-          "R",
-          "B",
-          "B",
-          "N",
-          "N",
-          "P",
-          "P",
-          "P",
-          "P",
-          "P",
-          "P",
-          "P",
-          "P",
-        ];
-  return types.map((type) => ({ type, side }));
-}
-
 /** Pictures of the pieces (data URLs), keyed `type|side`. */
 type Pictures = Record<string, string>;
 
-const MOVES: Record<Game, { type: SetPieceType; zh: string; en: string }[]> = {
+/** In setting-up order, including the number of cut-outs for each side. */
+const MOVES: Record<Game, MoveRow[]> = {
   xiangqi: [
     {
       type: "K",
+      count: 1,
       zh: "帅 / 将：在九宫里走，一次横竖走一格；两个将帅不能在一条线上直接见面。",
       en: "General: stays in the palace, one step along a line; the two Generals may never face each other on an open line.",
     },
     {
       type: "A",
+      count: 2,
       zh: "仕 / 士：在九宫里斜着走一格。",
       en: "Advisor: stays in the palace, one step diagonally.",
     },
     {
       type: "B",
+      count: 2,
       zh: "相 / 象：斜着走两格（走「田」字），不能过河；「田」字中间有子就走不了。",
       en: "Elephant: two points diagonally, never across the river; blocked if the middle point is taken.",
     },
     {
       type: "N",
+      count: 2,
       zh: "马：先直走一格再斜走一格（走「日」字）；先走的那一格有子就走不了（蹩马腿）。",
       en: "Horse: one point straight, then one diagonally; blocked if the first point is taken.",
     },
     {
       type: "R",
+      count: 2,
       zh: "车：横着竖着走，多远都行。",
       en: "Chariot: any distance along a line.",
     },
     {
       type: "C",
+      count: 2,
       zh: "炮：走法和车一样；吃子时要隔着一个子跳过去。",
       en: "Cannon: moves like the chariot; to capture it jumps over exactly one piece.",
     },
     {
       type: "P",
+      count: 5,
       zh: "兵 / 卒：向前走一格；过了河以后也能横着走，但不能后退。",
       en: "Soldier: one step forward; after the river also sideways, never back.",
     },
@@ -220,144 +188,70 @@ const MOVES: Record<Game, { type: SetPieceType; zh: string; en: string }[]> = {
   chess: [
     {
       type: "K",
+      count: 1,
       zh: "王：向任何方向走一格。王车易位、吃过路兵这些特别走法见规则页。",
       en: "King: one square in any direction. Castling and en passant: see the rules page.",
     },
     {
       type: "Q",
+      count: 1,
       zh: "后：横、竖、斜都能走，多远都行。",
       en: "Queen: any distance straight or diagonally.",
     },
     {
       type: "R",
+      count: 2,
       zh: "车：横着竖着走，多远都行。",
       en: "Rook: any distance straight.",
     },
     {
       type: "B",
+      count: 2,
       zh: "象：斜着走，多远都行。",
       en: "Bishop: any distance diagonally.",
     },
     {
       type: "N",
+      count: 2,
       zh: "马：走「L」形（两格加一格），可以跳过别的子。",
       en: "Knight: an L shape (two squares, then one), jumping over pieces.",
     },
     {
       type: "P",
+      count: 8,
       zh: "兵：向前走一格（第一步可以走两格），斜着向前吃子；走到底变成后、车、象或马。",
       en: "Pawn: one square forward (two at first), captures diagonally; at the far end it becomes a queen, rook, bishop or knight.",
     },
   ],
 };
 
-/** 「怎么走」: one line per piece, in the space under the discs. */
-function MoveNotes({
-  game,
-  x,
-  y,
-  width,
-}: {
-  game: Game;
-  x: number;
-  y: number;
-  width: number;
-}) {
-  const rows = MOVES[game];
-  const rowH = 118;
-  reseed(51);
-  return (
-    <>
-      <Text anchor="start" font={EN.brush} size={54} x={x} y={y}>
-        {game === "xiangqi"
-          ? "棋子怎么走 · How the pieces move"
-          : "棋子怎么走 · How the pieces move"}
-      </Text>
-      <Rough
-        d={[
-          gen.line(
-            x,
-            y + 44,
-            x + width,
-            y + 44,
-            o({ stroke: FAINT, strokeWidth: 3 })
-          ),
-        ]}
-      />
-      {rows.map((row, i) => {
-        const cy = y + 110 + i * rowH;
-        return (
-          <g key={row.type}>
-            <circle
-              cx={x + 40}
-              cy={cy + 20}
-              fill="#ffffff"
-              r={38}
-              stroke={INK.r}
-              strokeWidth={4}
-            />
-            {game === "xiangqi" ? (
-              <Text
-                fill={INK.r}
-                font={ZH.brush}
-                size={44}
-                x={x + 40}
-                y={cy + 22}
-              >
-                {xqChar(row.type, "r")}
-              </Text>
-            ) : (
-              <ChessGlyph
-                side="r"
-                size={56}
-                type={row.type as ChessPieceType}
-                x={x + 40}
-                y={cy + 20}
-              />
-            )}
-            <Text anchor="start" font={ZH.hand} size={40} x={x + 100} y={cy}>
-              {row.zh}
-            </Text>
-            <Text
-              anchor="start"
-              fill="#5c5470"
-              size={36}
-              x={x + 100}
-              y={cy + 46}
-            >
-              {row.en}
-            </Text>
-          </g>
-        );
-      })}
-    </>
-  );
-}
-
 function PieceSheet({
   paper,
   game,
-  title,
-  sub,
-  render,
-  tips,
-  notes = true,
+  title = game === "xiangqi"
+    ? "中国象棋棋子 · Xiangqi pieces"
+    : "国际象棋棋子 · Chess pieces",
+  sub = "经典棋子 · Classic pieces",
+  pictures,
+  blank = false,
 }: {
   paper: Paper;
   game: Game;
-  title: string;
-  sub: string;
-  render: (disc: Disc, cx: number, cy: number, d: number) => ReactNode;
-  tips: string[];
-  /** How each piece moves, under the discs (when it fits). */
-  notes?: boolean;
+  title?: string;
+  sub?: string;
+  pictures?: Pictures;
+  blank?: boolean;
 }) {
+  const rows = MOVES[game];
+  const types = rows.flatMap(({ type, count }) =>
+    Array<SetPieceType>(count).fill(type)
+  );
   const { W, H } = pageSize(paper);
   const step = boardStep(game, W, H);
   const dia = Math.round((game === "xiangqi" ? 0.88 : 0.84) * step);
   const gap = Math.round(0.16 * step);
   const cols = Math.floor((W - 2 * M + gap) / (dia + gap));
-  const rowsPerSide = Math.ceil(16 / cols);
+  const rowsPerSide = Math.ceil(types.length / cols);
   const gridW = cols * dia + (cols - 1) * gap;
   const gx = (W - gridW) / 2;
   let y = M + HEADER_H + 40;
@@ -376,180 +270,64 @@ function PieceSheet({
           ? game === "xiangqi"
             ? "红方 Red · 16"
             : "白方 White · 16"
-          : game === "xiangqi"
-            ? "黑方 Black · 16"
-            : "黑方 Black · 16"}
+          : "黑方 Black · 16"}
       </Text>
     );
     y += 70;
-    pieceList(game, side).forEach((disc, i) => {
+    types.forEach((type, i) => {
       const cx = gx + (i % cols) * (dia + gap) + dia / 2;
       const cy = y + Math.floor(i / cols) * (dia + gap) + dia / 2;
-      blocks.push(<g key={`${side}-${i}`}>{render(disc, cx, cy, dia)}</g>);
+      const disc = { type, side };
+      blocks.push(
+        <g key={`${side}-${i}`}>
+          {blank
+            ? BlankDisc(pieceLabel(game, type, side), side, cx, cy, dia)
+            : pictures
+              ? PictureDisc(
+                  pictures[`${type}|${side}`],
+                  game,
+                  disc,
+                  cx,
+                  cy,
+                  dia
+                )
+              : ClassicDisc(game, disc, cx, cy, dia)}
+        </g>
+      );
     });
     y += rowsPerSide * (dia + gap) + 30;
   }
-  const notesH = 110 + MOVES[game].length * 118;
+  const notesH = 110 + rows.length * NOTE_ROW_H;
   const notesY = y + 60;
-  const fits = notes && notesY + notesH < H - M - 160;
+  const fits = notesY + notesH < H - M - 160;
   return (
     <Page paper={paper}>
       <Header sub={sub} title={title} W={W} />
       {blocks}
-      {fits && <MoveNotes game={game} width={gridW} x={gx} y={notesY} />}
-      <Footer H={H} lines={tips} W={W} />
+      {fits && (
+        <MoveNotes
+          rows={rows}
+          heading="棋子怎么走 · How the pieces move"
+          game={game}
+          width={gridW}
+          x={gx}
+          y={notesY}
+        />
+      )}
+      <Footer H={H} lines={blank ? BLANK_TIPS : CUT_TIPS} W={W} />
     </Page>
   );
 }
+
+const BLANK_TIPS = [
+  "和打印的棋盘一样大：画好、剪下来，就能在棋盘上下。",
+  "Same size as the printed board: draw, cut out and play.",
+];
 
 const CUT_TIPS = [
   "沿着圆圈剪下来。贴在硬纸板或瓶盖上，棋子更好拿。",
   "Cut along the circles. Glue them onto card or bottle caps to make them sturdy.",
 ];
-
-function DiscRing({
-  cx,
-  cy,
-  dia,
-  side,
-  dashed = false,
-}: {
-  cx: number;
-  cy: number;
-  dia: number;
-  side: Side;
-  dashed?: boolean;
-}) {
-  reseed(Math.round(cx * 7 + cy * 13));
-  const d = [
-    gen.circle(
-      cx,
-      cy,
-      dia,
-      o({ stroke: dashed ? FAINT : INK[side], strokeWidth: 7, roughness: 0.8 })
-    ),
-  ];
-  return <Rough d={d} />;
-}
-
-function ClassicXiangqiDisc(
-  { type, side }: Disc,
-  cx: number,
-  cy: number,
-  dia: number
-) {
-  reseed(Math.round(cx * 3 + cy * 5));
-  const inner = [
-    gen.circle(
-      cx,
-      cy,
-      dia * 0.8,
-      o({ stroke: INK[side], strokeWidth: 3, roughness: 0.6 })
-    ),
-  ];
-  return (
-    <>
-      <circle cx={cx} cy={cy} fill="#ffffff" r={dia / 2} />
-      <DiscRing cx={cx} cy={cy} dia={dia} side={side} />
-      <Rough d={inner} />
-      <Text
-        fill={INK[side]}
-        font={pieceFont(type, side)}
-        size={dia * 0.5}
-        x={cx}
-        y={cy + dia * 0.02}
-      >
-        {xqChar(type, side)}
-      </Text>
-    </>
-  );
-}
-
-function ClassicChessDisc(
-  { type, side }: Disc,
-  cx: number,
-  cy: number,
-  dia: number
-) {
-  return (
-    <>
-      <circle cx={cx} cy={cy} fill="#ffffff" r={dia / 2} />
-      <DiscRing cx={cx} cy={cy} dia={dia} side={side} />
-      <ChessGlyph
-        side={side}
-        size={dia * 0.7}
-        type={type as ChessPieceType}
-        x={cx}
-        y={cy}
-      />
-    </>
-  );
-}
-
-function PictureDisc(
-  pictures: Pictures,
-  game: Game,
-  { type, side }: Disc,
-  cx: number,
-  cy: number,
-  dia: number
-) {
-  const href = pictures[`${type}|${side}`];
-  const id = `clip-${Math.round(cx)}-${Math.round(cy)}`;
-  const br = dia * 0.17;
-  const bx = cx + dia * 0.33;
-  const by = cy + dia * 0.33;
-  return (
-    <>
-      <defs>
-        <clipPath id={id}>
-          <circle cx={cx} cy={cy} r={dia / 2 - 4} />
-        </clipPath>
-      </defs>
-      <circle cx={cx} cy={cy} fill="#ffffff" r={dia / 2} />
-      {href && (
-        <image
-          clipPath={`url(#${id})`}
-          height={dia}
-          href={href}
-          preserveAspectRatio="xMidYMid meet"
-          width={dia}
-          x={cx - dia / 2}
-          y={cy - dia / 2 - dia * 0.02}
-        />
-      )}
-      <DiscRing cx={cx} cy={cy} dia={dia} side={side} />
-      {/* which piece it is, in a little badge */}
-      <circle
-        cx={bx}
-        cy={by}
-        fill="#ffffff"
-        r={br}
-        stroke={INK[side]}
-        strokeWidth={3}
-      />
-      {game === "xiangqi" ? (
-        <Text
-          fill={INK[side]}
-          font={pieceFont(type, side)}
-          size={br * 1.35}
-          x={bx}
-          y={by + br * 0.06}
-        >
-          {xqChar(type, side)}
-        </Text>
-      ) : (
-        <ChessGlyph
-          side={side}
-          size={br * 1.6}
-          type={type as ChessPieceType}
-          x={bx}
-          y={by}
-        />
-      )}
-    </>
-  );
-}
 
 /** A set's characters (with an optional dress-up theme) as JPEG data URLs. */
 async function characterPictures(
@@ -589,21 +367,17 @@ function ColoringSheet({
   paper,
   game,
   set,
-  types,
-  title,
   pictures,
 }: {
   paper: Paper;
   game: Game;
   set: BuiltinArtId;
-  types: readonly SetPieceType[];
-  title: string;
   pictures: Pictures;
 }) {
   const { W, H } = pageSize(paper);
   const zh = getIntlayer("piece-sets", "zh").sets[set];
   const en = getIntlayer("piece-sets", "en").sets[set];
-  const cells = [...types, null];
+  const cells = [...pieceTypes(game), null];
   const cols = 2;
   const rows = Math.ceil(cells.length / cols);
   const top = M + HEADER_H + 20;
@@ -615,19 +389,14 @@ function ColoringSheet({
     <Page paper={paper}>
       <Header
         sub={`${String(zh.name)} · ${String(en.name)}`}
-        title={title}
+        title="涂一涂 · Color me!"
         W={W}
       />
       {cells.map((type, i) => {
         const cx = M + (i % cols) * cw;
         const cy = top + Math.floor(i / cols) * ch;
-        const piece = !type
-          ? ""
-          : game === "xiangqi"
-            ? `${xqChar(type, "r")} ${NAMES_EN[type].xiangqi}`
-            : `${CHESS_ZH[type as ChessPieceType]} ${NAMES_EN[type].chess}`;
         const label = type
-          ? `${piece} · ${String((zh.characters as Record<string, unknown>)[type] ?? "")} ${String((en.characters as Record<string, unknown>)[type] ?? "")}`
+          ? `${pieceLabel(game, type, "r")} · ${String((zh.characters as Record<string, unknown>)[type] ?? "")} ${String((en.characters as Record<string, unknown>)[type] ?? "")}`
           : "画一个你自己的 · Draw your own!";
         const href = type ? pictures[`${type}|r`] : null;
         const boxH = ch - 90;
@@ -714,30 +483,10 @@ const CHESS_ZH: Record<ChessPieceType, string> = {
   P: "兵",
 };
 
-function BlankDisc(
-  game: Game,
-  { type, side }: Disc,
-  cx: number,
-  cy: number,
-  dia: number
-) {
-  const label =
-    game === "xiangqi"
-      ? `${xqChar(type, side)} ${NAMES_EN[type].xiangqi}`
-      : `${CHESS_ZH[type as ChessPieceType]} ${NAMES_EN[type].chess}`;
-  return (
-    <>
-      <DiscRing cx={cx} cy={cy} dashed dia={dia} side={side} />
-      <Text
-        fill={side === "r" ? "#d9a294" : "#a2abd9"}
-        size={dia * 0.12}
-        x={cx}
-        y={cy + dia * 0.27}
-      >
-        {label}
-      </Text>
-    </>
-  );
+function pieceLabel(game: Game, type: SetPieceType, side: Side) {
+  const zh =
+    game === "xiangqi" ? xqChar(type, side) : CHESS_ZH[type as ChessPieceType];
+  return `${zh} ${NAMES_EN[type][game]}`;
 }
 
 function BigBlankSheet({ paper }: { paper: Paper }) {
@@ -869,24 +618,30 @@ function CertificateSheet({
 
 // ---------------------------------------------------------------- the sheets
 
+function pieceTypes(game: Game) {
+  return MOVES[game].map(({ type }) => type);
+}
+
 /** Which pictures a sheet needs before it can print. */
 async function picturesFor(
   sheet: string,
   lang: "zh" | "en"
 ): Promise<Pictures> {
-  const XQ: SetPieceType[] = ["K", "A", "B", "N", "R", "C", "P"];
-  const CH: SetPieceType[] = ["K", "Q", "R", "B", "N", "P"];
   switch (sheet) {
     case "xiangqi-forest":
-      return characterPictures("forest", XQ);
+      return characterPictures("forest", pieceTypes("xiangqi"));
     case "chess-forest":
-      return characterPictures("forest", CH);
+      return characterPictures("forest", pieceTypes("chess"));
     case "xiangqi-heroes-festive":
-      return characterPictures("heroes", XQ, "spring-festival");
+      return characterPictures(
+        "heroes",
+        pieceTypes("xiangqi"),
+        "spring-festival"
+      );
     case "coloring-heroes":
-      return lineArtPictures("heroes", XQ);
+      return lineArtPictures("heroes", pieceTypes("xiangqi"));
     case "coloring-dinos":
-      return lineArtPictures("dinos", CH);
+      return lineArtPictures("dinos", pieceTypes("chess"));
     case "certificate-xiangqi":
     case "certificate-chess":
       return {
@@ -930,51 +685,16 @@ function Sheet({
     case "chess-board":
       return <ChessBoard paper={paper} />;
     case "xiangqi-classic":
-      return (
-        <PieceSheet
-          game="xiangqi"
-          paper={paper}
-          render={ClassicXiangqiDisc}
-          sub="经典棋子 · Classic pieces"
-          tips={CUT_TIPS}
-          title="中国象棋棋子 · Xiangqi pieces"
-        />
-      );
+      return <PieceSheet game="xiangqi" paper={paper} />;
+    case "chess-classic":
+      return <PieceSheet game="chess" paper={paper} />;
     case "xiangqi-forest":
       return (
         <PieceSheet
           game="xiangqi"
           paper={paper}
-          render={(disc, x, y, d) =>
-            PictureDisc(pictures, "xiangqi", disc, x, y, d)
-          }
+          pictures={pictures}
           sub="森林套装：小圆圈里的字告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
-          tips={CUT_TIPS}
-          title="中国象棋棋子 · Xiangqi pieces"
-        />
-      );
-    case "xiangqi-heroes-festive":
-      return (
-        <PieceSheet
-          game="xiangqi"
-          paper={paper}
-          render={(disc, x, y, d) =>
-            PictureDisc(pictures, "xiangqi", disc, x, y, d)
-          }
-          sub="古风小将 · 春节装扮 · Little Warriors, dressed for the New Year"
-          tips={CUT_TIPS}
-          title="新春棋子 · New Year pieces"
-        />
-      );
-    case "chess-classic":
-      return (
-        <PieceSheet
-          game="chess"
-          paper={paper}
-          render={ClassicChessDisc}
-          sub="经典棋子 · Classic pieces"
-          tips={CUT_TIPS}
-          title="国际象棋棋子 · Chess pieces"
         />
       );
     case "chess-forest":
@@ -982,12 +702,18 @@ function Sheet({
         <PieceSheet
           game="chess"
           paper={paper}
-          render={(disc, x, y, d) =>
-            PictureDisc(pictures, "chess", disc, x, y, d)
-          }
+          pictures={pictures}
           sub="森林套装：小圆圈里的图告诉你它是哪个棋子 · Forest Friends: the little badge tells you which piece it is"
-          tips={CUT_TIPS}
-          title="国际象棋棋子 · Chess pieces"
+        />
+      );
+    case "xiangqi-heroes-festive":
+      return (
+        <PieceSheet
+          game="xiangqi"
+          paper={paper}
+          pictures={pictures}
+          sub="古风小将 · 春节装扮 · Little Warriors, dressed for the New Year"
+          title="新春棋子 · New Year pieces"
         />
       );
     case "coloring-heroes":
@@ -997,8 +723,6 @@ function Sheet({
           paper={paper}
           pictures={pictures}
           set="heroes"
-          title="涂一涂 · Color me!"
-          types={["K", "A", "B", "N", "R", "C", "P"]}
         />
       );
     case "coloring-dinos":
@@ -1008,38 +732,25 @@ function Sheet({
           paper={paper}
           pictures={pictures}
           set="dinos"
-          title="涂一涂 · Color me!"
-          types={["K", "Q", "R", "B", "N", "P"]}
         />
       );
     case "blank-xiangqi":
+    case "blank-chess": {
+      const xiangqi = sheet === "blank-xiangqi";
       return (
         <PieceSheet
-          game="xiangqi"
+          blank
+          game={xiangqi ? "xiangqi" : "chess"}
           paper={paper}
-          render={(disc, x, y, d) => BlankDisc("xiangqi", disc, x, y, d)}
           sub="在圆圈里画上你的棋子 · Draw your own piece in each circle"
-          tips={[
-            "和打印的棋盘一样大：画好、剪下来，就能在棋盘上下。",
-            "Same size as the printed board: draw, cut out and play.",
-          ]}
-          title="空白象棋棋子 · Blank xiangqi pieces"
+          title={
+            xiangqi
+              ? "空白象棋棋子 · Blank xiangqi pieces"
+              : "空白国际象棋棋子 · Blank chess pieces"
+          }
         />
       );
-    case "blank-chess":
-      return (
-        <PieceSheet
-          game="chess"
-          paper={paper}
-          render={(disc, x, y, d) => BlankDisc("chess", disc, x, y, d)}
-          sub="在圆圈里画上你的棋子 · Draw your own piece in each circle"
-          tips={[
-            "和打印的棋盘一样大：画好、剪下来，就能在棋盘上下。",
-            "Same size as the printed board: draw, cut out and play.",
-          ]}
-          title="空白国际象棋棋子 · Blank chess pieces"
-        />
-      );
+    }
     case "blank-big":
       return <BigBlankSheet paper={paper} />;
     case "certificate-xiangqi":
