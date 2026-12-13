@@ -90,6 +90,9 @@ export function drawPaper(
    */
   facing: Side = "r"
 ) {
+  // The grid step below is proportional to width. A released canvas must
+  // never enter the loop, even if a late page turn tries to redraw it.
+  if (!c.width || !c.height) return;
   const ctx = c.getContext("2d")!;
   wipe(ctx);
   // Canvas px per world unit (画质 may build a smaller page).

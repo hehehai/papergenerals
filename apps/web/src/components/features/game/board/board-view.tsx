@@ -22,7 +22,7 @@ import {
   reportNo3d,
 } from "@/game/quality";
 import { useBoardQuality } from "@/game/use-board-quality";
-import { webglAvailable } from "@/game/webgl-support";
+import { withWebgl } from "@/game/webgl-support";
 import { viewport } from "@/game/view-framing";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
@@ -37,7 +37,8 @@ interface BoardViewProps {
   orientation: Side;
   /** Start fetching art specific to this 3D scene alongside its code. */
   onLoad3d?: () => void;
-  onReady: (scene: BoardSurface) => void;
+  /** Optional cleanup runs before this particular scene is disposed. */
+  onReady: (scene: BoardSurface) => void | (() => void);
   onSquareClick: (square: Square) => void;
   className?: string;
   /**
@@ -117,6 +118,7 @@ export function BoardView({
     // 2D, let useBoardQuality rerun the effect before probing or importing.
     if (kind !== boardKind(getQuality(), preferred)) return;
     let cancelled = false;
+    let cleanup: void | (() => void);
     setStatus("loading");
     const mount = async () => {
       // Both boards use the same fonts. Start them before the synchronous WebGL probe.
@@ -132,12 +134,15 @@ export function BoardView({
         if (cancelled || !container) return;
         scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
-        if (!webglAvailable()) {
+        const loading = withWebgl(() => {
+          onLoad3d?.();
+          return loadBoardScene(fonts);
+        });
+        if (!loading) {
           reportNo3d("no-webgl");
           return;
         }
-        onLoad3d?.();
-        const { BoardScene } = await loadBoardScene(fonts);
+        const { BoardScene } = await loading;
         const container = containerRef.current;
         if (cancelled || !container) return;
         const { tier, reducedMotion } = getQuality();
@@ -162,7 +167,7 @@ export function BoardView({
         scene.onNudge = () => nudge();
       }
       sceneRef.current = scene;
-      ready(scene);
+      cleanup = ready(scene);
       // Keep the loader until the shaders have compiled and the board is drawn.
       await scene.firstFrame;
       if (!cancelled) setStatus("ready");
@@ -174,8 +179,12 @@ export function BoardView({
     });
     return () => {
       cancelled = true;
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
+      try {
+        if (typeof cleanup === "function") cleanup();
+      } finally {
+        sceneRef.current?.dispose();
+        sceneRef.current = null;
+      }
     };
   }, [variant, kind, game, preferred, onLoad3d]);
 
