@@ -46,6 +46,11 @@ export default defineConfig({
                   priority: 2,
                 },
                 { name: "app", tags: ["$initial"], priority: 1 },
+                // useQuery otherwise gets its own ~100 byte forwarding file.
+                {
+                  name: "query",
+                  test: /[\\/]@tanstack[\\/]react-query[\\/].*[\\/]use(Base)?Query\.js$/,
+                },
               ],
             },
           },
