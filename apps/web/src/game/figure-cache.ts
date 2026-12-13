@@ -20,13 +20,12 @@ export class FigureCache<K, T> {
 
   constructor(
     private limit: number,
-    private create: (key: K) => T,
     private destroy: (value: T) => void
   ) {}
 
-  borrow(key: K, owner: Object3D): T {
+  borrow(key: K, owner: Object3D, create: (key: K) => T): T {
     const entry = this.entries.get(key) ?? {
-      value: this.create(key),
+      value: create(key),
       users: 0,
     };
     entry.users++;

@@ -133,7 +133,7 @@ export class PaperResources {
   constructor(limit: number) {
     this.unitPlane.translate(0, 0.5, 0);
     this.unitPlane.userData.shared = this.edgeLayers.userData.shared = true;
-    this.cards = new FigureCache(limit, assetFromCutout, (a) => {
+    this.cards = new FigureCache(limit, (a) => {
       // The depth material borrows the front map.
       for (const m of [a.front, a.back, a.edge]) {
         m.map?.dispose();
@@ -194,7 +194,7 @@ export function buildPaperStandee(
 ) {
   const group = new THREE.Group();
   group.name = "paper";
-  const asset = assets.cards.borrow(cutout, group);
+  const asset = assets.cards.borrow(cutout, group, assetFromCutout);
   const { unitPlane, edgeLayers } = assets;
   const { x0, x1, y0, y1 } = cutout.region;
   const { cx, minY, k } = paperFrame(cutout, height);
