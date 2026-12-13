@@ -17,7 +17,8 @@ export class SceneLoop {
 
   constructor(
     container: HTMLElement,
-    private update: (now: number) => number | void
+    private update: (now: number) => number | void,
+    private onPause?: () => void
   ) {
     this.observer = new IntersectionObserver(([entry]) => {
       this.intersects = !!entry?.isIntersecting;
@@ -33,7 +34,10 @@ export class SceneLoop {
 
   private sync = () => {
     if (this.running) this.wake();
-    else this.stop();
+    else {
+      this.stop();
+      this.onPause?.();
+    }
   };
 
   private stop() {

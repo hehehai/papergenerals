@@ -80,10 +80,7 @@ export interface BoardSceneOptions {
   ariaLabel?: string;
   /** 画质 (game/quality.ts; default high). setQuality() changes it live. */
   quality?: QualityProfile;
-  /**
-   * Frame times measured (median ms between frames drawn back to back): a
-   * short probe after the first frame, then while things move.
-   */
+  /** Median ms between consecutive active frames (moves, camera, lifts). */
   onFrameTimes?: (medianMs: number) => void;
   /** The WebGL context was lost (the page switches to the 2D board). */
   onContextLost?: () => void;
@@ -91,8 +88,6 @@ export interface BoardSceneOptions {
 
 /** Frames drawn back to back in one frame-time report. */
 const METER_FRAMES = 24;
-/** The start-up probe begins this long after the first frame (shaders, fonts settle). */
-const PROBE_AFTER_MS = 1500;
 
 /** What the context says about the GPU (for 画质 自动). */
 function gpuSignals(r: THREE.WebGLRenderer, caveat: boolean): GpuSignals {
@@ -157,11 +152,9 @@ export class BoardScene implements BoardSurface {
   private canNudge: boolean;
   /** What the WebGL context says about the GPU (game/quality.ts gpuTier). */
   readonly gpu: GpuSignals;
-  /** Frame meter: intervals of frames drawn back to back; the probe's frames left. */
+  /** Measure real animation frames; never keep drawing a still board to benchmark it. */
   private meter: number[] = [];
   private prevActive = 0;
-  private probeAt = 0;
-  private probeLeft = 0;
   private onFrameTimes?: (medianMs: number) => void;
   onSquareClick?: (square: Square) => void;
 
@@ -300,7 +293,10 @@ export class BoardScene implements BoardSurface {
       resetView: canNudge ? () => this.resetView() : undefined,
       onSquare: (sq) => this.onSquareClick?.(sq),
     });
-    this.loop = new SceneLoop(container, this.frame);
+    this.loop = new SceneLoop(container, this.frame, () => {
+      // Keep samples across moves, but never count time spent offscreen.
+      this.prevActive = 0;
+    });
     // Dragging / zooming / arrow keys: draw at once, even mid-sleep.
     this.cam.controls.addEventListener("start", this.loop.wake);
     this.cam.controls.addEventListener("change", this.loop.wake);
@@ -836,19 +832,12 @@ export class BoardScene implements BoardSurface {
     const controlsChanged = this.cam.update();
     const lifting = this.pieces.lifting();
     const lively = this.overlay.pulsing && this.quality.livelyFps > 0;
-    // The start-up probe: a few frames back to back (frame meter).
-    if (this.probeAt && now >= this.probeAt && !this.compiling) {
-      this.probeAt = 0;
-      this.probeLeft = METER_FRAMES + 1;
-    }
-    const probing = this.probeLeft > 0;
     const active =
       tweening ||
       this.tweens.size > 0 ||
       controlsChanged ||
       lifting ||
-      this.input.pressed ||
-      probing;
+      this.input.pressed;
     const fps = Math.max(
       lively ? Math.min(LIVELY_FPS, this.quality.livelyFps) : 0,
       this.pieces.idleFps()
@@ -897,27 +886,22 @@ export class BoardScene implements BoardSurface {
     this.lastRender = now;
     this.overlay.flush();
     this.renderer.render(this.scene, this.cam.camera);
-    if (probing) this.probeLeft--;
     this.meterFrame(now, active);
     if (!this.rendered) {
       this.rendered = true;
       this.firstFrameDone();
-      if (this.onFrameTimes) this.probeAt = now + PROBE_AFTER_MS;
     }
     return active ? 0 : this.sleepFor(now, fps);
   };
 
-  /** How long an idle board may sleep (until the next jitter, idle frame or the probe). */
+  /** How long an idle board may sleep (until the next jitter or idle frame). */
   private sleepFor(now: number, fps: number) {
-    const sleep = idleSleep(
+    return idleSleep(
       now,
       this.lastBoil,
       this.lastRender,
       fps,
       this.quality.boilMs
     );
-    return this.probeAt
-      ? Math.min(sleep, Math.max(0, this.probeAt - now))
-      : sleep;
   }
 }
