@@ -118,7 +118,8 @@ export class BoardPieces {
       /** New materials (shaders to compile before the next frame). */
       newMaterials: () => void;
     },
-    maxAnisotropy = 4
+    maxAnisotropy = 4,
+    private eye?: THREE.Vector3
   ) {
     this.faceAnisotropy = Math.min(4, maxAnisotropy);
     this.stopShogiFaceWatch = onShogiFaceChange((style) => {
@@ -328,6 +329,7 @@ export class BoardPieces {
     v.figure = buildPieceFigure(design, v.side, {
       type: setPieceTypeOf(v.type) ?? undefined,
       pieceType: v.type,
+      eye: this.eye,
       variant,
       height: variant === "shogi" ? 0.98 : 1.2,
       thickness: 0.026,
