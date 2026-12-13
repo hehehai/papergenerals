@@ -120,6 +120,7 @@ const CORE_FIELDS = new Set([
   "board.paperChess",
   "board.paperShogi",
   "game-words.variant",
+  "app-errors.retry", // Query error toast (e.g. the home page’s room list).
   "ui-common.close",
   "ui-common.loading",
   "ui-common.pageLoading",
@@ -199,9 +200,12 @@ function codeChars() {
   return out;
 }
 
+// Xiangqi files and (in reverse) shogi ranks; see game/art/boards.ts.
+const CN_FILES = "九八七六五四三二一";
+
 /** 汉字 that stay on English pages (check-i18n's ALLOWED + the board's words). */
 const ENGLISH_PAGE_GLYPHS =
-  "纸上谈兵中文帅仕相马车炮兵将士象卒楚河漢界汉九八七六五四三二一"; // i18n-keep: glyphs English pages draw
+  "纸上谈兵中文帅仕相马车炮兵将士象卒楚河漢界汉" + CN_FILES; // i18n-keep: glyphs English pages draw
 
 function charSets() {
   const { zh, en, core: coreText, ja, jaCore: jaCoreText } = dictionaries();
@@ -219,6 +223,7 @@ function charSets() {
   // Japanese buckets: completely isolated from EN/ZH.
   const jaCore = new Set([
     ..."日本語先手後手兵", // Includes the page loader’s pawn.
+    ...CN_FILES, // Shogi draws these in Klee One on the first canvas frame.
     ...jaCoreText,
     ...EXTRA,
     ...ASCII,
