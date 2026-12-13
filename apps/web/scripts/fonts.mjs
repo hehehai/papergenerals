@@ -218,7 +218,7 @@ function charSets() {
   for (const ch of core) site.delete(ch);
   // Japanese buckets: completely isolated from EN/ZH.
   const jaCore = new Set([
-    ..."日本語先手後手",
+    ..."日本語先手後手兵", // Includes the page loader’s pawn.
     ...jaCoreText,
     ...EXTRA,
     ...ASCII,
