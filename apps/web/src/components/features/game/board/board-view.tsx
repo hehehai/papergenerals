@@ -16,6 +16,7 @@ import {
   frameReports,
   getQuality,
   qualityProfile,
+  type QualityState,
   reportFrameTimes,
   reportGpu,
   reportNo3d,
@@ -53,6 +54,13 @@ interface BoardViewProps {
   kind?: "2d" | "3d";
 }
 
+function boardKind(quality: QualityState, preferred: BoardViewProps["kind"]) {
+  const no3d =
+    quality.tier === "2d" &&
+    (quality.reason === "no-webgl" || quality.reason === "context-lost");
+  return preferred && !no3d ? preferred : quality.tier === "2d" ? "2d" : "3d";
+}
+
 /**
  * Mounts the board (client only, lazy-loaded): the 3D BoardScene at the
  * 画质 tier of game/quality.ts, or the 2D board (画质 2D, no WebGL, a lost
@@ -77,11 +85,7 @@ export function BoardView({
   );
   const { insets, width, height } = useBoardInsets(rootRef, game);
   const quality = useBoardQuality();
-  const no3d =
-    quality.tier === "2d" &&
-    (quality.reason === "no-webgl" || quality.reason === "context-lost");
-  const kind =
-    preferred && !no3d ? preferred : quality.tier === "2d" ? "2d" : "3d";
+  const kind = boardKind(quality, preferred);
   const [showHint, dismissHint] = useBoardNudgeHint(
     game && hint && status === "ready" && kind === "3d"
   );
@@ -106,6 +110,9 @@ export function BoardView({
   }));
 
   useEffect(() => {
+    // Hydration still sees the server's 3D snapshot. If this device chose
+    // 2D, let useBoardQuality rerun the effect before probing or importing.
+    if (kind !== boardKind(getQuality(), preferred)) return;
     let cancelled = false;
     setStatus("loading");
     const mount = async () => {
@@ -166,7 +173,7 @@ export function BoardView({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [variant, kind, game]);
+  }, [variant, kind, game, preferred]);
 
   // 画质 changed between 3D tiers (the setting, or 自动 stepped down).
   useEffect(() => {
