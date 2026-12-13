@@ -10,10 +10,6 @@
 import { useIntlayer } from "react-intlayer";
 import { cmv } from "@/content/coords";
 import { plainText } from "@/content/markup";
-import { CASTLING } from "@/content/rules/castling";
-import { EN_PASSANT } from "@/content/rules/en-passant";
-import { PROMOTION } from "@/content/rules/promotion";
-import { STALEMATE } from "@/content/rules/stalemate";
 import {
   type TopicBlock,
   type TopicPage,
@@ -23,6 +19,7 @@ import { gameThing } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
 import {
   ArticleLayout,
+  learnArticle,
   ArticleSection,
   type Byline,
   NoteBox,
@@ -42,7 +39,7 @@ export interface TopicWords {
   title: T;
   lead: T;
   sections: readonly {
-    id: string;
+    id: T | string;
     heading: T;
     paragraphs: readonly T[];
     after?: readonly T[];
@@ -227,7 +224,7 @@ function Block({
   }
 }
 
-function TopicArticle({
+export function TopicArticle({
   data,
   words,
   byline,
@@ -260,16 +257,12 @@ function TopicArticle({
     <ArticleLayout
       about={[gameThing("chess")]}
       byline={byline}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-        { name: topic.rulesCrumb.value, path: "/rules/chess" },
-      ]}
-      description={words.meta.description.value}
+      {...learnArticle(ui, words, {
+        name: topic.rulesCrumb.value,
+        path: "/rules/chess",
+      })}
       figures={topicFigures(data).map((f) => f.id)}
-      lead={<Rich text={words.lead.value} />}
       path={data.path}
-      title={words.title.value}
       toc={toc}
     >
       {body.map(section)}
@@ -279,33 +272,5 @@ function TopicArticle({
         <Rich text={topic.fide.value} />
       </p>
     </ArticleLayout>
-  );
-}
-
-const asWords = (c: unknown) => c as TopicWords;
-
-export function CastlingPage() {
-  const c = useIntlayer("castling-page");
-  return <TopicArticle byline="rules" data={CASTLING} words={asWords(c)} />;
-}
-
-export function EnPassantPage() {
-  const c = useIntlayer("en-passant-page");
-  return (
-    <TopicArticle byline="stockfish" data={EN_PASSANT} words={asWords(c)} />
-  );
-}
-
-export function PromotionPage() {
-  const c = useIntlayer("promotion-page");
-  return (
-    <TopicArticle byline="stockfish" data={PROMOTION} words={asWords(c)} />
-  );
-}
-
-export function StalematePage() {
-  const c = useIntlayer("stalemate-page");
-  return (
-    <TopicArticle byline="stockfish" data={STALEMATE} words={asWords(c)} />
   );
 }
