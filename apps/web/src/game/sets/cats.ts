@@ -10,7 +10,6 @@
  * box, yarn, flag — and that is always the biggest colour area.
  */
 import {
-  BLUSH,
   type Body,
   blob,
   clipped,
@@ -29,176 +28,26 @@ import {
   WOOD,
   YEL,
 } from "./kit";
-
-/** A fur pencil: hachure, wash, outline. */
-interface Fur {
-  fill: string;
-  light: string;
-  line: string;
-}
-
-const SNOW: Fur = { fill: "#e3dccf", light: "#fffdf7", line: "#5e5246" };
-const SILVER: Fur = { fill: "#8f909e", light: "#e2e3ea", line: "#43444f" };
-const GINGER: Fur = { fill: "#e8963a", light: "#fdd9a6", line: "#8a4f1c" };
-const COAL: Fur = { fill: "#34323c", light: "#6f6c7a", line: "#1a1820" };
-const BISQUE: Fur = { fill: "#dcb47e", light: "#fbecd2", line: "#7a5a3a" };
-const CARDBOARD: Fur = { fill: "#b88a52", light: "#e9cfa2", line: "#6e4e26" };
-const EAR_PINK = "#f4aeb4";
-const NOSE_PINK = "#e7808c";
-
-interface HeadOpts {
-  /** Fur of the left / right ear (calico ears differ). */
-  earL?: Fur;
-  earR?: Fur;
-  /** Extra fur marks, drawn clipped inside the head. */
-  marks?: () => void;
-  /** Gold eyes with slit pupils (black cats). */
-  gold?: boolean;
-  /** Closed happy eyes. */
-  joy?: boolean;
-  /** Ear spread: 1 = normal. */
-  ears?: number;
-}
-
-/**
- * A cat head centred on (x, y) (between the eyes): ears, round head, fur
- * marks, eyes, blush, pink nose, ω mouth and whiskers.
- */
-function catHead(
-  pen: Pen,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  fur: Fur,
-  o: HeadOpts = {}
-) {
-  const k = o.ears ?? 1;
-  for (const s of [-1, 1]) {
-    const f = (s < 0 ? o.earL : o.earR) ?? fur;
-    const ox = x + s * rx * 0.96;
-    const oy = y - ry * 0.15;
-    const ax = x + s * rx * 0.82 * k;
-    const ay = y - ry * 1.55;
-    const ix = x + s * rx * 0.18;
-    const iy = y - ry * 0.9;
-    blob(
-      pen,
-      `M${ox},${oy} Q${ax + s * 1},${ay + ry * 0.4} ${ax},${ay} Q${ax - s * rx * 0.25},${ay + ry * 0.3} ${ix},${iy} Z`,
-      { fill: f.fill, light: f.light, stroke: f.line, sw: 1.6, gap: 2.4 }
-    );
-    const cx = (ox + ax + ix) / 3;
-    const cy = (oy + ay + iy) / 3;
-    const m = (px: number, py: number) =>
-      `${cx + (px - cx) * 0.55},${cy + (py - cy) * 0.55 + ry * 0.06}`;
-    blob(pen, `M${m(ox, oy)} L${m(ax, ay)} L${m(ix, iy)} Z`, {
-      light: EAR_PINK,
-    });
-  }
-  const head = `M${x - rx},${y + ry * 0.05} C${x - rx},${y - ry * 0.75} ${x - rx * 0.55},${y - ry * 1.02} ${x},${y - ry * 1.02} C${x + rx * 0.55},${y - ry * 1.02} ${x + rx},${y - ry * 0.75} ${x + rx},${y + ry * 0.05} C${x + rx},${y + ry * 0.75} ${x + rx * 0.6},${y + ry} ${x},${y + ry} C${x - rx * 0.6},${y + ry} ${x - rx},${y + ry * 0.75} ${x - rx},${y + ry * 0.05} Z`;
-  if (o.marks) {
-    blob(pen, head, { fill: fur.fill, light: fur.light, gap: 3.4 });
-    clipped(pen, head, o.marks);
-    blob(pen, head, { stroke: fur.line, sw: 1.9 });
-  } else
-    blob(pen, head, {
-      fill: fur.fill,
-      light: fur.light,
-      stroke: fur.line,
-      sw: 1.9,
-      gap: 3.4,
-    });
-  const s = rx / 18;
-  const dark = fur === COAL;
-  const ink = dark ? "#f3e9e0" : INK;
-  const ex = rx * 0.42;
-  for (const dx of [-ex, ex]) {
-    if (o.joy)
-      plain(
-        pen,
-        `M${x + dx - 3 * s},${y + 1 * s} Q${x + dx},${y - 3.6 * s} ${x + dx + 3 * s},${y + 1 * s}`,
-        ink,
-        1.8 * s
-      );
-    else if (o.gold) {
-      dot(pen, x + dx, y, 3.6 * s, 4 * s, "#f2cf4a");
-      dot(pen, x + dx, y, 1.5 * s, 3.3 * s, INK);
-      dot(pen, x + dx + 1.2 * s, y - 1.6 * s, 1.1 * s, 1.1 * s, "#fff");
-    } else {
-      dot(pen, x + dx, y, 2.9 * s, 3.5 * s, INK);
-      dot(pen, x + dx + 1 * s, y - 1.5 * s, 1.15 * s, 1.15 * s, "#fff");
-    }
-  }
-  for (const dx of [-rx * 0.68, rx * 0.68])
-    dot(pen, x + dx, y + 5 * s, 3.6 * s, 2.3 * s, BLUSH, dark ? 0.8 : 0.6);
-  dot(pen, x, y + 3.6 * s, 1.9 * s, 1.3 * s, NOSE_PINK);
-  plain(
-    pen,
-    `M${x - 3.2 * s},${y + 5.6 * s} Q${x - 1.6 * s},${y + 8.2 * s} ${x},${y + 5.2 * s} Q${x + 1.6 * s},${y + 8.2 * s} ${x + 3.2 * s},${y + 5.6 * s}`,
-    ink,
-    1.3 * s
-  );
-  for (const side of [-1, 1])
-    plain(
-      pen,
-      `M${x + side * rx * 0.58},${y + 4 * s} L${x + side * rx * 0.94},${y + 2.6 * s} M${x + side * rx * 0.58},${y + 6.2 * s} L${x + side * rx * 0.92},${y + 7.2 * s}`,
-      dark ? "#d8d0c8" : fur.line,
-      0.8
-    );
-}
-
-/** A fur paw (little oval with toe lines). */
-function paw(pen: Pen, x: number, y: number, fur: Fur, r = 4.2) {
-  blob(pen, E(x, y, r, r * 0.8), {
-    fill: fur.fill,
-    light: fur.light,
-    stroke: fur.line,
-    sw: 1.3,
-    gap: 2.6,
-  });
-  plain(
-    pen,
-    `M${x - r * 0.3},${y + r * 0.1} L${x - r * 0.3},${y + r * 0.6} M${x + r * 0.3},${y + r * 0.1} L${x + r * 0.3},${y + r * 0.6}`,
-    fur.line,
-    0.8
-  );
-}
-
-/** A fluffy tail along a centre line. */
-function tail(pen: Pen, pts: [number, number][], fur: Fur, w = 7) {
-  blob(pen, taper(pts, w, w * 0.8), {
-    fill: fur.fill,
-    light: fur.light,
-    stroke: fur.line,
-    sw: 1.6,
-    gap: 2.6,
-  });
-}
-
-/** Tabby stripes on the forehead and cheeks of a head at (x, y). */
-const tabby =
-  (pen: Pen, x: number, y: number, rx: number, ry: number, c: string) => () => {
-    plain(
-      pen,
-      `M${x},${y - ry * 0.95} L${x},${y - ry * 0.55} M${x - rx * 0.28},${y - ry * 0.95} L${x - rx * 0.2},${y - ry * 0.6} M${x + rx * 0.28},${y - ry * 0.95} L${x + rx * 0.2},${y - ry * 0.6}`,
-      c,
-      1.7
-    );
-    for (const s of [-1, 1])
-      plain(
-        pen,
-        `M${x + s * rx},${y - ry * 0.1} L${x + s * rx * 0.78},${y - ry * 0.02} M${x + s * rx},${y + ry * 0.2} L${x + s * rx * 0.8},${y + ry * 0.22}`,
-        c,
-        1.5
-      );
-  };
+import { gold, shade, side, tone } from "./pencils";
+import {
+  SNOW,
+  SILVER,
+  GINGER,
+  COAL,
+  BISQUE,
+  CARDBOARD,
+  catHead,
+  paw,
+  tail,
+  tabby,
+} from "./cats-fur";
 
 /** A gold crown, base centre at (0, 0), width ≈ 2w. */
 function crown(pen: Pen, p: Pal, w = 10) {
   blob(
     pen,
     `M${-w},0 L${-w * 1.1},${-w * 1.15} L${-w * 0.5},${-w * 0.6} L0,${-w * 1.45} L${w * 0.5},${-w * 0.6} L${w * 1.1},${-w * 1.15} L${w},0 Z`,
-    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.4, gap: 1.8 }
+    gold(1.4, 1.8)
   );
   for (const [x, y] of [
     [-w * 1.1, -w * 1.15],
@@ -250,7 +99,7 @@ const king: Body = (pen, p) => {
   // the cape
   const cape =
     "M-9,-46 C-22,-42 -31,-22 -33,-2 Q0,4 33,-2 C31,-22 22,-42 9,-46 Z";
-  blob(pen, cape, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, cape, side(p, 2.1));
   clipped(pen, cape, () => {
     plain(pen, "M-18,-30 Q-22,-16 -24,-2 M18,-30 Q22,-16 24,-2", p.dark, 1.4);
     // ermine hem
@@ -259,13 +108,11 @@ const king: Body = (pen, p) => {
   });
   blob(pen, cape, { stroke: p.line, sw: 2.1 });
   // white tummy and feet in the cape's opening
-  blob(pen, "M-8,-40 Q-12,-20 -11,-3 L11,-3 Q12,-20 8,-40 Z", {
-    fill: SNOW.fill,
-    light: SNOW.light,
-    stroke: SNOW.line,
-    sw: 1.5,
-    gap: 3.6,
-  });
+  blob(
+    pen,
+    "M-8,-40 Q-12,-20 -11,-3 L11,-3 Q12,-20 8,-40 Z",
+    tone(SNOW, 1.5, 3.6)
+  );
   paw(pen, -6, -3, SNOW);
   paw(pen, 6, -3, SNOW);
   paw(pen, 22, -26, SNOW, 4.4);
@@ -330,7 +177,7 @@ const calico: Body = (pen, p) => {
   // robe
   const robe =
     "M-12,-41 C-21,-35 -25,-15 -27,-2 Q0,3 27,-2 C25,-15 21,-35 12,-41 Z";
-  blob(pen, robe, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, robe, side(p, 2.1));
   clipped(pen, robe, () => {
     // collar V and sash
     blob(pen, "M-10,-42 L0,-26 L10,-42 L6,-42 L0,-32 L-6,-42 Z", {
@@ -360,13 +207,7 @@ const calico: Body = (pen, p) => {
       9,
       8
     ),
-    {
-      fill: p.main,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.6,
-      gap: 2.4,
-    }
+    side(p, 1.6, 2.4)
   );
   paw(pen, 18.5, -40.5, SNOW, 3.8);
   for (const x of [-7, 7]) paw(pen, x, -2, SNOW, 3.8);
@@ -409,7 +250,7 @@ const chonk: Body = (pen, p) => {
   // the sweater = round body
   const body =
     "M-30,-24 C-30,-42 -18,-49 0,-49 C18,-49 30,-42 30,-24 C30,-10 20,-4 0,-4 C-20,-4 -30,-10 -30,-24 Z";
-  blob(pen, body, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, body, side(p, 2.1));
   clipped(pen, body, () => {
     // ribbed hem and knit pattern
     blob(pen, "M-32,-11 Q0,-6 32,-11 L32,0 L-32,0 Z", {
@@ -448,13 +289,11 @@ const chonk: Body = (pen, p) => {
 /** 马 — silver tabby riding a rocking horse. */
 const rider: Body = (pen, p) => {
   // the rocker
-  blob(pen, "M-40,-11 Q0,4 40,-11 Q41,-7 38,-5 Q0,8 -38,-5 Q-41,-7 -40,-11 Z", {
-    fill: WOOD.fill,
-    light: WOOD.light,
-    stroke: WOOD.line,
-    sw: 1.6,
-    gap: 2.2,
-  });
+  blob(
+    pen,
+    "M-40,-11 Q0,4 40,-11 Q41,-7 38,-5 Q0,8 -38,-5 Q-41,-7 -40,-11 Z",
+    tone(WOOD, 1.6, 2.2)
+  );
   // legs
   for (const [x0, x1] of [
     [-16, -26],
@@ -472,73 +311,36 @@ const rider: Body = (pen, p) => {
         6,
         5
       ),
-      {
-        fill: p.dark,
-        light: p.light,
-        stroke: p.line,
-        sw: 1.4,
-        gap: 2.2,
-      }
+      shade(p, 1.4, 2.2)
     );
   // yarn tail
-  blob(pen, "M-20,-34 C-30,-36 -34,-28 -32,-20 C-28,-24 -26,-26 -20,-28 Z", {
-    fill: YEL.fill,
-    light: YEL.light,
-    stroke: YEL.line,
-    sw: 1.3,
-    gap: 1.8,
-  });
+  blob(
+    pen,
+    "M-20,-34 C-30,-36 -34,-28 -32,-20 C-28,-24 -26,-26 -20,-28 Z",
+    gold(1.3, 1.8)
+  );
   // horse body
-  blob(pen, E(0, -31, 22, 9.5), {
-    fill: p.main,
-    light: p.light,
-    stroke: p.line,
-    sw: 2,
-  });
+  blob(pen, E(0, -31, 22, 9.5), side(p, 2));
   // neck + head
   blob(
     pen,
     "M12,-36 C12,-48 16,-58 24,-62 C32,-66 42,-62 43,-55 C43.5,-50 38,-48 32,-50 C28,-46 26,-40 25,-33 Z",
-    { fill: p.main, light: p.light, stroke: p.line, sw: 1.9 }
+    side(p, 1.9)
   );
-  blob(pen, "M24,-62 L25,-71 L30,-63 Z", {
-    fill: p.main,
-    light: p.light,
-    stroke: p.line,
-    sw: 1.3,
-    gap: 2,
-  });
+  blob(pen, "M24,-62 L25,-71 L30,-63 Z", side(p, 1.3, 2));
   // yarn mane
   blob(
     pen,
     "M23,-63 Q16,-62 18,-57 Q12,-55 15,-50 Q10,-47 13,-43 L17,-46 L20,-56 Z",
-    {
-      fill: YEL.fill,
-      light: YEL.light,
-      stroke: YEL.line,
-      sw: 1.2,
-      gap: 1.8,
-    }
+    gold(1.2, 1.8)
   );
   dot(pen, 33, -57, 1.8, 2.2, INK);
   dot(pen, 41, -53, 1, 0.9, INK);
   plain(pen, "M36,-51 Q39,-49 41,-50", INK, 1.1);
   // saddle
-  blob(pen, "M-14,-38 Q-2,-34 10,-38 L9,-32 Q-2,-29 -13,-32 Z", {
-    fill: YEL.fill,
-    light: YEL.light,
-    stroke: YEL.line,
-    sw: 1.2,
-    gap: 2,
-  });
+  blob(pen, "M-14,-38 Q-2,-34 10,-38 L9,-32 Q-2,-29 -13,-32 Z", gold(1.2, 2));
   // the cat: body, dangling leg, paws on the reins
-  blob(pen, E(-3, -45, 9.5, 9), {
-    fill: SILVER.fill,
-    light: SILVER.light,
-    stroke: SILVER.line,
-    sw: 1.6,
-    gap: 2.8,
-  });
+  blob(pen, E(-3, -45, 9.5, 9), tone(SILVER, 1.6, 2.8));
   tail(
     pen,
     [
@@ -560,25 +362,13 @@ const rider: Body = (pen, p) => {
       6,
       5.5
     ),
-    {
-      fill: SILVER.fill,
-      light: SILVER.light,
-      stroke: SILVER.line,
-      sw: 1.4,
-      gap: 2.4,
-    }
+    tone(SILVER, 1.4, 2.4)
   );
   paw(pen, 1.5, -30, SILVER, 3.4);
   plain(pen, "M8,-45 Q18,-50 30,-52", "#a0522d", 1.3);
   paw(pen, 8.5, -45, SILVER, 3.6);
   // side-colour bandana on the rider
-  blob(pen, "M-11,-51 Q-3,-48 6,-51 L-1,-42 Z", {
-    fill: p.dark,
-    light: p.light,
-    stroke: p.line,
-    sw: 1.2,
-    gap: 1.8,
-  });
+  blob(pen, "M-11,-51 Q-3,-48 6,-51 L-1,-42 Z", shade(p, 1.2, 1.8));
   catHead(pen, -4, -62, 15, 11.5, SILVER, {
     marks: tabby(pen, -4, -62, 15, 11.5, SILVER.line),
   });
@@ -589,24 +379,12 @@ const rider: Body = (pen, p) => {
 /** 车 — black cat peeking out of a painted cardboard-box car. */
 const boxcar: Body = (pen, p) => {
   // open flaps (cardboard inside), behind the cat
-  blob(pen, "M-28,-44 L-40,-56 L-22,-58 L-12,-44 Z", {
-    fill: CARDBOARD.fill,
-    light: CARDBOARD.light,
-    stroke: CARDBOARD.line,
-    sw: 1.5,
-    gap: 2.6,
-  });
-  blob(pen, "M28,-44 L40,-56 L22,-58 L12,-44 Z", {
-    fill: CARDBOARD.fill,
-    light: CARDBOARD.light,
-    stroke: CARDBOARD.line,
-    sw: 1.5,
-    gap: 2.6,
-  });
+  blob(pen, "M-28,-44 L-40,-56 L-22,-58 L-12,-44 Z", tone(CARDBOARD, 1.5, 2.6));
+  blob(pen, "M28,-44 L40,-56 L22,-58 L12,-44 Z", tone(CARDBOARD, 1.5, 2.6));
   catHead(pen, 0, -52, 17, 13, COAL, { gold: true });
   // the box (painted in the side colour)
   const box = "M-29,-44 L29,-44 L28,-11 L-28,-11 Z";
-  blob(pen, box, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, box, side(p, 2.1));
   clipped(pen, box, () => {
     // packing tape + "this side up" arrows + a door line
     blob(pen, "M-5,-46 L5,-46 L5,-33 L-5,-33 Z", {
@@ -629,13 +407,7 @@ const boxcar: Body = (pen, p) => {
   for (const x of [-9, 9]) paw(pen, x, -43.5, COAL, 3.8);
   // bottle-cap wheels
   for (const x of [-18, 18]) {
-    blob(pen, E(x, -8, 8, 8), {
-      fill: p.dark,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.7,
-      gap: 2.2,
-    });
+    blob(pen, E(x, -8, 8, 8), shade(p, 1.7, 2.2));
     blob(pen, E(x, -8, 3.2, 3.2), { light: WHITE, stroke: p.line, sw: 1 });
   }
 };
@@ -696,13 +468,7 @@ const launcher: Body = (pen, p) => {
     BISQUE,
     6.5
   );
-  blob(pen, E(18, -26, 15, 20), {
-    fill: BISQUE.fill,
-    light: BISQUE.light,
-    stroke: BISQUE.line,
-    sw: 1.8,
-    gap: 3.2,
-  });
+  blob(pen, E(18, -26, 15, 20), tone(BISQUE, 1.8, 3.2));
   paw(pen, 26, -4, BISQUE, 4.4);
   // the big ball in front
   yarn(pen, p, -10, -22, 22);
@@ -718,23 +484,11 @@ const launcher: Body = (pen, p) => {
       7.5,
       6.5
     ),
-    {
-      fill: BISQUE.fill,
-      light: BISQUE.light,
-      stroke: BISQUE.line,
-      sw: 1.5,
-      gap: 2.4,
-    }
+    tone(BISQUE, 1.5, 2.4)
   );
   paw(pen, -2.5, -51, BISQUE, 4);
   // bandana
-  blob(pen, "M6,-46 Q17,-41 29,-46 L18,-33 Z", {
-    fill: p.dark,
-    light: p.light,
-    stroke: p.line,
-    sw: 1.3,
-    gap: 1.8,
-  });
+  blob(pen, "M6,-46 Q17,-41 29,-46 L18,-33 Z", shade(p, 1.3, 1.8));
   catHead(pen, 17, -56, 15.5, 12, BISQUE, {
     earL: { ...BISQUE, fill: "#8a6040", light: "#c69c70" },
     earR: { ...BISQUE, fill: "#8a6040", light: "#c69c70" },
@@ -757,13 +511,7 @@ const kitten: Body = (pen, p) =>
     );
     dot(pen, 17.1, -86, 2.2, 2.2, YEL.fill, 1, true);
     const flag = "M17,-83 Q28,-87 42,-82 L36,-74 L42,-65 Q29,-69 17.5,-65 Z";
-    blob(pen, flag, {
-      fill: p.main,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.8,
-      gap: 2.8,
-    });
+    blob(pen, flag, side(p, 1.8, 2.8));
     // a paw print on the flag
     dot(pen, 27, -73, 3, 2.6, WHITE);
     for (const [dx, dy] of [
@@ -786,7 +534,7 @@ const kitten: Body = (pen, p) =>
     // onesie
     const suit =
       "M-18,-4 C-21,-18 -16,-31 -4,-32 C8,-31 12,-18 9,-4 Q-4,-1 -18,-4 Z";
-    blob(pen, suit, { fill: p.main, light: p.light, stroke: p.line, sw: 2 });
+    blob(pen, suit, side(p, 2));
     clipped(pen, suit, () => {
       for (const y of [-24, -17, -10]) dot(pen, -4, y, 1.4, 1.4, WHITE);
     });
@@ -803,13 +551,7 @@ const kitten: Body = (pen, p) =>
         6.5,
         6
       ),
-      {
-        fill: p.main,
-        light: p.light,
-        stroke: p.line,
-        sw: 1.4,
-        gap: 2.2,
-      }
+      side(p, 1.4, 2.2)
     );
     paw(pen, 15, -34.5, SNOW, 3.6);
     catHead(pen, -4, -46, 17, 13.5, SNOW, {
@@ -842,7 +584,7 @@ const queen: Body = (pen, p) => {
   // the gown: a wide bell skirt with a wavy hem
   const gown =
     "M-9,-44 C-14,-36 -22,-22 -31,-6 Q-26,-1 -21,-4 Q-16,1 -10,-3 Q-5,2 0,-3 Q5,2 10,-3 Q16,1 21,-4 Q26,-1 31,-6 C22,-22 14,-36 9,-44 Z";
-  blob(pen, gown, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, gown, side(p, 2.1));
   clipped(pen, gown, () => {
     // ruffle band and a front panel of lace
     blob(
@@ -862,13 +604,7 @@ const queen: Body = (pen, p) => {
   blob(pen, gown, { stroke: p.line, sw: 2.1 });
   // puffed sleeves and paws folded in front, holding a rose
   for (const s of [-1, 1])
-    blob(pen, E(s * 11, -41, 6.5, 5.5), {
-      fill: p.main,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.6,
-      gap: 2.4,
-    });
+    blob(pen, E(s * 11, -41, 6.5, 5.5), side(p, 1.6, 2.4));
   paw(pen, -5, -30, BISQUE, 3.8);
   paw(pen, 5, -30, BISQUE, 3.8);
   blob(pen, E(0, -33.5, 3.4, 3), {
