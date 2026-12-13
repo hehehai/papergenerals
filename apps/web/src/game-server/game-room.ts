@@ -225,13 +225,13 @@ export class GameRoom extends DurableObject<Env> {
    * in progress here?
    */
   async seatedInGame(id: string) {
-    return this.data?.status === "playing" && !!this.sideOf(id);
+    return this.data?.status === "playing" && !!sideOf(this.data, id);
   }
 
   /** The home page's 「你还有一局在下」 (G1): my game here, or null. No ids. */
   async gameFor(id: string): Promise<CurrentGame | null> {
     const d = this.data;
-    const side = this.sideOf(id);
+    const side = sideOf(this.data, id);
     if (!d || d.status !== "playing" || !side) return null;
     const foe = d.seats[other(side)];
     const away = awayInfo(d);
@@ -262,21 +262,20 @@ export class GameRoom extends DurableObject<Env> {
     const ip = request.headers.get(IP_HEADER) ?? "";
     const device = request.headers.get(DEVICE_HEADER) ?? "";
     const url = new URL(request.url);
-    const { pathname } = url;
+    const actionName = url.pathname.slice(url.pathname.lastIndexOf("/") + 1);
     // 观战链接 /r/CODE?watch=1: never take a seat.
     const watch = url.searchParams.get("watch") === "1";
-    const websocket = request.headers.get("Upgrade") === "websocket";
-    const action = websocket
-      ? "ws"
-      : pathname.endsWith("/state") && request.method === "GET"
-        ? "state"
-        : pathname.endsWith("/send") && request.method === "POST"
-          ? "send"
-          : pathname.endsWith("/leave") && request.method === "POST"
-            ? "leave"
-            : pathname.endsWith("/resign") && request.method === "POST"
-              ? "resign"
-              : null;
+    const action =
+      request.headers.get("Upgrade") === "websocket"
+        ? "ws"
+        : request.method === "GET" && actionName === "state"
+          ? "state"
+          : request.method === "POST" &&
+              (actionName === "send" ||
+                actionName === "leave" ||
+                actionName === "resign")
+            ? actionName
+            : null;
     if (!action) return new Response("Expected websocket", { status: 426 });
     if (action === "leave") return this.leaveFromElsewhere(identity, ip, code);
     if (action === "resign") return this.resignFromElsewhere(identity, code);
@@ -363,21 +362,16 @@ export class GameRoom extends DurableObject<Env> {
       limiter = new ConnectionLimiter(now);
       this.limiters.set(limiterKey, limiter);
     }
-    const msg =
-      text.length > MAX_MESSAGE_BYTES
-        ? null
-        : parseClientMessage(this.variant, text);
-    let refusal: [RoomErrorCode, string] | null = null;
-    if (!msg) refusal = ["bad_message", "无法识别的消息"];
-    else if (!limiter.allow(messageKind(msg), now))
-      refusal =
-        messageKind(msg) === "chat"
-          ? ["rate_limited", "说话太快啦，歇一会儿再发吧"]
-          : messageKind(msg) === "emote"
-            ? ["emote_too_fast", "贴图发得太快啦，3 秒一个"]
-            : ["too_fast", "操作太快啦，慢一点"];
-    if (!refusal) return msg;
-    conn.send({ t: "error", code: refusal[0], message: refusal[1] });
+    const msg = parseClientMessage(this.variant, text);
+    if (msg) {
+      const kind = messageKind(msg);
+      if (limiter.allow(kind, now)) return msg;
+      if (kind === "chat")
+        this.reject(conn, "rate_limited", "说话太快啦，歇一会儿再发吧");
+      else if (kind === "emote")
+        this.reject(conn, "emote_too_fast", "贴图发得太快啦，3 秒一个");
+      else this.reject(conn, "too_fast", "操作太快啦，慢一点");
+    } else this.reject(conn, "bad_message", "无法识别的消息");
     if (limiter.refused(now)) await this.coolDown(identity);
     return null;
   }
@@ -409,7 +403,10 @@ export class GameRoom extends DurableObject<Env> {
     const messages: ServerMessage[] = [];
     const now = Date.now();
     const known = this.pollers.get(identity.id);
-    if (known && pollTooSoon(known.lastPoll, !!this.sideOf(identity.id), now))
+    if (
+      known &&
+      pollTooSoon(known.lastPoll, !!sideOf(this.data, identity.id), now)
+    )
       return Response.json(
         { error: "刷新太快啦", code: "poll_too_fast" },
         { status: 429, headers: { "cache-control": "no-store" } }
@@ -522,7 +519,7 @@ export class GameRoom extends DurableObject<Env> {
     }
     const d = this.data;
     if (!d) return;
-    const side = this.sideOf(identity.id);
+    const side = sideOf(this.data, identity.id);
 
     switch (msg.t) {
       case "move": {
@@ -613,45 +610,28 @@ export class GameRoom extends DurableObject<Env> {
           (await this.claimSeats(true)) &&
           d.status === "ended"
         )
-          this.startRematch();
+          this.startRound(true);
         await this.save();
         this.audience.broadcastState(d, this.game);
         return;
       }
-      case "emote": {
-        if (!side && d.settings.allowEmotes === false)
-          return this.reject(conn, "not_allowed", "这个房间观众不能发贴图");
-        if (msg.chat) {
-          // a sticker line in my channel (`text`: its name, older clients)
-          const line: ChatLine = {
-            from: side,
-            name: identity.name,
-            ...(side ? {} : { channel: "audience" as const }),
-            key: keyOf(d, identity.id),
-            text: `[${EMOTE_FALLBACK[msg.id]}]`,
-            emote: msg.id,
-            at: Date.now(),
-          };
-          d.chat = appendChat(d.chat, line);
-          await this.save();
-          this.audience.broadcastChat(d, line);
-          return;
-        }
-        // a reaction over my avatar on the bench: spectators only
-        if (side) return this.reject(conn, "not_allowed", "棋手在聊天里发贴图");
-        this.audience.queueReaction(keyOf(d, identity.id), msg.id);
-        return;
-      }
+      case "emote":
       case "chat":
       case "quick": {
-        // (Rate: the connection's chat bucket, see checkMessage.)
-        // Quick phrases travel as ids (each client shows its own language);
-        // `text` keeps the Chinese for clients from before. Players speak in
-        // 「对局」, spectators in 「观众席」. Free text goes through the word
-        // filter (chat-filter.ts): words masked, ads not sent at all.
+        // Stickers and quick phrases keep their Chinese text for older clients.
         let text: string;
         let masked = false;
-        if (msg.t === "quick") text = QUICK_CHAT_FALLBACK[msg.id];
+        if (msg.t === "emote") {
+          if (!side && d.settings.allowEmotes === false)
+            return this.reject(conn, "not_allowed", "这个房间观众不能发贴图");
+          if (!msg.chat) {
+            // A reaction over my avatar on the bench: spectators only.
+            if (side)
+              return this.reject(conn, "not_allowed", "棋手在聊天里发贴图");
+            return this.audience.queueReaction(keyOf(d, identity.id), msg.id);
+          }
+          text = `[${EMOTE_FALLBACK[msg.id]}]`;
+        } else if (msg.t === "quick") text = QUICK_CHAT_FALLBACK[msg.id];
         else {
           const checked = await filterChat(this.env.DB, msg.text);
           if (!checked.ok)
@@ -670,6 +650,7 @@ export class GameRoom extends DurableObject<Env> {
           key: keyOf(d, identity.id),
           text,
           ...(msg.t === "quick" ? { quick: msg.id } : {}),
+          ...(msg.t === "emote" ? { emote: msg.id } : {}),
           ...(masked ? { masked: true as const } : {}),
           at: Date.now(),
         };
@@ -722,13 +703,13 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   async webSocketClose(ws: WebSocket) {
-    const { cid } = ws.deserializeAttachment() as Attachment;
+    const { identity, cid } = ws.deserializeAttachment() as Attachment;
     if (cid) this.limiters.delete(cid);
-    await this.onLeave(ws);
+    await this.onGone(identity, ws);
   }
 
   async webSocketError(ws: WebSocket) {
-    await this.onLeave(ws);
+    await this.webSocketClose(ws);
   }
 
   /**
@@ -775,7 +756,7 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data!;
     // Never trust what is stored or forwarded: re-validate the avatar.
     const seat: Seat = { ...identity, avatar: avatarOf(identity) };
-    const existing = this.sideOf(identity.id);
+    const existing = sideOf(this.data, identity.id);
     if (existing) {
       d.awayDeadline[existing] = null;
       if (d.leftAt) delete d.leftAt[existing];
@@ -804,7 +785,7 @@ export class GameRoom extends DurableObject<Env> {
       (await this.claimSeats()) &&
       d.status === "waiting"
     ) {
-      this.startGame();
+      this.startRound();
       // No longer one of the host's waiting rooms.
       if (d.hostId) await stopHosting(this.env, d.hostId, d.code);
     }
@@ -984,7 +965,7 @@ export class GameRoom extends DurableObject<Env> {
     code: string
   ): Promise<Response> {
     const d = this.data;
-    const side = this.sideOf(identity.id);
+    const side = sideOf(this.data, identity.id);
     if (d && side && d.status === "playing")
       await this.end(other(side), "resign");
     // Not (or no longer) their game here: clear a stale entry anyway.
@@ -992,29 +973,13 @@ export class GameRoom extends DurableObject<Env> {
     return new Response(null, { status: 204 });
   }
 
-  private startGame() {
+  private startRound(rematch = false) {
     const d = this.data!;
     this.game = createGame(d.settings.variant);
-    startGame(d);
+    if (rematch) startRematch(d);
+    else startGame(d);
     this.audience.notePlayers(d);
-  }
-
-  private startRematch() {
-    const d = this.data!;
-    this.game = createGame(d.settings.variant);
-    startRematch(d);
-    this.audience.notePlayers(d);
-    // Re-attach sockets' sides happens implicitly via sideOf(identity.id).
-    void this.scheduleAlarm();
-  }
-
-  private sideOf(id: string): Side | null {
-    return sideOf(this.data, id);
-  }
-
-  private async onLeave(ws: WebSocket) {
-    const { identity } = ws.deserializeAttachment() as Attachment;
-    await this.onGone(identity, ws);
+    if (rematch) void this.scheduleAlarm();
   }
 
   /**
@@ -1025,7 +990,7 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     if (!d) return;
     if (this.audience.isHere(identity.id, ws)) return;
-    const side = this.sideOf(identity.id);
+    const side = sideOf(this.data, identity.id);
     let seatsChanged = false;
     if (side && d.status === "playing") {
       markAway(d, side, Math.min(at, Date.now()));
@@ -1196,7 +1161,7 @@ export class GameRoom extends DurableObject<Env> {
   /** A seated player away from the live game (coming back now: 欢迎回来). */
   private awayNow(id: string) {
     const d = this.data;
-    const side = this.sideOf(id);
+    const side = sideOf(this.data, id);
     return !!d && !!side && d.status === "playing" && !!d.awayDeadline[side];
   }
 
@@ -1280,6 +1245,7 @@ function parseClientMessage(
   variant: Variant,
   raw: string
 ): ClientMessage | null {
+  if (raw.length > MAX_MESSAGE_BYTES) return null;
   try {
     const parsed = clientMessageSchemaFor(variant).safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : null;

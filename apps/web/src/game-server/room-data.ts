@@ -332,14 +332,14 @@ export const chatVisible = (
 
 /** The chat with a new line, CHAT_HISTORY lines kept per channel. */
 export function appendChat(chat: readonly ChatLine[], line: ChatLine) {
-  const all = [...chat, line];
-  const keep = new Set<ChatLine>();
-  for (const channel of ["game", "audience"] as const)
-    for (const l of all
-      .filter((x) => chatChannel(x) === channel)
-      .slice(-CHAT_HISTORY))
-      keep.add(l);
-  return all.filter((l) => keep.has(l));
+  const counts = { game: 0, audience: 0 };
+  const kept = [line];
+  counts[chatChannel(line)]++;
+  for (let i = chat.length - 1; i >= 0; i--) {
+    const prev = chat[i]!;
+    if (++counts[chatChannel(prev)] <= CHAT_HISTORY) kept.push(prev);
+  }
+  return kept.reverse();
 }
 
 // ---------------------------------------------------------------- 坐下来下一盘
