@@ -12,7 +12,7 @@ import { shogiBaseOf } from "@/game/shogi-stickers";
 /**
  * The 2D cut-out of a piece's picture: a built-in character (drawn on the
  * client), the default Shogi colored-pencil sticker, or an AI picture (loaded
- * lazily with three.js).
+ * lazily, without three.js).
  */
 export function usePaperCutout(
   art: PieceArt | null,
@@ -49,9 +49,9 @@ export function usePaperCutout(
           ]).then(async ([{ loadSet }, { characterCutout }]) =>
             characterCutout(await loadSet(art.id), type, side)
           )
-        : import("@/game/paper3d")
-            .then(({ loadPaperArt }) => loadPaperArt(key))
-            .then((a) => a.cutout);
+        : import("@/game/paper-cutout").then(({ loadPaperCutout }) =>
+            loadPaperCutout(key)
+          );
     void load
       .then((cutout) => live && setCut({ key, cutout }))
       .catch(() => undefined);

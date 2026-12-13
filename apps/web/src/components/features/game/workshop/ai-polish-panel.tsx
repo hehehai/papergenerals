@@ -173,8 +173,8 @@ export function AiPolishPanel({
       const cut = async (url: string | undefined) => {
         if (!url) return null;
         try {
-          const { loadPaperArt } = await import("@/game/paper3d");
-          return (await loadPaperArt(url)).cutout.front.toDataURL();
+          const { loadPaperCutout } = await import("@/game/paper-cutout");
+          return (await loadPaperCutout(url)).front.toDataURL();
         } catch {
           return null;
         }
