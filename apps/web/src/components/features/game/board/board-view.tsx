@@ -37,7 +37,8 @@ interface BoardViewProps {
   orientation: Side;
   /** Start fetching art specific to this 3D scene alongside its code. */
   onLoad3d?: () => void;
-  onReady: (scene: BoardSurface) => void;
+  /** Optional cleanup runs before this particular scene is disposed. */
+  onReady: (scene: BoardSurface) => void | (() => void);
   onSquareClick: (square: Square) => void;
   className?: string;
   /**
@@ -117,6 +118,7 @@ export function BoardView({
     // 2D, let useBoardQuality rerun the effect before probing or importing.
     if (kind !== boardKind(getQuality(), preferred)) return;
     let cancelled = false;
+    let cleanup: void | (() => void);
     setStatus("loading");
     const mount = async () => {
       // Both boards use the same fonts. Start them before the synchronous WebGL probe.
@@ -165,7 +167,7 @@ export function BoardView({
         scene.onNudge = () => nudge();
       }
       sceneRef.current = scene;
-      ready(scene);
+      cleanup = ready(scene);
       // Keep the loader until the shaders have compiled and the board is drawn.
       await scene.firstFrame;
       if (!cancelled) setStatus("ready");
@@ -177,8 +179,12 @@ export function BoardView({
     });
     return () => {
       cancelled = true;
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
+      try {
+        if (typeof cleanup === "function") cleanup();
+      } finally {
+        sceneRef.current?.dispose();
+        sceneRef.current = null;
+      }
     };
   }, [variant, kind, game, preferred, onLoad3d]);
 
