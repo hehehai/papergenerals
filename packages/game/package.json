@@ -15,7 +15,7 @@
   },
   "scripts": {
     "test": "vp test run",
-    "check-types": "tsgo --noEmit",
+    "check-types": "tsc --noEmit",
     "selfplay": "tsx scripts/selfplay.ts",
     "chess-selfplay": "tsx scripts/chess-selfplay.ts"
   },
