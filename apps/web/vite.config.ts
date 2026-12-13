@@ -51,6 +51,52 @@ export default defineConfig({
                   name: "query",
                   test: /[\\/]@tanstack[\\/]react-query[\\/].*[\\/]use(Base)?Query\.js$/,
                 },
+                // Dependencies of the shared header (including the Intlayer
+                // loader, not its per-language files). Keep the header's
+                // dynamic imports, routes and their loaders separate.
+                {
+                  name: "site-chrome",
+                  test: /[\\/](locale-switcher|pg-avatar|logo)\.tsx$|[\\/]use-media-query\.ts$|[\\/]site-layout\.mjs$/,
+                },
+                {
+                  name: "base-controls",
+                  test: /[\\/]@base-ui[\\/].*[\\/](composite|useCompositeItem|useCompositeListItem|useControlled|DirectionContext|isElementDisabled)\.mjs$/,
+                },
+                // Only merge these small shared modules. Following their
+                // dependencies would also move the canvas, fonts and glyphs,
+                // making e.g. a 2D board download 3D cutouts or a rules page
+                // download the game controls. Leave both renderers, workers
+                // and optional character sets to their own dynamic imports.
+                {
+                  name: "guest",
+                  test: /[\\/]game[\\/](guest|my-game-hint)\.ts$|[\\/]common[\\/]src[\\/]nickname\.ts$/,
+                  includeDependenciesRecursively: false,
+                },
+                {
+                  name: "variant-icons",
+                  test: /[\\/]common[\\/](chess-glyph-icon|shogi-piece-icon)\.tsx$/,
+                  includeDependenciesRecursively: false,
+                },
+                {
+                  name: "board-controls",
+                  test: /[\\/]game[\\/](use-board-quality|quality|view-framing|webgl-support|tween-queue|scene-loop)\.ts$/,
+                  includeDependenciesRecursively: false,
+                },
+                {
+                  name: "board-art",
+                  test: /[\\/]game[\\/]art[\\/](pieces|pencil|doodles)\.ts$/,
+                  includeDependenciesRecursively: false,
+                },
+                {
+                  name: "default-set",
+                  test: /[\\/]game[\\/]sets[\\/](index|forest|cutout)\.ts$/,
+                  includeDependenciesRecursively: false,
+                },
+                {
+                  name: "custom-cutouts",
+                  test: /[\\/]game[\\/](sketch-cutout|paper-cutout|draw-strokes|image-assets)\.ts$/,
+                  includeDependenciesRecursively: false,
+                },
               ],
             },
           },
