@@ -1,50 +1,26 @@
 /**
- * GameRoom: one Durable Object per room (Cloudflare). It seats players,
- * checks every move with the game rules, runs the clocks and chat, and
- * talks to clients over WebSockets (hibernation: keep-alive pings are
- * answered by the runtime) or the HTTP polling fallback. One alarm drives
- * clocks, reconnect deadlines, poller sweeps and the idle TTL.
- *
- * Its parts: the stored record and its rules (room-data.ts), who may come
- * in — watch links, the spectator cap, kicks, cool-downs (room-access.ts),
- * the per-connection limits (room-limits.ts), the polling clients
- * (room-pollers.ts), presence, views and broadcasts (room-audience.ts),
- * the D1 writes (room-records.ts), the 「每人最多 3 个
- * 房间」 records (presence.ts → PlayerRooms).
+ * GameRoom: one Durable Object per room. WebSockets (runtime keep-alive)
+ * and HTTP polling share the same RoomMatch. One alarm drives the clocks,
+ * reconnect deadlines, poller sweeps and idle TTL.
  */
 import {
-  EMOTE_FALLBACK,
-  avatarOf,
-  publicPieceSet,
-  type ChatLine,
   type ClientMessage,
   clientMessageSchemaFor,
-  createGame,
   type CurrentGame,
-  type FinishedGame,
-  type EndReason,
-  finalOutcome,
-  gameFromMoves,
-  isVoidReason,
-  type GameResult,
-  QUICK_CHAT_FALLBACK,
   ROOM_POLL_TIMEOUT_MS,
   ROOM_PING,
   ROOM_PONG,
   type RoomDenial,
-  type RoomErrorCode,
   type RoomPollResponse,
   type RoomSettings,
   roomSettingsSchema,
   type ServerMessage,
-  type Side,
   normalizeRoomSettings,
   other,
   type Variant,
-  type VariantGame,
+  variantOf,
 } from "@papergenerals/game";
 import { DurableObject } from "cloudflare:workers";
-import { filterChat } from "./chat-filter";
 import { closeDenied, deniedJson, deniedSocket } from "./denied";
 import {
   decodeIdentity,
@@ -60,14 +36,7 @@ import {
   removed,
   written,
 } from "./live-games";
-import {
-  claimGame,
-  enterRoom,
-  gameElsewhere,
-  leaveRoom,
-  releaseGame,
-  stopHosting,
-} from "./presence";
+import { enterRoom, leaveRoom, releaseGame, stopHosting } from "./presence";
 import {
   type Admission,
   admit,
@@ -93,46 +62,25 @@ import {
   SlidingWindow,
 } from "./room-limits";
 import { POLL_PERSIST_GAP_MS, RoomPollers } from "./room-pollers";
+import { removeLiveGame, syncOpenRoom, writeLiveGame } from "./room-records";
 import {
-  recordGame,
-  removeLiveGame,
-  syncOpenRoom,
-  writeLiveGame,
-} from "./room-records";
-import {
-  appendChat,
-  awayInfo,
-  deadlineOutcome,
-  endableBy,
-  flaggedSide,
   freshRoom,
   markAway,
   nextAlarmAt,
   type RoomData,
   ROOM_TTL_MS,
-  SEAT_FREE_AFTER_MS,
-  type Seat,
-  seatFor,
   sideOf,
-  sitDown,
-  startGame,
-  startRematch,
 } from "./room-data";
-
-/** Where a reply goes: a WebSocket, or the body of an HTTP (polling) response. */
-interface Conn {
-  send(msg: ServerMessage): void;
-}
+import { type Conn, RoomMatch } from "./room-match";
 
 export { EMOTE_FLUSH_MS } from "./room-audience";
 export const ROOM_HEADER = "x-pg-room";
 
 export class GameRoom extends DurableObject<Env> {
-  private data: RoomData | null = null;
-  private game: VariantGame = createGame();
+  private readonly match: RoomMatch;
   /** Polling clients (compatibility mode). */
-  private pollers: RoomPollers;
-  private audience: RoomAudience;
+  private readonly pollers: RoomPollers;
+  private readonly audience: RoomAudience;
   /** Per-connection message limits (socket cid / `poll:<id>`); reset by hibernation. */
   private limiters = new Map<string, ConnectionLimiter>();
   /** The host's 「请出房间」 a minute. */
@@ -148,6 +96,11 @@ export class GameRoom extends DurableObject<Env> {
     super(ctx, env);
     this.pollers = new RoomPollers(ctx.storage);
     this.audience = new RoomAudience(ctx, this.pollers);
+    this.match = new RoomMatch(env, this.audience, {
+      save: () => this.save(),
+      scheduleAlarm: () => this.scheduleAlarm(),
+      kick: (conn, identity, key) => this.kick(conn, identity, key),
+    });
     // Keep-alive pings are answered by the runtime without waking the room.
     ctx.setWebSocketAutoResponse(
       new WebSocketRequestResponsePair(ROOM_PING, ROOM_PONG)
@@ -162,16 +115,18 @@ export class GameRoom extends DurableObject<Env> {
           stored.keySalt = newKeySalt();
           await ctx.storage.put("room", stored);
         }
-        this.game = gameFromMoves(stored.settings.variant, stored.moves);
+        this.match.reset(stored);
       }
-      this.data = stored;
       await this.pollers.load();
     });
   }
 
-  /** 棋种 of this room (before init: xiangqi). */
-  private get variant(): Variant {
-    return this.data?.settings.variant ?? "xiangqi";
+  private get data() {
+    return this.match.data;
+  }
+
+  private get game() {
+    return this.match.game;
   }
 
   // ------------------------------------------------------------ RPC (from the Worker / API)
@@ -180,8 +135,9 @@ export class GameRoom extends DurableObject<Env> {
   async init(code: string, settings: RoomSettings, host: Identity) {
     if (this.data && (this.data.status !== "waiting" || this.data.moves.length))
       throw new Error("room_in_use");
-    this.data = freshRoom(code, roomSettingsSchema.parse(settings), host.id);
-    this.game = createGame(this.data.settings.variant);
+    this.match.reset(
+      freshRoom(code, roomSettingsSchema.parse(settings), host.id)
+    );
     await this.save();
     await this.scheduleAlarm();
     return { code };
@@ -230,27 +186,7 @@ export class GameRoom extends DurableObject<Env> {
 
   /** The home page's 「你还有一局在下」 (G1): my game here, or null. No ids. */
   async gameFor(id: string): Promise<CurrentGame | null> {
-    const d = this.data;
-    const side = sideOf(this.data, id);
-    if (!d || d.status !== "playing" || !side) return null;
-    const foe = d.seats[other(side)];
-    const away = awayInfo(d);
-    const me = away[side];
-    const them = away[other(side)];
-    return {
-      code: d.code,
-      variant: d.settings.variant,
-      ply: this.game.moves.length,
-      side,
-      opponent: foe
-        ? { name: foe.name, avatar: avatarOf(foe), guest: foe.guest }
-        : null,
-      timeControl: d.settings.timeControl ?? null,
-      ...(me || them
-        ? { away: { ...(me ? { me } : {}), ...(them ? { foe: them } : {}) } }
-        : {}),
-      serverTime: Date.now(),
-    };
+    return this.match.gameFor(id);
   }
 
   // ------------------------------------------------------------ WebSocket / HTTP
@@ -287,11 +223,8 @@ export class GameRoom extends DurableObject<Env> {
           { status: 404 }
         );
       // Opening an unknown code creates a private friendly room hosted by the visitor.
-      this.data = freshRoom(
-        code,
-        roomSettingsSchema.parse({ listed: false }),
-        identity.id
-      );
+      const settings = roomSettingsSchema.parse({ listed: false });
+      this.match.reset(freshRoom(code, settings, identity.id));
       await this.save();
       await this.scheduleAlarm();
     }
@@ -311,21 +244,21 @@ export class GameRoom extends DurableObject<Env> {
       ...(device ? { device } : {}),
     } satisfies Attachment);
 
-    const back = this.awayNow(identity.id);
-    const seated = await this.seat(identity, watch);
+    const back = this.match.awayNow(identity.id);
+    const seated = await this.match.seat(identity, watch);
     // Back after a deadline passed while the other one was away too (G1).
-    if (this.data.status === "playing") await this.checkDeadlines();
+    if (this.data?.status === "playing") await this.match.checkDeadlines();
     await this.save();
+    const d = this.data!;
     send(server, {
       t: "state",
-      state: this.audience.stateFor(this.data, this.game, identity.id),
+      state: this.audience.stateFor(d, this.game, identity.id),
     });
-    if (back && this.data.status === "playing")
-      send(server, { t: "welcome_back" });
-    const log = chatFor(this.data, identity.id);
+    if (back && d.status === "playing") send(server, { t: "welcome_back" });
+    const log = chatFor(d, identity.id);
     if (log.length) send(server, { t: "chat_log", lines: log });
-    this.audience.announce(this.data, this.game, seated, server);
-    if (this.data.status === "playing") await this.scheduleAlarm();
+    this.audience.announce(d, this.game, seated, server);
+    if (d.status === "playing") await this.scheduleAlarm();
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -342,7 +275,7 @@ export class GameRoom extends DurableObject<Env> {
       att.cid ?? att.identity.id,
       text
     );
-    if (msg) await this.handleMessage(conn, att.identity, msg);
+    if (msg) await this.match.handleMessage(conn, att.identity, msg);
   }
 
   /**
@@ -362,16 +295,16 @@ export class GameRoom extends DurableObject<Env> {
       limiter = new ConnectionLimiter(now);
       this.limiters.set(limiterKey, limiter);
     }
-    const msg = parseClientMessage(this.variant, text);
+    const msg = parseClientMessage(variantOf(this.data?.settings), text);
     if (msg) {
       const kind = messageKind(msg);
       if (limiter.allow(kind, now)) return msg;
       if (kind === "chat")
-        this.reject(conn, "rate_limited", "说话太快啦，歇一会儿再发吧");
+        this.match.reject(conn, "rate_limited", "说话太快啦，歇一会儿再发吧");
       else if (kind === "emote")
-        this.reject(conn, "emote_too_fast", "贴图发得太快啦，3 秒一个");
-      else this.reject(conn, "too_fast", "操作太快啦，慢一点");
-    } else this.reject(conn, "bad_message", "无法识别的消息");
+        this.match.reject(conn, "emote_too_fast", "贴图发得太快啦，3 秒一个");
+      else this.match.reject(conn, "too_fast", "操作太快啦，慢一点");
+    } else this.match.reject(conn, "bad_message", "无法识别的消息");
     if (limiter.refused(now)) await this.coolDown(identity);
     return null;
   }
@@ -418,9 +351,9 @@ export class GameRoom extends DurableObject<Env> {
     if (device) this.audience.pollDevices.set(identity.id, device);
     const prev = this.pollers.seen(identity, now, ip);
     if (!prev) {
-      const back = this.awayNow(identity.id);
-      const seated = await this.seat(identity, watch);
-      if (this.data!.status === "playing") await this.checkDeadlines();
+      const back = this.match.awayNow(identity.id);
+      const seated = await this.match.seat(identity, watch);
+      if (this.data!.status === "playing") await this.match.checkDeadlines();
       if (back && this.data!.status === "playing")
         messages.push({ t: "welcome_back" });
       await this.save();
@@ -455,7 +388,8 @@ export class GameRoom extends DurableObject<Env> {
       `poll:${identity.id}`,
       await request.text()
     );
-    if (msg && msg.t !== "ping") await this.handleMessage(conn, identity, msg);
+    if (msg && msg.t !== "ping")
+      await this.match.handleMessage(conn, identity, msg);
     // Cut off (cool-down) by this message.
     if (!this.pollers.get(identity.id)) {
       const ban = liveBans(this.data!).find((b) => b.id === identity.id);
@@ -506,202 +440,6 @@ export class GameRoom extends DurableObject<Env> {
       );
   }
 
-  // ------------------------------------------------------------ client messages
-
-  private async handleMessage(
-    conn: Conn,
-    identity: Identity,
-    msg: ClientMessage
-  ) {
-    if (msg.t === "ping") {
-      conn.send({ t: "pong", at: msg.at ?? 0, serverTime: Date.now() });
-      return;
-    }
-    const d = this.data;
-    if (!d) return;
-    const side = sideOf(this.data, identity.id);
-
-    switch (msg.t) {
-      case "move": {
-        if (!side || d.status !== "playing")
-          return this.reject(conn, "not_playing", "现在不能走棋");
-        if (msg.ply !== this.game.moves.length)
-          return this.reject(conn, "stale", "棋局已更新", identity);
-        const now = Date.now();
-        if (d.clocks && this.flagged(now)) {
-          await this.checkDeadlines();
-          return;
-        }
-        const move = {
-          from: msg.from,
-          to: msg.to,
-          ...(msg.promotion ? { promotion: msg.promotion } : {}),
-          ...(msg.promote ? { promote: true } : {}),
-          ...(msg.drop ? { drop: msg.drop } : {}),
-        };
-        const res = this.game.play(move, side);
-        if (!res.ok)
-          return this.reject(conn, res.error, "这步棋不合规则", identity);
-        d.moves.push(move);
-        d.drawOffer = null;
-        d.turnSince = now;
-        if (d.clocks && d.settings.timeControl) {
-          d.clocks[side] -= now - (d.clocks.since ?? now);
-          d.clocks[side] += d.settings.timeControl.incrementMs;
-          d.clocks.since = now;
-        }
-        this.audience.broadcast({
-          t: "moved",
-          move: res.record,
-          ply: this.game.moves.length,
-          clocks: d.clocks,
-          serverTime: now,
-        });
-        if (this.game.over)
-          await this.end(this.game.result!, this.game.reason!);
-        else {
-          await this.save();
-          await this.scheduleAlarm();
-        }
-        return;
-      }
-      case "resign":
-        if (side && d.status === "playing")
-          await this.end(other(side), "resign");
-        return;
-      case "end_game": {
-        // 「不等了，结束对局」: the other player has been away long enough,
-        // or (untimed) has not moved for 10 minutes (G1 phase 3).
-        const ending = side ? endableBy(d, side, this.game.turn) : null;
-        if (!ending)
-          return this.reject(
-            conn,
-            "cannot_end",
-            "现在还不能结束对局",
-            identity
-          );
-        await this.end(other(ending.loser), ending.reason);
-        return;
-      }
-      case "draw_offer":
-        if (!side || d.status !== "playing" || d.drawOffer) return;
-        d.drawOffer = side;
-        await this.save();
-        this.audience.broadcast({ t: "draw_offer", from: side });
-        return;
-      case "draw_answer":
-        if (!side || d.status !== "playing" || d.drawOffer !== other(side))
-          return;
-        if (msg.accept) await this.end("draw", "agreement");
-        else {
-          d.drawOffer = null;
-          await this.save();
-          this.audience.broadcast({ t: "draw_declined", by: side });
-        }
-        return;
-      case "rematch": {
-        if (!side || d.status !== "ended") return;
-        d.rematch[side] = true;
-        // (Re-checked after the claim: a second 「再来一局」 may have
-        // started it meanwhile — never twice.)
-        if (
-          d.rematch.r &&
-          d.rematch.b &&
-          (await this.claimSeats(true)) &&
-          d.status === "ended"
-        )
-          this.startRound(true);
-        await this.save();
-        this.audience.broadcastState(d, this.game);
-        return;
-      }
-      case "emote":
-      case "chat":
-      case "quick": {
-        // Stickers and quick phrases keep their Chinese text for older clients.
-        let text: string;
-        let masked = false;
-        if (msg.t === "emote") {
-          if (!side && d.settings.allowEmotes === false)
-            return this.reject(conn, "not_allowed", "这个房间观众不能发贴图");
-          if (!msg.chat) {
-            // A reaction over my avatar on the bench: spectators only.
-            if (side)
-              return this.reject(conn, "not_allowed", "棋手在聊天里发贴图");
-            return this.audience.queueReaction(keyOf(d, identity.id), msg.id);
-          }
-          text = `[${EMOTE_FALLBACK[msg.id]}]`;
-        } else if (msg.t === "quick") text = QUICK_CHAT_FALLBACK[msg.id];
-        else {
-          const checked = await filterChat(this.env.DB, msg.text);
-          if (!checked.ok)
-            return this.reject(
-              conn,
-              "chat_refused",
-              "不能发网址、联系方式或广告哦"
-            );
-          text = checked.text;
-          masked = checked.masked;
-        }
-        const line: ChatLine = {
-          from: side,
-          name: identity.name,
-          ...(side ? {} : { channel: "audience" as const }),
-          key: keyOf(d, identity.id),
-          text,
-          ...(msg.t === "quick" ? { quick: msg.id } : {}),
-          ...(msg.t === "emote" ? { emote: msg.id } : {}),
-          ...(masked ? { masked: true as const } : {}),
-          at: Date.now(),
-        };
-        d.chat = appendChat(d.chat, line);
-        await this.save();
-        this.audience.broadcastChat(d, line);
-        return;
-      }
-      case "sit": {
-        if (side) return;
-        if (await this.busyElsewhere(identity.id))
-          return this.reject(
-            conn,
-            "playing_elsewhere",
-            "你还有一局没下完，下完再来坐吧",
-            identity
-          );
-        const free = this.audience.vacant(d);
-        if (!free.length)
-          return this.reject(conn, "not_allowed", "现在没有空座");
-        if (d.status === "waiting") {
-          if (await this.seat(identity)) {
-            await this.save();
-            this.audience.broadcastState(d, this.game);
-            if (this.data!.status === "playing") await this.scheduleAlarm();
-          }
-          return;
-        }
-        sitDown(d, free[0]!, { ...identity, avatar: avatarOf(identity) });
-        this.audience.notePlayers(d);
-        await this.save();
-        this.audience.broadcastState(d, this.game);
-        return;
-      }
-      case "kick":
-        return this.kick(conn, identity, msg.key);
-      case "designs":
-        if (!side) return;
-        if (!d.settings.allowCustomPieces)
-          return this.reject(conn, "custom_disabled", "这个房间只允许经典棋子");
-        d.designs[side] = publicPieceSet(msg.designs);
-        await this.save();
-        this.audience.broadcast({
-          t: "designs",
-          side,
-          designs: d.designs[side],
-        });
-        return;
-    }
-  }
-
   async webSocketClose(ws: WebSocket) {
     const { identity, cid } = ws.deserializeAttachment() as Attachment;
     if (cid) this.limiters.delete(cid);
@@ -722,8 +460,8 @@ export class GameRoom extends DurableObject<Env> {
     if (!d) return;
     await this.sweepPollers();
     await this.reconcilePresence();
-    if (d.status === "playing") await this.checkDeadlines();
-    else if (d.status === "ended") await this.tellVacancy();
+    if (d.status === "playing") await this.match.checkDeadlines();
+    else if (d.status === "ended") await this.match.tellVacancy();
     // 「正在对局」: a write that waited for its turn (or a refresh). Not
     // stored here (a row write per alarm): the next save keeps it, and a
     // room that forgot it just writes its D1 row once more.
@@ -735,8 +473,10 @@ export class GameRoom extends DurableObject<Env> {
         await this.syncLive(true);
         await this.ctx.storage.deleteAll();
         this.alarmAt = null;
-        this.data = null;
-        this.game = createGame();
+        this.match.reset(null);
+        this.limiters.clear();
+        this.audience.pollDevices.clear();
+        this.audience.elsewhere.clear();
         this.pollers.clear();
         return;
       }
@@ -744,96 +484,6 @@ export class GameRoom extends DurableObject<Env> {
       await this.save();
     }
     await this.scheduleAlarm();
-  }
-
-  // ------------------------------------------------------------ seating
-
-  /**
-   * Seat the visitor if possible (never with the watch link). Returns
-   * whether the seats changed (then everyone gets the full state).
-   */
-  private async seat(identity: Identity, watch = false): Promise<boolean> {
-    const d = this.data!;
-    // Never trust what is stored or forwarded: re-validate the avatar.
-    const seat: Seat = { ...identity, avatar: avatarOf(identity) };
-    const existing = sideOf(this.data, identity.id);
-    if (existing) {
-      d.awayDeadline[existing] = null;
-      if (d.leftAt) delete d.leftAt[existing];
-      this.audience.notePlayers(d);
-      // Rejoining after changing the nickname / avatar: show the new ones.
-      const old = d.seats[existing]!;
-      if (
-        old.name !== seat.name ||
-        JSON.stringify(old.avatar) !== JSON.stringify(seat.avatar)
-      ) {
-        d.seats[existing] = { ...old, name: seat.name, avatar: seat.avatar };
-        return true;
-      }
-      return false;
-    }
-    if (watch) return false;
-    // Playing in another room: watch only (「一次只下一盘」, G1).
-    if (await this.busyElsewhere(identity.id)) return false;
-    const side = seatFor(d, identity.id);
-    if (!side) return false;
-    d.seats[side] = seat;
-    this.audience.notePlayers(d);
-    if (
-      d.seats.r &&
-      d.seats.b &&
-      (await this.claimSeats()) &&
-      d.status === "waiting"
-    ) {
-      this.startRound();
-      // No longer one of the host's waiting rooms.
-      if (d.hostId) await stopHosting(this.env, d.hostId, d.code);
-    }
-    return true;
-  }
-
-  /**
-   * Known to play in another room (G1): asked again before refusing a seat
-   * — the game there may be over by now (「认输那一盘，来这里」).
-   */
-  private async busyElsewhere(id: string): Promise<boolean> {
-    if (!this.audience.elsewhere.has(id)) return false;
-    const code = await gameElsewhere(this.env, id, this.data!.code);
-    if (code) this.audience.elsewhere.set(id, code);
-    else this.audience.elsewhere.delete(id);
-    return !!code;
-  }
-
-  /**
-   * 「一次只下一盘」 (G1): both players' PlayerRooms take this game before it
-   * starts. Someone playing elsewhere meanwhile: no game — before the
-   * first game they get up (and watch), before a rematch their 「再来一局」
-   * is withdrawn; the other one's claim is given back. Fails open.
-   */
-  private async claimSeats(rematch = false): Promise<boolean> {
-    const d = this.data!;
-    const seats = (["r", "b"] as const).map((side) => ({
-      side,
-      seat: d.seats[side]!,
-    }));
-    const results = await Promise.all(
-      seats.map(({ seat }) => claimGame(this.env, seat.id, d.code))
-    );
-    if (results.every((r) => r.ok)) {
-      for (const { seat } of seats) this.audience.elsewhere.delete(seat.id);
-      return true;
-    }
-    for (const [i, { side, seat }] of seats.entries()) {
-      const r = results[i]!;
-      if (r.ok) {
-        await releaseGame(this.env, seat.id, d.code, null);
-        continue;
-      }
-      this.audience.elsewhere.set(seat.id, r.code);
-      if (rematch) d.rematch[side] = false;
-      else d.seats[side] = null;
-    }
-    return false;
   }
 
   // ------------------------------------------------------------ who may come in
@@ -929,9 +579,9 @@ export class GameRoom extends DurableObject<Env> {
     );
     if (!target) return; // already gone
     if (kickRefusal(d, identity.id, target.id))
-      return this.reject(conn, "not_allowed", "只有房主能请观众离开");
+      return this.match.reject(conn, "not_allowed", "只有房主能请观众离开");
     if (!this.kicks.allow())
-      return this.reject(conn, "too_fast", "操作太快啦，慢一点");
+      return this.match.reject(conn, "too_fast", "操作太快啦，慢一点");
     d.bans = [
       ...liveBans(d),
       kickBan(d, target.id, this.audience.ipsOf(target.id)),
@@ -965,21 +615,12 @@ export class GameRoom extends DurableObject<Env> {
     code: string
   ): Promise<Response> {
     const d = this.data;
-    const side = sideOf(this.data, identity.id);
+    const side = sideOf(d, identity.id);
     if (d && side && d.status === "playing")
-      await this.end(other(side), "resign");
+      await this.match.end(other(side), "resign");
     // Not (or no longer) their game here: clear a stale entry anyway.
     else await releaseGame(this.env, identity.id, code, null);
     return new Response(null, { status: 204 });
-  }
-
-  private startRound(rematch = false) {
-    const d = this.data!;
-    this.game = createGame(d.settings.variant);
-    if (rematch) startRematch(d);
-    else startGame(d);
-    this.audience.notePlayers(d);
-    if (rematch) void this.scheduleAlarm();
   }
 
   /**
@@ -990,7 +631,7 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     if (!d) return;
     if (this.audience.isHere(identity.id, ws)) return;
-    const side = sideOf(this.data, identity.id);
+    const side = sideOf(d, identity.id);
     let seatsChanged = false;
     if (side && d.status === "playing") {
       markAway(d, side, Math.min(at, Date.now()));
@@ -1015,32 +656,6 @@ export class GameRoom extends DurableObject<Env> {
       this.audience.announce(this.data, this.game, seatsChanged, ws);
   }
 
-  // ------------------------------------------------------------ clocks & deadlines
-
-  private flagged(now: number): Side | null {
-    return flaggedSide(this.data?.clocks, this.game.turn, now);
-  }
-
-  /** Flags and leave deadlines, decided in a fixed order (room-data `deadlineOutcome`). */
-  private async checkDeadlines() {
-    const d = this.data!;
-    const now = Date.now();
-    const outcome = deadlineOutcome(d, this.flagged(now), now);
-    if (!outcome) return;
-    if (outcome.kind === "end") return this.end(outcome.result, outcome.reason);
-    if (outcome.kind === "idle") {
-      // Nobody moved for a day: void, and no longer listed (room-data idleVoidAt).
-      d.idleVoided = true;
-      return this.end("draw", "aborted");
-    }
-    const flag = outcome.side;
-    d.clocks![flag] = 0;
-    d.clocks!.since = now;
-    // The variant decides (chess: out of time against a bare king draws).
-    this.game.timeout(flag);
-    return this.end(this.game.result ?? other(flag), "timeout");
-  }
-
   /** Arm the one alarm for the earliest thing due (see `alarm`). */
   private async scheduleAlarm() {
     const d = this.data;
@@ -1062,122 +677,6 @@ export class GameRoom extends DurableObject<Env> {
     this.alarmAt = at;
     this.alarmWrites++;
     await this.ctx.storage.setAlarm(at);
-  }
-
-  // ------------------------------------------------------------ ending
-
-  private async end(asEnded: GameResult, endedBy: EndReason) {
-    const d = this.data!;
-    if (d.status !== "playing") return;
-    const now = Date.now();
-    // Before both moved: void, whatever ended it (B3).
-    const { result, reason } = finalOutcome(
-      asEnded,
-      endedBy,
-      this.game.moves.length
-    );
-    if (d.clocks?.since != null) {
-      d.clocks[this.game.turn] = Math.max(
-        0,
-        d.clocks[this.game.turn] - (now - d.clocks.since)
-      );
-      d.clocks.since = null;
-    }
-    d.status = "ended";
-    d.result = result;
-    d.reason = reason;
-    d.drawOffer = null;
-    d.awayDeadline = { r: null, b: null };
-    d.expiresAt = now + ROOM_TTL_MS;
-    delete d.counted;
-    try {
-      const counted = await recordGame(this.env.DB, d, result, reason, now);
-      if (counted) d.counted = counted;
-    } catch (error) {
-      console.error("Failed to record game", error);
-    }
-    await this.save();
-    await this.releasePlayers(result, reason, now);
-    this.audience.broadcast({ t: "ended", result, reason });
-    this.audience.broadcastState(d, this.game);
-    this.audience.revealChat(d);
-    await this.scheduleAlarm();
-  }
-
-  /**
-   * The game is over: both players are free for another (「一次只下一盘」);
-   * one who was not here gets the result on the home page later (§3.D).
-   */
-  private async releasePlayers(
-    result: GameResult,
-    reason: EndReason,
-    endedAt: number
-  ) {
-    const d = this.data!;
-    await Promise.all(
-      (["r", "b"] as const).map((side) => {
-        const seat = d.seats[side];
-        if (!seat) return undefined;
-        const foe = d.seats[other(side)];
-        const last: FinishedGame | null = this.audience.isHere(seat.id)
-          ? null
-          : {
-              code: d.code,
-              variant: d.settings.variant,
-              outcome: isVoidReason(reason)
-                ? "void"
-                : result === "draw"
-                  ? "draw"
-                  : result === side
-                    ? "win"
-                    : "loss",
-              ...(d.counted ? { counted: d.counted.counted[side] } : {}),
-              reason,
-              opponent: foe?.name ?? "",
-              ply: this.game.moves.length,
-              endedAt,
-            };
-        return releaseGame(this.env, seat.id, d.code, last);
-      })
-    );
-  }
-
-  /**
-   * A player's seat has just become vacant (they left after the game):
-   * the full state, so spectators see 「坐下来下一盘」.
-   */
-  private async tellVacancy() {
-    const d = this.data!;
-    const now = Date.now();
-    const due = Object.values(d.leftAt ?? {})
-      .map((t) => t + SEAT_FREE_AFTER_MS)
-      .filter((t) => t <= now);
-    if (!due.length || Math.max(...due) <= (d.vacancyToldAt ?? 0)) return;
-    d.vacancyToldAt = now;
-    await this.save();
-    this.audience.broadcastState(d, this.game);
-  }
-
-  /** A seated player away from the live game (coming back now: 欢迎回来). */
-  private awayNow(id: string) {
-    const d = this.data;
-    const side = sideOf(this.data, id);
-    return !!d && !!side && d.status === "playing" && !!d.awayDeadline[side];
-  }
-
-  private reject(
-    conn: Conn,
-    code: RoomErrorCode,
-    message: string,
-    identity?: Identity
-  ) {
-    conn.send({ t: "error", code, message });
-    // Resync the client so it can recover from optimistic updates.
-    if (identity)
-      conn.send({
-        t: "state",
-        state: this.audience.stateFor(this.data!, this.game, identity.id),
-      });
   }
 
   private async save() {
