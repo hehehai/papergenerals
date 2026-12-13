@@ -4,139 +4,57 @@
  *
  * Built from the same dictionaries as the pages (home facts, page
  * summaries, the rules, the FAQ, the about page's facts), so they never say
- * anything the site doesn't. One file for both languages: English first,
- * then 中文 — assistants fetch /llms.txt at the site root only, and one
+ * anything the site doesn't. The index lists English, 中文 and 日本語; the full
+ * articles are in English and 中文 — assistants fetch /llms.txt at the site root only, and one
  * file keeps the two languages' facts together. See docs/SEO.md.
  */
-import { site } from "@papergenerals/common";
-import { boardFromFen, notation, wxfNotation } from "@papergenerals/game";
 import { getIntlayer } from "intlayer";
-import { plainText } from "@/content/markup";
-import { CHESS_MATES, STALEMATE_PUZZLE } from "@/content/checkmates/chess";
-import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
-import { FAMOUS_GAMES, gamePath } from "@/content/games";
-import { gameLabels } from "@/content/games/labels";
-import { PAPERS, PRINTABLES, pdfPath } from "@/content/printables";
-import { ITALIAN_LINE } from "@/content/openings/chess";
-import {
-  FORK_PUZZLES,
-  TACTIC_IDS,
-  TACTIC_PUZZLES,
-} from "@/content/tactics/chess";
 import { type AppLocale, absoluteUrl } from "@/lib/i18n";
+import { site } from "@papergenerals/common";
 import { pageLocales, SEO_PAGES } from "@/lib/seo-pages";
-import { quickText } from "./llms-quick";
-import { thirdBatchCFull, thirdBatchCLinks } from "./llms-third-c";
-import { fourthBatchAFull, fourthBatchALinks } from "./llms-fourth-a";
-import { fourthBatchBFull, fourthBatchBLinks } from "./llms-fourth-b";
-import { fourthBatchCFull, fourthBatchCLinks } from "./llms-fourth-c";
-import { historyChessFull, historyChessLinks } from "./llms-history-chess";
-import { italianGameFull, italianGameLinks } from "./llms-italian-game";
+import { gamePath } from "@/content/games";
 import {
-  historyXiangqiFull,
-  historyXiangqiLinks,
-} from "./llms-history-xiangqi";
-import { strategyFull, strategyLinks } from "./llms-strategy";
-import {
-  openingsXiangqiFull,
-  openingsXiangqiLinks,
-} from "./llms-openings-xiangqi";
-import { wcc2026Full, wcc2026Links } from "./llms-wcc-2026";
-import {
-  chessProdigiesFull,
   chessProdigiesLinks,
+  chessProdigiesFull,
 } from "./llms-chess-prodigies";
-import { juditPolgarFull, juditPolgarLinks } from "./llms-judit-polgar";
-import { paulMorphyFull, paulMorphyLinks } from "./llms-paul-morphy";
+import { historyChessLinks, historyChessFull } from "./llms-history-chess";
 import {
-  playersXiangqiFull,
+  historyXiangqiLinks,
+  historyXiangqiFull,
+} from "./llms-history-xiangqi";
+import { italianGameLinks, italianGameFull } from "./llms-italian-game";
+import { juditPolgarLinks, juditPolgarFull } from "./llms-judit-polgar";
+import { mikhailTalLinks, mikhailTalFull } from "./llms-mikhail-tal";
+import {
+  openingsXiangqiLinks,
+  openingsXiangqiFull,
+} from "./llms-openings-xiangqi";
+import { paulMorphyLinks, paulMorphyFull } from "./llms-paul-morphy";
+import {
   playersXiangqiLinks,
+  playersXiangqiFull,
 } from "./llms-players-xiangqi";
-import { mikhailTalFull, mikhailTalLinks } from "./llms-mikhail-tal";
-import { shogiGuidesFull, shogiGuidesLinks } from "./llms-shogi";
-
-const s = (v: unknown) => String(v);
-const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
-
-/** Keep dictionary keys literal for Intlayer. */
-function famousGames(locale: AppLocale) {
-  const GAME_WORDS = {
-    "opera-game": getIntlayer("game-opera-game-page", locale),
-    "juzhongmi-horse-sacrifice": getIntlayer(
-      "game-juzhongmi-horse-sacrifice-page",
-      locale
-    ),
-    "li-zhiping-vs-lu-qin": getIntlayer(
-      "game-li-zhiping-vs-lu-qin-page",
-      locale
-    ),
-    "dong-xubin-vs-xu-yinchuan": getIntlayer(
-      "game-dong-xubin-vs-xu-yinchuan-page",
-      locale
-    ),
-    "lasker-thomas": getIntlayer("game-lasker-thomas-page", locale),
-    "reti-tartakower": getIntlayer("game-reti-tartakower-page", locale),
-    "legal-trap": getIntlayer("game-legal-trap-page", locale),
-    "immortal-game": getIntlayer("game-immortal-game-page", locale),
-    "game-of-the-century": getIntlayer("game-game-of-the-century-page", locale),
-  };
-  return FAMOUS_GAMES.map((game) => {
-    const words = GAME_WORDS[game.slug as keyof typeof GAME_WORDS];
-    if (!words) throw new Error(`No dictionary for the game ${game.slug}`);
-    return { game, words };
-  });
-}
-
-const HEAD = {
-  en: getIntlayer("llms", "en"),
-  zh: getIntlayer("llms", "zh"),
-  ja: getIntlayer("llms", "ja"),
-};
-
-type Texts = ReturnType<typeof texts>;
-
-function texts(locale: AppLocale) {
-  return {
-    locale,
-    h: HEAD[locale],
-    home: getIntlayer("home-page", locale),
-    about: getIntlayer("about-page", locale),
-    faq: getIntlayer("faq-page", locale),
-    learn: getIntlayer("learn-page", locale),
-    rules: getIntlayer("learn-rules", locale),
-    intro: getIntlayer("page-intro", locale),
-    workshop: getIntlayer("workshop-page", locale),
-    ai: getIntlayer("ai-page", locale),
-    privacy: getIntlayer("privacy-page", locale),
-    terms: getIntlayer("terms-page", locale),
-    rulesXiangqi: getIntlayer("rules-xiangqi-page", locale),
-    rulesChess: getIntlayer("rules-chess-page", locale),
-    checkmates: getIntlayer("checkmates-xiangqi-page", locale),
-    vs: getIntlayer("xiangqi-vs-chess-page", locale),
-    games: getIntlayer("games-page", locale),
-    kids: getIntlayer("xiangqi-for-kids-page", locale),
-    parents: getIntlayer("for-parents-page", locale),
-    printables: getIntlayer("printables-page", locale),
-    lunar: getIntlayer("lunar-new-year-page", locale),
-    puzzles: getIntlayer("puzzles-page", locale),
-    press: getIntlayer("press-page", locale),
-    pieces: getIntlayer("pieces-page", locale),
-    chessMates: getIntlayer("checkmates-chess-page", locale),
-    scholars: getIntlayer("checkmates-scholars-mate-page", locale),
-    krk: getIntlayer("king-and-rook-page", locale),
-    tactics: getIntlayer("tactics-chess-page", locale),
-    fork: getIntlayer("tactics-fork-page", locale),
-    openings: getIntlayer("openings-chess-page", locale),
-  };
-}
+import { shogiGuidesLinks, shogiGuidesFull } from "./llms-shogi";
+import { strategyLinks, strategyFull } from "./llms-strategy";
+import { wcc2026Links, wcc2026Full } from "./llms-wcc-2026";
+import { articles } from "./llms-articles";
+import { families } from "./llms-families";
+import { famousGames, HEAD, type Texts, texts } from "./llms-words";
+import { referenceLinks, referenceFull } from "./llms-reference";
+import { ruleTopicsLinks, ruleTopicsFull } from "./llms-rule-topics";
+import { lineTacticsLinks } from "./llms-tactics";
+import {
+  piecesBenefitsLinks,
+  piecesBenefitsFull,
+} from "./llms-pieces-benefits";
 
 /** The link list of the key pages in one language. */
 function pageLinks(t: Texts): string[] {
   const { locale, h } = t;
-  const third = thirdBatchCLinks(locale);
-  const fourth = fourthBatchCLinks(locale);
+  const reference = referenceLinks(locale);
+  const pieces = piecesBenefitsLinks(locale);
   const line = (title: unknown, path: string, about: unknown) =>
-    `- [${s(title)}](${url(path, locale)}): ${s(about)}`;
+    `- [${title}](${absoluteUrl(path, locale)}): ${about}`;
   return [
     `## ${h.play}`,
     "",
@@ -184,10 +102,10 @@ function pageLinks(t: Texts): string[] {
     line(t.fork.title, "/tactics/chess/fork", t.fork.meta.description),
     line(t.openings.title, "/openings/chess", t.openings.meta.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
-    ...third.guides,
-    ...fourthBatchALinks(locale),
-    ...fourthBatchBLinks(locale),
-    ...fourth.guides,
+    ...reference.guides,
+    ...ruleTopicsLinks(locale),
+    ...lineTacticsLinks(locale),
+    ...pieces.guides,
     ...historyChessLinks(locale),
     ...historyXiangqiLinks(locale),
     ...strategyLinks(locale),
@@ -214,8 +132,8 @@ function pageLinks(t: Texts): string[] {
     line(t.parents.title, "/for-parents", t.parents.meta.description),
     line(t.printables.title, "/printables", t.printables.meta.description),
     line(t.lunar.title, "/lunar-new-year", t.lunar.meta.description),
-    ...third.families,
-    ...fourth.families,
+    ...reference.families,
+    ...pieces.families,
     "",
     `## ${h.about}`,
     "",
@@ -226,27 +144,24 @@ function pageLinks(t: Texts): string[] {
     line(t.privacy.title, "/privacy", t.privacy.meta.description),
     line(t.terms.title, "/terms", t.terms.meta.description),
     ...site.authorLinks.map(
-      (link) => `- [${link.name} ${link.handle}](${link.url}): ${s(h.madeBy)}`
+      (link) => `- [${link.name} ${link.handle}](${link.url}): ${h.madeBy}`
     ),
-    `- [${site.email}](mailto:${site.email}): ${s(h.email)}`,
+    `- [${site.email}](mailto:${site.email}): ${h.email}`,
   ];
 }
 
 function keyFacts(t: Texts): string[] {
   const { colon } = t.h;
-  return t.about.facts.rows.map(
-    (row) => `- ${s(row.label)}${colon}${s(row.value)}`
-  );
+  return t.about.facts.rows.map((row) => `- ${row.label}${colon}${row.value}`);
 }
 
-/** /llms.txt */
 /** Live Japanese pages only (`SEO_PAGES` with `ja: true`). */
 function jaPageLinks(t: Texts): string[] {
   const chessKids = getIntlayer("chess-for-kids-page", "ja");
   const benefits = getIntlayer("benefits-of-chess-page", "ja");
   const h = HEAD.ja;
   const line = (title: unknown, path: string, about: unknown) =>
-    `- [${s(title)}](${url(path, "ja")}): ${s(about)}`;
+    `- [${title}](${absoluteUrl(path, "ja")}): ${about}`;
   return [
     `### ${h.play}`,
     "",
@@ -309,7 +224,7 @@ function summary(): string {
   return [
     `# ${site.name} (${site.nameZh})`,
     "",
-    `> ${s(en.faq.groups[0]!.items[0]!.answer)}`,
+    `> ${en.faq.groups[0]!.items[0]!.answer}`,
     "",
     `${HEAD.en.facts}${HEAD.en.colon}`,
     "",
@@ -319,7 +234,7 @@ function summary(): string {
     "",
     `## ${HEAD.en.otherLang} · ${site.nameZh}`,
     "",
-    `> ${s(zh.faq.groups[0]!.items[0]!.answer)}`,
+    `> ${zh.faq.groups[0]!.items[0]!.answer}`,
     "",
     `${HEAD.zh.facts}${HEAD.zh.colon}`,
     "",
@@ -329,7 +244,7 @@ function summary(): string {
     "",
     `## 日本語 · ${site.nameJa}`,
     "",
-    `> ${s(ja.faq.groups[0]!.items[0]!.answer)}`,
+    `> ${ja.faq.groups[0]!.items[0]!.answer}`,
     "",
     `${HEAD.ja.facts}${HEAD.ja.colon}`,
     "",
@@ -357,17 +272,17 @@ function fullText(locale: AppLocale): string[] {
     },
     list: unknown[]
   ) => [
-    `### ${s(page.title)}`,
+    `### ${page.title}`,
     "",
-    s(page.lead),
+    String(page.lead),
     "",
-    ...list.map((p) => `- ${s(p)}`),
+    ...list.map((p) => `- ${p}`),
     "",
     // the page's own text (the same words as the page, in section order)
     ...(page.sections ?? []).flatMap((sec) => [
-      `#### ${s(sec.heading)}`,
+      `#### ${sec.heading}`,
       "",
-      ...sec.paragraphs.flatMap((p) => [s(p), ""]),
+      ...sec.paragraphs.flatMap((p) => [String(p), ""]),
     ]),
   ];
   const rules = (r: {
@@ -377,444 +292,83 @@ function fullText(locale: AppLocale): string[] {
     special: unknown;
     win: unknown;
   }) => [
-    `### ${s(r.name)}`,
+    `### ${r.name}`,
     "",
-    s(r.board),
+    String(r.board),
     "",
     `${h.pieces}${colon}`,
     "",
-    ...r.pieces.map((p) => `- ${s(p.name)}${colon}${s(p.move)}`),
+    ...r.pieces.map((p) => `- ${p.name}${colon}${p.move}`),
     "",
-    s(r.special),
+    String(r.special),
     "",
-    `${h.win}${colon}${s(r.win)}`,
+    `${h.win}${colon}${r.win}`,
     "",
   ];
   return [
-    `> ${s(t.faq.groups[0]!.items[0]!.answer)}`,
+    `> ${t.faq.groups[0]!.items[0]!.answer}`,
     "",
-    `## ${s(t.about.facts.title)}`,
+    `## ${t.about.facts.title}`,
     "",
     ...keyFacts(t),
     "",
     // 作者 (/about#maker): who, why, how it's made, how the chess is checked
-    `## ${s(t.about.maker.title)}`,
+    `## ${t.about.maker.title}`,
     "",
-    `${url("/about", locale)}#maker`,
+    `${absoluteUrl("/about", locale)}#maker`,
     "",
     ...[
       t.about.maker.who,
       t.about.maker.why,
       t.about.maker.how,
       t.about.maker.checks,
-    ].flatMap((p) => [s(p), ""]),
+    ].flatMap((p) => [String(p), ""]),
     `## ${h.howTo}`,
     "",
-    ...t.home.facts.items.map((i) => `- ${s(i.title)}${colon}${s(i.text)}`),
+    ...t.home.facts.items.map((i) => `- ${i.title}${colon}${i.text}`),
     "",
     ...intro(t.intro.ai, t.intro.ai.points),
-    `${url("/ai", locale)}`,
+    `${absoluteUrl("/ai", locale)}`,
     "",
     ...intro(t.intro.workshop, t.intro.workshop.points),
-    `${url("/workshop", locale)}`,
+    `${absoluteUrl("/workshop", locale)}`,
     "",
     `## ${h.courses}`,
     "",
     ...intro(t.intro.chess, t.intro.chess.outline),
-    `${url("/learn/chess", locale)}`,
+    `${absoluteUrl("/learn/chess", locale)}`,
     "",
     ...intro(t.intro.xiangqi, t.intro.xiangqi.outline),
-    `${url("/learn/xiangqi", locale)}`,
+    `${absoluteUrl("/learn/xiangqi", locale)}`,
     "",
     ...intro(t.intro.shogi, t.intro.shogi.outline),
-    `${url("/learn/shogi", locale)}`,
+    `${absoluteUrl("/learn/shogi", locale)}`,
     "",
     `## ${h.rules}`,
     "",
-    `${url("/learn", locale)}#rules`,
+    `${absoluteUrl("/learn", locale)}#rules`,
     "",
     ...rules(t.rules.chess),
     ...rules(t.rules.xiangqi),
     `## ${h.faq}`,
     "",
-    `${url("/faq", locale)}`,
+    `${absoluteUrl("/faq", locale)}`,
     "",
     ...t.faq.groups.flatMap((g) => [
-      `### ${s(g.title)}`,
+      `### ${g.title}`,
       "",
-      ...g.items.flatMap((i) => [`**${s(i.question)}**`, "", s(i.answer), ""]),
+      ...g.items.flatMap((i) => [
+        `**${i.question}**`,
+        "",
+        String(i.answer),
+        "",
+      ]),
     ]),
     `## ${h.articles}`,
     "",
     ...articles(t),
-  ];
-}
-
-/** Paragraphs of a content page without their markup. */
-const paras = (items: readonly unknown[]) =>
-  items.flatMap((p) => [plainText(s(p)), ""]);
-
-/** The content pages in full (rules, checkmates, comparison, famous games). */
-function articles(t: Texts): string[] {
-  const { locale, h } = t;
-  const colon = h.colon;
-  const page = (
-    title: unknown,
-    path: string,
-    lead: unknown,
-    sections: readonly {
-      heading: unknown;
-      paragraphs: readonly unknown[];
-    }[]
-  ) => [
-    `### ${s(title)}`,
-    "",
-    url(path, locale),
-    "",
-    plainText(s(lead)),
-    "",
-    ...sections.flatMap((sec) => [
-      `#### ${s(sec.heading)}`,
-      "",
-      ...paras(sec.paragraphs),
-    ]),
-  ];
-  // 棋子一览 (rules pages): one line per piece
-  const pieceTable = (p: {
-    heading: unknown;
-    columns: { count: unknown; move: unknown; capture: unknown };
-    rows: readonly {
-      count: string;
-      name: unknown;
-      move: unknown;
-      capture: unknown;
-    }[];
-  }) => [
-    `#### ${s(p.heading)}`,
-    "",
-    ...p.rows.map(
-      (r) =>
-        `- ${s(r.name)}${colon}${s(p.columns.count)} ${r.count}; ${s(p.columns.move)}${colon}${s(r.move)}; ${s(p.columns.capture)}${colon}${s(r.capture)}`
-    ),
-    "",
-  ];
-  const verdict = (v: { title: unknown; items: readonly unknown[] }) => [
-    `#### ${s(v.title)}`,
-    "",
-    ...v.items.map((i) => `- ${plainText(s(i))}`),
-    "",
-  ];
-  const c = t.checkmates;
-  const mates = XIANGQI_MATES.flatMap((m, i) => {
-    const p = c.patterns[i]!;
-    const { board } = boardFromFen(m.fen);
-    const answer =
-      locale === "en"
-        ? wxfNotation(board, m.solution)
-        : notation(board, m.solution);
-    return [
-      `#### ${i + 1}. ${s(p.name)} (${s(p.other)})`,
-      "",
-      ...paras(p.paragraphs),
-      `${s(c.mistakeLabel)}${colon}${plainText(s(p.mistake))}`,
-      "",
-      `${s(h.puzzle)}${colon}${s(c.prompt)} FEN: ${m.fen} · ${s(h.answer)}${colon}${answer}`,
-      "",
-    ];
-  });
-  const games = famousGames(locale).flatMap(({ game: g, words: o }) => {
-    const moves = gameLabels(g, locale)
-      .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m}` : m))
-      .join(" ");
-    return [
-      ...page(o.title, gamePath(g), o.lead, o.sections),
-      ...o.facts.rows.map((r) => `- ${s(r.label)}${colon}${s(r.value)}`),
-      "",
-      `#### ${s(h.moves)}`,
-      "",
-      moves,
-      "",
-      ...g.sources.map((src) => `- ${src.name}: ${src.url}`),
-      "",
-    ];
-  });
-  return [
-    ...page(
-      t.rulesXiangqi.title,
-      "/rules/xiangqi",
-      t.rulesXiangqi.lead,
-      t.rulesXiangqi.sections
-    ),
-    ...pieceTable(t.rulesXiangqi.pieces),
-    ...verdict(t.rulesXiangqi.verdict),
-    ...quickText(h.quick, t.rulesXiangqi.quick),
-    ...page(
-      t.rulesChess.title,
-      "/rules/chess",
-      t.rulesChess.lead,
-      t.rulesChess.sections
-    ),
-    ...pieceTable(t.rulesChess.pieces),
-    ...verdict(t.rulesChess.verdict),
-    ...quickText(h.quick, t.rulesChess.quick),
-    ...page(c.title, "/checkmates/xiangqi", c.lead, [c.intro]),
-    ...mates,
-    `#### ${s(c.spot.heading)}`,
-    "",
-    ...paras(c.spot.paragraphs),
-    ...chessArticles(t),
-    ...page(t.vs.title, "/xiangqi-vs-chess", t.vs.lead, []),
-    ...t.vs.rows.map(
-      (r) =>
-        `- ${s(r.topic)}${colon}${s(t.vs.columns.xiangqi)} — ${plainText(s(r.xiangqi))}; ${s(t.vs.columns.chess)} — ${plainText(s(r.chess))}`
-    ),
-    "",
-    ...t.vs.sections.flatMap((sec) => [
-      `#### ${s(sec.heading)}`,
-      "",
-      ...paras(sec.paragraphs),
-    ]),
-    ...chessGuides(t),
-    ...fourthBatchBFull(locale),
-    ...page(t.games.title, "/games", t.games.lead, t.games.sections),
-    ...games,
     ...families(t),
-  ];
-}
-
-/** The chess checkmate and endgame pages in full (third batch, threads/33). */
-function chessArticles(t: Texts): string[] {
-  const { locale, h } = t;
-  const colon = h.colon;
-  const head = (title: unknown, path: string, lead: unknown) => [
-    `### ${s(title)}`,
-    "",
-    url(path, locale),
-    "",
-    plainText(s(lead)),
-    "",
-  ];
-  const section = (heading: unknown, paragraphs: readonly unknown[]) => [
-    `#### ${s(heading)}`,
-    "",
-    ...paras(paragraphs),
-  ];
-  const m = t.chessMates;
-  const sc = t.scholars;
-  const k = t.krk;
-  return [
-    ...head(m.title, "/checkmates/chess", m.lead),
-    ...section(m.intro.heading, m.intro.paragraphs),
-    ...CHESS_MATES.flatMap((mate, i) => {
-      const p = m.patterns[i]!;
-      return [
-        `#### ${i + 1}. ${s(p.name)} (${s(p.other)})`,
-        "",
-        ...paras(p.paragraphs),
-        `${s(m.mistakeLabel)}${colon}${plainText(s(p.mistake))}`,
-        "",
-        `${s(h.puzzle)}${colon}${s(m.prompt)} FEN: ${mate.fen} · ${s(h.answer)}${colon}${mate.san}`,
-        "",
-      ];
-    }),
-    ...section(m.stalemate.heading, m.stalemate.paragraphs),
-    `${s(h.puzzle)}${colon}${s(m.stalemate.tryIntro)} FEN: ${STALEMATE_PUZZLE.fen} · ${s(h.answer)}${colon}${STALEMATE_PUZZLE.san}`,
-    "",
-    ...section(m.spot.heading, m.spot.paragraphs),
-    ...quickText(h.quick, m.quick),
-    ...head(sc.title, "/checkmates/chess/scholars-mate", sc.lead),
-    ...sc.facts.rows.map((r) => `- ${s(r.label)}${colon}${s(r.value)}`),
-    "",
-    ...sc.sections.flatMap((sec) => section(sec.heading, sec.paragraphs)),
-    ...head(k.title, "/endgames/chess/king-and-rook", k.lead),
-    ...k.sections.flatMap((sec) => section(sec.heading, sec.paragraphs)),
-  ];
-}
-
-/** Chess tactics, forks and openings in full (puzzles with their answers). */
-function chessGuides(t: Texts): string[] {
-  const { locale, h } = t;
-  const colon = h.colon;
-  const head = (title: unknown, path: string, lead: unknown) => [
-    `### ${s(title)}`,
-    "",
-    url(path, locale),
-    "",
-    plainText(s(lead)),
-    "",
-  ];
-  const section = (heading: unknown, paragraphs: readonly unknown[]) => [
-    `#### ${s(heading)}`,
-    "",
-    ...paras(paragraphs),
-  ];
-  const puzzle = (fen: string, answer: string, prompt: unknown) =>
-    `${s(h.puzzle)}${colon}${s(prompt)} FEN: ${fen} · ${s(h.answer)}${colon}${answer}`;
-  const c = t.tactics;
-  const f = t.fork;
-  const o = t.openings;
-  return [
-    ...head(c.title, "/tactics/chess", c.lead),
-    ...section(c.intro.heading, c.intro.paragraphs),
-    ...TACTIC_IDS.flatMap((id, i) => {
-      const w = c.tactics[i]!;
-      const p = TACTIC_PUZZLES[id];
-      return [
-        ...section(`${i + 1}. ${s(w.name)} (${s(w.other)})`, w.paragraphs),
-        `${s(c.spotLabel)}${colon}${plainText(s(w.spot))}`,
-        "",
-        puzzle(
-          p.fen,
-          p.answer,
-          p.goal === "mate" ? c.promptMate : c.promptPiece
-        ),
-        "",
-      ];
-    }),
-    ...section(c.find.heading, c.find.paragraphs),
-    ...section(c.practice.heading, c.practice.paragraphs),
-    ...head(f.title, "/tactics/chess/fork", f.lead),
-    ...section(f.what.heading, f.what.paragraphs),
-    ...f.kinds.flatMap((k) => section(k.heading, k.paragraphs)),
-    ...section(f.others.heading, f.others.paragraphs),
-    ...section(f.defend.heading, f.defend.paragraphs),
-    `#### ${s(f.puzzlesHeading)}`,
-    "",
-    ...FORK_PUZZLES.flatMap((p, i) => [
-      `${i + 1}. ${s(f.puzzles[i]!.title)} — ${puzzle(p.fen, p.answer, f.prompt)}`,
-      "",
-    ]),
-    ...head(o.title, "/openings/chess", o.lead),
-    ...o.sections
-      .filter((sec) => sec.id !== "next")
-      .flatMap((sec) => [
-        ...section(sec.heading, sec.paragraphs),
-        ...(sec.id === "white"
-          ? [
-              ITALIAN_LINE.san
-                .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m}` : m))
-                .join(" "),
-              "",
-              `#### ${s(o.italian.movesTitle)}`,
-              "",
-              ...o.italian.moves.map((m) => `- ${plainText(s(m))}`),
-              "",
-            ]
-          : []),
-      ]),
-  ];
-}
-
-/** The pages for parents and teachers in full, and the printable files. */
-function families(t: Texts): string[] {
-  const { locale, h } = t;
-  const colon = h.colon;
-  const heading = (title: unknown, path: string, lead: unknown) => [
-    `### ${s(title)}`,
-    "",
-    url(path, locale),
-    "",
-    plainText(s(lead)),
-    "",
-  ];
-  const section = (title: unknown, body: string[]) => [
-    `#### ${s(title)}`,
-    "",
-    ...body,
-  ];
-  const k = t.kids;
-  const p = t.parents;
-  const l = t.lunar;
-  const pr = t.printables;
-  const shown = PRINTABLES.filter((x) => !x.lang || x.lang === locale);
-  return [
-    ...heading(k.title, "/xiangqi-for-kids", k.lead),
-    ...section(k.age.heading, paras(k.age.paragraphs)),
-    ...section(k.order.heading, [
-      ...paras([k.order.intro]),
-      ...k.order.steps.map((x, i) => `${i + 1}. ${plainText(s(x))}`),
-      "",
-      ...paras([k.order.after]),
-    ]),
-    ...section(k.puzzle.heading, paras([k.puzzle.intro, k.puzzle.more])),
-    ...k.sections.flatMap((sec) => section(sec.heading, paras(sec.paragraphs))),
-    ...section(
-      k.trouble.heading,
-      k.trouble.items.flatMap((x) => [
-        `- ${s(x.problem)}${colon}${plainText(s(x.fix))}`,
-      ])
-    ),
-    "",
-    ...quickText(h.quick, k.quick),
-    ...section(k.next.heading, paras(k.next.paragraphs)),
-    ...heading(p.title, "/for-parents", p.lead),
-    ...p.sections.flatMap((sec) => section(sec.heading, paras(sec.paragraphs))),
-    ...section(p.safety.heading, [
-      ...paras([p.safety.intro]),
-      ...p.safety.items.map(
-        (x) => `- ${s(x.title)}${colon}${plainText(s(x.text))}`
-      ),
-      "",
-    ]),
-    ...section(p.parentsCan.heading, [
-      ...p.parentsCan.items.map((x) => `- ${plainText(s(x))}`),
-      "",
-    ]),
-    ...section(p.contact.heading, paras(p.contact.paragraphs)),
-    ...heading(l.title, "/lunar-new-year", l.lead),
-    ...section(l.when.heading, paras(l.when.paragraphs)),
-    ...l.activities.items.flatMap((x) => section(x.title, paras(x.paragraphs))),
-    ...section(l.classroom.heading, [
-      ...paras([l.classroom.intro]),
-      `${s(l.classroom.prep.title)}${colon}`,
-      ...l.classroom.prep.items.map((x) => `- ${plainText(s(x))}`),
-      "",
-      ...l.classroom.steps.map(
-        (x) => `- ${s(x.time)} · ${s(x.title)}${colon}${plainText(s(x.text))}`
-      ),
-      "",
-      ...paras([l.classroom.tips]),
-    ]),
-    ...heading(pr.title, "/printables", pr.lead),
-    ...section(h.files, [
-      ...shown.map((x) => {
-        const w =
-          pr.items[
-            (x.lang ? x.id.slice(0, -3) : x.id) as keyof typeof pr.items
-          ];
-        const files = PAPERS.map(
-          (paper) => `${paper.toUpperCase()} ${site.url}${pdfPath(x.id, paper)}`
-        ).join(" · ");
-        return `- ${s(w.name)}${colon}${plainText(s(w.text))} (${files})`;
-      }),
-      "",
-    ]),
-    ...pr.sections.flatMap((sec) =>
-      section(sec.heading, paras(sec.paragraphs))
-    ),
-    // 每日一题: how it works (the puzzles change every day: not listed).
-    ...heading(t.puzzles.title, "/puzzles", t.puzzles.lead),
-    ...section(t.puzzles.toc.how, paras(t.puzzles.sections.how)),
-    ...section(t.puzzles.toc.levels, paras(t.puzzles.sections.levels)),
-    ...section(t.puzzles.toc.sources, paras(t.puzzles.sections.sources)),
-    ...section(t.puzzles.toc.record, paras(t.puzzles.sections.record)),
-    ...section(t.puzzles.toc.parents, paras(t.puzzles.sections.parents)),
-    ...section(t.puzzles.toc.embed, paras(t.puzzles.sections.embed)),
-    ...thirdBatchCFull(locale, colon),
-    ...fourthBatchAFull(locale, colon),
-    ...fourthBatchCFull(locale, colon),
-    ...historyChessFull(locale, colon),
-    ...historyXiangqiFull(locale, colon),
-    ...strategyFull(locale, colon),
-    ...italianGameFull(locale, colon),
-    ...openingsXiangqiFull(locale, colon),
-    ...wcc2026Full(locale, colon),
-    ...chessProdigiesFull(locale, colon),
-    ...juditPolgarFull(locale, colon),
-    ...paulMorphyFull(locale, colon),
-    ...playersXiangqiFull(locale, colon),
-    ...mikhailTalFull(locale, colon),
-    ...shogiGuidesFull(locale, colon),
+    ...additionalGuides(locale, h.colon),
   ];
 }
 
@@ -830,7 +384,7 @@ function fullDocument(): string {
     ...SEO_PAGES.map(
       (p) =>
         `- ${pageLocales(p)
-          .map((l) => url(p.path, l))
+          .map((l) => absoluteUrl(p.path, l))
           .join(" · ")}`
     ),
     "",
@@ -859,4 +413,24 @@ export function llmsTxt(): string {
 
 export function llmsFullTxt(): string {
   return (fullDocumentText ??= fullDocument());
+}
+
+function additionalGuides(locale: AppLocale, colon: string) {
+  return [
+    ...referenceFull(locale, colon),
+    ...ruleTopicsFull(locale, colon),
+    ...piecesBenefitsFull(locale, colon),
+    ...historyChessFull(locale, colon),
+    ...historyXiangqiFull(locale, colon),
+    ...strategyFull(locale, colon),
+    ...italianGameFull(locale, colon),
+    ...openingsXiangqiFull(locale, colon),
+    ...wcc2026Full(locale, colon),
+    ...chessProdigiesFull(locale, colon),
+    ...juditPolgarFull(locale, colon),
+    ...paulMorphyFull(locale, colon),
+    ...playersXiangqiFull(locale, colon),
+    ...mikhailTalFull(locale, colon),
+    ...shogiGuidesFull(locale, colon),
+  ];
 }

@@ -1,40 +1,32 @@
-/**
- * /llms.txt and /llms-full.txt lines of /history-of-chess (project
- * threads/57.md). Kept apart from llms.ts so the two history threads don't
- * edit the same lines; llms.ts calls these two functions.
- */
 import { getIntlayer } from "intlayer";
+import { type AppLocale } from "@/lib/i18n";
 import {
   HISTORY_CHESS_SOURCES,
   LOVE_GAME,
   LOVE_PUZZLE,
-  TIMELINE,
 } from "@/content/history-chess";
-import { plainText } from "@/content/markup";
-import { type AppLocale, absoluteUrl } from "@/lib/i18n";
+import { TIMELINE } from "@/content/history-chess";
 import { quickText } from "./llms-quick";
+import { HEAD } from "./llms-words";
+import {
+  plain,
+  paras,
+  section,
+  prose,
+  heading,
+  link,
+  numbered,
+} from "./llms-format";
 
-const s = (v: unknown) => String(v);
 const PATH = "/history-of-chess";
-const paras = (items: readonly unknown[]) =>
-  items.flatMap((p) => [plainText(s(p)), ""]);
 
-/** The link line (with the guides). */
 export function historyChessLinks(locale: AppLocale): string[] {
   const t = getIntlayer("history-chess-page", locale);
-  return [
-    `- [${s(t.title)}](${absoluteUrl(PATH, locale)}): ${s(t.meta.description)}`,
-  ];
+  return [link(t, PATH, locale)];
 }
 
-/** The page in full (same words as the page). */
 export function historyChessFull(locale: AppLocale, colon: string): string[] {
   const t = getIntlayer("history-chess-page", locale);
-  const section = (title: unknown, body: string[]) => [
-    `#### ${s(title)}`,
-    "",
-    ...body,
-  ];
   const items = t.timeline.items as unknown as Record<
     string,
     { when: unknown; title: unknown; text: unknown }
@@ -45,63 +37,56 @@ export function historyChessFull(locale: AppLocale, colon: string): string[] {
   >;
   const m = t.madQueen;
   // The game in move-number form: 1. e4 d5 2. exd5 …
-  const moves = LOVE_GAME.san
-    .map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${san}` : san))
-    .join(" ");
+  const moves = numbered(LOVE_GAME.san);
   return [
-    `### ${s(t.title)}`,
-    "",
-    absoluteUrl(PATH, locale),
-    "",
-    plainText(s(t.lead)),
-    "",
+    ...heading(t, PATH, locale),
     ...section(t.timeline.heading, [
       ...paras([t.timeline.intro]),
       ...TIMELINE.map((e) => {
         const w = items[e.id]!;
-        return `- ${s(w.when)}${colon}${s(w.title)}. ${s(w.text)}`;
+        return `- ${w.when}${colon}${w.title}. ${w.text}`;
       }),
       "",
     ]),
     ...section(t.origin.heading, [
       ...paras(t.origin.paragraphs),
-      `**${s(t.origin.legendTitle)}**`,
+      `**${t.origin.legendTitle}**`,
       "",
       ...paras(t.origin.legend),
     ]),
-    ...section(t.persia.heading, paras(t.persia.paragraphs)),
-    ...section(t.europe.heading, paras(t.europe.paragraphs)),
+    ...prose(t.persia),
+    ...prose(t.europe),
     ...section(t.oldPieces.heading, [
       ...paras([t.oldPieces.intro]),
-      ...Object.values(figs).map((f) => `- ${s(f.caption)}`),
+      ...Object.values(figs).map((f) => `- ${f.caption}`),
       "",
       ...paras(t.oldPieces.paragraphs),
     ]),
     ...section(m.heading, [
       ...paras(m.paragraphs),
-      `${s(m.replayCaption)}${colon}${moves}`,
+      `${m.replayCaption}${colon}${moves}`,
       "",
-      `**${s(m.puzzle.prompt)}**`,
+      `**${m.puzzle.prompt}**`,
       "",
       ...paras([m.puzzle.intro]),
-      `${s(t.answerLabel)}${colon}21. ${LOVE_PUZZLE.san}`,
+      `${t.answerLabel}${colon}21. ${LOVE_PUZZLE.san}`,
       "",
       ...paras([m.puzzle.more, ...m.after]),
     ]),
-    ...section(t.rules.heading, paras(t.rules.paragraphs)),
-    ...section(t.champions.heading, paras(t.champions.paragraphs)),
-    ...section(t.computers.heading, paras(t.computers.paragraphs)),
+    ...prose(t.rules),
+    ...prose(t.champions),
+    ...prose(t.computers),
     ...section(t.facts.heading, [
-      ...t.facts.items.map((i) => `- ${plainText(s(i))}`),
+      ...t.facts.items.map((i) => `- ${plain(i)}`),
       "",
     ]),
-    ...section(t.cousins.heading, paras(t.cousins.paragraphs)),
-    ...quickText(getIntlayer("llms", locale).quick, t.quick),
+    ...prose(t.cousins),
+    ...quickText(HEAD[locale].quick, t.quick),
     ...section(t.sources.heading, [
       ...paras([t.sources.intro]),
       ...HISTORY_CHESS_SOURCES.map((x) => `- ${x.text} ${x.url}`),
       "",
     ]),
-    ...section(t.next.heading, paras(t.next.paragraphs)),
+    ...prose(t.next),
   ];
 }

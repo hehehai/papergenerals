@@ -1,10 +1,5 @@
-/**
- * /llms.txt and /llms-full.txt lines of /players/paul-morphy (project
- * threads/92.md). Kept apart from llms.ts so parallel player-page threads
- * don't conflict; llms.ts calls these two functions.
- */
 import { getIntlayer } from "intlayer";
-import { plainText } from "@/content/markup";
+import { type AppLocale } from "@/lib/i18n";
 import {
   MORPHY_PUZZLES,
   MORPHY_SOURCES,
@@ -12,30 +7,19 @@ import {
   OPENING_PRINCIPLES,
   PAULSEN_MORPHY_GAME,
 } from "@/content/players/paul-morphy";
-import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { quickText } from "./llms-quick";
+import { HEAD } from "./llms-words";
+import { plain, paras, section, heading, link, numbered } from "./llms-format";
 
-const s = (v: unknown) => String(v);
 const PATH = "/players/paul-morphy";
-const paras = (items: readonly unknown[]) =>
-  items.flatMap((p) => [plainText(s(p)), ""]);
 
-/** The link line for /llms.txt. */
 export function paulMorphyLinks(locale: AppLocale): string[] {
   const t = getIntlayer("paul-morphy-page", locale);
-  return [
-    `- [${s(t.title)}](${absoluteUrl(PATH, locale)}): ${s(t.meta.description)}`,
-  ];
+  return [link(t, PATH, locale)];
 }
 
-/** The page in full for /llms-full.txt (same words as the page). */
 export function paulMorphyFull(locale: AppLocale, colon: string): string[] {
   const t = getIntlayer("paul-morphy-page", locale);
-  const section = (title: unknown, body: string[]) => [
-    `#### ${s(title)}`,
-    "",
-    ...body,
-  ];
   const rows = t.story.rows as unknown as Record<
     string,
     { year: unknown; event: unknown; detail: unknown }
@@ -48,25 +32,18 @@ export function paulMorphyFull(locale: AppLocale, colon: string): string[] {
     string,
     { title: unknown; prompt: unknown; intro: unknown; answer: unknown }
   >;
-  const moves = PAULSEN_MORPHY_GAME.san
-    .map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${san}` : san))
-    .join(" ");
+  const moves = numbered(PAULSEN_MORPHY_GAME.san);
 
   return [
-    `### ${s(t.title)}`,
-    "",
-    absoluteUrl(PATH, locale),
-    "",
-    plainText(s(t.lead)),
-    "",
+    ...heading(t, PATH, locale),
     ...section(t.story.heading, [
       ...paras(t.story.paragraphs),
       ...MORPHY_TIMELINE_IDS.map((id) => {
         const r = rows[id]!;
-        return `- ${s(r.year)} · ${s(r.event)}${colon}${plainText(s(r.detail))}`;
+        return `- ${r.year} · ${r.event}${colon}${plain(r.detail)}`;
       }),
       "",
-      `**${s(t.story.laterTitle)}**`,
+      `**${t.story.laterTitle}**`,
       "",
       ...paras(t.story.laterNote),
     ]),
@@ -74,17 +51,17 @@ export function paulMorphyFull(locale: AppLocale, colon: string): string[] {
       ...paras(t.principles.intro),
       ...OPENING_PRINCIPLES.map((rule) => {
         const item = principles[rule.id]!;
-        return `- **${s(item.title)}** (${s(item.badge)})${colon}${plainText(s(item.text))}`;
+        return `- **${item.title}** (${item.badge})${colon}${plain(item.text)}`;
       }),
       "",
-      `**${s(t.principles.operaBoxTitle)}**`,
+      `**${t.principles.operaBoxTitle}**`,
       "",
-      plainText(s(t.principles.operaBoxText)),
+      plain(t.principles.operaBoxText),
       "",
     ]),
     ...section(t.game.heading, [
       ...paras(t.game.paragraphs),
-      `${s(t.game.replayCaption)}${colon}${moves}`,
+      `${t.game.replayCaption}${colon}${moves}`,
       "",
       ...paras(t.game.after),
     ]),
@@ -93,16 +70,16 @@ export function paulMorphyFull(locale: AppLocale, colon: string): string[] {
       ...MORPHY_PUZZLES.flatMap((p) => {
         const w = puzzles[p.id]!;
         return [
-          `**${s(w.title)}** — ${s(w.prompt)}`,
+          `**${w.title}** — ${w.prompt}`,
           "",
-          plainText(s(w.intro)),
+          plain(w.intro),
           "",
-          `${s(t.tryIt.answerLabel)}${colon}${plainText(s(w.answer))}`,
+          `${t.tryIt.answerLabel}${colon}${plain(w.answer)}`,
           "",
         ];
       }),
     ]),
-    ...quickText(getIntlayer("llms", locale).quick, t.quick),
+    ...quickText(HEAD[locale].quick, t.quick),
     ...section(t.sources.heading, [
       ...paras([t.sources.intro]),
       ...MORPHY_SOURCES.map((src) => `- ${src.label}: ${src.url}`),
