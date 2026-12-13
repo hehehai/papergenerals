@@ -163,6 +163,8 @@ export function connectRoom(
   let changedAt = Date.now();
   let lastServerTime = 0;
   let pollGeneration = 0;
+  // Only the head of the serialized POST queue can be waiting for a reconnect.
+  let resumePost: (() => void) | undefined;
   const wsFailures: number[] = [];
 
   const url = (action: "ws" | "send" | "state") =>
@@ -191,6 +193,7 @@ export function connectRoom(
   function close(why?: RoomDenial) {
     if (closed) return;
     closed = true;
+    resumePost?.();
     document.removeEventListener("visibilitychange", onVisible);
     dropSocket();
     dropPolling();
@@ -211,6 +214,7 @@ export function connectRoom(
    * serverTime of state/moved messages.
    */
   const opened = (ws: WebSocket) => {
+    resumePost?.();
     clearTimeout(openTimer);
     attempt = 0;
     setStatus("open");
@@ -261,6 +265,7 @@ export function connectRoom(
   const fallBackToPolling = () => {
     if (closed || mode === "polling") return;
     mode = "polling";
+    resumePost?.();
     setTransport("polling");
     rememberPolling();
     probeDelay = WS_PROBE_FIRST_MS;
@@ -425,8 +430,15 @@ export function connectRoom(
       for (let tries = 0; tries < 2 && !closed; tries++) {
         try {
           // Queued or explicitly refused (409), never an accepted message.
-          if (mode === "websocket" && socket?.readyState === WebSocket.OPEN)
-            return socket.send(JSON.stringify(msg));
+          while (mode === "websocket") {
+            if (socket?.readyState === WebSocket.OPEN)
+              return socket.send(JSON.stringify(msg));
+            await new Promise<void>((resolve) => {
+              resumePost = resolve;
+            });
+            resumePost = undefined;
+            if (closed) return;
+          }
           const generation = pollGeneration;
           const res = await fetch(url("send"), {
             method: "POST",
