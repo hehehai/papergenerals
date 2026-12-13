@@ -22,7 +22,7 @@ import {
   reportNo3d,
 } from "@/game/quality";
 import { useBoardQuality } from "@/game/use-board-quality";
-import { webglAvailable } from "@/game/webgl-support";
+import { withWebgl } from "@/game/webgl-support";
 import { viewport } from "@/game/view-framing";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
@@ -132,12 +132,15 @@ export function BoardView({
         if (cancelled || !container) return;
         scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
-        if (!webglAvailable()) {
+        const loading = withWebgl(() => {
+          onLoad3d?.();
+          return loadBoardScene(fonts);
+        });
+        if (!loading) {
           reportNo3d("no-webgl");
           return;
         }
-        onLoad3d?.();
-        const { BoardScene } = await loadBoardScene(fonts);
+        const { BoardScene } = await loading;
         const container = containerRef.current;
         if (cancelled || !container) return;
         const { tier, reducedMotion } = getQuality();
