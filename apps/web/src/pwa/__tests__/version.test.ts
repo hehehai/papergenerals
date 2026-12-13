@@ -15,3 +15,7 @@ it("only defines the build label for SSR, keeping client hashes stable", async (
     vi.unstubAllEnvs();
   }
 });
+
+it("still works without the Vite plugin in SSR tests", async () => {
+  expect((await import("../version")).APP_VERSION).toBe("dev");
+});

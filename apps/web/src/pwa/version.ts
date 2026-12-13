@@ -6,5 +6,7 @@
 declare const __APP_VERSION__: string;
 
 export const APP_VERSION: string = import.meta.env.SSR
-  ? __APP_VERSION__
-  : document.documentElement.dataset.pgVersion!;
+  ? typeof __APP_VERSION__ === "string"
+    ? __APP_VERSION__
+    : "dev"
+  : (document.documentElement.dataset.pgVersion ?? "dev");
