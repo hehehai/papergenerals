@@ -7,7 +7,7 @@
  */
 import type { CaptureAnim } from "@papergenerals/game";
 import * as THREE from "three";
-import { inkOutlineMaterial } from "./figure3d";
+import { inkOutline } from "./figure3d";
 
 interface FxHost {
   tween(dur: number, fn: (t: number) => void): Promise<void>;
@@ -120,13 +120,14 @@ function paperBall(faceMap?: THREE.Texture | null) {
     })
   );
   paper.castShadow = true;
-  const outline = new THREE.Mesh(geo, inkOutlineMaterial);
+  const outline = new THREE.Mesh(geo, inkOutline());
   outline.scale.setScalar(1.09);
   ball.add(outline, paper);
   return {
     ball,
     dispose: () => {
       geo.dispose();
+      outline.material.dispose();
       (paper.material as THREE.Material).dispose();
     },
   };
@@ -200,7 +201,7 @@ function eraserMesh() {
   ];
   for (const [geo, mat, x] of parts) {
     const m = new THREE.Mesh(geo, mat);
-    const line = new THREE.Mesh(geo, inkOutlineMaterial);
+    const line = new THREE.Mesh(geo, inkOutline());
     line.scale.setScalar(1.08);
     m.position.x = line.position.x = x;
     m.castShadow = true;
@@ -220,8 +221,7 @@ function eraserMesh() {
         const m = c as THREE.Mesh;
         if (!m.isMesh) return;
         m.geometry.dispose();
-        if (m.material !== inkOutlineMaterial)
-          (m.material as THREE.Material).dispose();
+        (m.material as THREE.Material).dispose();
       });
     },
   };

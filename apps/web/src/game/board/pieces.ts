@@ -20,8 +20,8 @@ import {
 import * as THREE from "three";
 import * as Art from "../art";
 import type { BoardGeometry } from "../board-geometry";
-import { buildPieceFigure } from "../decor3d";
-import { disposeFigure, inkOutlineMaterial } from "../figure3d";
+import { buildPieceFigure, PieceResources } from "../decor3d";
+import { disposeFigure } from "../figure3d";
 import { idlePose } from "../piece-anim";
 import {
   loadShogiFace,
@@ -90,6 +90,7 @@ function createShogiKomaGeometry(scale: number, depth: number) {
 }
 
 export class BoardPieces {
+  private assets = new PieceResources();
   private views = new Map<number, PieceView>();
   private faceTextures = new Map<string, THREE.CanvasTexture>();
   private sideTextures = new Map<Side, THREE.CanvasTexture>();
@@ -245,7 +246,7 @@ export class BoardPieces {
       isShogi
         ? (this.shogiOutlineGeo ??= createShogiKomaGeometry(0.97, 0.17))
         : this.outlineGeo,
-      inkOutlineMaterial
+      this.assets.outline
     );
     outline.position.y = isShogi ? 0 : 0.08;
     // Wedge and outline point towards the opponent for the life of this view.
@@ -326,7 +327,7 @@ export class BoardPieces {
     const variant = this.geo().variant;
     const design = designOf(this.designs[v.side], v.type);
     if (!design) return;
-    v.figure = buildPieceFigure(design, v.side, {
+    v.figure = buildPieceFigure(this.assets, design, v.side, {
       type: setPieceTypeOf(v.type) ?? undefined,
       pieceType: v.type,
       eye: this.eye,
@@ -436,6 +437,7 @@ export class BoardPieces {
     this.disposed = true;
     this.stopShogiFaceWatch();
     this.clear();
+    this.assets.dispose();
     this.baseGeo.dispose();
     this.outlineGeo.dispose();
     this.shogiBaseGeo?.dispose();
