@@ -24,14 +24,25 @@ export function defaultDemoVariant(locale: string | undefined): Variant {
   return "chess";
 }
 
-// Overlap the sticker worker with the 3D chunk and shader compilation.
+// Overlap with the 3D chunk and fonts. Let the first frame include the whole
+// set, but don't hold up the board indefinitely on a slow or broken worker.
 function preloadShogiStickers() {
-  void import("@/game/shogi-stickers")
-    .then(({ shogiStickerUrl, warmShogiSticker }) => {
+  return import("@/game/shogi-stickers")
+    .then(async ({ shogiStickerUrl, warmShogiSticker }) => {
+      const jobs = [];
       for (const type of ["K", ...SHOGI_HAND_PIECE_TYPES] as const) {
-        if (!warmShogiSticker(type))
-          preload(shogiStickerUrl(type)!, { as: "image" });
+        const job = warmShogiSticker(type);
+        if (job) jobs.push(job);
+        else preload(shogiStickerUrl(type)!, { as: "image" });
       }
+      if (!jobs.length) return;
+      let timer: ReturnType<typeof setTimeout>;
+      const budget = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, 2500);
+      });
+      await Promise.race([Promise.allSettled(jobs), budget]).finally(() =>
+        clearTimeout(timer)
+      );
     })
     .catch(() => undefined);
 }
