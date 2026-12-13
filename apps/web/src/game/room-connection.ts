@@ -314,6 +314,24 @@ export function connectRoom(
 
   // -------------------------------------------------------------- polling
 
+  type PollReply =
+    | RoomPollResponse
+    | {
+        error: string;
+        code?: RoomHttpErrorCode;
+        denied?: RoomDenial;
+      };
+
+  const readReply = async (res: Response): Promise<PollReply | null> => {
+    const body = (await res.json().catch(() => null)) as PollReply | null;
+    if (closed || !body) return null;
+    if ("denied" in body && body.denied) {
+      close(body.denied);
+      return null;
+    }
+    return body;
+  };
+
   const fetchState = async (): Promise<boolean> => {
     const ctrl = new AbortController();
     inflight.add(ctrl);
@@ -326,19 +344,11 @@ export function connectRoom(
       });
       // Polled too soon (the room's minimum gap): nothing new, carry on.
       if (res.status === 429) return true;
-      if (res.status === 403) {
-        const body = (await res.json().catch(() => null)) as {
-          denied?: RoomDenial;
-        } | null;
-        if (body?.denied) {
-          close(body.denied);
-          return false;
-        }
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const body = (await res.json()) as RoomPollResponse;
+      if (!res.ok && res.status !== 403) return false;
+      const body = await readReply(res);
       // (Back on a socket meanwhile: it has the state.)
-      if (closed || mode !== "polling") return false;
+      if (!res.ok || mode !== "polling" || !body || !("state" in body))
+        return false;
       applyPoll(body);
       return true;
     } catch {
@@ -402,13 +412,8 @@ export function connectRoom(
     const ok = await fetchState();
     polling = false;
     if (closed || mode !== "polling") return;
-    if (ok) {
-      pollFailures = 0;
-      setStatus("open");
-    } else {
-      pollFailures++;
-      setStatus("reconnecting");
-    }
+    pollFailures = ok ? 0 : pollFailures + 1;
+    setStatus(ok ? "open" : "reconnecting");
     schedulePoll();
   };
 
@@ -428,18 +433,9 @@ export function connectRoom(
             await fetchState();
             continue;
           }
-          const body = (await res.json().catch(() => null)) as
-            | (RoomPollResponse & { error?: undefined; denied?: undefined })
-            | {
-                error: string;
-                code?: RoomHttpErrorCode;
-                state?: undefined;
-                denied?: RoomDenial;
-              }
-            | null;
+          const body = await readReply(res);
           if (closed) return;
-          if (body?.denied) return close(body.denied);
-          if (body?.state) applyPoll(body);
+          if (body && "state" in body) applyPoll(body);
           else if (body?.error)
             setNotice({
               id: Date.now(),
@@ -474,15 +470,16 @@ export function connectRoom(
   // Back in the foreground: refresh right away; hidden: slow down/pause.
   const onVisible = () => {
     if (mode !== "polling") return;
-    if (!document.hidden) {
+    if (!document.hidden)
       changedAt = Math.max(changedAt, Date.now() - POLL_IDLE_AFTER_MS);
-      const wait = lastPollAt + minGap() - Date.now();
-      if (wait <= 0) void poll();
-      else if (!polling) {
-        clearTimeout(pollTimer);
-        pollTimer = setTimeout(poll, wait);
-      }
-    } else if (!polling) schedulePoll();
+    if (polling) return;
+    if (document.hidden) return schedulePoll();
+    const wait = lastPollAt + minGap() - Date.now();
+    if (wait <= 0) void poll();
+    else {
+      clearTimeout(pollTimer);
+      pollTimer = setTimeout(poll, wait);
+    }
   };
   document.addEventListener("visibilitychange", onVisible);
 

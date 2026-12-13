@@ -79,21 +79,17 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     for (const fn of listeners.current) fn(e);
   };
 
-  const setState = useCallback(
-    (next: RoomState | null | ((s: RoomState | null) => RoomState | null)) => {
-      const value = typeof next === "function" ? next(stateRef.current) : next;
-      stateRef.current = value;
-      setStateRaw(value);
-    },
-    []
-  );
-
   const send = useCallback(
     (msg: ClientMessage) => connection.current?.send(msg),
     []
   );
 
   useEffect(() => {
+    // Update the ref synchronously: subscribers read it from inside emit().
+    const setState = (next: RoomState) => {
+      stateRef.current = next;
+      setStateRaw(next);
+    };
     const chatSeen = new Set<string>();
     const emotesSeen = new Set<string>();
     let reactionSeq = 0;
@@ -130,12 +126,15 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
       // (The first poll is the log so far, like `chat_log` on a socket.)
       if (fresh.length) setChat((c) => mergeChat(c, fresh));
       // Bench reactions of the last seconds (no push channel either).
-      const newEmotes = (body.emotes ?? []).filter(
-        (r) => !emotesSeen.has(`${r.at}|${r.key}|${r.id}`)
-      );
-      for (const r of newEmotes) emotesSeen.add(`${r.at}|${r.key}|${r.id}`);
-      if (newEmotes.length)
-        addReactions(newEmotes.map(({ key, id, n }) => ({ key, id, n })));
+      if (!body.emotes?.length) return;
+      const newEmotes: EmoteReaction[] = [];
+      for (const { at, key, id, n } of body.emotes) {
+        const token = `${at}|${key}|${id}`;
+        if (emotesSeen.has(token)) continue;
+        emotesSeen.add(token);
+        newEmotes.push({ key, id, n });
+      }
+      if (newEmotes.length) addReactions(newEmotes);
     };
 
     /** Diff a polled state against the current one and emit the same events as the socket. */
@@ -200,6 +199,7 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
     // -------------------------------------------------------------- messages
 
     const handle = (msg: ServerMessage) => {
+      const s = stateRef.current;
       switch (msg.t) {
         case "state": {
           lastPolled = null;
@@ -219,30 +219,25 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
         }
         case "moved":
           setClockOffset(msg.serverTime - Date.now());
-          setState((s) =>
-            s && s.moves.length === msg.ply - 1
-              ? {
-                  ...s,
-                  moves: [...s.moves, msg.move],
-                  clocks: msg.clocks,
-                  drawOffer: null,
-                  // (B5: the other side starts thinking now.)
-                  turnSince: msg.serverTime,
-                }
-              : s
-          );
+          if (s && s.moves.length === msg.ply - 1)
+            setState({
+              ...s,
+              moves: [...s.moves, msg.move],
+              clocks: msg.clocks,
+              drawOffer: null,
+              // (B5: the other side starts thinking now.)
+              turnSince: msg.serverTime,
+            });
           emit({ type: "moved", move: msg.move, ply: msg.ply });
           break;
         case "ended":
-          setState(
-            (s) =>
-              s && {
-                ...s,
-                status: "ended",
-                result: msg.result,
-                reason: msg.reason,
-              }
-          );
+          if (s)
+            setState({
+              ...s,
+              status: "ended",
+              result: msg.result,
+              reason: msg.reason,
+            });
           emit({ type: "ended" });
           break;
         case "chat":
@@ -257,40 +252,35 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
           setChat((c) => mergeChat(c, msg.lines));
           break;
         case "draw_offer":
-          setState((s) => s && { ...s, drawOffer: msg.from });
+          if (s) setState({ ...s, drawOffer: msg.from });
           break;
         case "draw_declined":
-          setState((s) => s && { ...s, drawOffer: null });
+          if (s) setState({ ...s, drawOffer: null });
           setNotice({ id: Date.now(), code: "draw_declined" });
           break;
         case "designs":
-          setState(
-            (s) =>
-              s && {
-                ...s,
-                designs: {
-                  ...s.designs,
-                  [msg.side]: normalizePieceSet(msg.designs),
-                },
-              }
-          );
+          if (s)
+            setState({
+              ...s,
+              designs: {
+                ...s.designs,
+                [msg.side]: normalizePieceSet(msg.designs),
+              },
+            });
           break;
         case "presence":
-          setState(
-            (s) =>
-              s && {
-                ...s,
-                players: msg.players,
-                spectators: msg.spectators,
-                audience: msg.audience ?? s.audience,
-                // (`{}`: nobody is away; absent: an older room, keep ours)
-                away: msg.away
-                  ? Object.keys(msg.away).length
-                    ? msg.away
-                    : undefined
-                  : s.away,
-              }
-          );
+          if (s)
+            setState({
+              ...s,
+              players: msg.players,
+              spectators: msg.spectators,
+              audience: msg.audience ?? s.audience,
+              // (`{}`: nobody is away; absent: an older room, keep ours)
+              away:
+                msg.away && !Object.keys(msg.away).length
+                  ? undefined
+                  : (msg.away ?? s.away),
+            });
           break;
         case "welcome_back":
           setNotice({ id: Date.now(), code: "welcome_back" });
@@ -321,7 +311,7 @@ export function useRoom(code: string, { myDesigns, watch = false }: Options) {
       connection.current = null;
       room.close();
     };
-  }, [code, send, setState, watch, session]);
+  }, [code, send, watch, session]);
 
   // Re-publish when the player edits their set mid-session.
   useEffect(() => {
