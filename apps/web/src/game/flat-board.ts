@@ -33,7 +33,7 @@ import {
 } from "./board/ink";
 import { InkLayer } from "./board/ink-layer";
 import { type BoardMark, drawMarks } from "./board/marks";
-import { moveChanges } from "./board/move-diff";
+import { companionProgress, ease, moveChanges } from "./board/move-diff";
 import type { Designs, PaperLabels } from "./board-scene";
 import type { BoardSurface } from "./board-surface";
 import { makeCanvas } from "./canvas";
@@ -109,8 +109,6 @@ const LAYOUTS: Record<Variant, Layout> = {
 const DISC = 0.86;
 /** Highest backing pixel ratio. */
 const MAX_DPR = 2;
-
-const ease = (t: number) => t * t * (3 - 2 * t);
 
 interface Trail {
   from: Square;
@@ -375,7 +373,7 @@ export class FlatBoard implements BoardSurface {
       main.t = e;
       main.hop = Math.sin(Math.PI * e) * Math.min(0.45, 0.15 + dist * 0.05);
       // The castling rook starts a beat later and lands with the king.
-      const k = ease(Math.min(1, Math.max(0, (t - 0.25) / 0.75)));
+      const k = others.length ? companionProgress(t) : 0;
       for (const o of others) {
         o.t = k;
         o.hop = Math.sin(Math.PI * k) * 0.2;
@@ -480,6 +478,16 @@ export class FlatBoard implements BoardSurface {
     this.canvas.removeEventListener("blur", this.onBlur);
     this.canvas.remove();
     this.sprites.clear();
+    // Queued page transitions may still hold the board; release full-size stores now.
+    for (const c of [
+      this.canvas,
+      this.page,
+      this.back,
+      this.marksLayer.canvas,
+      this.pulseLayer.canvas,
+      this.crossLayer.canvas,
+    ])
+      c.width = 0;
   }
 
   // ------------------------------------------------------------ geometry
@@ -821,7 +829,11 @@ export class FlatBoard implements BoardSurface {
       const row = board[y]!;
       for (let x = 0; x < row.length; x++) {
         const piece = row[x];
-        if (!piece || (moving.length && moving.some((m) => m.piece.id === piece.id))) continue;
+        if (
+          !piece ||
+          (moving.length && moving.some((m) => m.piece.id === piece.id))
+        )
+          continue;
         const dx =
           shaking && shaking.square[0] === x && shaking.square[1] === y
             ? shaking.dx * -step

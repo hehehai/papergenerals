@@ -11,7 +11,7 @@
  *
  * Anything that changes what is on screen must call `invalidate()` (or go
  * through `tween()`, the overlay's `invalidate()` or a piece change): an idle
- * board sleeps until the next jitter of its lines (≤ 125 ms).
+ * default board sleeps at 0 FPS until woken.
  */
 import {
   type Board,
@@ -29,7 +29,7 @@ import { BoardCamera } from "./board/camera";
 import { animDue, boilDue, idleSleep, LIVELY_FPS } from "./board/frame-policy";
 import { BoardInput } from "./board/input";
 import type { BoardMark } from "./board/marks";
-import { moveChanges } from "./board/move-diff";
+import { companionProgress, ease, moveChanges } from "./board/move-diff";
 import { BoardOverlay } from "./board/overlay";
 import {
   createPaper,
@@ -94,8 +94,6 @@ const METER_FRAMES = 24;
 /** The start-up probe begins this long after the first frame (shaders, fonts settle). */
 const PROBE_AFTER_MS = 1500;
 
-const ease = (t: number) => t * t * (3 - 2 * t);
-
 /** What the context says about the GPU (for 画质 自动). */
 function gpuSignals(r: THREE.WebGLRenderer, caveat: boolean): GpuSignals {
   let renderer = "";
@@ -151,6 +149,7 @@ export class BoardScene implements BoardSurface {
   private timer = new THREE.Timer();
   private resizeObserver: ResizeObserver;
   private disposed = false;
+  private onLost?: () => void;
   /** Legal targets of the selected piece (clicks prefer them, see input.ts). */
   private targets: Square[] = [];
   private quality: QualityProfile;
@@ -216,11 +215,8 @@ export class BoardScene implements BoardSurface {
     const el = this.renderer.domElement;
     el.style.display = "block";
     el.style.touchAction = "none";
-    const onLost = options.onContextLost;
-    if (onLost)
-      el.addEventListener("webglcontextlost", () => {
-        if (!this.disposed) onLost();
-      });
+    this.onLost = options.onContextLost;
+    if (this.onLost) el.addEventListener("webglcontextlost", this.onLost);
     // Paper until the first frame is drawn (a fresh canvas shows black).
     this.renderer.setClearColor(Art.INK.paper);
     this.renderer.clear();
@@ -563,6 +559,7 @@ export class BoardScene implements BoardSurface {
   ): Promise<void> {
     // (a page that left keeps its queued animations: this scene is gone)
     if (!this.board || this.disposed) return;
+    const epoch = this.epoch;
     const change = moveChanges(this.board, from, to, after);
     if (!change) return;
     const { piece, captured, companions, promoteTo } = change;
@@ -611,13 +608,14 @@ export class BoardScene implements BoardSurface {
     };
     if (captured && hold) fly();
     await this.tween(dur, (t) => {
+      if (epoch !== this.epoch) return;
       const e = ease(t);
       v.root.position.lerpVectors(a, b, e);
       v.root.position.y = Math.sin(Math.PI * e) * (0.5 + dist * 0.07);
       v.lift.scale.set(1, 1 + Math.sin(Math.PI * e) * 0.15, 1);
       drawUpTo(e);
       // The rook starts a beat later and lands with the king.
-      const k = ease(Math.min(1, Math.max(0, (t - 0.25) / 0.75)));
+      const k = others.length ? companionProgress(t) : 0;
       for (const o of others) {
         if (!o.v) continue;
         o.v.root.position.lerpVectors(o.a, o.b, k);
@@ -626,21 +624,25 @@ export class BoardScene implements BoardSurface {
       }
       if (captured && !flown && t > 0.7) fly();
     });
+    if (epoch !== this.epoch) return;
     onLand?.();
     await this.tween(220, (t) => {
+      if (epoch !== this.epoch) return;
       const s = Math.sin(t * Math.PI) * (1 - t);
       v.lift.scale.set(1 + s * 0.25, 1 - s * 0.35, 1 + s * 0.25);
       for (const o of others)
         o.v?.lift.scale.set(1 + s * 0.2, 1 - s * 0.3, 1 + s * 0.2);
     });
-    v.lift.scale.set(1, 1, 1);
-    for (const o of others) o.v?.lift.scale.set(1, 1, 1);
+    if (epoch !== this.epoch) return;
+    v.lift.scale.setScalar(1);
+    for (const o of others) o.v?.lift.scale.setScalar(1);
     if (promoteTo) await this.promote(v, to, promoteTo);
   }
 
   /** Animate a Shogi drop from the player's hand onto `to`, then settle to 0 FPS. */
   async playDrop(to: Square, after: Board, onLand?: () => void): Promise<void> {
     if (this.disposed) return;
+    const epoch = this.epoch;
     const piece = after[to[1]]?.[to[0]];
     if (!piece) return;
     this.board = cloneBoard(after);
@@ -656,16 +658,20 @@ export class BoardScene implements BoardSurface {
     this.pieces.place(v, start, to);
 
     await this.tween(260, (t) => {
+      if (epoch !== this.epoch) return;
       const e = ease(t);
       v.root.position.lerpVectors(start, dest, e);
-      v.lift.scale.set(0.92 + 0.08 * e, 0.92 + 0.08 * e, 0.92 + 0.08 * e);
+      v.lift.scale.setScalar(0.92 + 0.08 * e);
     });
+    if (epoch !== this.epoch) return;
     this.overlay.drawDropMark(to, piece.side);
     onLand?.();
     await this.tween(180, (t) => {
+      if (epoch !== this.epoch) return;
       const s = Math.sin(t * Math.PI) * (1 - t);
       v.lift.scale.set(1 + s * 0.18, 1 - s * 0.25, 1 + s * 0.18);
     });
+    if (epoch !== this.epoch) return;
     v.root.position.copy(dest);
     v.lift.scale.set(1, 1, 1);
   }
@@ -693,6 +699,7 @@ export class BoardScene implements BoardSurface {
         this.overlay.sparkles(at, v.side);
       }
     });
+    if (epoch !== this.epoch) return;
     if (!swapped && this.pieces.get(v.id) === v) this.pieces.setType(v, type);
     v.root.position.y = 0;
     v.lift.rotation.y = 0;
@@ -713,6 +720,14 @@ export class BoardScene implements BoardSurface {
 
   dispose() {
     this.disposed = true;
+    this.epoch++;
+    if (this.onLost)
+      this.renderer.domElement.removeEventListener(
+        "webglcontextlost",
+        this.onLost
+      );
+    this.cam.controls.removeEventListener("start", this.loop.wake);
+    this.cam.controls.removeEventListener("change", this.loop.wake);
     this.loop.dispose();
     this.tweens.clear();
     this.resizeObserver.disconnect();
@@ -746,7 +761,8 @@ export class BoardScene implements BoardSurface {
         v.root.position.y = ease(t) * 0.6;
         v.lift.scale.set(s, s, s);
       }).then(() => {
-        if (!this.disposed && this.pieces.get(id) === v) this.pieces.delete(v);
+        if (this.epoch === epoch && this.pieces.get(id) === v)
+          this.pieces.delete(v);
       });
       return;
     }
@@ -761,11 +777,14 @@ export class BoardScene implements BoardSurface {
         v.sleeping = true;
       },
       onScribble: () => this.overlay.scribbleOut(at, inkSide),
-      onDust: () => this.overlay.eraserCrumbs(at),
+      onDust: () => {
+        if (epoch === this.epoch) this.overlay.eraserCrumbs(at);
+      },
     });
   }
 
   private tween(dur: number, fn: (t: number) => void) {
+    if (this.disposed) return Promise.resolve();
     const done = this.tweens.add(dur, fn);
     this.invalidate();
     return done;
@@ -815,7 +834,7 @@ export class BoardScene implements BoardSurface {
     const tweening = this.tweens.size > 0;
     this.tweens.advance(now);
     const controlsChanged = this.cam.update();
-    const { lifting } = this.pieces.motion();
+    const lifting = this.pieces.lifting();
     const lively = this.overlay.pulsing && this.quality.livelyFps > 0;
     // The start-up probe: a few frames back to back (frame meter).
     if (this.probeAt && now >= this.probeAt && !this.compiling) {
@@ -872,7 +891,7 @@ export class BoardScene implements BoardSurface {
       return 16;
     }
     // Shadows follow the pieces: only when pieces move, lift, or the scene changes.
-    if (tweening || lifting || this.dirty || lively)
+    if (tweening || lifting || this.dirty)
       this.renderer.shadowMap.needsUpdate = true;
     this.dirty = false;
     this.lastRender = now;

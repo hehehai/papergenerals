@@ -72,3 +72,9 @@ export function moveChanges(
   }
   return { piece, board: next, captured, companions, promoteTo };
 }
+
+export const ease = (t: number) => t * t * (3 - 2 * t);
+
+/** The rook starts a beat later and lands with the king. */
+export const companionProgress = (t: number) =>
+  ease(Math.min(1, Math.max(0, (t - 0.25) / 0.75)));
