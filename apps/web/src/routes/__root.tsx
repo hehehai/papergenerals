@@ -23,6 +23,7 @@ import { HTML_LANG, toLocale, useUrlLocale } from "@/lib/i18n";
 import type { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 import { INSTALL_CAPTURE } from "@/pwa/install";
+import { APP_VERSION } from "@/pwa/version";
 import { isEmbedPath } from "@/lib/embed";
 import { cn } from "@/lib/utils";
 import { useAfterLoad } from "@/hooks/use-after-load";
@@ -140,7 +141,12 @@ function RootShell({ children }: { children: ReactNode }) {
   // /panel is outside {-$locale} and always zh.
   const locale = useUrlLocale();
   return (
-    <html dir="ltr" lang={HTML_LANG[locale]} suppressHydrationWarning>
+    <html
+      data-pg-version={APP_VERSION}
+      dir="ltr"
+      lang={HTML_LANG[locale]}
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
       </head>

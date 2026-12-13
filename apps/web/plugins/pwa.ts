@@ -1,7 +1,7 @@
 /**
  * Vite plugins of the installable app (docs/部署指南.md §PWA).
  *
- * `appVersion()` (dev and build): `__APP_VERSION__` for the about page.
+ * `appVersion()` (dev and build): `__APP_VERSION__` for the HTML shell.
  *
  * `serviceWorker()` (production build, client environment only): after the
  * client bundle is known it writes
@@ -73,8 +73,10 @@ export function appVersion(): Plugin {
   return {
     name: "pg-app-version",
     config: () => ({
+      environments: {
+        ssr: { define: { __APP_VERSION__: JSON.stringify(version) } },
+      },
       define: {
-        __APP_VERSION__: JSON.stringify(version),
         // false with the emergency switch: pages remove the worker instead
         __PG_SW__: JSON.stringify(process.env.PG_SW_KILL !== "1"),
       },
