@@ -162,6 +162,7 @@ export function connectRoom(
   /** Last time a polled state differed from the previous one. */
   let changedAt = Date.now();
   let lastServerTime = 0;
+  let pollGeneration = 0;
   const wsFailures: number[] = [];
 
   const url = (action: "ws" | "send" | "state") =>
@@ -177,6 +178,7 @@ export function connectRoom(
   }
 
   function dropPolling() {
+    pollGeneration++;
     clearTimeout(pollTimer);
     pollTimer = undefined;
     clearTimeout(probeTimer);
@@ -347,7 +349,7 @@ export function connectRoom(
       if (!res.ok && res.status !== 403) return false;
       const body = await readReply(res);
       // (Back on a socket meanwhile: it has the state.)
-      if (!res.ok || mode !== "polling" || !body || !("state" in body))
+      if (!res.ok || ctrl.signal.aborted || !body || !("state" in body))
         return false;
       applyPoll(body);
       return true;
@@ -422,6 +424,10 @@ export function connectRoom(
     sending = sending.then(async () => {
       for (let tries = 0; tries < 2 && !closed; tries++) {
         try {
+          // Queued or explicitly refused (409), never an accepted message.
+          if (mode === "websocket" && socket?.readyState === WebSocket.OPEN)
+            return socket.send(JSON.stringify(msg));
+          const generation = pollGeneration;
           const res = await fetch(url("send"), {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -430,11 +436,19 @@ export function connectRoom(
           if (closed) return;
           // Not (or no longer) registered as a poller: join, then retry.
           if (res.status === 409 && tries === 0) {
-            await fetchState();
+            if (generation === pollGeneration) await fetchState();
             continue;
           }
           const body = await readReply(res);
           if (closed) return;
+          // The probe has already delivered a newer socket state. Keep direct
+          // errors, but never roll the board back to a late HTTP snapshot.
+          if (generation !== pollGeneration) {
+            if (body && "state" in body)
+              for (const reply of body.messages)
+                if (reply.t === "error") onMessage(reply);
+            return;
+          }
           if (body && "state" in body) applyPoll(body);
           else if (body?.error)
             setNotice({

@@ -103,3 +103,36 @@ it("rejoins once on 409, drops stale responses and stops on denial", async () =>
   expect(sockets).toHaveLength(0);
   expect(vi.getTimerCount()).toBe(0);
 });
+
+it.each([200, 409])(
+  "keeps the probe's new state across a late POST (%i) and forwards only unsent actions",
+  async (status) => {
+    rememberPolling();
+    const room = connectRoom("ABCD", false, events);
+    await vi.advanceTimersByTimeAsync(15_000);
+    let finish!: (response: Response) => void;
+    request.mockClear().mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        })
+    );
+    room.send({ t: "sit" });
+    room.send({ t: "rematch" });
+    await vi.advanceTimersByTimeAsync(0);
+    events.onPoll.mockClear();
+    const probe = sockets[0];
+    probe.readyState = Socket.OPEN;
+    probe.onmessage!({
+      data: JSON.stringify({ t: "state", state: { serverTime: 3 } }),
+    });
+    finish(status === 200 ? poll(2) : new Response(null, { status }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(request).toHaveBeenCalledOnce();
+    expect(events.onPoll).not.toHaveBeenCalled();
+    expect(probe.send.mock.calls.map(([text]) => JSON.parse(text).t)).toEqual(
+      status === 200 ? ["rematch"] : ["sit", "rematch"]
+    );
+    room.close();
+  }
+);
