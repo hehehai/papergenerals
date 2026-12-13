@@ -51,12 +51,16 @@ export default defineConfig({
                   name: "query",
                   test: /[\\/]@tanstack[\\/]react-query[\\/].*[\\/]use(Base)?Query\.js$/,
                 },
-                // Dependencies of the shared header (including the Intlayer
-                // loader, not its per-language files). Keep the header's
-                // dynamic imports, routes and their loaders separate.
+                // /ai uses the same small controls without the site header.
+                // Keep the navigation and its dictionary loaders separate:
+                // Intlayer starts fetching when a loader module is evaluated.
                 {
-                  name: "site-chrome",
-                  test: /[\\/](locale-switcher|pg-avatar|logo)\.tsx$|[\\/]use-media-query\.ts$|[\\/]site-layout\.mjs$/,
+                  name: "shared-controls",
+                  test: /[\\/]doodle[\\/](pg-avatar|underline)\.tsx$|[\\/]use-media-query\.ts$/,
+                },
+                {
+                  name: "site-nav",
+                  test: /[\\/](locale-switcher|logo)\.tsx$|[\\/]site-layout\.mjs$/,
                 },
                 {
                   name: "base-controls",
