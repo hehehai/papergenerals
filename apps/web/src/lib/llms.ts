@@ -58,57 +58,34 @@ import { shogiGuidesFull, shogiGuidesLinks } from "./llms-shogi";
 const s = (v: unknown) => String(v);
 const url = (path: string, locale: AppLocale) => absoluteUrl(path, locale);
 
-/** Each famous game's dictionary (keys must be literal; same shape as the Opera Game's). */
-const GAME_WORDS: Record<
-  string,
-  (locale: AppLocale) => ReturnType<typeof operaWords>
-> = {
-  "opera-game": operaWords,
-  "juzhongmi-horse-sacrifice": (locale) =>
-    getIntlayer(
+/** Keep dictionary keys literal for Intlayer. */
+function famousGames(locale: AppLocale) {
+  const GAME_WORDS = {
+    "opera-game": getIntlayer("game-opera-game-page", locale),
+    "juzhongmi-horse-sacrifice": getIntlayer(
       "game-juzhongmi-horse-sacrifice-page",
       locale
-    ) as unknown as ReturnType<typeof operaWords>,
-  "li-zhiping-vs-lu-qin": (locale) =>
-    getIntlayer(
+    ),
+    "li-zhiping-vs-lu-qin": getIntlayer(
       "game-li-zhiping-vs-lu-qin-page",
       locale
-    ) as unknown as ReturnType<typeof operaWords>,
-  "dong-xubin-vs-xu-yinchuan": (locale) =>
-    getIntlayer(
+    ),
+    "dong-xubin-vs-xu-yinchuan": getIntlayer(
       "game-dong-xubin-vs-xu-yinchuan-page",
       locale
-    ) as unknown as ReturnType<typeof operaWords>,
-  "lasker-thomas": (locale) =>
-    getIntlayer("game-lasker-thomas-page", locale) as unknown as ReturnType<
-      typeof operaWords
-    >,
-  "reti-tartakower": (locale) =>
-    getIntlayer("game-reti-tartakower-page", locale) as unknown as ReturnType<
-      typeof operaWords
-    >,
-  "legal-trap": (locale) =>
-    getIntlayer("game-legal-trap-page", locale) as unknown as ReturnType<
-      typeof operaWords
-    >,
-  "immortal-game": (locale) =>
-    getIntlayer("game-immortal-game-page", locale) as unknown as ReturnType<
-      typeof operaWords
-    >,
-  "game-of-the-century": (locale) =>
-    getIntlayer(
-      "game-game-of-the-century-page",
-      locale
-    ) as unknown as ReturnType<typeof operaWords>,
-};
-function operaWords(locale: AppLocale) {
-  return getIntlayer("game-opera-game-page", locale);
+    ),
+    "lasker-thomas": getIntlayer("game-lasker-thomas-page", locale),
+    "reti-tartakower": getIntlayer("game-reti-tartakower-page", locale),
+    "legal-trap": getIntlayer("game-legal-trap-page", locale),
+    "immortal-game": getIntlayer("game-immortal-game-page", locale),
+    "game-of-the-century": getIntlayer("game-game-of-the-century-page", locale),
+  };
+  return FAMOUS_GAMES.map((game) => {
+    const words = GAME_WORDS[game.slug as keyof typeof GAME_WORDS];
+    if (!words) throw new Error(`No dictionary for the game ${game.slug}`);
+    return { game, words };
+  });
 }
-const gameWords = (slug: string, locale: AppLocale) => {
-  const words = GAME_WORDS[slug];
-  if (!words) throw new Error(`No dictionary for the game ${slug}`);
-  return words(locale);
-};
 
 const HEAD = {
   en: getIntlayer("llms", "en"),
@@ -116,8 +93,12 @@ const HEAD = {
   ja: getIntlayer("llms", "ja"),
 };
 
+type Texts = ReturnType<typeof texts>;
+
 function texts(locale: AppLocale) {
   return {
+    locale,
+    h: HEAD[locale],
     home: getIntlayer("home-page", locale),
     about: getIntlayer("about-page", locale),
     faq: getIntlayer("faq-page", locale),
@@ -150,9 +131,10 @@ function texts(locale: AppLocale) {
 }
 
 /** The link list of the key pages in one language. */
-function pageLinks(locale: AppLocale): string[] {
-  const t = texts(locale);
-  const h = HEAD[locale];
+function pageLinks(t: Texts): string[] {
+  const { locale, h } = t;
+  const third = thirdBatchCLinks(locale);
+  const fourth = fourthBatchCLinks(locale);
   const line = (title: unknown, path: string, about: unknown) =>
     `- [${s(title)}](${url(path, locale)}): ${s(about)}`;
   return [
@@ -202,10 +184,10 @@ function pageLinks(locale: AppLocale): string[] {
     line(t.fork.title, "/tactics/chess/fork", t.fork.meta.description),
     line(t.openings.title, "/openings/chess", t.openings.meta.description),
     line(t.puzzles.title, "/puzzles", t.puzzles.meta.description),
-    ...thirdBatchCLinks(locale).guides,
+    ...third.guides,
     ...fourthBatchALinks(locale),
     ...fourthBatchBLinks(locale),
-    ...fourthBatchCLinks(locale).guides,
+    ...fourth.guides,
     ...historyChessLinks(locale),
     ...historyXiangqiLinks(locale),
     ...strategyLinks(locale),
@@ -222,8 +204,7 @@ function pageLinks(locale: AppLocale): string[] {
     `## ${h.famous}`,
     "",
     line(t.games.title, "/games", t.games.meta.description),
-    ...FAMOUS_GAMES.map((g) => {
-      const w = gameWords(g.slug, locale);
+    ...famousGames(locale).map(({ game: g, words: w }) => {
       return line(w.title, gamePath(g), w.meta.description);
     }),
     "",
@@ -233,8 +214,8 @@ function pageLinks(locale: AppLocale): string[] {
     line(t.parents.title, "/for-parents", t.parents.meta.description),
     line(t.printables.title, "/printables", t.printables.meta.description),
     line(t.lunar.title, "/lunar-new-year", t.lunar.meta.description),
-    ...thirdBatchCLinks(locale).families,
-    ...fourthBatchCLinks(locale).families,
+    ...third.families,
+    ...fourth.families,
     "",
     `## ${h.about}`,
     "",
@@ -251,9 +232,8 @@ function pageLinks(locale: AppLocale): string[] {
   ];
 }
 
-function keyFacts(locale: AppLocale): string[] {
-  const t = texts(locale);
-  const colon = HEAD[locale].colon;
+function keyFacts(t: Texts): string[] {
+  const { colon } = t.h;
   return t.about.facts.rows.map(
     (row) => `- ${s(row.label)}${colon}${s(row.value)}`
   );
@@ -261,8 +241,7 @@ function keyFacts(locale: AppLocale): string[] {
 
 /** /llms.txt */
 /** Live Japanese pages only (`SEO_PAGES` with `ja: true`). */
-function jaPageLinks(): string[] {
-  const t = texts("ja");
+function jaPageLinks(t: Texts): string[] {
   const chessKids = getIntlayer("chess-for-kids-page", "ja");
   const benefits = getIntlayer("benefits-of-chess-page", "ja");
   const h = HEAD.ja;
@@ -323,7 +302,7 @@ function jaPageLinks(): string[] {
   ];
 }
 
-export function llmsTxt(): string {
+function summary(): string {
   const en = texts("en");
   const zh = texts("zh");
   const ja = texts("ja");
@@ -334,9 +313,9 @@ export function llmsTxt(): string {
     "",
     `${HEAD.en.facts}${HEAD.en.colon}`,
     "",
-    ...keyFacts("en"),
+    ...keyFacts(en),
     "",
-    ...pageLinks("en"),
+    ...pageLinks(en),
     "",
     `## ${HEAD.en.otherLang} · ${site.nameZh}`,
     "",
@@ -344,9 +323,9 @@ export function llmsTxt(): string {
     "",
     `${HEAD.zh.facts}${HEAD.zh.colon}`,
     "",
-    ...keyFacts("zh"),
+    ...keyFacts(zh),
     "",
-    ...pageLinks("zh").map((l) => (l.startsWith("## ") ? `#${l}` : l)),
+    ...pageLinks(zh).map((l) => (l.startsWith("## ") ? `#${l}` : l)),
     "",
     `## 日本語 · ${site.nameJa}`,
     "",
@@ -354,9 +333,9 @@ export function llmsTxt(): string {
     "",
     `${HEAD.ja.facts}${HEAD.ja.colon}`,
     "",
-    ...keyFacts("ja"),
+    ...keyFacts(ja),
     "",
-    ...jaPageLinks(),
+    ...jaPageLinks(ja),
     "",
     `## ${HEAD.en.optional}`,
     "",
@@ -416,7 +395,7 @@ function fullText(locale: AppLocale): string[] {
     "",
     `## ${s(t.about.facts.title)}`,
     "",
-    ...keyFacts(locale),
+    ...keyFacts(t),
     "",
     // 作者 (/about#maker): who, why, how it's made, how the chess is checked
     `## ${s(t.about.maker.title)}`,
@@ -467,7 +446,7 @@ function fullText(locale: AppLocale): string[] {
     ]),
     `## ${h.articles}`,
     "",
-    ...articles(locale),
+    ...articles(t),
   ];
 }
 
@@ -476,9 +455,8 @@ const paras = (items: readonly unknown[]) =>
   items.flatMap((p) => [plainText(s(p)), ""]);
 
 /** The content pages in full (rules, checkmates, comparison, famous games). */
-function articles(locale: AppLocale): string[] {
-  const t = texts(locale);
-  const h = HEAD[locale];
+function articles(t: Texts): string[] {
+  const { locale, h } = t;
   const colon = h.colon;
   const page = (
     title: unknown,
@@ -544,8 +522,7 @@ function articles(locale: AppLocale): string[] {
       "",
     ];
   });
-  const games = FAMOUS_GAMES.flatMap((g) => {
-    const o = gameWords(g.slug, locale);
+  const games = famousGames(locale).flatMap(({ game: g, words: o }) => {
     const moves = gameLabels(g, locale)
       .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m}` : m))
       .join(" ");
@@ -585,7 +562,7 @@ function articles(locale: AppLocale): string[] {
     `#### ${s(c.spot.heading)}`,
     "",
     ...paras(c.spot.paragraphs),
-    ...chessArticles(locale),
+    ...chessArticles(t),
     ...page(t.vs.title, "/xiangqi-vs-chess", t.vs.lead, []),
     ...t.vs.rows.map(
       (r) =>
@@ -597,18 +574,17 @@ function articles(locale: AppLocale): string[] {
       "",
       ...paras(sec.paragraphs),
     ]),
-    ...chessGuides(locale),
+    ...chessGuides(t),
     ...fourthBatchBFull(locale),
     ...page(t.games.title, "/games", t.games.lead, t.games.sections),
     ...games,
-    ...families(locale),
+    ...families(t),
   ];
 }
 
 /** The chess checkmate and endgame pages in full (third batch, threads/33). */
-function chessArticles(locale: AppLocale): string[] {
-  const t = texts(locale);
-  const h = HEAD[locale];
+function chessArticles(t: Texts): string[] {
+  const { locale, h } = t;
   const colon = h.colon;
   const head = (title: unknown, path: string, lead: unknown) => [
     `### ${s(title)}`,
@@ -656,9 +632,8 @@ function chessArticles(locale: AppLocale): string[] {
 }
 
 /** Chess tactics, forks and openings in full (puzzles with their answers). */
-function chessGuides(locale: AppLocale): string[] {
-  const t = texts(locale);
-  const h = HEAD[locale];
+function chessGuides(t: Texts): string[] {
+  const { locale, h } = t;
   const colon = h.colon;
   const head = (title: unknown, path: string, lead: unknown) => [
     `### ${s(title)}`,
@@ -731,9 +706,8 @@ function chessGuides(locale: AppLocale): string[] {
 }
 
 /** The pages for parents and teachers in full, and the printable files. */
-function families(locale: AppLocale): string[] {
-  const t = texts(locale);
-  const h = HEAD[locale];
+function families(t: Texts): string[] {
+  const { locale, h } = t;
   const colon = h.colon;
   const heading = (title: unknown, path: string, lead: unknown) => [
     `### ${s(title)}`,
@@ -845,7 +819,7 @@ function families(locale: AppLocale): string[] {
 }
 
 /** /llms-full.txt */
-export function llmsFullTxt(): string {
+function fullDocument(): string {
   return [
     `# ${site.name} (${site.nameZh})`,
     "",
@@ -871,4 +845,18 @@ export function llmsFullTxt(): string {
     "",
     ...fullText("zh"),
   ].join("\n");
+}
+
+// Two immutable public documents per worker, built only if requested. Their
+// inputs are bundled dictionaries (explicit locales), site data and game
+// records. No request, session, user settings or daily puzzle selection.
+let summaryText: string | undefined;
+let fullDocumentText: string | undefined;
+
+export function llmsTxt(): string {
+  return (summaryText ??= summary());
+}
+
+export function llmsFullTxt(): string {
+  return (fullDocumentText ??= fullDocument());
 }
