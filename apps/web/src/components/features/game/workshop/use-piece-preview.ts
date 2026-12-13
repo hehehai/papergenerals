@@ -43,7 +43,9 @@ export function usePiecePreview(now: {
     [host]
   );
   const latest = useRef(now);
-  latest.current = now;
+  useEffect(() => {
+    latest.current = now;
+  }, [now]);
   useEffect(() => {
     if (!host) return;
     let disposed = false;

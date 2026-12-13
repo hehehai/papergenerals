@@ -6,7 +6,6 @@
  */
 import {
   aiArtOf,
-  DEFAULT_VARIANT,
   type BuiltinArtId,
   builtinArtOf,
   type ImageLayer,
@@ -87,8 +86,7 @@ export interface WorkshopViewProps {
  * preview and the gallery follow it (`GameVariantProvider`).
  */
 export function WorkshopView(props: WorkshopViewProps) {
-  const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
-  useEffect(() => setVariant(loadWorkshopVariant()), []);
+  const [variant, setVariant] = useState(loadWorkshopVariant);
   return (
     <GameVariantProvider value={variant}>
       <WorkshopEditor
@@ -171,12 +169,6 @@ function WorkshopEditor({
     dirty: editor.dirty,
     save: async () => !busy() && editor.save(),
   });
-
-  // A piece the other game does not have (仕 / 炮 / 后): show one it has.
-  useEffect(() => {
-    if (!setPieceTypesOf(variant).includes(type)) setType(firstSlotOf(variant));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variant]);
 
   useEffect(() => {
     void loadGameFonts(toCanvasLocale(locale)).then(() => setFontsReady(true));
@@ -480,7 +472,9 @@ function WorkshopEditor({
         signedIn={signedIn}
         imageEditing={imageEditing}
         onVariant={(v) => {
-          if (!busy()) onVariant(v);
+          if (busy()) return;
+          if (!setPieceTypesOf(v).includes(type)) setType(firstSlotOf(v));
+          onVariant(v);
         }}
         onType={selectType}
         onSide={setSide}
