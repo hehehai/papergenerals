@@ -10,77 +10,40 @@
  * data: src/content/players/paul-morphy.ts.
  */
 import { useIntlayer } from "react-intlayer";
-import { CHESS_START_FEN as START_FEN } from "@/content/checkmates/scholars-mate";
 import {
   MORPHY_PUZZLES,
   MORPHY_SOURCES,
   MORPHY_TIMELINE_IDS,
   OPENING_PRINCIPLES,
-  type OpeningPrinciple,
   PAULSEN_MORPHY_GAME,
   PAULSEN_QXF3_FIGURE,
   paulsenMorphyMoves,
 } from "@/content/players/paul-morphy";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
-import { BoardIsland } from "./board-island";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
+import {
+  IllustratedIntro,
+  PlayerCard,
+  PlayerNote,
+  PlayerReplay,
+  PlayerPuzzles,
+  PlayerSources,
+} from "./player-sections";
 import { ContentFigure } from "./content-figure";
-import { ChessIcon } from "./piece-icons";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
-import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
-import { CAPTION, H3, H4, PROSE_SM, SUMMARY } from "./typography";
+import { Paragraphs, Rich } from "./rich-text";
+import { PlayerTable } from "./player-table";
 
 const PATH = "/players/paul-morphy";
-
-const CELL =
-  "px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1 max-sm:before:mr-2 max-sm:before:font-cute max-sm:before:text-crayon-red max-sm:before:content-[attr(data-label)]";
-
-const CARD_TONE: Record<OpeningPrinciple["tone"], string> = {
-  yellow: "border-crayon-yellow-line bg-crayon-yellow-light/45",
-  blue: "border-crayon-blue-line bg-crayon-blue-light/45",
-  green: "border-crayon-green-line bg-crayon-green-light/45",
-};
-
-const BADGE_TONE: Record<OpeningPrinciple["tone"], string> = {
-  yellow: "border-crayon-yellow-line bg-crayon-yellow-light",
-  blue: "border-crayon-blue-line bg-crayon-blue-light",
-  green: "border-crayon-green-line bg-crayon-green-light",
-};
 
 export function PaulMorphyPage() {
   const c = useIntlayer("paul-morphy-page");
   const ui = useIntlayer("content-ui");
-
-  const timelineRows = c.story.rows as unknown as Record<
-    string,
-    {
-      year: { value: string };
-      event: { value: string };
-      detail: { value: string };
-    }
-  >;
-  const principleItems = c.principles.items as unknown as Record<
-    string,
-    {
-      title: { value: string };
-      badge: { value: string };
-      text: { value: string };
-      alt: { value: string };
-      caption: { value: string };
-    }
-  >;
-  const puzzleWords = c.tryIt.puzzles as unknown as Record<
-    string,
-    {
-      title: { value: string };
-      prompt: { value: string };
-      intro: { value: string };
-      alt: { value: string };
-      hint: { value: string };
-      answer: { value: string };
-      praise: { value: string };
-    }
-  >;
 
   const toc = [
     { id: "who-was-morphy", label: c.story.heading.value },
@@ -96,140 +59,58 @@ export function PaulMorphyPage() {
     <ArticleLayout
       about={[gameThing("chess")]}
       byline="historyStockfish"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[
         ...OPENING_PRINCIPLES.map((p) => p.figure),
         PAULSEN_QXF3_FIGURE.id,
         ...MORPHY_PUZZLES.map((p) => p.figure),
       ]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.story.heading} id="who-was-morphy">
-        <div className="flow-root">
-          <img
-            alt={c.art.ship.value}
-            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
-            decoding="async"
-            height={352}
-            loading="lazy"
-            src="/images/content/player-morphy-ship.webp"
-            width={352}
-          />
-          <Paragraphs items={c.story.paragraphs} />
-        </div>
-        <div className="content-wide mt-6">
-          <table className={`w-full border-collapse max-sm:block ${PROSE_SM}`}>
-            <thead className="max-sm:sr-only">
-              <tr className={H4}>
-                <th
-                  className="w-[14%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.year}
-                </th>
-                <th
-                  className="w-[26%] border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.event}
-                </th>
-                <th
-                  className="border-[rgb(47_43_58/0.35)] border-b-2 px-3 py-3 text-left"
-                  scope="col"
-                >
-                  {c.story.columns.detail}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="max-sm:block">
-              {MORPHY_TIMELINE_IDS.map((id) => {
-                const row = timelineRows[id]!;
-                return (
-                  <tr
-                    className="border-[rgb(47_43_58/0.15)] border-b last:border-b-0 max-sm:mb-4 max-sm:block max-sm:rounded-2xl max-sm:border-2 max-sm:border-[rgb(47_43_58/0.2)] max-sm:border-dashed max-sm:p-4"
-                    key={id}
-                  >
-                    <td
-                      className={`${CELL} font-cute text-crayon-red`}
-                      data-label={c.story.columns.year.value}
-                    >
-                      {row.year.value}
-                    </td>
-                    <td
-                      className={`${CELL} font-medium`}
-                      data-label={c.story.columns.event.value}
-                    >
-                      {row.event.value}
-                    </td>
-                    <td
-                      className={CELL}
-                      data-label={c.story.columns.detail.value}
-                    >
-                      <Rich text={row.detail.value} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <NoteBox title={c.story.laterTitle.value}>
-          {c.story.laterNote.map((p, i) => (
-            <p className="mt-2" key={i}>
-              <Rich text={p.value} />
-            </p>
-          ))}
-        </NoteBox>
+        <IllustratedIntro
+          alt={c.art.ship.value}
+          src="/images/content/player-morphy-ship.webp"
+          items={c.story.paragraphs}
+        />
+        <PlayerTable
+          words={c.story}
+          ids={MORPHY_TIMELINE_IDS}
+          rowClassName="border-[rgb(47_43_58/0.15)] border-b last:border-b-0 max-sm:mb-4 max-sm:block max-sm:rounded-2xl max-sm:border-2 max-sm:border-[rgb(47_43_58/0.2)] max-sm:border-dashed max-sm:p-4"
+          columns={[
+            {
+              key: "year",
+              width: "w-[14%]",
+              className: "font-cute text-crayon-red",
+            },
+            { key: "event", width: "w-[26%]", className: "font-medium" },
+            { key: "detail", format: "rich" },
+          ]}
+        />
+        <PlayerNote
+          title={c.story.laterTitle.value}
+          items={c.story.laterNote}
+        />
       </ArticleSection>
 
       <ArticleSection heading={c.principles.heading} id="opening-principles">
-        <div className="flow-root">
-          <img
-            alt={c.art.opening.value}
-            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
-            decoding="async"
-            height={352}
-            loading="lazy"
-            src="/images/content/player-morphy-opening.webp"
-            width={352}
-          />
-          <Paragraphs items={c.principles.intro} />
-        </div>
+        <IllustratedIntro
+          alt={c.art.opening.value}
+          src="/images/content/player-morphy-opening.webp"
+          items={c.principles.intro}
+        />
         <div className="mt-6 space-y-8">
           {OPENING_PRINCIPLES.map((rule) => {
-            const item = principleItems[rule.id]!;
+            const item = c.principles.items[rule.id]!;
             return (
-              <div
-                className={`rounded-2xl border-2 border-dashed p-5 ${CARD_TONE[rule.tone]}`}
-                id={`rule-${rule.id}`}
+              <PlayerCard
                 key={rule.id}
+                card={rule}
+                title={item.title.value}
+                words={item}
+                id={`rule-${rule.id}`}
               >
-                <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`flex size-11 shrink-0 items-center justify-center rounded-full border-2 ${BADGE_TONE[rule.tone]}`}
-                  >
-                    <span className="scale-90">
-                      <ChessIcon type={rule.piece} />
-                    </span>
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className={`${H3} leading-snug`}>{item.title.value}</h3>
-                    <p className="mt-0.5 font-cute text-[1rem] text-crayon-red md:text-[1.1rem]">
-                      {item.badge.value}
-                    </p>
-                  </div>
-                </div>
-                <p className={`mt-3 ${PROSE_SM}`}>
-                  <Rich text={item.text.value} />
-                </p>
                 <div className="mt-4">
                   <ContentFigure
                     alt={item.alt.value}
@@ -237,7 +118,7 @@ export function PaulMorphyPage() {
                     id={rule.figure}
                   />
                 </div>
-              </div>
+              </PlayerCard>
             );
           })}
         </div>
@@ -249,103 +130,25 @@ export function PaulMorphyPage() {
       </ArticleSection>
 
       <ArticleSection heading={c.game.heading} id="paulsen-game">
-        <div className="flow-root">
-          <img
-            alt={c.art.opera.value}
-            className="float-right mb-2 ml-4 size-28 sm:size-[156px]"
-            decoding="async"
-            height={352}
-            loading="lazy"
-            src="/images/content/player-morphy-opera.webp"
-            width={352}
-          />
-          <Paragraphs items={c.game.paragraphs} />
-        </div>
-        <ContentFigure
-          alt={c.game.figureAlt.value}
-          caption={c.game.figureCaption.value}
-          id={PAULSEN_QXF3_FIGURE.id}
+        <IllustratedIntro
+          alt={c.art.opera.value}
+          src="/images/content/player-morphy-opera.webp"
+          items={c.game.paragraphs}
         />
-        <BoardIsland
-          alt={c.game.replayAlt.value}
-          caption={<p className={`mt-1 ${CAPTION}`}>{c.game.replayCaption}</p>}
-          fen={START_FEN}
-          figure="chess-start"
-          mode={{
-            kind: "replay",
-            moves: paulsenMorphyMoves(),
-            labels: PAULSEN_MORPHY_GAME.san,
-          }}
-          variant="chess"
+        <PlayerReplay
+          words={c.game}
+          figure={PAULSEN_QXF3_FIGURE.id}
+          moves={paulsenMorphyMoves()}
+          labels={PAULSEN_MORPHY_GAME.san}
         />
         <Paragraphs items={c.game.after} />
       </ArticleSection>
 
-      <ArticleSection heading={c.tryIt.heading} id="try-it">
-        <Paragraphs items={[c.tryIt.intro]} />
-        {MORPHY_PUZZLES.map((puzzle) => {
-          const w = puzzleWords[puzzle.id]!;
-          return (
-            <div className="mt-8" id={puzzle.id} key={puzzle.id}>
-              <h3 className={H3}>{w.title.value}</h3>
-              <p className="mt-1 font-cute text-[1.15rem] text-crayon-red">
-                {w.prompt.value}
-              </p>
-              <Paragraphs items={[w.intro]} />
-              <BoardIsland
-                alt={w.alt.value}
-                caption={
-                  <details className={`mt-1 ${PROSE_SM}`}>
-                    <summary className={SUMMARY}>
-                      {c.tryIt.hintLabel} / {c.tryIt.answerLabel}
-                    </summary>
-                    <p className="mt-1">
-                      {c.tryIt.hintLabel}
-                      {ui.colon}
-                      {w.hint.value}
-                    </p>
-                    <p className="mt-1">
-                      {c.tryIt.answerLabel}
-                      {ui.colon}
-                      <Rich text={w.answer.value} />
-                    </p>
-                  </details>
-                }
-                fen={puzzle.fen}
-                figure={puzzle.figure}
-                mode={{
-                  kind: "puzzle",
-                  solution: puzzle.solution,
-                  answer: puzzle.san,
-                  ...(puzzle.goal && { goal: puzzle.goal }),
-                  ...(puzzle.goal === "move" && { praise: w.praise.value }),
-                }}
-                variant="chess"
-              />
-            </div>
-          );
-        })}
-      </ArticleSection>
+      <PlayerPuzzles words={c.tryIt} puzzles={MORPHY_PUZZLES} />
 
       <QuickAnswers items={c.quick} />
 
-      <ArticleSection heading={c.sources.heading} id="sources">
-        <Paragraphs items={[c.sources.intro]} />
-        <ol className={`mt-4 list-decimal space-y-3 pl-6 ${PROSE_SM}`}>
-          {MORPHY_SOURCES.map((s) => (
-            <li key={s.url} lang="en">
-              <a
-                className={`${LINK_CLASS} [overflow-wrap:anywhere]`}
-                href={s.url}
-                rel="noopener"
-                target="_blank"
-              >
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </ArticleSection>
+      <PlayerSources words={c.sources} sources={MORPHY_SOURCES} />
 
       <ArticleSection heading={c.next.heading} id="next">
         <Paragraphs items={c.next.paragraphs} />

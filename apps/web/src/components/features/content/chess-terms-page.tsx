@@ -11,7 +11,7 @@ import { TERM_CN, TERM_FIGURES } from "@/content/chess-terms";
 import { plainText } from "@/content/markup";
 import { toLocale } from "@/lib/i18n";
 import { definedTermSetSchema, gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { FigureImage } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
 import { H3, META, PROSE } from "./typography";
@@ -45,15 +45,9 @@ export function ChessTermsPage() {
   return (
     <ArticleLayout
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[...new Set(Object.values(TERM_FIGURES))]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <JsonLd

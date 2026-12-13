@@ -5,7 +5,7 @@
  */
 import { useIntlayer } from "react-intlayer";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
 import { H4, PROSE_SM } from "./typography";
@@ -25,15 +25,9 @@ export function XiangqiVsChessPage() {
   return (
     <ArticleLayout
       about={[gameThing("xiangqi"), gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[...FIGURES]}
-      lead={<Rich text={c.lead.value} />}
       path="/xiangqi-vs-chess"
-      title={c.title.value}
       toc={toc}
     >
       <div className="content-wide mt-8 grid gap-6 sm:grid-cols-2">

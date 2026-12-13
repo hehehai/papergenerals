@@ -15,7 +15,12 @@ import {
 } from "@/content/rules/shogi";
 import { gameThing } from "@/lib/json-ld";
 import { ShogiPieceIcon } from "../game/common/shogi-piece-icon";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
@@ -52,16 +57,10 @@ export function RulesShogiPage() {
   return (
     <ArticleLayout
       about={[gameThing("shogi")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={figureIds}
       images={PAGE_IMAGES}
-      lead={<Rich text={c.lead.value} />}
       path="/rules/shogi"
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection

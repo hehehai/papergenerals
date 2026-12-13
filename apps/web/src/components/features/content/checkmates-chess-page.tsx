@@ -14,7 +14,12 @@ import {
   STALEMATE_PUZZLE,
 } from "@/content/checkmates/chess";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
@@ -67,18 +72,12 @@ export function CheckmatesChessPage() {
   return (
     <ArticleLayout
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[
         ...CHESS_MATES.map((m) => m.id),
         ...STALEMATE_FIGURES.map((f) => f.id),
       ]}
-      lead={<Rich text={c.lead.value} />}
       path="/checkmates/chess"
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.intro.heading} id="basics">

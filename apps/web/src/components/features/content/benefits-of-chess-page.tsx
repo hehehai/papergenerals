@@ -16,7 +16,12 @@ import {
 } from "@/content/benefits";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
@@ -72,15 +77,9 @@ export function BenefitsOfChessPage() {
     <ArticleLayout
       about={[gameThing("chess"), gameThing("xiangqi")]}
       byline="research"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={puzzles.map((x) => x.figure)}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.smarter.heading} id="smarter">

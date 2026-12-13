@@ -7,7 +7,12 @@
 import { useIntlayer } from "react-intlayer";
 import { CHESS_KIDS_PUZZLE } from "@/content/chess-kids";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
@@ -33,15 +38,9 @@ export function ChessForKidsPage() {
   return (
     <ArticleLayout
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={["chess-start", TRY]}
-      lead={<Rich text={c.lead.value} />}
       path="/chess-for-kids"
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.age.heading} id="age">

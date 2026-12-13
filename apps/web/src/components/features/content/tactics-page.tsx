@@ -16,7 +16,12 @@ import {
   type TacticPuzzle,
 } from "@/content/tactics/chess";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { LINK_CLASS, Paragraphs, Rich } from "./rich-text";
@@ -114,15 +119,9 @@ export function TacticsChessPage() {
     <ArticleLayout
       byline="stockfish"
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={TACTIC_IDS.map((id) => TACTIC_FIGURES[id].id)}
-      lead={<Rich text={c.lead.value} />}
       path="/tactics/chess"
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.intro.heading} id="basics">
@@ -207,16 +206,12 @@ export function TacticsForkPage() {
     <ArticleLayout
       byline="stockfish"
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-        { name: ui.crumbs.tactics.value, path: "/tactics/chess" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c, {
+        name: ui.crumbs.tactics.value,
+        path: "/tactics/chess",
+      })}
       figures={FORK_KINDS.map((k) => FORK_FIGURES[k].id)}
-      lead={<Rich text={c.lead.value} />}
       path="/tactics/chess/fork"
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.what.heading} id="what">

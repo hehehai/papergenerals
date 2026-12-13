@@ -20,7 +20,12 @@ import {
 } from "@/content/openings/italian-game";
 import { gameThing } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland, type DefendGroup } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
@@ -265,16 +270,9 @@ export function ItalianGamePage() {
     <ArticleLayout
       about={[gameThing("chess")]}
       byline="stockfish"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-        { name: w.crumb.value, path: "/openings/chess" },
-      ]}
-      description={w.meta.description.value}
+      {...learnArticle(ui, w, { name: w.crumb.value, path: "/openings/chess" })}
       figures={ITALIAN_FIGURE_IDS}
-      lead={<Rich text={w.lead.value} />}
       path="/openings/chess/italian-game"
-      title={w.title.value}
       toc={toc}
     >
       {body.map(section)}
