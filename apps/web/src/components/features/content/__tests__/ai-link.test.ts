@@ -51,11 +51,17 @@ describe("ai-link nofollow guard", () => {
     }
 
     expect(checked).toEqual(
-      expect.arrayContaining([
-        "board-island.tsx",
-        "king-and-rook-page.tsx",
-        "king-and-queen-page.tsx",
-      ])
+      expect.arrayContaining(["board-island.tsx", "endgame-sections.tsx"])
     );
   });
+
+  it.each(["king-and-rook-page.tsx", "king-and-queen-page.tsx"])(
+    "%s uses the shared endgame practice links",
+    (file) => {
+      const src = readFileSync(join(CONTENT_DIR, file), "utf8");
+      expect(src).toContain('from "./endgame-sections"');
+      expect(src).toContain("endgameBlocks(");
+      expect(src).toMatch(/<EndgameSections\b[\s\S]*?\bpractice\(/);
+    }
+  );
 });
