@@ -58,7 +58,6 @@ export function DemoBoard() {
     (variant: Variant) => setSelection({ base: defaultVariant, variant }),
     [defaultVariant]
   );
-  const demoSectionRef = useRef<HTMLElement>(null);
   const coverRef = useRef<HTMLCanvasElement>(null);
   const demo = useRef<HomeDemo | null>(null);
   const demoPaused = useRef(false);
@@ -94,13 +93,14 @@ export function DemoBoard() {
     };
   }, []);
   useEffect(() => {
-    const section = demoSectionRef.current;
-    if (!section) return;
+    // The grid section can still be visible long after the board scrolls out.
+    const board = coverRef.current?.parentElement;
+    if (!board) return;
     const update = () => {
       demoPaused.current = document.hidden || !visible;
       demo.current?.setPaused(demoPaused.current);
     };
-    const rect = section.getBoundingClientRect();
+    const rect = board.getBoundingClientRect();
     let visible =
       rect.bottom > 0 &&
       rect.top < window.innerHeight &&
@@ -110,7 +110,7 @@ export function DemoBoard() {
       visible = !!entry?.isIntersecting;
       update();
     });
-    observer.observe(section);
+    observer.observe(board);
     document.addEventListener("visibilitychange", update);
     update();
     return () => {
@@ -121,7 +121,6 @@ export function DemoBoard() {
 
   return (
     <section
-      ref={demoSectionRef}
       aria-label={c.demo.value}
       className="relative flex min-w-0 flex-col max-lg:order-last max-lg:mt-4 lg:pt-36"
     >
