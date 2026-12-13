@@ -4,6 +4,7 @@
  */
 import type { Square } from "@papergenerals/game";
 import * as Art from "../art";
+import type { PointOf } from "./ink";
 
 /** Pencil colours of lesson marks. */
 export type BoardMarkColor = "red" | "blue" | "green" | "orange" | "pencil";
@@ -35,9 +36,6 @@ const MARK_COLORS: Record<BoardMarkColor, string> = {
   orange: "#f08c00",
   pencil: "#5c5470",
 };
-
-/** Canvas px of a board square on the overlay. */
-type PointOf = (x: number, y: number) => [number, number];
 
 /**
  * Draw `marks`: glowing targets on `pulseCtx` (its own plane, it breathes),

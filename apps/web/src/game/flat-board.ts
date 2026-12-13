@@ -26,6 +26,13 @@ import {
   type Variant,
 } from "@papergenerals/game";
 import * as Art from "./art";
+import {
+  drawCheck,
+  drawTargets,
+  OV_PX,
+  pulseAlpha,
+  trailPath,
+} from "./board/ink";
 import { type BoardMark, drawMarks } from "./board/marks";
 import { moveChanges } from "./board/move-diff";
 import type { Designs, PaperLabels } from "./board-scene";
@@ -95,8 +102,6 @@ const LAYOUTS: Record<Variant, Layout> = {
   },
 };
 
-/** Overlay px per board step the 3D board's marks are drawn at (board/overlay.ts). */
-const OV_PX = 96;
 /** Disc size (board steps). */
 const DISC = 0.86;
 /** Highest backing pixel ratio. */
@@ -638,21 +643,16 @@ export class FlatBoard implements BoardSurface {
     const pctx = this.pulseLayer.getContext("2d")!;
     const xctx = this.crossLayer.getContext("2d")!;
     for (const c of [mctx, pctx, xctx]) c.setTransform(k, 0, 0, k, 0, 0);
-    const s = this.dpr / k;
-    const point = (x: number, y: number): [number, number] => {
-      const [px, py] = this.point(x, y);
-      return [px * s, py * s];
-    };
     const crosses = this.marks.filter((m) => m.kind === "cross");
     this.pulsing = drawMarks(
       mctx,
       pctx,
       this.marks.filter((m) => m.kind !== "cross"),
-      point
+      this.overlayPoint
     );
     if (crosses.length) {
       this.hasCrosses = true;
-      drawMarks(xctx, xctx, crosses, point);
+      drawMarks(xctx, xctx, crosses, this.overlayPoint);
     }
     for (const c of [mctx, pctx, xctx]) c.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -737,31 +737,8 @@ export class FlatBoard implements BoardSurface {
 
   private trail(from: Square, to: Square, side: Side, shown: number): Trail {
     const seed = Math.floor(Math.random() * 1e6);
-    const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const n = Math.max(3, Math.round(dist * 4.2));
-    const bend = (Math.random() > 0.5 ? 1 : -1) * Math.min(0.3, dist * 0.09);
-    // A gentle curve (grid units) from one point to the other.
-    const nx = -(to[1] - from[1]);
-    const ny = to[0] - from[0];
-    const nl = Math.hypot(nx, ny) || 1;
-    const qx = (from[0] + to[0]) / 2 + (nx / nl) * bend;
-    const qy = (from[1] + to[1]) / 2 + (ny / nl) * bend;
-    const dots = Array.from({ length: n }, (_, i) => {
-      const t = (i + 0.5) / n;
-      return {
-        x:
-          (1 - t) ** 2 * from[0] +
-          2 * (1 - t) * t * qx +
-          t * t * to[0] +
-          (Math.random() - 0.5) * 0.03,
-        y:
-          (1 - t) ** 2 * from[1] +
-          2 * (1 - t) * t * qy +
-          t * t * to[1] +
-          (Math.random() - 0.5) * 0.03,
-        r: 5 + Math.random() * 2.5,
-      };
-    });
+    const path = trailPath(from, to);
+    const dots = Array.from({ length: path.count }, (_, i) => path.dot(i));
     return { from, to, side, dots, shown, alpha: 1, seed, live: false };
   }
 
@@ -803,9 +780,7 @@ export class FlatBoard implements BoardSurface {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.back, 0, 0);
     if (this.pulsing) {
-      ctx.globalAlpha = this.reducedMotion
-        ? 0.9
-        : 0.72 + 0.28 * Math.sin((now / 1000) * 1.3) ** 2;
+      ctx.globalAlpha = pulseAlpha(now / 1000, this.reducedMotion);
       ctx.drawImage(this.pulseLayer, 0, 0);
       ctx.globalAlpha = 1;
     }
@@ -893,46 +868,30 @@ export class FlatBoard implements BoardSurface {
 
   private drawHints(ctx: CanvasRenderingContext2D) {
     const board = this.board;
-    if (this.check) {
-      const [x, y] = this.check;
-      Art.setSeed(x * 13 + y * 7 + 3);
-      this.at(ctx, x, y, (c) => {
-        Art.pencilCircle(c, 0, 0, 50, {
-          color: "#e03131",
-          width: 6,
-          alpha: 0.85,
-        });
-        Art.pencilCircle(c, 0, 0, 43, {
-          color: "#e03131",
-          width: 3,
-          alpha: 0.5,
-        });
-      });
+    if (!this.check && !this.targets.length) return;
+    const k = this.cell / OV_PX;
+    ctx.save();
+    ctx.scale(k, k);
+    if (this.check) drawCheck(ctx, this.overlayPoint, this.check);
+    if (board && this.targets.length) {
+      const sel = this.selected && board[this.selected[1]]?.[this.selected[0]];
+      drawTargets(
+        ctx,
+        this.overlayPoint,
+        board,
+        this.selected,
+        this.targets,
+        sel?.side ?? this.selectionSide
+      );
     }
-    if (!board || (!this.selected && !this.targets.length)) return;
-    const sel = this.selected
-      ? board[this.selected[1]]?.[this.selected[0]]
-      : null;
-    const side = sel?.side ?? this.selectionSide;
-    Art.setSeed(
-      this.selected ? this.selected[0] * 10 + this.selected[1] + 7 : 41
-    );
-    for (const [x, y] of this.targets)
-      this.at(ctx, x, y, (c) => {
-        if (board[y]![x])
-          Art.pencilCircle(c, 0, 0, 52, {
-            color: "#e03131",
-            width: 5,
-            alpha: 0.9,
-          });
-        else
-          Art.pencilCircle(c, 0, 0, 16, {
-            color: Art.sideColor(side),
-            width: 4,
-            alpha: 0.7,
-          });
-      });
+    ctx.restore();
   }
+
+  private overlayPoint = (x: number, y: number): [number, number] => {
+    const [px, py] = this.point(x, y);
+    const s = OV_PX / this.cell;
+    return [px * s, py * s];
+  };
 
   private drawPieces() {
     const board = this.board;

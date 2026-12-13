@@ -12,10 +12,8 @@ import * as Art from "../art";
 import type { BoardGeometry } from "../board-geometry";
 import { wipe } from "../canvas";
 import { canvasTexture } from "./boil";
+import { drawCheck, drawTargets, OV_PX, pulseAlpha, trailPath } from "./ink";
 import { type BoardMark, drawMarks } from "./marks";
-
-/** Overlay canvas px per world unit. */
-const OV_PX = 96;
 
 export class BoardOverlay {
   private ovCanvas: HTMLCanvasElement;
@@ -161,9 +159,7 @@ export class BoardOverlay {
   /** Each frame: the pulsing targets breathe gently (time in s). */
   breathe(t: number, reducedMotion = false) {
     if (!this._pulsing) return;
-    this.pulseMesh.material.opacity = reducedMotion
-      ? 0.9
-      : 0.72 + 0.28 * Math.sin(t * 1.3) ** 2;
+    this.pulseMesh.material.opacity = pulseAlpha(t, reducedMotion);
   }
 
   // ---------------------------------------------------------------- selection
@@ -175,22 +171,7 @@ export class BoardOverlay {
     targets: Square[],
     side: Side
   ) {
-    Art.setSeed(square ? square[0] * 10 + square[1] + 7 : 41);
-    for (const [x, y] of targets) {
-      const [cx, cy] = this.point(x, y);
-      if (board[y]![x])
-        Art.pencilCircle(this.hintCtx, cx, cy, 52, {
-          color: "#e03131",
-          width: 5,
-          alpha: 0.9,
-        });
-      else
-        Art.pencilCircle(this.hintCtx, cx, cy, 16, {
-          color: Art.sideColor(side),
-          width: 4,
-          alpha: 0.7,
-        });
-    }
+    drawTargets(this.hintCtx, this.point, board, square, targets, side);
   }
 
   /** Remove the target circles (not composed: call compose()). */
@@ -201,20 +182,7 @@ export class BoardOverlay {
   /** Chess: ring the king in check (red pencil), or clear it with null. */
   setCheck(square: Square | null) {
     wipe(this.checkCtx);
-    if (square) {
-      const [cx, cy] = this.point(square[0], square[1]);
-      Art.setSeed(square[0] * 13 + square[1] * 7 + 3);
-      Art.pencilCircle(this.checkCtx, cx, cy, 50, {
-        color: "#e03131",
-        width: 6,
-        alpha: 0.85,
-      });
-      Art.pencilCircle(this.checkCtx, cx, cy, 43, {
-        color: "#e03131",
-        width: 3,
-        alpha: 0.5,
-      });
-    }
+    if (square) drawCheck(this.checkCtx, this.point, square);
     this.compose();
   }
 
@@ -251,38 +219,21 @@ export class BoardOverlay {
     const color = Art.sideColor(side);
     const [ax, ay] = this.point(from[0], from[1]);
     const [bx, by] = this.point(to[0], to[1]);
-    const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const nx = -(by - ay);
-    const ny = bx - ax;
-    const nl = Math.hypot(nx, ny) || 1;
-    const bend = (Math.random() > 0.5 ? 1 : -1) * Math.min(28, dist * 9);
-    const qx = (ax + bx) / 2 + (nx / nl) * bend;
-    const qy = (ay + by) / 2 + (ny / nl) * bend;
-    const curve = (t: number) => [
-      (1 - t) ** 2 * ax + 2 * (1 - t) * t * qx + t * t * bx,
-      (1 - t) ** 2 * ay + 2 * (1 - t) * t * qy + t * t * by,
-    ];
+    const path = trailPath([ax, ay], [bx, by], true);
     Art.pencilCircle(this.trailCtx, ax, ay, 30, {
       color,
       width: 3,
       alpha: 0.7,
     });
-    const dots = Math.max(3, Math.round(dist * 4.2));
     let drawn = 0;
     const reveal = (t: number) => {
-      const want = Math.floor(t * dots);
+      const want = Math.floor(t * path.count);
       for (; drawn < want; drawn++) {
-        const [px, py] = curve((drawn + 0.5) / dots);
+        const { x, y, r } = path.dot(drawn);
         this.trailCtx.fillStyle = color;
         this.trailCtx.globalAlpha = 0.85;
         this.trailCtx.beginPath();
-        this.trailCtx.arc(
-          px! + (Math.random() - 0.5) * 3,
-          py! + (Math.random() - 0.5) * 3,
-          5 + Math.random() * 2.5,
-          0,
-          6.3
-        );
+        this.trailCtx.arc(x, y, r, 0, 6.3);
         this.trailCtx.fill();
         this.trailCtx.globalAlpha = 1;
       }
