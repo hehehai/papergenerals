@@ -7,38 +7,25 @@
  */
 import type { Move, ShogiHandPieceType, ShogiPieceType } from "../../board";
 import { parseSfen, SHOGI_START_SFEN } from "../sfen";
+import { hasEscapeFromPawnDrop, isAttacked } from "./attacks";
 import {
-  BISHOP,
-  canPromoteType,
-  DRAGON,
   EMPTY,
   encodeBoardMove,
   encodeDropMove,
-  GOLD,
   GOTE,
   HAND_TYPE_TO_STR,
   HAND_TYPES_ORDER,
   handZobristIdx,
-  HORSE,
   isDropCode,
   isPromoCode,
   KING,
-  KNIGHT,
-  LANCE,
   makePiece,
   moveDropType,
   moveFrom,
   moveTo,
   PAWN,
-  pieceSide,
   pieceType,
-  PRO_KNIGHT,
-  PRO_LANCE,
-  PRO_PAWN,
-  PRO_SILVER,
-  ROOK,
   SENTE,
-  SILVER,
   STR_TO_HAND_TYPE,
   STR_TO_TYPE,
   unpromoteType,
@@ -49,19 +36,11 @@ import {
   ZOBRIST_SIDE_HI,
   ZOBRIST_SIDE_LO,
 } from "./constants";
+import { generateMoves } from "./moves";
 
 /** Max legal/pseudo-legal moves in a Shogi position (theoretical max is 593). */
 export const MAX_SHOGI_MOVES = 600;
 const MAX_HISTORY = 1024;
-
-// Precomputed step tables by [side][type][sq] -> flat list of target squares?
-// Using simple dx/dy loops is very fast and tiny in JS/V8.
-const ORTHO_DX = [1, -1, 0, 0];
-const ORTHO_DY = [0, 0, 1, -1];
-const DIAG_DX = [1, -1, 1, -1];
-const DIAG_DY = [1, 1, -1, -1];
-const ALL_DX = [1, -1, 0, 0, 1, -1, 1, -1];
-const ALL_DY = [0, 0, 1, -1, 1, 1, -1, -1];
 
 export function toRulesMove(code: number): Move {
   const to = moveTo(code);
@@ -203,127 +182,7 @@ export class ShogiEnginePosition {
 
   /** Is `sq` attacked by any piece of `bySide`? */
   isAttacked(sq: number, bySide: number): boolean {
-    const tx = sq % 9;
-    const ty = (sq / 9) | 0;
-    const fwd = bySide === SENTE ? 1 : -1;
-    const back = -fwd;
-    const board = this.board;
-
-    // 1. Pawn at (tx, ty + back)
-    const py = ty + back;
-    if (py >= 0 && py < 9) {
-      const pc = board[py * 9 + tx]!;
-      if (pc !== EMPTY && pieceSide(pc) === bySide && pieceType(pc) === PAWN)
-        return true;
-    }
-
-    // 2. Knight at (tx ± 1, ty + 2 * back)
-    const ny = ty + 2 * back;
-    if (ny >= 0 && ny < 9) {
-      if (tx > 0) {
-        const pc = board[ny * 9 + tx - 1]!;
-        if (
-          pc !== EMPTY &&
-          pieceSide(pc) === bySide &&
-          pieceType(pc) === KNIGHT
-        )
-          return true;
-      }
-      if (tx < 8) {
-        const pc = board[ny * 9 + tx + 1]!;
-        if (
-          pc !== EMPTY &&
-          pieceSide(pc) === bySide &&
-          pieceType(pc) === KNIGHT
-        )
-          return true;
-      }
-    }
-
-    // 3. Adjacent 1-step attackers
-    for (let d = 0; d < 8; d++) {
-      const dx = ALL_DX[d]!;
-      const dy = ALL_DY[d]!;
-      const ax = tx + dx;
-      const ay = ty + dy;
-      if (ax < 0 || ax > 8 || ay < 0 || ay > 8) continue;
-      const pc = board[ay * 9 + ax]!;
-      if (pc === EMPTY || pieceSide(pc) !== bySide) continue;
-      const t = pieceType(pc);
-      if (t === KING) return true;
-      const rdy = -dy;
-      if (d >= 4) {
-        // Diagonal adjacent
-        if (t === DRAGON || t === BISHOP || t === HORSE || t === SILVER)
-          return true;
-        if (
-          rdy === fwd &&
-          (t === GOLD ||
-            t === PRO_PAWN ||
-            t === PRO_LANCE ||
-            t === PRO_KNIGHT ||
-            t === PRO_SILVER)
-        )
-          return true;
-      } else {
-        // Orthogonal adjacent
-        if (
-          t === ROOK ||
-          t === DRAGON ||
-          t === HORSE ||
-          t === GOLD ||
-          t === PRO_PAWN ||
-          t === PRO_LANCE ||
-          t === PRO_KNIGHT ||
-          t === PRO_SILVER
-        )
-          return true;
-        if (rdy === fwd && (t === SILVER || t === LANCE)) return true;
-      }
-    }
-
-    // 4. Orthogonal sliders (R, +R, L)
-    for (let d = 0; d < 4; d++) {
-      const dx = ORTHO_DX[d]!;
-      const dy = ORTHO_DY[d]!;
-      let ax = tx + dx;
-      let ay = ty + dy;
-      while (ax >= 0 && ax < 9 && ay >= 0 && ay < 9) {
-        const pc = board[ay * 9 + ax]!;
-        if (pc !== EMPTY) {
-          if (pieceSide(pc) === bySide) {
-            const t = pieceType(pc);
-            if (t === ROOK || t === DRAGON) return true;
-            if (dx === 0 && dy === back && t === LANCE) return true;
-          }
-          break;
-        }
-        ax += dx;
-        ay += dy;
-      }
-    }
-
-    // 5. Diagonal sliders (B, +B)
-    for (let d = 0; d < 4; d++) {
-      const dx = DIAG_DX[d]!;
-      const dy = DIAG_DY[d]!;
-      let ax = tx + dx;
-      let ay = ty + dy;
-      while (ax >= 0 && ax < 9 && ay >= 0 && ay < 9) {
-        const pc = board[ay * 9 + ax]!;
-        if (pc !== EMPTY) {
-          if (pieceSide(pc) === bySide) {
-            const t = pieceType(pc);
-            if (t === BISHOP || t === HORSE) return true;
-          }
-          break;
-        }
-        ax += dx;
-        ay += dy;
-      }
-    }
-
-    return false;
+    return isAttacked(this.board, sq, bySide);
   }
 
   inCheck(side = this.side): boolean {
@@ -439,7 +298,7 @@ export class ShogiEnginePosition {
       if (
         enemyKing >= 0 &&
         enemyKing === to + fwd * 9 &&
-        !this.hasEscapeFromPawnDrop(them, to)
+        !hasEscapeFromPawnDrop(this.board, them, enemyKing, to)
       ) {
         this.unmakeMove();
         return false;
@@ -511,179 +370,6 @@ export class ShogiEnginePosition {
   }
 
   /**
-   * Fast check whether `defender` can escape a pawn drop at `pawnSq` directly
-   * adjacent to `defender`'s king (either by moving the king or capturing
-   * `pawnSq` with another piece). No heap allocations.
-   */
-  private hasEscapeFromPawnDrop(defender: number, pawnSq: number): boolean {
-    const attacker = defender ^ 1;
-    const ksq = this.kingSq[defender]!;
-    const kx = ksq % 9;
-    const ky = (ksq / 9) | 0;
-    const board = this.board;
-
-    // 1. Try king escapes (including capturing the dropped pawn)
-    const kingPc = board[ksq]!;
-    board[ksq] = EMPTY;
-    for (let d = 0; d < 8; d++) {
-      const nx = kx + ALL_DX[d]!;
-      const ny = ky + ALL_DY[d]!;
-      if (nx < 0 || nx > 8 || ny < 0 || ny > 8) continue;
-      const nsq = ny * 9 + nx;
-      const occ = board[nsq]!;
-      if (occ !== EMPTY && pieceSide(occ) === defender) continue;
-      board[nsq] = kingPc;
-      const safe = !this.isAttacked(nsq, attacker);
-      board[nsq] = occ;
-      if (safe) {
-        board[ksq] = kingPc;
-        return true;
-      }
-    }
-    board[ksq] = kingPc;
-
-    // 2. Try capturing `pawnSq` with any non-king defender piece
-    const px = pawnSq % 9;
-    const py = (pawnSq / 9) | 0;
-    const droppedPawn = board[pawnSq]!;
-    const defFwd = defender === SENTE ? 1 : -1;
-    const defBack = -defFwd;
-
-    const tryCaptureFrom = (fromSq: number): boolean => {
-      const pc = board[fromSq]!;
-      board[fromSq] = EMPTY;
-      board[pawnSq] = pc;
-      const safe = !this.isAttacked(ksq, attacker);
-      board[fromSq] = pc;
-      board[pawnSq] = droppedPawn;
-      return safe;
-    };
-
-    // 2a. Defender pawn behind pawnSq? (impossible since pawnSq is in front of king, wait: defender pawn could be behind? No, king is at py + defBack! So king occupies that square.)
-    // 2b. Defender knight at (px ± 1, py + 2 * defBack)
-    const kny = py + 2 * defBack;
-    if (kny >= 0 && kny < 9) {
-      if (px > 0) {
-        const sq = kny * 9 + px - 1;
-        const pc = board[sq]!;
-        if (
-          pc !== EMPTY &&
-          pieceSide(pc) === defender &&
-          pieceType(pc) === KNIGHT &&
-          tryCaptureFrom(sq)
-        )
-          return true;
-      }
-      if (px < 8) {
-        const sq = kny * 9 + px + 1;
-        const pc = board[sq]!;
-        if (
-          pc !== EMPTY &&
-          pieceSide(pc) === defender &&
-          pieceType(pc) === KNIGHT &&
-          tryCaptureFrom(sq)
-        )
-          return true;
-      }
-    }
-
-    // 2c. Adjacent non-king defender pieces
-    for (let d = 0; d < 8; d++) {
-      const dx = ALL_DX[d]!;
-      const dy = ALL_DY[d]!;
-      const ax = px + dx;
-      const ay = py + dy;
-      if (ax < 0 || ax > 8 || ay < 0 || ay > 8) continue;
-      const sq = ay * 9 + ax;
-      const pc = board[sq]!;
-      if (pc === EMPTY || pieceSide(pc) !== defender) continue;
-      const t = pieceType(pc);
-      if (t === KING) continue;
-      const rdy = -dy;
-      let canReach = false;
-      if (d >= 4) {
-        if (t === DRAGON || t === BISHOP || t === HORSE || t === SILVER)
-          canReach = true;
-        else if (
-          rdy === defFwd &&
-          (t === GOLD ||
-            t === PRO_PAWN ||
-            t === PRO_LANCE ||
-            t === PRO_KNIGHT ||
-            t === PRO_SILVER)
-        )
-          canReach = true;
-      } else {
-        if (
-          t === ROOK ||
-          t === DRAGON ||
-          t === HORSE ||
-          t === GOLD ||
-          t === PRO_PAWN ||
-          t === PRO_LANCE ||
-          t === PRO_KNIGHT ||
-          t === PRO_SILVER
-        )
-          canReach = true;
-        else if (rdy === defFwd && (t === SILVER || t === LANCE || t === PAWN))
-          canReach = true;
-      }
-      if (canReach && tryCaptureFrom(sq)) return true;
-    }
-
-    // 2d. Orthogonal sliders (R, +R, L)
-    for (let d = 0; d < 4; d++) {
-      const dx = ORTHO_DX[d]!;
-      const dy = ORTHO_DY[d]!;
-      let ax = px + dx;
-      let ay = py + dy;
-      while (ax >= 0 && ax < 9 && ay >= 0 && ay < 9) {
-        const sq = ay * 9 + ax;
-        const pc = board[sq]!;
-        if (pc !== EMPTY) {
-          if (pieceSide(pc) === defender) {
-            const t = pieceType(pc);
-            if (
-              (t === ROOK ||
-                t === DRAGON ||
-                (dx === 0 && dy === defBack && t === LANCE)) &&
-              tryCaptureFrom(sq)
-            )
-              return true;
-          }
-          break;
-        }
-        ax += dx;
-        ay += dy;
-      }
-    }
-
-    // 2e. Diagonal sliders (B, +B)
-    for (let d = 0; d < 4; d++) {
-      const dx = DIAG_DX[d]!;
-      const dy = DIAG_DY[d]!;
-      let ax = px + dx;
-      let ay = py + dy;
-      while (ax >= 0 && ax < 9 && ay >= 0 && ay < 9) {
-        const sq = ay * 9 + ax;
-        const pc = board[sq]!;
-        if (pc !== EMPTY) {
-          if (pieceSide(pc) === defender) {
-            const t = pieceType(pc);
-            if ((t === BISHOP || t === HORSE) && tryCaptureFrom(sq))
-              return true;
-          }
-          break;
-        }
-        ax += dx;
-        ay += dy;
-      }
-    }
-
-    return false;
-  }
-
-  /**
    * Check 4-fold repetition (Sennichite):
    * - `0`: no 4-fold repetition
    * - `1`: draw (regular Sennichite)
@@ -727,279 +413,14 @@ export class ShogiEnginePosition {
    * (used for quiescence search).
    */
   generateMoves(out: Int32Array, offset: number, tacticalOnly = false): number {
-    let n = offset;
-    const us = this.side;
-    const fwd = us === SENTE ? 1 : -1;
-    const board = this.board;
-
-    const pushBoardMove = (
-      from: number,
-      fromY: number,
-      to: number,
-      toY: number,
-      t: number,
-      isCap: boolean
-    ) => {
-      const canPromo =
-        canPromoteType(t) &&
-        (us === SENTE ? fromY >= 6 || toY >= 6 : fromY <= 2 || toY <= 2);
-      const forced =
-        canPromo &&
-        (t === PAWN || t === LANCE
-          ? us === SENTE
-            ? toY === 8
-            : toY === 0
-          : t === KNIGHT
-            ? us === SENTE
-              ? toY >= 7
-              : toY <= 1
-            : false);
-
-      if (forced) {
-        out[n++] = encodeBoardMove(from, to, true);
-      } else if (canPromo) {
-        out[n++] = encodeBoardMove(from, to, true);
-        if (!tacticalOnly || isCap) {
-          out[n++] = encodeBoardMove(from, to, false);
-        }
-      } else if (!tacticalOnly || isCap) {
-        out[n++] = encodeBoardMove(from, to, false);
-      }
-    };
-
-    // 1. Board moves
-    for (let sq = 0; sq < 81; sq++) {
-      const pc = board[sq]!;
-      if (pc === EMPTY || pieceSide(pc) !== us) continue;
-      const t = pieceType(pc);
-      const fx = sq % 9;
-      const fy = (sq / 9) | 0;
-
-      if (t === PAWN) {
-        const ty = fy + fwd;
-        if (ty >= 0 && ty < 9) {
-          const to = ty * 9 + fx;
-          const occ = board[to]!;
-          if (occ === EMPTY || pieceSide(occ) !== us) {
-            pushBoardMove(sq, fy, to, ty, t, occ !== EMPTY);
-          }
-        }
-        continue;
-      }
-
-      if (t === KNIGHT) {
-        const ty = fy + 2 * fwd;
-        if (ty >= 0 && ty < 9) {
-          if (fx > 0) {
-            const to = ty * 9 + fx - 1;
-            const occ = board[to]!;
-            if (occ === EMPTY || pieceSide(occ) !== us) {
-              pushBoardMove(sq, fy, to, ty, t, occ !== EMPTY);
-            }
-          }
-          if (fx < 8) {
-            const to = ty * 9 + fx + 1;
-            const occ = board[to]!;
-            if (occ === EMPTY || pieceSide(occ) !== us) {
-              pushBoardMove(sq, fy, to, ty, t, occ !== EMPTY);
-            }
-          }
-        }
-        continue;
-      }
-
-      if (t === LANCE) {
-        let ty = fy + fwd;
-        while (ty >= 0 && ty < 9) {
-          const to = ty * 9 + fx;
-          const occ = board[to]!;
-          if (occ === EMPTY) {
-            pushBoardMove(sq, fy, to, ty, t, false);
-          } else {
-            if (pieceSide(occ) !== us) pushBoardMove(sq, fy, to, ty, t, true);
-            break;
-          }
-          ty += fwd;
-        }
-        continue;
-      }
-
-      if (t === KING) {
-        for (let d = 0; d < 8; d++) {
-          const tx = fx + ALL_DX[d]!;
-          const ty = fy + ALL_DY[d]!;
-          if (tx < 0 || tx > 8 || ty < 0 || ty > 8) continue;
-          const to = ty * 9 + tx;
-          const occ = board[to]!;
-          if (occ === EMPTY || pieceSide(occ) !== us) {
-            if (!tacticalOnly || occ !== EMPTY) {
-              out[n++] = encodeBoardMove(sq, to, false);
-            }
-          }
-        }
-        continue;
-      }
-
-      if (
-        t === GOLD ||
-        t === PRO_PAWN ||
-        t === PRO_LANCE ||
-        t === PRO_KNIGHT ||
-        t === PRO_SILVER
-      ) {
-        // 6 gold directions
-        const gdx = [0, -1, 1, -1, 1, 0];
-        const gdy = [fwd, fwd, fwd, 0, 0, -fwd];
-        for (let d = 0; d < 6; d++) {
-          const tx = fx + gdx[d]!;
-          const ty = fy + gdy[d]!;
-          if (tx < 0 || tx > 8 || ty < 0 || ty > 8) continue;
-          const to = ty * 9 + tx;
-          const occ = board[to]!;
-          if (occ === EMPTY || pieceSide(occ) !== us) {
-            if (!tacticalOnly || occ !== EMPTY) {
-              out[n++] = encodeBoardMove(sq, to, false);
-            }
-          }
-        }
-        continue;
-      }
-
-      if (t === SILVER) {
-        const sdx = [0, -1, 1, -1, 1];
-        const sdy = [fwd, fwd, fwd, -fwd, -fwd];
-        for (let d = 0; d < 5; d++) {
-          const tx = fx + sdx[d]!;
-          const ty = fy + sdy[d]!;
-          if (tx < 0 || tx > 8 || ty < 0 || ty > 8) continue;
-          const to = ty * 9 + tx;
-          const occ = board[to]!;
-          if (occ === EMPTY || pieceSide(occ) !== us) {
-            pushBoardMove(sq, fy, to, ty, t, occ !== EMPTY);
-          }
-        }
-        continue;
-      }
-
-      if (t === ROOK || t === DRAGON) {
-        for (let d = 0; d < 4; d++) {
-          const dx = ORTHO_DX[d]!;
-          const dy = ORTHO_DY[d]!;
-          let tx = fx + dx;
-          let ty = fy + dy;
-          while (tx >= 0 && tx < 9 && ty >= 0 && ty < 9) {
-            const to = ty * 9 + tx;
-            const occ = board[to]!;
-            if (occ === EMPTY) {
-              pushBoardMove(sq, fy, to, ty, t, false);
-            } else {
-              if (pieceSide(occ) !== us) pushBoardMove(sq, fy, to, ty, t, true);
-              break;
-            }
-            tx += dx;
-            ty += dy;
-          }
-        }
-        if (t === DRAGON) {
-          for (let d = 0; d < 4; d++) {
-            const tx = fx + DIAG_DX[d]!;
-            const ty = fy + DIAG_DY[d]!;
-            if (tx < 0 || tx > 8 || ty < 0 || ty > 8) continue;
-            const to = ty * 9 + tx;
-            const occ = board[to]!;
-            if (occ === EMPTY || pieceSide(occ) !== us) {
-              if (!tacticalOnly || occ !== EMPTY) {
-                out[n++] = encodeBoardMove(sq, to, false);
-              }
-            }
-          }
-        }
-        continue;
-      }
-
-      if (t === BISHOP || t === HORSE) {
-        for (let d = 0; d < 4; d++) {
-          const dx = DIAG_DX[d]!;
-          const dy = DIAG_DY[d]!;
-          let tx = fx + dx;
-          let ty = fy + dy;
-          while (tx >= 0 && tx < 9 && ty >= 0 && ty < 9) {
-            const to = ty * 9 + tx;
-            const occ = board[to]!;
-            if (occ === EMPTY) {
-              pushBoardMove(sq, fy, to, ty, t, false);
-            } else {
-              if (pieceSide(occ) !== us) pushBoardMove(sq, fy, to, ty, t, true);
-              break;
-            }
-            tx += dx;
-            ty += dy;
-          }
-        }
-        if (t === HORSE) {
-          for (let d = 0; d < 4; d++) {
-            const tx = fx + ORTHO_DX[d]!;
-            const ty = fy + ORTHO_DY[d]!;
-            if (tx < 0 || tx > 8 || ty < 0 || ty > 8) continue;
-            const to = ty * 9 + tx;
-            const occ = board[to]!;
-            if (occ === EMPTY || pieceSide(occ) !== us) {
-              if (!tacticalOnly || occ !== EMPTY) {
-                out[n++] = encodeBoardMove(sq, to, false);
-              }
-            }
-          }
-        }
-      }
-    }
-
-    if (tacticalOnly) return n;
-
-    // 2. Drops
-    const baseH = us * 8;
-    const hasPawn = this.hands[baseH + PAWN]! > 0;
-    let pawnFileMask = 0;
-    if (hasPawn) {
-      const ownPawn = makePiece(us, PAWN);
-      for (let sq = 0; sq < 81; sq++) {
-        if (board[sq] === ownPawn) pawnFileMask |= 1 << (sq % 9);
-      }
-    }
-
-    for (let hi = 0; hi < HAND_TYPES_ORDER.length; hi++) {
-      const ht = HAND_TYPES_ORDER[hi]!;
-      if (this.hands[baseH + ht]! <= 0) continue;
-
-      const minY =
-        us === GOTE
-          ? ht === KNIGHT
-            ? 2
-            : ht === PAWN || ht === LANCE
-              ? 1
-              : 0
-          : 0;
-      const maxY =
-        us === SENTE
-          ? ht === KNIGHT
-            ? 6
-            : ht === PAWN || ht === LANCE
-              ? 7
-              : 8
-          : 8;
-
-      for (let y = minY; y <= maxY; y++) {
-        const rowOff = y * 9;
-        for (let x = 0; x < 9; x++) {
-          if (ht === PAWN && (pawnFileMask & (1 << x)) !== 0) continue;
-          const sq = rowOff + x;
-          if (board[sq] === EMPTY) {
-            out[n++] = encodeDropMove(ht, sq);
-          }
-        }
-      }
-    }
-
-    return n;
+    return generateMoves(
+      this.board,
+      this.hands,
+      this.side,
+      out,
+      offset,
+      tacticalOnly
+    );
   }
 }
 
