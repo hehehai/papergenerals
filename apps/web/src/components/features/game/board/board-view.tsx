@@ -35,6 +35,8 @@ interface BoardViewProps {
   /** 棋种: the board drawn (a new scene when it changes). */
   variant?: Variant;
   orientation: Side;
+  /** Start fetching art specific to this 3D scene alongside its code. */
+  onLoad3d?: () => void;
   onReady: (scene: BoardSurface) => void;
   onSquareClick: (square: Square) => void;
   className?: string;
@@ -69,6 +71,7 @@ function boardKind(quality: QualityState, preferred: BoardViewProps["kind"]) {
 export function BoardView({
   variant = DEFAULT_VARIANT,
   orientation,
+  onLoad3d,
   onReady,
   onSquareClick,
   className,
@@ -116,11 +119,7 @@ export function BoardView({
     let cancelled = false;
     setStatus("loading");
     const mount = async () => {
-      // Check before importing the 3D chunk; reportNo3d reruns this effect in 2D.
-      if (kind === "3d" && !webglAvailable()) {
-        reportNo3d("no-webgl");
-        return;
-      }
+      // Both boards use the same fonts. Start them before the synchronous WebGL probe.
       const { locale, labels } = sceneOptions();
       const fonts = loadGameFonts(
         locale,
@@ -133,6 +132,11 @@ export function BoardView({
         if (cancelled || !container) return;
         scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
+        if (!webglAvailable()) {
+          reportNo3d("no-webgl");
+          return;
+        }
+        onLoad3d?.();
         const { BoardScene } = await loadBoardScene(fonts);
         const container = containerRef.current;
         if (cancelled || !container) return;
@@ -173,7 +177,7 @@ export function BoardView({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [variant, kind, game, preferred]);
+  }, [variant, kind, game, preferred, onLoad3d]);
 
   // 画质 changed between 3D tiers (the setting, or 自动 stepped down).
   useEffect(() => {

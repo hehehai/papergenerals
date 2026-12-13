@@ -3,8 +3,9 @@
  * themselves (game/home-demo.ts), the page turning over between them; the
  * chips below switch the game. Paused while off screen or hidden.
  */
-import { type Variant } from "@papergenerals/game";
+import { SHOGI_HAND_PIECE_TYPES, type Variant } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleCard, Flower, Grass, Whale } from "@/components/doodle";
 import type { BoardSurface } from "@/game/board-surface";
@@ -21,6 +22,18 @@ export function defaultDemoVariant(locale: string | undefined): Variant {
   if (locale === "zh") return "xiangqi";
   if (locale === "ja") return "shogi";
   return "chess";
+}
+
+// Just warm the browser's image cache. The renderer owns decoding, cutouts
+// and error handling. Its shogi-stickers module is part of the same download.
+function preloadShogiStickers() {
+  void import("@/game/shogi-stickers")
+    .then(({ shogiStickerUrl }) => {
+      for (const type of ["K", ...SHOGI_HAND_PIECE_TYPES] as const) {
+        preload(shogiStickerUrl(type)!, { as: "image" });
+      }
+    })
+    .catch(() => undefined);
 }
 
 export function DemoBoard() {
@@ -123,6 +136,9 @@ export function DemoBoard() {
         <div className="relative h-full overflow-hidden rounded-[6px]">
           <BoardView
             note={false}
+            onLoad3d={
+              defaultVariant === "shogi" ? preloadShogiStickers : undefined
+            }
             onReady={onReady}
             onSquareClick={() => undefined}
             orientation="r"
