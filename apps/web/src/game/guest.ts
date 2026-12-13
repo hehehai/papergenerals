@@ -15,10 +15,9 @@ export function getGuestIdentity(): { id: string; name: string } {
   let name = readString(STORAGE_KEYS.guestName);
   if (!name) {
     // Picked once, in the language of the page the guest first plays on.
-    const { names } = getIntlayer(
-      "guest-names",
-      document.documentElement.lang.startsWith("en") ? "en" : "zh"
-    );
+    const lang = document.documentElement.lang.slice(0, 2);
+    const locale = lang === "ja" || lang === "en" ? lang : "zh";
+    const { names } = getIntlayer("guest-names", locale);
     name = `${names[Math.floor(Math.random() * names.length)]}${Math.floor(Math.random() * 90 + 10)}`;
     writeString(STORAGE_KEYS.guestName, name);
   }
