@@ -30,6 +30,7 @@ const PATH = "/players/world-chess-championship-2026";
 
 function cellScore(row: MatchGameRow, player: "sindarov" | "gukesh"): string {
   if (row.result === "pending") return "·";
+  if (row.result === "unused") return "—";
   if (row.result === "1/2-1/2") return "½";
   const whiteWon = row.result === "1-0";
   const isWhite = row.white === player;
@@ -86,7 +87,7 @@ function Scoreboard() {
               {MATCH_GAMES.map((g) => {
                 const val = cellScore(g, p.id);
                 const isWin = val === "1";
-                const played = g.result !== "pending";
+                const played = g.result !== "pending" && g.result !== "unused";
                 return (
                   <td
                     className={`px-1.5 py-2.5 ${

@@ -13,50 +13,50 @@ const wcc2026 = {
   content: {
     meta: {
       title: t({
-        zh: "2026国际象棋世界冠军赛：古克什对辛达罗夫",
-        en: "World Chess Championship 2026 Guide",
+        zh: "2026国际象棋世界冠军赛：辛达罗夫夺冠",
+        en: "World Chess Championship 2026 Results",
       }),
       description: t({
-        zh: "给孩子和家长看懂 2026 国际象棋世界冠军赛：赛制、截至 12 月 1 日比分、古克什与辛达罗夫的成长故事，配第 6 局弃车回放与试一试。",
-        en: "Follow the 2026 World Chess Championship in Geneva between Gukesh and Javokhir Sindarov — format, score as of Dec 1, stories, Game 6 replay, and puzzle.",
+        zh: "2026 国际象棋世界冠军赛完整赛果档案：辛达罗夫 7.5 比 5.5 击败古克什夺冠，含 13 局比分表、赛制解读、选手故事与第 6 局弃车回放。",
+        en: "2026 World Chess Championship archive: Javokhir Sindarov beat Gukesh 7.5–5.5 in Geneva. Full 13-game scoreboard, stories, Game 6 replay, and puzzle.",
       }),
       ogAlt: t({
-        zh: "纸上谈兵：2026 国际象棋世界冠军赛——古克什对辛达罗夫",
-        en: "Paper Generals: 2026 World Chess Championship — Gukesh vs. Sindarov",
+        zh: "纸上谈兵：2026 国际象棋世界冠军赛——辛达罗夫 7.5 比 5.5 击败古克什夺冠",
+        en: "Paper Generals: 2026 World Chess Championship — Sindarov defeats Gukesh 7.5–5.5",
       }),
     },
     title: t({
-      zh: "2026 国际象棋世界冠军赛：古克什对辛达罗夫",
-      en: "World Chess Championship 2026: Gukesh vs. Sindarov",
+      zh: "2026 国际象棋世界冠军赛：辛达罗夫 7.5 比 5.5 夺冠",
+      en: "World Chess Championship 2026: Sindarov Beats Gukesh 7.5–5.5",
     }),
     lead: t({
-      zh: "2026 年国际象棋世界冠军赛正在瑞士日内瓦举行（11 月 24 日至 12 月 12 日），由 20 岁的卫冕冠军古克什（印度）对阵 20 岁的挑战者辛达罗夫（乌兹别克斯坦），是国际象棋历史上最年轻的世界冠军对决。",
-      en: "The 2026 World Chess Championship is underway in Geneva, Switzerland (November 24 to December 12, 2026), pitting 20-year-old defending champion Gukesh Dommaraju of India against 20-year-old challenger Javokhir Sindarov of Uzbekistan — the youngest title match in chess history.",
+      zh: "2026 年国际象棋世界冠军赛于 11 月 24 日至 12 月 10 日在瑞士日内瓦举行，由 20 岁的卫冕冠军古克什（印度）对阵挑战者辛达罗夫（乌兹别克斯坦）——这是国际象棋历史上最年轻的世界冠军对决。最终辛达罗夫经过 13 盘慢棋以 7.5 比 5.5 获胜，成为国际象棋史上第 19 位无争议世界冠军。",
+      en: "Played in Geneva, Switzerland from November 24 to December 10, 2026, the World Chess Championship pitted 20-year-old defending champion Gukesh Dommaraju of India against challenger Javokhir Sindarov of Uzbekistan — the youngest title match in chess history. Sindarov won 7.5–5.5 after 13 classical games to become the 19th undisputed World Chess Champion.",
     }),
     statusBox: {
       title: t({
-        zh: "截至 2026 年 12 月 1 日赛况（赛后将更新最终结果）",
-        en: "Match update as of December 1, 2026 (final result coming mid-December)",
+        zh: "最终赛果档案：辛达罗夫 7.5 比 5.5 击败古克什夺冠",
+        en: "Final result: Javokhir Sindarov defeats Gukesh 7.5–5.5",
       }),
       paragraphs: [
         t({
-          zh: "前 6 局已经下完，**挑战者辛达罗夫以 4 比 2 领先卫冕冠军古克什**。前 4 局双方都弈成和棋，随后辛达罗夫在第 5 局和第 6 局连赢两盘。12 月 1 日是休息日，第 7 局将于 12 月 2 日开战。",
-          en: "Six of the 14 classical games have been played, and **challenger Javokhir Sindarov leads defending champion Gukesh 4–2**. After four straight draws, Sindarov won Games 5 and 6 back to back. December 1 is a rest day; Game 7 starts on December 2.",
+          zh: "全部 13 盘慢棋战罢，**挑战者辛达罗夫以 7.5 比 5.5（3 胜 1 负 9 和）击败卫冕冠军古克什，提前一局锁定冠军**（第 14 局与快棋加赛均无需进行）。12 月 10 日第 13 局弈和后，刚在比赛期间年满 21 岁的辛达罗夫正式成为国际象棋史上第 19 位无争议世界冠军。",
+          en: "After 13 classical games, **challenger Javokhir Sindarov defeated defending champion Gukesh Dommaraju 7.5–5.5 (3 wins, 1 loss, 9 draws)**, clinching the title with a game to spare (neither Game 14 nor rapid tiebreaks were needed). After drawing Game 13 on December 10, Sindarov — who turned 21 during the match — became the 19th undisputed World Chess Champion.",
         }),
         t({
-          zh: "整场比赛最晚于 12 月 12 日决出世界冠军。无论谁最终捧杯，赛后我们都会第一时间把最终比分和冠军结果更新在这里，把这一页变成一份长期保留的赛事档案。",
-          en: "A champion will be crowned by December 12 at the latest. Once the match ends, we will update this box and the scoreboard with the final result so this page stays useful for years to come.",
+          zh: "12 月 12 日，闭幕式在瑞士日内瓦欧洲核子研究中心（CERN）举行。按照国际棋联奖金规则，总奖金 250 万美元中，辛达罗夫获得 145 万美元，古克什获得 105 万美元。",
+          en: "The closing ceremony was held on December 12 at CERN's Globe of Science and Innovation in Geneva. Under FIDE's $2.5 million prize structure, Sindarov earned $1,450,000 and Gukesh earned $1,050,000.",
         }),
       ],
     },
     scoreboard: {
       heading: t({
-        zh: "截至 12 月 1 日，现在比分是多少？",
-        en: "What is the score as of December 1?",
+        zh: "全部 13 局最终比分是多少？",
+        en: "What was the final game-by-game score?",
       }),
       intro: t({
-        zh: "**截至 12 月 1 日，辛达罗夫以 4 比 2 领先古克什；谁先拿到 7.5 分，谁就是世界冠军。**每赢一盘得 1 分，和棋各得 0.5 分，输棋得 0 分。下面这张记分牌记录了全部 14 盘慢棋的进度（单数局辛达罗夫执白，双数局古克什执白）。",
-        en: "**As of December 1, Javokhir Sindarov leads Gukesh 4–2, and the first player to reach 7.5 points wins the match.** A win is worth 1 point, a draw is 0.5, and a loss is 0. Here is where all 14 scheduled classical games stand (Sindarov plays White in odd games, Gukesh in even games).",
+        zh: "**辛达罗夫以 7.5 比 5.5 击败古克什，提前一局达到 7.5 分夺冠线。**每赢一盘得 1 分，和棋各得 0.5 分，输棋得 0 分。下面这张记分牌记录了全部 13 盘实战慢棋的结果（单数局辛达罗夫执白，双数局古克什执白；第 14 局因已分胜负未进行）。",
+        en: "**Javokhir Sindarov beat Gukesh Dommaraju 7.5–5.5, reaching the 7.5-point winning mark with one game to spare.** A win scores 1 point, a draw 0.5, and a loss 0. Here is the complete game-by-game scoreboard (Sindarov played White in odd games, Gukesh in even games; Game 14 was not required).",
       }),
       tableLabel: t({
         zh: "2026 国际象棋世界冠军赛 14 局比分表",
@@ -81,8 +81,8 @@ const wcc2026 = {
         en: "**Opening-ceremony fun fact:** At the Palace of Nations in Geneva on November 22, organizers hid two giant knights made of **Swiss chocolate** inside chess clocks to draw colors. Sindarov drew White for Game 1.",
       }),
       scheduleNote: t({
-        zh: "接下来的关键日期：12 月 2–4 日下第 7–9 局，12 月 5 日休息，12 月 6–8 日下第 10–12 局（12 月 8 日正好是辛达罗夫 21 岁生日），12 月 9 日休息，12 月 10–11 日视需要下第 13–14 局。如果 14 局打成 7 比 7 平，12 月 12 日进行快棋加赛。",
-        en: "Key dates ahead: Games 7–9 run December 2–4, followed by a rest day on December 5. Games 10–12 run December 6–8 (Sindarov turns 21 on December 8!). After a rest day on December 9, Games 13–14 are scheduled for December 10–11 if needed, with tiebreaks on December 12.",
+        zh: "**赛程与转折回顾：**前 4 局双方连和；第 5 局（47 回合）和第 6 局（25 回合精彩弃车）辛达罗夫连下两城，建立 4 比 2 领先。随后第 7 至第 10 局再现四连和，古克什在第 11 局执黑苦战 68 回合拿下个人首胜，把比分追至 5 比 6。但就在次日（12 月 8 日）21 岁生日当天，辛达罗夫执黑 33 回合立刻回敬一胜将比分扩大到 7 比 5，并在 12 月 10 日第 13 局顶住古克什的反扑激战 69 回合弈和，提前一局夺冠。",
+        en: "**How the match unfolded:** After four draws, Sindarov won Games 5 (47 moves) and 6 (his 25-move rook sacrifice) to lead 4–2. Four more hard-fought draws followed (Games 7–10) before Gukesh broke through with Black in a 68-move Game 11 to pull within 6–5. The very next day — December 8, his 21st birthday — Sindarov struck right back with Black in 33 moves for 7–5, then held a tense 69-move draw in Game 13 on December 10 to clinch the title with a game to spare.",
       }),
     },
     howItWorks: {
@@ -92,8 +92,8 @@ const wcc2026 = {
       }),
       paragraphs: [
         t({
-          zh: "**世界冠军赛不是几十个人混战的大赛，而是两位顶尖高手面对面下最多 14 盘慢棋的「一对一马拉松」。**比赛地点在瑞士日内瓦郊区科洛尼的马丁·博德默基金会（一座收藏古老手稿的博物馆），这也是世界冠军赛自 2004 年以来首次回到瑞士。",
-          en: "**The World Chess Championship is not a crowded tournament — it is a one-on-one marathon of up to 14 classical games between two players.** The 2026 match is hosted at the Fondation Martin Bodmer, a rare-books museum in Cologny near Geneva — the first world title match in Switzerland since 2004.",
+          zh: "**世界冠军赛不是几十个人混战的大赛，而是两位顶尖高手面对面下最多 14 盘慢棋的「一对一马拉松」。**2026 年的比赛地点在瑞士日内瓦郊区科洛尼的马丁·博德默基金会（一座收藏古老手稿的博物馆），这也是世界冠军赛自 2004 年以来首次回到瑞士。",
+          en: "**The World Chess Championship is not a crowded tournament — it is a one-on-one marathon of up to 14 classical games between two players.** The 2026 match was hosted at the Fondation Martin Bodmer, a rare-books museum in Cologny near Geneva — the first world title match in Switzerland since 2004.",
         }),
         t({
           zh: "**每盘棋能下好几个小时。**双方一开始各有 120 分钟走完前 40 步；走过第 40 步后，每人再加 30 分钟，并且从第 41 步起每走一步加 30 秒。一盘紧张的冠军赛往往要下四五个小时，非常考验耐心和体力。",
@@ -104,12 +104,12 @@ const wcc2026 = {
           en: "**No early draw offers.** To keep the games fighting, FIDE rules ban players from agreeing to a draw before Black's 40th move. An earlier draw is only allowed by threefold repetition or stalemate (you can review both in our [chess rules guide](/rules/chess)).",
         }),
         t({
-          zh: "**先拿 7.5 分就提前结束；打成 7 比 7 就要加赛快棋。**如果有人在第 12 局就凑够 7.5 分，剩下两局就不用下了。如果 14 局战平，12 月 12 日会改下节奏飞快的加赛：先下 4 盘每方 15 分钟的快棋；还平就下 10 分钟快棋、3 分钟超快棋，直到分出胜负。",
-          en: "**First to 7.5 points wins right away; a 7–7 tie goes to rapid tiebreaks.** If someone reaches 7.5 points early, the remaining games are not played. If the match is tied 7–7 after 14 games, December 12 brings a four-game rapid match (15 minutes per side, plus 10 seconds a move), followed by shorter rapid and blitz games if they are still level.",
+          zh: "**先拿 7.5 分就提前结束；打成 7 比 7 就要加赛快棋。**本届比赛辛达罗夫在第 13 局就凑够 7.5 分，所以第 14 局和原定 12 月 12 日的快棋加赛都没有派上用场（若 14 局战平，则会先下 4 盘每方 15 分钟的快棋，还平再下更短的快棋与超快棋）。",
+          en: "**First to 7.5 points wins right away; a 7–7 tie goes to rapid tiebreaks.** Because Sindarov reached 7.5 points in Game 13, neither Game 14 nor the rapid tiebreaks scheduled for December 12 were needed (a 7–7 tie would have triggered four 15-minute rapid games, followed by shorter rapid and blitz rounds if still level).",
         }),
         t({
-          zh: "**总奖金 250 万美元。**每赢一盘棋就能直接拿走 20 万美元，剩下的奖金由两人平分；如果拖到快棋加赛，冠军拿 130 万美元、亚军拿 120 万美元。",
-          en: "**The total prize fund is $2.5 million.** Each player earns $200,000 for every classical game they win, and the remaining money is split evenly (or $1.3 million to the winner and $1.2 million to the runner-up if the match goes to tiebreaks).",
+          zh: "**总奖金 250 万美元。**每赢一盘慢棋直接拿走 20 万美元，剩下的奖金由两人平分；本届 4 盘分出胜负的棋局里辛达罗夫赢了 3 盘、古克什赢了 1 盘，最终两人分别拿到 **145 万美元**和 **105 万美元**。",
+          en: "**The total prize fund was $2.5 million.** Each classical win paid $200,000, with the remaining fund split evenly — so with three wins to Gukesh's one, Sindarov earned **$1,450,000** and Gukesh earned **$1,050,000**.",
         }),
       ],
     },
@@ -124,7 +124,10 @@ const wcc2026 = {
       }),
       cards: {
         gukesh: {
-          role: t({ zh: "卫冕冠军 · 印度", en: "Defending Champion · India" }),
+          role: t({
+            zh: "2026 卫冕冠军 · 印度",
+            en: "2026 Defending Champion · India",
+          }),
           name: t({
             zh: "古克什（Gukesh Dommaraju）",
             en: "Gukesh Dommaraju",
@@ -161,8 +164,8 @@ const wcc2026 = {
         },
         sindarov: {
           role: t({
-            zh: "挑战者 · 乌兹别克斯坦",
-            en: "Challenger · Uzbekistan",
+            zh: "2026 新科世界冠军 · 乌兹别克斯坦",
+            en: "2026 World Champion · Uzbekistan",
           }),
           name: t({
             zh: "辛达罗夫（Javokhir Sindarov）",
@@ -182,8 +185,8 @@ const wcc2026 = {
               en: "Grandmaster: age 12 years, 10 months, 8 days (Oct 2018)",
             }),
             t({
-              zh: "晋级之路：2025 世界杯冠军 + 2026 候选人赛不败夺冠",
-              en: "Road to Geneva: 2025 FIDE World Cup winner + unbeaten 2026 Candidates winner",
+              zh: "战绩里程碑：2025 世界杯冠军、2026 候选人赛不败夺冠、第 19 位无争议世界冠军",
+              en: "Milestones: 2025 World Cup winner, unbeaten 2026 Candidates winner, 19th undisputed World Champion",
             }),
           ],
           story: [
@@ -196,8 +199,8 @@ const wcc2026 = {
               en: "After helping Uzbekistan win team gold at the 2022 and 2026 Chess Olympiads, Sindarov put together a breakout year. In November 2025, at age 19, he beat Wei Yi in Goa to become the youngest winner of the FIDE World Cup.",
             }),
             t({
-              zh: "不到五个月后，他在 2026 年塞浦路斯世界冠军候选人赛上以**不败战绩（14 轮 10 分）提前一轮夺冠**，成为历史上第一位闯入统一世界冠军赛的乌兹别克斯坦棋手。赛前他等级分升至 2782、世界第 4，棋风敏锐又敢于弃子进攻——这在第 6 局体现得淋漓尽致。",
-              en: "Less than five months later, he won the 2026 Candidates Tournament in Cyprus **unbeaten with 10/14 and a round to spare**, becoming the first player from Uzbekistan to reach an undisputed World Championship match. Arriving in Geneva at World No. 4 (2782), his sharp, fearless attacking style shone brightly in Game 6.",
+              zh: "不到五个月后，他在 2026 年塞浦路斯世界冠军候选人赛上以**不败战绩（14 轮 10 分）提前一轮夺冠**，成为历史上第一位闯入统一世界冠军赛的乌兹别克斯坦棋手。赛前他等级分升至 2782、世界第 4，最终在日内瓦以 7.5 比 5.5 击败古克什（还在 21 岁生日当天拿下关键的第 12 局），加冕国际象棋史上第 19 位无争议世界冠军——他敏锐又敢于弃子进攻的棋风，在第 6 局体现得淋漓尽致。",
+              en: "Less than five months later, he won the 2026 Candidates Tournament in Cyprus **unbeaten with 10/14 and a round to spare**, becoming the first player from Uzbekistan to reach an undisputed World Championship match. Arriving in Geneva at World No. 4 (2782), he defeated Gukesh 7.5–5.5 — including a crucial Game 12 win on his 21st birthday — to become the 19th undisputed World Champion, with his sharp attacking style shining brightest in Game 6.",
             }),
           ],
         },
@@ -298,12 +301,22 @@ const wcc2026 = {
     quick: [
       {
         q: t({
-          zh: "2026 年国际象棋世界冠军赛在哪里举行、什么时候结束？",
-          en: "Where is the 2026 World Chess Championship held, and when does it end?",
+          zh: "2026 年国际象棋世界冠军赛谁赢了、最终比分是多少？",
+          en: "Who won the 2026 World Chess Championship, and what was the final score?",
         }),
         a: t({
-          zh: "比赛在瑞士日内瓦郊区科洛尼的马丁·博德默基金会举行。11 月 24 日下第 1 局，常规 14 盘慢棋最晚下到 12 月 11 日；如果打成 7 比 7 平，则在 12 月 12 日通过快棋加赛决出冠军。",
-          en: "It is held at the Fondation Martin Bodmer in Cologny, Geneva, Switzerland. Game 1 began on November 24, 2026, the 14 classical games run through December 11 if needed, and any 7–7 tie is decided by rapid tiebreaks on December 12.",
+          zh: "乌兹别克斯坦挑战者辛达罗夫（Javokhir Sindarov）以 7.5 比 5.5 击败卫冕冠军古克什（3 胜 1 负 9 和），在第 13 局提前一局锁定冠军，成为国际象棋史上第 19 位无争议世界冠军；第 14 局和快棋加赛都无需进行。",
+          en: "Uzbekistan's Javokhir Sindarov defeated defending champion Gukesh Dommaraju 7.5–5.5 (3 wins, 1 loss, 9 draws), clinching the title in Game 13 with a game to spare to become the 19th undisputed World Chess Champion. Neither Game 14 nor rapid tiebreaks were needed.",
+        }),
+      },
+      {
+        q: t({
+          zh: "2026 年国际象棋世界冠军赛在哪里举行、什么时候比完？",
+          en: "Where and when was the 2026 World Chess Championship held?",
+        }),
+        a: t({
+          zh: "比赛在瑞士日内瓦郊区科洛尼的马丁·博德默基金会举行。11 月 24 日下第 1 局，12 月 10 日第 13 局决出冠军，闭幕式于 12 月 12 日在日内瓦欧洲核子研究中心（CERN）举行。",
+          en: "It was held at the Fondation Martin Bodmer in Cologny, Geneva, Switzerland. Game 1 began on November 24, 2026, the match concluded on December 10 after Game 13, and the closing ceremony took place on December 12 at CERN in Geneva.",
         }),
       },
       {
@@ -312,28 +325,18 @@ const wcc2026 = {
           en: "Why is this the youngest World Chess Championship in history?",
         }),
         a: t({
-          zh: "因为开赛当天，卫冕冠军古克什（生于 2006 年 5 月）和挑战者辛达罗夫（生于 2005 年 12 月）都只有 20 岁，刷新了 1886 年首届正式世界冠军赛以来双方年龄最小的历史纪录。比赛期间的 12 月 8 日，辛达罗夫将年满 21 岁。",
-          en: "When Game 1 started, both defending champion Gukesh (born May 2006) and challenger Sindarov (born December 2005) were 20 years old — the youngest pair to ever contest a world title match since 1886. Sindarov turns 21 during the match on December 8.",
+          zh: "因为开赛当天，卫冕冠军古克什（生于 2006 年 5 月）和挑战者辛达罗夫（生于 2005 年 12 月）都只有 20 岁，刷新了 1886 年首届正式世界冠军赛以来双方年龄最小的历史纪录。比赛期间的 12 月 8 日，辛达罗夫在自己 21 岁生日当天赢下了关键的第 12 局。",
+          en: "When Game 1 started, both defending champion Gukesh (born May 2006) and challenger Sindarov (born December 2005) were 20 years old — the youngest pair to ever contest a world title match since 1886. Sindarov turned 21 on December 8, the very day he won the pivotal Game 12.",
         }),
       },
       {
         q: t({
-          zh: "截至 2026 年 12 月 1 日，古克什和辛达罗夫谁领先？",
-          en: "Who is leading the 2026 World Chess Championship as of December 1?",
+          zh: "250 万美元总奖金最后怎么分配？",
+          en: "How was the $2.5 million prize fund split?",
         }),
         a: t({
-          zh: "前 6 局战罢，辛达罗夫以 4 比 2 领先古克什。前 4 局全部弈和，辛达罗夫在第 5 局执白取胜，又在第 6 局执黑仅用 25 回合精彩弃车再下一城。",
-          en: "After six games, Javokhir Sindarov leads Gukesh 4–2. Following four draws, Sindarov won Game 5 with White and Game 6 with Black in a brilliant 25-move miniature.",
-        }),
-      },
-      {
-        q: t({
-          zh: "古克什落后两分，还有机会翻盘吗？",
-          en: "Can Gukesh still come back from two points down?",
-        }),
-        a: t({
-          zh: "还有机会。比赛一共最多 14 局，截至 12 月 1 日还剩下 8 盘慢棋（第 7 到第 14 局），先拿到 7.5 分才能夺冠。辛达罗夫还需要 3.5 分，古克什则需要 5.5 分；在世界冠军赛历史上，后半程追平甚至翻盘并非没有先例。",
-          en: "Yes. With up to eight classical games still left (Games 7–14), the match is far from over. Sindarov still needs 3.5 more points to reach 7.5, while Gukesh needs 5.5 — and World Championship history has seen dramatic second-half comebacks before.",
+          zh: "按照国际棋联规则，每赢一盘慢棋直接奖励 20 万美元，剩余奖金由两人平分。本届比赛辛达罗夫赢 3 盘、古克什赢 1 盘，剩余 170 万美元平分后，辛达罗夫共获 145 万美元，古克什获 105 万美元。",
+          en: "Under FIDE rules, each classical win earned $200,000 and the remaining fund was split evenly. With three wins for Sindarov and one for Gukesh, the remaining $1.7 million was divided equally — giving Sindarov $1,450,000 and Gukesh $1,050,000.",
         }),
       },
       {
@@ -349,7 +352,7 @@ const wcc2026 = {
       {
         q: t({
           zh: "孩子刚学国际象棋，想看懂世界冠军赛该从哪开始？",
-          en: "My child is new to chess — where should we start so they can follow the match?",
+          en: "My child is new to chess — where should we start so they can enjoy the match?",
         }),
         a: t({
           zh: "只要会走六个棋子、懂王车易位，就能跟着看懂大半精彩瞬间！建议先花 15 分钟上我们的[国际象棋入门课](/learn/chess)，再对照[国际象棋棋子分值](/chess-piece-values)理解为什么弃车那么震撼，最后去[和电脑下一盘](/ai)练手。",
@@ -363,8 +366,8 @@ const wcc2026 = {
         en: "Sources and game records",
       }),
       intro: t({
-        zh: "本页的赛制、赛程、选手成长经历和截至 2026 年 12 月 1 日的比分，均对照国际棋联（FIDE）官方公告、Chess.com、ChessBase 与维基百科等多个公开来源核实；第 6 局棋谱与 Lichess 官方直播 PGN 逐着校对，并用网站走法生成器检查合法性、用 Stockfish 核对棋理好坏。",
-        en: "Match rules, schedule, player biographies, and the score as of December 1, 2026 were checked against multiple public sources including official FIDE reports, Chess.com, ChessBase, and Wikipedia. The Game 6 score was verified move by move against the official Lichess FIDE broadcast PGN, checked for legality by our rules engine, and evaluated with Stockfish.",
+        zh: "本页的赛制、赛程、选手成长经历和全部 13 局最终赛果，均对照国际棋联（FIDE）官方赛报、ChessBase 与维基百科等多个公开来源核实；第 6 局棋谱与 Lichess 官方直播 PGN 逐着校对，并用网站走法生成器检查合法性、用 Stockfish 核对棋理好坏。",
+        en: "Match rules, schedule, player biographies, and the final 13-game results were verified against multiple public sources including official FIDE reports, ChessBase, and Wikipedia. The Game 6 score was verified move by move against the official Lichess FIDE broadcast PGN, checked for legality by our rules engine, and evaluated with Stockfish.",
       }),
     },
     next: {

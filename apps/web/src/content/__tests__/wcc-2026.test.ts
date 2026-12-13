@@ -67,7 +67,7 @@ describe("world chess championship 2026: scoreboard", () => {
     let gukesh = 0;
     let played = 0;
     for (const g of MATCH_GAMES) {
-      if (g.result === "pending") continue;
+      if (g.result === "pending" || g.result === "unused") continue;
       played++;
       if (g.result === "1/2-1/2") {
         sindarov += 0.5;
@@ -80,7 +80,11 @@ describe("world chess championship 2026: scoreboard", () => {
         else sindarov += 1;
       }
     }
+    expect(MATCH_STATUS.finished).toBe(true);
+    expect(played).toBe(13);
     expect(played).toBe(MATCH_STATUS.playedGames);
+    expect(sindarov).toBe(7.5);
+    expect(gukesh).toBe(5.5);
     expect(sindarov).toBe(MATCH_STATUS.score.sindarov);
     expect(gukesh).toBe(MATCH_STATUS.score.gukesh);
   });

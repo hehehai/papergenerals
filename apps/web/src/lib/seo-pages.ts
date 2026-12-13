@@ -438,7 +438,7 @@ export const SEO_PAGES: SeoPage[] = [
   // History (threads/57.md): the history of chess.
   {
     path: "/history-of-chess",
-    lastmod: "2026-12-01",
+    lastmod: "2026-12-13",
     changefreq: "monthly",
     priority: 0.7,
     ja: true,
@@ -468,18 +468,18 @@ export const SEO_PAGES: SeoPage[] = [
     priority: 0.7,
     article: { published: "2026-11-23" },
   },
-  // Players & events (threads/72.md): World Chess Championship 2026.
+  // Players & events (threads/72.md, updated threads/122.md): World Chess Championship 2026.
   {
     path: "/players/world-chess-championship-2026",
-    lastmod: "2026-12-01",
-    changefreq: "weekly",
+    lastmod: "2026-12-13",
+    changefreq: "monthly",
     priority: 0.8,
     article: { published: "2026-12-01" },
   },
-  // Players (threads/73.md): chess prodigies & youngest grandmasters.
+  // Players (threads/73.md, updated threads/122.md): chess prodigies & youngest grandmasters.
   {
     path: "/players/chess-prodigies",
-    lastmod: "2026-12-01",
+    lastmod: "2026-12-13",
     changefreq: "monthly",
     priority: 0.7,
     article: { published: "2026-12-01" },

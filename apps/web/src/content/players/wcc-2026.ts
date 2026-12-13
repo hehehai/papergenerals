@@ -1,25 +1,19 @@
 /**
- * /players/world-chess-championship-2026 (project threads/72.md): data for the
- * 2026 FIDE World Chess Championship (Gukesh Dommaraju vs. Javokhir Sindarov,
- * Geneva, 24 Nov – 12 Dec 2026).
- *
- * Designed as an evergreen page: after the match finishes, update
- * `MATCH_STATUS` and `MATCH_GAMES` here, and update `statusBox`, `lead`,
- * `scoreboard.heading`, `scoreboard.intro`, `scoreboard.scheduleNote`, and
- * `quick` in `wcc-2026.content.ts` so the scoreboard and status banner reflect
- * the final result while keeping the player stories, format explainer, Game 6
- * replay and "Try it" puzzle intact.
+ * /players/world-chess-championship-2026 (project threads/72.md, updated in
+ * threads/122.md): evergreen archive data for the 2026 FIDE World Chess
+ * Championship (Gukesh Dommaraju vs. Javokhir Sindarov, Geneva, 24 Nov –
+ * 10 Dec 2026; Sindarov won 7.5–5.5 after 13 classical games).
  *
  * Words: wcc-2026.content.ts.
  * Tests (content/__tests__/wcc-2026.test.ts): Game 6 UCI/SAN checked against
  * our chess rules engine, puzzle positions match the exact plies of Game 6,
- * and every diagram is legal.
+ * every diagram is legal, and the 13 played games sum to 7.5–5.5.
  */
 import type { BoardMark } from "@/game/board-scene";
 import { cmv, sq, sqs } from "../coords";
 import type { Figure } from "../types";
 
-export type GameResultMark = "1-0" | "0-1" | "1/2-1/2" | "pending";
+export type GameResultMark = "1-0" | "0-1" | "1/2-1/2" | "pending" | "unused";
 
 export interface MatchGameRow {
   game: number;
@@ -28,23 +22,24 @@ export interface MatchGameRow {
   /** Who played White in this game ("sindarov" in odd games, "gukesh" in even games). */
   white: "gukesh" | "sindarov";
   result: GameResultMark;
-  /** Move count (full moves), if finished. */
+  /** Move count (full moves), if played. */
   moves?: number;
 }
 
 /**
- * Snapshot as of 2026-12-01 (Rest Day after Game 6).
- * After the match ends, update `asOf`, `finished`, `score`, and `MATCH_GAMES`.
+ * Final match result (concluded 2026-12-10 after Game 13; closing ceremony
+ * 2026-12-12 at CERN, Geneva). Game 14 and rapid tiebreaks were not required.
  */
 export const MATCH_STATUS = {
-  asOf: "2026-12-01",
-  finished: false,
-  playedGames: 6,
+  asOf: "2026-12-13",
+  finished: true,
+  winner: "sindarov" as const,
+  playedGames: 13,
   totalClassicalGames: 14,
   targetScore: 7.5,
   score: {
-    sindarov: 4,
-    gukesh: 2,
+    sindarov: 7.5,
+    gukesh: 5.5,
   },
 } as const;
 
@@ -80,14 +75,44 @@ export const MATCH_GAMES: MatchGameRow[] = [
   },
   { game: 5, date: "2026-11-29", white: "sindarov", result: "1-0", moves: 47 },
   { game: 6, date: "2026-11-30", white: "gukesh", result: "0-1", moves: 25 },
-  { game: 7, date: "2026-12-02", white: "sindarov", result: "pending" },
-  { game: 8, date: "2026-12-03", white: "gukesh", result: "pending" },
-  { game: 9, date: "2026-12-04", white: "sindarov", result: "pending" },
-  { game: 10, date: "2026-12-06", white: "gukesh", result: "pending" },
-  { game: 11, date: "2026-12-07", white: "sindarov", result: "pending" },
-  { game: 12, date: "2026-12-08", white: "gukesh", result: "pending" },
-  { game: 13, date: "2026-12-10", white: "sindarov", result: "pending" },
-  { game: 14, date: "2026-12-11", white: "gukesh", result: "pending" },
+  {
+    game: 7,
+    date: "2026-12-02",
+    white: "sindarov",
+    result: "1/2-1/2",
+    moves: 48,
+  },
+  {
+    game: 8,
+    date: "2026-12-03",
+    white: "gukesh",
+    result: "1/2-1/2",
+    moves: 41,
+  },
+  {
+    game: 9,
+    date: "2026-12-04",
+    white: "sindarov",
+    result: "1/2-1/2",
+    moves: 41,
+  },
+  {
+    game: 10,
+    date: "2026-12-06",
+    white: "gukesh",
+    result: "1/2-1/2",
+    moves: 43,
+  },
+  { game: 11, date: "2026-12-07", white: "sindarov", result: "0-1", moves: 68 },
+  { game: 12, date: "2026-12-08", white: "gukesh", result: "0-1", moves: 33 },
+  {
+    game: 13,
+    date: "2026-12-10",
+    white: "sindarov",
+    result: "1/2-1/2",
+    moves: 69,
+  },
+  { game: 14, date: "2026-12-11", white: "gukesh", result: "unused" },
 ];
 
 /**
@@ -218,7 +243,7 @@ export interface SourceItem {
   url: string;
 }
 
-/** Public sources checked for match rules, schedule, bios and Game 6 PGN. */
+/** Public sources checked (HTTP 200 on 2026-12-13) for rules, final results, bios and Game 6 PGN. */
 export const WCC2026_SOURCES: SourceItem[] = [
   {
     id: "fide-format",
@@ -241,18 +266,38 @@ export const WCC2026_SOURCES: SourceItem[] = [
     url: "https://www.fide.com/salesforce-fide-world-championship-match-2026-game-6-sindarov-strikes-again-with-a-spectacular-victory/",
   },
   {
-    id: "chesscom-g6",
-    text: "Chess.com, “Sindarov Wins Brilliancy With Rook Sacrifice, Takes 2-Point Lead” (30 November 2026)",
-    url: "https://www.chess.com/news/view/2026-fide-world-chess-championship-game-6",
-  },
-  {
     id: "chessbase-g6",
     text: "ChessBase, “World Championship Game 6: Echoes of Kasparov as Sindarov wins brilliantly” (30 November 2026)",
     url: "https://en.chessbase.com/post/world-championship-2026-6",
   },
   {
+    id: "fide-g11",
+    text: "FIDE, “Salesforce FIDE World Championship Match 2026, Game 11: Gukesh grinds out his first win in the match” (7 December 2026)",
+    url: "https://www.fide.com/salesforce-fide-world-championship-match-2026-game-11-gukesh-grinds-out-his-first-win-in-the-match/",
+  },
+  {
+    id: "fide-g12",
+    text: "FIDE, “Salesforce FIDE World Championship Match 2026, Game 12: Sindarov scores crucial birthday victory” (8 December 2026)",
+    url: "https://www.fide.com/salesforce-fide-world-championship-match-2026-game-12-sindarov-scores-crucial-birthday-victory/",
+  },
+  {
+    id: "fide-g13",
+    text: "FIDE, “Javokhir Sindarov is the new World Champion” (10 December 2026)",
+    url: "https://www.fide.com/javokhir-sindarov-is-the-new-world-champion/",
+  },
+  {
+    id: "fide-closing",
+    text: "FIDE, “Salesforce FIDE World Championship Match 2026: A new chapter in chess history closes under the sign of science” (12 December 2026)",
+    url: "https://www.fide.com/salesforce-fide-world-championship-match-2026-a-new-chapter-in-chess-history-closes-under-the-sign-of-science/",
+  },
+  {
+    id: "chessbase-g13",
+    text: "ChessBase, “Javokhir Sindarov becomes the 19th undisputed world chess champion!” (11 December 2026)",
+    url: "https://en.chessbase.com/post/world-championship-2026-13",
+  },
+  {
     id: "wiki-wcc",
-    text: "Wikipedia, “World Chess Championship 2026” (accessed 1 December 2026)",
+    text: "Wikipedia, “World Chess Championship 2026” (accessed 13 December 2026)",
     url: "https://en.wikipedia.org/wiki/World_Chess_Championship_2026",
   },
   {
@@ -266,23 +311,13 @@ export const WCC2026_SOURCES: SourceItem[] = [
     url: "https://ratings.fide.com/profile/14205483",
   },
   {
-    id: "chesscom-gukesh",
-    text: "Chess.com Player Profile: Gukesh Dommaraju",
-    url: "https://www.chess.com/players/gukesh-dommaraju",
-  },
-  {
-    id: "chesscom-sindarov",
-    text: "Chess.com Player Profile: Javokhir Sindarov",
-    url: "https://www.chess.com/players/javokhir-sindarov",
-  },
-  {
     id: "wiki-gukesh",
-    text: "Wikipedia, “Gukesh Dommaraju” (accessed 1 December 2026)",
+    text: "Wikipedia, “Gukesh Dommaraju” (accessed 13 December 2026)",
     url: "https://en.wikipedia.org/wiki/Gukesh_Dommaraju",
   },
   {
     id: "wiki-sindarov",
-    text: "Wikipedia, “Javokhir Sindarov” (accessed 1 December 2026)",
+    text: "Wikipedia, “Javokhir Sindarov” (accessed 13 December 2026)",
     url: "https://en.wikipedia.org/wiki/Javokhir_Sindarov",
   },
 ];
