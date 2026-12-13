@@ -11,11 +11,10 @@
  * Lines are wrapped by measuring the text with the print fonts (they are
  * loaded before the sheets are drawn).
  */
-import type { ChessPieceType, SetPieceType } from "@papergenerals/game";
+import type { ChessPieceType } from "@papergenerals/game";
 import type { ReactNode } from "react";
 import type { Paper } from "@/content/printables";
 import {
-  ChessGlyph,
   EN,
   FAINT,
   gen,
@@ -23,20 +22,23 @@ import {
   M,
   o,
   Page,
-  PENCIL,
   pageSize,
-  pieceFont,
   reseed,
   Rough,
   Text,
   Brand,
   SITE,
   type Game,
-  xqChar,
   ZH,
 } from "./print-svg";
-
-type Lang = "zh" | "en";
+import { ChessMini, ORANGE, XiangqiMini } from "./cheat-diagrams";
+import {
+  fitPage,
+  type Lang,
+  textWidth,
+  type PieceRow,
+  type Rule,
+} from "./cheat-layout";
 
 const SHEETS = ["chess", "xiangqi"].flatMap((g) =>
   ["zh", "en"].map((l) => `cheat-${g}-${l}`)
@@ -76,18 +78,7 @@ export async function loadCheatFonts() {
   await document.fonts.ready;
 }
 
-const BLUE = "#2f5bd3";
-const ORANGE = "#e07a00";
-const SQUARE_DARK = "#e4ded3";
-
 // ---------------------------------------------------------------- words
-
-interface PieceRow {
-  type: SetPieceType;
-  name: Record<Lang, string>;
-  value: Record<Lang, string>;
-  move: Record<Lang, string>;
-}
 
 const CHESS_ROWS: PieceRow[] = [
   {
@@ -211,11 +202,6 @@ const XIANGQI_ROWS: PieceRow[] = [
     },
   },
 ];
-
-interface Rule {
-  title: Record<Lang, string>;
-  text: Record<Lang, string>;
-}
 
 const CHESS_RULES: Rule[] = [
   {
@@ -368,69 +354,6 @@ const WORDS = {
 
 // ---------------------------------------------------------------- text
 
-let measurer: CanvasRenderingContext2D | null = null;
-
-/** Width (units) of a line in a face; estimated without a canvas. */
-function measure(text: string, family: string, size: number) {
-  if (typeof document !== "undefined") {
-    measurer ??= document.createElement("canvas").getContext("2d");
-    if (measurer) {
-      measurer.font = `${size}px ${family}`;
-      return measurer.measureText(text).width;
-    }
-  }
-  let w = 0;
-  for (const ch of text) w += /[　-鿿＀-￯]/.test(ch) ? size : size * 0.5;
-  return w;
-}
-
-/** Characters that never start a line (Chinese punctuation). */
-const NO_START = /^[，。、；：！？）」”’]/;
-/** …and these never end one (opening brackets go down with their word). */
-const NO_END = /[（「“‘]$/;
-
-/** Lines of `text` no wider than `width` (words for English, characters for Chinese). */
-function wrap(
-  text: string,
-  family: string,
-  size: number,
-  width: number,
-  lang: Lang
-) {
-  const tokens =
-    lang === "en"
-      ? text.split(/(?<= )/)
-      : [...text].reduce<string[]>((out, ch) => {
-          // keep Latin words and numbers whole (「e4、d4」, 「50 步」)
-          const last = out[out.length - 1];
-          if (last && /[A-Za-z0-9.-]$/.test(last) && /[A-Za-z0-9.-]/.test(ch))
-            out[out.length - 1] = last + ch;
-          else out.push(ch);
-          return out;
-        }, []);
-  const lines: string[] = [];
-  let line = "";
-  for (const token of tokens) {
-    const next = line + token;
-    if (
-      line &&
-      measure(next.trimEnd(), family, size) > width &&
-      !NO_START.test(token)
-    ) {
-      let done = line.trimEnd();
-      let carry = "";
-      while (NO_END.test(done)) {
-        carry = done.slice(-1) + carry;
-        done = done.slice(0, -1);
-      }
-      lines.push(done);
-      line = carry + token.trimStart();
-    } else line = next;
-  }
-  if (line.trim()) lines.push(line.trimEnd());
-  return lines;
-}
-
 function Lines({
   x,
   y,
@@ -438,7 +361,6 @@ function Lines({
   size,
   font,
   lineH,
-  fill = PENCIL,
 }: {
   x: number;
   y: number;
@@ -446,14 +368,12 @@ function Lines({
   size: number;
   font: string;
   lineH: number;
-  fill?: string;
 }) {
   return (
     <>
       {lines.map((l, i) => (
         <Text
           anchor="start"
-          fill={fill}
           font={font}
           key={i}
           size={size}
@@ -467,408 +387,7 @@ function Lines({
   );
 }
 
-// ---------------------------------------------------------------- little boards
-
-/** Board cells (col, row) of a 5 × 5 diagram. */
-type Cell = [number, number];
-
-function ChessMini({
-  type,
-  x,
-  y,
-  s,
-}: {
-  type: ChessPieceType;
-  x: number;
-  y: number;
-  s: number;
-}) {
-  const center: Cell = type === "P" ? [2, 3] : [2, 2];
-  const dots: Cell[] = [];
-  const caps: Cell[] = [];
-  const inside = ([c, r]: Cell) => c >= 0 && c < 5 && r >= 0 && r < 5;
-  const rays = (dirs: Cell[]) => {
-    for (const [dc, dr] of dirs)
-      for (let k = 1; k < 5; k++) {
-        const cell: Cell = [center[0] + dc * k, center[1] + dr * k];
-        if (!inside(cell)) break;
-        dots.push(cell);
-      }
-  };
-  const straight: Cell[] = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ];
-  const diagonal: Cell[] = [
-    [1, 1],
-    [1, -1],
-    [-1, 1],
-    [-1, -1],
-  ];
-  if (type === "R") rays(straight);
-  if (type === "B") rays(diagonal);
-  if (type === "Q") rays([...straight, ...diagonal]);
-  if (type === "K")
-    for (const [dc, dr] of [...straight, ...diagonal])
-      dots.push([2 + dc, 2 + dr]);
-  if (type === "N")
-    for (const [dc, dr] of [
-      [1, 2],
-      [2, 1],
-      [-1, 2],
-      [-2, 1],
-      [1, -2],
-      [2, -1],
-      [-1, -2],
-      [-2, -1],
-    ] as Cell[])
-      dots.push([2 + dc, 2 + dr]);
-  if (type === "P") {
-    dots.push([2, 2], [2, 1]);
-    caps.push([1, 2], [3, 2]);
-  }
-  reseed(Math.round(x + y));
-  return (
-    <g>
-      {Array.from({ length: 25 }, (_, i) => {
-        const c = i % 5;
-        const r = Math.floor(i / 5);
-        return (
-          <rect
-            fill={(c + r) % 2 === 1 ? SQUARE_DARK : "#ffffff"}
-            height={s}
-            key={i}
-            width={s}
-            x={x + c * s}
-            y={y + r * s}
-          />
-        );
-      })}
-      <Rough
-        d={[
-          gen.rectangle(
-            x,
-            y,
-            5 * s,
-            5 * s,
-            o({ strokeWidth: 4, roughness: 0.6 })
-          ),
-        ]}
-      />
-      {dots.map(([c, r]) => (
-        <circle
-          cx={x + (c + 0.5) * s}
-          cy={y + (r + 0.5) * s}
-          fill={BLUE}
-          key={`${c}-${r}`}
-          r={s * 0.14}
-        />
-      ))}
-      {caps.map(([c, r]) => (
-        <g key={`x${c}-${r}`}>
-          <ChessGlyph
-            side="b"
-            size={s * 0.78}
-            type="P"
-            x={x + (c + 0.5) * s}
-            y={y + (r + 0.5) * s}
-          />
-          <circle
-            cx={x + (c + 0.5) * s}
-            cy={y + (r + 0.5) * s}
-            fill="none"
-            r={s * 0.44}
-            stroke={ORANGE}
-            strokeWidth={4}
-          />
-        </g>
-      ))}
-      <ChessGlyph
-        side="r"
-        size={s * 0.86}
-        type={type}
-        x={x + (center[0] + 0.5) * s}
-        y={y + (center[1] + 0.5) * s}
-      />
-    </g>
-  );
-}
-
-function XqDisc({
-  type,
-  side,
-  cx,
-  cy,
-  r,
-}: {
-  type: SetPieceType;
-  side: "r" | "b";
-  cx: number;
-  cy: number;
-  r: number;
-}) {
-  return (
-    <g>
-      <circle
-        cx={cx}
-        cy={cy}
-        fill="#ffffff"
-        r={r}
-        stroke={INK[side]}
-        strokeWidth={4}
-      />
-      <circle
-        cx={cx}
-        cy={cy}
-        fill="none"
-        r={r * 0.8}
-        stroke={INK[side]}
-        strokeWidth={1.8}
-      />
-      <Text
-        fill={INK[side]}
-        font={pieceFont(type, side)}
-        size={r * 1.15}
-        x={cx}
-        y={cy + r * 0.04}
-      >
-        {xqChar(type, side)}
-      </Text>
-    </g>
-  );
-}
-
-/** A 5 × 5 grid of points (4 × 4 gaps): xiangqi pieces stand on the points. */
-function XiangqiMini({
-  type,
-  x,
-  y,
-  g,
-  riverLabel,
-}: {
-  type: SetPieceType;
-  x: number;
-  y: number;
-  g: number;
-  /** The word written in the river (the soldier's board). */
-  riverLabel: string;
-}) {
-  const px = (c: number) => x + c * g;
-  const py = (r: number) => y + r * g;
-  const lines: ReactNode[] = [];
-  const river = type === "P"; // a river between rows 1 and 2
-  for (let i = 0; i < 5; i++) {
-    lines.push(
-      <line
-        key={`h${i}`}
-        stroke={FAINT}
-        strokeWidth={3}
-        x1={px(0)}
-        x2={px(4)}
-        y1={py(i)}
-        y2={py(i)}
-      />
-    );
-    if (river) {
-      lines.push(
-        <line
-          key={`v${i}a`}
-          stroke={FAINT}
-          strokeWidth={3}
-          x1={px(i)}
-          x2={px(i)}
-          y1={py(0)}
-          y2={py(1)}
-        />
-      );
-      lines.push(
-        <line
-          key={`v${i}b`}
-          stroke={FAINT}
-          strokeWidth={3}
-          x1={px(i)}
-          x2={px(i)}
-          y1={py(2)}
-          y2={py(4)}
-        />
-      );
-    } else
-      lines.push(
-        <line
-          key={`v${i}`}
-          stroke={FAINT}
-          strokeWidth={3}
-          x1={px(i)}
-          x2={px(i)}
-          y1={py(0)}
-          y2={py(4)}
-        />
-      );
-  }
-  const palace = type === "K" || type === "A";
-  if (palace)
-    lines.push(
-      <line
-        key="p1"
-        stroke={FAINT}
-        strokeWidth={3}
-        x1={px(1)}
-        x2={px(3)}
-        y1={py(2)}
-        y2={py(4)}
-      />,
-      <line
-        key="p2"
-        stroke={FAINT}
-        strokeWidth={3}
-        x1={px(3)}
-        x2={px(1)}
-        y1={py(2)}
-        y2={py(4)}
-      />
-    );
-  const dots: Cell[] = [];
-  const crosses: Cell[] = [];
-  const pieces: {
-    type: SetPieceType;
-    side: "r" | "b";
-    at: Cell;
-    ring?: boolean;
-  }[] = [];
-  let at: Cell = [2, 2];
-  switch (type) {
-    case "K":
-      at = [2, 3];
-      dots.push([2, 2], [1, 3], [3, 3], [2, 4]);
-      break;
-    case "A":
-      at = [2, 3];
-      dots.push([1, 2], [3, 2], [1, 4], [3, 4]);
-      break;
-    case "B":
-      dots.push([0, 0], [0, 4], [4, 4]);
-      crosses.push([4, 0]);
-      pieces.push({ type: "P", side: "b", at: [3, 1] });
-      break;
-    case "N":
-      dots.push([0, 1], [0, 3], [4, 1], [4, 3], [1, 4], [3, 4]);
-      crosses.push([1, 0], [3, 0]);
-      pieces.push({ type: "P", side: "b", at: [2, 1] });
-      break;
-    case "R":
-      for (let i = 0; i < 5; i++) if (i !== 2) dots.push([i, 2], [2, i]);
-      break;
-    case "C":
-      at = [2, 4];
-      dots.push([2, 3], [0, 4], [1, 4], [3, 4], [4, 4]);
-      pieces.push(
-        { type: "P", side: "r", at: [2, 2] },
-        { type: "N", side: "b", at: [2, 0], ring: true }
-      );
-      break;
-    case "P":
-      at = [1, 3];
-      dots.push([1, 2], [3, 0], [2, 1], [4, 1]);
-      pieces.push({ type: "P", side: "r", at: [3, 1] });
-      break;
-  }
-  const r = g * 0.44;
-  return (
-    <g>
-      {lines}
-      {river && (
-        <Text
-          fill="#7d9bc9"
-          font={ZH.brush}
-          size={g * 0.42}
-          x={px(2)}
-          y={(py(1) + py(2)) / 2}
-        >
-          {riverLabel}
-        </Text>
-      )}
-      {dots.map(([c, rr]) => (
-        <circle
-          cx={px(c)}
-          cy={py(rr)}
-          fill={BLUE}
-          key={`${c}-${rr}`}
-          r={g * 0.13}
-        />
-      ))}
-      {crosses.map(([c, rr]) => (
-        <g
-          key={`x${c}-${rr}`}
-          stroke="#c0392b"
-          strokeLinecap="round"
-          strokeWidth={6}
-        >
-          <line
-            x1={px(c) - g * 0.16}
-            x2={px(c) + g * 0.16}
-            y1={py(rr) - g * 0.16}
-            y2={py(rr) + g * 0.16}
-          />
-          <line
-            x1={px(c) + g * 0.16}
-            x2={px(c) - g * 0.16}
-            y1={py(rr) - g * 0.16}
-            y2={py(rr) + g * 0.16}
-          />
-        </g>
-      ))}
-      {pieces.map((p) => (
-        <g key={`${p.at[0]}-${p.at[1]}`}>
-          <XqDisc
-            cx={px(p.at[0])}
-            cy={py(p.at[1])}
-            r={r * 0.85}
-            side={p.side}
-            type={p.type}
-          />
-          {p.ring && (
-            <circle
-              cx={px(p.at[0])}
-              cy={py(p.at[1])}
-              fill="none"
-              r={r * 1.05}
-              stroke={ORANGE}
-              strokeWidth={5}
-            />
-          )}
-        </g>
-      ))}
-      <XqDisc cx={px(at[0])} cy={py(at[1])} r={r} side="r" type={type} />
-    </g>
-  );
-}
-
 // ---------------------------------------------------------------- the page
-
-/** Sizes (units) of a sheet drawn at scale `k`. */
-/**
- * Smallest body text (units; 10 = 1 mm): the English handwriting face is
- * small for its size, so it never goes below about 13.5 pt (children read
- * it); the rest of the sheet shrinks instead.
- */
-const MIN_BODY: Record<Lang, number> = { zh: 38, en: 47.5 };
-
-function sizes(game: Game, lang: Lang, k: number) {
-  const body = Math.max((lang === "zh" ? 38 : 48) * k, MIN_BODY[lang]);
-  return {
-    k,
-    body,
-    lineH: body * (lang === "zh" ? 54 / 38 : 1.13),
-    name: (lang === "zh" ? 54 : 58) * k,
-    value: (lang === "zh" ? 40 : 44) * k,
-    ruleTitle: 46 * k,
-    heading: 58 * k,
-    board: (game === "chess" ? 300 : 272) * k,
-    gapAfterRule: 28 * k,
-  };
-}
 
 export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
   const [, game, lang] = sheet.split("-") as [string, Game, Lang];
@@ -878,55 +397,10 @@ export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
   const rules = game === "chess" ? CHESS_RULES : XIANGQI_RULES;
   const title = lang === "zh" ? ZH.brush : EN.brush;
   const body = lang === "zh" ? ZH.hand : EN.hand;
-  const gap = 60;
-  const colW = (W - 2 * M - gap) / 2;
-  const half = Math.ceil(rules.length / 2);
-  const ruleCols = [rules.slice(0, half), rules.slice(half)];
-  const top = M + 190;
-  const bottom = H - M - 70; // above the two bottom lines
-
-  /** Everything laid out at scale k: the pieces' cells, then the rules. */
-  const layout = (k: number) => {
-    const z = sizes(game, lang, k);
-    const tw = colW - z.board - 36;
-    const cells = rows.map((row) => {
-      const lines = wrap(row.move[lang], body, z.body, tw, lang);
-      return {
-        row,
-        lines,
-        h: Math.max(z.board + 30, 108 * k + lines.length * z.lineH) + 20 * k,
-      };
-    });
-    const rowHs: number[] = [];
-    for (let i = 0; i < cells.length; i += 2)
-      rowHs.push(Math.max(cells[i]!.h, cells[i + 1]?.h ?? 0));
-    const piecesTop = top + 60 * k + 50;
-    const rulesTop = piecesTop + rowHs.reduce((a, b) => a + b, 0) + 20;
-    const cols = ruleCols.map((col) =>
-      col.map((rule) => ({
-        rule,
-        lines: wrap(rule.text[lang], body, z.body, colW, lang),
-      }))
-    );
-    const colH = (col: (typeof cols)[number]) =>
-      col.reduce(
-        (a, r) => a + 52 * k + r.lines.length * z.lineH + z.gapAfterRule,
-        0
-      );
-    const end = rulesTop + 110 * k + Math.max(...cols.map(colH));
-    return { z, cells, rowHs, piecesTop, rulesTop, cols, end };
-  };
-  // the largest scale that fits the paper
-  let L = layout(0.7);
-  for (let k = 1.5; k >= 0.7; k -= 0.05) {
-    const t = layout(k);
-    if (t.end <= bottom) {
-      L = t;
-      break;
-    }
-  }
-  const { z } = L;
+  const L = fitPage(game, lang, W, H, body, rows, rules);
+  const { top, colW, gap, z } = L;
   const { k } = z;
+  const nameWidth = textWidth(title, z.name);
   reseed(sheet.length * 97 + (paper === "a4" ? 1 : 2));
 
   const out: ReactNode[] = [
@@ -1006,7 +480,7 @@ export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
           fill={ORANGE}
           font={lang === "zh" ? ZH.hand : EN.brush}
           size={z.value}
-          x={tx + measure(row.name[lang], title, z.name) + 24}
+          x={tx + nameWidth(row.name[lang]) + 24}
           y={cy + 44 * k}
         >
           {row.value[lang]}
@@ -1051,7 +525,7 @@ export function CheatSheet({ sheet, paper }: { sheet: string; paper: Paper }) {
           <Text
             anchor="start"
             fill={INK.b}
-            font={lang === "zh" ? ZH.brush : EN.brush}
+            font={title}
             size={z.ruleTitle}
             x={rx}
             y={ry}
