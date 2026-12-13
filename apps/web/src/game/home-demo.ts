@@ -10,7 +10,10 @@ import {
   DEFAULT_SET,
   emptyBoardOf,
   initialBoard,
-  initialShogiPosition,
+  fromUsiMove,
+  moveOfIccs,
+  parseSfen,
+  SHOGI_START_SFEN,
   type PieceType,
   type Square,
   squareOf,
@@ -22,79 +25,13 @@ import type { BoardSurface } from "./board-surface";
 import type { CanvasLocale } from "./canvas-fonts";
 
 /** 中国象棋: 炮二平五 马8进7 马二进三 车9平8 车一平二 马2进3 炮五进四 马7进5. */
-const XIANGQI_MOVES: [Square, Square][] = [
-  [
-    [7, 2],
-    [4, 2],
-  ],
-  [
-    [7, 9],
-    [6, 7],
-  ],
-  [
-    [7, 0],
-    [6, 2],
-  ],
-  [
-    [8, 9],
-    [7, 9],
-  ],
-  [
-    [8, 0],
-    [7, 0],
-  ],
-  [
-    [1, 9],
-    [2, 7],
-  ],
-  [
-    [4, 2],
-    [4, 6],
-  ],
-  [
-    [6, 7],
-    [4, 6],
-  ],
-];
+const XIANGQI_MOVES = "h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 e2e6 g7e6";
 
 /** 国际象棋, Italian Game: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.O-O Nf6 5.d3 O-O. */
 const CHESS_MOVES = "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 e8g8";
 
 /** 日本将棋, Yagura opening: ☗7六歩 ☖3四歩 ☗2六歩 ☖8四歩 ☗2五歩 ☖8五歩 ☗7八金 ☖3二金. */
-const SHOGI_MOVES: [Square, Square][] = [
-  [
-    [2, 2],
-    [2, 3],
-  ],
-  [
-    [6, 6],
-    [6, 5],
-  ],
-  [
-    [7, 2],
-    [7, 3],
-  ],
-  [
-    [1, 6],
-    [1, 5],
-  ],
-  [
-    [7, 3],
-    [7, 4],
-  ],
-  [
-    [1, 5],
-    [1, 4],
-  ],
-  [
-    [3, 0],
-    [2, 1],
-  ],
-  [
-    [5, 8],
-    [6, 7],
-  ],
-];
+const SHOGI_MOVES = "7g7f 3c3d 2g2f 8c8d 2f2e 8d8e 6i7h 4a3b";
 
 /** The same stable ids as ChessGame (a1 through h8), without chess.js. */
 function chessStart() {
@@ -137,21 +74,22 @@ export function demoGame(variant: Variant) {
     variant === "xiangqi"
       ? initialBoard()
       : variant === "shogi"
-        ? initialShogiPosition().board
+        ? parseSfen(SHOGI_START_SFEN).board
         : chessStart();
-  const line: [Square, Square][] =
+  const line =
     variant === "xiangqi"
-      ? XIANGQI_MOVES
+      ? XIANGQI_MOVES.split(" ").map(moveOfIccs)
       : variant === "shogi"
-        ? SHOGI_MOVES
-        : CHESS_MOVES.split(" ").map((u) => [
-            squareOf(u),
-            squareOf(u.slice(2)),
-          ]);
+        ? SHOGI_MOVES.split(" ").map((u) => fromUsiMove(u)!)
+        : CHESS_MOVES.split(" ").map((u) => ({
+            from: squareOf(u),
+            to: squareOf(u.slice(2)),
+          }));
   let board = start;
-  const moves = line.map(([from, to]) => {
-    board = demoFrame(board, from, to);
-    return { from, to, after: board };
+  const moves = line.map(({ from, to }) => {
+    // None of these openings has a drop.
+    board = demoFrame(board, from!, to);
+    return { from: from!, to, after: board };
   });
   return { start, moves };
 }
