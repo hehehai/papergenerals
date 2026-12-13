@@ -4,6 +4,15 @@
  * promotions, killers, history, smart drops), null-move pruning, LMR, check
  * extension, and capture/promotion quiescence search.
  */
+import {
+  MATE as SHOGI_MATE,
+  MATE_BOUND as SHOGI_MATE_BOUND,
+  PERPETUAL as SHOGI_PERPETUAL,
+  type SearchInfo as ShogiSearchInfo,
+  type SearchLimits as ShogiSearchLimits,
+  mulberry32,
+  now,
+} from "../../engine/search";
 import { MAX_SHOGI_MOVES, type ShogiEnginePosition } from "./board";
 import {
   EMPTY,
@@ -16,9 +25,15 @@ import {
 } from "./constants";
 import { BOARD_VALUE, evaluateShogiPosition, HAND_VALUE } from "./eval";
 
-export const SHOGI_MATE = 10000;
-export const SHOGI_MATE_BOUND = SHOGI_MATE - 256;
-export const SHOGI_PERPETUAL = 8000;
+export {
+  MATE as SHOGI_MATE,
+  MATE_BOUND as SHOGI_MATE_BOUND,
+  PERPETUAL as SHOGI_PERPETUAL,
+  type SearchInfo as ShogiSearchInfo,
+  type SearchLimits as ShogiSearchLimits,
+  mulberry32,
+} from "../../engine/search";
+
 const INF = 32000;
 const MAX_PLY = 64;
 const MOVE_LIMIT = 256;
@@ -26,40 +41,6 @@ const MOVE_LIMIT = 256;
 const EXACT = 1;
 const LOWER = 2;
 const UPPER = 3;
-
-export interface ShogiSearchLimits {
-  timeMs?: number;
-  maxDepth?: number;
-  maxNodes?: number;
-  seed?: number;
-  rootNoise?: number;
-  drawScore?: number;
-  onIteration?: (info: ShogiSearchInfo) => void;
-}
-
-export interface ShogiSearchInfo {
-  move: number;
-  score: number;
-  depth: number;
-  nodes: number;
-  pv: number[];
-  timeMs: number;
-}
-
-const now: () => number =
-  typeof performance !== "undefined" && performance.now
-    ? () => performance.now()
-    : () => Date.now();
-
-export function mulberry32(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export class ShogiSearcher {
   private mask: number;
