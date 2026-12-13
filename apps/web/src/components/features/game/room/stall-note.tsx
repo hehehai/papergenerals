@@ -30,7 +30,7 @@ export function StallNote({
   className?: string;
 }) {
   const { stall: c } = useIntlayer("room");
-  const left = useTimeLeft(turnSince + STALL_END_AFTER_MS, offset);
+  const left = useTimeLeft(turnSince + STALL_END_AFTER_MS, offset, "expiry");
   if (left === null || left > 0) return null;
   const minutes = String(Math.round(STALL_END_AFTER_MS / 60_000));
   if (mine)
