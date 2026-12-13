@@ -67,6 +67,23 @@ const view = (over: Partial<LiveView> = {}): LiveView => ({
 });
 
 describe("liveRow: who is listed", () => {
+  it("skips reading the board and connections when listing is impossible", () => {
+    const unused = () => {
+      throw new Error("unexpected live view");
+    };
+    expect(liveRow(playing({ listed: false }), unused, T0)).toBeNull();
+    expect(liveRow(playing({ allowSpectators: false }), unused, T0)).toBeNull();
+    expect(
+      liveRow(playing(), unused, T0 + LIVE_ACTIVE_WINDOW_MS + 1)
+    ).toBeNull();
+    const d = playing();
+    d.status = "waiting";
+    expect(liveRow(d, unused, T0)).toBeNull();
+    expect(liveRow(playing(), view, T0)).toEqual(
+      liveRow(playing(), view(), T0)
+    );
+  });
+
   it("lists a public game that lets spectators in", () => {
     const row = liveRow(playing(), view())!;
     expect(row.status).toBe("playing");

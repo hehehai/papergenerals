@@ -1406,12 +1406,10 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /** Spectators: people here without a seat. */
-  private spectators(): Visitor[] {
+  private spectators(people = this.visitors()): Visitor[] {
     const d = this.data!;
     const seated = new Set([d.seats.r?.id, d.seats.b?.id]);
-    return [...this.visitors().values()].filter(
-      (v) => !seated.has(v.identity.id)
-    );
+    return [...people.values()].filter((v) => !seated.has(v.identity.id));
   }
 
   private spectatorIds() {
@@ -1559,14 +1557,15 @@ export class GameRoom extends DurableObject<Env> {
   /** What 「正在对局」 shows of this room now (live-games.ts). */
   private liveView(): LiveView {
     const last = this.game.moves.at(-1);
+    const people = this.visitors();
     return {
       board: boardText(this.game.board),
       lastMove: last ? lastMoveText(last.from, last.to) : "",
       ply: this.game.moves.length,
       turn: this.game.turn,
-      spectators: this.spectators().length,
+      spectators: this.spectators(people).length,
       vacant: this.vacant().length,
-      someoneHere: this.visitors().size > 0,
+      someoneHere: people.size > 0,
     };
   }
 
@@ -1581,7 +1580,7 @@ export class GameRoom extends DurableObject<Env> {
     const d = this.data;
     if (!d) return false;
     const now = Date.now();
-    const row = forceRemove ? null : liveRow(d, this.liveView(), now);
+    const row = forceRemove ? null : liveRow(d, () => this.liveView(), now);
     const plan = planLive(d.live, row, now);
     const before = d.live?.due;
     try {
