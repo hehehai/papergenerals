@@ -229,11 +229,13 @@ export function PenSettings({
 /** The 3D preview (its slot) and the piece's look. */
 export function PreviewCard({
   slot,
+  flat,
   source,
   onSource,
   hasAi,
 }: {
-  slot: (el: HTMLDivElement | null) => void;
+  slot: ReactNode;
+  flat: boolean;
   source: PieceSource;
   onSource: (source: PieceSourcePick) => void;
   /** An AI picture to show (else 「AI」 is off). */
@@ -253,35 +255,44 @@ export function PreviewCard({
     >
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h2 className="font-hand text-[34px] leading-tight">
-          {c.preview.title}
+          {flat ? c.preview.title2d : c.preview.title}
         </h2>
         <span className="text-[15px] text-faint" data-testid="preview-style">
           {sourceStyle[source]}
-          {c.preview.drag}
+          {!flat && c.preview.drag}
         </span>
       </div>
       <div className="relative min-h-0 flex-1">
-        <div ref={slot} className="absolute inset-0" />
-        <SketchArrow
-          className="absolute top-[18%] left-0 h-32 w-8 opacity-70"
-          viewBox="0 0 60 160"
-          points={[
-            [40, 150],
-            [10, 80],
-            [40, 10],
-          ]}
-        />
-        <SketchArrow
-          className="absolute bottom-1 left-1/2 h-10 w-44 -translate-x-1/2 opacity-70"
-          viewBox="0 0 200 60"
-          points={[
-            [10, 14],
-            [100, 48],
-            [190, 14],
-          ]}
-        />
+        {slot}
+        {!flat && (
+          <>
+            <SketchArrow
+              className="absolute top-[18%] left-0 h-32 w-8 opacity-70"
+              viewBox="0 0 60 160"
+              points={[
+                [40, 150],
+                [10, 80],
+                [40, 10],
+              ]}
+            />
+            <SketchArrow
+              className="absolute bottom-1 left-1/2 h-10 w-44 -translate-x-1/2 opacity-70"
+              viewBox="0 0 200 60"
+              points={[
+                [10, 14],
+                [100, 48],
+                [190, 14],
+              ]}
+            />
+          </>
+        )}
       </div>
-      <p className="text-center font-hand text-xl text-pencil">
+      <p
+        className={cn(
+          "text-center font-hand text-xl text-pencil",
+          flat && "invisible"
+        )}
+      >
         {c.preview.spin}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">

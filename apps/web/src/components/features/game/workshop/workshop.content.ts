@@ -281,6 +281,11 @@ const workshopContent = {
         en: "Live 3D preview",
         ja: "リアルタイム3Dプレビュー",
       }),
+      title2d: t({
+        zh: "实时 2D 预览",
+        en: "Live 2D preview",
+        ja: "リアルタイム2Dプレビュー",
+      }),
       drag: t({
         zh: " · 拖动旋转",
         en: " · drag to spin",

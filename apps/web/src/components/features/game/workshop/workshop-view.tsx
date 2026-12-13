@@ -60,6 +60,7 @@ import {
   type PieceSourcePick,
   pieceSourceOf,
 } from "./piece-set-picker";
+import { PieceThumb } from "./piece-thumb";
 import { useCanvasGestures, type WorkshopMode } from "./use-canvas-gestures";
 import { useCollagePlanes, useCollageRenders } from "./use-collage";
 import { usePaperCutout } from "./use-paper-cutout";
@@ -275,6 +276,18 @@ function WorkshopEditor({
     idle: designs.anim.idle,
     fontsReady,
   });
+
+  const previewSlot = preview.flat ? (
+    <PieceThumb
+      design={current}
+      side={side}
+      type={type}
+      ready={fontsReady}
+      className="absolute inset-0 size-full object-contain"
+    />
+  ) : (
+    <div ref={preview.slot} className="absolute inset-0" />
+  );
 
   /** While an image is edited the rest of the workshop waits. */
   const busy = () => {
@@ -722,7 +735,8 @@ function WorkshopEditor({
           {/* 3D preview + AI polish sheet */}
           <div className="relative lg:col-start-3 lg:row-start-1">
             <PreviewCard
-              slot={preview.slot}
+              slot={previewSlot}
+              flat={preview.flat}
               source={source}
               onSource={(v) => pickSource(type, v)}
               hasAi={editor.hasAi(type)}
@@ -850,9 +864,9 @@ function WorkshopEditor({
                 {canvas}
               </DoodleCard>
               <div className="relative isolate">
-                <div ref={preview.slot} className="absolute inset-0" />
+                {previewSlot}
                 <span className="pointer-events-none absolute bottom-0 left-0 hidden w-full text-center font-hand text-lg text-faint sm:block">
-                  {c.preview.decorSpin}
+                  {!preview.flat && c.preview.decorSpin}
                 </span>
               </div>
             </div>

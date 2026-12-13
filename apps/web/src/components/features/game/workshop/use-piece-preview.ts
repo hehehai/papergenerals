@@ -8,6 +8,7 @@ import type {
 } from "@papergenerals/game";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PiecePreview } from "@/game/piece-preview";
+import { webglAvailable } from "@/game/webgl-support";
 import { exposeTestHook } from "@/lib/test-hooks";
 
 /**
@@ -28,12 +29,13 @@ export function usePiecePreview(now: {
 }) {
   const preview = useRef<PiecePreview | null>(null);
   const [host] = useState(() => {
-    if (typeof document === "undefined") return null;
+    if (!webglAvailable() || typeof document === "undefined") return null;
     const el = document.createElement("div");
     el.style.width = "100%";
     el.style.height = "100%";
     return el;
   });
+  const [flat, setFlat] = useState(!host);
   const slot = useCallback(
     (el: HTMLDivElement | null) => {
       if (el && host) el.appendChild(host);
@@ -43,22 +45,30 @@ export function usePiecePreview(now: {
   const latest = useRef(now);
   latest.current = now;
   useEffect(() => {
+    if (!host) return;
     let disposed = false;
-    void import("@/game/piece-preview").then(({ PiecePreview }) => {
-      if (disposed || !host) return;
-      preview.current = new PiecePreview(host);
-      exposeTestHook("__pgPreview", preview.current);
-      const n = latest.current;
-      preview.current.show(n.type, n.side, n.current, n.variant);
-      preview.current.setIdle(n.idle);
-    });
+    void import("@/game/piece-preview")
+      .then(({ PiecePreview }) => {
+        if (disposed) return;
+        preview.current = new PiecePreview(host);
+        exposeTestHook("__pgPreview", preview.current);
+        const n = latest.current;
+        preview.current.show(n.type, n.side, n.current, n.variant);
+        preview.current.setIdle(n.idle);
+      })
+      .catch(() => {
+        // The probe can succeed but context creation or the chunk can fail.
+        if (disposed) return;
+        setFlat(true);
+        preview.current?.dispose();
+        preview.current = null;
+      });
     return () => {
       disposed = true;
       preview.current?.dispose();
       preview.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [host]);
   const { type, side, current, variant, idle, fontsReady } = now;
   useEffect(() => {
     preview.current?.show(type, side, current, variant);
@@ -71,5 +81,5 @@ export function usePiecePreview(now: {
     (anim: CaptureAnim) => void preview.current?.playCapture(anim),
     []
   );
-  return { slot, playCapture };
+  return { slot, flat, playCapture };
 }
