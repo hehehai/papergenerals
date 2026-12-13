@@ -699,9 +699,9 @@ const historyChessPage = {
           ja: "女子世界選手権は1927年に始まり、初代王者**ヴェラ・メンチク**は男子の強豪たちも数多く破りました。1991年には中国の**謝軍**が中国初・アジア初の女子世界王者となっています。",
         }),
         t({
-          zh: "2023 年，中国棋手**丁立人**成为国际象棋的第 17 位世界冠军，也是第一位拿到这个头衔的中国棋手。2024 年，18 岁的印度棋手**古克什**赢了丁立人，成为历史上最年轻的世界冠军。2026 年底，20 岁的古克什在瑞士日内瓦迎来乌兹别克斯坦 20 岁挑战者辛达罗夫的挑战，详见[2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)。",
-          en: "In 2023 **Ding Liren** became the 17th world champion and the first from China. In 2024, 18-year-old **Gukesh D** of India beat him and became the youngest world champion in history. In late 2026, 20-year-old Gukesh faced 20-year-old challenger Javokhir Sindarov of Uzbekistan in Geneva — see our guide to the [2026 World Chess Championship](/players/world-chess-championship-2026).",
-          ja: "2023年には中国の**丁立人**が第17代世界王者（中国初）となり、2024年にはインドの18歳**グケシュ**が丁立人を破って史上最年少の世界王者に輝きました。2026年末にはジュネーブで20歳の挑戦者シンダロフと対戦しました（詳しくは[2026年チェス世界選手権](/players/world-chess-championship-2026)）。",
+          zh: "2023 年，中国棋手**丁立人**成为国际象棋的第 17 位世界冠军，也是第一位拿到这个头衔的中国棋手。2024 年，18 岁的印度棋手**古克什**赢了丁立人，成为历史上最年轻的世界冠军。2026 年底，乌兹别克斯坦的**辛达罗夫**在瑞士日内瓦以 7.5 比 5.5 击败古克什，成为第 19 位无争议世界冠军，详见[2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)。",
+          en: "In 2023 **Ding Liren** became the 17th world champion and the first from China. In 2024, 18-year-old **Gukesh D** of India beat him and became the youngest world champion in history. In late 2026, **Javokhir Sindarov** of Uzbekistan beat Gukesh 7.5–5.5 in Geneva to become the 19th undisputed world champion — see our archive of the [2026 World Chess Championship](/players/world-chess-championship-2026).",
+          ja: "2023年には中国の**丁立人**が第17代世界王者（中国初）となり、2024年にはインドの18歳**グケシュ**が丁立人を破って史上最年少の世界王者に輝きました。2026年末にはジュネーブでウズベキスタンの**シンダロフ**がグケシュを7.5対5.5で破り、第19代世界王者となりました（詳しくは[2026年チェス世界選手権](/players/world-chess-championship-2026)）。",
         }),
         t({
           zh: "想看高手们的棋？[名局](/games)里有不朽之局、莫菲的[歌剧院对局](/games/chess/opera-game)和 13 岁费舍尔的[世纪之局](/games/chess/game-of-the-century)。",

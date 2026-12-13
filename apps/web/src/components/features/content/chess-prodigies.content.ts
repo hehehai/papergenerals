@@ -170,8 +170,8 @@ const chessProdigiesPage = {
           en: "In April 2024, at 17, Gukesh became the youngest winner of the Candidates Tournament. Eight months later in Singapore, he went all 14 classical games against defending champion Ding Liren and won the decider to become the 18th World Chess Champion. At **18 years and 6 months**, he broke Garry Kasparov's 1985 record (22 years and 6 months) by four full years.",
         }),
         t({
-          zh: "神童时代的故事还在继续：在 [2026 年国际象棋世界冠军赛](/players/world-chess-championship-2026) 上，20 岁的古克什迎战同样 20 岁的乌兹别克斯坦挑战者 **辛达罗夫（Javokhir Sindarov）**——两位曾经在 12 岁就拿下特级大师的天才少年，如今在世界棋坛最高舞台隔桌相对。想了解世界冠军赛一路走来的百余年历史，也可以看看 [国际象棋的历史](/history-of-chess)。",
-          en: "The prodigy story is still unfolding right now: in the [2026 World Chess Championship](/players/world-chess-championship-2026), 20-year-old Gukesh defends his title against 20-year-old challenger **Javokhir Sindarov** of Uzbekistan — two players who both earned their grandmaster titles at age 12. To see how the championship began back in 1886, read the [history of chess](/history-of-chess).",
+          zh: "神童时代在 2026 年写下新篇章：在 [2026 年国际象棋世界冠军赛](/players/world-chess-championship-2026) 上，20 岁的卫冕冠军古克什迎战同为 20 岁的乌兹别克斯坦挑战者 **辛达罗夫（Javokhir Sindarov）**——两位曾经在 12 岁就拿下特级大师的天才少年在最高舞台隔桌相对，最终辛达罗夫以 7.5 比 5.5 夺冠，成为第 19 位无争议世界冠军。想了解世界冠军赛一路走来的百余年历史，也可以看看 [国际象棋的历史](/history-of-chess)。",
+          en: "The prodigy era reached a new milestone in 2026: in the [2026 World Chess Championship](/players/world-chess-championship-2026), 20-year-old defending champion Gukesh faced 20-year-old challenger **Javokhir Sindarov** of Uzbekistan — two players who both earned their grandmaster titles at age 12 — and Sindarov won 7.5–5.5 to become the 19th undisputed world champion. To see how the championship began back in 1886, read the [history of chess](/history-of-chess).",
         }),
       ],
     },
@@ -205,12 +205,12 @@ const chessProdigiesPage = {
             en: "Javokhir Sindarov",
           }),
           badge: t({
-            zh: "12 岁 GM · 2026 世冠挑战者",
-            en: "GM at 12 · 2026 Challenger",
+            zh: "12 岁 GM · 2026 世界冠军",
+            en: "GM at 12 · 2026 World Champion",
           }),
           text: t({
-            zh: "2005 年生在乌兹别克斯坦塔什干，**4 岁半**跟着爷爷学下棋——爷爷不仅是棋协副主席，还会写侦探小说。辛达罗夫 12 岁 10 个月晋升特级大师，2025 年夺得国际象棋世界杯，随后打进 [2026 世界冠军赛](/players/world-chess-championship-2026) 挑战古克什。",
-            en: "Born in Tashkent in 2005, Sindarov learned chess at **four and a half** from his grandfather — a chess federation vice president who also wrote detective novels. He became a GM at 12 years and 10 months, won the 2025 Chess World Cup, and qualified to face Gukesh in the [2026 World Championship](/players/world-chess-championship-2026).",
+            zh: "2005 年生在乌兹别克斯坦塔什干，**4 岁半**跟着爷爷学下棋——爷爷不仅是棋协副主席，还会写侦探小说。辛达罗夫 12 岁 10 个月晋升特级大师，2025 年夺得国际象棋世界杯，随后在 [2026 世界冠军赛](/players/world-chess-championship-2026) 以 7.5 比 5.5 击败古克什，加冕第 19 位无争议世界冠军。",
+            en: "Born in Tashkent in 2005, Sindarov learned chess at **four and a half** from his grandfather — a chess federation vice president who also wrote detective novels. He became a GM at 12 years and 10 months, won the 2025 Chess World Cup, and beat Gukesh 7.5–5.5 in the [2026 World Championship](/players/world-chess-championship-2026) to become the 19th undisputed world champion.",
           }),
         },
         carlsen: {
@@ -457,8 +457,8 @@ const chessProdigiesPage = {
       heading: t({ zh: "接下来看什么", en: "What to read next" }),
       paragraphs: [
         t({
-          zh: "想看两位昔日 12 岁神童如今的世界冠军赛？去读 [2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)，回放 13 岁费舍尔的 [世纪之局](/games/chess/game-of-the-century)，或者认识 19 世纪天才 [保罗·莫菲](/players/paul-morphy) 与 23 岁凭大胆弃子夺冠的 [米哈伊尔·塔尔](/players/mikhail-tal)。",
-          en: "Want to follow two former 12-year-old prodigies playing for the world title? Read about the [2026 World Chess Championship](/players/world-chess-championship-2026), replay 13-year-old Bobby Fischer's [Game of the Century](/games/chess/game-of-the-century), or meet 19th-century genius [Paul Morphy](/players/paul-morphy) and daring world champion [Mikhail Tal](/players/mikhail-tal).",
+          zh: "想看两位昔日 12 岁神童的巅峰对决？去读 [2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)，回放 13 岁费舍尔的 [世纪之局](/games/chess/game-of-the-century)，或者认识 19 世纪天才 [保罗·莫菲](/players/paul-morphy) 与 23 岁凭大胆弃子夺冠的 [米哈伊尔·塔尔](/players/mikhail-tal)。",
+          en: "Want to revisit the title match between two former 12-year-old prodigies? Read about the [2026 World Chess Championship](/players/world-chess-championship-2026), replay 13-year-old Bobby Fischer's [Game of the Century](/games/chess/game-of-the-century), or meet 19th-century genius [Paul Morphy](/players/paul-morphy) and daring world champion [Mikhail Tal](/players/mikhail-tal).",
         }),
         t({
           zh: "想自己学招数？先看 [国际象棋基础战术](/tactics/chess) 和 [国际象棋规则](/rules/chess)，或者跟着 [国际象棋入门课](/learn/chess) 一步步练，再去 [人机对战](/ai) 试试手气。",

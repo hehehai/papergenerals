@@ -235,7 +235,7 @@ const gamesPage = {
             ja: "**もっと古い名局は？**現在のクイーンとビショップのルールで指された最古の棋譜は、1475年ごろのスペインの詩に残っています。[チェスの歴史](/history-of-chess#mad-queen)で再現できます。",
           }),
           t({
-            zh: "**想看正在进行的新名局？**[2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)里可以回放辛达罗夫第 6 局 25 回合精彩弃车取胜的完整棋谱。",
+            zh: "**想看 2026 世冠赛的新名局？**[2026 国际象棋世界冠军赛](/players/world-chess-championship-2026)里可以回放辛达罗夫第 6 局 25 回合精彩弃车取胜的完整棋谱。",
             en: "**Want a brand-new championship classic?** Our [2026 World Chess Championship](/players/world-chess-championship-2026) guide includes the full interactive replay of Javokhir Sindarov's 25-move Game 6 rook sacrifice.",
             ja: "**最新のタイトル戦の名局は？**[2026年チェス世界選手権](/players/world-chess-championship-2026)のページでは、シンダロフが第6局で決めた25手のルーク捨ての棋譜を再生できます。",
           }),
