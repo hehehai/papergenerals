@@ -1,9 +1,9 @@
 import type { Auth } from "@papergenerals/auth";
-import { polarClient } from "@polar-sh/better-auth/client";
 import {
   adminClient,
   emailOTPClient,
   inferAdditionalFields,
+  InferServerPlugin,
   magicLinkClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
@@ -25,7 +25,9 @@ export const authClient = createAuthClient({
     emailOTPClient(),
     magicLinkClient(),
     adminClient(),
-    polarClient(),
+    // Checkout and customer calls use Better Auth's server endpoints. The
+    // Polar client adds only checkoutEmbed (an iframe SDK we don't use).
+    InferServerPlugin<Auth, "polar">(),
     inferAdditionalFields<Auth>(),
   ],
 });
