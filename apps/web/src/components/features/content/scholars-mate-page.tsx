@@ -15,10 +15,15 @@ import {
   uciMove,
 } from "@/content/checkmates/scholars-mate";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland, type DefendGroup } from "./board-island";
 import { ContentFigure } from "./content-figure";
-import { Paragraphs, Rich } from "./rich-text";
+import { Paragraphs } from "./rich-text";
 import { H3, PROSE_SM, SUMMARY } from "./typography";
 
 type QuickKey = keyof typeof QUICK_MATES;
@@ -106,18 +111,12 @@ export function ScholarsMatePage() {
     <ArticleLayout
       byline="stockfish"
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={[
         ...Object.values(QUICK_MATES).map((q) => q.figure.id),
         ...DEFEND_PUZZLES.map((p) => p.id),
       ]}
-      lead={<Rich text={c.lead.value} />}
       path="/checkmates/chess/scholars-mate"
-      title={c.title.value}
       toc={toc}
     >
       <NoteBox title={c.facts.title}>

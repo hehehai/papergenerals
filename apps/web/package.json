@@ -9,7 +9,7 @@
     "dev": "CLOUDFLARE_ENV=development pnpm run dev:prepare && CLOUDFLARE_ENV=development vite dev --port=3020",
     "dev:clean": "rm -rf node_modules/.vite && pnpm run dev",
     "preview": "vite preview",
-    "check-types": "intlayer build >/dev/null && node scripts/prune-empty-ja-types.mjs && tsgo --noEmit",
+    "check-types": "intlayer build >/dev/null && node scripts/prune-empty-ja-types.mjs && tsc --noEmit",
     "deploy": "wrangler d1 migrations apply DB --remote && vite build && wrangler deploy",
     "deploy:with-secrets": "wrangler d1 migrations apply DB --remote && vite build && wrangler deploy --secrets-file .env.production",
     "destroy": "wrangler delete",
@@ -40,7 +40,6 @@
     "@fontsource/zen-maru-gothic": "^5.3.2",
     "@hugeicons/core-free-icons": "^4.3.5",
     "@hugeicons/react": "^1.1.10",
-    "@intlayer/config": "9.7.0",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
@@ -82,7 +81,6 @@
     "uqr": "^0.1.3",
     "use-file-picker": "^2.1.4",
     "vite-intlayer": "9.7.0",
-    "vite-tsconfig-paths": "^6.1.1",
     "zod": "catalog:"
   },
   "devDependencies": {

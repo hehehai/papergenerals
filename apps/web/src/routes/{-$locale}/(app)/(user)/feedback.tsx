@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { getIntlayerAsync } from "intlayer";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { lazy, type ReactNode, useCallback, useMemo, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { FeedbackDataTable } from "@/components/features/app/feedback/data-table";
 import { EditFeedbackDialog } from "@/components/features/app/feedback/edit-dialog";
@@ -21,7 +21,11 @@ import { toLocale } from "@/lib/i18n";
 import { orpc } from "@/lib/orpc";
 import { authQueryOptions } from "@/lib/queries";
 import { createPageMeta, metaOf } from "@/lib/seo";
-import { feedbackDialog } from "@/stores/handlers";
+import { ActionDialog } from "@/components/features/app/layout/action-dialog";
+
+const FeedbackDialog = lazy(
+  () => import("@/components/features/app/feedback/feedback-dialog")
+);
 
 export const Route = createFileRoute("/{-$locale}/(app)/(user)/feedback")({
   beforeLoad: async ({ context, params }) => {
@@ -108,13 +112,18 @@ function FeedbackComponent() {
             {c.description}
           </p>
         </div>
-        <DoodleButton
-          icon={<Pencil className="-rotate-45" color="red" />}
-          onClick={() => feedbackDialog.openWithPayload(undefined)}
-          tone="red"
+        <ActionDialog
+          trigger={
+            <DoodleButton
+              icon={<Pencil className="-rotate-45" color="red" />}
+              tone="red"
+            >
+              {c.submit}
+            </DoodleButton>
+          }
         >
-          {c.submit}
-        </DoodleButton>
+          {(close) => <FeedbackDialog close={close} />}
+        </ActionDialog>
       </header>
 
       <DoodleTabs

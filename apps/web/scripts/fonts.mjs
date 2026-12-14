@@ -8,7 +8,7 @@
  *                        纸上谈兵, 中文, the board's 楚河 漢界 / file numbers);
  *                        English pages use it as "<Face> Glyphs"
  *   <font>-core.woff2    the rest of what the home page and the frame around
- *                        every page say (CORE_DICTIONARIES) + ASCII
+ *                        every page say (CORE_FIELDS) + ASCII
  *   <font>-site.woff2    every other character of the Chinese pages (all
  *                        dictionaries + code marked i18n-keep)
  *
@@ -20,7 +20,7 @@
  *
  * Anything else (player names, chat) falls back to "<Face> Ext": the full
  * fontsource slices, renamed, in src/assets/fonts/cjk-fonts-ext.css, which
- * the page loads after start-up (src/lib/load-ext-fonts.ts).
+ * the page loads after start-up (src/lib/ext-fonts.ts).
  *
  *   pnpm --filter web fonts          # regenerate after changing text
  *   pnpm --filter web fonts:check    # report characters missing from the subsets
@@ -104,18 +104,30 @@ const ASCII = Array.from({ length: 95 }, (_, i) =>
 // ---------------------------------------------------------------- the text
 
 /**
- * Dictionaries of the Chinese home page and the frame around every page
- * (header, footer, board, game words): their characters are the core tier.
- * Text added to them later is still drawn (from the site file) until the
- * fonts are regenerated.
+ * Handwriting on the home page, including text that appears after hydration
+ * (the random guest name and the PWA install link). Keep the three demo
+ * boards' labels here, but not e.g. every game result or media upload dialog.
+ * Every dictionary is still scanned for the site tier.
  */
-const CORE_DICTIONARIES = [
+const CORE_FIELDS = new Set([
   "home",
   "site-layout",
-  "board",
-  "game-words",
-  "ui-common",
-];
+  "guest-names",
+  "pwa.install.button",
+  "pwa.install.buttonPhone",
+  "pwa.install.hint",
+  "board.paper",
+  "board.paperChess",
+  "board.paperShogi",
+  "game-words.variant",
+  // Room list query toasts: both the message and the retry button.
+  "app-errors.http.INTERNAL_SERVER_ERROR",
+  "app-errors.loadFailed",
+  "app-errors.retry",
+  "ui-common.close",
+  "ui-common.loading",
+  "ui-common.pageLoading",
+]);
 
 function dictionaries() {
   const dir = path.join(web, ".intlayer/dictionary");
@@ -127,37 +139,38 @@ function dictionaries() {
   const ja = new Set();
   const jaCore = new Set();
   /** Characters of a dictionary node into strict per-language buckets. */
-  const walk = (node, lang, out) => {
+  const walk = (node, lang, field) => {
+    const onHome = CORE_FIELDS.has(field);
     if (typeof node === "string") {
       if (lang === "ja") {
-        for (const ch of node.match(JA_CHARS) ?? []) out.ja.add(ch);
+        for (const ch of node.match(JA_CHARS) ?? []) {
+          ja.add(ch);
+          if (onHome) jaCore.add(ch);
+        }
       } else {
         for (const ch of node.match(CJK) ?? []) {
-          if (lang === "zh" || lang === null) out.zh.add(ch);
-          if (lang === "en" || lang === null) out.en.add(ch);
+          if (lang === "zh" || lang === null) {
+            zh.add(ch);
+            if (onHome) core.add(ch);
+          }
+          if (lang === "en" || lang === null) en.add(ch);
         }
       }
-    } else if (Array.isArray(node)) node.forEach((n) => walk(n, lang, out));
+    } else if (Array.isArray(node)) node.forEach((n) => walk(n, lang, field));
     else if (node && typeof node === "object") {
       if (node.nodeType === "translation" && node.translation) {
-        for (const [l, v] of Object.entries(node.translation)) walk(v, l, out);
-      } else for (const v of Object.values(node)) walk(v, lang, out);
+        for (const [l, v] of Object.entries(node.translation))
+          walk(v, l, field);
+      } else {
+        for (const [key, v] of Object.entries(node)) {
+          walk(v, lang, onHome ? field : `${field}.${key}`);
+        }
+      }
     }
   };
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
-    const one = { zh: new Set(), en, ja: new Set() };
-    walk(
-      JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).content,
-      null,
-      one
-    );
-    const key = f.replace(/\.json$/, "");
-    for (const ch of one.zh) zh.add(ch);
-    for (const ch of one.ja) ja.add(ch);
-    if (CORE_DICTIONARIES.includes(key)) {
-      for (const ch of one.zh) core.add(ch);
-      for (const ch of one.ja) jaCore.add(ch);
-    }
+    const { content } = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+    walk(content, null, path.basename(f, ".json"));
   }
   return { zh, en, core, ja, jaCore };
 }
@@ -190,9 +203,12 @@ function codeChars() {
   return out;
 }
 
+// Xiangqi files and (in reverse) shogi ranks; see game/art/boards.ts.
+const CN_FILES = "九八七六五四三二一";
+
 /** 汉字 that stay on English pages (check-i18n's ALLOWED + the board's words). */
 const ENGLISH_PAGE_GLYPHS =
-  "纸上谈兵中文帅仕相马车炮兵将士象卒楚河漢界汉九八七六五四三二一"; // i18n-keep: glyphs English pages draw
+  "纸上谈兵中文帅仕相马车炮兵将士象卒楚河漢界汉" + CN_FILES; // i18n-keep: glyphs English pages draw
 
 function charSets() {
   const { zh, en, core: coreText, ja, jaCore: jaCoreText } = dictionaries();
@@ -209,12 +225,13 @@ function charSets() {
   for (const ch of core) site.delete(ch);
   // Japanese buckets: completely isolated from EN/ZH.
   const jaCore = new Set([
-    ..."日本語先手後手",
+    ..."日本語先手後手兵", // Includes the page loader’s pawn.
+    ...CN_FILES, // Shogi draws these in Klee One on the first canvas frame.
     ...jaCoreText,
     ...EXTRA,
     ...ASCII,
   ]);
-  const jaSite = new Set([...ja]);
+  const jaSite = new Set(ja);
   for (const ch of jaCore) jaSite.delete(ch);
   const sort = (s) =>
     [...s].sort((a, b) => a.codePointAt(0) - b.codePointAt(0)).join("");
@@ -311,6 +328,15 @@ function cmapOf(buf) {
   return out;
 }
 
+function faceCss(family, file, chars) {
+  return `@font-face {
+  font-family: "${family}";
+  font-display: swap;
+  src: url(${file}) format("woff2");
+  unicode-range: ${unicodeRange(chars)};
+}`;
+}
+
 /**
  * The fontsource faces renamed "<Face> Ext", woff2 only, for the characters
  * the subsets don't have: each slice's unicode-range keeps only what the
@@ -344,130 +370,83 @@ function extCss(font, has, subset) {
         if (has.has(cp) && !subset.has(cp)) kept += String.fromCodePoint(cp);
     }
     if (!kept) continue;
-    faces.push(
-      `@font-face {\n  font-family: "${font.family} Ext";\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(${rel}/${file}) format("woff2");\n  unicode-range: ${unicodeRange(kept)};\n}`
-    );
+    faces.push(faceCss(`${font.family} Ext`, `${rel}/${file}`, kept));
   }
-  return faces.join("\n");
+  return faces;
 }
 
 const HEADER = `/* Generated by scripts/fonts.mjs — do not edit (pnpm --filter web fonts). */\n`;
 
-async function main() {
-  const { ja: jaSets, ...sets } = charSets();
-  const manifestFile = path.join(outDir, "chars.json");
-  const jaManifestFile = path.join(outDir, "ja-chars.json");
-  if (check) {
-    const old = fs.existsSync(manifestFile)
-      ? JSON.parse(fs.readFileSync(manifestFile, "utf8"))
-      : { glyphs: "", core: "", site: "" };
-    const have = new Set([...old.glyphs, ...(old.core ?? ""), ...old.site]);
-    const missing = [...sets.glyphs, ...sets.core, ...sets.site].filter(
-      (c) => !have.has(c)
-    );
-    const movedToGlyphs = [...sets.glyphs].filter(
-      (c) => !old.glyphs.includes(c)
-    );
-    const oldJa = fs.existsSync(jaManifestFile)
-      ? JSON.parse(fs.readFileSync(jaManifestFile, "utf8"))
-      : { core: "", site: "" };
-    const haveJa = new Set([...(oldJa.core ?? ""), ...(oldJa.site ?? "")]);
-    const missingJa = [...jaSets.core, ...jaSets.site].filter(
-      (c) => !haveJa.has(c)
-    );
-    if (!missing.length && !movedToGlyphs.length && !missingJa.length) {
-      console.log(
-        `fonts: subsets cover all ${have.size} CJK + ${haveJa.size} JA characters`
-      );
-      return;
-    }
-    if (missing.length || movedToGlyphs.length) {
+/** Also flag characters that are present, but only in a slower tier. */
+function checkCoverage(file, sets) {
+  const old = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf8"))
+    : {};
+  const available = new Set();
+  for (const [tier, chars] of Object.entries(sets)) {
+    // Tiers are in load order: glyphs (Chinese faces only), core, site.
+    for (const c of old[tier] ?? "") available.add(c);
+    const missing = [...chars].filter((c) => !available.has(c));
+    if (missing.length) {
       console.warn(
-        `fonts: ${missing.length} CJK character(s) not in the font subsets yet${missing.length ? `: ${missing.join("")}` : ""}` +
-          (movedToGlyphs.length
-            ? `; now on English pages: ${movedToGlyphs.join("")}`
-            : "") +
-          `\n  They still show (the full fonts load as a fallback), but run \`pnpm --filter web fonts\` to add them.`
+        `fonts: ${path.basename(file)} missing ${missing.length} character(s) at ${tier}: ${missing.join("")}` +
+          `\n  These can trigger larger downloads. Run \`pnpm --filter web fonts\` to update.`
       );
     }
-    if (missingJa.length) {
-      console.warn(
-        `fonts: ${missingJa.length} JA character(s) not in the Japanese font subsets yet: ${missingJa.slice(0, 60).join("")}${missingJa.length > 60 ? "…" : ""}\n  Run \`pnpm --filter web fonts\` to add them.`
-      );
-    }
-    return;
   }
+  console.log(
+    `fonts: ${path.basename(file)} contains ${available.size} characters`
+  );
+}
+
+async function generate(fonts, sets, locale) {
+  const ja = locale === "ja";
+  const manifest = path.join(outDir, ja ? "ja-chars.json" : "chars.json");
+  if (check) return checkCoverage(manifest, sets);
+
   const { default: subsetFont } = await import("subset-font");
   fs.mkdirSync(outDir, { recursive: true });
   const faces = [];
-  const ext = [HEADER];
-  for (const font of FONTS) {
+  const ext = [];
+  const subset = new Set(
+    [...Object.values(sets).join("")].map((c) => c.codePointAt(0))
+  );
+  for (const font of fonts) {
     const src = await sourceFont(font);
     const has = cmapOf(src);
-    for (const tier of ["glyphs", "core", "site"]) {
+    for (const [tier, chars] of Object.entries(sets)) {
       // Only what the face can draw: other characters fall through to the
       // next family of the stack without downloading this file.
-      const text = [...sets[tier]]
-        .filter((c) => has.has(c.codePointAt(0)))
-        .join("");
-      const out = await subsetFont(src, text, { targetFormat: "woff2" });
-      const name = `${font.file}-${tier}.woff2`;
-      fs.writeFileSync(path.join(outDir, name), out);
-      console.log(
-        `${name}: ${[...text].length} chars, ${(out.length / 1024).toFixed(0)} KB`
-      );
-      const face = (family) =>
-        `@font-face {\n  font-family: "${family}";\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(./${name}) format("woff2");\n  unicode-range: ${unicodeRange(text)};\n}`;
-      faces.push(face(font.family));
-      // English pages put "<Face> Glyphs" behind their Latin fonts: the same
-      // file without the site's characters (no ASCII, no space), so it is
-      // only fetched for the 汉字 they show.
-      if (tier === "glyphs") faces.push(face(`${font.family} Glyphs`));
-    }
-    const subset = new Set(
-      [...sets.glyphs, ...sets.core, ...sets.site].map((c) => c.codePointAt(0))
-    );
-    ext.push(extCss(font, has, subset));
-  }
-  fs.writeFileSync(
-    path.join(outDir, "cjk-fonts.css"),
-    HEADER + faces.join("\n") + "\n"
-  );
-  fs.writeFileSync(path.join(outDir, "cjk-fonts-ext.css"), ext.join("\n"));
-  fs.writeFileSync(manifestFile, JSON.stringify(sets, null, 1) + "\n");
-
-  // Japanese handwriting subsets (strictly isolated from EN/ZH).
-  const jaFaces = [];
-  const jaExt = [HEADER];
-  for (const font of JA_FONTS) {
-    const src = await sourceFont(font);
-    const has = cmapOf(src);
-    for (const tier of ["core", "site"]) {
-      const text = [...jaSets[tier]]
-        .filter((c) => has.has(c.codePointAt(0)))
-        .join("");
+      const text = [...chars].filter((c) => has.has(c.codePointAt(0))).join("");
       if (!text) continue;
       const out = await subsetFont(src, text, { targetFormat: "woff2" });
-      const name = `${font.file}-ja-${tier}.woff2`;
+      const name = `${font.file}${ja ? "-ja" : ""}-${tier}.woff2`;
       fs.writeFileSync(path.join(outDir, name), out);
       console.log(
         `${name}: ${[...text].length} chars, ${(out.length / 1024).toFixed(0)} KB`
       );
-      jaFaces.push(
-        `@font-face {\n  font-family: "${font.family}";\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(./${name}) format("woff2");\n  unicode-range: ${unicodeRange(text)};\n}`
-      );
+      faces.push(faceCss(font.family, `./${name}`, text));
+      // English pages put "<Face> Glyphs" behind their Latin fonts: the same
+      // file, without exposing core or site via that family name.
+      if (tier === "glyphs")
+        faces.push(faceCss(`${font.family} Glyphs`, `./${name}`, text));
     }
-    const subset = new Set(
-      [...jaSets.core, ...jaSets.site].map((c) => c.codePointAt(0))
-    );
-    jaExt.push(extCss(font, has, subset));
+    ext.push(extCss(font, has, subset));
   }
-  fs.writeFileSync(
-    path.join(outDir, "ja-fonts.css"),
-    HEADER + jaFaces.join("\n") + "\n"
-  );
-  fs.writeFileSync(path.join(outDir, "ja-fonts-ext.css"), jaExt.join("\n"));
-  fs.writeFileSync(jaManifestFile, JSON.stringify(jaSets, null, 1) + "\n");
+  const css = path.join(outDir, `${locale}-fonts`);
+  fs.writeFileSync(`${css}.css`, HEADER + faces.join("\n") + "\n");
+  // Nearby slices share most of their unicode-ranges across families. Keep
+  // them within gzip's 32 KiB window, in runs for Brotli and in source order
+  // within each family (overlapping ranges must keep their precedence).
+  const slices = [HEADER];
+  const run = 16;
+  for (let i = 0; ext.some((family) => i < family.length); i += run) {
+    for (const family of ext) slices.push(...family.slice(i, i + run));
+  }
+  fs.writeFileSync(`${css}-ext.css`, slices.join("\n"));
+  fs.writeFileSync(manifest, JSON.stringify(sets, null, 1) + "\n");
 }
 
-await main();
+const { ja, ...cjk } = charSets();
+await generate(FONTS, cjk, "cjk");
+await generate(JA_FONTS, ja, "ja");

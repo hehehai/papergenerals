@@ -12,7 +12,7 @@ import { WidgetBoundary } from "@/components/shared/widget-boundary";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { PieceCharacter } from "../common/piece-character";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { lazyWithPreload } from "@/lib/lazy-preload";
 import { InstallEntry } from "../../pwa/lazy";
 import {
@@ -25,7 +25,7 @@ import { PageDecor, TitleSwoosh } from "./home-decor";
 
 /*
  * What the first screen doesn't need to run is in separate chunks
- * (docs/性能.md §10): the room popovers (Base UI), the player / guest /
+ * (docs/性能.md §10): the player / guest /
  * login cards (the auth client), the demo board, the public rooms and the
  * 「我的对局」 notes. On the first load the server's HTML of these stays
  * until their code arrives; client-side navigations load them with the page
@@ -63,8 +63,6 @@ const LastGameNote = lazyWithPreload(() =>
 export function preloadHomeParts() {
   return Promise.all(
     [
-      CreateRoomButton,
-      JoinRoomButton,
       RoomsSection,
       PlayerCard,
       GuestCard,
@@ -73,6 +71,45 @@ export function preloadHomeParts() {
       MyGameNote,
       LastGameNote,
     ].map((c) => c.preload())
+  );
+}
+
+/** Keep the SSR button interactive while loading the popover on first use.
+ * Once mounted, Base UI owns the trigger (including focus on close) and
+ * keeps the room options / code across subsequent opens.
+ */
+function RoomMenu({
+  create,
+  autoOpen,
+}: {
+  create?: boolean;
+  autoOpen?: boolean;
+}) {
+  const [status, setStatus] = useState<"idle" | "loading" | "ready">("idle");
+  const Trigger = create ? CreateRoomMenuButton : JoinRoomMenuButton;
+  const Popover = create ? CreateRoomButton : JoinRoomButton;
+  if (status !== "ready" && !autoOpen) {
+    return (
+      <Trigger
+        aria-expanded={false}
+        aria-haspopup="dialog"
+        loading={status === "loading"}
+        onClick={async () => {
+          // Give feedback now, but mount only once ready: suspending on the
+          // click adds React’s ~300 ms fallback delay even on a fast network.
+          setStatus("loading");
+          await Popover.preload();
+          setStatus("ready");
+        }}
+        onFocus={Popover.preload}
+        onPointerEnter={Popover.preload}
+      />
+    );
+  }
+  return (
+    <Suspense fallback={<Trigger loading />}>
+      <Popover autoOpen />
+    </Suspense>
   );
 }
 
@@ -176,13 +213,9 @@ export function HomeView({
                 <MyGameNote game={busy} offset={myGame?.offset ?? 0} />
               </Suspense>
             ) : (
-              <Suspense fallback={<CreateRoomMenuButton />}>
-                <CreateRoomButton autoOpen={openCreate} />
-              </Suspense>
+              <RoomMenu autoOpen={openCreate} create />
             )}
-            <Suspense fallback={<JoinRoomMenuButton />}>
-              <JoinRoomButton />
-            </Suspense>
+            <RoomMenu />
             <DoodleButton
               align="start"
               block

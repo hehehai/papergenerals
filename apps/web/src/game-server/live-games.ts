@@ -114,26 +114,20 @@ export interface LiveView {
 /** The room's row in 「正在对局」, or null when it is not listed. */
 export function liveRow(
   d: RoomData,
-  view: LiveView,
+  source: LiveView | (() => LiveView),
   now = Date.now()
 ): LiveRow | null {
   if (d.settings.listed === false || d.settings.allowSpectators === false)
     return null;
   const { r, b } = d.seats;
-  let status: LiveRow["status"];
-  if (d.status === "playing" && r && b) {
-    // Nothing moved for a long time: not listed (see LIVE_ACTIVE_WINDOW_MS).
-    if (!hasRecentProgress(progressAt(d), now)) return null;
-    status = "playing";
-  } else if (
-    d.status === "ended" &&
-    view.vacant > 0 &&
-    view.someoneHere &&
-    !d.idleVoided
-  )
-    // (A game voided for lack of moves is not listed: nothing to sit down for.)
-    status = "ended";
-  else return null;
+  const { status } = d;
+  if (status === "playing") {
+    if (!r || !b || !hasRecentProgress(progressAt(d), now)) return null;
+  } else if (status !== "ended" || d.idleVoided) return null;
+
+  // Only a listing candidate needs the board and a scan of all connections.
+  const view = typeof source === "function" ? source() : source;
+  if (status === "ended" && (!view.vacant || !view.someoneHere)) return null;
   const player = (s: RoomData["seats"]["r"]) =>
     s && { name: s.name, avatar: avatarOf(s) };
   return {

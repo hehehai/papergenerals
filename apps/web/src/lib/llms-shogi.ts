@@ -1,24 +1,16 @@
-/**
- * /llms.txt and /llms-full.txt lines for /rules/shogi and /shogi-vs-chess
- * (trilingual Phase 2 core Shogi guides).
- */
 import { getIntlayer } from "intlayer";
-import { plainText } from "@/content/markup";
+import { type AppLocale } from "@/lib/i18n";
 import { SHOGI_RULE_SOURCES, SHOGI_VS_SOURCES } from "@/content/rules/shogi";
-import { type AppLocale, absoluteUrl } from "@/lib/i18n";
 import { quickText } from "./llms-quick";
-
-const s = (v: unknown) => String(v);
-const paras = (items: readonly unknown[]) =>
-  items.flatMap((p) => [plainText(s(p)), ""]);
+import { plain, paras, section, prose, heading, link } from "./llms-format";
 
 /** Link lines for /llms.txt. */
 export function shogiGuidesLinks(locale: AppLocale): string[] {
   const rules = getIntlayer("rules-shogi-page", locale);
   const vs = getIntlayer("shogi-vs-chess-page", locale);
   return [
-    `- [${s(rules.title)}](${absoluteUrl("/rules/shogi", locale)}): ${s(rules.meta.description)}`,
-    `- [${s(vs.title)}](${absoluteUrl("/shogi-vs-chess", locale)}): ${s(vs.meta.description)}`,
+    link(rules, "/rules/shogi", locale),
+    link(vs, "/shogi-vs-chess", locale),
   ];
 }
 
@@ -26,87 +18,68 @@ export function shogiGuidesLinks(locale: AppLocale): string[] {
 export function shogiGuidesFull(locale: AppLocale, colon: string): string[] {
   const rules = getIntlayer("rules-shogi-page", locale);
   const vs = getIntlayer("shogi-vs-chess-page", locale);
-  const section = (title: unknown, body: string[]) => [
-    `#### ${s(title)}`,
-    "",
-    ...body,
-  ];
 
   return [
-    `### ${s(rules.title)}`,
-    "",
-    absoluteUrl("/rules/shogi", locale),
-    "",
-    plainText(s(rules.lead)),
-    "",
-    ...section(
-      rules.boardSection.heading,
-      paras(rules.boardSection.paragraphs)
-    ),
+    ...heading(rules, "/rules/shogi", locale),
+    ...prose(rules.boardSection),
     ...section(rules.pieces.heading, [
-      plainText(s(rules.pieces.intro)),
+      plain(rules.pieces.intro),
       "",
       ...rules.pieces.rows.map(
-        (r) =>
-          `- ${s(r.name)} (${s(r.count)})${colon}${s(r.move)} / ${s(r.promoted)}`
+        (r) => `- ${r.name} (${r.count})${colon}${r.move} / ${r.promoted}`
       ),
       "",
     ]),
-    ...section(rules.promotion.heading, paras(rules.promotion.paragraphs)),
-    ...section(rules.drops.heading, paras(rules.drops.paragraphs)),
+    ...prose(rules.promotion),
+    ...prose(rules.drops),
     ...section(rules.puzzles.heading, [
-      plainText(s(rules.puzzles.intro)),
+      plain(rules.puzzles.intro),
       "",
-      `- ${s(rules.puzzles.items.atamakin.title)}${colon}${plainText(s(rules.puzzles.items.atamakin.answer))}`,
-      `- ${s(rules.puzzles.items.dragon.title)}${colon}${plainText(s(rules.puzzles.items.dragon.answer))}`,
+      `- ${rules.puzzles.items.atamakin.title}${colon}${plain(rules.puzzles.items.atamakin.answer)}`,
+      `- ${rules.puzzles.items.dragon.title}${colon}${plain(rules.puzzles.items.dragon.answer)}`,
       "",
     ]),
     ...section(rules.winDraw.heading, [
       ...paras(rules.winDraw.paragraphs),
-      `**${s(rules.winDraw.verdict.title)}**`,
+      `**${rules.winDraw.verdict.title}**`,
       "",
-      ...rules.winDraw.verdict.items.map((item) => `- ${plainText(s(item))}`),
+      ...rules.winDraw.verdict.items.map((item) => `- ${plain(item)}`),
       "",
     ]),
     ...quickText(locale, rules.quick),
     ...section(rules.sources.heading, [
-      plainText(s(rules.sources.intro)),
+      plain(rules.sources.intro),
       "",
       ...SHOGI_RULE_SOURCES.map(
-        (src) => `- ${s(rules.sources.items[src.key])}: ${src.url}`
+        (src) => `- ${rules.sources.items[src.key]}: ${src.url}`
       ),
       "",
     ]),
-    ...section(rules.next.heading, paras(rules.next.paragraphs)),
+    ...prose(rules.next),
 
-    `### ${s(vs.title)}`,
-    "",
-    absoluteUrl("/shogi-vs-chess", locale),
-    "",
-    plainText(s(vs.lead)),
-    "",
+    ...heading(vs, "/shogi-vs-chess", locale),
     ...section(vs.table.heading, [
       ...vs.table.rows.map(
         (row) =>
-          `- ${s(row.topic)}${colon}${s(vs.table.columns.shogi)}: ${plainText(s(row.shogi))} | ${s(vs.table.columns.chess)}: ${plainText(s(row.chess))} | ${s(vs.table.columns.xiangqi)}: ${plainText(s(row.xiangqi))}`
+          `- ${row.topic}${colon}${vs.table.columns.shogi}: ${plain(row.shogi)} | ${vs.table.columns.chess}: ${plain(row.chess)} | ${vs.table.columns.xiangqi}: ${plain(row.xiangqi)}`
       ),
       "",
     ]),
     ...section(
       vs.differences.heading,
       vs.differences.items.flatMap((item) => [
-        `**${s(item.heading)}**`,
+        `**${item.heading}**`,
         "",
         ...paras(item.paragraphs),
       ])
     ),
-    ...section(vs.whichFirst.heading, paras(vs.whichFirst.paragraphs)),
+    ...prose(vs.whichFirst),
     ...quickText(locale, vs.quick),
     ...section(vs.sources.heading, [
-      plainText(s(vs.sources.intro)),
+      plain(vs.sources.intro),
       "",
       ...SHOGI_VS_SOURCES.map(
-        (src) => `- ${s(vs.sources.items[src.key])}: ${src.url}`
+        (src) => `- ${vs.sources.items[src.key]}: ${src.url}`
       ),
       "",
     ]),

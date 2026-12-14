@@ -1,23 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayerAsync } from "intlayer";
-import { StalematePage } from "@/components/features/content/rule-topic-pages";
-import { toLocale } from "@/lib/i18n";
-import { createPageMeta, metaOf } from "@/lib/seo";
+import { useIntlayer } from "react-intlayer";
+import { STALEMATE } from "@/content/rules/stalemate";
+import { TopicArticle } from "@/components/features/content/rule-topic-pages";
+import { loadMeta, staticPage } from "@/content/static-page";
 
 /** 逼和 (规则小题, content page, docs/内容页开发.md). */
 export const Route = createFileRoute("/{-$locale}/(app)/rules/chess/stalemate")(
   {
-    component: StalematePage,
-    loader: async ({ params }) =>
-      metaOf(await getIntlayerAsync("stalemate-page", toLocale(params.locale))),
-    staleTime: Number.POSITIVE_INFINITY,
-    head: ({ params, loaderData }) =>
-      createPageMeta({
-        locale: params.locale,
-        ...loaderData,
-        og: "learn",
-        type: "article",
-        url: "/rules/chess/stalemate",
-      }),
+    component: function StalematePage() {
+      const words = useIntlayer("stalemate-page");
+      return <TopicArticle byline="stockfish" data={STALEMATE} words={words} />;
+    },
+    loader: loadMeta((locale) => getIntlayerAsync("stalemate-page", locale)),
+    ...staticPage("/rules/chess/stalemate"),
   }
 );

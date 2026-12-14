@@ -17,12 +17,14 @@ import { PaperOverlay } from "@/components/doodle/paper";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { LazySlot } from "@/components/shared/widget-boundary";
 import { jsonLdScript, organizationSchema, websiteSchema } from "@/lib/json-ld";
+import { armHomePerf } from "@/lib/home-perf-entry";
 import { loadAnalyticsWhenIdle } from "@/lib/analytics";
 import { loadExtFontsWhenIdle } from "@/lib/ext-fonts";
 import { HTML_LANG, toLocale, useUrlLocale } from "@/lib/i18n";
 import type { orpc } from "@/lib/orpc";
 import { createPageMeta } from "@/lib/seo";
 import { INSTALL_CAPTURE } from "@/pwa/install";
+import { APP_VERSION } from "@/pwa/version";
 import { isEmbedPath } from "@/lib/embed";
 import { cn } from "@/lib/utils";
 import { useAfterLoad } from "@/hooks/use-after-load";
@@ -140,7 +142,12 @@ function RootShell({ children }: { children: ReactNode }) {
   // /panel is outside {-$locale} and always zh.
   const locale = useUrlLocale();
   return (
-    <html dir="ltr" lang={HTML_LANG[locale]} suppressHydrationWarning>
+    <html
+      data-pg-version={APP_VERSION}
+      dir="ltr"
+      lang={HTML_LANG[locale]}
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
       </head>
@@ -164,12 +171,14 @@ function RootDocument() {
   });
   // Google Analytics: production hosts only, after load + idle.
   useEffect(() => {
-    if (!embed) loadAnalyticsWhenIdle();
+    if (!embed && window.location.hash !== "#pg-perf") loadAnalyticsWhenIdle();
   }, [embed]);
   const site = paper && !embed;
   const locale = useUrlLocale();
   // The page's CSP nonce, for the theme's inline script (server only).
-  const nonce = useRouter().options.ssr?.nonce;
+  const router = useRouter();
+  const nonce = router.options.ssr?.nonce;
+  useEffect(() => armHomePerf(router), [router]);
   const toaster = useAfterLoad();
   return (
     <>

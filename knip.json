@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignore": ["docs/**", "apps/web/src/components/ui/**"],
+  "ignore": ["docs/**"],
   "workspaces": {
     ".": { "entry": ["scripts/*.mjs"] },
     "apps/web": {

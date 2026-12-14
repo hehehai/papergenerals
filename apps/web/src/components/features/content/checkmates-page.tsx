@@ -9,7 +9,12 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { XIANGQI_MATES } from "@/content/checkmates/xiangqi";
 import { gameThing } from "@/lib/json-ld";
 import { toLocale } from "@/lib/i18n";
-import { ArticleLayout, ArticleSection, NoteBox } from "./article-layout";
+import {
+  ArticleLayout,
+  learnArticle,
+  ArticleSection,
+  NoteBox,
+} from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
@@ -44,15 +49,9 @@ export function CheckmatesXiangqiPage() {
   return (
     <ArticleLayout
       about={[gameThing("xiangqi")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={XIANGQI_MATES.map((m) => m.id)}
-      lead={<Rich text={c.lead.value} />}
       path="/checkmates/xiangqi"
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.intro.heading} id="basics">

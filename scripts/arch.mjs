@@ -72,6 +72,18 @@ const areaOf = (file) => AREAS.find(([, p]) => file.startsWith(p))?.[0];
 /** Test files may reach anywhere. */
 const isTest = (file) => /\/__tests__\/|\/src\/test\/|\.test\.tsx?$/.test(file);
 
+/** The 2D entry and every shared board part must obey the same WebGL boundary. */
+const FLAT_BOARD_PARTS = new Set([
+  `${WEB}/game/board/marks.ts`,
+  `${WEB}/game/board/move-diff.ts`,
+  `${WEB}/game/board/frame-policy.ts`,
+  `${WEB}/game/board/ink.ts`,
+  `${WEB}/game/board/ink-layer.ts`,
+  `${WEB}/game/board/flat-page.ts`,
+  `${WEB}/game/board/opening.ts`,
+  `${WEB}/game/board/flat-sprite.ts`,
+]);
+
 /**
  * Layer rules: `from` (an area or a predicate) must not depend on `to` (a
  * workspace file prefix or an external package, matched by `test`).
@@ -125,8 +137,8 @@ const RULES = [
   },
   {
     name: "the 2D board has no three.js",
-    why: "src/game/flat-board.ts is the board for devices without (good) WebGL: it may use the board's flat parts (marks, move-diff) but never three.js or modules that load it",
-    from: (f) => f === "apps/web/src/game/flat-board.ts",
+    why: "src/game/flat-board.ts is the board for devices without (good) WebGL: it may use the board's flat parts but never three.js or modules that load it",
+    from: (f) => f === `${WEB}/game/flat-board.ts` || FLAT_BOARD_PARTS.has(f),
     test: (dep) =>
       dep.external === "three" ||
       (!dep.external &&
@@ -136,7 +148,7 @@ const RULES = [
         ].includes(dep.file)) ||
       (!dep.external &&
         dep.file.startsWith("apps/web/src/game/board/") &&
-        !/\/(marks|move-diff|frame-policy)\.ts$/.test(dep.file)),
+        !FLAT_BOARD_PARTS.has(dep.file)),
   },
   {
     name: "the service worker stands alone",

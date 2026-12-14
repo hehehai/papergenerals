@@ -1,38 +1,5 @@
 import { lazy } from "react";
 
-// App Dialogs
-export const LazyChangeEmailDialog = lazy(() =>
-  import("@/components/features/app/profile/change-email-dialog").then((m) => ({
-    default: m.ChangeEmailDialog,
-  }))
-);
-
-export const LazyVerifyEmailDialog = lazy(() =>
-  import("@/components/features/app/profile/verify-email-dialog").then((m) => ({
-    default: m.VerifyEmailDialog,
-  }))
-);
-
-export const LazySetPasswordDialog = lazy(() =>
-  import("@/components/features/app/profile/set-password-dialog").then((m) => ({
-    default: m.SetPasswordDialog,
-  }))
-);
-
-export const LazyChangePasswordDialog = lazy(() =>
-  import("@/components/features/app/profile/change-password-dialog").then(
-    (m) => ({
-      default: m.ChangePasswordDialog,
-    })
-  )
-);
-
-export const LazyFeedbackDialog = lazy(() =>
-  import("@/components/features/app/feedback/feedback-dialog").then((m) => ({
-    default: m.FeedbackDialog,
-  }))
-);
-
 export const LazyConfirmDialog = lazy(() =>
   import("@/components/shared/confirm-dialog").then((m) => ({
     default: m.ConfirmDialog,

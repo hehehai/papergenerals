@@ -140,25 +140,55 @@ export function offlinePages(
   return pages.map((p) => (p === "/" ? `/${locale}` : `/${locale}${p}`));
 }
 
-/** Every precache key of a build (all languages' files included). */
-export function precacheKeys(build: SwBuild): string[] {
+/** Hashed keys we serve from the precache, including all languages. */
+export function hashedKeys(build: SwBuild): string[] {
   return [
     ...build.precache,
     ...build.locale.zh,
     ...build.locale.en,
-    ...(build.locale.ja ?? []),
+    ...build.locale.ja,
+  ];
+}
+
+/** Every revision we can reuse, including pictures from earlier installs. */
+export function precacheKeys(build: SwBuild): string[] {
+  return [
+    ...hashedKeys(build),
     ...Object.entries(build.statics).map(([p, r]) => staticKey(p, r)),
   ];
 }
 
-/** The precache keys fetched at install (the languages' files come later). */
+/** Only fetch the learning articles' illustrations when actually reading. */
+export const isArticleImage = (path: string) =>
+  path.startsWith("/images/content/");
+
+/** Treat messages as untrusted: exact public paths, never queries or arbitrary URLs. */
+export function articleImages(
+  build: SwBuild,
+  path: string,
+  images: unknown
+): string[] {
+  if (!build.articles.includes(path) || !Array.isArray(images)) return [];
+  return [
+    ...new Set(
+      images.filter(
+        (p): p is string =>
+          typeof p === "string" && isArticleImage(p) && !!build.statics[p]
+      )
+    ),
+  ];
+}
+
+/** Shared files only; languages and article images come later. */
 export function installKeys(build: SwBuild): { url: string; key: string }[] {
   return [
     ...build.precache.map((p) => ({ url: p, key: p })),
-    ...Object.entries(build.statics).map(([p, r]) => ({
-      url: p,
-      key: staticKey(p, r),
-    })),
+    ...Object.entries(build.statics)
+      .filter(([p]) => !isArticleImage(p))
+      .map(([p, r]) => ({
+        url: p,
+        key: staticKey(p, r),
+      })),
   ];
 }
 

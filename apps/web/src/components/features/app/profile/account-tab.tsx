@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
+import { lazy } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleBadge, DoodleButton } from "@/components/doodle";
 import {
@@ -8,13 +9,13 @@ import {
 } from "@/components/features/app/account/settings-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { orpc } from "@/lib/orpc";
-import {
-  changeEmailDialog,
-  changePasswordDialog,
-  setPasswordDialog,
-  verifyEmailDialog,
-} from "@/stores/handlers";
+import { ActionDialog } from "../layout/action-dialog";
 import { ProfileForm } from "./profile-form";
+
+const ChangeEmailDialog = lazy(() => import("./change-email-dialog"));
+const VerifyEmailDialog = lazy(() => import("./verify-email-dialog"));
+const SetPasswordDialog = lazy(() => import("./set-password-dialog"));
+const ChangePasswordDialog = lazy(() => import("./change-password-dialog"));
 
 export function AccountTab() {
   const c = useIntlayer("account-profile");
@@ -22,23 +23,6 @@ export function AccountTab() {
   const { data: profile, isLoading } = useQuery(
     orpc.app.user.getProfile.queryOptions()
   );
-
-  const handleEmailAction = () => {
-    if (!profile?.email) return;
-    if (profile.emailVerified) {
-      changeEmailDialog.openWithPayload({ currentEmail: profile.email });
-    } else {
-      verifyEmailDialog.openWithPayload({ email: profile.email });
-    }
-  };
-
-  const handlePasswordAction = () => {
-    if (profile?.hasCredential) {
-      changePasswordDialog.openWithPayload(undefined);
-    } else {
-      setPasswordDialog.openWithPayload(undefined);
-    }
-  };
 
   // Skeleton until hydrated: the server has no profile data, the client may
   // already have it cached — rendering it straight away would mismatch.
@@ -65,9 +49,21 @@ export function AccountTab() {
         <div>
           <PanelRow
             actions={
-              <DoodleButton onClick={handleEmailAction} size="sm">
-                {profile.emailVerified ? c.login.change : c.login.verify}
-              </DoodleButton>
+              <ActionDialog
+                trigger={
+                  <DoodleButton disabled={!profile.email} size="sm">
+                    {profile.emailVerified ? c.login.change : c.login.verify}
+                  </DoodleButton>
+                }
+              >
+                {(close) =>
+                  profile.emailVerified ? (
+                    <ChangeEmailDialog close={close} />
+                  ) : (
+                    <VerifyEmailDialog close={close} email={profile.email} />
+                  )
+                }
+              </ActionDialog>
             }
             description={profile.email}
             title={
@@ -87,9 +83,23 @@ export function AccountTab() {
           />
           <PanelRow
             actions={
-              <DoodleButton onClick={handlePasswordAction} size="sm">
-                {profile.hasCredential ? c.login.change : c.login.setPassword}
-              </DoodleButton>
+              <ActionDialog
+                trigger={
+                  <DoodleButton size="sm">
+                    {profile.hasCredential
+                      ? c.login.change
+                      : c.login.setPassword}
+                  </DoodleButton>
+                }
+              >
+                {(close) =>
+                  profile.hasCredential ? (
+                    <ChangePasswordDialog close={close} />
+                  ) : (
+                    <SetPasswordDialog close={close} />
+                  )
+                }
+              </ActionDialog>
             }
             description={
               profile.hasCredential ? c.login.hasPassword : c.login.noPassword

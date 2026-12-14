@@ -3,8 +3,6 @@ import { useIntlayer } from "react-intlayer";
 import { toast } from "sonner";
 import { DoodleButton, PaperPlane, StickyNote } from "@/components/doodle";
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -13,18 +11,15 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { useLocalizedPath } from "@/lib/i18n";
-import { verifyEmailDialog } from "@/stores/handlers";
 import { captchaFetchOptions, useTurnstile } from "../auth/turnstile-widget";
 
-export function VerifyEmailDialog() {
-  return (
-    <Dialog<{ email: string }> handle={verifyEmailDialog}>
-      {({ payload }) => payload && <VerifyEmailContent email={payload.email} />}
-    </Dialog>
-  );
-}
-
-function VerifyEmailContent({ email }: { email: string }) {
+export default function VerifyEmailDialog({
+  close,
+  email,
+}: {
+  close: () => void;
+  email: string;
+}) {
   const c = useIntlayer("account-profile");
   const { authError, thrownError } = useAuthErrors();
   const localizedPath = useLocalizedPath();
@@ -63,13 +58,13 @@ function VerifyEmailContent({ email }: { email: string }) {
   };
 
   const handleClose = () => {
-    verifyEmailDialog.close();
+    close();
     setEmailSent(false);
   };
 
   if (emailSent) {
     return (
-      <DialogContent className="sm:max-w-md">
+      <>
         <DialogHeader>
           <DialogTitle>{c.checkMail}</DialogTitle>
           <DialogDescription>
@@ -93,12 +88,12 @@ function VerifyEmailContent({ email }: { email: string }) {
             {c.close}
           </DoodleButton>
         </DialogFooter>
-      </DialogContent>
+      </>
     );
   }
 
   return (
-    <DialogContent className="sm:max-w-md">
+    <>
       <DialogHeader>
         <DialogTitle>{c.verifyEmail.title}</DialogTitle>
         <DialogDescription>
@@ -131,6 +126,6 @@ function VerifyEmailContent({ email }: { email: string }) {
           {isSending ? c.sending : c.sendVerification}
         </DoodleButton>
       </DialogFooter>
-    </DialogContent>
+    </>
   );
 }

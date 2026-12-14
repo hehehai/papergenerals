@@ -1,19 +1,15 @@
-import { lazy } from "react";
+import { lazy, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 import { DoodleButton, DoodleDivider } from "@/components/doodle";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { LazySlot } from "@/components/shared/widget-boundary";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { SiteHeaderUserPlaceholder } from "./site-header-user-button";
 import { SiteMobileNavButton, SiteNav } from "./site-nav";
 import { SiteWordmark } from "./site-wordmark";
 
-// The account menu and the mobile menu (Base UI's dropdown / dialog, the
-// auth client) are not part of the first screen's code: until their chunks
-// are there (right after hydration starts), the server's HTML — the same
-// buttons — stays; on a client-side navigation the placeholders show them.
-// If a chunk fails, the placeholder stays instead of the page becoming the
-// error page.
+// Keep the signed-in profile live; load the sheet only below lg.
 const SiteHeaderUser = lazy(() =>
   import("./site-header-user").then((m) => ({ default: m.SiteHeaderUser }))
 );
@@ -74,9 +70,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             </>
           )}
           <LocaleSwitcher className="-mx-2 lg:hidden" compact />
-          <LazySlot fallback={<SiteMobileNavButton />} name="mobile menu">
-            <SiteMobileNav user={Boolean(user)} />
-          </LazySlot>
+          <MobileMenu user={Boolean(user)} />
         </div>
       </div>
       <DoodleDivider
@@ -85,5 +79,24 @@ export function SiteHeader({ user }: SiteHeaderProps) {
         seed="site-header-rule"
       />
     </header>
+  );
+}
+
+function MobileMenu({ user }: { user: boolean }) {
+  const wide = useMediaQuery("(min-width: 64rem)", true);
+  const [open, setOpen] = useState(false);
+  const button = (
+    <SiteMobileNavButton
+      aria-expanded={false}
+      aria-haspopup="dialog"
+      onClick={() => setOpen(true)}
+    />
+  );
+  // Preserve a click during hydration or while the sheet is loading.
+  if (wide) return button;
+  return (
+    <LazySlot fallback={button} name="mobile menu">
+      <SiteMobileNav onOpenChange={setOpen} open={open} user={user} />
+    </LazySlot>
   );
 }

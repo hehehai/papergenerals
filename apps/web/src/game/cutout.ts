@@ -28,9 +28,12 @@ export interface PaperCutout {
   scale?: number;
 }
 
+type Surface = HTMLCanvasElement | OffscreenCanvas;
+type MakeCanvas<C extends Surface> = (width: number, height: number) => C;
+
 /** The opaque pixels of `src` in one flat colour. */
-function silhouette(src: HTMLCanvasElement, color: string) {
-  const c = cpuCanvas(src.width, src.height);
+function silhouette(src: Surface, color: string, make: MakeCanvas<Surface>) {
+  const c = make(src.width, src.height);
   const ctx = c.getContext("2d")!;
   ctx.drawImage(src, 0, 0);
   ctx.globalCompositeOperation = "source-in";
@@ -39,23 +42,100 @@ function silhouette(src: HTMLCanvasElement, color: string) {
   return c;
 }
 
+const TILE = 8;
+const EMPTY = 1;
+const SOLID = 2;
+const MIXED = EMPTY | SOLID;
+const WOBBLE = 0.07;
+
+/** Keep every subpixel sample along the outline. Completely opaque tiles
+ * are covered by the last, unshifted stamp. Empty tiles are safe to skip
+ * only if even the largest possible shift can't bring ink into them. */
+function borderClips(shape: Surface) {
+  const { width: w, height: h } = shape;
+  const alpha = shape.getContext("2d")!.getImageData(0, 0, w, h).data;
+  const cols = Math.ceil(w / TILE);
+  const rows = Math.ceil(h / TILE);
+  const tiles = new Uint8Array(cols * rows);
+  for (let y = 0; y < h; y++) {
+    const row = Math.floor(y / TILE) * cols;
+    for (let x = 0; x < w; x++) {
+      const a = alpha[4 * (y * w + x) + 3]!;
+      tiles[row + Math.floor(x / TILE)]! |=
+        a === 0 ? EMPTY : a === 255 ? SOLID : MIXED;
+    }
+  }
+  const paths = new Map<number, Path2D>();
+  return (radius: number) => {
+    // Include a pixel for bilinear filtering; reuse across rings and faces.
+    const pad = Math.ceil((radius * (1 + WOBBLE) + 1) / TILE);
+    const hit = paths.get(pad);
+    if (hit) return hit;
+    const active = (x: number, y: number) => {
+      const tile = tiles[y * cols + x];
+      if (tile === SOLID) return false;
+      if (tile === MIXED) return true;
+      for (let j = Math.max(0, y - pad); j <= Math.min(rows - 1, y + pad); j++)
+        for (
+          let i = Math.max(0, x - pad);
+          i <= Math.min(cols - 1, x + pad);
+          i++
+        )
+          if (tiles[j * cols + i] !== EMPTY) return true;
+      return false;
+    };
+    const path = new Path2D();
+    for (let y = 0; y < rows; y++) {
+      let start = -1;
+      for (let x = 0; x <= cols; x++) {
+        if (x < cols && active(x, y)) {
+          if (start < 0) start = x;
+        } else if (start >= 0) {
+          path.rect(start * TILE, y * TILE, (x - start) * TILE, TILE);
+          start = -1;
+        }
+      }
+    }
+    paths.set(pad, path);
+    return path;
+  };
+}
+
 /** Union of the shape shifted around discs of radius r (hand-cut wobble). */
 function dilate(
-  ctx: CanvasRenderingContext2D,
-  sil: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  sil: Surface,
   r: number,
-  seed: number
+  seed: number,
+  clip: ReturnType<typeof borderClips> | null
 ) {
   if (r > 0) {
     const dirs = 28;
-    for (const k of [1, 0.75, 0.5, 0.25])
+    for (const k of [1, 0.75, 0.5, 0.25]) {
+      if (clip) {
+        ctx.save();
+        ctx.clip(clip(r * k));
+      }
       for (let i = 0; i < dirs; i++) {
         const a = (i / dirs) * Math.PI * 2 + seed;
-        const rr = r * k * (1 + Math.sin(a * 3 + seed) * 0.07);
+        const rr = r * k * (1 + Math.sin(a * 3 + seed) * WOBBLE);
         ctx.drawImage(sil, Math.cos(a) * rr, Math.sin(a) * rr);
       }
+      if (clip) ctx.restore();
+    }
   }
   ctx.drawImage(sil, 0, 0);
+}
+
+export interface CutoutStyle {
+  border: number;
+  outline: number;
+  seed: number;
+  size: number;
+  paperColor?: string;
+  outlineColor?: string;
+  backColor?: string;
+  edgeColor?: string;
 }
 
 /**
@@ -66,6 +146,16 @@ function dilate(
 export function cutoutLayers(
   art: HTMLCanvasElement,
   shape: HTMLCanvasElement,
+  style: CutoutStyle
+) {
+  return drawCutoutLayers(cpuCanvas, art, shape, style);
+}
+
+/** Same stamps, compositing and clipping on the main thread and in a worker. */
+export function drawCutoutLayers<C extends Surface>(
+  make: MakeCanvas<C>,
+  art: C,
+  shape: C,
   {
     border,
     outline,
@@ -75,30 +165,39 @@ export function cutoutLayers(
     outlineColor = CUT_INK,
     backColor = PAPER_BACK,
     edgeColor = PAPER_EDGE,
-  }: {
-    border: number;
-    outline: number;
-    seed: number;
-    size: number;
-    paperColor?: string;
-    outlineColor?: string;
-    backColor?: string;
-    edgeColor?: string;
-  }
+  }: CutoutStyle
 ) {
   const { width: cw, height: ch } = shape;
-  const front = cpuCanvas(cw, ch);
+  // A translucent tint cannot cover the previous stamps completely.
+  const clip = [paperColor, outlineColor, backColor, edgeColor].every((color) =>
+    /^#[0-9a-f]{6}$/i.test(color)
+  )
+    ? borderClips(shape)
+    : null;
+  const front = make(cw, ch);
   const fctx = front.getContext("2d")!;
-  dilate(fctx, silhouette(shape, outlineColor), border + outline, seed);
-  dilate(fctx, silhouette(shape, paperColor), border, seed);
-  fctx.drawImage(art, 0, 0);
+  dilate(
+    fctx,
+    silhouette(shape, outlineColor, make),
+    border + outline,
+    seed,
+    clip
+  );
 
-  const back = cpuCanvas(cw, ch);
+  const back = make(cw, ch);
   const bctx = back.getContext("2d")!;
   bctx.translate(cw, 0);
   bctx.scale(-1, 1);
-  dilate(bctx, silhouette(shape, outlineColor), border + outline, seed);
-  dilate(bctx, silhouette(shape, backColor), border, seed);
+  dilate(
+    bctx,
+    silhouette(shape, outlineColor, make),
+    border + outline,
+    seed,
+    clip
+  );
+  dilate(fctx, silhouette(shape, paperColor, make), border, seed, clip);
+  fctx.drawImage(art, 0, 0);
+  dilate(bctx, silhouette(shape, backColor, make), border, seed, clip);
   // faint pencil hatching on the back so it reads as paper
   bctx.setTransform(1, 0, 0, 1, 0, 0);
   bctx.globalCompositeOperation = "source-atop";
@@ -111,12 +210,13 @@ export function cutoutLayers(
     bctx.stroke();
   }
 
-  const edge = cpuCanvas(cw, ch);
+  const edge = make(cw, ch);
   dilate(
     edge.getContext("2d")!,
-    silhouette(shape, edgeColor),
+    silhouette(shape, edgeColor, make),
     border + outline,
-    seed
+    seed,
+    clip
   );
   return { front, back, edge };
 }

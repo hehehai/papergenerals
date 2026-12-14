@@ -22,7 +22,7 @@ import {
 } from "@/content/xiangqi-masters";
 import { toLocale } from "@/lib/i18n";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { XiangqiIcon } from "./piece-icons";
 import { QUICK_ANSWERS_ID, QuickAnswers } from "./quick-answers";
@@ -112,15 +112,9 @@ export function XiangqiMastersPage() {
     <ArticleLayout
       about={[gameThing("xiangqi")]}
       byline="playersXiangqi"
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={["xiangqi-start", p1Data!.id, p2Data!.id]}
-      lead={<Rich text={c.lead.value} />}
       path={PATH}
-      title={c.title.value}
       toc={toc}
     >
       <ArticleSection heading={c.roster.heading} id="roster">

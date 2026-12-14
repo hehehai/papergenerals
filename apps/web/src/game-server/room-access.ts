@@ -118,7 +118,11 @@ export function admit(
     watch,
     spectators,
     now = Date.now(),
-  }: { watch: boolean; spectators: ReadonlySet<string>; now?: number }
+  }: {
+    watch: boolean;
+    spectators: Pick<ReadonlySet<string>, "has" | "size">;
+    now?: number;
+  }
 ): Admission {
   const side = sideOf(d, who.id);
   const ban = banFor(d, who, !!side, now);

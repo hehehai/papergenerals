@@ -6,17 +6,6 @@ export const feedbackDetailSheet = Dialog.createHandle<{
   feedbackId: string;
 }>();
 
-// Feedback Dialog (for app section)
-export const feedbackDialog = Dialog.createHandle();
-
-// Profile Settings Dialogs
-export const changeEmailDialog = Dialog.createHandle<{
-  currentEmail: string;
-}>();
-export const verifyEmailDialog = Dialog.createHandle<{ email: string }>();
-export const setPasswordDialog = Dialog.createHandle();
-export const changePasswordDialog = Dialog.createHandle();
-
 // Image Preview Dialog
 export const imagePreviewDialog = Dialog.createHandle<{
   src?: string;

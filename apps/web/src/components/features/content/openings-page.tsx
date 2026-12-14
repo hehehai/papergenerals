@@ -14,7 +14,7 @@ import {
   OPENING_FIGURES,
 } from "@/content/openings/chess";
 import { gameThing } from "@/lib/json-ld";
-import { ArticleLayout, ArticleSection } from "./article-layout";
+import { ArticleLayout, learnArticle, ArticleSection } from "./article-layout";
 import { BoardIsland } from "./board-island";
 import { ContentFigure } from "./content-figure";
 import { Paragraphs, Rich } from "./rich-text";
@@ -111,15 +111,9 @@ export function OpeningsChessPage() {
     <ArticleLayout
       byline="stockfish"
       about={[gameThing("chess")]}
-      crumbs={[
-        { name: ui.crumbs.home.value, path: "/" },
-        { name: ui.crumbs.learn.value, path: "/learn" },
-      ]}
-      description={c.meta.description.value}
+      {...learnArticle(ui, c)}
       figures={OPENING_FIGURES.map((f) => f.id)}
-      lead={<Rich text={c.lead.value} />}
       path="/openings/chess"
-      title={c.title.value}
       toc={toc}
     >
       {c.sections.map((s) => {

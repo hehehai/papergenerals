@@ -248,4 +248,4 @@ function Calendar({
   );
 }
 
-export { Calendar, CalendarDayButton };
+export { Calendar };

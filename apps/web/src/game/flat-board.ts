@@ -16,27 +16,40 @@
  */
 import {
   type Board,
-  type ChessPieceType,
   cloneBoard,
   DEFAULT_VARIANT,
   type Piece,
-  pieceLabel,
   type Side,
   type Square,
   type Variant,
 } from "@papergenerals/game";
 import * as Art from "./art";
+import {
+  drawCheck,
+  drawTargets,
+  OV_PX,
+  pulseAlpha,
+  trailPath,
+} from "./board/ink";
+import { InkLayer } from "./board/ink-layer";
 import { type BoardMark, drawMarks } from "./board/marks";
-import { moveChanges } from "./board/move-diff";
+import { FirstFrame, flatOpening, type Opening } from "./board/opening";
+import { companionProgress, ease, moveChanges } from "./board/move-diff";
 import type { Designs, PaperLabels } from "./board-scene";
 import type { BoardSurface } from "./board-surface";
-import { makeCanvas, wipe } from "./canvas";
+import { makeCanvas } from "./canvas";
 import type { CanvasLocale } from "./canvas-fonts";
 import { loadShogiFace, onShogiFaceChange, type ShogiFaceStyle } from "./prefs";
 import { SceneLoop } from "./scene-loop";
-import { drawShogiPiece } from "./shogi-faces";
+import { flatSprite, type Moving, paintPieces } from "./board/flat-sprite";
+import {
+  drawFlatPage,
+  fitFlatPage,
+  LAYOUTS,
+  type Layout,
+} from "./board/flat-page";
 import { TweenQueue } from "./tween-queue";
-import { type SafeInsets, viewport, ZERO_INSETS } from "./view-framing";
+import { type SafeInsets, sameInsets, ZERO_INSETS } from "./view-framing";
 
 export interface FlatBoardOptions {
   variant?: Variant;
@@ -50,59 +63,10 @@ export interface FlatBoardOptions {
   ariaLabel?: string;
 }
 
-/** A variant's board in grid units (one step = 1): extent with labels, centre. */
-interface Layout {
-  files: number;
-  ranks: number;
-  /** Half size of the board with its margin and labels. */
-  halfW: number;
-  halfD: number;
-  /** Grid point of the board's centre. */
-  cx: number;
-  cy: number;
-  /** Clicks land on the nearest point within this (grid units). */
-  reach: number;
-}
-
-const LAYOUTS: Record<Variant, Layout> = {
-  xiangqi: {
-    files: 9,
-    ranks: 10,
-    halfW: 4.7,
-    halfD: 5.5,
-    cx: 4,
-    cy: 4.5,
-    reach: 0.48,
-  },
-  chess: {
-    files: 8,
-    ranks: 8,
-    halfW: 4.75,
-    halfD: 4.75,
-    cx: 3.5,
-    cy: 3.5,
-    reach: 0.5,
-  },
-  // Compile stub for Shogi — Step 1B will finalize 9×9 flat board rendering
-  shogi: {
-    files: 9,
-    ranks: 9,
-    halfW: 5.2,
-    halfD: 5.2,
-    cx: 4,
-    cy: 4,
-    reach: 0.5,
-  },
-};
-
-/** Overlay px per board step the 3D board's marks are drawn at (board/overlay.ts). */
-const OV_PX = 96;
 /** Disc size (board steps). */
 const DISC = 0.86;
 /** Highest backing pixel ratio. */
 const MAX_DPR = 2;
-
-const ease = (t: number) => t * t * (3 - 2 * t);
 
 interface Trail {
   from: Square;
@@ -118,15 +82,6 @@ interface Trail {
   live: boolean;
 }
 
-interface Moving {
-  piece: Piece;
-  from: Square;
-  to: Square;
-  /** Progress 0…1 (eased), hop height (grid units). */
-  t: number;
-  hop: number;
-}
-
 export class FlatBoard implements BoardSurface {
   readonly kind = "2d" as const;
   onSquareClick?: (square: Square) => void;
@@ -137,7 +92,7 @@ export class FlatBoard implements BoardSurface {
   private flip: boolean;
   private insets: SafeInsets;
   private locale: CanvasLocale;
-  private canvas: HTMLCanvasElement;
+  private canvas = document.createElement("canvas");
   private ctx: CanvasRenderingContext2D;
   /** The page and the board (drawn once per size / variant / side). */
   private page: HTMLCanvasElement;
@@ -148,11 +103,10 @@ export class FlatBoard implements BoardSurface {
    */
   private back: HTMLCanvasElement;
   private backDirty = true;
-  private marksLayer: HTMLCanvasElement;
-  private pulseLayer: HTMLCanvasElement;
+  private marksLayer = new InkLayer(this.canvas);
+  private pulseLayer = new InkLayer(this.canvas);
   /** Crosses go over the pieces (a disc would hide the 「蹩马腿」 cross). */
-  private crossLayer: HTMLCanvasElement;
-  private hasCrosses = false;
+  private crossLayer = new InkLayer(this.canvas);
   private sprites = new Map<string, HTMLCanvasElement>();
   private spriteSize = 0;
   /** CSS size, backing ratio, board step (CSS px) and centre. */
@@ -169,7 +123,6 @@ export class FlatBoard implements BoardSurface {
   private targets: Square[] = [];
   private check: Square | null = null;
   private marks: readonly BoardMark[] = [];
-  private pulsing = false;
   private trails: Trail[] = [];
   private dropMark: { to: Square; side: Side } | null = null;
   private moving: Moving[] = [];
@@ -190,11 +143,9 @@ export class FlatBoard implements BoardSurface {
   private motionMq: MediaQueryList | null = null;
   private onMotionChange: (() => void) | null = null;
   private epoch = 0;
-  private rendered = false;
-  private firstFrameDone!: () => void;
-  readonly firstFrame = new Promise<void>((resolve) => {
-    this.firstFrameDone = resolve;
-  });
+  opening?: Opening;
+  private first = new FirstFrame();
+  readonly firstFrame = this.first.promise;
 
   constructor(
     private container: HTMLElement,
@@ -210,16 +161,12 @@ export class FlatBoard implements BoardSurface {
       if (this.disposed || style === this.shogiFaceStyle) return;
       this.shogiFaceStyle = style;
       if (this._variant !== "shogi") return;
-      this.sprites.clear();
+      this.clearSprites();
       this.invalidate();
     });
-    this.canvas = document.createElement("canvas");
     this.ctx = this.canvas.getContext("2d")!;
     this.page = makeCanvas(1, 1);
     this.back = makeCanvas(1, 1);
-    this.marksLayer = makeCanvas(1, 1);
-    this.pulseLayer = makeCanvas(1, 1);
-    this.crossLayer = makeCanvas(1, 1);
     const el = this.canvas;
     el.style.display = "block";
     el.style.width = "100%";
@@ -263,7 +210,9 @@ export class FlatBoard implements BoardSurface {
     this._variant = variant;
     this.layout = LAYOUTS[variant];
     this.epoch++;
+    this.popping = null;
     this.tweens.clear();
+    this.opening?.stop();
     this.board = null;
     this.selected = null;
     this.targets = [];
@@ -272,7 +221,7 @@ export class FlatBoard implements BoardSurface {
     this.dropMark = null;
     this.moving = [];
     this.fading = null;
-    this.sprites.clear();
+    this.clearSprites();
     this.relayout();
   }
 
@@ -280,6 +229,8 @@ export class FlatBoard implements BoardSurface {
     const { files, ranks } = this.layout;
     if (board.length !== ranks || board[0]?.length !== files) return;
     this.epoch++;
+    this.popping = null;
+    if (this.board) this.opening?.stop();
     this.board = cloneBoard(board);
     this.moving = [];
     this.fading = null;
@@ -291,17 +242,18 @@ export class FlatBoard implements BoardSurface {
     targets: Square[] = [],
     side: Side = "r"
   ) {
+    if (!square && !this.selected && !targets.length && !this.targets.length)
+      return;
     this.selected = square;
     this.selectionSide = side;
-    this.targets = square || targets.length ? targets : [];
+    this.targets = targets;
     this.inkChanged();
   }
 
   markLastMove(from: Square | null, to: Square, side: Side) {
     if (from) {
       this.dropMark = null;
-      this.trails.push(this.trail(from, to, side, 1));
-      this.trails = this.trails.slice(-1);
+      this.trails = [this.trail(from, to, side, 1)];
     } else {
       this.trails = [];
       this.dropMark = { to, side };
@@ -310,17 +262,20 @@ export class FlatBoard implements BoardSurface {
   }
 
   clearTrails() {
+    if (!this.trails.length && !this.dropMark) return;
     this.trails = [];
     this.dropMark = null;
     this.inkChanged();
   }
 
   setCheck(square: Square | null) {
+    if (!square && !this.check) return;
     this.check = square;
     this.inkChanged();
   }
 
   setMarks(marks: readonly BoardMark[]) {
+    if (!marks.length && !this.marks.length) return;
     this.marks = marks;
     this.drawMarkLayers();
     this.inkChanged();
@@ -332,12 +287,13 @@ export class FlatBoard implements BoardSurface {
     onLand?: () => void,
     after?: Board
   ): Promise<void> {
-    if (!this.board) return;
+    if (!this.board || this.disposed) return;
     const before = this.board;
     const change = moveChanges(before, from, to, after);
     if (!change) return;
     const epoch = ++this.epoch;
     const { piece, captured, companions } = change;
+    if (captured) this.opening?.stop();
     this.board = change.board;
     this.selected = null;
     this.targets = [];
@@ -348,16 +304,15 @@ export class FlatBoard implements BoardSurface {
     trail.live = true;
     this.trails = [...this.trails.slice(-1), trail];
     this.backDirty = true;
-    this.moving = [
-      { piece, from, to, t: 0, hop: 0 },
-      ...companions.map((c) => ({
-        piece: before[c.from[1]]![c.from[0]]!,
-        from: c.from,
-        to: c.to,
-        t: 0,
-        hop: 0,
-      })),
-    ];
+    const main = { piece, from, to, t: 0, hop: 0 };
+    const others = companions.map((c) => ({
+      piece: before[c.from[1]]![c.from[0]]!,
+      from: c.from,
+      to: c.to,
+      t: 0,
+      hop: 0,
+    }));
+    this.moving = [main, ...others];
     const victim = captured && before[captured.at[1]]![captured.at[0]];
     this.fading = victim ? { piece: victim, at: captured.at, t: 0 } : null;
     const dur = Math.min(520, 260 + dist * 45);
@@ -365,13 +320,10 @@ export class FlatBoard implements BoardSurface {
       if (this.epoch !== epoch) return;
       const e = ease(t);
       trail.shown = e;
-      const [main, ...others] = this.moving;
-      if (main) {
-        main.t = e;
-        main.hop = Math.sin(Math.PI * e) * Math.min(0.45, 0.15 + dist * 0.05);
-      }
+      main.t = e;
+      main.hop = Math.sin(Math.PI * e) * Math.min(0.45, 0.15 + dist * 0.05);
       // The castling rook starts a beat later and lands with the king.
-      const k = ease(Math.min(1, Math.max(0, (t - 0.25) / 0.75)));
+      const k = others.length ? companionProgress(t) : 0;
       for (const o of others) {
         o.t = k;
         o.hop = Math.sin(Math.PI * k) * 0.2;
@@ -385,18 +337,12 @@ export class FlatBoard implements BoardSurface {
     trail.live = false;
     this.inkChanged();
     onLand?.();
-    const popAt = to;
-    await this.tween(160, (t) => {
-      if (this.epoch === epoch)
-        this.popping = { square: popAt, s: Math.sin(t * Math.PI) * 0.08 };
-    });
-    if (this.epoch === epoch) this.popping = null;
-    this.invalidate();
+    await this.pop(to, epoch, 160, 0.08);
   }
 
   async playDrop(to: Square, after: Board, onLand?: () => void): Promise<void> {
     const piece = after[to[1]]?.[to[0]];
-    if (!piece) return;
+    if (!piece || this.disposed) return;
     const epoch = ++this.epoch;
     this.board = cloneBoard(after);
     this.selected = null;
@@ -405,22 +351,27 @@ export class FlatBoard implements BoardSurface {
     this.dropMark = { to, side: piece.side };
     this.inkChanged();
     onLand?.();
-    await this.tween(180, (t) => {
-      if (this.epoch === epoch)
-        this.popping = { square: to, s: Math.sin(t * Math.PI) * 0.14 };
+    await this.pop(to, epoch, 180, 0.14);
+  }
+
+  private async pop(square: Square, epoch: number, ms: number, scale: number) {
+    if (epoch !== this.epoch) return;
+    const pop = { square, s: 0 };
+    this.popping = pop;
+    await this.tween(ms, (t) => {
+      pop.s = Math.sin(t * Math.PI) * scale;
     });
-    if (this.epoch === epoch) this.popping = null;
+    if (this.popping === pop) this.popping = null;
     this.invalidate();
   }
 
   shake(square: Square) {
+    const shake = { square, dx: 0 };
+    this.shaking = shake;
     void this.tween(380, (t) => {
-      this.shaking = {
-        square,
-        dx: Math.sin(t * Math.PI * 4) * 0.08 * (1 - t),
-      };
+      shake.dx = Math.sin(t * Math.PI * 4) * 0.08 * (1 - t);
     }).then(() => {
-      this.shaking = null;
+      if (this.shaking === shake) this.shaking = null;
       this.invalidate();
     });
   }
@@ -432,12 +383,13 @@ export class FlatBoard implements BoardSurface {
     const flip = side === "b";
     if (flip === this.flip) return;
     this.flip = flip;
-    if (this._variant === "shogi") this.sprites.clear();
+    if (this._variant === "shogi") this.clearSprites();
     this.relayout();
   }
 
   setSafeInsets(insets: SafeInsets) {
-    this.insets = insets;
+    if (sameInsets(insets, this.insets)) return;
+    this.insets = { ...insets };
     this.relayout();
   }
 
@@ -462,8 +414,14 @@ export class FlatBoard implements BoardSurface {
     return { pieces, sprites: this.sprites.size, trails: this.trails.length };
   }
 
+  private clearSprites() {
+    for (const sprite of this.sprites.values()) sprite.width = 0;
+    this.sprites.clear();
+  }
+
   dispose() {
     this.disposed = true;
+    this.epoch++;
     this.stopShogiFaceWatch();
     this.loop.dispose();
     this.tweens.clear();
@@ -474,7 +432,17 @@ export class FlatBoard implements BoardSurface {
     this.canvas.removeEventListener("keydown", this.onKey);
     this.canvas.removeEventListener("blur", this.onBlur);
     this.canvas.remove();
-    this.sprites.clear();
+    this.clearSprites();
+    // Queued page transitions may still hold the board; release full-size stores now.
+    for (const c of [
+      this.canvas,
+      this.page,
+      this.back,
+      this.marksLayer.canvas,
+      this.pulseLayer.canvas,
+      this.crossLayer.canvas,
+    ])
+      c.width = 0;
   }
 
   // ------------------------------------------------------------ geometry
@@ -525,243 +493,57 @@ export class FlatBoard implements BoardSurface {
   /** Size, centre and step of the board in the free area; redraw the layers. */
   private relayout() {
     if (!this.w || !this.h) return;
-    const vp = viewport(this.w, this.h, this.insets);
-    const L = this.layout;
-    const pad = 0.35;
-    this.cell = Math.max(
-      8,
-      Math.min(vp.w / (2 * L.halfW + pad), vp.h / (2 * L.halfD + pad))
-    );
-    this.ox = this.w / 2 - vp.shiftX;
-    this.oy = this.h / 2 - vp.shiftY;
+    const page = fitFlatPage(this.w, this.h, this.insets, this.layout);
+    this.cell = page.cell;
+    this.ox = page.ox;
+    this.oy = page.oy;
     const size = Math.round(this.cell * DISC * this.dpr);
     if (size !== this.spriteSize) {
       this.spriteSize = size;
-      this.sprites.clear();
+      this.clearSprites();
     }
-    this.drawPage();
+    drawFlatPage(
+      this.page,
+      this.variant,
+      this.locale,
+      this.flip,
+      this.dpr,
+      page
+    );
     this.drawMarkLayers();
     this.inkChanged();
   }
 
   // ------------------------------------------------------------ layers
 
-  /** The notebook page with the board on it (one image per size). */
-  private drawPage() {
-    const { w, h, dpr, cell } = this;
-    const c = this.page;
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
-    const ctx = c.getContext("2d")!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    Art.paperGrain(ctx, w, h);
-    Art.setSeed(11);
-    // Ruled lines every half step and the red margin, like the 3D page.
-    const step = cell * 0.5;
-    for (let y = (this.oy % step) + step * 0.25; y < h; y += step)
-      Art.pencil(
-        ctx,
-        [
-          [0, y],
-          [w, y],
-        ],
-        { color: "#8fb3d9", width: 1, alpha: 0.3, passes: 1, amp: 0.4 }
-      );
-    const L = this.layout;
-    const marginX = this.ox - (L.halfW + 0.9) * cell;
-    if (marginX > 6)
-      Art.pencil(
-        ctx,
-        [
-          [marginX, 0],
-          [marginX, h],
-        ],
-        { color: "#e8838a", width: 1.5, alpha: 0.4, passes: 1, amp: 0.4 }
-      );
-    ctx.save();
-    if (this.flip) {
-      // The page turns round for the second player, as in 3D.
-      ctx.translate(this.ox * 2, this.oy * 2);
-      ctx.rotate(Math.PI);
-    }
-    ctx.fillStyle = "rgba(255,253,246,0.75)";
-    ctx.fillRect(
-      this.ox - L.halfW * cell,
-      this.oy - (L.halfD - 0.1) * cell,
-      2 * L.halfW * cell,
-      2 * (L.halfD - 0.1) * cell
-    );
-    Art.setSeed(
-      this._variant === "chess" ? 811 : this._variant === "shogi" ? 733 : 977
-    );
-    if (this._variant === "chess")
-      Art.drawChessBoard(ctx, this.ox, this.oy, cell, this.locale);
-    else if (this._variant === "shogi")
-      Art.drawShogiBoard(
-        ctx,
-        this.ox,
-        this.oy,
-        cell,
-        this.locale,
-        this.flip ? "b" : "r"
-      );
-    else
-      Art.drawXiangqiBoard(
-        ctx,
-        this.ox - L.cx * cell,
-        this.oy - (L.ranks - 1 - L.cy) * cell,
-        cell,
-        this.locale,
-        this.flip ? "b" : "r"
-      );
-    ctx.restore();
-  }
-
   /**
    * Lesson marks, drawn by the 3D board's own code (board/marks.ts) at its
    * overlay scale (OV_PX per step) and scaled to this board.
    */
   private drawMarkLayers() {
-    const W = Math.round(this.w * this.dpr);
-    const H = Math.round(this.h * this.dpr);
-    const k = (this.cell * this.dpr) / OV_PX;
-    this.pulsing = false;
-    this.hasCrosses = false;
-    for (const c of [this.marksLayer, this.pulseLayer, this.crossLayer]) {
-      if (c.width !== W || c.height !== H) {
-        c.width = W || 1;
-        c.height = H || 1;
-      } else wipe(c.getContext("2d")!);
-    }
+    this.marksLayer.clear();
+    this.pulseLayer.clear();
+    this.crossLayer.clear();
     if (!this.marks.length || !this.cell) return;
-    const mctx = this.marksLayer.getContext("2d")!;
-    const pctx = this.pulseLayer.getContext("2d")!;
-    const xctx = this.crossLayer.getContext("2d")!;
-    for (const c of [mctx, pctx, xctx]) c.setTransform(k, 0, 0, k, 0, 0);
-    const s = this.dpr / k;
-    const point = (x: number, y: number): [number, number] => {
-      const [px, py] = this.point(x, y);
-      return [px * s, py * s];
-    };
+    const k = (this.cell * this.dpr) / OV_PX;
+    // Keep the two seed sequences separate: crosses are drawn above pieces.
     const crosses = this.marks.filter((m) => m.kind === "cross");
-    this.pulsing = drawMarks(
-      mctx,
-      pctx,
+    drawMarks(
+      this.marksLayer,
+      this.pulseLayer,
       this.marks.filter((m) => m.kind !== "cross"),
-      point
+      this.overlayPoint,
+      k
     );
-    if (crosses.length) {
-      this.hasCrosses = true;
-      drawMarks(xctx, xctx, crosses, point);
-    }
-    for (const c of [mctx, pctx, xctx]) c.setTransform(1, 0, 0, 1, 0, 0);
-  }
-
-  /** A piece's disc / koma with a soft shadow (cached per piece kind and size). */
-  private sprite(side: Side, type: string): HTMLCanvasElement {
-    const key =
-      this._variant === "shogi"
-        ? `shogi:${this.shogiFaceStyle}:${this.flip ? 1 : 0}:${side}:${type}`
-        : side + type;
-    let c = this.sprites.get(key);
-    if (c) return c;
-    const d = Math.max(8, this.spriteSize);
-    const pad = Math.ceil(d * 0.12);
-    c = makeCanvas(d + pad * 2, d + pad * 2);
-    const ctx = c.getContext("2d")!;
-    const r = d / 2;
-    const cx = pad + r;
-    const cy = pad + r;
-    if (this._variant === "shogi") {
-      ctx.save();
-      ctx.translate(cx + d * 0.03, cy + d * 0.07);
-      ctx.fillStyle = "rgba(70, 55, 35, 0.22)";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * 0.88, r * 0.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      const rot = (side === "b" ? Math.PI : 0) + (this.flip ? Math.PI : 0);
-      drawShogiPiece(
-        ctx,
-        type as Piece["type"],
-        side,
-        cx,
-        cy,
-        d * 0.96,
-        this.shogiFaceStyle,
-        rot
-      );
-      this.sprites.set(key, c);
-      return c;
-    }
-    // Shadow: a soft ellipse a little below the disc (a gradient: canvas
-    // `filter` is missing in older Safari).
-    ctx.save();
-    ctx.translate(cx + d * 0.03, cy + d * 0.08);
-    ctx.scale(1, 0.92);
-    const g = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.1);
-    g.addColorStop(0, "rgba(70, 55, 35, 0.32)");
-    g.addColorStop(1, "rgba(70, 55, 35, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    // The disc's edge (its paper side), then the face.
-    ctx.fillStyle = "#d9ccb0";
-    ctx.beginPath();
-    ctx.arc(cx, cy + d * 0.035, r, 0, Math.PI * 2);
-    ctx.fill();
-    Art.setSeed(key.charCodeAt(0) * 31 + key.charCodeAt(1));
-    const faceSize = Math.max(64, Math.ceil(d * 1.5));
-    const face =
-      this._variant === "chess"
-        ? Art.chessPieceFace(type as ChessPieceType, side, faceSize)
-        : Art.pieceFace(
-            pieceLabel(this._variant, side, type as Piece["type"]),
-            side,
-            faceSize
-          );
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(face, cx - r, cy - r, d, d);
-    ctx.restore();
-    this.sprites.set(key, c);
-    return c;
+    drawMarks(this.crossLayer, this.pulseLayer, crosses, this.overlayPoint, k);
   }
 
   // ------------------------------------------------------------ trails
 
   private trail(from: Square, to: Square, side: Side, shown: number): Trail {
     const seed = Math.floor(Math.random() * 1e6);
-    const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const n = Math.max(3, Math.round(dist * 4.2));
-    const bend = (Math.random() > 0.5 ? 1 : -1) * Math.min(0.3, dist * 0.09);
-    // A gentle curve (grid units) from one point to the other.
-    const nx = -(to[1] - from[1]);
-    const ny = to[0] - from[0];
-    const nl = Math.hypot(nx, ny) || 1;
-    const qx = (from[0] + to[0]) / 2 + (nx / nl) * bend;
-    const qy = (from[1] + to[1]) / 2 + (ny / nl) * bend;
-    const dots = Array.from({ length: n }, (_, i) => {
-      const t = (i + 0.5) / n;
-      return {
-        x:
-          (1 - t) ** 2 * from[0] +
-          2 * (1 - t) * t * qx +
-          t * t * to[0] +
-          (Math.random() - 0.5) * 0.03,
-        y:
-          (1 - t) ** 2 * from[1] +
-          2 * (1 - t) * t * qy +
-          t * t * to[1] +
-          (Math.random() - 0.5) * 0.03,
-        r: 5 + Math.random() * 2.5,
-      };
-    });
+    const path = trailPath(from, to);
+    const dots = Array.from({ length: path.count }, (_, i) => path.dot(i));
     return { from, to, side, dots, shown, alpha: 1, seed, live: false };
   }
 
@@ -788,7 +570,7 @@ export class FlatBoard implements BoardSurface {
     if (this.disposed) return 0;
     const animating = this.tweens.size > 0;
     this.tweens.advance(now);
-    const breathing = this.pulsing && !this.reducedMotion;
+    const breathing = this.pulseLayer.active && !this.reducedMotion;
     if (animating || this.dirty || breathing) this.render(now);
     if (this.tweens.size > 0) return 0;
     // Pulsing lesson targets breathe slowly (~12fps); static under reduced-motion.
@@ -802,24 +584,38 @@ export class FlatBoard implements BoardSurface {
     const { ctx, dpr } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.back, 0, 0);
-    if (this.pulsing) {
-      ctx.globalAlpha = this.reducedMotion
-        ? 0.9
-        : 0.72 + 0.28 * Math.sin((now / 1000) * 1.3) ** 2;
-      ctx.drawImage(this.pulseLayer, 0, 0);
+    if (this.pulseLayer.active) {
+      ctx.globalAlpha = pulseAlpha(now / 1000, this.reducedMotion);
+      this.pulseLayer.paint(ctx);
       ctx.globalAlpha = 1;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawTrails(ctx, true);
-    this.drawPieces();
-    if (this.hasCrosses) {
+    if (this.board)
+      paintPieces(
+        this.ctx,
+        this.board,
+        this.flip,
+        {
+          selected: this.selected,
+          popping: this.popping,
+          shaking: this.shaking,
+          moving: this.moving,
+          fading: this.fading,
+        },
+        this.drawPiece
+      );
+    if (this.crossLayer.active) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(this.crossLayer, 0, 0);
+      this.crossLayer.paint(ctx);
     }
-    if (!this.rendered) {
-      this.rendered = true;
-      this.firstFrameDone();
-    }
+    if (
+      this.opening?.waiting &&
+      !ctx.isContextLost?.() &&
+      flatOpening(this.board, this.opening.perSide)
+    )
+      this.opening.submitted("2d");
+    this.first.drawn();
   }
 
   private drawBack() {
@@ -834,7 +630,7 @@ export class FlatBoard implements BoardSurface {
     const ctx = c.getContext("2d")!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.page, 0, 0);
-    if (this.marks.length) ctx.drawImage(this.marksLayer, 0, 0);
+    this.marksLayer.paint(ctx);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.drawTrails(ctx, false);
     this.drawHints(ctx);
@@ -893,126 +689,60 @@ export class FlatBoard implements BoardSurface {
 
   private drawHints(ctx: CanvasRenderingContext2D) {
     const board = this.board;
-    if (this.check) {
-      const [x, y] = this.check;
-      Art.setSeed(x * 13 + y * 7 + 3);
-      this.at(ctx, x, y, (c) => {
-        Art.pencilCircle(c, 0, 0, 50, {
-          color: "#e03131",
-          width: 6,
-          alpha: 0.85,
-        });
-        Art.pencilCircle(c, 0, 0, 43, {
-          color: "#e03131",
-          width: 3,
-          alpha: 0.5,
-        });
-      });
-    }
-    if (!board || (!this.selected && !this.targets.length)) return;
-    const sel = this.selected
-      ? board[this.selected[1]]?.[this.selected[0]]
-      : null;
-    const side = sel?.side ?? this.selectionSide;
-    Art.setSeed(
-      this.selected ? this.selected[0] * 10 + this.selected[1] + 7 : 41
-    );
-    for (const [x, y] of this.targets)
-      this.at(ctx, x, y, (c) => {
-        if (board[y]![x])
-          Art.pencilCircle(c, 0, 0, 52, {
-            color: "#e03131",
-            width: 5,
-            alpha: 0.9,
-          });
-        else
-          Art.pencilCircle(c, 0, 0, 16, {
-            color: Art.sideColor(side),
-            width: 4,
-            alpha: 0.7,
-          });
-      });
-  }
-
-  private drawPieces() {
-    const board = this.board;
-    if (!board) return;
-    const { ctx, cell } = this;
-    const movingIds = new Set(this.moving.map((m) => m.piece.id));
-    const items: {
-      piece: Piece;
-      x: number;
-      y: number;
-      lift: number;
-      scale: number;
-      alpha: number;
-    }[] = [];
-    board.forEach((row, y) =>
-      row.forEach((p, x) => {
-        if (!p || movingIds.has(p.id)) return;
-        const selected =
-          !!this.selected && this.selected[0] === x && this.selected[1] === y;
-        const shaking =
-          this.shaking &&
-          this.shaking.square[0] === x &&
-          this.shaking.square[1] === y;
-        const pop =
-          this.popping &&
-          this.popping.square[0] === x &&
-          this.popping.square[1] === y
-            ? this.popping.s
-            : 0;
-        items.push({
-          piece: p,
-          x: x + (shaking ? this.shaking!.dx * (this.flip ? -1 : 1) : 0),
-          y,
-          lift: selected ? 0.12 : 0,
-          scale: (selected ? 1.06 : 1) + pop,
-          alpha: 1,
-        });
-      })
-    );
-    if (this.fading) {
-      const f = this.fading;
-      items.push({
-        piece: f.piece,
-        x: f.at[0],
-        y: f.at[1],
-        lift: 0,
-        scale: 1 - 0.35 * f.t,
-        alpha: 1 - f.t,
-      });
-    }
-    for (const m of this.moving)
-      items.push({
-        piece: m.piece,
-        x: m.from[0] + (m.to[0] - m.from[0]) * m.t,
-        y: m.from[1] + (m.to[1] - m.from[1]) * m.t,
-        lift: m.hop,
-        scale: 1 + m.hop * 0.25,
-        alpha: 1,
-      });
-    // Lower on screen in front; moving and lifted pieces on top.
-    items.sort((a, b) => {
-      const ay = this.point(a.x, a.y)[1];
-      const by = this.point(b.x, b.y)[1];
-      return a.lift - b.lift || ay - by;
-    });
-    for (const it of items) {
-      const img = this.sprite(it.piece.side, it.piece.type);
-      const [px, py] = this.point(it.x, it.y);
-      const size = (img.width / this.dpr) * it.scale;
-      ctx.globalAlpha = it.alpha;
-      ctx.drawImage(
-        img,
-        px - size / 2,
-        py - size / 2 - it.lift * cell,
-        size,
-        size
+    if (!this.check && !this.targets.length) return;
+    const k = this.cell / OV_PX;
+    ctx.save();
+    ctx.scale(k, k);
+    if (this.check) drawCheck(ctx, this.overlayPoint, this.check);
+    if (board && this.targets.length) {
+      const sel = this.selected && board[this.selected[1]]?.[this.selected[0]];
+      drawTargets(
+        ctx,
+        this.overlayPoint,
+        board,
+        this.selected,
+        this.targets,
+        sel?.side ?? this.selectionSide
       );
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
+
+  private overlayPoint = (x: number, y: number): [number, number] => {
+    const [px, py] = this.point(x, y);
+    const s = OV_PX / this.cell;
+    return [px * s, py * s];
+  };
+
+  private drawPiece = (
+    piece: Piece,
+    x: number,
+    y: number,
+    lift: number,
+    scale: number
+  ) => {
+    const key = piece.side + piece.type;
+    let img = this.sprites.get(key);
+    if (!img) {
+      img = flatSprite(
+        this.variant,
+        piece,
+        this.spriteSize,
+        this.shogiFaceStyle,
+        this.flip
+      );
+      this.sprites.set(key, img);
+    }
+    const [px, py] = this.point(x, y);
+    const size = (img.width / this.dpr) * scale;
+    this.ctx.drawImage(
+      img,
+      px - size / 2,
+      py - size / 2 - lift * this.cell,
+      size,
+      size
+    );
+  };
 
   private drawCursor(ctx: CanvasRenderingContext2D) {
     if (!this.cursor) return;

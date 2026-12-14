@@ -4,24 +4,31 @@ import {
   type Square,
   type Variant,
 } from "@papergenerals/game";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { PageLoader } from "@/components/doodle/page-loader";
 import { loadGameFonts } from "@/game/art";
 import type { BoardScene } from "@/game/board-scene";
+import type { FlatBoard } from "@/game/flat-board";
 import type { BoardSurface } from "@/game/board-surface";
 import { toCanvasLocale } from "@/game/canvas-fonts";
 import {
   frameReports,
   getQuality,
   qualityProfile,
+  type QualityState,
   reportFrameTimes,
   reportGpu,
   reportNo3d,
-  type Tier3d,
 } from "@/game/quality";
 import { useBoardQuality } from "@/game/use-board-quality";
-import { webglAvailable } from "@/game/webgl-support";
+import { withWebgl } from "@/game/webgl-support";
 import { viewport } from "@/game/view-framing";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { cn } from "@/lib/utils";
@@ -34,7 +41,16 @@ interface BoardViewProps {
   /** 棋种: the board drawn (a new scene when it changes). */
   variant?: Variant;
   orientation: Side;
-  onReady: (scene: BoardSurface) => void;
+  /** Start fetching art specific to this 3D scene alongside its code. */
+  onLoad3d?: () => Promise<void>;
+  /** Optional home-page timing. Independent of scene setup and the loader. */
+  opening?: {
+    attach(scene: BoardScene | FlatBoard, canvas: HTMLCanvasElement): void;
+    detach(): void;
+    uncovered(): void;
+  };
+  /** Optional cleanup runs before this particular scene is disposed. */
+  onReady: (scene: BoardSurface) => void | (() => void);
   onSquareClick: (square: Square) => void;
   className?: string;
   /**
@@ -53,6 +69,13 @@ interface BoardViewProps {
   kind?: "2d" | "3d";
 }
 
+function boardKind(quality: QualityState, preferred: BoardViewProps["kind"]) {
+  const no3d =
+    quality.tier === "2d" &&
+    (quality.reason === "no-webgl" || quality.reason === "context-lost");
+  return preferred && !no3d ? preferred : quality.tier === "2d" ? "2d" : "3d";
+}
+
 /**
  * Mounts the board (client only, lazy-loaded): the 3D BoardScene at the
  * 画质 tier of game/quality.ts, or the 2D board (画质 2D, no WebGL, a lost
@@ -61,6 +84,8 @@ interface BoardViewProps {
 export function BoardView({
   variant = DEFAULT_VARIANT,
   orientation,
+  onLoad3d,
+  opening,
   onReady,
   onSquareClick,
   className,
@@ -71,157 +96,127 @@ export function BoardView({
 }: BoardViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<BoardSurface | null>(null);
-  const clickRef = useRef(onSquareClick);
-  clickRef.current = onSquareClick;
-  const readyRef = useRef(onReady);
-  readyRef.current = onReady;
-  // The scene loads asynchronously: use the orientation current at that time.
-  const orientationRef = useRef(orientation);
-  orientationRef.current = orientation;
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const { insets, width, height } = useBoardInsets(rootRef, game);
-  const insetsRef = useRef(insets);
-  insetsRef.current = insets;
-  const quality = useBoardQuality();
-  const no3d =
-    quality.tier === "2d" &&
-    (quality.reason === "no-webgl" || quality.reason === "context-lost");
-  const kind =
-    preferred && !no3d ? preferred : quality.tier === "2d" ? "2d" : "3d";
-  // (Read when a 3D scene is built; later changes go through setQuality.)
-  const qualityRef = useRef(quality);
-  qualityRef.current = quality;
-  const [showHint, dismissHint] = useBoardNudgeHint(
-    game && hint && !loading && !failed && kind === "3d"
+  const sceneRef = useRef<BoardScene | FlatBoard | null>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">(
+    "loading"
   );
-  const dismissRef = useRef(dismissHint);
-  dismissRef.current = dismissHint;
+  const { insets, width, height } = useBoardInsets(rootRef, game);
+  const quality = useBoardQuality();
+  const kind = boardKind(quality, preferred);
+  const [showHint, dismissHint] = useBoardNudgeHint(
+    game && hint && status === "ready" && kind === "3d"
+  );
   const c = useIntlayer("board");
   const flat = useIntlayer("flat-board");
   const { locale } = useLocale();
-  const canvasLocale = toCanvasLocale(locale);
-  // Read when the scene is created (once per variant).
   const labels = usePaperLabels()[variant];
-  const paperRef = useRef({
-    locale: canvasLocale,
+
+  // Loading is asynchronous. Read current props both after the download and
+  // on later input, without rebuilding the scene for each change.
+  const click = useEffectEvent(onSquareClick);
+  const ready = useEffectEvent(onReady);
+  const nudge = useEffectEvent(dismissHint);
+  const sceneOptions = useEffectEvent(() => ({
+    variant,
+    orientation,
+    insets,
+    locale: toCanvasLocale(locale),
     labels,
-    aria: c.ariaBoard.value,
-    aria2d: flat.aria.value,
-  });
-  paperRef.current.locale = canvasLocale;
-  paperRef.current.labels = labels;
-  paperRef.current.aria = c.ariaBoard.value;
-  paperRef.current.aria2d = flat.aria.value;
+    ariaLabel: kind === "2d" ? flat.aria.value : c.ariaBoard.value,
+    onSquareClick: (sq: Square) => click(sq),
+  }));
 
   useEffect(() => {
+    // Hydration still sees the server's 3D snapshot. If this device chose
+    // 2D, let useBoardQuality rerun the effect before probing or importing.
+    if (kind !== boardKind(getQuality(), preferred)) return;
     let cancelled = false;
-    setLoading(true);
-    setFailed(false);
-    (async () => {
-      const { labels } = paperRef.current;
+    let cleanup: void | (() => void);
+    setStatus("loading");
+    const mount = async () => {
+      // Both boards use the same fonts. Start them before the synchronous WebGL probe.
+      const { locale, labels } = sceneOptions();
       const fonts = loadGameFonts(
-        paperRef.current.locale,
+        locale,
         labels.title + labels.motto + labels.redFirst
       );
-      const container = containerRef.current;
-      let scene: BoardSurface;
+      let scene: BoardScene | FlatBoard;
+      let art: Promise<void> | undefined;
       if (kind === "2d") {
-        // No three.js: the 2D board is its own small chunk.
-        const [{ FlatBoard }] = await Promise.all([
-          import("@/game/flat-board"),
-          fonts,
-        ]);
-        if (cancelled || !containerRef.current) return;
-        scene = new FlatBoard(containerRef.current, {
-          variant,
-          orientation: orientationRef.current,
-          onSquareClick: (sq) => clickRef.current(sq),
-          game,
-          insets: insetsRef.current,
-          locale: paperRef.current.locale,
-          labels: paperRef.current.labels,
-          ariaLabel: paperRef.current.aria2d,
-        });
+        const { FlatBoard } = await loadFlatBoard(fonts);
+        const container = containerRef.current;
+        if (cancelled || !container) return;
+        scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
-        // No WebGL here (a crawler without a GPU, WebGL turned off): the 2D
-        // board, without downloading three.js first (this effect runs again
-        // for it).
-        if (!webglAvailable()) {
+        const loading = withWebgl(() => {
+          art = onLoad3d?.();
+          return loadBoardScene(fonts);
+        });
+        if (!loading) {
           reportNo3d("no-webgl");
           return;
         }
-        let BoardSceneClass: typeof BoardScene;
+        const { BoardScene } = await loading;
+        const container = containerRef.current;
+        if (cancelled || !container) return;
+        const { tier, reducedMotion } = getQuality();
         try {
-          // The fonts and the 3D code (three.js) download side by side.
-          [{ BoardScene: BoardSceneClass }] = await Promise.all([
-            import("@/game/board-scene"),
-            fonts,
-          ]);
-        } catch (error) {
-          // The chunk did not load (offline without it, a broken network).
-          console.error(error);
-          if (!cancelled) setFailed(true);
-          return;
-        }
-        if (cancelled || !container || !containerRef.current) return;
-        const q = qualityRef.current;
-        let built: BoardScene;
-        try {
-          built = new BoardSceneClass(containerRef.current, {
-            variant,
-            orientation: orientationRef.current,
-            onSquareClick: (sq) => clickRef.current(sq),
+          scene = new BoardScene(container, {
+            ...sceneOptions(),
             nudge: game,
-            insets: insetsRef.current,
-            locale: paperRef.current.locale,
-            labels: paperRef.current.labels,
-            ariaLabel: paperRef.current.aria,
             quality: qualityProfile(
-              q.tier === "2d" ? "low" : q.tier,
-              q.reducedMotion
+              tier === "2d" ? "low" : tier,
+              reducedMotion
             ),
             onFrameTimes: reportFrameTimes,
-            onContextLost: () => reportNo3d("context-lost"),
+            onContextLost: () => {
+              opening?.detach();
+              reportNo3d("context-lost");
+            },
           });
         } catch (error) {
-          // No WebGL here: the 2D board (this effect runs again for it).
           console.warn("3D board unavailable, using the 2D board", error);
-          containerRef.current.replaceChildren();
+          container.replaceChildren();
           reportNo3d("no-webgl");
           return;
         }
-        reportGpu(built.gpu);
-        // Panning once is proof enough that the player found it.
-        built.onNudge = () => dismissRef.current();
-        scene = built;
+        reportGpu(scene.gpu);
+        scene.onNudge = () => nudge();
       }
       sceneRef.current = scene;
-      readyRef.current(scene);
-      // 「正在削铅笔…」 until the board is drawn (its shaders compile in the
-      // background first).
-      void scene.firstFrame.then(() => {
-        if (!cancelled) setLoading(false);
-      });
-    })();
+      opening?.attach(scene, containerRef.current!.querySelector("canvas")!);
+      cleanup = ready(scene);
+      // Compile the real position while its art loads. Only the loading
+      // indicator needs to wait for both, not the scene or ready().
+      await Promise.all([scene.firstFrame, art]);
+      if (!cancelled) setStatus("ready");
+    };
+    void mount().catch((error) => {
+      if (cancelled) return;
+      console.error(error);
+      setStatus("failed");
+    });
     return () => {
       cancelled = true;
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
+      opening?.detach();
+      try {
+        if (typeof cleanup === "function") cleanup();
+      } finally {
+        sceneRef.current?.dispose();
+        sceneRef.current = null;
+      }
     };
-    // The scene is created once per variant and kind of board; orientation,
-    // insets and the 3D tier are applied below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variant, kind]);
+  }, [variant, kind, game, preferred, onLoad3d, opening]);
+
+  useLayoutEffect(() => {
+    if (status === "ready") opening?.uncovered();
+  }, [status, opening]);
 
   // 画质 changed between 3D tiers (the setting, or 自动 stepped down).
   useEffect(() => {
     const scene = sceneRef.current;
     if (scene?.kind !== "3d" || quality.tier === "2d") return;
-    (scene as BoardScene).setQuality(
-      qualityProfile(quality.tier as Tier3d, quality.reducedMotion)
-    );
+    scene.setQuality(qualityProfile(quality.tier, quality.reducedMotion));
   }, [quality.tier, quality.reducedMotion]);
 
   useEffect(
@@ -262,7 +257,7 @@ export function BoardView({
   const hintAt = bottomOf(showHint);
   // (Boards without HUD panels are not measured: centred at the bottom.)
   const noteAt =
-    kind !== "2d" || loading
+    kind !== "2d" || status !== "ready"
       ? null
       : game
         ? bottomOf(true)
@@ -275,12 +270,12 @@ export function BoardView({
       ref={rootRef}
     >
       <div ref={containerRef} className="absolute inset-0" />
-      {loading && !failed && (
+      {status === "loading" && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <PageLoader />
         </div>
       )}
-      {failed && (
+      {status === "failed" && (
         <div className="pg-hand absolute inset-0 grid place-items-center p-6 text-center text-2xl">
           {flat.loadFailed}
         </div>
@@ -301,4 +296,16 @@ export function BoardView({
       )}
     </div>
   );
+}
+
+// Keep these imports in separate loaders: Vite can merge their preload lists
+// in a conditional expression, downloading three.js even for the flat board.
+async function loadFlatBoard(fonts: Promise<void>) {
+  const [renderer] = await Promise.all([import("@/game/flat-board"), fonts]);
+  return renderer;
+}
+
+async function loadBoardScene(fonts: Promise<void>) {
+  const [renderer] = await Promise.all([import("@/game/board-scene"), fonts]);
+  return renderer;
 }

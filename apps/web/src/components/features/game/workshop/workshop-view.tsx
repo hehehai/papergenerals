@@ -6,7 +6,6 @@
  */
 import {
   aiArtOf,
-  DEFAULT_VARIANT,
   type BuiltinArtId,
   builtinArtOf,
   type ImageLayer,
@@ -27,20 +26,14 @@ import {
   type Stroke,
   type Variant,
 } from "@papergenerals/game";
-import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
-import { orpc } from "@/lib/orpc";
 import {
   askConfirm,
   DoodleButton,
   DoodleCard,
-  DoodleSegmented,
-  DoodleTab,
   DoodleTabs,
-  DoodleTabsList,
   DoodleTabsPanel,
-  StarGarland,
   StickyNote,
 } from "@/components/doodle";
 import { loadGameFonts, sideColor } from "@/game/art";
@@ -50,11 +43,8 @@ import { loadWorkshopVariant, saveWorkshopVariant } from "@/game/prefs";
 import { usePieceSetText } from "@/game/sets/set-text";
 import { useStickerText } from "@/game/stickers/sticker-text";
 import { applyTheme, type DecorTheme } from "@/game/stickers/themes";
-import { useStickerThumbs } from "@/game/stickers/use-sticker-thumbs";
-import { useAfterLoad } from "@/hooks/use-after-load";
 import { SlotMark } from "../common/slot-mark";
-import { VariantChips } from "../common/variant-ui";
-import { AiPolishPanel } from "./ai-polish-panel";
+import { useWorkshopActions } from "./use-workshop-actions";
 import { CANVAS_BG, CANVAS_PX, drawWorkshopCanvas } from "./draw-canvas";
 import { useDrawnLabel, useSlotName } from "./piece-labels";
 import {
@@ -62,6 +52,7 @@ import {
   type PieceSourcePick,
   pieceSourceOf,
 } from "./piece-set-picker";
+import { PieceThumb } from "./piece-thumb";
 import { useCanvasGestures, type WorkshopMode } from "./use-canvas-gestures";
 import { useCollagePlanes, useCollageRenders } from "./use-collage";
 import { usePaperCutout } from "./use-paper-cutout";
@@ -69,9 +60,8 @@ import { usePiecePreview } from "./use-piece-preview";
 import { useSetEditor } from "./use-set-editor";
 import { useUnsavedGuard } from "./use-unsaved-guard";
 import { DecorControls } from "./workshop-decor-panel";
-import { isUploadQuotaError } from "@/lib/app-error";
 import { WorkshopImages } from "./workshop-images";
-import { WorkshopSaveNote } from "./workshop-save-note";
+import { WorkshopHeader } from "./workshop-header";
 import { SetCard } from "./workshop-set-card";
 import { PieceSoundControls } from "./workshop-sound-panel";
 import {
@@ -96,8 +86,7 @@ export interface WorkshopViewProps {
  * preview and the gallery follow it (`GameVariantProvider`).
  */
 export function WorkshopView(props: WorkshopViewProps) {
-  const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
-  useEffect(() => setVariant(loadWorkshopVariant()), []);
+  const [variant, setVariant] = useState(loadWorkshopVariant);
   return (
     <GameVariantProvider value={variant}>
       <WorkshopEditor
@@ -126,11 +115,9 @@ function WorkshopEditor({
   variant: Variant;
   onVariant: (v: Variant) => void;
 }) {
-  const slots = setPieceTypesOf(variant);
   const chess = variant === "chess";
   const shogi = variant === "shogi";
   const [mode, setMode] = useState<WorkshopMode>("draw");
-  const afterLoad = useAfterLoad();
   const [type, setType] = useState<SetPieceType>("N");
   const [side, setSide] = useState<Side>("r");
   const [color, setColor] = useState<Stroke["color"]>("auto");
@@ -142,13 +129,6 @@ function WorkshopEditor({
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageEditing, setImageEditing] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
-  const [aiOpen, setAiOpen] = useState(false);
-  // Today's AI touch-ups left, on the button (signed in only). Same query as
-  // the panel's, so a polish there updates the button too.
-  const aiQuota = useQuery({
-    ...orpc.app.ai.quota.queryOptions(),
-    enabled: signedIn,
-  });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Each tab has its own canvas; the old tab's may unmount after the new one
   // mounted, so only forget the element that is going away.
@@ -158,7 +138,6 @@ function WorkshopEditor({
       if (canvasRef.current === el) canvasRef.current = null;
     };
   }, []);
-  const aiBox = useRef<HTMLDivElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const c = useIntlayer("workshop");
   const imageText = useIntlayer("workshop-images");
@@ -179,23 +158,17 @@ function WorkshopEditor({
     },
   });
   const { designs, current } = editor;
+  /** While an image is edited the rest of the workshop waits. */
+  const busy = () => {
+    if (!imageEditing) return false;
+    setWarning(imageText.finishEditing.value);
+    return true;
+  };
   // Unsaved changes: leaving asks first (G1 §7).
   useUnsavedGuard({
     dirty: editor.dirty,
-    save: async () => {
-      if (imageEditing) {
-        setWarning(imageText.finishEditing.value);
-        return false;
-      }
-      return editor.save();
-    },
+    save: async () => !busy() && editor.save(),
   });
-
-  // A piece the other game does not have (仕 / 炮 / 后): show one it has.
-  useEffect(() => {
-    if (!setPieceTypesOf(variant).includes(type)) setType(firstSlotOf(variant));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variant]);
 
   useEffect(() => {
     void loadGameFonts(toCanvasLocale(locale)).then(() => setFontsReady(true));
@@ -279,12 +252,18 @@ function WorkshopEditor({
     fontsReady,
   });
 
-  /** While an image is edited the rest of the workshop waits. */
-  const busy = () => {
-    if (!imageEditing) return false;
-    setWarning(imageText.finishEditing.value);
-    return true;
-  };
+  const previewSlot = preview.flat ? (
+    <PieceThumb
+      design={current}
+      side={side}
+      type={type}
+      ready={fontsReady}
+      className="absolute inset-0 size-full object-contain"
+    />
+  ) : (
+    <div ref={preview.slot} className="absolute inset-0" />
+  );
+
   const undo = () => {
     if (!imageEditing) editor.undo();
   };
@@ -305,23 +284,23 @@ function WorkshopEditor({
   };
 
   const pickSource = (t: SetPieceType, src: PieceSourcePick) => {
+    const d = designs.pieces[t] ?? null;
+    if (src === "builtin") {
+      // The piece's own (hidden) character, else the set's main one.
+      pickCharacter(
+        t,
+        d?.art?.kind === "builtin" ? d.art.id : mainSetIdOf(designs)
+      );
+      return;
+    }
     if (busy()) return;
     setType(t);
-    const d = designs.pieces[t] ?? null;
-    if (
-      d?.collage &&
-      (src === "wire" || src === "sketch" || src === "drawing")
-    ) {
+    if (d?.collage && src !== "paper") {
       setWarning(imageText.paperOnly.value);
       return;
     }
-    const ai = aiArtOf(d);
-    if (src === "builtin") {
-      // the piece's own (hidden) character, else the set's main one
-      const id = d?.art?.kind === "builtin" ? d.art.id : mainSetIdOf(designs);
-      pickCharacter(t, id);
-    } else if (src === "paper") {
-      const art = ai ?? editor.stashedAi(t);
+    if (src === "paper") {
+      const art = aiArtOf(d) ?? editor.stashedAi(t);
       if (!art) return;
       editor.stashDrawing(t);
       editor.update({ art, display: "paper" }, t);
@@ -387,6 +366,12 @@ function WorkshopEditor({
     setSelected(null);
   };
 
+  // Drawing (including a sample) switches a character back to its drawing.
+  const draw = (next: Stroke[]) =>
+    editor.editStrokes(
+      next,
+      builtin ? { display: editor.drawingStyle(type) } : undefined
+    );
   const gestures = useCanvasGestures({
     canvasRef,
     mode,
@@ -409,14 +394,7 @@ function WorkshopEditor({
     patchSelected,
     removeSelected,
     redraw,
-    // Drawing on a piece that shows its character switches it to the drawing.
-    onStroke: (next) =>
-      editor.editStrokes(
-        next,
-        builtinArtOf(current)
-          ? { display: editor.drawingStyle(type) }
-          : undefined
-      ),
+    onStroke: draw,
     warn: (what) =>
       setWarning(
         what === "maxStrokes"
@@ -429,40 +407,8 @@ function WorkshopEditor({
       ),
   });
 
-  const openAi = () => {
-    setAiOpen((o) => !o);
-    // Small screens: the panel sits under the preview, bring it into view.
-    if (!aiOpen && window.matchMedia("(max-width: 1023px)").matches)
-      requestAnimationFrame(() =>
-        aiBox.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
-      );
-  };
-
-  // Palette thumbnails: drawn a few at a time once the page is up (or the
-  // decorate tab opens), the placed stickers first.
-  const thumbOf = useStickerThumbs(
-    stickers.map((s) => s.id),
-    afterLoad || mode === "decorate"
-  );
+  const actions = useWorkshopActions({ editor, signedIn, type, side, save });
   const label = pieceLabel(type);
-  const saveStatus =
-    editor.saving === "saving"
-      ? c.save.saving
-      : editor.saving === "saved"
-        ? signedIn
-          ? c.save.savedAccount
-          : c.save.savedLocal
-        : editor.saving === "local"
-          ? signedIn
-            ? c.save.savedOffline
-            : c.save.savedLocal
-          : editor.saving === "error"
-            ? isUploadQuotaError(editor.saveError)
-              ? c.save.quotaShort
-              : c.save.failed
-            : editor.dirty
-              ? c.save.dirty
-              : "";
   const sideColorCss = sideColor(side);
   const canvasCursor =
     mode === "draw"
@@ -514,130 +460,26 @@ function WorkshopEditor({
     <DoodleTabs
       value={mode}
       onValueChange={(v) => {
-        if (imageEditing) {
-          setWarning(imageText.finishEditing.value);
-          return;
-        }
-        setMode(v as WorkshopMode);
+        if (!busy()) setMode(v as WorkshopMode);
       }}
       className="relative mx-auto max-w-[1400px] px-4 pt-4 pb-10 md:px-8"
     >
-      {/* ------------------------------------------------ header */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h1 className="font-brush text-5xl leading-none">{c.title}</h1>
-        <DoodleTabsList aria-label={c.modes.value}>
-          <DoodleTab value="draw">{c.modeDraw}</DoodleTab>
-          <DoodleTab value="decorate">{c.modeDecorate}</DoodleTab>
-        </DoodleTabsList>
-        <div
-          className="flex flex-wrap items-center gap-x-2 gap-y-1"
-          data-testid="workshop-variant"
-        >
-          <span className="font-hand text-xl text-ink-soft">
-            {c.variant.label}
-          </span>
-          <VariantChips
-            aria-label={c.variant.aria.value}
-            value={variant}
-            onValueChange={(v) => {
-              if (imageEditing) {
-                setWarning(imageText.finishEditing.value);
-                return;
-              }
-              onVariant(v);
-            }}
-          />
-          <span
-            className="hidden font-hand text-base text-faint xl:inline"
-            title={c.variant.shared.value}
-          >
-            {c.variant.sharedShort}
-          </span>
-        </div>
-        {mode === "decorate" && (
-          <StarGarland className="pointer-events-none hidden w-[380px] xl:block" />
-        )}
-        <div className="ml-auto flex items-center gap-3">
-          <span
-            className="font-hand text-xl text-pencil"
-            aria-live="polite"
-            data-testid="save-status"
-          >
-            {saveStatus}
-          </span>
-          <DoodleButton
-            size="sm"
-            tone="green"
-            loading={editor.saving === "saving"}
-            disabled={imageEditing}
-            onClick={save}
-          >
-            {c.save.button}
-          </DoodleButton>
-        </div>
-        {editor.saving === "error" && (
-          <div className="basis-full">
-            <WorkshopSaveNote error={editor.saveError} />
-          </div>
-        )}
-      </div>
-
-      {/* breadcrumb + shared piece / side choice */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <p className="font-hand text-[22px] text-pencil" data-testid="crumb">
-          {c.crumb}{" "}
-          <b className="font-normal" style={{ color: sideColorCss }}>
-            {label}
-          </b>
-          <span className="hidden sm:inline">
-            {shogi ? c.crumbNoteShogi : chess ? c.crumbNoteChess : c.crumbNote}
-          </span>
-        </p>
-        <DoodleSegmented
-          aria-label={c.pickPiece.value}
-          variant="circle"
-          tone={side === "r" ? "red" : "blue"}
-          outlined={false}
-          size="sm"
-          value={type}
-          onValueChange={selectType}
-          className="gap-0.5"
-          options={slots.map((t) => ({
-            value: t,
-            label: (
-              <span
-                className="inline-flex text-2xl leading-none"
-                title={pieceLabel(t)}
-                data-piece-chip={t}
-              >
-                <SlotMark type={t} side={side} />
-              </span>
-            ),
-          }))}
-        />
-        <DoodleSegmented
-          aria-label={c.previewSide.value}
-          size="sm"
-          tone={side === "r" ? "red" : "blue"}
-          value={side}
-          onValueChange={setSide}
-          className="ml-auto"
-          options={[
-            {
-              value: "r",
-              label: shogi
-                ? c.senteLook.value
-                : chess
-                  ? c.whiteLook.value
-                  : c.redLook.value,
-            },
-            {
-              value: "b",
-              label: shogi ? c.goteLook.value : c.blackLook.value,
-            },
-          ]}
-        />
-      </div>
+      <WorkshopHeader
+        mode={mode}
+        type={type}
+        side={side}
+        editor={editor}
+        signedIn={signedIn}
+        imageEditing={imageEditing}
+        onVariant={(v) => {
+          if (busy()) return;
+          if (!setPieceTypesOf(v).includes(type)) setType(firstSlotOf(v));
+          onVariant(v);
+        }}
+        onType={selectType}
+        onSide={setSide}
+        onSave={save}
+      />
 
       {/* ------------------------------------------------ 绘制 */}
       <DoodleTabsPanel value="draw" className="mt-4">
@@ -696,13 +538,7 @@ function WorkshopEditor({
             onGhost={setGhost}
             onSample={
               SAMPLE_SET.pieces[type]
-                ? () =>
-                    editor.editStrokes(
-                      SAMPLE_SET.pieces[type]!.strokes,
-                      builtinArtOf(current)
-                        ? { display: editor.drawingStyle(type) }
-                        : undefined
-                    )
+                ? () => draw(SAMPLE_SET.pieces[type]!.strokes)
                 : null
             }
             warning={warningLine}
@@ -731,71 +567,15 @@ function WorkshopEditor({
           {/* 3D preview + AI polish sheet */}
           <div className="relative lg:col-start-3 lg:row-start-1">
             <PreviewCard
-              slot={preview.slot}
+              slot={previewSlot}
+              flat={preview.flat}
               source={source}
               onSource={(v) => pickSource(type, v)}
               hasAi={editor.hasAi(type)}
             />
           </div>
 
-          {/* actions */}
-          <div className="flex flex-wrap gap-3 lg:col-start-3 lg:row-start-2 lg:items-start">
-            <DoodleButton
-              tone="purple"
-              className="flex-1"
-              onClick={openAi}
-              aria-expanded={aiOpen}
-              data-testid="ai-open"
-            >
-              {aiOpen ? c.ai.close : c.ai.open}
-              {signedIn && aiQuota.data && (
-                <span
-                  className="ml-2 inline-block -rotate-2 rounded-full border-[1.5px] border-current bg-white/75 px-2.5 py-0.5 text-[0.95em] leading-none whitespace-nowrap tabular-nums"
-                  data-testid="ai-open-quota"
-                >
-                  {c.ai.left({ remaining: aiQuota.data.remaining })}
-                </span>
-              )}
-            </DoodleButton>
-            <DoodleButton tone="green" className="flex-1" onClick={save}>
-              {c.save.toMyPieces}
-            </DoodleButton>
-          </div>
-
-          {/* AI polish sheet: under the buttons on small screens, over the
-              preview card on large ones (same grid cell, no height of its own) */}
-          <div
-            ref={aiBox}
-            hidden={!aiOpen}
-            className="scroll-mt-20 lg:relative lg:z-20 lg:col-start-3 lg:row-start-1"
-          >
-            <div className="lg:absolute lg:inset-0">
-              <AiPolishPanel
-                signedIn={signedIn}
-                type={type}
-                side={side}
-                design={current}
-                onClose={() => setAiOpen(false)}
-                onUse={(t, r) => {
-                  editor.stashDrawing(t);
-                  editor.update(
-                    {
-                      art: {
-                        kind: "paper",
-                        url: r.url,
-                        ...(r.urlB ? { urlB: r.urlB } : {}),
-                        aiId: r.id,
-                      },
-                      display: "paper",
-                    },
-                    t
-                  );
-                  setAiOpen(false);
-                }}
-                onRemoveArt={() => editor.update({ art: null })}
-              />
-            </div>
-          </div>
+          {actions}
         </div>
       </DoodleTabsPanel>
 
@@ -811,20 +591,14 @@ function WorkshopEditor({
             hasAiStash={(t) => !!editor.stashedAi(t)}
             onSelect={selectType}
             onDraw={(t) => {
-              if (imageEditing) {
-                setWarning(imageText.finishEditing.value);
-                return;
-              }
+              if (busy()) return;
               setType(t);
               setMode("draw");
             }}
             onPickSource={pickSource}
             onPickCharacter={pickCharacter}
             onPickSet={(pieces, sounds) => {
-              if (imageEditing) {
-                setWarning(imageText.finishEditing.value);
-                return;
-              }
+              if (busy()) return;
               // a character set brings its suggested voices (or none)
               editor.pickSet(pieces, sounds);
             }}
@@ -859,9 +633,9 @@ function WorkshopEditor({
                 {canvas}
               </DoodleCard>
               <div className="relative isolate">
-                <div ref={preview.slot} className="absolute inset-0" />
+                {previewSlot}
                 <span className="pointer-events-none absolute bottom-0 left-0 hidden w-full text-center font-hand text-lg text-faint sm:block">
-                  {c.preview.decorSpin}
+                  {!preview.flat && c.preview.decorSpin}
                 </span>
               </div>
             </div>
@@ -891,7 +665,6 @@ function WorkshopEditor({
                 setArmed(id);
                 setSelectedImage(null);
               }}
-              thumbOf={thumbOf}
               selected={sel}
               onPatch={patchSelected}
               onRemove={removeSelected}

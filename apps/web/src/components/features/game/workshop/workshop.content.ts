@@ -281,6 +281,11 @@ const workshopContent = {
         en: "Live 3D preview",
         ja: "リアルタイム3Dプレビュー",
       }),
+      title2d: t({
+        zh: "实时 2D 预览",
+        en: "Live 2D preview",
+        ja: "リアルタイム2Dプレビュー",
+      }),
       drag: t({
         zh: " · 拖动旋转",
         en: " · drag to spin",
@@ -333,6 +338,11 @@ const workshopContent = {
         zh: "收起 AI 润色",
         en: "Hide AI touch-up",
         ja: "AI仕上げを閉じる",
+      }),
+      loadFailed: t({
+        zh: "无法打开 AI 润色，请重试。",
+        en: "Couldn’t open AI touch-up. Try again?",
+        ja: "AI仕上げを開けませんでした。もう一度お試しください。",
       }),
       /** On the button, signed in: today's touch-ups left. */
       left: insert(

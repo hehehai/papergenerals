@@ -124,4 +124,4 @@ function Badge({
     render,
   });
 }
-export { Badge, badgeVariants };
+export { Badge };

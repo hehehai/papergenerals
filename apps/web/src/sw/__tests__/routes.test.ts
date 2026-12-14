@@ -2,6 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import type { SwBuild } from "../build-info";
 import { parseRange, rangeResponse } from "../range";
 import {
+  articleImages,
+  hashedKeys,
   installKeys,
   keepPage,
   offlinePages,
@@ -17,15 +19,20 @@ const build: SwBuild = {
   id: "b1",
   version: "abc1234 · 2026-10-20",
   precache: ["/assets/index-AAA.js", "/assets/index-BBB.css"],
-  locale: { zh: ["/assets/zh-CCC.js"], en: ["/assets/en-DDD.js"], ja: [] },
-  statics: { "/audio/win.mp3": "r1", "/offline": "r2" },
+  locale: {
+    zh: ["/assets/zh-CCC.js"],
+    en: ["/assets/en-DDD.js"],
+    ja: ["/assets/ja-EEE.js"],
+  },
+  statics: {
+    "/audio/win.mp3": "r1",
+    "/offline": "r2",
+    "/images/content/chess.webp": "r3",
+  },
+  articles: ["/rules/chess", "/ja/rules/chess"],
   pages: ["/", "/ai", "/learn"],
 };
-const precached = new Set([
-  ...build.precache,
-  ...build.locale.zh,
-  ...build.locale.en,
-]);
+const precached = new Set(hashedKeys(build));
 const route = (path: string, { method = "GET", mode = "cors" } = {}) =>
   routeRequest(
     { url: path.startsWith("http") ? path : O + path, method, mode },
@@ -120,6 +127,10 @@ describe("routeRequest", () => {
       kind: "precache",
       key: "/assets/zh-CCC.js",
     });
+    expect(route("/assets/ja-EEE.js")).toEqual({
+      kind: "precache",
+      key: "/assets/ja-EEE.js",
+    });
     expect(route("/assets/ma-shan-zheng-104-400-normal-X.woff2")).toEqual({
       kind: "asset",
     });
@@ -192,6 +203,45 @@ describe("cache keys", () => {
       { url: "/offline", key: staticKey("/offline", "r2") },
     ]);
     expect(precacheKeys(build)).toContain("/assets/en-DDD.js");
+  });
+
+  it("keeps the same revisioned article keys after an upgrade without installing them", () => {
+    const path = "/images/content/chess.webp";
+    const key = staticKey(path, "r3");
+    expect(route(path)).toEqual({ kind: "precache", key });
+    expect(route("/images/content/unknown.webp")).toEqual({ kind: "bypass" });
+    const obsolete = [
+      O + staticKey(path, "old"),
+      O + "/images/content/deleted.webp?__pg=r1",
+    ];
+    expect(
+      staleKeys([O + key, O + "/assets/ja-EEE.js", ...obsolete], build, O)
+    ).toEqual(obsolete);
+  });
+
+  it("limits article warmup to known pictures and exact public paths", () => {
+    const img = "/images/content/chess.webp";
+    for (const path of [
+      "/api/x",
+      "/account",
+      "/r/game",
+      "/rules/chess?token=a",
+      "https://other.com/rules/chess",
+    ])
+      expect(articleImages(build, path, [img])).toEqual([]);
+    expect(articleImages(build, "/rules/chess", null)).toEqual([]);
+    expect(
+      articleImages(build, "/ja/rules/chess", [
+        img,
+        img,
+        img + "?v=1",
+        "/images/content/missing.webp",
+        "/audio/win.mp3",
+        null,
+        O + img,
+        "/api/x",
+      ])
+    ).toEqual([img]);
   });
 
   it("staleKeys: what a new build no longer lists", () => {

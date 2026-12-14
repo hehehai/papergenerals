@@ -3,15 +3,10 @@
  * cut-out frame (round or a wobbly square) in the background's paper colour
  * and pattern, the character with its expression clipped inside, a pencil
  * edge, then the stickers on top. 100-unit box centred on (0, 0), y down.
- * Browser only; results are cached per config and size.
+ * Browser only; useAvatarUrl caches the PNGs by config and size.
  */
 import { cpuCanvas } from "../canvas";
-import {
-  type AvatarBg,
-  type AvatarConfig,
-  serializeAvatar,
-  type Sticker,
-} from "@papergenerals/game";
+import type { AvatarBg, AvatarConfig, Sticker } from "@papergenerals/game";
 import rough from "roughjs";
 import { pencil, rng, setSeed } from "../art";
 import type { Pen } from "../sets/kit";
@@ -288,34 +283,11 @@ export function drawAvatar(
   ctx.restore();
 }
 
-/** A fresh canvas with the avatar drawn at `px` × `px`. */
-export function renderAvatar(config: AvatarConfig, px: number) {
+/** Encode one cache miss from the shared thumbnail queue. */
+export function avatarUrl(config: AvatarConfig, px: number): string {
   // CPU-backed: it is read back as a PNG at once (see canvas.ts).
   const size = Math.max(8, Math.round(px));
   const c = cpuCanvas(size, size);
   drawAvatar(c.getContext("2d")!, config, c.width);
-  return c;
-}
-
-const urls = new Map<string, string>();
-const MAX_CACHE = 600;
-
-/** Cache key of a config at a pixel size. */
-export const avatarKey = (config: AvatarConfig, px: number) =>
-  `${px}|${serializeAvatar(config)}`;
-
-/** Cached PNG data URL, if this config was drawn at `px` already. */
-export const cachedAvatarUrl = (config: AvatarConfig, px: number) =>
-  urls.get(avatarKey(config, px));
-
-/** PNG data URL of the avatar at `px` (cached per config + size). */
-export function avatarUrl(config: AvatarConfig, px: number): string {
-  const key = avatarKey(config, px);
-  let u = urls.get(key);
-  if (!u) {
-    u = renderAvatar(config, px).toDataURL("image/png");
-    if (urls.size >= MAX_CACHE) urls.delete(urls.keys().next().value!);
-    urls.set(key, u);
-  }
-  return u;
+  return c.toDataURL("image/png");
 }

@@ -1,18 +1,9 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { localeParams } from "@/lib/locale-params";
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { SiteFooter } from "@/components/features/app/layout/site-footer";
 import { SiteHeader } from "@/components/features/app/layout/site-header";
-import {
-  LazyChangeEmailDialog,
-  LazyChangePasswordDialog,
-  LazyFeedbackDialog,
-  LazyImagePreviewDialog,
-  LazySetPasswordDialog,
-  LazyVerifyEmailDialog,
-} from "@/components/shared/lazy-dialogs";
 import { getUser } from "@/functions/get-user";
-import { useAfterLoad } from "@/hooks/use-after-load";
 import { loadSession } from "@/lib/session-load";
 
 type Session = Awaited<ReturnType<typeof getUser>>;
@@ -40,7 +31,6 @@ function RouteComponent() {
   useEffect(() => {
     lastSession = session;
   }, [session]);
-  const dialogs = useAfterLoad();
 
   return (
     <div className="grid min-h-svh grid-rows-[auto_1fr_auto]">
@@ -49,18 +39,6 @@ function RouteComponent() {
         <Outlet />
       </main>
       <SiteFooter />
-      {/* Opened from account / feedback pages only: their chunks load once
-          the page is up instead of with it. */}
-      {dialogs && (
-        <Suspense fallback={null}>
-          <LazyChangeEmailDialog />
-          <LazyVerifyEmailDialog />
-          <LazySetPasswordDialog />
-          <LazyChangePasswordDialog />
-          <LazyFeedbackDialog />
-          <LazyImagePreviewDialog />
-        </Suspense>
-      )}
     </div>
   );
 }

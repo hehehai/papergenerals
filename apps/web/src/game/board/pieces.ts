@@ -13,14 +13,16 @@ import {
   type PieceSetDesigns,
   type PieceType,
   pieceLabel,
+  paperArtOf,
   setPieceTypeOf,
   type Side,
+  type Square,
 } from "@papergenerals/game";
 import * as THREE from "three";
 import * as Art from "../art";
 import type { BoardGeometry } from "../board-geometry";
-import { buildPieceFigure } from "../decor3d";
-import { disposeFigure, inkOutlineMaterial } from "../figure3d";
+import { buildPieceFigure, PieceResources } from "../decor3d";
+import { disposeFigure } from "../figure3d";
 import { idlePose } from "../piece-anim";
 import {
   loadShogiFace,
@@ -47,6 +49,8 @@ export interface PieceView {
   phase: number;
   liftTarget: number;
   sleeping: boolean;
+  /** Logical square (already the destination during a hop), null off the board. */
+  square: Square | null;
 }
 
 /**
@@ -87,13 +91,14 @@ function createShogiKomaGeometry(scale: number, depth: number) {
 }
 
 export class BoardPieces {
+  private assets = new PieceResources();
   private views = new Map<number, PieceView>();
   private faceTextures = new Map<string, THREE.CanvasTexture>();
   private sideTextures = new Map<Side, THREE.CanvasTexture>();
   private baseGeo = new THREE.CylinderGeometry(0.43, 0.45, 0.16, 48);
   private outlineGeo = new THREE.CylinderGeometry(0.455, 0.475, 0.17, 48);
-  private shogiBaseGeo = createShogiKomaGeometry(0.92, 0.16);
-  private shogiOutlineGeo = createShogiKomaGeometry(0.97, 0.17);
+  private shogiBaseGeo?: THREE.ExtrudeGeometry;
+  private shogiOutlineGeo?: THREE.ExtrudeGeometry;
   private shogiFaceStyle: ShogiFaceStyle = loadShogiFace();
   private stopShogiFaceWatch: () => void;
   private designs: Designs = { r: null, b: null };
@@ -115,7 +120,8 @@ export class BoardPieces {
       /** New materials (shaders to compile before the next frame). */
       newMaterials: () => void;
     },
-    maxAnisotropy = 4
+    maxAnisotropy = 4,
+    private eye?: THREE.Vector3
   ) {
     this.faceAnisotropy = Math.min(4, maxAnisotropy);
     this.stopShogiFaceWatch = onShogiFaceChange((style) => {
@@ -215,7 +221,6 @@ export class BoardPieces {
       if (existing.type !== type) this.setType(existing, type);
       return existing;
     }
-    this.hooks.newMaterials();
     const isShogi = this.geo().variant === "shogi";
     const root = new THREE.Group();
     const lift = new THREE.Group();
@@ -223,10 +228,13 @@ export class BoardPieces {
     // ExtrudeGeometry material groups: [0] = top/bottom caps, [1] = extruded sides
     // CylinderGeometry material groups: [0] = side, [1] = top cap, [2] = bottom cap
     const base = isShogi
-      ? new THREE.Mesh(this.shogiBaseGeo, [
-          new THREE.MeshBasicMaterial({ map: this.faceTexture(side, type) }),
-          new THREE.MeshLambertMaterial({ map: this.sideTexture(side) }),
-        ])
+      ? new THREE.Mesh(
+          (this.shogiBaseGeo ??= createShogiKomaGeometry(0.92, 0.16)),
+          [
+            new THREE.MeshBasicMaterial({ map: this.faceTexture(side, type) }),
+            new THREE.MeshLambertMaterial({ map: this.sideTexture(side) }),
+          ]
+        )
       : new THREE.Mesh(this.baseGeo, [
           new THREE.MeshLambertMaterial({ map: this.sideTexture(side) }),
           new THREE.MeshBasicMaterial({ map: this.faceTexture(side, type) }),
@@ -236,10 +244,14 @@ export class BoardPieces {
     base.castShadow = true;
     base.userData.pid = id;
     const outline = new THREE.Mesh(
-      isShogi ? this.shogiOutlineGeo : this.outlineGeo,
-      inkOutlineMaterial
+      isShogi
+        ? (this.shogiOutlineGeo ??= createShogiKomaGeometry(0.97, 0.17))
+        : this.outlineGeo,
+      this.assets.outline
     );
     outline.position.y = isShogi ? 0 : 0.08;
+    // Wedge and outline point towards the opponent for the life of this view.
+    if (isShogi && side === "b") base.rotation.y = outline.rotation.y = Math.PI;
     lift.add(outline, base);
     const holder = new THREE.Group();
     holder.position.y = 0.16;
@@ -258,10 +270,23 @@ export class BoardPieces {
       phase: Math.random() * 6.28,
       liftTarget: 0,
       sleeping: false,
+      square: null,
     };
     this.views.set(id, v);
     this.refreshFigure(v);
     return v;
+  }
+
+  /** Snap to the board or tray, cancelling any transient pose. */
+  place(v: PieceView, position: THREE.Vector3, square: Square | null) {
+    v.square = square;
+    v.root.position.copy(position);
+    v.root.rotation.set(0, 0, 0);
+    v.lift.scale.setScalar(1);
+    v.lift.rotation.set(0, 0, 0);
+    v.lift.visible = true;
+    v.sleeping = !square;
+    v.liftTarget = 0;
   }
 
   /** Take a piece off the scene and free what is its own. */
@@ -303,9 +328,10 @@ export class BoardPieces {
     const variant = this.geo().variant;
     const design = designOf(this.designs[v.side], v.type);
     if (!design) return;
-    v.figure = buildPieceFigure(design, v.side, {
+    v.figure = buildPieceFigure(this.assets, design, v.side, {
       type: setPieceTypeOf(v.type) ?? undefined,
       pieceType: v.type,
+      eye: this.eye,
       variant,
       height: variant === "shogi" ? 0.98 : 1.2,
       thickness: 0.026,
@@ -359,15 +385,66 @@ export class BoardPieces {
 
   // ---------------------------------------------------------------- frames
 
-  /** Pieces lifting / landing (`lifting`), a piece selected (`lifted`). */
-  motion() {
-    let lifting = false;
-    let lifted = false;
-    for (const v of this.views.values()) {
-      if (Math.abs(v.liftTarget - v.lift.position.y) > 1e-3) lifting = true;
-      if (v.liftTarget) lifted = true;
+  /** Read the submitted main pass, not the scene graph (which can already
+   * have newer art while shaders compile). Paper fronts are opaque cutouts;
+   * an async fallback sketch lives one group deeper than the actual card. */
+  submitted(
+    perSide: number,
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    page: THREE.Mesh
+  ) {
+    if (
+      this.pendingDesigns ||
+      this.size !== perSide * 2 ||
+      renderer.getContext().isContextLost()
+    )
+      return false;
+    const bases = new Set<number>();
+    const fronts = new Set<number>();
+    const stickers = new Set<THREE.Texture>();
+    let paper = false;
+    for (const { object, material } of renderer.renderLists.get(scene, 0)
+      .opaque) {
+      if (object === page) paper = true;
+      const v = this.get(object.userData.pid);
+      if (!v) continue;
+      const map = (material as THREE.MeshBasicMaterial).map;
+      const image = map?.image as HTMLCanvasElement | undefined;
+      if (!map || !image?.width || !image.height) continue;
+      if (
+        object === v.base &&
+        (material as THREE.MeshBasicMaterial).isMeshBasicMaterial
+      )
+        bases.add(v.id);
+      const card = object.parent?.parent;
+      if (
+        object.customDepthMaterial &&
+        card?.name === "paper" &&
+        card.parent?.parent === v.figure
+      ) {
+        fronts.add(v.id);
+        stickers.add(map);
+      }
     }
-    return { lifting, lifted };
+    if (!paper || bases.size !== this.size) return false;
+    let red = 0;
+    let forest = 0;
+    for (const v of this.values()) {
+      if (!v.square) return false;
+      if (v.side === "r") red++;
+      const art = paperArtOf(designOf(this.designs[v.side], v.type));
+      if (art && !fronts.has(v.id)) return false;
+      if (art?.kind === "builtin" && art.id === "forest") forest++;
+    }
+    // The default Shogi opening needs all eight stickers in both colours.
+    return red === perSide && (forest !== 40 || stickers.size === 16);
+  }
+
+  lifting() {
+    for (const v of this.views.values())
+      if (Math.abs(v.liftTarget - v.lift.position.y) > 1e-3) return true;
+    return false;
   }
 
   /**
@@ -381,17 +458,11 @@ export class BoardPieces {
       const dy = v.liftTarget - v.lift.position.y;
       v.lift.position.y =
         Math.abs(dy) <= 1e-3 ? v.liftTarget : v.lift.position.y + dy * 0.2;
-      if (isShogi) {
-        // Shogi wedge tips strictly point towards the opponent: Sente (-z), Gote (+z).
-        const yaw = v.side === "b" ? Math.PI : 0;
-        v.base.rotation.y = yaw;
-        // Also orient the sibling ink outline mesh to match the pentagon
-        for (const child of v.lift.children) {
-          if (child !== v.holder) child.rotation.y = yaw;
-        }
-      } else {
-        v.base.rotation.y = Math.PI / 2 + flip + v.tilt;
+      if (!isShogi) {
+        const yaw = Math.PI / 2 + flip + v.tilt;
+        if (v.base.rotation.y !== yaw) v.base.rotation.y = yaw;
       }
+      if (!v.figure) continue;
       if (v.sleeping) {
         v.holder.rotation.y = az - flip;
         v.holder.rotation.z = (Math.PI / 2) * 0.92;
@@ -404,9 +475,7 @@ export class BoardPieces {
         v.holder.position.set(0, 0.16 + idle.hop, 0);
         v.holder.scale.set(idle.sx, idle.sy, idle.sx);
       }
-      if (v.figure) {
-        v.figure.rotation.x = this.lean;
-      }
+      v.figure.rotation.x = this.lean;
     }
   }
 
@@ -425,11 +494,14 @@ export class BoardPieces {
     this.disposed = true;
     this.stopShogiFaceWatch();
     this.clear();
+    this.assets.dispose();
     this.baseGeo.dispose();
     this.outlineGeo.dispose();
-    this.shogiBaseGeo.dispose();
-    this.shogiOutlineGeo.dispose();
+    this.shogiBaseGeo?.dispose();
+    this.shogiOutlineGeo?.dispose();
     for (const t of this.faceTextures.values()) t.dispose();
     for (const t of this.sideTextures.values()) t.dispose();
+    this.faceTextures.clear();
+    this.sideTextures.clear();
   }
 }

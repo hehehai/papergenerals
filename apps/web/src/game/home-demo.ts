@@ -1,16 +1,22 @@
 /**
- * The home page's demo board: plays a few opening moves of 中国象棋, turns
- * the notebook page over to 国际象棋 (Italian Game, both sides castle), and
- * back, on one board (BoardScene or the 2D board; setVariant redraws the paper in place — no new
- * WebGL context per switch). Loaded lazily with the rules (chess.js), so the
- * home page's first screen does not carry them.
+ * The home page's demo board: three short openings and a page turn, all
+ * on one board (setVariant redraws the paper in place). Replay fixed moves
+ * here; check every frame against the rules in home-demo.test.ts, not on
+ * each visitor's phone.
  */
 import {
   type Board,
-  createGame,
+  cloneBoard,
   DEFAULT_SET,
-  type Move,
+  emptyBoardOf,
+  initialBoard,
+  fromUsiMove,
+  moveOfIccs,
+  parseSfen,
+  SHOGI_START_SFEN,
+  type PieceType,
   type Square,
+  squareOf,
   type Variant,
 } from "@papergenerals/game";
 import { loadGameFonts } from "./art";
@@ -18,110 +24,72 @@ import type { PaperLabels } from "./board-scene";
 import type { BoardSurface } from "./board-surface";
 import type { CanvasLocale } from "./canvas-fonts";
 
-/** 中国象棋: 炮二平五 马8进7 马二进三 车9平8 车一平二 马2进3 炮五进四 象7进5. */
-const XIANGQI_MOVES: [Square, Square][] = [
-  [
-    [7, 2],
-    [4, 2],
-  ],
-  [
-    [7, 9],
-    [6, 7],
-  ],
-  [
-    [7, 0],
-    [6, 2],
-  ],
-  [
-    [8, 9],
-    [7, 9],
-  ],
-  [
-    [8, 0],
-    [7, 0],
-  ],
-  [
-    [1, 9],
-    [2, 7],
-  ],
-  [
-    [4, 2],
-    [4, 6],
-  ],
-  [
-    [6, 9],
-    [4, 7],
-  ],
-];
+/** 中国象棋: 炮二平五 马8进7 马二进三 车9平8 车一平二 马2进3 炮五进四 马7进5. */
+const XIANGQI_MOVES = "h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 e2e6 g7e6";
 
 /** 国际象棋, Italian Game: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.O-O Nf6 5.d3 O-O. */
 const CHESS_MOVES = "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 e8g8";
 
 /** 日本将棋, Yagura opening: ☗7六歩 ☖3四歩 ☗2六歩 ☖8四歩 ☗2五歩 ☖8五歩 ☗7八金 ☖3二金. */
-const SHOGI_MOVES: [Square, Square][] = [
-  [
-    [2, 2],
-    [2, 3],
-  ],
-  [
-    [6, 6],
-    [6, 5],
-  ],
-  [
-    [7, 2],
-    [7, 3],
-  ],
-  [
-    [1, 6],
-    [1, 5],
-  ],
-  [
-    [7, 3],
-    [7, 4],
-  ],
-  [
-    [1, 5],
-    [1, 4],
-  ],
-  [
-    [3, 0],
-    [2, 1],
-  ],
-  [
-    [5, 8],
-    [6, 7],
-  ],
-];
+const SHOGI_MOVES = "7g7f 3c3d 2g2f 8c8d 2f2e 8d8e 6i7h 4a3b";
 
-const sq = (s: string): Square => [s.charCodeAt(0) - 97, s.charCodeAt(1) - 49];
-
-interface DemoGame {
-  start: Board;
-  moves: { from: Square; to: Square; after?: Board }[];
+/** The same stable ids as ChessGame (a1 through h8), without chess.js. */
+function chessStart() {
+  const board = emptyBoardOf(8, 8);
+  let id = 0;
+  for (const y of [0, 1, 6, 7]) {
+    const rank = y === 0 || y === 7 ? "RNBQKBNR" : "PPPPPPPP";
+    board[y] = Array.from(rank, (type) => ({
+      type: type as PieceType,
+      side: y < 2 ? "r" : "b",
+      id: id++,
+    }));
+  }
+  return board;
 }
 
-/** The start position and every move (chess/shogi: with the board after it). */
-function demoGame(variant: Variant): DemoGame {
-  const game = createGame(variant);
-  const start = game.board;
-  if (variant === "xiangqi")
-    return { start, moves: XIANGQI_MOVES.map(([from, to]) => ({ from, to })) };
-  if (variant === "shogi") {
-    const moves = SHOGI_MOVES.map(([from, to]) => {
-      const m: Move = { from, to };
-      if (!game.play(m, game.turn).ok)
-        throw new Error(`shogi demo move ${from}->${to}`);
-      return { from, to, after: game.board };
-    });
-    return { start, moves };
+/** Animation keyframes, not a rules engine. Moving pieces keep their ids. */
+export function demoFrame(
+  board: Board,
+  from: Square,
+  to: Square,
+  promoteTo?: PieceType
+) {
+  const after = cloneBoard(board);
+  const rank = after[from[1]]!;
+  const piece = rank[from[0]]!;
+  rank[from[0]] = null;
+  after[to[1]]![to[0]] = promoteTo ? { ...piece, type: promoteTo } : piece;
+  // Both O-O moves in the Italian Game: the rook animates with the king.
+  if (piece.type === "K" && to[0] - from[0] === 2) {
+    rank[5] = rank[7]!;
+    rank[7] = null;
   }
-  const moves = CHESS_MOVES.split(" ").map((u) => {
-    const from = sq(u.slice(0, 2));
-    const to = sq(u.slice(2, 4));
-    const m: Move = { from, to };
-    if (!game.play(m, game.turn).ok) throw new Error(`demo move ${u}`);
-    // VariantGame.board is a new array after every move.
-    return { from, to, after: game.board };
+  return after;
+}
+
+/** The initial board and complete animation frames of this opening. */
+export function demoGame(variant: Variant) {
+  const start =
+    variant === "xiangqi"
+      ? initialBoard()
+      : variant === "shogi"
+        ? parseSfen(SHOGI_START_SFEN).board
+        : chessStart();
+  const line =
+    variant === "xiangqi"
+      ? XIANGQI_MOVES.split(" ").map(moveOfIccs)
+      : variant === "shogi"
+        ? SHOGI_MOVES.split(" ").map((u) => fromUsiMove(u)!)
+        : CHESS_MOVES.split(" ").map((u) => ({
+            from: squareOf(u),
+            to: squareOf(u.slice(2)),
+          }));
+  let board = start;
+  const moves = line.map(({ from, to }) => {
+    // None of these openings has a drop.
+    board = demoFrame(board, from!, to);
+    return { from: from!, to, after: board };
   });
   return { start, moves };
 }
@@ -159,7 +127,7 @@ const END_PAUSE = 2500;
 
 export function startHomeDemo(opts: HomeDemoOptions): HomeDemo {
   const { scene, cover } = opts;
-  const games = new Map<Variant, DemoGame>();
+  const games = new Map<Variant, ReturnType<typeof demoGame>>();
   const gameOf = (v: Variant) => {
     let g = games.get(v);
     if (!g) {

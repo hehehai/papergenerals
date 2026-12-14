@@ -9,8 +9,6 @@ import {
 } from "@/components/doodle";
 import { PaperField } from "@/components/features/common/form/paper-field";
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -19,17 +17,8 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { useAuthErrors } from "@/lib/auth-errors";
 import { useLocalizedPath } from "@/lib/i18n";
-import { changeEmailDialog } from "@/stores/handlers";
 
-export function ChangeEmailDialog() {
-  return (
-    <Dialog<{ currentEmail: string }> handle={changeEmailDialog}>
-      {({ payload }) => payload && <ChangeEmailContent />}
-    </Dialog>
-  );
-}
-
-function ChangeEmailContent() {
+export default function ChangeEmailDialog({ close }: { close: () => void }) {
   const c = useIntlayer("account-profile");
   const { authError, thrownError } = useAuthErrors();
   const localizedPath = useLocalizedPath();
@@ -64,14 +53,14 @@ function ChangeEmailContent() {
   };
 
   const handleClose = () => {
-    changeEmailDialog.close();
+    close();
     setNewEmail("");
     setEmailSent(false);
   };
 
   if (emailSent) {
     return (
-      <DialogContent className="sm:max-w-md">
+      <>
         <DialogHeader>
           <DialogTitle>{c.checkMail}</DialogTitle>
           <DialogDescription>
@@ -95,12 +84,12 @@ function ChangeEmailContent() {
             {c.close}
           </DoodleButton>
         </DialogFooter>
-      </DialogContent>
+      </>
     );
   }
 
   return (
-    <DialogContent className="sm:max-w-md">
+    <>
       <DialogHeader>
         <DialogTitle>{c.changeEmail.title}</DialogTitle>
         <DialogDescription>{c.changeEmail.description}</DialogDescription>
@@ -130,6 +119,6 @@ function ChangeEmailContent() {
           {isSending ? c.sending : c.sendVerification}
         </DoodleButton>
       </DialogFooter>
-    </DialogContent>
+    </>
   );
 }

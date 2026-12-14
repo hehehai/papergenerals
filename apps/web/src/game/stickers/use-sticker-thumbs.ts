@@ -1,27 +1,18 @@
-/**
- * `useStickerThumbs(first, start)`: the palette thumbnails, drawn a few at a
- * time in the background (each takes ~20–50 ms) instead of all at once on
- * the page's first render — `first` (the tab on screen, the placed stickers)
- * before the rest. Nothing is drawn until `start` (e.g. after the big avatar
- * preview), so the page shows what matters first.
- */
-import { STICKER_IDS, type StickerId } from "@papergenerals/game";
-import { useEffect, useState } from "react";
+/** Draw just the visible palette (and placed stickers), in short batches. */
+import type { StickerId } from "@papergenerals/game";
+import { useCallback, useEffect, useState } from "react";
 import { hasStickerThumb, stickerThumb } from "./index";
 
 export function useStickerThumbs(
-  first: readonly StickerId[],
+  ids: readonly StickerId[],
   start = true
 ): (id: StickerId) => string | null {
-  const [, setDrawn] = useState(0);
-  const firstKey = first.join(",");
+  const [drawn, setDrawn] = useState(0);
+  const key = ids.join(",");
   useEffect(() => {
     if (!start) return;
-    const order = [...new Set([...first, ...STICKER_IDS])].filter(
-      (id) => !hasStickerThumb(id)
-    );
+    const order = [...new Set(ids)].filter((id) => !hasStickerThumb(id));
     if (!order.length) return;
-    const firstSet = new Set(first);
     let timer = 0;
     let shown = performance.now();
     const step = () => {
@@ -29,13 +20,9 @@ export function useStickerThumbs(
       // ~12 ms per task (at least one sticker) keeps the page responsive.
       do stickerThumb(order.shift()!);
       while (order.length && performance.now() - t0 < 12);
-      // Re-render the palette now and then (not after every sticker), and
-      // as soon as the ones on screen are all there.
-      const firstDone =
-        firstSet.size > 0 && [...firstSet].every((id) => hasStickerThumb(id));
-      if (firstDone) firstSet.clear();
+      // Re-render periodically and when this tab is complete.
       const now = performance.now();
-      if (firstDone || !order.length || now - shown > 150) {
+      if (!order.length || now - shown > 150) {
         shown = now;
         setDrawn((n) => n + 1);
       }
@@ -43,8 +30,13 @@ export function useStickerThumbs(
     };
     timer = window.setTimeout(step, 0);
     return () => clearTimeout(timer);
-    // `first` is captured by its key
+    // `ids` is captured by its key
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firstKey, start]);
-  return (id) => (hasStickerThumb(id) ? stickerThumb(id) : null);
+  }, [key, start]);
+  // Consumers may memoize the palette by lookup function identity.
+  return useCallback(
+    (id: StickerId) => (hasStickerThumb(id) ? stickerThumb(id) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [drawn]
+  );
 }

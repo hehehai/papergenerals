@@ -15,8 +15,8 @@ import {
 import * as THREE from "three";
 import * as Art from "./art";
 import { playCaptureFx } from "./capture-fx";
-import { buildPieceFigure, buildStickers } from "./decor3d";
-import { buildFigure, disposeFigure, inkOutlineMaterial } from "./figure3d";
+import { buildPieceFigure, buildStickers, PieceResources } from "./decor3d";
+import { buildFigure, disposeFigure } from "./figure3d";
 import { hasSketchPaperArt } from "./paper3d";
 import { sketchKey } from "./sketch-cutout";
 import { idlePose } from "./piece-anim";
@@ -65,6 +65,8 @@ function createPreviewShogiGeometry(scale: number, depth: number) {
 
 export class PiecePreview {
   private renderer: THREE.WebGLRenderer;
+  private assets = new PieceResources(true);
+  private disposed = false;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
   private turntable = new THREE.Group();
@@ -133,7 +135,7 @@ export class PiecePreview {
     base.rotation.y = Math.PI / 2;
     const outline = new THREE.Mesh(
       new THREE.CylinderGeometry(0.455, 0.475, 0.17, 48),
-      inkOutlineMaterial
+      this.assets.outline
     );
     outline.position.y = 0.08;
     const shogiBase = new THREE.Mesh(createPreviewShogiGeometry(0.96, 0.16), [
@@ -144,7 +146,7 @@ export class PiecePreview {
     shogiBase.visible = false;
     const shogiOutline = new THREE.Mesh(
       createPreviewShogiGeometry(1.01, 0.17),
-      inkOutlineMaterial
+      this.assets.outline
     );
     shogiOutline.position.y = 0;
     shogiOutline.visible = false;
@@ -249,7 +251,7 @@ export class PiecePreview {
         this.wireKey = key;
         this.figureOf = side + type;
         this.clearFigure();
-        this.wire = buildPieceFigure(design, side, {
+        this.wire = buildPieceFigure(this.assets, design, side, {
           type,
           pieceType: type,
           variant,
@@ -283,7 +285,7 @@ export class PiecePreview {
         this.wire = null;
       }
       if (design?.strokes.length) {
-        this.wire = buildFigure(design, side, {
+        this.wire = buildFigure(this.assets, design, side, {
           height: 1.2,
           thickness: 0.026,
         });
@@ -296,7 +298,7 @@ export class PiecePreview {
       this.decor = null;
     }
     if (design?.decor?.stickers.length) {
-      this.decor = buildStickers(design, side, 1.2);
+      this.decor = buildStickers(this.assets, design, side, 1.2);
       this.holder.add(this.decor);
     }
     this.invalidate();
@@ -351,6 +353,7 @@ export class PiecePreview {
       piece: { root: this.root, lift: this.lift },
       dest: new THREE.Vector3(0, 0, 0),
       faceMap: this.faceMat.map,
+      alive: () => !this.disposed,
       arc: kind === "crumple" ? 1.1 : 0.9,
       land: () => {
         this.sleeping = true;
@@ -389,6 +392,8 @@ export class PiecePreview {
   }
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     this.loop.dispose();
     this.tweens.clear();
     window.clearTimeout(this.pendingPaper);
@@ -396,10 +401,13 @@ export class PiecePreview {
       this.motionMq.removeEventListener?.("change", this.onMotionChange);
     this.observer.disconnect();
     this.clearFigure();
+    this.assets.dispose();
     this.faceMat.map?.dispose();
+    this.faceMat.map = null;
     disposeScene(this.scene);
     this.renderer.dispose();
     this.renderer.domElement.remove();
+    this.renderer.forceContextLoss();
   }
 
   private invalidate() {
@@ -408,6 +416,7 @@ export class PiecePreview {
   }
 
   private tween(dur: number, fn: (t: number) => void) {
+    if (this.disposed) return Promise.resolve();
     const done = this.tweens.add(dur, fn);
     this.invalidate();
     return done;

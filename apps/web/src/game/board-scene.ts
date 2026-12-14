@@ -10,8 +10,8 @@
  * (frame-policy.ts).
  *
  * Anything that changes what is on screen must call `invalidate()` (or go
- * through `tween()`, the overlay's `compose()` or a piece change): an idle
- * board sleeps until the next jitter of its lines (≤ 125 ms).
+ * through `tween()`, the overlay's `invalidate()` or a piece change): an idle
+ * default board sleeps at 0 FPS until woken.
  */
 import {
   type Board,
@@ -29,7 +29,8 @@ import { BoardCamera } from "./board/camera";
 import { animDue, boilDue, idleSleep, LIVELY_FPS } from "./board/frame-policy";
 import { BoardInput } from "./board/input";
 import type { BoardMark } from "./board/marks";
-import { moveChanges } from "./board/move-diff";
+import { FirstFrame, type Opening } from "./board/opening";
+import { companionProgress, ease, moveChanges } from "./board/move-diff";
 import { BoardOverlay } from "./board/overlay";
 import {
   createPaper,
@@ -39,6 +40,7 @@ import {
 } from "./board/paper";
 import type { Paper } from "./board/paper";
 import { BoardPieces, type Designs, type PieceView } from "./board/pieces";
+import { BoardRenderer } from "./board/renderer";
 import type { BoardSurface } from "./board-surface";
 import type { CanvasLocale } from "./canvas-fonts";
 import { CAPTURE_HOLD_MS, playCaptureFx } from "./capture-fx";
@@ -54,6 +56,7 @@ import { TweenQueue } from "./tween-queue";
 import type { SafeInsets } from "./view-framing";
 
 export type { BoardMark, BoardMarkColor } from "./board/marks";
+export type { Opening } from "./board/opening";
 export type { PaperLabels } from "./board/paper";
 export type { Designs } from "./board/pieces";
 export type { SafeInsets } from "./view-framing";
@@ -80,10 +83,7 @@ export interface BoardSceneOptions {
   ariaLabel?: string;
   /** 画质 (game/quality.ts; default high). setQuality() changes it live. */
   quality?: QualityProfile;
-  /**
-   * Frame times measured (median ms between frames drawn back to back): a
-   * short probe after the first frame, then while things move.
-   */
+  /** Median ms between consecutive active frames (moves, camera, lifts). */
   onFrameTimes?: (medianMs: number) => void;
   /** The WebGL context was lost (the page switches to the 2D board). */
   onContextLost?: () => void;
@@ -91,28 +91,10 @@ export interface BoardSceneOptions {
 
 /** Frames drawn back to back in one frame-time report. */
 const METER_FRAMES = 24;
-/** The start-up probe begins this long after the first frame (shaders, fonts settle). */
-const PROBE_AFTER_MS = 1500;
-
-const ease = (t: number) => t * t * (3 - 2 * t);
-
-/** What the context says about the GPU (for 画质 自动). */
-function gpuSignals(r: THREE.WebGLRenderer, caveat: boolean): GpuSignals {
-  let renderer = "";
-  try {
-    const gl = r.getContext();
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    renderer = String(
-      gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""
-    );
-  } catch {
-    // unknown
-  }
-  return { renderer, maxTextureSize: r.capabilities.maxTextureSize, caveat };
-}
 
 export class BoardScene implements BoardSurface {
   readonly kind = "3d" as const;
+  private graphics: BoardRenderer;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private world = new THREE.Group();
@@ -132,37 +114,20 @@ export class BoardScene implements BoardSurface {
   /** Something changed since the last frame drawn: draw the next one. */
   private dirty = true;
   private lastRender = 0;
-  /**
-   * Shaders: bumped when materials may be new (pieces, figures, a variant);
-   * they compile in the background (KHR_parallel_shader_compile) before the
-   * next frame instead of stalling the page inside it.
-   */
-  private shaderEpoch = 0;
-  private compiledEpoch = -1;
-  private compiling = false;
-  /** KHR_parallel_shader_compile: without it compiling ahead gains nothing. */
-  private parallelCompile: boolean;
-  private rendered = false;
-  private firstFrameDone!: () => void;
-  /** Resolves when the board is first drawn (keep a loading note until then). */
-  readonly firstFrame = new Promise<void>((resolve) => {
-    this.firstFrameDone = resolve;
-  });
+  opening?: Opening;
+  private first = new FirstFrame();
+  readonly firstFrame = this.first.promise;
   private timer = new THREE.Timer();
   private resizeObserver: ResizeObserver;
   private disposed = false;
   /** Legal targets of the selected piece (clicks prefer them, see input.ts). */
   private targets: Square[] = [];
   private quality: QualityProfile;
-  private sun: THREE.DirectionalLight;
-  private canNudge: boolean;
   /** What the WebGL context says about the GPU (game/quality.ts gpuTier). */
   readonly gpu: GpuSignals;
-  /** Frame meter: intervals of frames drawn back to back; the probe's frames left. */
+  /** Measure real animation frames; never keep drawing a still board to benchmark it. */
   private meter: number[] = [];
   private prevActive = 0;
-  private probeAt = 0;
-  private probeLeft = 0;
   private onFrameTimes?: (medianMs: number) => void;
   onSquareClick?: (square: Square) => void;
 
@@ -171,62 +136,25 @@ export class BoardScene implements BoardSurface {
   /** The variant's board: size, drawing, square positions, framing. */
   private geo: BoardGeometry;
 
-  constructor(
-    private container: HTMLElement,
-    options: BoardSceneOptions = {}
-  ) {
+  constructor(container: HTMLElement, options: BoardSceneOptions = {}) {
     this.onSquareClick = options.onSquareClick;
     const canNudge = !!options.nudge;
-    this.canNudge = canNudge;
     this.locale = options.locale ?? "zh";
     this.labels = options.labels ?? NO_LABELS;
     this.geo = boardGeometry(options.variant);
     this.quality = options.quality ?? qualityProfile("high");
     this.onFrameTimes = options.onFrameTimes;
-    // A context that would be slow (software rendering, a blocklisted GPU)
-    // is refused first: then 画质 自动 knows to go low.
-    let caveat = false;
-    const make = (failIfMajorPerformanceCaveat: boolean) =>
-      new THREE.WebGLRenderer({
-        antialias: this.quality.antialias,
-        alpha: false,
-        failIfMajorPerformanceCaveat,
-      });
-    try {
-      this.renderer = make(true);
-    } catch {
-      caveat = true;
-      // No WebGL at all throws here too (BoardView shows the 2D board).
-      this.renderer = make(false);
-    }
-    this.gpu = gpuSignals(this.renderer, caveat);
-    // Paper strokes stay crisp at 1.5x; a higher backing resolution costs
-    // substantial fill-rate on Retina displays for very little visible gain
-    // (画质 sets the caps).
-    this.renderer.setPixelRatio(this.pixelRatio());
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    // The light never moves: the shadow map is redrawn only when pieces
-    // move (see frame), not when the camera turns.
-    this.renderer.shadowMap.autoUpdate = false;
-    this.parallelCompile = this.renderer.extensions.has(
-      "KHR_parallel_shader_compile"
+    this.graphics = new BoardRenderer(
+      container,
+      this.scene,
+      this.quality,
+      canNudge,
+      () => this.invalidate(),
+      options.onContextLost
     );
-    this.renderer.localClippingEnabled = true;
+    this.renderer = this.graphics.renderer;
+    this.gpu = this.graphics.gpu;
     const el = this.renderer.domElement;
-    el.style.display = "block";
-    el.style.touchAction = "none";
-    const onLost = options.onContextLost;
-    if (onLost)
-      el.addEventListener("webglcontextlost", () => {
-        if (!this.disposed) onLost();
-      });
-    // Paper until the first frame is drawn (a fresh canvas shows black).
-    this.renderer.setClearColor(Art.INK.paper);
-    this.renderer.clear();
-    container.appendChild(el);
-
-    this.scene.background = new THREE.Color(Art.INK.paper);
     this.cam = new BoardCamera(
       el,
       container,
@@ -240,23 +168,6 @@ export class BoardScene implements BoardSurface {
       options.ariaLabel
     );
 
-    this.scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb8a98f, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.8);
-    this.sun = sun;
-    sun.position.set(-5, 12, 6);
-    sun.castShadow = this.quality.shadowMap > 0;
-    const shadowSize = this.quality.shadowMap || 512;
-    sun.shadow.mapSize.set(shadowSize, shadowSize);
-    Object.assign(sun.shadow.camera, {
-      left: -9,
-      right: 9,
-      top: 9,
-      bottom: -9,
-      near: 1,
-      far: 40,
-    });
-    sun.shadow.radius = 6;
-    this.scene.add(sun);
     this.scene.add(this.world);
 
     const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
@@ -281,9 +192,10 @@ export class BoardScene implements BoardSurface {
       () => this.geo,
       {
         changed: () => this.invalidate(),
-        newMaterials: () => this.shaderEpoch++,
+        newMaterials: () => this.graphics.newMaterials(),
       },
-      maxAnisotropy
+      maxAnisotropy,
+      this.cam.camera.position
     );
     this.pieces.idleCap = this.quality.idleFps;
 
@@ -300,12 +212,14 @@ export class BoardScene implements BoardSurface {
       paper: this.paper.mesh,
       pieces: this.pieces,
       geo: () => this.geo,
-      board: () => this.board,
       targets: () => this.targets,
       resetView: canNudge ? () => this.resetView() : undefined,
       onSquare: (sq) => this.onSquareClick?.(sq),
     });
-    this.loop = new SceneLoop(container, this.frame);
+    this.loop = new SceneLoop(container, this.frame, () => {
+      // Keep samples across moves, but never count time spent offscreen.
+      this.prevActive = 0;
+    });
     // Dragging / zooming / arrow keys: draw at once, even mid-sleep.
     this.cam.controls.addEventListener("start", this.loop.wake);
     this.cam.controls.addEventListener("change", this.loop.wake);
@@ -335,14 +249,16 @@ export class BoardScene implements BoardSurface {
    * camera re-frames. Follow with setPosition() for the new board.
    */
   setVariant(variant: Variant, labels: PaperLabels = this.labels) {
+    if (this.disposed) return;
     if (variant === this.geo.variant && labels === this.labels) return;
     this.geo = boardGeometry(variant);
     this.labels = labels;
-    this.shaderEpoch++;
+    this.graphics.newMaterials();
     // Stop running moves / capture effects: their pieces are gone.
     this.epoch++;
     this.tweens.clear();
     this.pieces.clear();
+    this.opening?.stop();
     this.board = null;
     this.lost = { r: [], b: [] };
     this.targets = [];
@@ -358,22 +274,10 @@ export class BoardScene implements BoardSurface {
    * stay as built.
    */
   setQuality(quality: QualityProfile) {
-    const before = this.quality;
     this.quality = quality;
-    this.renderer.setPixelRatio(this.pixelRatio());
     this.resize();
-    const shadows = quality.shadowMap > 0;
-    if (shadows !== before.shadowMap > 0) {
-      this.sun.castShadow = shadows;
-      this.paper.shadow.visible = shadows;
-      // The lights' shadow count is part of every lit shader.
-      this.shaderEpoch++;
-    }
-    if (shadows && quality.shadowMap !== this.sun.shadow.mapSize.x) {
-      this.sun.shadow.mapSize.set(quality.shadowMap, quality.shadowMap);
-      this.sun.shadow.map?.dispose();
-      this.sun.shadow.map = null;
-    }
+    this.graphics.setShadows(quality.shadowMap);
+    this.paper.shadow.visible = quality.shadowMap > 0;
     this.pieces.idleCap = quality.idleFps;
     this.invalidate();
   }
@@ -404,6 +308,7 @@ export class BoardScene implements BoardSurface {
   snapshot(): HTMLCanvasElement {
     const src = this.renderer.domElement;
     // Render now: the drawing buffer is only readable in the same task.
+    this.overlay.flush();
     this.renderer.render(this.scene, this.cam.camera);
     const c = document.createElement("canvas");
     c.width = src.width;
@@ -464,15 +369,18 @@ export class BoardScene implements BoardSurface {
   }
 
   setDesigns(designs: Designs) {
+    if (this.disposed) return;
     this.pieces.setDesigns(designs);
   }
 
   /** Snap to a position. `lost` lists captured piece ids per owner side, in capture order. */
   setPosition(board: Board, lost: Record<Side, number[]>) {
+    if (this.disposed) return;
     // A board of another variant (the page switched games and this scene
     // is about to be replaced): ignore it.
     if (board.length !== this.geo.ranks || board[0]?.length !== this.geo.files)
       return;
+    if (this.board) this.opening?.stop();
     this.board = cloneBoard(board);
     this.lost = { r: [...lost.r], b: [...lost.b] };
     this.epoch++;
@@ -485,13 +393,7 @@ export class BoardScene implements BoardSurface {
         if (!p) continue;
         seen.add(p.id);
         const v = this.pieces.ensure(p.id, p.side, p.type);
-        v.root.position.copy(this.geo.toWorld(x, y));
-        v.root.rotation.set(0, 0, 0);
-        v.lift.scale.set(1, 1, 1);
-        v.lift.rotation.set(0, 0, 0);
-        v.lift.visible = true;
-        v.sleeping = false;
-        v.liftTarget = 0;
+        this.pieces.place(v, this.geo.toWorld(x, y), [x, y]);
       }
     // Shogi keeps captured pieces in the DOM hand rack (驹台), not beside the 3D board.
     if (this.geo.variant !== "shogi") {
@@ -500,12 +402,7 @@ export class BoardScene implements BoardSurface {
           const v = this.pieces.get(id);
           if (!v) return;
           seen.add(id);
-          v.root.position.copy(this.geo.trayPos(side, i));
-          v.root.rotation.set(0, 0, 0);
-          v.lift.scale.set(1, 1, 1);
-          v.lift.rotation.set(0, 0, 0);
-          v.lift.visible = true;
-          v.sleeping = true;
+          this.pieces.place(v, this.geo.trayPos(side, i), null);
         });
     }
     for (const [id, v] of this.pieces.entries())
@@ -532,14 +429,13 @@ export class BoardScene implements BoardSurface {
       }
       this.overlay.drawTargets(this.board, square, targets, side);
     }
-    this.overlay.compose();
+    this.invalidate();
   }
 
   /** Mark the last move without animation (after a resync). */
   markLastMove(from: Square | null, to: Square, side: Side) {
     if (from) this.overlay.drawTrail(from, to, side, 1);
     else this.overlay.drawDropMark(to, side);
-    this.overlay.compose();
   }
 
   /**
@@ -575,12 +471,19 @@ export class BoardScene implements BoardSurface {
   ): Promise<void> {
     // (a page that left keeps its queued animations: this scene is gone)
     if (!this.board || this.disposed) return;
+    const epoch = this.epoch;
     const change = moveChanges(this.board, from, to, after);
     if (!change) return;
     const { piece, captured, companions, promoteTo } = change;
+    if (captured) this.opening?.stop();
     this.board = change.board;
-    if (captured) this.lost[captured.side].push(captured.id);
+    if (captured) {
+      this.lost[captured.side].push(captured.id);
+      const victim = this.pieces.get(captured.id);
+      if (victim) victim.square = null;
+    }
     const v = this.pieces.get(piece.id)!;
+    v.square = to;
     v.liftTarget = 0;
     this.targets = [];
     this.overlay.clearTargets();
@@ -595,12 +498,16 @@ export class BoardScene implements BoardSurface {
     this.overlay.fadeTrails();
     Art.setSeed(Math.floor(Math.random() * 1e6));
     const drawUpTo = this.overlay.drawTrail(from, to, piece.side, 0);
-    const others = companions.map((m) => ({
-      v: this.pieces.get(m.id),
-      a: this.geo.toWorld(m.from[0], m.from[1]),
-      b: this.geo.toWorld(m.to[0], m.to[1]),
-      reveal: this.overlay.drawTrail(m.from, m.to, piece.side, 0),
-    }));
+    const others = companions.map((m) => {
+      const v = this.pieces.get(m.id);
+      if (v) v.square = m.to;
+      return {
+        v,
+        a: this.geo.toWorld(m.from[0], m.from[1]),
+        b: this.geo.toWorld(m.to[0], m.to[1]),
+        reveal: this.overlay.drawTrail(m.from, m.to, piece.side, 0),
+      };
+    });
     let flown = false;
     const fly = () => {
       flown = true;
@@ -614,13 +521,14 @@ export class BoardScene implements BoardSurface {
     };
     if (captured && hold) fly();
     await this.tween(dur, (t) => {
+      if (epoch !== this.epoch) return;
       const e = ease(t);
       v.root.position.lerpVectors(a, b, e);
       v.root.position.y = Math.sin(Math.PI * e) * (0.5 + dist * 0.07);
       v.lift.scale.set(1, 1 + Math.sin(Math.PI * e) * 0.15, 1);
       drawUpTo(e);
       // The rook starts a beat later and lands with the king.
-      const k = ease(Math.min(1, Math.max(0, (t - 0.25) / 0.75)));
+      const k = others.length ? companionProgress(t) : 0;
       for (const o of others) {
         if (!o.v) continue;
         o.v.root.position.lerpVectors(o.a, o.b, k);
@@ -629,21 +537,25 @@ export class BoardScene implements BoardSurface {
       }
       if (captured && !flown && t > 0.7) fly();
     });
+    if (epoch !== this.epoch) return;
     onLand?.();
     await this.tween(220, (t) => {
+      if (epoch !== this.epoch) return;
       const s = Math.sin(t * Math.PI) * (1 - t);
       v.lift.scale.set(1 + s * 0.25, 1 - s * 0.35, 1 + s * 0.25);
       for (const o of others)
         o.v?.lift.scale.set(1 + s * 0.2, 1 - s * 0.3, 1 + s * 0.2);
     });
-    v.lift.scale.set(1, 1, 1);
-    for (const o of others) o.v?.lift.scale.set(1, 1, 1);
+    if (epoch !== this.epoch) return;
+    v.lift.scale.setScalar(1);
+    for (const o of others) o.v?.lift.scale.setScalar(1);
     if (promoteTo) await this.promote(v, to, promoteTo);
   }
 
   /** Animate a Shogi drop from the player's hand onto `to`, then settle to 0 FPS. */
   async playDrop(to: Square, after: Board, onLand?: () => void): Promise<void> {
     if (this.disposed) return;
+    const epoch = this.epoch;
     const piece = after[to[1]]?.[to[0]];
     if (!piece) return;
     this.board = cloneBoard(after);
@@ -656,23 +568,23 @@ export class BoardScene implements BoardSurface {
     // Approach slightly from the dropping side's edge and settle gently downwards
     start.z += piece.side === "r" ? 0.65 : -0.65;
     start.y = 0.85;
-    v.root.position.copy(start);
-    v.root.rotation.set(0, 0, 0);
-    v.lift.visible = true;
-    v.sleeping = false;
-    v.liftTarget = 0;
+    this.pieces.place(v, start, to);
 
     await this.tween(260, (t) => {
+      if (epoch !== this.epoch) return;
       const e = ease(t);
       v.root.position.lerpVectors(start, dest, e);
-      v.lift.scale.set(0.92 + 0.08 * e, 0.92 + 0.08 * e, 0.92 + 0.08 * e);
+      v.lift.scale.setScalar(0.92 + 0.08 * e);
     });
+    if (epoch !== this.epoch) return;
     this.overlay.drawDropMark(to, piece.side);
     onLand?.();
     await this.tween(180, (t) => {
+      if (epoch !== this.epoch) return;
       const s = Math.sin(t * Math.PI) * (1 - t);
       v.lift.scale.set(1 + s * 0.18, 1 - s * 0.25, 1 + s * 0.18);
     });
+    if (epoch !== this.epoch) return;
     v.root.position.copy(dest);
     v.lift.scale.set(1, 1, 1);
   }
@@ -700,6 +612,7 @@ export class BoardScene implements BoardSurface {
         this.overlay.sparkles(at, v.side);
       }
     });
+    if (epoch !== this.epoch) return;
     if (!swapped && this.pieces.get(v.id) === v) this.pieces.setType(v, type);
     v.root.position.y = 0;
     v.lift.rotation.y = 0;
@@ -719,7 +632,11 @@ export class BoardScene implements BoardSurface {
   }
 
   dispose() {
+    if (this.disposed) return;
     this.disposed = true;
+    this.epoch++;
+    this.cam.controls.removeEventListener("start", this.loop.wake);
+    this.cam.controls.removeEventListener("change", this.loop.wake);
     this.loop.dispose();
     this.tweens.clear();
     this.resizeObserver.disconnect();
@@ -729,8 +646,9 @@ export class BoardScene implements BoardSurface {
     disposeScene(this.scene);
     this.overlay.dispose();
     this.paper.texture.dispose();
-    this.renderer.dispose();
-    this.renderer.domElement.remove();
+    this.paper.canvas.width = 0;
+    this.paper.canvas.height = 0;
+    this.graphics.dispose();
   }
 
   // ------------------------------------------------------------ internals
@@ -753,7 +671,8 @@ export class BoardScene implements BoardSurface {
         v.root.position.y = ease(t) * 0.6;
         v.lift.scale.set(s, s, s);
       }).then(() => {
-        if (!this.disposed && this.pieces.get(id) === v) this.pieces.delete(v);
+        if (this.epoch === epoch && this.pieces.get(id) === v)
+          this.pieces.delete(v);
       });
       return;
     }
@@ -768,19 +687,17 @@ export class BoardScene implements BoardSurface {
         v.sleeping = true;
       },
       onScribble: () => this.overlay.scribbleOut(at, inkSide),
-      onDust: () => this.overlay.eraserCrumbs(at),
+      onDust: () => {
+        if (epoch === this.epoch) this.overlay.eraserCrumbs(at);
+      },
     });
   }
 
   private tween(dur: number, fn: (t: number) => void) {
+    if (this.disposed) return Promise.resolve();
     const done = this.tweens.add(dur, fn);
     this.invalidate();
     return done;
-  }
-
-  private pixelRatio() {
-    const { game, other } = this.quality.maxDpr;
-    return Math.min(window.devicePixelRatio || 1, this.canNudge ? game : other);
   }
 
   /**
@@ -806,12 +723,7 @@ export class BoardScene implements BoardSurface {
   }
 
   private resize() {
-    const w = this.container.clientWidth;
-    const h = this.container.clientHeight;
-    if (!w || !h) return;
-    this.renderer.setSize(w, h, false);
-    this.renderer.domElement.style.width = `${w}px`;
-    this.renderer.domElement.style.height = `${h}px`;
+    this.graphics.resize(this.quality);
     this.cam.reframe(false);
   }
 
@@ -822,21 +734,14 @@ export class BoardScene implements BoardSurface {
     const tweening = this.tweens.size > 0;
     this.tweens.advance(now);
     const controlsChanged = this.cam.update();
-    const { lifting } = this.pieces.motion();
+    const lifting = this.pieces.lifting();
     const lively = this.overlay.pulsing && this.quality.livelyFps > 0;
-    // The start-up probe: a few frames back to back (frame meter).
-    if (this.probeAt && now >= this.probeAt && !this.compiling) {
-      this.probeAt = 0;
-      this.probeLeft = METER_FRAMES + 1;
-    }
-    const probing = this.probeLeft > 0;
     const active =
       tweening ||
       this.tweens.size > 0 ||
       controlsChanged ||
       lifting ||
-      this.input.pressed ||
-      probing;
+      this.input.pressed;
     const fps = Math.max(
       lively ? Math.min(LIVELY_FPS, this.quality.livelyFps) : 0,
       this.pieces.idleFps()
@@ -858,53 +763,37 @@ export class BoardScene implements BoardSurface {
     const az = this.cam.controls.getAzimuthalAngle();
     this.pieces.lean = this.cam.lean();
     this.pieces.pose(t, az, this.flip);
-    if (this.parallelCompile && this.compiledEpoch !== this.shaderEpoch) {
-      // New materials: compile their shaders off the main thread first, and
-      // keep the last frame on screen meanwhile (moves and effects are
-      // time-based, they just skip ahead).
-      if (!this.compiling) {
-        this.compiling = true;
-        const epoch = this.shaderEpoch;
-        const done = () => {
-          this.compiling = false;
-          this.compiledEpoch = epoch;
-          this.invalidate();
-        };
-        this.renderer
-          .compileAsync(this.scene, this.cam.camera)
-          .then(done, done);
-      }
+    if (!this.graphics.shadersReady(this.cam.camera)) {
       // (Not a frame drawn: the meter starts again after it.)
       this.prevActive = 0;
       return 16;
     }
     // Shadows follow the pieces: only when pieces move, lift, or the scene changes.
-    if (tweening || lifting || this.dirty || lively)
+    if (tweening || lifting || this.dirty)
       this.renderer.shadowMap.needsUpdate = true;
     this.dirty = false;
     this.lastRender = now;
+    this.overlay.flush();
     this.renderer.render(this.scene, this.cam.camera);
-    if (probing) this.probeLeft--;
-    this.meterFrame(now, active);
-    if (!this.rendered) {
-      this.rendered = true;
-      this.firstFrameDone();
-      if (this.onFrameTimes) this.probeAt = now + PROBE_AFTER_MS;
+    const opening = this.opening;
+    if (opening?.waiting) {
+      const { renderer, scene, paper } = this;
+      if (this.pieces.submitted(opening.perSide, renderer, scene, paper.mesh))
+        opening.submitted(this.qualityTier);
     }
+    this.meterFrame(now, active);
+    this.first.drawn();
     return active ? 0 : this.sleepFor(now, fps);
   };
 
-  /** How long an idle board may sleep (until the next jitter, idle frame or the probe). */
+  /** How long an idle board may sleep (until the next jitter or idle frame). */
   private sleepFor(now: number, fps: number) {
-    const sleep = idleSleep(
+    return idleSleep(
       now,
       this.lastBoil,
       this.lastRender,
       fps,
       this.quality.boilMs
     );
-    return this.probeAt
-      ? Math.min(sleep, Math.max(0, this.probeAt - now))
-      : sleep;
   }
 }

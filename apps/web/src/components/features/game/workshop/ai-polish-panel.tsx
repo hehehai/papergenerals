@@ -5,7 +5,7 @@ import {
   type SetPieceType,
   type Side,
 } from "@papergenerals/game";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { useMemo, useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -21,6 +21,7 @@ import {
 import { useGameVariant } from "@/game/game-variant";
 import { client, getErrorMessage, orpc } from "@/lib/orpc";
 import { renderPolishInput } from "@/game/ai-polish-input";
+import type { useAiQuota } from "./use-workshop-actions";
 import { useSlotName } from "./piece-labels";
 import {
   type PolishResult as Result,
@@ -66,6 +67,7 @@ type Phase =
 
 export interface AiPolishPanelProps {
   signedIn: boolean;
+  quota: ReturnType<typeof useAiQuota>;
   type: SetPieceType;
   side: Side;
   design: PieceDesign | null;
@@ -82,6 +84,7 @@ export interface AiPolishPanelProps {
 
 export function AiPolishPanel({
   signedIn,
+  quota,
   type,
   side,
   design,
@@ -91,12 +94,6 @@ export function AiPolishPanel({
 }: AiPolishPanelProps) {
   const queryClient = useQueryClient();
   const quotaOptions = orpc.app.ai.quota.queryOptions();
-  const quota = useQuery({
-    ...quotaOptions,
-    enabled: signedIn,
-    // Another tab's polish is running: look again until it is done.
-    refetchInterval: (q) => (q.state.data?.busy ? 5000 : false),
-  });
   const c = useIntlayer("ai-polish");
   const online = useOnline();
   const subjects = usePieceSubjects();
@@ -173,8 +170,8 @@ export function AiPolishPanel({
       const cut = async (url: string | undefined) => {
         if (!url) return null;
         try {
-          const { loadPaperArt } = await import("@/game/paper3d");
-          return (await loadPaperArt(url)).cutout.front.toDataURL();
+          const { loadPaperCutout } = await import("@/game/paper-cutout");
+          return (await loadPaperCutout(url)).front.toDataURL();
         } catch {
           return null;
         }

@@ -28,6 +28,7 @@ import {
   WHITE,
   YEL,
 } from "./kit";
+import { deep, gold, shade, side, tone } from "./pencils";
 
 /** Helmet / dome glass and the tractor beam. */
 const GLASS = { fill: "#7fb0d6", light: "#e3f2fc", line: "#3f6a8c" };
@@ -58,13 +59,7 @@ function sparkle(cx: number, cy: number, r: number) {
 
 /** Gold antenna ball / button (sticks out of the silhouette). */
 function knob(pen: Pen, x: number, y: number, r: number) {
-  blob(pen, E(x, y, r, r), {
-    fill: YEL.fill,
-    light: YEL.light,
-    stroke: YEL.line,
-    sw: 1.3,
-    gap: 1.8,
-  });
+  blob(pen, E(x, y, r, r), gold(1.3, 1.8));
 }
 
 // ---------------------------------------------------------------- 帅 / 将
@@ -75,7 +70,7 @@ const alien: Body = (pen, p) => {
   blob(
     pen,
     "M-12,-38 C-20,-28 -27,-12 -28,-1 Q0,3 28,-1 C27,-12 20,-28 12,-38 Z",
-    { fill: p.dark, light: p.light, stroke: p.line, sw: 1.7, gap: 2.6 }
+    shade(p, 1.7, 2.6)
   );
   plain(pen, "M-27,-3 Q0,1 27,-3", YEL.fill, 2.4);
   // stubby legs
@@ -83,18 +78,12 @@ const alien: Body = (pen, p) => {
     blob(
       pen,
       `M${s * 3},-14 L${s * 3},-1 Q${s * 8},1 ${s * 12},-1 L${s * 11},-14 Z`,
-      {
-        fill: p.main,
-        light: p.light,
-        stroke: p.line,
-        sw: 1.5,
-        gap: 2.4,
-      }
+      side(p, 1.5, 2.4)
     );
   // little body
   const body =
     "M-13,-38 C-17,-28 -17,-14 -12,-9 Q0,-5 12,-9 C17,-14 17,-28 13,-38 Z";
-  blob(pen, body, { fill: p.main, light: p.light, stroke: p.line, sw: 1.8 });
+  blob(pen, body, side(p, 1.8));
   clipped(pen, body, () => dot(pen, 0, -20, 8, 10, p.light, 0.85));
   // arms
   for (const s of [-1, 1])
@@ -104,13 +93,7 @@ const alien: Body = (pen, p) => {
       rough: 0.6,
     });
   // gold cape clasp
-  blob(pen, E(0, -36, 3.4, 3), {
-    fill: YEL.fill,
-    light: YEL.light,
-    stroke: YEL.line,
-    sw: 1.1,
-    gap: 1.6,
-  });
+  blob(pen, E(0, -36, 3.4, 3), gold(1.1, 1.6));
   // antennae (behind the head) with gold balls
   for (const s of [-1, 1]) {
     blob(pen, `M${s * 8},-70 Q${s * 10},-80 ${s * 17},-84`, {
@@ -123,18 +106,12 @@ const alien: Body = (pen, p) => {
   // the big head, wide on top, narrow chin
   const head =
     "M-25,-59 C-26,-73 -13,-79 0,-79 C13,-79 26,-73 25,-59 C24,-47 12,-38 0,-37 C-12,-38 -24,-47 -25,-59 Z";
-  blob(pen, head, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, head, side(p, 2.1));
   // tiny crown on top
   blob(
     pen,
     "M-8,-76 L-9.5,-86 L-4.5,-81 L0,-89 L4.5,-81 L9.5,-86 L8,-76 Q0,-74 -8,-76 Z",
-    {
-      fill: YEL.fill,
-      light: YEL.light,
-      stroke: YEL.line,
-      sw: 1.4,
-      gap: 1.8,
-    }
+    gold(1.4, 1.8)
   );
   dot(pen, 0, -80, 1.5, 1.5, "#e0503c");
   // big tilted alien eyes
@@ -153,32 +130,18 @@ const alien: Body = (pen, p) => {
 /** 仕 / 士 — astronaut waving, face behind a shiny visor. */
 const astronaut: Body = (pen, p) => {
   // air tank on the back (peeks out at the sides)
-  blob(pen, rr(-20, -46, 20, -18, 4), {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.5,
-    gap: 2.6,
-  });
+  blob(pen, rr(-20, -46, 20, -18, 4), tone(STEEL, 1.5, 2.6));
   // legs with boots
   for (const s of [-1, 1]) {
-    blob(pen, rr(s > 0 ? 2 : -12, -18, s > 0 ? 12 : -2, -4, 2), {
-      fill: p.main,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.5,
-      gap: 2.6,
-    });
+    blob(
+      pen,
+      rr(s > 0 ? 2 : -12, -18, s > 0 ? 12 : -2, -4, 2),
+      side(p, 1.5, 2.6)
+    );
     blob(
       pen,
       `M${s * 1},-6 L${s * 13},-6 Q${s * 15},-1 ${s * 13},0 L${s * 1},0 Z`,
-      {
-        fill: p.dark,
-        light: p.light,
-        stroke: p.line,
-        sw: 1.4,
-        gap: 1.8,
-      }
+      shade(p, 1.4, 1.8)
     );
   }
   // arms: the left one down, the right one waving
@@ -193,13 +156,7 @@ const astronaut: Body = (pen, p) => {
       8.5,
       7
     ),
-    {
-      fill: p.main,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.5,
-      gap: 2.6,
-    }
+    side(p, 1.5, 2.6)
   );
   blob(
     pen,
@@ -212,13 +169,7 @@ const astronaut: Body = (pen, p) => {
       8.5,
       7
     ),
-    {
-      fill: p.main,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.5,
-      gap: 2.6,
-    }
+    side(p, 1.5, 2.6)
   );
   for (const [x, y] of [
     [-23.5, -18],
@@ -234,7 +185,7 @@ const astronaut: Body = (pen, p) => {
   // suit
   const suit =
     "M-16,-40 C-19,-30 -18,-19 -15,-14 L15,-14 C18,-19 19,-30 16,-40 Q0,-44 -16,-40 Z";
-  blob(pen, suit, { fill: p.main, light: p.light, stroke: p.line, sw: 1.9 });
+  blob(pen, suit, side(p, 1.9));
   // chest panel with buttons + belt
   blob(pen, rr(-7, -33, 7, -22, 2), {
     light: WHITE,
@@ -248,13 +199,11 @@ const astronaut: Body = (pen, p) => {
   plain(pen, "M-4,-25 L4,-25", STEEL.line, 1.2);
   plain(pen, "M-16,-17 Q0,-15 16,-17", p.dark, 2);
   // neck ring
-  blob(pen, "M-13,-42 Q0,-46 13,-42 L13,-38 Q0,-41 -13,-38 Z", {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.3,
-    gap: 1.8,
-  });
+  blob(
+    pen,
+    "M-13,-42 Q0,-46 13,-42 L13,-38 Q0,-41 -13,-38 Z",
+    tone(STEEL, 1.3, 1.8)
+  );
   // helmet antenna
   line(
     pen,
@@ -266,12 +215,7 @@ const astronaut: Body = (pen, p) => {
   );
   dot(pen, 18.5, -83, 2.4, 2.4, "#e0503c", 1, true);
   // helmet shell + glass visor
-  blob(pen, E(0, -59, 22, 20), {
-    fill: p.main,
-    light: p.light,
-    stroke: p.line,
-    sw: 2.1,
-  });
+  blob(pen, E(0, -59, 22, 20), side(p, 2.1));
   const visor = E(0, -58, 16.5, 13.5);
   blob(pen, visor, {
     light: GLASS.light,
@@ -317,17 +261,11 @@ const saturn: Body = (pen, p) => {
     blob(
       pen,
       `M${s * 5},-18 L${s * 6},-4 Q${s * 6},0 ${s * 11},0 Q${s * 16},0 ${s * 15},-4 L${s * 15},-18 Z`,
-      {
-        fill: p.dark,
-        light: p.light,
-        stroke: p.line,
-        sw: 1.5,
-        gap: 2.2,
-      }
+      shade(p, 1.5, 2.2)
     );
   // the planet with soft bands
   const ball = E(0, -41, 27, 27);
-  blob(pen, ball, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, ball, side(p, 2.1));
   clipped(pen, ball, () => {
     blob(pen, "M-30,-62 Q0,-58 30,-64 L30,-58 Q0,-52 -30,-56 Z", {
       light: p.light,
@@ -344,13 +282,7 @@ const saturn: Body = (pen, p) => {
   group(pen, 0, -41, tilt, () => ringHalf(pen, true));
   face(pen, 0, -47, 0.95);
   // a tiny star resting on the ring's tip
-  blob(pen, sparkle(37.5, -41.5, 6), {
-    fill: YEL.fill,
-    light: YEL.light,
-    stroke: YEL.line,
-    sw: 1.1,
-    gap: 1.6,
-  });
+  blob(pen, sparkle(37.5, -41.5, 6), gold(1.1, 1.6));
 };
 
 // ---------------------------------------------------------------- 马
@@ -373,26 +305,14 @@ const rocket: Body = (pen, p) => {
     blob(
       pen,
       `M${s * 12},-46 C${s * 22},-40 ${s * 27},-30 ${s * 26},-17 L${s * 13},-25 Z`,
-      {
-        fill: p.dark,
-        light: p.light,
-        stroke: p.line,
-        sw: 1.6,
-        gap: 2.2,
-      }
+      shade(p, 1.6, 2.2)
     );
   // nozzle
-  blob(pen, "M-9,-27 L9,-27 L11,-20 L-11,-20 Z", {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.4,
-    gap: 1.8,
-  });
+  blob(pen, "M-9,-27 L9,-27 L11,-20 L-11,-20 Z", tone(STEEL, 1.4, 1.8));
   // body
   const body =
     "M-15,-25 C-18,-46 -14,-68 0,-89 C14,-68 18,-46 15,-25 Q0,-21 -15,-25 Z";
-  blob(pen, body, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, body, side(p, 2.1));
   clipped(pen, body, () => {
     // nose cone
     blob(pen, "M-20,-71 Q0,-76 20,-71 L20,-95 L-20,-95 Z", {
@@ -414,13 +334,7 @@ const rocket: Body = (pen, p) => {
   });
   plain(pen, "M-2.8,-63 Q-2,-65.5 0.5,-66", "#ffffff", 1.3);
   // middle fin (front)
-  blob(pen, "M-2.4,-36 L2.4,-36 L2.6,-21 L-2.6,-21 Z", {
-    fill: p.dark,
-    light: p.light,
-    stroke: p.line,
-    sw: 1.3,
-    gap: 1.6,
-  });
+  blob(pen, "M-2.4,-36 L2.4,-36 L2.6,-21 L-2.6,-21 Z", shade(p, 1.3, 1.6));
   face(pen, 0, -45, 0.78);
 };
 
@@ -469,17 +383,11 @@ const ufo: Body = (pen, p) => {
   });
   plain(pen, "M-12,-56 Q-12,-66 -5,-70", "#ffffff", 2.4);
   // under-belly
-  blob(pen, "M-28,-38 Q0,-24 28,-38 Q0,-30 -28,-38 Z", {
-    fill: p.dark,
-    light: p.light,
-    stroke: p.line,
-    sw: 1.5,
-    gap: 2,
-  });
+  blob(pen, "M-28,-38 Q0,-24 28,-38 Q0,-30 -28,-38 Z", shade(p, 1.5, 2));
   // the disc
   const disc =
     "M-42,-41 C-39,-51 -20,-56 0,-56 C20,-56 39,-51 42,-41 C39,-33 20,-30 0,-30 C-20,-30 -39,-33 -42,-41 Z";
-  blob(pen, disc, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, disc, side(p, 2.1));
   clipped(pen, disc, () => {
     plain(pen, "M-41,-38 Q0,-30 41,-38", p.dark, 1.6);
   });
@@ -496,39 +404,15 @@ const ufo: Body = (pen, p) => {
 /** The laser gun along +x (local coords), its muzzle at x ≈ 33. */
 function laserGun(pen: Pen, p: Pal) {
   // steel end cap with a little knob
-  blob(pen, E(-24, 0, 4, 4), {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.3,
-    gap: 1.8,
-  });
-  blob(pen, rr(-23, -11, -15, 11, 3), {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.5,
-    gap: 2,
-  });
+  blob(pen, E(-24, 0, 4, 4), tone(STEEL, 1.3, 1.8));
+  blob(pen, rr(-23, -11, -15, 11, 3), tone(STEEL, 1.5, 2));
   // muzzle: steel tube + a wide flared emitter dish
-  blob(pen, rr(12, -6.5, 26, 6.5, 2), {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.5,
-    gap: 2,
-  });
-  blob(pen, "M24,-5 L33,-13 Q36,0 33,13 L24,5 Z", {
-    fill: p.dark,
-    light: p.light,
-    stroke: p.line,
-    sw: 1.5,
-    gap: 2,
-  });
+  blob(pen, rr(12, -6.5, 26, 6.5, 2), tone(STEEL, 1.5, 2));
+  blob(pen, "M24,-5 L33,-13 Q36,0 33,13 L24,5 Z", shade(p, 1.5, 2));
   // the body capsule
   const body =
     "M-18,0 C-18,-12 -10,-15 0,-15 C12,-15 17,-10 17,0 C17,10 12,15 0,15 C-10,15 -18,12 -18,0 Z";
-  blob(pen, body, { fill: p.main, light: p.light, stroke: p.line, sw: 2.1 });
+  blob(pen, body, side(p, 2.1));
   clipped(pen, body, () => {
     for (const x of [7, 11.5])
       blob(pen, `M${x},-16 L${x + 2.6},-16 L${x + 2.6},16 L${x},16 Z`, {
@@ -546,29 +430,15 @@ const laser: Body = (pen, p) => group(pen, -3, 0, 0, () => laserAt0(pen, p));
 const laserAt0 = (pen: Pen, p: Pal) => {
   const tilt = -0.36;
   // pedestal
-  blob(pen, "M-23,0 C-23,-11 -14,-18 -4,-18 C6,-18 15,-11 15,0 Q-4,3 -23,0 Z", {
-    fill: p.dark,
-    light: p.light,
-    stroke: p.line,
-    sw: 1.8,
-    gap: 2.4,
-  });
-  blob(pen, rr(-9, -30, 1, -15, 2), {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.4,
-    gap: 2,
-  });
+  blob(
+    pen,
+    "M-23,0 C-23,-11 -14,-18 -4,-18 C6,-18 15,-11 15,0 Q-4,3 -23,0 Z",
+    shade(p, 1.8, 2.4)
+  );
+  blob(pen, rr(-9, -30, 1, -15, 2), tone(STEEL, 1.4, 2));
   // the star burst at the muzzle (touches it) + two sparkles
   const [mx, my] = [-4 + Math.cos(tilt) * 38, -40 + Math.sin(tilt) * 38];
-  blob(pen, star(mx + 2, my - 1, 10.5, 0.5, 0.2), {
-    fill: YEL.fill,
-    light: YEL.light,
-    stroke: YEL.line,
-    sw: 1.5,
-    gap: 1.8,
-  });
+  blob(pen, star(mx + 2, my - 1, 10.5, 0.5, 0.2), gold(1.5, 1.8));
   blob(pen, sparkle(mx + 1, my - 15, 5), {
     fill: YEL.fill,
     light: "#fffbe6",
@@ -594,23 +464,15 @@ const laserAt0 = (pen: Pen, p: Pal) => {
 const robot: Body = (pen, p) => {
   // legs + feet
   for (const s of [-1, 1]) {
-    blob(pen, rr(s > 0 ? 3 : -9, -16, s > 0 ? 9 : -3, -4, 1.5), {
-      fill: STEEL.fill,
-      light: STEEL.light,
-      stroke: STEEL.line,
-      sw: 1.3,
-      gap: 2,
-    });
+    blob(
+      pen,
+      rr(s > 0 ? 3 : -9, -16, s > 0 ? 9 : -3, -4, 1.5),
+      tone(STEEL, 1.3, 2)
+    );
     blob(
       pen,
       `M${s * 1},-5 L${s * 12},-5 Q${s * 14},0 ${s * 12},0 L${s * 1},0 Z`,
-      {
-        fill: p.dark,
-        light: p.light,
-        stroke: p.line,
-        sw: 1.4,
-        gap: 1.8,
-      }
+      shade(p, 1.4, 1.8)
     );
   }
   // arms with round hands
@@ -620,17 +482,11 @@ const robot: Body = (pen, p) => {
       sw: 3,
       rough: 0.6,
     });
-    blob(pen, E(s * 22.5, -17, 4, 4), {
-      fill: STEEL.fill,
-      light: STEEL.light,
-      stroke: STEEL.line,
-      sw: 1.3,
-      gap: 1.8,
-    });
+    blob(pen, E(s * 22.5, -17, 4, 4), tone(STEEL, 1.3, 1.8));
   }
   // body
   const body = rr(-15, -37, 15, -13, 5);
-  blob(pen, body, { fill: p.main, light: p.light, stroke: p.line, sw: 1.9 });
+  blob(pen, body, side(p, 1.9));
   // chest: a heart light + two dials
   blob(pen, rr(-8, -32, 8, -19, 2.5), {
     light: p.light,
@@ -642,13 +498,7 @@ const robot: Body = (pen, p) => {
   dot(pen, -11, -18, 1.3, 1.3, YEL.fill);
   dot(pen, 11, -18, 1.3, 1.3, "#5fae8c");
   // neck
-  blob(pen, rr(-5, -41, 5, -36, 1), {
-    fill: STEEL.fill,
-    light: STEEL.light,
-    stroke: STEEL.line,
-    sw: 1.2,
-    gap: 1.6,
-  });
+  blob(pen, rr(-5, -41, 5, -36, 1), tone(STEEL, 1.2, 1.6));
   // antenna
   line(
     pen,
@@ -661,20 +511,13 @@ const robot: Body = (pen, p) => {
   knob(pen, 0, -79.5, 3.6);
   // ear bolts
   for (const s of [-1, 1])
-    blob(pen, rr(s > 0 ? 18 : -23, -60, s > 0 ? 23 : -18, -48, 2), {
-      fill: STEEL.fill,
-      light: STEEL.light,
-      stroke: STEEL.line,
-      sw: 1.3,
-      gap: 1.8,
-    });
+    blob(
+      pen,
+      rr(s > 0 ? 18 : -23, -60, s > 0 ? 23 : -18, -48, 2),
+      tone(STEEL, 1.3, 1.8)
+    );
   // head + screen face
-  blob(pen, rr(-20, -69, 20, -40, 6), {
-    fill: p.main,
-    light: p.light,
-    stroke: p.line,
-    sw: 2.1,
-  });
+  blob(pen, rr(-20, -69, 20, -40, 6), side(p, 2.1));
   blob(pen, rr(-15, -64, 15, -45, 5), {
     light: "#f4fbff",
     fill: GLASS.light,
@@ -699,23 +542,11 @@ const moonQueen: Body = (pen, p) => {
     ],
     { stroke: YEL.line, sw: 2.2 }
   );
-  blob(pen, star(28, -66, 8.5, 0.5, 0.15), {
-    fill: BEAM.fill,
-    light: BEAM.light,
-    stroke: BEAM.line,
-    sw: 1.4,
-    gap: 1.8,
-  });
+  blob(pen, star(28, -66, 8.5, 0.5, 0.15), tone(BEAM, 1.4, 1.8));
   // the gown: long and flared, starry
   const gown =
     "M-10,-40 C-15,-30 -23,-15 -29,-2 Q-15,2 0,0.5 Q15,2 29,-2 C23,-15 15,-30 10,-40 Z";
-  blob(pen, gown, {
-    fill: p.dark,
-    light: p.main,
-    stroke: p.line,
-    sw: 2,
-    gap: 2.8,
-  });
+  blob(pen, gown, deep(p, 2, 2.8));
   clipped(pen, gown, () => {
     blob(pen, "M-32,-8 Q0,-3 32,-8 L32,4 L-32,4 Z", {
       fill: p.line,
@@ -746,18 +577,12 @@ const moonQueen: Body = (pen, p) => {
       [20, -26],
     ],
   ] as [number, number][][])
-    blob(pen, taper(pts, 5.4, 4.6), {
-      fill: p.main,
-      light: p.light,
-      stroke: p.line,
-      sw: 1.4,
-      gap: 2.4,
-    });
+    blob(pen, taper(pts, 5.4, 4.6), side(p, 1.4, 2.4));
   // gold ruff collar
   blob(
     pen,
     "M-16,-42 Q-14,-36 -9,-38 Q-5,-34 0,-37 Q5,-34 9,-38 Q14,-36 16,-42 Q0,-45 -16,-42 Z",
-    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.3, gap: 2.2 }
+    gold(1.3, 2.2)
   );
   // antennae with star tips
   for (const s of [-1, 1]) {
@@ -766,23 +591,17 @@ const moonQueen: Body = (pen, p) => {
       sw: 2.2,
       rough: 0.6,
     });
-    blob(pen, star(s * 17, -79, 4.4, 0.5), {
-      fill: YEL.fill,
-      light: YEL.light,
-      stroke: YEL.line,
-      sw: 1.1,
-      gap: 1.6,
-    });
+    blob(pen, star(s * 17, -79, 4.4, 0.5), gold(1.1, 1.6));
   }
   // head (a little smaller than the king's)
   const head =
     "M-21,-56 C-22,-68 -11,-73 0,-73 C11,-73 22,-68 21,-56 C20,-46 10,-39 0,-38.5 C-10,-39 -20,-46 -21,-56 Z";
-  blob(pen, head, { fill: p.main, light: p.light, stroke: p.line, sw: 2 });
+  blob(pen, head, side(p, 2));
   // crescent-moon crown
   blob(
     pen,
     "M-11,-73 C-12,-84 -4,-90 4,-89 C-1,-86 -4,-81 -2.5,-76 C-1,-72 4,-71 9,-73.5 C5,-70 -6,-69 -11,-73 Z",
-    { fill: YEL.fill, light: YEL.light, stroke: YEL.line, sw: 1.4, gap: 1.8 }
+    gold(1.4, 1.8)
   );
   dot(pen, 5, -79, 1.6, 1.6, WHITE, 1, true);
   // big eyes with lashes

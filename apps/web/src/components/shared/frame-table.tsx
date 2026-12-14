@@ -52,22 +52,6 @@ function FrameTableBody({
   );
 }
 
-function FrameTableFooter({
-  className,
-  ...props
-}: React.ComponentProps<"tfoot">) {
-  return (
-    <tfoot
-      className={cn(
-        "border-t in-data-[slot=frame]:border-none bg-muted/50 in-data-[slot=frame]:bg-transparent font-medium [&>tr]:last:border-b-0 in-data-[slot=frame]:*:[tr]:hover:bg-transparent",
-        className
-      )}
-      data-slot="table-footer"
-      {...props}
-    />
-  );
-}
-
 function FrameTableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
@@ -107,29 +91,11 @@ function FrameTableCell({ className, ...props }: React.ComponentProps<"td">) {
   );
 }
 
-function FrameTableCaption({
-  className,
-  ...props
-}: React.ComponentProps<"caption">) {
-  return (
-    <caption
-      className={cn(
-        "in-data-[slot=frame]:my-4 mt-4 text-muted-foreground text-sm",
-        className
-      )}
-      data-slot="table-caption"
-      {...props}
-    />
-  );
-}
-
 export {
   FrameTable,
   FrameTableHeader,
   FrameTableBody,
-  FrameTableFooter,
   FrameTableHead,
   FrameTableRow,
   FrameTableCell,
-  FrameTableCaption,
 };

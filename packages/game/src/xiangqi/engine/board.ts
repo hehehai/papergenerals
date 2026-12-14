@@ -12,6 +12,7 @@
  * Pieces: side bit (0 = red, 8 = black) | type (1..7).
  * Moves: from | (to << 8), always > 0.
  */
+import { prng32 } from "../../engine/random";
 import type { Board, Move, Side, XiangqiPieceType } from "../../board";
 import {
   ADVISOR,
@@ -43,15 +44,6 @@ import {
 import { evaluatePosition, PIECE_PHASE, PST_EG, PST_MG } from "./eval";
 
 // ---------------------------------------------------------------- zobrist
-function prng32(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return (t ^ (t >>> 14)) | 0;
-  };
-}
 const ZOB_LO = new Int32Array(16 * 256);
 const ZOB_HI = new Int32Array(16 * 256);
 let ZOB_SIDE_LO = 0;
@@ -292,8 +284,10 @@ export class EnginePosition {
       if (p === EMPTY || (p & 8) !== me) continue;
       switch (p & 7) {
         case KING:
+        case ADVISOR: {
+          const steps = (p & 7) === KING ? ORTHO : DIAG;
           for (let j = 0; j < 4; j++) {
-            const t = s + ORTHO[j]!;
+            const t = s + steps[j]!;
             if (PALACE[t] !== myPalace) continue;
             const q = b[t]!;
             if (q === EMPTY) {
@@ -301,16 +295,7 @@ export class EnginePosition {
             } else if ((q & 8) !== me) out[n++] = s | (t << 8);
           }
           break;
-        case ADVISOR:
-          for (let j = 0; j < 4; j++) {
-            const t = s + DIAG[j]!;
-            if (PALACE[t] !== myPalace) continue;
-            const q = b[t]!;
-            if (q === EMPTY) {
-              if (!capturesOnly) out[n++] = s | (t << 8);
-            } else if ((q & 8) !== me) out[n++] = s | (t << 8);
-          }
-          break;
+        }
         case BISHOP:
           for (let j = 0; j < 4; j++) {
             const eye = s + DIAG[j]!;
@@ -334,17 +319,6 @@ export class EnginePosition {
           }
           break;
         case ROOK:
-          for (let j = 0; j < 4; j++) {
-            const d = ORTHO[j]!;
-            let t = s + d;
-            while (b[t] === EMPTY) {
-              if (!capturesOnly) out[n++] = s | (t << 8);
-              t += d;
-            }
-            const q = b[t]!;
-            if (q !== OFF && (q & 8) !== me) out[n++] = s | (t << 8);
-          }
-          break;
         case CANNON:
           for (let j = 0; j < 4; j++) {
             const d = ORTHO[j]!;
@@ -353,9 +327,12 @@ export class EnginePosition {
               if (!capturesOnly) out[n++] = s | (t << 8);
               t += d;
             }
-            if (b[t] === OFF) continue;
-            t += d;
-            while (b[t] === EMPTY) t += d;
+            // Only cannons jump over the first piece to capture.
+            if ((p & 7) === CANNON) {
+              if (b[t] === OFF) continue;
+              t += d;
+              while (b[t] === EMPTY) t += d;
+            }
             const q = b[t]!;
             if (q !== OFF && (q & 8) !== me) out[n++] = s | (t << 8);
           }
@@ -398,7 +375,7 @@ export class EnginePosition {
 
   /** All legal moves for the side to move. */
   legalMoves(): number[] {
-    const buf = new Int32Array(MAX_MOVES);
+    const buf = scratch;
     const n = this.generate(buf, 0, false);
     const out: number[] = [];
     for (let i = 0; i < n; i++)
