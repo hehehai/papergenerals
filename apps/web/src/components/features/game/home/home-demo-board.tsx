@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { DoodleCard, Flower, Grass, Whale } from "@/components/doodle";
-import type { Opening } from "@/game/board/opening";
+import type { Opening } from "@/game/board-scene";
 import type { QualityTier } from "@/game/quality";
 import type { BoardSurface } from "@/game/board-surface";
 import { toCanvasLocale } from "@/game/canvas-fonts";

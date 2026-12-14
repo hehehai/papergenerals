@@ -56,6 +56,7 @@ import { TweenQueue } from "./tween-queue";
 import type { SafeInsets } from "./view-framing";
 
 export type { BoardMark, BoardMarkColor } from "./board/marks";
+export type { Opening } from "./board/opening";
 export type { PaperLabels } from "./board/paper";
 export type { Designs } from "./board/pieces";
 export type { SafeInsets } from "./view-framing";
