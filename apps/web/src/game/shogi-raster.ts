@@ -8,7 +8,8 @@ export interface RasterRequest {
   side: Side;
   url: string;
 }
-export interface RasterResult {
+export type RasterResult = RasterLayers | { id: number; failed: true };
+interface RasterLayers {
   id: number;
   region: PaperCutout["region"];
   source?: ImageBitmap;
@@ -60,29 +61,32 @@ function canvas(bitmap: ImageBitmap) {
 }
 
 function receive(data: RasterResult) {
-  const { id, front, back, edge, region, source } = data;
-  try {
-    const resolve = jobs.get(id);
-    if (!resolve) return;
-    resolve({
-      cutout: {
-        front: canvas(front),
-        back: canvas(back),
-        edge: canvas(edge),
-        region,
-      },
-      source: source && canvas(source),
-    });
-    jobs.delete(id);
-    watch();
-  } catch {
-    stop();
-  } finally {
-    source?.close();
-    front.close();
-    back.close();
-    edge.close();
+  const resolve = jobs.get(data.id);
+  if ("failed" in data) {
+    resolve?.(null);
+  } else {
+    const { front, back, edge, region, source } = data;
+    try {
+      if (!resolve) return;
+      resolve({
+        cutout: {
+          front: canvas(front),
+          back: canvas(back),
+          edge: canvas(edge),
+          region,
+        },
+        source: source && canvas(source),
+      });
+    } catch {
+      stop();
+    } finally {
+      source?.close();
+      front.close();
+      back.close();
+      edge.close();
+    }
   }
+  if (jobs.delete(data.id)) watch();
 }
 
 function start() {

@@ -28,6 +28,7 @@ vi.mock("../cutout", () => ({
 }));
 
 const workers: FakeWorker[] = [];
+const image = vi.fn();
 class FakeWorker {
   requests: RasterRequest[] = [];
   terminate = vi.fn();
@@ -70,7 +71,8 @@ describe("Shogi sticker raster jobs", () => {
       "Image",
       class {
         onload!: () => void;
-        set src(_url: string) {
+        set src(url: string) {
+          image(url);
           this.onload();
         }
       }
@@ -106,6 +108,63 @@ describe("Shogi sticker raster jobs", () => {
     expect(peek("P", "r")).toBe(await first);
     await vi.advanceTimersByTimeAsync(1000);
     expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("falls back only for the missing image, sharing it across both sides", async () => {
+    const { loadShogiStickerCutout: load, warmShogiSticker } =
+      await import("../shogi-stickers");
+    const { drawCutoutLayers } = await import("../cutout");
+    const warm = warmShogiSticker("K");
+    const king = load("K", "r");
+    const pawn = load("P", "b");
+    const worker = workers[0];
+    const fail = (index: number) =>
+      worker.onmessage({
+        data: { id: worker.requests[index].id, failed: true },
+      });
+    fail(0);
+    fail(1);
+    expect((await warm)![0]).toBe(await king);
+    expect(image).toHaveBeenCalledOnce();
+    expect(worker.terminate).not.toHaveBeenCalled();
+    worker.respond(2, 19);
+    expect((await pawn).front.width).toBe(19);
+    const next = load("R", "r");
+    worker.respond(3, 21);
+    expect((await next).front.width).toBe(21);
+    expect(drawCutoutLayers).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(999);
+    fail(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("evicts failed worker decodes so later requests for the same URL retry", async () => {
+    const scope = {
+      postMessage: vi.fn(),
+      onmessage(_event: { data: RasterRequest }) {},
+    };
+    const fetch = vi.fn(async () => new Response("invalid"));
+    vi.stubGlobal("self", scope);
+    vi.stubGlobal("fetch", fetch);
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn().mockRejectedValue(new Error("invalid"))
+    );
+    await import("../shogi-raster.worker");
+    const request = (id: number, side: "r" | "b") =>
+      scope.onmessage({ data: { id, base: "K", side, url: "/king.webp" } });
+    request(1, "r");
+    request(2, "b");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(createImageBitmap).toHaveBeenCalledOnce();
+    expect(scope.postMessage).toHaveBeenCalledWith({ id: 1, failed: true });
+    expect(scope.postMessage).toHaveBeenCalledWith({ id: 2, failed: true });
+    request(3, "r");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(scope.postMessage).toHaveBeenCalledWith({ id: 3, failed: true });
   });
 
   it("recovers every outstanding side after a stall and ignores late replies", async () => {
