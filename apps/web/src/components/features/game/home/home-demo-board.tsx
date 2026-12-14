@@ -13,6 +13,7 @@ import type { QualityTier } from "@/game/quality";
 import type { BoardSurface } from "@/game/board-surface";
 import { toCanvasLocale } from "@/game/canvas-fonts";
 import { type HomeDemo, startHomeDemo } from "@/game/home-demo";
+import { isHomePerf } from "@/lib/home-perf-entry";
 import { exposeTestHook } from "@/lib/test-hooks";
 import { BoardView } from "../board/board-view";
 import { usePaperLabels } from "../board/paper-labels";
@@ -159,9 +160,7 @@ export function DemoBoard() {
   const { locale } = useLocale();
   const defaultVariant = defaultDemoVariant(locale);
   const [opening] = useState(() =>
-    typeof location !== "undefined" && location.hash === "#pg-perf"
-      ? new HomeBoardMarks(defaultVariant)
-      : undefined
+    isHomePerf() ? new HomeBoardMarks(defaultVariant) : undefined
   );
   const labels = usePaperLabels();
   const labelsRef = useRef(labels);
