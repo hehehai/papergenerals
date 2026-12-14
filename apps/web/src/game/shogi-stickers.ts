@@ -19,7 +19,6 @@ import {
 import { cpuCanvas } from "./canvas";
 import type { PaperCutout } from "./cutout";
 import { drawShogiSticker } from "./shogi-sticker-art";
-export { waitForRasterStart } from "./shogi-raster";
 export { promotedCrownLayers } from "./shogi-sticker-art";
 import { canRasterize, rasterSticker } from "./shogi-raster";
 

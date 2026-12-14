@@ -7,29 +7,18 @@ function surface(w: number, h: number) {
   return canvas;
 }
 
-async function decode(url: string) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Sticker HTTP ${res.status}`);
-  return createImageBitmap(await res.blob());
-}
-
 // Start decoding even while the main thread is busy constructing the board.
 // Both sides share the same source for this short-lived worker's lifetime.
 const images = new Map<string, Promise<ImageBitmap>>();
 async function render({ id, base, side, url }: RasterRequest) {
   const cached = images.get(url);
-  const load = cached ?? decode(url);
-  if (!images.size) self.postMessage("started");
+  const load =
+    cached ??
+    fetch(url)
+      .then((res) => res.blob())
+      .then((blob) => createImageBitmap(blob));
   images.set(url, load);
-  let img: ImageBitmap;
-  try {
-    img = await load;
-  } catch {
-    // Allow a later retry. Only the sides waiting on this source need CPU fallback.
-    if (images.get(url) === load) images.delete(url);
-    self.postMessage({ id, failed: true } satisfies RasterResult);
-    return;
-  }
+  const img = await load;
   const layers = drawShogiSticker(surface, img, base, side, false);
   const front = layers.front.transferToImageBitmap();
   const back = layers.back.transferToImageBitmap();

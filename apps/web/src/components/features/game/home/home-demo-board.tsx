@@ -28,7 +28,7 @@ export function defaultDemoVariant(locale: string | undefined): Variant {
 // worker must not keep the loading indicator up indefinitely.
 function preloadShogiStickers() {
   return import("@/game/shogi-stickers")
-    .then(async ({ shogiStickerUrl, warmShogiSticker, waitForRasterStart }) => {
+    .then(async ({ shogiStickerUrl, warmShogiSticker }) => {
       const jobs = [];
       for (const type of ["K", ...SHOGI_HAND_PIECE_TYPES] as const) {
         const job = warmShogiSticker(type);
@@ -45,11 +45,7 @@ function preloadShogiStickers() {
       const painted = Promise.allSettled(jobs).then(
         () => new Promise<number>((resolve) => requestAnimationFrame(resolve))
       );
-      const done = Promise.race([painted, budget]).finally(() =>
-        clearTimeout(timer)
-      );
-      await waitForRasterStart();
-      return { done };
+      await Promise.race([painted, budget]).finally(() => clearTimeout(timer));
     })
     .catch(() => undefined);
 }

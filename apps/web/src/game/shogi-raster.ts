@@ -8,8 +8,7 @@ export interface RasterRequest {
   side: Side;
   url: string;
 }
-export type RasterResult = RasterLayers | { id: number; failed: true };
-interface RasterLayers {
+export interface RasterResult {
   id: number;
   region: PaperCutout["region"];
   source?: ImageBitmap;
@@ -27,22 +26,6 @@ let sequence = 0;
 let worker: Worker | undefined;
 let disabled = false;
 let timer: ReturnType<typeof setTimeout>;
-let starting = false;
-let signalStart: (() => void) | undefined;
-
-/** The home demo calls this once, immediately after queuing its warmup.
- * Give the first fetch a head start over shader compilation, not a bitmap. */
-export function waitForRasterStart() {
-  if (!starting) return;
-  starting = false;
-  return new Promise<void>((resolve) => {
-    const limit = setTimeout(resolve, 300);
-    signalStart = () => {
-      clearTimeout(limit);
-      resolve();
-    };
-  });
-}
 
 export function canRasterize() {
   return (
@@ -57,9 +40,6 @@ export function canRasterize() {
 // Stop on idle, or fall back for the whole batch after a stall or worker error.
 function stop() {
   clearTimeout(timer);
-  starting = false;
-  signalStart?.();
-  signalStart = undefined;
   worker?.terminate();
   worker = undefined;
   if (jobs.size) {
@@ -80,45 +60,37 @@ function canvas(bitmap: ImageBitmap) {
 }
 
 function receive(data: RasterResult) {
-  const resolve = jobs.get(data.id);
-  if ("failed" in data) {
-    resolve?.(null);
-  } else {
-    const { front, back, edge, region, source } = data;
-    try {
-      if (!resolve) return;
-      resolve({
-        cutout: {
-          front: canvas(front),
-          back: canvas(back),
-          edge: canvas(edge),
-          region,
-        },
-        source: source && canvas(source),
-      });
-    } catch {
-      stop();
-    } finally {
-      source?.close();
-      front.close();
-      back.close();
-      edge.close();
-    }
+  const { id, front, back, edge, region, source } = data;
+  try {
+    const resolve = jobs.get(id);
+    if (!resolve) return;
+    resolve({
+      cutout: {
+        front: canvas(front),
+        back: canvas(back),
+        edge: canvas(edge),
+        region,
+      },
+      source: source && canvas(source),
+    });
+    jobs.delete(id);
+    watch();
+  } catch {
+    stop();
+  } finally {
+    source?.close();
+    front.close();
+    back.close();
+    edge.close();
   }
-  if (jobs.delete(data.id)) watch();
 }
 
 function start() {
   const w = new Worker(new URL("./shogi-raster.worker.ts", import.meta.url), {
     type: "module",
   });
-  starting = true;
-  w.onmessage = (e: MessageEvent<RasterResult | "started" | null>) => {
-    if (e.data === "started") {
-      starting = false;
-      signalStart?.();
-      signalStart = undefined;
-    } else if (!e.data) stop();
+  w.onmessage = (e: MessageEvent<RasterResult | null>) => {
+    if (!e.data) stop();
     else receive(e.data);
   };
   w.onerror = (e) => {
