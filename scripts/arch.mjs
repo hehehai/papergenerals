@@ -80,6 +80,7 @@ const FLAT_BOARD_PARTS = new Set([
   `${WEB}/game/board/ink.ts`,
   `${WEB}/game/board/ink-layer.ts`,
   `${WEB}/game/board/flat-page.ts`,
+  `${WEB}/game/board/opening.ts`,
   `${WEB}/game/board/flat-sprite.ts`,
 ]);
 
