@@ -61,9 +61,9 @@ const SKIP_STATIC = [
   /^\/pieces\//,
 ];
 
-/** Route chunks user pages never load. */
-const ADMIN_OR_DEV =
-  /\/routes\/\(admin\)\/|\/routes\/\{-\$locale\}\/\(app\)\/dev\./;
+/** Exclude admin/dev routes and the opt-in local performance reader. */
+const SKIP_PRECACHE =
+  /\/lib\/home-perf\.ts$|\/routes\/\(admin\)\/|\/routes\/\{-\$locale\}\/\(app\)\/dev\./;
 
 const hash = (data: string | Uint8Array) =>
   createHash("sha256").update(data).digest("hex").slice(0, 12);
@@ -155,7 +155,7 @@ export function serviceWorker(): Plugin {
         const visit = (name: string) => {
           const c = chunks.get(name);
           if (!c || reach.has(name)) return;
-          if (c.facadeModuleId && ADMIN_OR_DEV.test(c.facadeModuleId)) return;
+          if (c.facadeModuleId && SKIP_PRECACHE.test(c.facadeModuleId)) return;
           reach.add(name);
           for (const n of [...c.imports, ...c.dynamicImports]) visit(n);
         };
