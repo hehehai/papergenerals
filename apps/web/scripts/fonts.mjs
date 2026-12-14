@@ -120,7 +120,10 @@ const CORE_FIELDS = new Set([
   "board.paperChess",
   "board.paperShogi",
   "game-words.variant",
-  "app-errors.retry", // Query error toast (e.g. the home page’s room list).
+  // Room list query toasts: both the message and the retry button.
+  "app-errors.http.INTERNAL_SERVER_ERROR",
+  "app-errors.loadFailed",
+  "app-errors.retry",
   "ui-common.close",
   "ui-common.loading",
   "ui-common.pageLoading",
