@@ -293,7 +293,7 @@ export class FlatBoard implements BoardSurface {
     if (!change) return;
     const epoch = ++this.epoch;
     const { piece, captured, companions } = change;
-    this.opening?.stop();
+    if (captured) this.opening?.stop();
     this.board = change.board;
     this.selected = null;
     this.targets = [];

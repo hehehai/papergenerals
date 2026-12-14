@@ -106,7 +106,7 @@ describe("home demo opening marks", () => {
     });
   });
 
-  it("cancels a scheduled mark on the first move or manual switch", () => {
+  it("cancels a scheduled mark on capture or manual switch", () => {
     const { marks, mark, tick } = probe();
     marks.visibility(true);
     marks.uncovered();

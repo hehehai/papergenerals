@@ -475,7 +475,7 @@ export class BoardScene implements BoardSurface {
     const change = moveChanges(this.board, from, to, after);
     if (!change) return;
     const { piece, captured, companions, promoteTo } = change;
-    this.opening?.stop();
+    if (captured) this.opening?.stop();
     this.board = change.board;
     if (captured) {
       this.lost[captured.side].push(captured.id);

@@ -30,7 +30,8 @@ export function defaultDemoVariant(locale: string | undefined): Variant {
 type DemoScene = Pick<BoardSurface, "variant" | "kind"> & { opening?: Opening };
 
 /** Join the real draw, React commit and visibility in any order. The demo
- * stops this probe on the first move/switch, even if art never arrives. */
+ * can move before slow art arrives. A capture, reset or switch ends the
+ * opening; ordinary non-capturing moves still show every piece. */
 export class HomeBoardMarks implements Opening {
   readonly perSide: number;
   private scene?: DemoScene;

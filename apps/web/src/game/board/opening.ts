@@ -10,7 +10,7 @@ export interface Opening {
   stop(): void;
 }
 
-/** paintPieces draws every occupied square synchronously in a still position. */
+/** paintPieces includes airborne movers, which still occupy their destination. */
 export function flatOpening(board: Board | null, perSide: number) {
   let red = 0;
   let black = 0;

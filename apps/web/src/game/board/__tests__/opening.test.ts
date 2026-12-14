@@ -8,9 +8,10 @@ import { BoardPieces } from "../pieces";
 it.each(["chess", "xiangqi", "shogi"] as const)(
   "counts both sides of a flat %s opening",
   (variant) => {
-    const { start } = demoGame(variant);
+    const { start, moves } = demoGame(variant);
     const perSide = variant === "shogi" ? 20 : 16;
     expect(flatOpening(start, perSide)).toBe(true);
+    expect(flatOpening(moves[0]!.after, perSide)).toBe(true);
     start[0]![0] = null;
     expect(flatOpening(start, perSide)).toBe(false);
   }
