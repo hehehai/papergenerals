@@ -1,6 +1,3 @@
-import { format } from "date-fns";
-import { ja, zhCN } from "date-fns/locale";
-
 interface InitialsOptions {
   maxLength?: number;
   fallback?: string;
@@ -33,9 +30,18 @@ function toValidDate(value: DateInput): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// Chinese date patterns (the English ones are inline below).
-const ZH_DATE = "yyyy年M月d日"; // i18n-keep: date-fns pattern for Chinese pages
-const ZH_DATE_TIME = `${ZH_DATE} HH:mm`;
+// Fixed, identical strings in SSR and the browser (no Intl data / locale
+// differences). Articles need just these dates, not the date-fns locales.
+const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+
+function calendarDate(date: Date, locale: string) {
+  const y = date.getFullYear();
+  const year = String(y > 0 ? y : 1 - y).padStart(4, "0"); // date-fns yyyy
+  const month = date.getMonth();
+  const day = date.getDate();
+  if (locale === "en") return `${months[month]} ${day}, ${year}`;
+  return `${year}年${month + 1}月${day}日`; // i18n-keep: zh and ja calendar date
+}
 
 /** e.g. 2026年10月17日 14:05 (en: Oct 17, 2026, 14:05) */
 export function formatDateTime(
@@ -45,8 +51,9 @@ export function formatDateTime(
 ): string {
   const date = toValidDate(value);
   if (!date) return fallback;
-  if (locale === "en") return format(date, "MMM d, yyyy, HH:mm");
-  return format(date, ZH_DATE_TIME, { locale: locale === "ja" ? ja : zhCN });
+  const hour = String(date.getHours()).padStart(2, "0");
+  const minute = String(date.getMinutes()).padStart(2, "0");
+  return `${calendarDate(date, locale)}${locale === "en" ? ", " : " "}${hour}:${minute}`;
 }
 
 /** e.g. 2026年10月17日 (en: Oct 17, 2026) */
@@ -56,7 +63,5 @@ export function formatDate(
   locale: string = "zh"
 ): string {
   const date = toValidDate(value);
-  if (!date) return fallback;
-  if (locale === "en") return format(date, "MMM d, yyyy");
-  return format(date, ZH_DATE, { locale: locale === "ja" ? ja : zhCN });
+  return date ? calendarDate(date, locale) : fallback;
 }
