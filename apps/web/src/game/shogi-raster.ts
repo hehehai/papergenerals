@@ -27,6 +27,22 @@ let sequence = 0;
 let worker: Worker | undefined;
 let disabled = false;
 let timer: ReturnType<typeof setTimeout>;
+let starting = false;
+let signalStart: (() => void) | undefined;
+
+/** The home demo calls this once, immediately after queuing its warmup.
+ * Give the first fetch a head start over shader compilation, not a bitmap. */
+export function waitForRasterStart() {
+  if (!starting) return;
+  starting = false;
+  return new Promise<void>((resolve) => {
+    const limit = setTimeout(resolve, 300);
+    signalStart = () => {
+      clearTimeout(limit);
+      resolve();
+    };
+  });
+}
 
 export function canRasterize() {
   return (
@@ -41,6 +57,9 @@ export function canRasterize() {
 // Stop on idle, or fall back for the whole batch after a stall or worker error.
 function stop() {
   clearTimeout(timer);
+  starting = false;
+  signalStart?.();
+  signalStart = undefined;
   worker?.terminate();
   worker = undefined;
   if (jobs.size) {
@@ -93,8 +112,13 @@ function start() {
   const w = new Worker(new URL("./shogi-raster.worker.ts", import.meta.url), {
     type: "module",
   });
-  w.onmessage = (e: MessageEvent<RasterResult | null>) => {
-    if (!e.data) stop();
+  starting = true;
+  w.onmessage = (e: MessageEvent<RasterResult | "started" | null>) => {
+    if (e.data === "started") {
+      starting = false;
+      signalStart?.();
+      signalStart = undefined;
+    } else if (!e.data) stop();
     else receive(e.data);
   };
   w.onerror = (e) => {

@@ -36,7 +36,7 @@ interface BoardViewProps {
   variant?: Variant;
   orientation: Side;
   /** Start fetching art specific to this 3D scene alongside its code. */
-  onLoad3d?: () => Promise<void>;
+  onLoad3d?: () => Promise<{ done: Promise<unknown> } | undefined>;
   /** Optional cleanup runs before this particular scene is disposed. */
   onReady: (scene: BoardSurface) => void | (() => void);
   onSquareClick: (square: Square) => void;
@@ -128,15 +128,18 @@ export function BoardView({
         labels.title + labels.motto + labels.redFirst
       );
       let scene: BoardScene | FlatBoard;
-      let art: Promise<void> | undefined;
+      let art: Promise<unknown> | undefined;
       if (kind === "2d") {
         const { FlatBoard } = await loadFlatBoard(fonts);
         const container = containerRef.current;
         if (cancelled || !container) return;
         scene = new FlatBoard(container, { ...sceneOptions(), game });
       } else {
+        let startup: Promise<void> | undefined;
         const loading = withWebgl(() => {
-          art = onLoad3d?.();
+          startup = onLoad3d?.().then((batch) => {
+            art = batch?.done;
+          });
           return loadBoardScene(fonts);
         });
         if (!loading) {
@@ -144,6 +147,8 @@ export function BoardView({
           return;
         }
         const { BoardScene } = await loading;
+        if (cancelled) return;
+        if (startup) await startup;
         const container = containerRef.current;
         if (cancelled || !container) return;
         const { tier, reducedMotion } = getQuality();

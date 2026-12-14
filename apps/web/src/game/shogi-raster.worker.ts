@@ -19,6 +19,7 @@ const images = new Map<string, Promise<ImageBitmap>>();
 async function render({ id, base, side, url }: RasterRequest) {
   const cached = images.get(url);
   const load = cached ?? decode(url);
+  if (!images.size) self.postMessage("started");
   images.set(url, load);
   let img: ImageBitmap;
   try {
