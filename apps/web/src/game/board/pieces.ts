@@ -13,6 +13,7 @@ import {
   type PieceSetDesigns,
   type PieceType,
   pieceLabel,
+  paperArtOf,
   setPieceTypeOf,
   type Side,
   type Square,
@@ -383,6 +384,62 @@ export class BoardPieces {
   }
 
   // ---------------------------------------------------------------- frames
+
+  /** Read the submitted main pass, not the scene graph (which can already
+   * have newer art while shaders compile). Paper fronts are opaque cutouts;
+   * an async fallback sketch lives one group deeper than the actual card. */
+  submitted(
+    perSide: number,
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    page: THREE.Mesh
+  ) {
+    if (
+      this.pendingDesigns ||
+      this.size !== perSide * 2 ||
+      renderer.getContext().isContextLost()
+    )
+      return false;
+    const bases = new Set<number>();
+    const fronts = new Set<number>();
+    const stickers = new Set<THREE.Texture>();
+    let paper = false;
+    for (const { object, material } of renderer.renderLists.get(scene, 0)
+      .opaque) {
+      if (object === page) paper = true;
+      const v = this.get(object.userData.pid);
+      if (!v) continue;
+      const map = (material as THREE.MeshBasicMaterial).map;
+      const image = map?.image as HTMLCanvasElement | undefined;
+      if (!map || !image?.width || !image.height) continue;
+      if (
+        object === v.base &&
+        (material as THREE.MeshBasicMaterial).isMeshBasicMaterial
+      )
+        bases.add(v.id);
+      const card = object.parent?.parent;
+      if (
+        object.customDepthMaterial &&
+        card?.name === "paper" &&
+        card.parent?.parent === v.figure
+      ) {
+        fronts.add(v.id);
+        stickers.add(map);
+      }
+    }
+    if (!paper || bases.size !== this.size) return false;
+    let red = 0;
+    let forest = 0;
+    for (const v of this.values()) {
+      if (!v.square) return false;
+      if (v.side === "r") red++;
+      const art = paperArtOf(designOf(this.designs[v.side], v.type));
+      if (art && !fronts.has(v.id)) return false;
+      if (art?.kind === "builtin" && art.id === "forest") forest++;
+    }
+    // The default Shogi opening needs all eight stickers in both colours.
+    return red === perSide && (forest !== 40 || stickers.size === 16);
+  }
 
   lifting() {
     for (const v of this.views.values())

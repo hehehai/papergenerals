@@ -4,7 +4,13 @@ import {
   type Square,
   type Variant,
 } from "@papergenerals/game";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { PageLoader } from "@/components/doodle/page-loader";
 import { loadGameFonts } from "@/game/art";
@@ -37,6 +43,12 @@ interface BoardViewProps {
   orientation: Side;
   /** Start fetching art specific to this 3D scene alongside its code. */
   onLoad3d?: () => Promise<void>;
+  /** Optional home-page timing. Independent of scene setup and the loader. */
+  opening?: {
+    attach(scene: BoardScene | FlatBoard, canvas: HTMLCanvasElement): void;
+    detach(): void;
+    uncovered(): void;
+  };
   /** Optional cleanup runs before this particular scene is disposed. */
   onReady: (scene: BoardSurface) => void | (() => void);
   onSquareClick: (square: Square) => void;
@@ -73,6 +85,7 @@ export function BoardView({
   variant = DEFAULT_VARIANT,
   orientation,
   onLoad3d,
+  opening,
   onReady,
   onSquareClick,
   className,
@@ -156,7 +169,10 @@ export function BoardView({
               reducedMotion
             ),
             onFrameTimes: reportFrameTimes,
-            onContextLost: () => reportNo3d("context-lost"),
+            onContextLost: () => {
+              opening?.detach();
+              reportNo3d("context-lost");
+            },
           });
         } catch (error) {
           console.warn("3D board unavailable, using the 2D board", error);
@@ -168,6 +184,7 @@ export function BoardView({
         scene.onNudge = () => nudge();
       }
       sceneRef.current = scene;
+      opening?.attach(scene, containerRef.current!.querySelector("canvas")!);
       cleanup = ready(scene);
       // Compile the real position while its art loads. Only the loading
       // indicator needs to wait for both, not the scene or ready().
@@ -181,6 +198,7 @@ export function BoardView({
     });
     return () => {
       cancelled = true;
+      opening?.detach();
       try {
         if (typeof cleanup === "function") cleanup();
       } finally {
@@ -188,7 +206,11 @@ export function BoardView({
         sceneRef.current = null;
       }
     };
-  }, [variant, kind, game, preferred, onLoad3d]);
+  }, [variant, kind, game, preferred, onLoad3d, opening]);
+
+  useLayoutEffect(() => {
+    if (status === "ready") opening?.uncovered();
+  }, [status, opening]);
 
   // 画质 changed between 3D tiers (the setting, or 自动 stepped down).
   useEffect(() => {

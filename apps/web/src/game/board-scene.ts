@@ -29,6 +29,7 @@ import { BoardCamera } from "./board/camera";
 import { animDue, boilDue, idleSleep, LIVELY_FPS } from "./board/frame-policy";
 import { BoardInput } from "./board/input";
 import type { BoardMark } from "./board/marks";
+import { FirstFrame, type Opening } from "./board/opening";
 import { companionProgress, ease, moveChanges } from "./board/move-diff";
 import { BoardOverlay } from "./board/overlay";
 import {
@@ -112,12 +113,9 @@ export class BoardScene implements BoardSurface {
   /** Something changed since the last frame drawn: draw the next one. */
   private dirty = true;
   private lastRender = 0;
-  private rendered = false;
-  private firstFrameDone!: () => void;
-  /** Resolves when the board is first drawn (keep a loading note until then). */
-  readonly firstFrame = new Promise<void>((resolve) => {
-    this.firstFrameDone = resolve;
-  });
+  opening?: Opening;
+  private first = new FirstFrame();
+  readonly firstFrame = this.first.promise;
   private timer = new THREE.Timer();
   private resizeObserver: ResizeObserver;
   private disposed = false;
@@ -259,6 +257,7 @@ export class BoardScene implements BoardSurface {
     this.epoch++;
     this.tweens.clear();
     this.pieces.clear();
+    this.opening?.stop();
     this.board = null;
     this.lost = { r: [], b: [] };
     this.targets = [];
@@ -380,6 +379,7 @@ export class BoardScene implements BoardSurface {
     // is about to be replaced): ignore it.
     if (board.length !== this.geo.ranks || board[0]?.length !== this.geo.files)
       return;
+    if (this.board) this.opening?.stop();
     this.board = cloneBoard(board);
     this.lost = { r: [...lost.r], b: [...lost.b] };
     this.epoch++;
@@ -474,6 +474,7 @@ export class BoardScene implements BoardSurface {
     const change = moveChanges(this.board, from, to, after);
     if (!change) return;
     const { piece, captured, companions, promoteTo } = change;
+    this.opening?.stop();
     this.board = change.board;
     if (captured) {
       this.lost[captured.side].push(captured.id);
@@ -773,11 +774,14 @@ export class BoardScene implements BoardSurface {
     this.lastRender = now;
     this.overlay.flush();
     this.renderer.render(this.scene, this.cam.camera);
-    this.meterFrame(now, active);
-    if (!this.rendered) {
-      this.rendered = true;
-      this.firstFrameDone();
+    const opening = this.opening;
+    if (opening?.waiting) {
+      const { renderer, scene, paper } = this;
+      if (this.pieces.submitted(opening.perSide, renderer, scene, paper.mesh))
+        opening.submitted(this.qualityTier);
     }
+    this.meterFrame(now, active);
+    this.first.drawn();
     return active ? 0 : this.sleepFor(now, fps);
   };
 

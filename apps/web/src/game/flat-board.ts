@@ -33,6 +33,7 @@ import {
 } from "./board/ink";
 import { InkLayer } from "./board/ink-layer";
 import { type BoardMark, drawMarks } from "./board/marks";
+import { FirstFrame, flatOpening, type Opening } from "./board/opening";
 import { companionProgress, ease, moveChanges } from "./board/move-diff";
 import type { Designs, PaperLabels } from "./board-scene";
 import type { BoardSurface } from "./board-surface";
@@ -142,11 +143,9 @@ export class FlatBoard implements BoardSurface {
   private motionMq: MediaQueryList | null = null;
   private onMotionChange: (() => void) | null = null;
   private epoch = 0;
-  private rendered = false;
-  private firstFrameDone!: () => void;
-  readonly firstFrame = new Promise<void>((resolve) => {
-    this.firstFrameDone = resolve;
-  });
+  opening?: Opening;
+  private first = new FirstFrame();
+  readonly firstFrame = this.first.promise;
 
   constructor(
     private container: HTMLElement,
@@ -213,6 +212,7 @@ export class FlatBoard implements BoardSurface {
     this.epoch++;
     this.popping = null;
     this.tweens.clear();
+    this.opening?.stop();
     this.board = null;
     this.selected = null;
     this.targets = [];
@@ -230,6 +230,7 @@ export class FlatBoard implements BoardSurface {
     if (board.length !== ranks || board[0]?.length !== files) return;
     this.epoch++;
     this.popping = null;
+    if (this.board) this.opening?.stop();
     this.board = cloneBoard(board);
     this.moving = [];
     this.fading = null;
@@ -292,6 +293,7 @@ export class FlatBoard implements BoardSurface {
     if (!change) return;
     const epoch = ++this.epoch;
     const { piece, captured, companions } = change;
+    this.opening?.stop();
     this.board = change.board;
     this.selected = null;
     this.targets = [];
@@ -607,10 +609,13 @@ export class FlatBoard implements BoardSurface {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       this.crossLayer.paint(ctx);
     }
-    if (!this.rendered) {
-      this.rendered = true;
-      this.firstFrameDone();
-    }
+    if (
+      this.opening?.waiting &&
+      !ctx.isContextLost?.() &&
+      flatOpening(this.board, this.opening.perSide)
+    )
+      this.opening.submitted("2d");
+    this.first.drawn();
   }
 
   private drawBack() {
